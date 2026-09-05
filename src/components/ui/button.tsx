@@ -12,13 +12,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        
         default: 'bg-primary text-ink-on-primary hover:bg-primary-hover active:bg-primary-active',
         outline:
           'border border-border-strong bg-transparent text-ink hover:bg-surface-2',
         ghost: 'text-ink-muted hover:bg-surface-2 hover:text-ink',
-        destructive: 'bg-danger text-white hover:opacity-90',
-        success: 'bg-success text-[#07130c] hover:opacity-90',
+        destructive: 'bg-danger text-on-danger hover:opacity-90',
+        success: 'bg-success text-on-success hover:opacity-90',
       },
       size: {
         default: 'h-10 px-4 py-2',

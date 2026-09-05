@@ -27,6 +27,8 @@
   --danger: #e0605a; 
   --warning: #d9a441; 
   --info: #7fa7dc; 
+  --on-success: #07130c; 
+  --on-danger: #ffffff; 
 
   
   --ring: rgba(238, 242, 246, 0.45); 

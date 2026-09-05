@@ -23,6 +23,8 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --color-info: var(--info);
+  --color-on-success: var(--on-success);
+  --color-on-danger: var(--on-danger);
 
   --color-ring: var(--ring);
 
