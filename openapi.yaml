@@ -1,0 +1,2160 @@
+openapi: 3.0.3
+info:
+  title: ChessPlatform API
+  version: 0.1.0
+  description: Chess training platform MVP backend
+servers:
+  - url: /api/v1
+tags:
+  - name: Auth
+  - name: Me
+  - name: Positions
+  - name: Sessions
+  - name: Plans
+  - name: TrainingRoom
+  - name: Review
+  - name: Rating
+  - name: Challenge
+  - name: Catalog
+  - name: Billing
+  - name: Pro
+  - name: Admin
+  - name: Account
+  - name: Progress
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+            example:
+              {"email": "player@chess.local", "password": "password123", "displayName": "Маша"}
+      responses:
+        '200':
+          description: Tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthTokens' }
+              example:
+                {"accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.access", "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.refresh", "userId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a"}
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example:
+              {"email": "lite@chess.local", "password": "password123"}
+      responses:
+        '200':
+          description: Tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthTokens' }
+              example:
+                {"accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.access", "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.refresh", "userId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a"}
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+            example:
+              {"refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.refresh"}
+      responses:
+        '200':
+          description: Tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthTokens' }
+              example:
+                {"accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.access", "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.refresh", "userId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a"}
+  /me:
+    get:
+      tags: [Me]
+      operationId: me
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserResponse' }
+              example:
+                {"id": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a", "email": "lite@chess.local", "displayName": "Лайт Игрок", "tier": "LITE", "trainingRating": 1500, "ratedPositionsCount": 12}
+  /onboarding/free:
+    post:
+      tags: [Me]
+      operationId: completeFreeOnboarding
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FreeOnboardingRequest' }
+            example:
+              {"reportedRating": 1500, "ratingSource": "self", "chessComNick": "mashachess", "lichessNick": "masha", "timeBudget": "M30_45", "mainGoal": "rating", "targetRating": 1700}
+      responses:
+        '204': { description: OK }
+  /sessions:
+    post:
+      tags: [Sessions]
+      summary: Start a session
+      description: Creates a session with position ids. The client loads each position JSON, plays locally against `solution`, then posts results to `/sessions/{id}/complete`. The server does not validate chess moves.
+      operationId: startSession
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StartSessionRequest' }
+            example:
+              {"type": "COURSE", "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "metadata": {"courseId": "11111111-1111-4111-8111-111111111111"}}
+      responses:
+        '200':
+          description: Session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+              example:
+                {"id": "12121212-1212-4121-8121-121212121212", "type": "COURSE", "currentIndex": 0, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+  /sessions/{id}:
+    get:
+      tags: [Sessions]
+      operationId: getSession
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Session with recorded attempts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+              example:
+                {"id": "12121212-1212-4121-8121-121212121212", "type": "COURSE", "currentIndex": 1, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "finishedAt": "2026-09-04T12:00:00Z"}
+  /sessions/{id}/complete:
+    post:
+      tags: [Sessions]
+      summary: Submit attempt results
+      description: Client-side solver. Send one JSON with per-position results. The server records review/rating side effects and does not walk a solution tree or return opponent replies.
+      operationId: completeSession
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompleteSessionRequest' }
+            example:
+              {"attempts": [{"positionId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "result": "SOLVED_AFTER_ERROR", "hadError": true, "hintPieceUsed": false, "hintMoveUsed": false, "wrongMoves": ["a2a3"], "attemptCount": 3, "timeSpentSeconds": 18}]}
+      responses:
+        '200':
+          description: Updated session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+              example:
+                {"id": "12121212-1212-4121-8121-121212121212", "type": "COURSE", "currentIndex": 1, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "finishedAt": "2026-09-04T12:00:00Z"}
+  /admin/positions:
+    post:
+      tags: [Admin]
+      summary: Create a draft position
+      operationId: createPosition
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PositionRequest' }
+            example:
+              {"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7", "san": "Nxf7"}]}}
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PositionResponse' }
+              example:
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+    get:
+      tags: [Admin]
+      summary: Search editorial positions
+      operationId: searchPositions
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: topic
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: List
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PositionResponse' } }
+              example:
+                [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}]
+  /admin/positions/{id}:
+    put:
+      tags: [Admin]
+      summary: Update a position in place
+      operationId: updatePosition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PositionRequest' }
+            example:
+              {"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7", "san": "Nxf7"}]}}
+      responses:
+        '200':
+          description: Updated in place, including published positions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PositionResponse' }
+              example:
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+        '404':
+          description: Position not found
+    delete:
+      tags: [Admin]
+      summary: Delete a position
+      operationId: deletePosition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: Position not found
+  /admin/positions/{id}/publish:
+    post:
+      tags: [Admin]
+      summary: Publish a draft position
+      operationId: publishPosition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Published position
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PositionResponse' }
+              example:
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "status": "PUBLISHED"}
+  /admin/positions/{id}/schedule:
+    post:
+      tags: [Admin]
+      summary: Schedule publish time
+      operationId: schedulePosition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: at
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+          example: "2026-09-05T09:00:00Z"
+      responses:
+        '200':
+          description: Scheduled position
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PositionResponse' }
+  /admin/positions/batch:
+    post:
+      tags: [Admin]
+      summary: Create many draft positions
+      operationId: batchCreatePositions
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: '#/components/schemas/PositionRequest' }
+            example:
+              - {"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "questionTitle": "Конская вилка", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7"}]}}
+      responses:
+        '200':
+          description: Created drafts
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PositionResponse' } }
+  /admin/positions/topics:
+    get:
+      tags: [Admin]
+      summary: Topic autocomplete
+      operationId: listPositionTopics
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: prefix
+          in: query
+          schema: { type: string, default: "" }
+      responses:
+        '200':
+          description: Matching topics
+          content:
+            application/json:
+              schema: { type: array, items: { type: string } }
+              example: ["вилка", "связка"]
+  /positions/{id}:
+    get:
+      tags: [Positions]
+      operationId: getPosition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Position
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PositionResponse' }
+              example:
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+  /admin/videos:
+    post:
+      tags: [Admin]
+      summary: Register an uploaded video
+      operationId: registerVideo
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterVideoRequest' }
+            example:
+              {"title": "Разбор вилки", "storageKey": "videos/fork.mp4", "durationSeconds": 420}
+      responses:
+        '200':
+          description: Video asset
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VideoResponse' }
+  /admin/videos/upload-url:
+    post:
+      tags: [Admin]
+      summary: Presigned S3 upload URL
+      operationId: createVideoUploadUrl
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UploadUrlRequest' }
+            example:
+              {"storageKey": "videos/italian-intro.mp4", "contentType": "video/mp4"}
+      responses:
+        '200':
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SignedUrlResponse' }
+              example:
+                {"url": "https://s3.example/videos/italian-intro.mp4?X-Amz-Signature=demo", "expiresAtEpochSeconds": 1757000000}
+  /admin/videos/{id}/access-url:
+    get:
+      tags: [Admin]
+      summary: Presigned playback URL
+      operationId: getVideoAccessUrl
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Signed access URL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SignedUrlResponse' }
+  /plans/daily:
+    get:
+      tags: [Plans]
+      operationId: getDailyPlan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: YYYY-MM-DD. Omit for today.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Daily plan view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DailyPlanView' }
+              example:
+                {"date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "version": 1, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+  /plans/daily/start:
+    post:
+      tags: [Plans]
+      operationId: startDailyPlan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: YYYY-MM-DD. Omit for today.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Training session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+              example:
+                {"id": "12121212-1212-4121-8121-121212121212", "type": "DAILY_PLAN", "currentIndex": 0, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+  /training-room:
+    post:
+      tags: [TrainingRoom]
+      operationId: startTrainingRoom
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrainingRoomRequest' }
+            example:
+              {"category": "TACTICS", "volume": 10}
+      responses:
+        '200':
+          description: Session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+              example:
+                {"id": "12121212-1212-4121-8121-121212121212", "type": "TRAINING_ROOM", "currentIndex": 0, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+  /review:
+    get:
+      tags: [Review]
+      operationId: listReview
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: filter
+          in: query
+          schema: { type: string, default: ALL }
+      responses:
+        '200':
+          description: Review list
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ReviewItem' } }
+              example:
+                [{"positionId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "reviewStatus": "DUE", "nextReviewAt": "2026-09-04T10:00:00Z", "savedByUser": false}]
+  /challenge:
+    get:
+      tags: [Challenge]
+      operationId: getChallenge
+      summary: 30 random Lichess puzzles
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Random mix of 30 Lichess puzzles (1000–2000)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChallengeSet' }
+              example:
+                {"timeLimitSeconds": 180, "puzzles": [{"puzzleId": "ciPYw", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 b - - 5 28", "moves": "d1d8 e6e8 c8d7 e8d8", "rating": 1161, "themes": ["skewer", "endgame"], "gameUrl": "https://lichess.org/ciPYw"}]}
+  /admin/challenge:
+    post:
+      tags: [Admin]
+      operationId: publishChallenge
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PublishChallengeRequest' }
+            example:
+              {"date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "puzzleIds": ["ciPYw", "1KSop"], "timeLimitSeconds": 180}
+      responses:
+        '200':
+          description: Published challenge set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChallengeSet' }
+              example:
+                {"id": "02020202-0202-4202-8202-020202020202", "date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "timeLimitSeconds": 180}
+  /challenge/submit:
+    post:
+      tags: [Challenge]
+      operationId: submitChallenge
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubmitChallengeRequest' }
+            example:
+              {"setId": "02020202-0202-4202-8202-020202020202", "correct": 4, "errors": 1, "timeSpentSeconds": 95}
+      responses:
+        '200':
+          description: Attempt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChallengeAttempt' }
+              example:
+                {"setId": "02020202-0202-4202-8202-020202020202", "correct": 4, "errors": 1, "timeSpentSeconds": 95}
+  /challenge/leaderboard:
+    get:
+      tags: [Challenge]
+      operationId: getChallengeLeaderboard
+      summary: Leaderboard for one rating group on a given day
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: groupId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Leaderboard for the rating group
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
+              example:
+                [{"displayName": "Лайт Игрок", "groupId": "01010101-0101-4101-8101-010101010101", "groupCode": "A", "correct": 4, "errors": 1, "timeSpentSeconds": 95, "rank": 1}]
+  /catalog/courses:
+    get:
+      tags: [Catalog]
+      operationId: listCourses
+      summary: Shop cards (Chessable-style)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Course cards visible on current tier
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/CourseCard' } }
+              example:
+                - id: 11111111-1111-4111-8111-111111111111
+                  title: "Тактика: вилки и связки"
+                  description: "MoveTrainer-курс. Каждая вариация — позиция, где ты играешь ключевой ход."
+                  authorName: Chess Platform
+                  kind: TACTICS
+                  color: BOTH
+                  language: ru
+                  ratingMin: 800
+                  ratingMax: 1600
+                  coverUrl: null
+                  tags: [tactics, fork, pin]
+                  estimatedMinutes: 45
+                  premium: false
+                  priceCents: null
+                  chapterCount: 2
+                  variationCount: 2
+                  progressPercent: 0
+                  status: PUBLISHED
+  /catalog/courses/{id}:
+    get:
+      tags: [Catalog]
+      operationId: getCourse
+      summary: Course page with chapters and trainable variations
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+          example: 44444444-4444-4444-8444-444444444444
+      responses:
+        '200':
+          description: Full course with MoveTrainer lines and progress
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoursePage' }
+              example:
+                id: 44444444-4444-4444-8444-444444444444
+                title: "Итальянская партия: белыми"
+                description: "Репертуар белыми. MoveTrainer спрашивает твои ходы, ответы чёрных показываются сами."
+                authorName: Chess Platform
+                kind: OPENING
+                color: WHITE
+                language: ru
+                ratingMin: 1200
+                ratingMax: 2000
+                coverUrl: null
+                tags: [opening, italian, giuoco-piano]
+                estimatedMinutes: 90
+                premium: true
+                priceCents: 1990
+                chapterCount: 1
+                variationCount: 1
+                progressPercent: 0
+                status: PUBLISHED
+                chapters:
+                  - id: 44444444-4444-4444-8444-444444444401
+                    title: Giuoco Piano
+                    description: "3...Bc5. Тихая итальянская."
+                    variations:
+                      - id: 44444444-4444-4444-8444-444444444411
+                        title: "Главная линия 4.c3 Nf6 5.d3"
+                        fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+                        sideToMove: w
+                        pgn: "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d3"
+                        text: "После 3...Bc5 готовим d4 через c3."
+                        videoId: null
+                        positionIds: ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]
+                        moves:
+                          - { san: e4, uci: e2e4, comment: "Открываем слона и ферзя.", key: true }
+                          - { san: e5, uci: e7e5, key: true }
+                          - { san: Nf3, uci: g1f3, comment: "Нападаем на e5.", key: true }
+                progress:
+                  courseId: 44444444-4444-4444-8444-444444444444
+                  learned: 0
+                  total: 1
+                  due: 0
+                  percent: 0
+                  variations:
+                    - { variationId: 44444444-4444-4444-8444-444444444411, status: NEW, trainedCount: 0, lastTrainedAt: null }
+  /catalog/courses/{id}/learn:
+    post:
+      tags: [Catalog]
+      operationId: learnCourse
+      summary: Start MoveTrainer (COURSE session) for a course, chapter or variations
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+          example: 11111111-1111-4111-8111-111111111111
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearnCourseRequest' }
+            example:
+              chapterId: 11111111-1111-4111-8111-111111111101
+              variationIds: []
+      responses:
+        '200':
+          description: COURSE session built from selected variations
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LearnCourseResponse' }
+              example:
+                courseId: 11111111-1111-4111-8111-111111111111
+                chapterId: 11111111-1111-4111-8111-111111111101
+                variationIds:
+                  - 11111111-1111-4111-8111-111111111201
+                session:
+                  id: 12121212-1212-4121-8121-121212121212
+                  type: COURSE
+                  currentIndex: 0
+                  positionIds:
+                    - aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee
+  /catalog/courses/{id}/progress:
+    get:
+      tags: [Catalog]
+      operationId: getCourseProgress
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+          example: 11111111-1111-4111-8111-111111111111
+      responses:
+        '200':
+          description: Learned / due variations
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseProgress' }
+              example:
+                courseId: 11111111-1111-4111-8111-111111111111
+                learned: 1
+                total: 2
+                due: 0
+                percent: 50
+                variations:
+                  - variationId: 11111111-1111-4111-8111-111111111201
+                    status: LEARNING
+                    trainedCount: 1
+                    lastTrainedAt: "2026-09-04T12:00:00Z"
+  /admin/courses:
+    put:
+      tags: [Admin]
+      operationId: saveCourse
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseRequest' }
+            example:
+              {"id": "11111111-1111-4111-8111-111111111111", "title": "Тактика: вилки и связки", "description": "MoveTrainer-курс", "authorName": "Chess Platform", "kind": "TACTICS", "color": "BOTH", "language": "ru", "premium": false, "chapters": [], "status": "PUBLISHED"}
+      responses:
+        '200':
+          description: Saved course
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoursePage' }
+              example:
+                {"id": "11111111-1111-4111-8111-111111111111", "title": "Тактика: вилки и связки", "kind": "TACTICS", "status": "PUBLISHED"}
+  /catalog/ideas/today:
+    get:
+      tags: [Catalog]
+      operationId: getIdeaOfTheDay
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Idea of the day, or empty
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdeaResponse' }
+              example:
+                {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "body": "В итальянской f7 — самая слабая точка.", "authorName": "Chess Platform", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "solution": {"rootChildren": [{"id": "m0", "uciMove": "f8c5", "san": "Bc5", "isDecisionPoint": false, "children": [{"id": "m1", "uciMove": "f3g5", "san": "Ng5", "isDecisionPoint": false, "children": []}]}, {"id": "alt-nf6", "uciMove": "g8f6", "san": "Nf6", "isDecisionPoint": false, "children": []}]}, "status": "PUBLISHED"}
+  /catalog/ideas:
+    get:
+      tags: [Catalog]
+      operationId: listIdeas
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Idea archive
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/IdeaResponse' } }
+              example:
+                [{"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "solution": {"rootChildren": [{"id": "m0", "uciMove": "f8c5", "san": "Bc5"}]}}]
+  /admin/ideas:
+    put:
+      tags: [Admin]
+      operationId: saveIdea
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IdeaRequest' }
+            example:
+              {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "body": "В итальянской f7 — самая слабая точка.", "authorName": "Редактор", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "solution": {"rootChildren": [{"id": "m0", "uciMove": "f8c5", "san": "Bc5", "children": [{"id": "m1", "uciMove": "f3g5", "san": "Ng5"}]}]}, "status": "PUBLISHED"}
+      responses:
+        '200':
+          description: Saved idea
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdeaResponse' }
+              example:
+                {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня", "body": "Текст идеи.", "authorName": "Редактор", "status": "PUBLISHED"}
+  /catalog/master-games:
+    get:
+      tags: [Catalog]
+      operationId: listMasterGames
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Master games
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/MasterGameResponse' } }
+              example:
+                [{"id": "07070707-0707-4707-8707-070707070707", "title": "Anderssen — Kieseritzky, 1851", "theme": "атака на короля", "durationMinutes": 12, "status": "PUBLISHED"}]
+  /catalog/master-games/{id}:
+    get:
+      tags: [Catalog]
+      operationId: getMasterGame
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Master game
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MasterGameResponse' }
+              example:
+                {"id": "07070707-0707-4707-8707-070707070707", "title": "Anderssen — Kieseritzky, 1851", "theme": "атака на короля", "style": "атакующий", "durationMinutes": 12, "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "solution": {"rootChildren": [{"id": "m0", "uciMove": "e2e4", "san": "e4", "isDecisionPoint": false, "children": [{"id": "m1", "uciMove": "e7e5", "san": "e5", "isDecisionPoint": false, "children": []}, {"id": "sid", "uciMove": "c7c5", "san": "c5", "isDecisionPoint": false, "children": []}]}]}, "pgn": "1.e4 e5 2.f4 exf4 3.Bc4 Qh4+", "status": "PUBLISHED"}
+  /admin/master-games:
+    put:
+      tags: [Admin]
+      operationId: saveMasterGame
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MasterGameRequest' }
+            example:
+              {"id": "07070707-0707-4707-8707-070707070707", "title": "Anderssen — Kieseritzky, 1851", "theme": "атака на короля", "style": "атакующий", "durationMinutes": 12, "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "solution": {"rootChildren": [{"id": "m0", "uciMove": "e2e4", "san": "e4", "children": [{"id": "m1", "uciMove": "e7e5", "san": "e5"}]}]}, "pgn": "1.e4 e5 2.f4 exf4", "status": "PUBLISHED"}
+      responses:
+        '200':
+          description: Saved master game
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MasterGameResponse' }
+              example:
+                {"id": "07070707-0707-4707-8707-070707070707", "title": "Anderssen — Kieseritzky, 1851", "theme": "атака на короля", "status": "PUBLISHED"}
+  /billing/trial:
+    post:
+      tags: [Billing]
+      operationId: startTrial
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrialRequest' }
+            example:
+              {"paymentMethodToken": "tok_sandbox_123"}
+      responses:
+        '200':
+          description: Subscription
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SubscriptionResponse' }
+              example:
+                {"tier": "LITE", "status": "TRIALING"}
+  /billing/confirm-lite:
+    post:
+      tags: [Billing]
+      operationId: confirmLite
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Lite subscription
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SubscriptionResponse' }
+              example:
+                {"tier": "LITE", "status": "ACTIVE"}
+  /billing/courses/checkout:
+    post:
+      tags: [Billing]
+      operationId: checkoutCourse
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseCourseRequest' }
+            example:
+              {"courseId": "44444444-4444-4444-8444-444444444444", "amountCents": 1990}
+      responses:
+        '200':
+          description: Checkout session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckoutSession' }
+              example:
+                {"id": "cs_sandbox", "url": "https://pay.local/checkout/11111111-1111-1111-8111-111111111111"}
+  /billing/webhooks/payments:
+    post:
+      tags: [Billing]
+      operationId: paymentWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookRequest' }
+            example:
+              {"provider": "stub", "event": "payment.succeeded", "paymentId": "pay_123"}
+      responses:
+        '200': { description: OK }
+  /admin/analytics:
+    get:
+      tags: [Admin]
+      operationId: getAdminAnalytics
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Analytics snapshot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminAnalyticsSnapshot' }
+              example:
+                {"signups": 4, "dailyPlanCompletions": 12, "conversions": 1}
+  /admin/analytics/events:
+    get:
+      tags: [Admin]
+      operationId: listAdminAnalyticsEvents
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 100 }
+      responses:
+        '200':
+          description: Recent events
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AnalyticsEvent' } }
+              example:
+                [{"name": "signup_completed", "userId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a", "properties": {"source": "seed"}}]
+  /admin/themes:
+    get:
+      tags: [Admin]
+      summary: List themes
+      operationId: listThemes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: activeOnly
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Themes
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ThemeResponse' } }
+    put:
+      tags: [Admin]
+      summary: Create or update a theme
+      operationId: upsertTheme
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ThemeRequest' }
+            example:
+              {"code": "tactics", "name": "Тактика", "category": "TACTICS", "sortOrder": 1, "active": true}
+      responses:
+        '200':
+          description: Theme
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThemeResponse' }
+  /admin/themes/{id}:
+    get:
+      tags: [Admin]
+      operationId: getTheme
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Theme
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ThemeResponse' }
+    delete:
+      tags: [Admin]
+      operationId: deleteTheme
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Deleted }
+  /admin/plans/groups:
+    get:
+      tags: [Admin]
+      operationId: listRatingGroups
+      summary: Rating groups for Lite programs. Admin can add, rename, and change ranges.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Rating groups
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/RatingGroupResponse' } }
+              example:
+                [
+                  {"id": "01010101-0101-4101-8101-010101010101", "code": "A", "name": "1100–1400", "minRating": 1100, "maxRating": 1400, "sortOrder": 1},
+                  {"id": "02020202-0202-4202-8202-020202020202", "code": "B", "name": "1401–1599", "minRating": 1401, "maxRating": 1599, "sortOrder": 2},
+                  {"id": "03030303-0303-4303-8303-030303030303", "code": "C", "name": "1600–1799", "minRating": 1600, "maxRating": 1799, "sortOrder": 3},
+                  {"id": "04040404-0404-4404-8404-040404040404", "code": "D", "name": "1800–2200", "minRating": 1800, "maxRating": 2200, "sortOrder": 4}
+                ]
+    put:
+      tags: [Admin]
+      operationId: upsertRatingGroup
+      summary: Create or update a rating group
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RatingGroupRequest' }
+            example:
+              {"id": "01010101-0101-4101-8101-010101010101", "code": "A", "name": "1100–1450", "minRating": 1100, "maxRating": 1450, "sortOrder": 1}
+      responses:
+        '200':
+          description: Saved group
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RatingGroupResponse' }
+              example:
+                {"id": "01010101-0101-4101-8101-010101010101", "code": "A", "name": "1100–1450", "minRating": 1100, "maxRating": 1450, "sortOrder": 1}
+  /admin/plans/groups/{id}:
+    delete:
+      tags: [Admin]
+      operationId: deleteRatingGroup
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Deleted }
+  /admin/plans/daily:
+    put:
+      tags: [Admin]
+      operationId: upsertDailyPlan
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpsertDailyPlanRequest' }
+            example:
+              {"date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "blocks": [{"topic": "вилка", "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "coreCount": 1}]}
+      responses:
+        '200':
+          description: Daily plan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DailyPlanUpsertResponse' }
+  /admin/plans/daily/publish:
+    post:
+      tags: [Admin]
+      operationId: publishDailyPlan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: groupId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Published daily plan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DailyPlanResponse' }
+  /admin/plans/daily-themes:
+    get:
+      tags: [Admin]
+      operationId: getDailyThemes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: groupId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Themes of the day
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DailyThemeSchedule' }
+    put:
+      tags: [Admin]
+      operationId: setDailyThemes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: groupId
+          in: query
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DailyThemesRequest' }
+            example:
+              {"themeIds": ["aaaaaaaa-bbbb-4ccc-8ddd-111111111111"]}
+      responses:
+        '200':
+          description: Saved daily themes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DailyThemeSchedule' }
+  /admin/plans/weekly:
+    get:
+      tags: [Admin]
+      operationId: getWeeklyPlan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: weekStart
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: groupId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: userId
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Weekly plan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WeeklyPlanResponse' }
+    put:
+      tags: [Admin]
+      operationId: upsertWeeklyPlan
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WeeklyPlanRequest' }
+            example:
+              {"weekStart": "2026-09-01", "groupId": "01010101-0101-4101-8101-010101010101", "focusThemeId": "aaaaaaaa-bbbb-4ccc-8ddd-111111111111"}
+      responses:
+        '200':
+          description: Weekly plan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WeeklyPlanResponse' }
+  /admin/plans/budgets:
+    get:
+      tags: [Admin]
+      operationId: listPlanBudgets
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: groupId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: focusThemeId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: timeBudget
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Plan budgets
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PlanBudgetResponse' } }
+    put:
+      tags: [Admin]
+      operationId: upsertPlanBudget
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlanBudgetRequest' }
+            example:
+              {"timeBudget": "M30_45", "slots": [{"themeId": "aaaaaaaa-bbbb-4ccc-8ddd-111111111111", "count": 3}]}
+      responses:
+        '200':
+          description: Plan budget
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlanBudgetResponse' }
+  /admin/plans/budgets/{id}:
+    get:
+      tags: [Admin]
+      operationId: getPlanBudget
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Plan budget
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlanBudgetResponse' }
+    delete:
+      tags: [Admin]
+      operationId: deletePlanBudget
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Deleted }
+  /account/delete:
+    post:
+      tags: [Account]
+      operationId: deleteAccount
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountDeleteRequest' }
+            example:
+              {"confirm": true}
+      responses:
+        '200': { description: Deleted }
+  /progress:
+    get:
+      tags: [Progress]
+      operationId: getProgress
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Progress snapshot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProgressSnapshot' }
+              example:
+                {"trainingRating": 1500, "streakDays": 3, "ratedPositionsCount": 12}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        displayName: { type: string }
+      example:
+        {"email": "player@chess.local", "password": "password123", "displayName": "Маша"}
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+      example:
+        {"email": "lite@chess.local", "password": "password123"}
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string }
+      example:
+        {"refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.refresh"}
+    AuthTokens:
+      type: object
+      required: [accessToken, refreshToken, userId]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        userId: { type: string, format: uuid }
+      example:
+        {"accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.access", "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.refresh", "userId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a"}
+    UserResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        displayName: { type: string }
+        tier: { type: string }
+        trainingRating: { type: number }
+        ratedPositionsCount: { type: integer }
+      example:
+        {"id": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a", "email": "lite@chess.local", "displayName": "Лайт Игрок", "tier": "LITE", "trainingRating": 1500, "ratedPositionsCount": 12}
+    FreeOnboardingRequest:
+      type: object
+      required: [timeBudget, mainGoal]
+      properties:
+        reportedRating: { type: integer, nullable: true }
+        ratingSource: { type: string, nullable: true }
+        chessComNick: { type: string, nullable: true }
+        lichessNick: { type: string, nullable: true }
+        timeBudget: { type: string }
+        mainGoal: { type: string }
+        targetRating: { type: integer, nullable: true }
+      example:
+        {"reportedRating": 1500, "ratingSource": "self", "chessComNick": "mashachess", "lichessNick": "masha", "timeBudget": "M30_45", "mainGoal": "rating", "targetRating": 1700}
+    StartSessionRequest:
+      type: object
+      required: [type, positionIds]
+      properties:
+        type: { type: string }
+        positionIds:
+          type: array
+          items: { type: string, format: uuid }
+        metadata:
+          type: object
+          additionalProperties: { type: string }
+      example:
+        {"type": "COURSE", "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "metadata": {"courseId": "11111111-1111-4111-8111-111111111111"}}
+    SessionResponse:
+      type: object
+      required: [id, type, currentIndex, positionIds]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string }
+        currentIndex: { type: integer }
+        positionIds:
+          type: array
+          items: { type: string, format: uuid }
+        attempts:
+          type: array
+          items: { $ref: '#/components/schemas/AttemptState' }
+        metadata:
+          type: object
+          additionalProperties: { type: string }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time, nullable: true }
+      example:
+        {"id": "12121212-1212-4121-8121-121212121212", "type": "COURSE", "currentIndex": 0, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+    CompleteSessionRequest:
+      type: object
+      required: [attempts]
+      properties:
+        attempts:
+          type: array
+          items: { $ref: '#/components/schemas/SessionAttempt' }
+      example:
+        {"attempts": [{"positionId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "result": "SOLVED_AFTER_ERROR", "hadError": true, "hintPieceUsed": false, "hintMoveUsed": false, "wrongMoves": ["a2a3"], "attemptCount": 3, "timeSpentSeconds": 18}]}
+    SessionAttempt:
+      type: object
+      required: [positionId, result]
+      properties:
+        positionId: { type: string, format: uuid }
+        result: { type: string, enum: [SOLVED, SOLVED_AFTER_ERROR, SOLVED_WITH_HELP, FAILED, SKIPPED] }
+        hadError: { type: boolean, default: false }
+        hintPieceUsed: { type: boolean, default: false }
+        hintMoveUsed: { type: boolean, default: false }
+        wrongMoves:
+          type: array
+          items: { type: string }
+        attemptCount: { type: integer, nullable: true }
+        timeSpentSeconds: { type: integer, nullable: true }
+        pathNodeIds:
+          type: array
+          items: { type: string }
+        decisionScores:
+          type: array
+          items: { $ref: '#/components/schemas/DecisionPointScore' }
+      example:
+        {"positionId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "result": "SOLVED_AFTER_ERROR", "hadError": true, "hintPieceUsed": false, "hintMoveUsed": false, "wrongMoves": ["a2a3"], "attemptCount": 3, "timeSpentSeconds": 18}
+    DecisionPointScore:
+      type: object
+      properties:
+        nodeId: { type: string }
+        score: { type: number }
+      example:
+        {"nodeId": "n1", "score": 1.0}
+    PositionRequest:
+      type: object
+      required: [fen, sideToMove, category, topic, editorialRating, questionTitle, solution]
+      properties:
+        fen: { type: string }
+        sourcePgn: { type: string, nullable: true }
+        sideToMove: { type: string }
+        category: { type: string }
+        topic: { type: string }
+        subtopic: { type: string, nullable: true }
+        tags:
+          type: array
+          items: { type: string }
+        editorialRating: { type: integer }
+        recommendedGroupId: { type: string, format: uuid, nullable: true }
+        difficulty: { type: integer }
+        questionTitle: { type: string }
+        questionDescription: { type: string, nullable: true }
+        keyIdea: { type: string, nullable: true }
+        explanation: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true }
+        themeId: { type: string, format: uuid, nullable: true }
+        solution: { $ref: '#/components/schemas/SolutionTree' }
+      example:
+        {"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics", "fork"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка", "questionDescription": "Найди вилку.", "keyIdea": "Конь бьёт две цели.", "explanation": "Nxf7 — шах и нападение на ферзя.", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7", "san": "Nxf7", "isDecisionPoint": true}]}}
+    PositionResponse:
+      type: object
+      required: [id, fen, sideToMove, category, topic, editorialRating, questionTitle, solution, status]
+      properties:
+        id: { type: string, format: uuid }
+        fen: { type: string }
+        sourcePgn: { type: string, nullable: true }
+        sideToMove: { type: string }
+        category: { type: string }
+        themeId: { type: string, format: uuid, nullable: true }
+        topic: { type: string }
+        subtopic: { type: string, nullable: true }
+        tags:
+          type: array
+          items: { type: string }
+        editorialRating: { type: integer }
+        calibratedRating: { type: number, nullable: true }
+        recommendedGroupId: { type: string, format: uuid, nullable: true }
+        difficulty: { type: integer }
+        questionTitle: { type: string }
+        questionDescription: { type: string, nullable: true }
+        keyIdea: { type: string, nullable: true }
+        explanation: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true }
+        solution: { $ref: '#/components/schemas/SolutionTree' }
+        status: { type: string }
+        version: { type: integer }
+      example:
+        {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7"}]}}
+    UploadUrlRequest:
+      type: object
+      required: [storageKey, contentType]
+      properties:
+        storageKey: { type: string }
+        contentType: { type: string }
+      example:
+        {"storageKey": "videos/italian-intro.mp4", "contentType": "video/mp4"}
+    SignedUrlResponse:
+      type: object
+      required: [url, expiresAtEpochSeconds]
+      properties:
+        url: { type: string }
+        expiresAtEpochSeconds: { type: integer, format: int64 }
+      example:
+        {"url": "https://s3.example/videos/italian-intro.mp4?X-Amz-Signature=demo", "expiresAtEpochSeconds": 1757000000}
+    DailyPlanView:
+      type: object
+      required: [date, groupId, version, visiblePositionIds]
+      properties:
+        date: { type: string, format: date }
+        groupId: { type: string, format: uuid }
+        blocks:
+          type: array
+          items: { $ref: '#/components/schemas/PlanBlock' }
+        visiblePositionIds:
+          type: array
+          items: { type: string, format: uuid }
+        version: { type: integer }
+        source: { type: string }
+        timeBudget: { type: string, nullable: true }
+        focusThemeId: { type: string, nullable: true }
+        plannedCount: { type: integer, nullable: true }
+      example:
+        {"date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "version": 1, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+    TrainingRoomRequest:
+      type: object
+      required: [category]
+      properties:
+        category: { type: string }
+        volume: { type: integer, enum: [5, 10, 20], default: 10 }
+      example:
+        {"category": "TACTICS", "volume": 10}
+    TrialRequest:
+      type: object
+      required: [paymentMethodToken]
+      properties:
+        paymentMethodToken: { type: string }
+      example:
+        {"paymentMethodToken": "tok_sandbox_123"}
+    PublishChallengeRequest:
+      type: object
+      required: [date, groupId, puzzleIds]
+      properties:
+        date: { type: string, format: date }
+        groupId: { type: string, format: uuid }
+        puzzleIds:
+          type: array
+          items: { type: string }
+        timeLimitSeconds: { type: integer, default: 180 }
+      example:
+        {"date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "puzzleIds": ["ciPYw", "1KSop"], "timeLimitSeconds": 180}
+    SubmitChallengeRequest:
+      type: object
+      required: [setId, correct, errors, timeSpentSeconds]
+      properties:
+        setId: { type: string, format: uuid }
+        correct: { type: integer }
+        errors: { type: integer }
+        timeSpentSeconds: { type: integer }
+      example:
+        {"setId": "02020202-0202-4202-8202-020202020202", "correct": 4, "errors": 1, "timeSpentSeconds": 95}
+    PurchaseCourseRequest:
+      type: object
+      required: [courseId, amountCents]
+      properties:
+        courseId: { type: string, format: uuid }
+        amountCents: { type: integer, format: int64 }
+      example:
+        {"courseId": "44444444-4444-4444-8444-444444444444", "amountCents": 1990}
+    AccountDeleteRequest:
+      type: object
+      required: [confirm]
+      properties:
+        confirm: { type: boolean }
+      example:
+        {"confirm": true}
+    LearnCourseRequest:
+      type: object
+      description: Empty object trains the whole course. Pass chapterId to train one chapter.
+      properties:
+        chapterId: { type: string, format: uuid, nullable: true }
+        variationIds:
+          type: array
+          items: { type: string, format: uuid }
+      example:
+        {"chapterId": "11111111-1111-4111-8111-111111111101", "variationIds": []}
+
+    BoardArrow:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        color: { type: string, nullable: true }
+    SquareMark:
+      type: object
+      required: [square]
+      properties:
+        square: { type: string }
+        kind: { type: string }
+        color: { type: string, nullable: true }
+    StepMarkup:
+      type: object
+      properties:
+        arrows:
+          type: array
+          items: { $ref: '#/components/schemas/BoardArrow' }
+        squares:
+          type: array
+          items: { $ref: '#/components/schemas/SquareMark' }
+        caption: { type: string, nullable: true }
+    SolutionNode:
+      type: object
+      required: [id, uciMove]
+      properties:
+        id: { type: string }
+        uciMove: { type: string }
+        san: { type: string, nullable: true }
+        isDecisionPoint: { type: boolean }
+        acceptedAlternatives:
+          type: array
+          items: { type: string }
+        replyUci: { type: string, nullable: true }
+        markup: { $ref: '#/components/schemas/StepMarkup' }
+        replyMarkup: { $ref: '#/components/schemas/StepMarkup' }
+        children:
+          type: array
+          items: { $ref: '#/components/schemas/SolutionNode' }
+    SolutionTree:
+      type: object
+      required: [rootChildren]
+      properties:
+        rootChildren:
+          type: array
+          items: { $ref: '#/components/schemas/SolutionNode' }
+    AttemptState:
+      type: object
+      required: [positionId]
+      properties:
+        positionId: { type: string, format: uuid }
+        pathNodeIds:
+          type: array
+          items: { type: string }
+        wrongMoves:
+          type: array
+          items: { type: string }
+        attemptCount: { type: integer }
+        hintPieceUsed: { type: boolean }
+        hintMoveUsed: { type: boolean }
+        hadError: { type: boolean }
+        decisionScores:
+          type: array
+          items: { $ref: '#/components/schemas/DecisionPointScore' }
+        result: { type: string, nullable: true }
+        ratingEvaluated: { type: boolean }
+        timeSpentSeconds: { type: integer, nullable: true }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time, nullable: true }
+    VideoResponse:
+      type: object
+      required: [id, title, storageKey]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        storageKey: { type: string }
+        durationSeconds: { type: integer, nullable: true }
+        status: { type: string }
+    RegisterVideoRequest:
+      type: object
+      required: [title, storageKey]
+      properties:
+        title: { type: string }
+        storageKey: { type: string }
+        durationSeconds: { type: integer, nullable: true }
+    PlanBlock:
+      type: object
+      required: [topic, positionIds, coreCount]
+      properties:
+        topic: { type: string }
+        positionIds:
+          type: array
+          items: { type: string, format: uuid }
+        coreCount: { type: integer }
+    ReviewItem:
+      type: object
+      required: [positionId, reviewStatus]
+      properties:
+        positionId: { type: string, format: uuid }
+        timesSeen: { type: integer }
+        independentSolves: { type: integer }
+        failures: { type: integer }
+        hintsUsed: { type: integer }
+        reviewStatus: { type: string }
+        nextReviewAt: { type: string, format: date-time, nullable: true }
+        masteredAt: { type: string, format: date-time, nullable: true }
+        savedByUser: { type: boolean }
+    LichessPuzzle:
+      type: object
+      required: [puzzleId, fen, moves, rating]
+      properties:
+        puzzleId: { type: string }
+        fen:
+          type: string
+          description: FEN before the opponent's setup move, as in the Lichess dump
+        moves:
+          type: string
+          description: Space-separated UCI. First move is the opponent; the rest is the solution
+        rating: { type: integer }
+        ratingDeviation: { type: integer }
+        popularity: { type: integer }
+        nbPlays: { type: integer }
+        themes:
+          type: array
+          items: { type: string }
+        gameUrl: { type: string, nullable: true }
+        openingTags: { type: string, nullable: true }
+    ChallengeSet:
+      type: object
+      required: [puzzles]
+      properties:
+        id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        groupId: { type: string, format: uuid }
+        puzzles:
+          type: array
+          items: { $ref: '#/components/schemas/LichessPuzzle' }
+        timeLimitSeconds: { type: integer }
+      example:
+        {"timeLimitSeconds": 180, "puzzles": [{"puzzleId": "ciPYw", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 b - - 5 28", "moves": "d1d8 e6e8 c8d7 e8d8", "rating": 1161, "themes": ["skewer"]}]}
+    ChallengeAttempt:
+      type: object
+      required: [id, setId, correct, errors, timeSpentSeconds]
+      properties:
+        id: { type: string, format: uuid }
+        setId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        correct: { type: integer }
+        errors: { type: integer }
+        timeSpentSeconds: { type: integer }
+        finishedAt: { type: string, format: date-time }
+    LeaderboardEntry:
+      type: object
+      required: [userId, displayName, correct, errors, timeSpentSeconds, rank]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string }
+        groupId: { type: string, format: uuid }
+        groupCode: { type: string }
+        correct: { type: integer }
+        errors: { type: integer }
+        timeSpentSeconds: { type: integer }
+        rank: { type: integer }
+    CourseMove:
+      type: object
+      required: [san, uci]
+      properties:
+        san: { type: string }
+        uci: { type: string }
+        comment: { type: string, nullable: true }
+        key: { type: boolean }
+    CourseVariation:
+      type: object
+      required: [id, title, fen]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        fen: { type: string }
+        sideToMove: { type: string }
+        pgn: { type: string, nullable: true }
+        moves:
+          type: array
+          items: { $ref: '#/components/schemas/CourseMove' }
+        text: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true }
+        positionIds:
+          type: array
+          items: { type: string, format: uuid }
+    CourseChapter:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        variations:
+          type: array
+          items: { $ref: '#/components/schemas/CourseVariation' }
+    CourseCard:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        authorName: { type: string }
+        kind: { type: string }
+        color: { type: string }
+        language: { type: string }
+        ratingMin: { type: integer, nullable: true }
+        ratingMax: { type: integer, nullable: true }
+        coverUrl: { type: string, nullable: true }
+        tags:
+          type: array
+          items: { type: string }
+        estimatedMinutes: { type: integer }
+        premium: { type: boolean }
+        priceCents: { type: integer, format: int64, nullable: true }
+        chapterCount: { type: integer }
+        variationCount: { type: integer }
+        progressPercent: { type: integer }
+        status: { type: string }
+    VariationProgress:
+      type: object
+      required: [variationId, status]
+      properties:
+        variationId: { type: string, format: uuid }
+        status: { type: string }
+        trainedCount: { type: integer }
+        lastTrainedAt: { type: string, format: date-time, nullable: true }
+    CourseProgress:
+      type: object
+      required: [courseId, learned, total, percent]
+      properties:
+        courseId: { type: string, format: uuid }
+        learned: { type: integer }
+        total: { type: integer }
+        due: { type: integer }
+        percent: { type: integer }
+        variations:
+          type: array
+          items: { $ref: '#/components/schemas/VariationProgress' }
+    CoursePage:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string }
+        authorName: { type: string }
+        kind: { type: string }
+        color: { type: string }
+        language: { type: string }
+        ratingMin: { type: integer, nullable: true }
+        ratingMax: { type: integer, nullable: true }
+        coverUrl: { type: string, nullable: true }
+        tags:
+          type: array
+          items: { type: string }
+        estimatedMinutes: { type: integer }
+        premium: { type: boolean }
+        priceCents: { type: integer, format: int64, nullable: true }
+        chapterCount: { type: integer }
+        variationCount: { type: integer }
+        progressPercent: { type: integer }
+        status: { type: string }
+        chapters:
+          type: array
+          items: { $ref: '#/components/schemas/CourseChapter' }
+        progress: { $ref: '#/components/schemas/CourseProgress' }
+    CourseRequest:
+      type: object
+      required: [title, description]
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        title: { type: string }
+        description: { type: string }
+        authorName: { type: string }
+        kind: { type: string }
+        color: { type: string }
+        language: { type: string }
+        ratingMin: { type: integer, nullable: true }
+        ratingMax: { type: integer, nullable: true }
+        coverUrl: { type: string, nullable: true }
+        tags:
+          type: array
+          items: { type: string }
+        estimatedMinutes: { type: integer }
+        premium: { type: boolean }
+        priceCents: { type: integer, format: int64, nullable: true }
+        chapters:
+          type: array
+          items: { $ref: '#/components/schemas/CourseChapter' }
+        status: { type: string }
+    LearnCourseResponse:
+      type: object
+      required: [courseId, session]
+      properties:
+        courseId: { type: string, format: uuid }
+        chapterId: { type: string, format: uuid, nullable: true }
+        variationIds:
+          type: array
+          items: { type: string, format: uuid }
+        session: { $ref: '#/components/schemas/SessionResponse' }
+    IdeaResponse:
+      type: object
+      required: [id, date, title, body, fen, solution]
+      properties:
+        id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        title: { type: string }
+        body: { type: string }
+        videoId: { type: string, format: uuid, nullable: true }
+        authorName: { type: string }
+        fen: { type: string }
+        solution: { $ref: '#/components/schemas/SolutionTree' }
+        status: { type: string }
+    IdeaRequest:
+      type: object
+      required: [date, title, body]
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        date: { type: string, format: date }
+        title: { type: string }
+        body: { type: string }
+        videoId: { type: string, format: uuid, nullable: true }
+        authorName: { type: string }
+        fen: { type: string, nullable: true }
+        solution: { $ref: '#/components/schemas/SolutionTree' }
+        status: { type: string }
+    MasterGameResponse:
+      type: object
+      required: [id, title, theme, fen, solution]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        theme: { type: string }
+        style: { type: string, nullable: true }
+        durationMinutes: { type: integer }
+        videoId: { type: string, format: uuid, nullable: true }
+        fen: { type: string }
+        solution: { $ref: '#/components/schemas/SolutionTree' }
+        pgn: { type: string, nullable: true }
+        status: { type: string }
+    MasterGameRequest:
+      type: object
+      required: [title, theme]
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        title: { type: string }
+        theme: { type: string }
+        style: { type: string, nullable: true }
+        durationMinutes: { type: integer }
+        videoId: { type: string, format: uuid, nullable: true }
+        fen: { type: string, nullable: true }
+        solution: { $ref: '#/components/schemas/SolutionTree' }
+        pgn: { type: string, nullable: true }
+        status: { type: string }
+    SubscriptionResponse:
+      type: object
+      required: [id, userId, tier, status]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        tier: { type: string }
+        status: { type: string }
+        trialEndsAt: { type: string, format: date-time, nullable: true }
+        currentPeriodEnd: { type: string, format: date-time, nullable: true }
+        cancelAtPeriodEnd: { type: boolean }
+    PurchaseResponse:
+      type: object
+      required: [id, userId, courseId, amountCents]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        courseId: { type: string, format: uuid }
+        amountCents: { type: integer, format: int64 }
+        providerPaymentId: { type: string }
+        createdAt: { type: string, format: date-time }
+    CheckoutSession:
+      type: object
+      required: [id, url]
+      properties:
+        id: { type: string }
+        url: { type: string }
+    WebhookRequest:
+      type: object
+      properties:
+        provider: { type: string }
+        event: { type: string }
+        paymentId: { type: string }
+    AdminAnalyticsSnapshot:
+      type: object
+      required: [signups, dailyPlanCompletions, challengeCompletions, subscriptionConversions]
+      properties:
+        signups: { type: integer, format: int64 }
+        dailyPlanCompletions: { type: integer, format: int64 }
+        challengeCompletions: { type: integer, format: int64 }
+        subscriptionConversions: { type: integer, format: int64 }
+    AnalyticsEvent:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        userId: { type: string, format: uuid, nullable: true }
+        occurredAt: { type: string, format: date-time }
+    ThemeResponse:
+      type: object
+      required: [id, code, name]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        category: { type: string, nullable: true }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+    ThemeRequest:
+      type: object
+      required: [code, name]
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        category: { type: string, nullable: true }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+    RatingGroupResponse:
+      type: object
+      required: [id, code, name, minRating, maxRating, sortOrder]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        minRating: { type: integer }
+        maxRating: { type: integer }
+        sortOrder: { type: integer }
+    RatingGroupRequest:
+      type: object
+      required: [code, name, minRating, maxRating]
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        code: { type: string }
+        name: { type: string }
+        minRating: { type: integer }
+        maxRating: { type: integer }
+        sortOrder: { type: integer }
+    DailyPlanResponse:
+      type: object
+      required: [id, date, groupId, blocks, status, version]
+      properties:
+        id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        groupId: { type: string, format: uuid }
+        blocks:
+          type: array
+          items: { $ref: '#/components/schemas/PlanBlock' }
+        status: { type: string }
+        version: { type: integer }
+    PlanValidationWarning:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+    DailyPlanUpsertResponse:
+      type: object
+      required: [plan]
+      properties:
+        plan: { $ref: '#/components/schemas/DailyPlanResponse' }
+        warnings:
+          type: array
+          items: { $ref: '#/components/schemas/PlanValidationWarning' }
+    UpsertDailyPlanRequest:
+      type: object
+      required: [date, groupId, blocks]
+      properties:
+        date: { type: string, format: date }
+        groupId: { type: string, format: uuid }
+        blocks:
+          type: array
+          items: { $ref: '#/components/schemas/PlanBlock' }
+    DailyThemeSchedule:
+      type: object
+      required: [id, date, themeIds]
+      properties:
+        id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        groupId: { type: string, format: uuid, nullable: true }
+        themeIds:
+          type: array
+          items: { type: string, format: uuid }
+    DailyThemesRequest:
+      type: object
+      required: [themeIds]
+      properties:
+        themeIds:
+          type: array
+          items: { type: string, format: uuid }
+    WeeklyPlanResponse:
+      type: object
+      required: [id, weekStart]
+      properties:
+        id: { type: string, format: uuid }
+        weekStart: { type: string, format: date }
+        groupId: { type: string, format: uuid, nullable: true }
+        userId: { type: string, format: uuid, nullable: true }
+        focus: { type: string, nullable: true }
+        dailyPlanIds:
+          type: array
+          items: { type: string, format: uuid }
+        personal: { type: boolean }
+    WeeklyPlanRequest:
+      type: object
+      required: [weekStart]
+      properties:
+        weekStart: { type: string, format: date }
+        groupId: { type: string, format: uuid, nullable: true }
+        focusThemeId: { type: string, format: uuid, nullable: true }
+        userId: { type: string, format: uuid, nullable: true }
+    PlanBudgetSlot:
+      type: object
+      required: [themeId, count]
+      properties:
+        themeId: { type: string, format: uuid }
+        count: { type: integer }
+    PlanBudgetResponse:
+      type: object
+      required: [id, timeBudget, slots]
+      properties:
+        id: { type: string, format: uuid }
+        groupId: { type: string, format: uuid, nullable: true }
+        focusThemeId: { type: string, format: uuid, nullable: true }
+        timeBudget: { type: string }
+        slots:
+          type: array
+          items: { $ref: '#/components/schemas/PlanBudgetSlot' }
+    PlanBudgetRequest:
+      type: object
+      required: [timeBudget, slots]
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        groupId: { type: string, format: uuid, nullable: true }
+        focusThemeId: { type: string, format: uuid, nullable: true }
+        timeBudget: { type: string }
+        slots:
+          type: array
+          items: { $ref: '#/components/schemas/PlanBudgetSlot' }
+    ProgressSnapshot:
+      type: object
+      required: [trainingDays30, positions30, streak, trainingRating, masteredCount, dueReviewCount]
+      properties:
+        trainingDays30: { type: integer }
+        positions30: { type: integer }
+        streak: { type: integer }
+        trainingRating: { type: number }
+        masteredCount: { type: integer }
+        dueReviewCount: { type: integer }
+    NextTaskResponse:
+      type: object
+      required: [themeId, themeCode, themeName, position]
+      properties:
+        themeId: { type: string, format: uuid }
+        themeCode: { type: string }
+        themeName: { type: string }
+        position: { $ref: '#/components/schemas/PositionResponse' }
+    RatingMeResponse:
+      type: object
+      required: [trainingRating, ratedPositionsCount]
+      properties:
+        trainingRating: { type: number }
+        ratedPositionsCount: { type: integer }
+        history:
+          type: array
+          items: { $ref: '#/components/schemas/RatingChange' }
+    RatingChange:
+      type: object
+      properties:
+        positionId: { type: string, format: uuid }
+        ratingBefore: { type: number }
+        ratingAfter: { type: number }
+        delta: { type: number }
+        actual: { type: number }
+        at: { type: string, format: date-time }
+    DiagnosticResult:
+      type: object
+      properties:
+        trainingRating: { type: number }
+        groupCode: { type: string, nullable: true }
+        strengths:
+          type: array
+          items: { type: string }
+        growthAreas:
+          type: array
+          items: { type: string }
+        calibrationProgress: { type: string }
