@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form';
+import { useLocation } from 'wouter';
 import { useAuth } from '@/features/auth/use-auth';
 import { EMAIL_RE, PASSWORD_MIN } from '@/constants';
 import { ApiError } from '@/lib/api';
@@ -15,6 +16,7 @@ type RootServerError = { serverError?: { message?: string } };
 
 export function useRegisterForm() {
   const { register: registerUser } = useAuth();
+  const [, navigate] = useLocation();
   const {
     register,
     handleSubmit,
@@ -33,6 +35,8 @@ export function useRegisterForm() {
         password: values.password,
         displayName: values.displayName.trim() || undefined,
       });
+      
+      navigate('/onboarding/free');
     } catch (err) {
       
       setError('root.serverError', {

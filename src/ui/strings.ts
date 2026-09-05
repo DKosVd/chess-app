@@ -28,6 +28,10 @@ export const STR = {
     stubText:
       'Здесь появится главная FREE (быстрый тренинг + прогресс и стрик) и LITE (план на день). Следующий шаг Фазы 1.',
     evalNote: 'Мир «Eval»: токены заведены, следующий шаг — данные и экраны.',
+    onboardingPinTitle: 'Настроить профиль',
+    onboardingPinText:
+      'Расскажи о рейтинге и бюджете времени — и тренировки будут собраны под тебя.',
+    onboardingPinCta: 'Пройти настройку',
   },
 
   training: {
@@ -36,9 +40,50 @@ export const STR = {
   },
 
   onboarding: {
-    title: 'Онбординг',
-    stubText:
-      'Экран «калибровки» (рейтинг, бюджет времени, цель) появится на следующем шаге Фазы 1.',
+    kicker: 'Настройка профиля',
+    title: 'Калибровка под тебя',
+    lead: 'Минута — и тренировки будут собраны под твой уровень и бюджет времени.',
+    skip: 'Пропустить — заполнить позже',
+    ratingTitle: 'Рейтинг',
+    ratingHint: 'От него зависит стартовая группа и сложность плана.',
+    ratingLabel: 'Твой рейтинг',
+    ratingPlaceholder: 'Например, 1500',
+    noRating: 'Не знаю / нет рейтинга',
+    sourceLabel: 'Откуда рейтинг',
+    sourceOptions: {
+      self: 'Самооценка',
+      chesscom: 'chess.com',
+      lichess: 'Lichess',
+    },
+    budgetTitle: 'Сколько готов(а) тренироваться в день',
+    budgetOptions: {
+      M20_30: '20–30 мин',
+      M30_45: '30–45 мин',
+      M45_60: '45–60 мин',
+      M60_90: '60–90 мин',
+      M90_PLUS: '90+ мин',
+    },
+    goalTitle: 'Главная цель',
+    goalPresets: {
+      rating: 'Поднять рейтинг',
+      shape: 'Вернуться в форму',
+      tournament: 'Подготовка к турниру',
+      maintain: 'Держать форму',
+    },
+    goalCustom: 'Свой вариант',
+    goalCustomPlaceholder: 'Опиши свою цель…',
+    targetLabel: 'Целевой рейтинг (необязательно)',
+    nicksTitle: 'Ники (необязательно)',
+    chessComNickLabel: 'chess.com',
+    lichessNickLabel: 'Lichess',
+    submit: 'Собрать план',
+    errorRatingRequired: 'Укажи рейтинг или отметь «не знаю».',
+    errorRatingRange: 'Рейтинг — число от 400 до 3000.',
+    errorSource: 'Выбери источник рейтинга.',
+    errorBudget: 'Выбери бюджет времени.',
+    errorGoal: 'Выбери цель или напиши свою.',
+    doneTitle: 'Готово',
+    doneText: 'Профиль сохранён. План соберём под тебя.',
   },
 
   auth: {
