@@ -1,20 +1,10 @@
-import { useForm } from 'react-hook-form';
 import { Link } from 'wouter';
-import { useAuth } from '@/features/auth/use-auth';
-import { EMAIL_RE } from '@/constants';
-import { ApiError } from '@/lib/api';
+import { useLoginForm } from '@/features/auth/use-login-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { STR } from '@/ui/strings';
-
-interface LoginFormValues {
-  email: string;
-  password: string;
-}
-
-type RootServerError = { serverError?: { message?: string } };
 
 
 function LoginHeader() {
@@ -42,34 +32,18 @@ function LoginFooter() {
 
 
 function LoginBody() {
-  const { login } = useAuth();
   const {
     register,
-    handleSubmit,
-    setError,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginFormValues>({
-    defaultValues: { email: '', password: '' },
-  });
-
-  async function onSubmit(values: LoginFormValues) {
-    try {
-      await login({ email: values.email.trim(), password: values.password });
-    } catch (err) {
-      setError('root.serverError', {
-        type: 'server',
-        message:
-          err instanceof ApiError && err.status === 401
-            ? STR.auth.errorInvalidCredentials
-            : STR.auth.errorGeneric,
-      });
-    }
-  }
-
-  const serverError = (errors.root as RootServerError | undefined)?.serverError?.message;
+    onSubmit,
+    errors,
+    isSubmitting,
+    serverError,
+    emailRules,
+    passwordRules,
+  } = useLoginForm();
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="login-email">{STR.auth.emailLabel}</Label>
         <Input
@@ -79,10 +53,7 @@ function LoginBody() {
           autoCapitalize="none"
           spellCheck={false}
           aria-invalid={errors.email ? true : undefined}
-          {...register('email', {
-            required: STR.auth.errorRequired,
-            pattern: { value: EMAIL_RE, message: STR.auth.errorEmailFormat },
-          })}
+          {...register('email', emailRules)}
         />
         {errors.email?.message && (
           <p role="alert" className="text-sm text-danger">
@@ -98,7 +69,7 @@ function LoginBody() {
           type="password"
           autoComplete="current-password"
           aria-invalid={errors.password ? true : undefined}
-          {...register('password', { required: STR.auth.errorRequired })}
+          {...register('password', passwordRules)}
         />
         {errors.password?.message && (
           <p role="alert" className="text-sm text-danger">
