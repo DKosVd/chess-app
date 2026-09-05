@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { sessionApi } from '@/api/session';
 import type {
@@ -7,6 +7,7 @@ import type {
   TrainingCategory,
 } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
+import { DEFAULT_SESSION_VOLUME } from '@/features/session/constants';
 
 export type SessionMode = 'training' | 'daily';
 export type FlowPhase = 'picking' | 'starting' | 'running' | 'summary';
@@ -35,7 +36,7 @@ export function useSessionFlow(mode: SessionMode) {
   userIdRef.current = user?.id;
 
   const startTraining = useCallback(
-    async (category: TrainingCategory, volume = 10) => {
+    async (category: TrainingCategory, volume = DEFAULT_SESSION_VOLUME) => {
       setPhase('starting');
       attemptsRef.current = [];
       const s = await sessionApi.startTrainingRoom(category, volume);
@@ -58,6 +59,15 @@ export function useSessionFlow(mode: SessionMode) {
     setIndex(0);
     setPhase('running');
   }, []);
+
+  
+  const autoStartedRef = useRef(false);
+  useEffect(() => {
+    if (mode === 'daily' && !autoStartedRef.current) {
+      autoStartedRef.current = true;
+      void startDaily();
+    }
+  }, [mode, startDaily]);
 
   const complete = useCallback(async () => {
     const s = sessionRef.current;

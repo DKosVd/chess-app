@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Link, useSearch } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
-import { useSessionFlow } from '@/features/session/use-session-flow';
+import { usePickPanel } from '@/features/session/use-pick-panel';
+import {
+  useSessionFlow,
+  type SessionMode,
+} from '@/features/session/use-session-flow';
 import {
   FREE_TRAINING_CATEGORIES,
   SESSION_VOLUMES,
@@ -24,8 +27,7 @@ function PickPanel({
   categories: TrainingCategory[];
   onStart: (category: TrainingCategory, volume: number) => void;
 }) {
-  const [category, setCategory] = useState<TrainingCategory | null>(null);
-  const [volume, setVolume] = useState<number>(10);
+  const { category, volume, pickCategory, pickVolume } = usePickPanel();
 
   return (
     <Card className="max-w-lg">
@@ -42,7 +44,7 @@ function PickPanel({
                 key={c}
                 type="button"
                 aria-pressed={category === c}
-                onClick={() => setCategory(c)}
+                onClick={() => pickCategory(c)}
                 className={cn(
                   'rounded-md border px-3 py-2 text-sm transition-colors',
                   category === c
@@ -64,7 +66,7 @@ function PickPanel({
                 key={v}
                 type="button"
                 aria-pressed={volume === v}
-                onClick={() => setVolume(v)}
+                onClick={() => pickVolume(v)}
                 className={cn(
                   'rounded-md border px-3 py-2 text-sm transition-colors',
                   volume === v
@@ -131,69 +133,80 @@ function SummaryPanel({
 }
 
 
-export function TrainingRoomPage() {
-  const search = useSearch();
-  const isDaily = search.includes('mode=daily');
+function TrainingRoomHeader({ isDaily }: { isDaily: boolean }) {
+  return (
+    <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="max-w-xl">
+        <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
+          {STR.training.title}
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+          {isDaily ? STR.session.dailyTitle : STR.training.title}
+        </h1>
+      </div>
+      <Link
+        href={ROUTES.home}
+        className="shrink-0 text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+      >
+        {STR.session.backHome}
+      </Link>
+    </div>
+  );
+}
+
+
+function TrainingRoomBody({ mode }: { mode: SessionMode }) {
   const { user } = useAuth();
-  const flow = useSessionFlow(isDaily ? 'daily' : 'training');
+  const flow = useSessionFlow(mode);
 
   const categories =
     user?.tier === 'FREE' ? FREE_TRAINING_CATEGORIES : TRAINING_CATEGORIES;
 
-  
-  useEffect(() => {
-    if (isDaily && flow.phase === 'starting' && !flow.session) {
-      void flow.startDaily();
-    }
-  }, [isDaily, flow.phase, flow.session, flow]);
+  if (flow.phase === 'picking') {
+    return (
+      <PickPanel
+        categories={categories}
+        onStart={(category, volume) => void flow.startTraining(category, volume)}
+      />
+    );
+  }
 
-  const title = isDaily ? STR.session.dailyTitle : STR.training.title;
+  if (flow.phase === 'starting') return <RouteLoading />;
+
+  if (flow.phase === 'running' && flow.session) {
+    return (
+      <PositionPlayer
+        key={`${flow.session.id}-${flow.index}`}
+        positionId={flow.session.positionIds[flow.index]}
+        index={flow.index}
+        total={flow.total}
+        onAttempt={(attempt) => flow.onAttempt(attempt)}
+      />
+    );
+  }
+
+  if (flow.phase === 'summary' && flow.summary) {
+    return (
+      <SummaryPanel
+        solved={flow.summary.solved}
+        total={flow.summary.total}
+        skipped={flow.summary.skipped}
+      />
+    );
+  }
+
+  return null;
+}
+
+
+export function TrainingRoomPage() {
+  const search = useSearch();
+  const isDaily = new URLSearchParams(search).get('mode') === 'daily';
 
   return (
     <div className="flex flex-col gap-6 py-4 sm:py-6">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-xl">
-          <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-            {STR.training.title}
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            {title}
-          </h1>
-        </div>
-        <Link
-          href={ROUTES.home}
-          className="shrink-0 text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
-        >
-          {STR.session.backHome}
-        </Link>
-      </div>
-
-      {flow.phase === 'picking' && (
-        <PickPanel
-          categories={categories}
-          onStart={(category, volume) => void flow.startTraining(category, volume)}
-        />
-      )}
-
-      {flow.phase === 'starting' && <RouteLoading />}
-
-      {flow.phase === 'running' && flow.session && (
-        <PositionPlayer
-          key={`${flow.session.id}-${flow.index}`}
-          positionId={flow.session.positionIds[flow.index]}
-          index={flow.index}
-          total={flow.total}
-          onAttempt={(attempt) => flow.onAttempt(attempt)}
-        />
-      )}
-
-      {flow.phase === 'summary' && flow.summary && (
-        <SummaryPanel
-          solved={flow.summary.solved}
-          total={flow.summary.total}
-          skipped={flow.summary.skipped}
-        />
-      )}
+      <TrainingRoomHeader isDaily={isDaily} />
+      <TrainingRoomBody mode={isDaily ? 'daily' : 'training'} />
     </div>
   );
 }
