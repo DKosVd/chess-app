@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'wouter';
 import { useAuth } from '@/features/auth/use-auth';
@@ -15,6 +16,32 @@ interface LoginFormValues {
 }
 
 type RootServerError = { serverError?: { message?: string } };
+
+
+const LoginHeader = memo(function LoginHeader() {
+  return (
+    <CardHeader>
+      <CardTitle>{STR.auth.loginTitle}</CardTitle>
+      <CardDescription>{STR.auth.loginHint}</CardDescription>
+    </CardHeader>
+  );
+});
+LoginHeader.displayName = 'LoginHeader';
+
+
+const LoginFooter = memo(function LoginFooter() {
+  return (
+    <p className="mt-5 text-center">
+      <Link
+        href="/register"
+        className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+      >
+        {STR.auth.toRegister}
+      </Link>
+    </p>
+  );
+});
+LoginFooter.displayName = 'LoginFooter';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -51,10 +78,7 @@ export function LoginPage() {
   return (
     <div className="mx-auto flex max-w-sm flex-col py-8">
       <Card>
-        <CardHeader>
-          <CardTitle>{STR.auth.loginTitle}</CardTitle>
-          <CardDescription>{STR.auth.loginHint}</CardDescription>
-        </CardHeader>
+        <LoginHeader />
         <CardContent>
           <form
             onSubmit={handleSubmit(onSubmit)}
@@ -110,14 +134,7 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <p className="mt-5 text-center">
-            <Link
-              href="/register"
-              className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
-            >
-              {STR.auth.toRegister}
-            </Link>
-          </p>
+          <LoginFooter />
         </CardContent>
       </Card>
     </div>
