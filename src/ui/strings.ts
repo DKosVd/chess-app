@@ -81,6 +81,22 @@ export const STR = {
     },
   },
 
+  analysis: {
+    title: 'Анализ движка',
+    searching: 'Движок считает…',
+    depthLabel: 'глубина',
+    scoreLabel: 'Оценка',
+    bestLine: 'Лучшая линия',
+    whiteAdvantage: 'в пользу белых',
+    blackAdvantage: 'в пользу чёрных',
+    equal: 'равная позиция',
+    mateIn: 'мат через',
+    mateFor: 'в пользу',
+    unsupported: 'Движок недоступен в этом браузере.',
+    error: 'Не удалось запустить анализ.',
+    next: 'Дальше',
+  },
+
   onboarding: {
     kicker: 'Настройка профиля',
     title: 'Калибровка под тебя',
