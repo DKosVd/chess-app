@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link, useSearch } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
@@ -139,8 +139,8 @@ function SummaryPanel({
 
 
 export function TrainingRoomPage() {
-  const [location] = useLocation();
-  const isDaily = location.includes('mode=daily');
+  const search = useSearch();
+  const isDaily = search.includes('mode=daily');
   const { user } = useAuth();
   const flow = useSessionFlow(isDaily ? 'daily' : 'training');
 
