@@ -20,7 +20,17 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
-function PickPanel({
+function PickHeader() {
+  return (
+    <CardHeader>
+      <CardTitle>{STR.session.pickTitle}</CardTitle>
+      <CardDescription>{STR.session.pickHint}</CardDescription>
+    </CardHeader>
+  );
+}
+
+
+function PickBody({
   categories,
   onStart,
 }: {
@@ -30,63 +40,75 @@ function PickPanel({
   const { category, volume, pickCategory, pickVolume } = usePickPanel();
 
   return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2.5">
+        <p className="text-sm font-medium text-ink">{STR.training.title}</p>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={category === c}
+              onClick={() => pickCategory(c)}
+              className={cn(
+                'rounded-md border px-3 py-2 text-sm transition-colors',
+                category === c
+                  ? 'border-primary bg-primary text-ink-on-primary'
+                  : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+              )}
+            >
+              {STR.session.categoryLabels[c]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2.5">
+        <p className="text-sm font-medium text-ink">{STR.session.volumeLabel}</p>
+        <div className="flex flex-wrap gap-2">
+          {SESSION_VOLUMES.map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={volume === v}
+              onClick={() => pickVolume(v)}
+              className={cn(
+                'rounded-md border px-3 py-2 text-sm transition-colors',
+                volume === v
+                  ? 'border-primary bg-primary text-ink-on-primary'
+                  : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+              )}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <Button
+        type="button"
+        disabled={!category}
+        onClick={() => category && onStart(category, volume)}
+      >
+        {STR.session.start}
+      </Button>
+    </div>
+  );
+}
+
+
+function PickPanel({
+  categories,
+  onStart,
+}: {
+  categories: TrainingCategory[];
+  onStart: (category: TrainingCategory, volume: number) => void;
+}) {
+  return (
     <Card className="max-w-lg">
-      <CardHeader>
-        <CardTitle>{STR.session.pickTitle}</CardTitle>
-        <CardDescription>{STR.session.pickHint}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2.5">
-          <p className="text-sm font-medium text-ink">{STR.training.title}</p>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={category === c}
-                onClick={() => pickCategory(c)}
-                className={cn(
-                  'rounded-md border px-3 py-2 text-sm transition-colors',
-                  category === c
-                    ? 'border-primary bg-primary text-ink-on-primary'
-                    : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
-                )}
-              >
-                {STR.session.categoryLabels[c]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2.5">
-          <p className="text-sm font-medium text-ink">{STR.session.volumeLabel}</p>
-          <div className="flex flex-wrap gap-2">
-            {SESSION_VOLUMES.map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={volume === v}
-                onClick={() => pickVolume(v)}
-                className={cn(
-                  'rounded-md border px-3 py-2 text-sm transition-colors',
-                  volume === v
-                    ? 'border-primary bg-primary text-ink-on-primary'
-                    : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
-                )}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <Button
-          type="button"
-          disabled={!category}
-          onClick={() => category && onStart(category, volume)}
-        >
-          {STR.session.start}
-        </Button>
+      <PickHeader />
+      <CardContent>
+        <PickBody categories={categories} onStart={onStart} />
       </CardContent>
     </Card>
   );
