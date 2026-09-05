@@ -2,6 +2,7 @@ import { Chessboard, ChessboardProvider } from 'react-chessboard';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
+import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
 import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
 import type { SolvedAttempt } from '@/features/session/position-solver';
@@ -44,8 +45,19 @@ function PositionBoardBody({
   position: Position;
   onAttempt: (attempt: SolvedAttempt) => void;
 }) {
-  const { fen, feedback, pending, makeDrop, hintPiece, hintMove, skip, squareStyles } =
-    usePositionSolve(position, onAttempt);
+  const {
+    fen,
+    feedback,
+    pending,
+    makeDrop,
+    hintPiece,
+    hintMove,
+    skip,
+    squareStyles,
+    analysisStatus,
+    analysisEval,
+    advanceNow,
+  } = usePositionSolve(position, onAttempt);
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
@@ -70,18 +82,31 @@ function PositionBoardBody({
 
       <div className="flex w-full flex-col gap-3 lg:w-56">
         {pending ? (
-          <p
-            className={cn(
-              'rounded-md border border-border-strong px-3 py-2 text-sm font-medium',
-              pending.result === 'SKIPPED'
-                ? 'text-ink-muted'
-                : 'bg-success/10 text-success',
-            )}
-          >
-            {pending.result === 'SKIPPED'
-              ? STR.session.skippedText
-              : STR.session.solvedText}
-          </p>
+          pending.result === 'SKIPPED' ? (
+            <p
+              className={cn(
+                'rounded-md border border-border-strong px-3 py-2 text-sm font-medium text-ink-muted',
+              )}
+            >
+              {STR.session.skippedText}
+            </p>
+          ) : (
+            <>
+              <p
+                className={cn(
+                  'rounded-md border border-border-strong px-3 py-2 text-sm font-medium bg-success/10 text-success',
+                )}
+              >
+                {STR.session.solvedText}
+              </p>
+              <EngineAnalysisPanel
+                fen={position.fen}
+                status={analysisStatus}
+                evaluation={analysisEval}
+                onNext={advanceNow}
+              />
+            </>
+          )
         ) : (
           <>
             {feedback === 'wrong' && (
