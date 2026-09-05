@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { useAuth } from '@/features/auth/use-auth';
-import { EMAIL_RE } from '@/constants';
+import { EMAIL_RE, HTTP_STATUS, ROOT_SERVER_ERROR } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { STR } from '@/ui/strings';
 
@@ -29,10 +29,10 @@ export function useLoginForm() {
     try {
       await login({ email: values.email.trim(), password: values.password });
     } catch (err) {
-      setError('root.serverError', {
+      setError(ROOT_SERVER_ERROR, {
         type: 'server',
         message:
-          err instanceof ApiError && err.status === 401
+          err instanceof ApiError && err.status === HTTP_STATUS.UNAUTHORIZED
             ? STR.auth.errorInvalidCredentials
             : STR.auth.errorGeneric,
       });

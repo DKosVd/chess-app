@@ -17,6 +17,7 @@ import {
   type TimeBudget,
 } from '@/features/onboarding/constants';
 import { cn } from '@/lib/cn';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
@@ -244,7 +245,7 @@ export function OnboardingPage() {
           <p className="mt-2 text-base text-ink-muted">{STR.onboarding.lead}</p>
         </section>
         <Link
-          href="/"
+          href={ROUTES.home}
           className="shrink-0 text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
         >
           {STR.onboarding.skip}

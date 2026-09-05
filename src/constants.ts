@@ -5,3 +5,13 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 
 export const PASSWORD_MIN = 8;
+
+
+export const HTTP_STATUS = {
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  CONFLICT: 409,
+} as const;
+
+
+export const ROOT_SERVER_ERROR = 'root.serverError';

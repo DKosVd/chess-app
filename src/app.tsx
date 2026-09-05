@@ -4,6 +4,7 @@ import { AppShell } from '@/components/app-shell';
 import { RouteLoading } from '@/components/route-loading';
 import { GuestOnly, RequireAuth } from '@/features/auth/route-guards';
 import { NotFoundPage } from '@/pages/not-found-page';
+import { ROUTES } from '@/routes';
 
 
 
@@ -23,28 +24,28 @@ export function App() {
     <AppShell>
       <Suspense fallback={<RouteLoading />}>
         <Switch>
-          <Route path="/login">
+          <Route path={ROUTES.login}>
             {() => (
               <GuestOnly>
                 <LoginPage />
               </GuestOnly>
             )}
           </Route>
-          <Route path="/register">
+          <Route path={ROUTES.register}>
             {() => (
               <GuestOnly>
                 <RegisterPage />
               </GuestOnly>
             )}
           </Route>
-          <Route path="/onboarding/free">
+          <Route path={ROUTES.onboardingFree}>
             {() => (
               <RequireAuth>
                 <OnboardingPage />
               </RequireAuth>
             )}
           </Route>
-          <Route path="/">
+          <Route path={ROUTES.home}>
             {() => (
               <RequireAuth>
                 <HomePage />

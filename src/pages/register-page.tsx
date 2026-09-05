@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
@@ -21,7 +22,7 @@ function RegisterFooter() {
   return (
     <p className="mt-5 text-center">
       <Link
-        href="/login"
+        href={ROUTES.login}
         className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
       >
         {STR.auth.toLogin}

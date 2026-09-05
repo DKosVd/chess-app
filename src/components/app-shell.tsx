@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/use-auth';
 import { cn } from '@/lib/cn';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
@@ -29,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
-            href="/"
+            href={ROUTES.home}
             aria-label={STR.shell.mark}
             className="flex items-center gap-2.5 rounded-md"
           >
@@ -63,13 +64,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             ) : (
               <>
                 <Link
-                  href="/login"
+                  href={ROUTES.login}
                   className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
                 >
                   {STR.nav.login}
                 </Link>
                 <Link
-                  href="/register"
+                  href={ROUTES.register}
                   className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
                 >
                   {STR.nav.register}

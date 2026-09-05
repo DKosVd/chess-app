@@ -1,8 +1,9 @@
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'wouter';
 import { useAuth } from '@/features/auth/use-auth';
-import { EMAIL_RE, PASSWORD_MIN } from '@/constants';
+import { EMAIL_RE, HTTP_STATUS, PASSWORD_MIN, ROOT_SERVER_ERROR } from '@/constants';
 import { ApiError } from '@/lib/api';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 export interface RegisterFormValues {
@@ -36,13 +37,13 @@ export function useRegisterForm() {
         displayName: values.displayName.trim() || undefined,
       });
       
-      navigate('/onboarding/free');
+      navigate(ROUTES.onboardingFree);
     } catch (err) {
       
-      setError('root.serverError', {
+      setError(ROOT_SERVER_ERROR, {
         type: 'server',
         message:
-          err instanceof ApiError && err.status === 409
+          err instanceof ApiError && err.status === HTTP_STATUS.CONFLICT
             ? STR.auth.errorEmailTaken
             : STR.auth.errorGeneric,
       });

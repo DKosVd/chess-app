@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api';
+import { HTTP_STATUS } from '@/constants';
 import type {
   AuthTokens,
   LoginInput,
@@ -96,7 +97,7 @@ function toUserView(user: MockUser): User {
 }
 
 function unauthorized(): never {
-  throw new ApiError('Unauthorized', 401);
+  throw new ApiError('Unauthorized', HTTP_STATUS.UNAUTHORIZED);
 }
 
 export const authMock = {
@@ -110,7 +111,7 @@ export const authMock = {
 
   async register(input: RegisterInput): Promise<AuthTokens> {
     if (findByEmail(input.email)) {
-      throw new ApiError('Email already registered', 409, 'email_exists');
+      throw new ApiError('Email already registered', HTTP_STATUS.CONFLICT, 'email_exists');
     }
     const user: MockUser = {
       id: crypto.randomUUID(),

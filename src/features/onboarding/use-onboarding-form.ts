@@ -2,6 +2,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'wouter';
 import { onboardingApi } from '@/api/onboarding';
 import { useAuth } from '@/features/auth/use-auth';
+import { ROOT_SERVER_ERROR } from '@/constants';
 import {
   GOAL_CUSTOM,
   RATING_MAX,
@@ -11,6 +12,7 @@ import {
   type TimeBudget,
 } from '@/features/onboarding/constants';
 import { markOnboardingDone } from '@/features/onboarding/onboarding-status';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 export interface OnboardingFormValues {
@@ -96,9 +98,9 @@ export function useOnboardingForm() {
       if (user) {
         markOnboardingDone(user.id);
       }
-      navigate('/');
+      navigate(ROUTES.home);
     } catch {
-      setError('root.serverError', {
+      setError(ROOT_SERVER_ERROR, {
         type: 'server',
         message: STR.auth.errorGeneric,
       });

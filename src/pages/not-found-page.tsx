@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 export function NotFoundPage() {
@@ -13,7 +14,7 @@ export function NotFoundPage() {
         {STR.notFound.text}
       </h1>
       <Link
-        href="/"
+        href={ROUTES.home}
         className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
       >
         {STR.notFound.backHome}

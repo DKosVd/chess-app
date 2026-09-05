@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useAuth } from '@/features/auth/use-auth';
 import { isOnboardingDone } from '@/features/onboarding/onboarding-status';
 import { cn } from '@/lib/cn';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 export function HomePage() {
@@ -31,7 +32,7 @@ export function HomePage() {
           </CardHeader>
           <CardContent>
             <Link
-              href="/onboarding/free"
+              href={ROUTES.onboardingFree}
               className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
             >
               {STR.home.onboardingPinCta}
