@@ -53,5 +53,6 @@ export const STR = {
 
   common: {
     backHome: 'На главную',
+    loading: 'Загрузка…',
   },
 } as const;
