@@ -1,8 +1,8 @@
 import {
   ENGINE_DEPTH,
   ENGINE_MAX_DEPTH,
-  ENGINE_SCRIPT_URL,
   ENGINE_TIMEOUT_MS,
+  ENGINE_WORKER_URL,
 } from '@/features/engine/constants';
 
 
@@ -22,77 +22,50 @@ export interface EngineEval {
 export class EngineError extends Error {}
 export class EngineUnsupportedError extends EngineError {}
 
-interface StockfishEngine {
-  addMessageListener: (listener: (line: string) => void) => void;
-  postMessage: (command: string) => void;
-}
-
-type StockfishFactory = () => Promise<StockfishEngine>;
-
-let engine: StockfishEngine | null = null;
-let engineLoading: Promise<StockfishEngine> | null = null;
+let worker: Worker | null = null;
+let workerReady: Promise<Worker> | null = null;
 
 let activeHandler: ((line: string) => void) | null = null;
 
 
 export function isEngineSupported(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    window.crossOriginIsolated === true &&
-    typeof SharedArrayBuffer === 'function' &&
-    typeof Atomics === 'object'
-  );
+  return typeof window !== 'undefined' && typeof Worker === 'function';
 }
 
-function loadScript(src: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new EngineError(`Не удалось загрузить движок: ${src}`));
-    document.head.appendChild(script);
-  });
-}
 
-function initEngine(sf: StockfishEngine): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const timer = window.setTimeout(
-      () => reject(new EngineError('Движок не ответил (isready)')),
-      5000,
-    );
-    sf.addMessageListener((line) => {
-      if (line === 'readyok') {
-        window.clearTimeout(timer);
-        resolve();
-      }
-    });
-    sf.postMessage('uci');
-    sf.postMessage('isready');
-  });
-}
-
-async function ensureEngine(): Promise<StockfishEngine> {
-  if (engine) return engine;
-  if (!isEngineSupported()) throw new EngineUnsupportedError();
-  if (!engineLoading) {
-    engineLoading = (async () => {
-      const win = window as unknown as { Stockfish?: StockfishFactory };
-      await loadScript(ENGINE_SCRIPT_URL);
-      const factory = win.Stockfish;
-      if (typeof factory !== 'function') {
-        throw new EngineError('Фабрика Stockfish не найдена');
-      }
-      const sf = await factory();
-      sf.addMessageListener((line) => activeHandler?.(line));
-      await initEngine(sf);
-      engine = sf;
-      return sf;
+function ensureWorker(): Promise<Worker> {
+  if (worker) return Promise.resolve(worker);
+  if (!isEngineSupported()) return Promise.reject(new EngineUnsupportedError());
+  if (!workerReady) {
+    workerReady = (async () => {
+      const w = new Worker(ENGINE_WORKER_URL);
+      let gotUciOk = false;
+      const timer = window.setTimeout(() => w.terminate(), ENGINE_TIMEOUT_MS);
+      await new Promise<void>((resolve, reject) => {
+        const fail = () => {
+          window.clearTimeout(timer);
+          reject(new EngineError('Ошибка worker движка'));
+        };
+        w.addEventListener('message', (e) => {
+          const line = String(e.data);
+          if (!gotUciOk && line === 'uciok') {
+            gotUciOk = true;
+            window.clearTimeout(timer);
+            resolve();
+          }
+          activeHandler?.(line);
+        });
+        w.addEventListener('error', fail);
+        w.postMessage('uci');
+      });
+      worker = w;
+      return w;
     })().catch((err) => {
-      engineLoading = null;
+      workerReady = null;
       throw err;
     });
   }
-  return engineLoading;
+  return workerReady;
 }
 
 function parseInfoLine(
@@ -134,7 +107,7 @@ export function analyzePosition({ fen, depth = ENGINE_DEPTH, onProgress }: Analy
   const safeDepth = Math.min(Math.max(1, depth), ENGINE_MAX_DEPTH);
 
   const promise = (async () => {
-    const sf = await ensureEngine();
+    const w = await ensureWorker();
     return new Promise<EngineEval>((resolve) => {
       let best: EngineEval = { score: null, depth: 0, pv: [] };
 
@@ -152,17 +125,17 @@ export function analyzePosition({ fen, depth = ENGINE_DEPTH, onProgress }: Analy
         }
       };
 
-      const timeout = window.setTimeout(() => sf.postMessage('stop'), ENGINE_TIMEOUT_MS);
+      const timeout = window.setTimeout(() => w.postMessage('stop'), ENGINE_TIMEOUT_MS);
       activeHandler = onMessage;
-      sf.postMessage(`position fen ${fen}`);
-      sf.postMessage(`go depth ${safeDepth}`);
+      w.postMessage(`position fen ${fen}`);
+      w.postMessage(`go depth ${safeDepth}`);
     });
   })();
 
   return {
     promise,
     cancel: () => {
-      if (engine) engine.postMessage('stop');
+      if (worker) worker.postMessage('stop');
     },
   };
 }
