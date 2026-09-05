@@ -22,9 +22,7 @@ export function HomePage() {
         <CardContent>
           <div className="flex items-center gap-3 rounded-md border border-dashed border-border-strong bg-surface-2/40 px-4 py-3">
             <span className="eval-bar h-8 w-1 shrink-0 rounded-full" aria-hidden="true" />
-            <p className="text-sm text-ink-muted">
-              Мир «Eval»: токены заведены, следующий шаг — данные и экраны.
-            </p>
+            <p className="text-sm text-ink-muted">{STR.home.evalNote}</p>
           </div>
         </CardContent>
       </Card>

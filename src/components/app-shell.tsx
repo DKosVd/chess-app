@@ -35,7 +35,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-          <nav className="flex items-center gap-1.5" aria-label="Основная навигация">
+          <nav className="flex items-center gap-1.5" aria-label={STR.nav.mainAria}>
             <Link
               href="/login"
               className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
