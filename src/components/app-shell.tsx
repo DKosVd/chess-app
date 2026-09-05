@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { useAuth } from '@/features/auth/auth-context';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -20,6 +21,9 @@ function BrandMark() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { status, user, logout } = useAuth();
+  const isAuthed = status === 'authed' && user !== null;
+
   return (
     <div className="flex min-h-dvh flex-col bg-background text-ink">
       <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
@@ -36,18 +40,42 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           <nav className="flex items-center gap-1.5" aria-label={STR.nav.mainAria}>
-            <Link
-              href="/login"
-              className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
-            >
-              {STR.nav.login}
-            </Link>
-            <Link
-              href="/register"
-              className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-            >
-              {STR.nav.register}
-            </Link>
+            {isAuthed ? (
+              <>
+                <div
+                  aria-label={STR.auth.accountAria}
+                  className="flex items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5"
+                >
+                  <span className="max-w-44 truncate text-sm font-medium">
+                    {user!.displayName ?? user!.email}
+                  </span>
+                  <span
+                    aria-label={STR.auth.tierAria}
+                    className="rounded-sm bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-ink-muted uppercase"
+                  >
+                    {user!.tier}
+                  </span>
+                </div>
+                <Button variant="ghost" size="sm" onClick={logout}>
+                  {STR.nav.logout}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
+                >
+                  {STR.nav.login}
+                </Link>
+                <Link
+                  href="/register"
+                  className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
+                >
+                  {STR.nav.register}
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       </header>

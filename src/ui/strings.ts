@@ -10,12 +10,14 @@ export const STR = {
     dailyPlan: 'План на день',
     login: 'Войти',
     register: 'Регистрация',
+    logout: 'Выйти',
     mainAria: 'Основная навигация',
   },
 
   shell: {
     mark: 'Марка продукта',
     footer: 'Тренируйся короткими сессиями — рейтинг растёт от регулярности.',
+    userAria: 'Пользователь',
   },
 
   home: {
@@ -42,7 +44,23 @@ export const STR = {
   auth: {
     loginTitle: 'Вход',
     registerTitle: 'Регистрация',
-    stubText: 'Auth-модуль появится на следующем шаге Фазы 1.',
+    emailLabel: 'Email',
+    passwordLabel: 'Пароль',
+    displayNameLabel: 'Имя (необязательно)',
+    loginSubmit: 'Войти',
+    registerSubmit: 'Создать аккаунт',
+    registerHint: 'Начните с бесплатного аккаунта — план соберём после короткого онбординга.',
+    loginHint:
+      'Демо-доступы: lite@chess.local, free@chess.local · пароль password123',
+    toLogin: 'Уже есть аккаунт? Войти',
+    toRegister: 'Нет аккаунта? Зарегистрироваться',
+    errorInvalidCredentials: 'Неверный email или пароль.',
+    errorEmailTaken: 'Этот email уже зарегистрирован.',
+    errorGeneric: 'Не удалось выполнить запрос. Попробуйте ещё раз.',
+    errorEmailFormat: 'Введите корректный email.',
+    errorPasswordLength: 'Пароль — минимум 8 символов.',
+    accountAria: 'Профиль',
+    tierAria: 'Тариф',
   },
 
   notFound: {
