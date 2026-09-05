@@ -53,6 +53,34 @@ export const STR = {
     stubText: 'Сессионный плеер на SolutionTree появится на следующем шаге Фазы 1.',
   },
 
+  session: {
+    pickTitle: 'Что тренируем?',
+    pickHint: 'Выбери категорию — подберём задачи под твой уровень.',
+    volumeLabel: 'Объём',
+    start: 'Начать сессию',
+    dailyTitle: 'План на день',
+    wrongText: 'Неверный ход — попробуй ещё.',
+    solvedText: 'Верно!',
+    skippedText: 'Пропущено',
+    hintPiece: 'Подсказка: фигура',
+    hintMove: 'Показать ход',
+    skip: 'Пропустить',
+    loadError: 'Не удалось загрузить позицию.',
+    summaryTitle: 'Сессия завершена',
+    summarySolved: 'решено',
+    summarySkipped: 'пропущено',
+    summaryPositions: 'позиций',
+    backHome: 'На главную',
+    again: 'Ещё раз',
+    categoryLabels: {
+      TACTICS: 'Тактика',
+      CALCULATION: 'Расчёт',
+      STRATEGY: 'Стратегия',
+      DEFENSE: 'Защита',
+      ENDGAME: 'Эндшпиль',
+    },
+  },
+
   onboarding: {
     kicker: 'Настройка профиля',
     title: 'Калибровка под тебя',
@@ -132,5 +160,6 @@ export const STR = {
   common: {
     backHome: 'На главную',
     loading: 'Загрузка…',
+    retry: 'Повторить',
   },
 } as const;

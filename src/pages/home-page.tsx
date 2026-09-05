@@ -166,7 +166,7 @@ function PlanBody({ plan }: { plan: DailyPlan }) {
         {plan.plannedCount} {STR.home.labels.planned} · {plan.date}
       </p>
       <Link
-        href={ROUTES.trainingRoom}
+        href={`${ROUTES.trainingRoom}?mode=daily`}
         className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
       >
         {STR.home.planStart}

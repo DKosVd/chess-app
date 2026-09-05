@@ -1,0 +1,120 @@
+import { useCallback, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { sessionApi } from '@/api/session';
+import type {
+  Session,
+  SessionAttempt,
+  TrainingCategory,
+} from '@/api/session';
+import { useAuth } from '@/features/auth/use-auth';
+
+export type SessionMode = 'training' | 'daily';
+export type FlowPhase = 'picking' | 'starting' | 'running' | 'summary';
+
+export interface SessionSummary {
+  total: number;
+  solved: number;
+  skipped: number;
+}
+
+
+export function useSessionFlow(mode: SessionMode) {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const [phase, setPhase] = useState<FlowPhase>(mode === 'daily' ? 'starting' : 'picking');
+  const [session, setSession] = useState<Session | null>(null);
+  const [index, setIndex] = useState(0);
+  const [summary, setSummary] = useState<SessionSummary | null>(null);
+
+  const sessionRef = useRef<Session | null>(null);
+  const indexRef = useRef(0);
+  const attemptsRef = useRef<SessionAttempt[]>([]);
+
+  const userIdRef = useRef(user?.id);
+  userIdRef.current = user?.id;
+
+  const startTraining = useCallback(
+    async (category: TrainingCategory, volume = 10) => {
+      setPhase('starting');
+      attemptsRef.current = [];
+      const s = await sessionApi.startTrainingRoom(category, volume);
+      sessionRef.current = s;
+      indexRef.current = 0;
+      setSession(s);
+      setIndex(0);
+      setPhase('running');
+    },
+    [],
+  );
+
+  const startDaily = useCallback(async () => {
+    setPhase('starting');
+    attemptsRef.current = [];
+    const s = await sessionApi.startDailyPlan();
+    sessionRef.current = s;
+    indexRef.current = 0;
+    setSession(s);
+    setIndex(0);
+    setPhase('running');
+  }, []);
+
+  const complete = useCallback(async () => {
+    const s = sessionRef.current;
+    if (!s) return;
+    const result = await sessionApi.complete(s.id, attemptsRef.current);
+    sessionRef.current = result;
+    
+    if (userIdRef.current) {
+      await queryClient.invalidateQueries({ queryKey: ['progress', userIdRef.current] });
+    }
+    const total = attemptsRef.current.length;
+    const solved = attemptsRef.current.filter((a) => a.result.startsWith('SOLVED')).length;
+    const skipped = attemptsRef.current.filter((a) => a.result === 'SKIPPED').length;
+    setSummary({ total, solved, skipped });
+    setPhase('summary');
+  }, [queryClient]);
+
+  const onAttempt = useCallback(
+    (attempt: Omit<SessionAttempt, 'positionId'>) => {
+      const s = sessionRef.current;
+      if (!s) return;
+      const currentIndex = indexRef.current;
+      const full: SessionAttempt = {
+        ...attempt,
+        positionId: s.positionIds[currentIndex],
+      };
+      attemptsRef.current = [...attemptsRef.current, full];
+
+      const nextIndex = currentIndex + 1;
+      if (nextIndex < s.positionIds.length) {
+        indexRef.current = nextIndex;
+        setIndex(nextIndex);
+      } else {
+        void complete();
+      }
+    },
+    [complete],
+  );
+
+  const backHome = useCallback(() => {
+    setPhase(mode === 'daily' ? 'starting' : 'picking');
+    setSession(null);
+    setIndex(0);
+    setSummary(null);
+    attemptsRef.current = [];
+    sessionRef.current = null;
+  }, [mode]);
+
+  return {
+    phase,
+    session,
+    index,
+    total: session?.positionIds.length ?? 0,
+    summary,
+    startTraining,
+    startDaily,
+    onAttempt,
+    backHome,
+  };
+}

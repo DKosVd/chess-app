@@ -1,11 +1,12 @@
-import { getAccessToken } from '@/features/auth/auth-store';
 import type { ProgressSnapshot } from '@/api/progress';
+import type { SessionAttempt } from '@/api/session';
+import { currentMockUserId } from '@/mocks/mock-user';
 
 
 
 type Snapshot = ProgressSnapshot;
 
-const BY_USER: Record<string, Snapshot> = {
+const INITIAL: Record<string, Snapshot> = {
   
   'dd6146ad-4344-4893-b123-a5051e15102b': {
     trainingRating: 1500,
@@ -34,12 +35,9 @@ const BY_USER: Record<string, Snapshot> = {
   },
 };
 
-function userIdFromToken(): string | null {
-  const token = getAccessToken();
-  if (!token) return null;
-  const id = token.replace(/^access\./, '');
-  return id && token !== id ? id : null;
-}
+const state: Record<string, Snapshot> = Object.fromEntries(
+  Object.entries(INITIAL).map(([id, s]) => [id, { ...s }]),
+);
 
 function fallback(): Snapshot {
   return {
@@ -52,9 +50,29 @@ function fallback(): Snapshot {
   };
 }
 
+function snapshotFor(userId: string | null): Snapshot {
+  return userId && state[userId] ? { ...state[userId] } : fallback();
+}
+
 export const progressMock = {
   async get(): Promise<Snapshot> {
-    const userId = userIdFromToken();
-    return (userId && BY_USER[userId]) || fallback();
+    return snapshotFor(currentMockUserId());
+  },
+
+  
+  applySession(userId: string | null, attempts: SessionAttempt[]): void {
+    if (!userId) return;
+    const current = state[userId] ? { ...state[userId] } : fallback();
+    if (attempts.length === 0) return;
+    const solved = attempts.filter(
+      (a) => a.result !== 'FAILED' && a.result !== 'SKIPPED',
+    ).length;
+    current.trainingDays30 += 1;
+    current.positions30 += attempts.length;
+    if (solved > 0) {
+      current.streak = Math.max(current.streak, 1);
+    }
+    current.masteredCount += attempts.filter((a) => a.result.startsWith('SOLVED')).length;
+    state[userId] = current;
   },
 };

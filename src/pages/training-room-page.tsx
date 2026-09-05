@@ -1,18 +1,206 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'wouter';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { RouteLoading } from '@/components/route-loading';
+import { useAuth } from '@/features/auth/use-auth';
+import { PositionPlayer } from '@/features/session/position-player';
+import { useSessionFlow } from '@/features/session/use-session-flow';
+import type { TrainingCategory } from '@/api/session';
+import { cn } from '@/lib/cn';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+
+const ALL_CATEGORIES: TrainingCategory[] = [
+  'TACTICS',
+  'CALCULATION',
+  'STRATEGY',
+  'DEFENSE',
+  'ENDGAME',
+];
+
+const FREE_CATEGORIES: TrainingCategory[] = ['TACTICS', 'ENDGAME'];
+
+const VOLUMES = [5, 10, 20] as const;
+
+
+function PickPanel({
+  categories,
+  onStart,
+}: {
+  categories: TrainingCategory[];
+  onStart: (category: TrainingCategory, volume: number) => void;
+}) {
+  const [category, setCategory] = useState<TrainingCategory | null>(null);
+  const [volume, setVolume] = useState<number>(10);
+
+  return (
+    <Card className="max-w-lg">
+      <CardHeader>
+        <CardTitle>{STR.session.pickTitle}</CardTitle>
+        <CardDescription>{STR.session.pickHint}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2.5">
+          <p className="text-sm font-medium text-ink">{STR.training.title}</p>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={category === c}
+                onClick={() => setCategory(c)}
+                className={cn(
+                  'rounded-md border px-3 py-2 text-sm transition-colors',
+                  category === c
+                    ? 'border-primary bg-primary text-ink-on-primary'
+                    : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+                )}
+              >
+                {STR.session.categoryLabels[c]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <p className="text-sm font-medium text-ink">{STR.session.volumeLabel}</p>
+          <div className="flex flex-wrap gap-2">
+            {VOLUMES.map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={volume === v}
+                onClick={() => setVolume(v)}
+                className={cn(
+                  'rounded-md border px-3 py-2 text-sm transition-colors',
+                  volume === v
+                    ? 'border-primary bg-primary text-ink-on-primary'
+                    : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+                )}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          disabled={!category}
+          onClick={() => category && onStart(category, volume)}
+        >
+          {STR.session.start}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+
+function SummaryPanel({
+  solved,
+  total,
+  skipped,
+}: {
+  solved: number;
+  total: number;
+  skipped: number;
+}) {
+  return (
+    <Card className="max-w-lg">
+      <CardHeader>
+        <CardTitle>{STR.session.summaryTitle}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        <div className="flex flex-wrap gap-3">
+          <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
+            <p className="tabular text-2xl font-semibold text-ink">{solved}</p>
+            <p className="text-xs text-ink-faint">{STR.session.summarySolved}</p>
+          </div>
+          <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
+            <p className="tabular text-2xl font-semibold text-ink">{skipped}</p>
+            <p className="text-xs text-ink-faint">{STR.session.summarySkipped}</p>
+          </div>
+          <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
+            <p className="tabular text-2xl font-semibold text-ink">{total}</p>
+            <p className="text-xs text-ink-faint">{STR.session.summaryPositions}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link href={ROUTES.home} className={cn(buttonVariants({ size: 'sm' }))}>
+            {STR.session.backHome}
+          </Link>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 
 export function TrainingRoomPage() {
+  const [location] = useLocation();
+  const isDaily = location.includes('mode=daily');
+  const { user } = useAuth();
+  const flow = useSessionFlow(isDaily ? 'daily' : 'training');
+
+  const categories =
+    user?.tier === 'FREE' ? FREE_CATEGORIES : ALL_CATEGORIES;
+
+  
+  useEffect(() => {
+    if (isDaily && flow.phase === 'starting' && !flow.session) {
+      void flow.startDaily();
+    }
+  }, [isDaily, flow.phase, flow.session, flow]);
+
+  const title = isDaily ? STR.session.dailyTitle : STR.training.title;
+
   return (
-    <div className="flex flex-col gap-6 py-6 sm:py-10">
-      <div className="max-w-2xl">
-        <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-          {STR.training.title}
-        </p>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-          {STR.training.title}
-        </h1>
-        <p className="mt-2 text-base text-ink-muted">{STR.training.stubText}</p>
+    <div className="flex flex-col gap-6 py-4 sm:py-6">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-xl">
+          <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
+            {STR.training.title}
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+            {title}
+          </h1>
+        </div>
+        <Link
+          href={ROUTES.home}
+          className="shrink-0 text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+        >
+          {STR.session.backHome}
+        </Link>
       </div>
+
+      {flow.phase === 'picking' && (
+        <PickPanel
+          categories={categories}
+          onStart={(category, volume) => void flow.startTraining(category, volume)}
+        />
+      )}
+
+      {flow.phase === 'starting' && <RouteLoading />}
+
+      {flow.phase === 'running' && flow.session && (
+        <PositionPlayer
+          key={`${flow.session.id}-${flow.index}`}
+          positionId={flow.session.positionIds[flow.index]}
+          index={flow.index}
+          total={flow.total}
+          onAttempt={(attempt) => flow.onAttempt(attempt)}
+        />
+      )}
+
+      {flow.phase === 'summary' && flow.summary && (
+        <SummaryPanel
+          solved={flow.summary.solved}
+          total={flow.summary.total}
+          skipped={flow.summary.skipped}
+        />
+      )}
     </div>
   );
 }

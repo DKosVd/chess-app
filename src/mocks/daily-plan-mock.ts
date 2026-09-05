@@ -1,4 +1,5 @@
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
+import { DEMO_POSITION_IDS } from '@/mocks/session-mock';
 
 
 
@@ -13,17 +14,8 @@ function localDate(): string {
 const BLOCKS: DailyPlanBlock[] = [
   {
     topic: 'Тактика',
-    positionIds: [
-      'f3282fab-1111-4111-8111-111111111101',
-      'f3282fab-1111-4111-8111-111111111102',
-      'f3282fab-1111-4111-8111-111111111103',
-      'f3282fab-1111-4111-8111-111111111104',
-      'f3282fab-1111-4111-8111-111111111105',
-      'f3282fab-1111-4111-8111-111111111106',
-      'f3282fab-1111-4111-8111-111111111107',
-      'f3282fab-1111-4111-8111-111111111108',
-    ],
-    coreCount: 2,
+    positionIds: DEMO_POSITION_IDS,
+    coreCount: 1,
   },
 ];
 
@@ -36,9 +28,9 @@ export const dailyPlanMock = {
       source: 'BUDGET',
       timeBudget: 'M30_45',
       focusThemeId: null,
-      plannedCount: 8,
+      plannedCount: DEMO_POSITION_IDS.length,
       blocks: BLOCKS,
-      visiblePositionIds: BLOCKS[0].positionIds,
+      visiblePositionIds: DEMO_POSITION_IDS,
     };
   },
 };
