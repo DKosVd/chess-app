@@ -5,4 +5,7 @@ export const ROUTES = {
   register: '/register',
   onboardingFree: '/onboarding/free',
   trainingRoom: '/training-room',
+  review: '/review',
+  challenge: '/challenge',
+  billing: '/billing',
 } as const;

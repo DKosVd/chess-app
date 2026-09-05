@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { AppNav } from '@/features/access/app-nav';
 import { useAuth } from '@/features/auth/use-auth';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -40,7 +41,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-          <nav className="flex items-center gap-1.5" aria-label={STR.nav.mainAria}>
+          <nav
+            className="flex items-center gap-1.5"
+            aria-label={isAuthed ? STR.auth.accountAria : STR.nav.mainAria}
+          >
             {isAuthed ? (
               <>
                 <div
@@ -81,9 +85,24 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        {children}
-      </main>
+      
+      {isAuthed && (
+        <div className="border-b border-border md:hidden">
+          <div className="mx-auto w-full max-w-6xl overflow-x-auto px-4 sm:px-6">
+            <AppNav className="w-max gap-1 py-1.5" />
+          </div>
+        </div>
+      )}
+
+      <div className="mx-auto flex w-full max-w-6xl flex-1 items-start gap-8 px-4 py-8 sm:px-6 sm:py-10">
+        
+        {isAuthed && (
+          <aside className="sticky top-20 hidden w-56 shrink-0 md:block">
+            <AppNav className="flex-col gap-1" />
+          </aside>
+        )}
+        <main className="min-w-0 flex-1">{children}</main>
+      </div>
 
       <footer className="border-t border-border">
         <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">

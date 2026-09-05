@@ -21,6 +21,15 @@ const OnboardingPage = lazy(() =>
 const TrainingRoomPage = lazy(() =>
   import('@/pages/training-room-page').then((m) => ({ default: m.TrainingRoomPage })),
 );
+const ReviewPage = lazy(() =>
+  import('@/pages/review-page').then((m) => ({ default: m.ReviewPage })),
+);
+const ChallengePage = lazy(() =>
+  import('@/pages/challenge-page').then((m) => ({ default: m.ChallengePage })),
+);
+const BillingPage = lazy(() =>
+  import('@/pages/billing-page').then((m) => ({ default: m.BillingPage })),
+);
 
 export function App() {
   return (
@@ -59,6 +68,27 @@ export function App() {
             {() => (
               <RequireAuth>
                 <HomePage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.review}>
+            {() => (
+              <RequireAuth>
+                <ReviewPage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.challenge}>
+            {() => (
+              <RequireAuth>
+                <ChallengePage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.billing}>
+            {() => (
+              <RequireAuth>
+                <BillingPage />
               </RequireAuth>
             )}
           </Route>
