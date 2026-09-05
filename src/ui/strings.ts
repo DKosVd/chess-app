@@ -79,6 +79,10 @@ export const STR = {
     summaryPositions: 'позиций',
     backHome: 'На главную',
     again: 'Ещё раз',
+    next: 'Дальше',
+    historyTitle: 'Ходы',
+    historyEmpty: 'Ходов пока нет — сделай первый ход.',
+    engineToggle: 'Анализ движка',
     categoryLabels: {
       TACTICS: 'Тактика',
       CALCULATION: 'Расчёт',

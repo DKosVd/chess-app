@@ -17,6 +17,12 @@ export interface SolvedAttempt {
 }
 
 
+export interface MoveRecord {
+  san: string;
+  color: 'w' | 'b';
+}
+
+
 export function applyUci(fen: string, uci: string): string {
   try {
     const chess = new Chess(fen);
@@ -29,6 +35,26 @@ export function applyUci(fen: string, uci: string): string {
   } catch {
     return fen;
   }
+}
+
+
+function moveWithSan(fen: string, uci: string): { fen: string; san: string } | null {
+  try {
+    const chess = new Chess(fen);
+    const from = uci.slice(0, 2);
+    const to = uci.slice(2, 4);
+    const promotion = uci.length > 4 ? uci[4] : undefined;
+    const move = chess.move({ from, to, promotion });
+    if (!move) return null;
+    return { fen: chess.fen(), san: move.san };
+  } catch {
+    return null;
+  }
+}
+
+
+function turnOf(fen: string): 'w' | 'b' {
+  return fen.split(' ')[1] === 'b' ? 'b' : 'w';
 }
 
 function promotionFor(piece: string, target: string): string | undefined {
@@ -50,6 +76,21 @@ function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined
 }
 
 
+function candidatesByFrom(nodes: SolutionNode[]): Map<string, string[]> {
+  const map = new Map<string, string[]>();
+  for (const node of nodes) {
+    for (const uci of [node.uciMove, ...(node.acceptedAlternatives ?? [])]) {
+      const from = uci.slice(0, 2);
+      const to = uci.slice(2, 4);
+      const targets = map.get(from) ?? [];
+      targets.push(to);
+      map.set(from, targets);
+    }
+  }
+  return map;
+}
+
+
 export function usePositionSolver(
   position: Position,
   onFinish: (attempt: SolvedAttempt) => void,
@@ -58,6 +99,8 @@ export function usePositionSolver(
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
   const [pieceHint, setPieceHint] = useState<string | null>(null);
   const [moveHint, setMoveHint] = useState<string | null>(null);
+  const [moveHistory, setMoveHistory] = useState<MoveRecord[]>([]);
+  const [selectedFrom, setSelectedFrom] = useState<string | null>(null);
 
   const childrenRef = useRef<SolutionNode[]>(position.solution.rootChildren);
   const pathRef = useRef<string[]>([]);
@@ -73,10 +116,15 @@ export function usePositionSolver(
 
   const hintCandidateUci = (): string | undefined => candidates()[0]?.uciMove;
 
+  const recordMove = useCallback((san: string, color: 'w' | 'b') => {
+    setMoveHistory((prev) => [...prev, { san, color }]);
+  }, []);
+
   const finish = useCallback(
     (result: PositionResult) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      setSelectedFrom(null);
       onFinish({
         result,
         hadError: errorRef.current,
@@ -108,13 +156,19 @@ export function usePositionSolver(
 
       
       const afterPlayer = applyUci(fen, uci);
+      const playerSan = node.san ?? moveWithSan(fen, uci)?.san;
+      if (playerSan) recordMove(playerSan, turnOf(fen));
       pathRef.current = [...pathRef.current, node.id];
 
       const children = node.children ?? [];
       const replyUci = node.replyUci ?? null;
 
+      
+      
+      
+      
       if (children.length === 0 && !replyUci) {
-        
+        setFen(afterPlayer);
         const result: PositionResult = errorRef.current
           ? 'SOLVED_AFTER_ERROR'
           : pieceHintRef.current || moveHintRef.current
@@ -127,13 +181,17 @@ export function usePositionSolver(
       
       let nextFen = afterPlayer;
       if (replyUci) {
-        nextFen = applyUci(nextFen, replyUci);
+        const reply = moveWithSan(nextFen, replyUci);
+        if (reply) {
+          nextFen = reply.fen;
+          recordMove(reply.san, turnOf(afterPlayer) === 'w' ? 'b' : 'w');
+        }
       }
       childrenRef.current = children;
       setFen(nextFen);
       return true;
     },
-    [fen, finish],
+    [fen, finish, recordMove],
   );
 
   const makeDrop = useCallback(
@@ -144,6 +202,53 @@ export function usePositionSolver(
     },
     [makeMove],
   );
+
+  
+  const targetsFor = useCallback(
+    (from: string): string[] => candidatesByFrom(childrenRef.current).get(from) ?? [],
+    [],
+  );
+
+  
+  const selectSquare = useCallback(
+    (square: string, pieceType: string | null): void => {
+      if (finishedRef.current) return;
+      const turn = turnOf(fen);
+      const isOwnPiece = pieceType !== null && pieceType[0] === turn;
+
+      if (selectedFrom === null) {
+        
+        if (isOwnPiece && targetsFor(square).length > 0) {
+          setSelectedFrom(square);
+        }
+        return;
+      }
+
+      if (square === selectedFrom) {
+        setSelectedFrom(null);
+        return;
+      }
+
+      if (targetsFor(selectedFrom).includes(square)) {
+        const promotion =
+          pieceType && selectedFrom[0] === turn
+            ? promotionFor(`${turn}P`, square)
+            : undefined;
+        const ok = makeMove(selectedFrom, square, promotion);
+        if (ok) setSelectedFrom(null);
+        return;
+      }
+
+      
+      setSelectedFrom(null);
+      if (isOwnPiece && targetsFor(square).length > 0) {
+        setSelectedFrom(square);
+      }
+    },
+    [fen, selectedFrom, targetsFor, makeMove],
+  );
+
+  const clearSelection = useCallback(() => setSelectedFrom(null), []);
 
   const hintPiece = useCallback(() => {
     if (finishedRef.current || pieceHintRef.current) return;
@@ -171,8 +276,13 @@ export function usePositionSolver(
     feedback,
     pieceHint,
     moveHint,
+    moveHistory,
+    selectedFrom,
+    targetsFor,
     makeDrop,
     makeMove,
+    selectSquare,
+    clearSelection,
     hintPiece,
     hintMove,
     skip,

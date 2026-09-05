@@ -6,11 +6,14 @@ import type { EngineAnalysisStatus } from '@/features/engine/use-engine-analysis
 import type { EngineEval } from '@/features/engine/engine-client';
 
 
-function hintSquareStyles(
-  pieceHint: string | null,
-  moveHint: string | null,
-): Record<string, CSSProperties> {
+function boardSquareStyles(opts: {
+  pieceHint: string | null;
+  moveHint: string | null;
+  selected: string | null;
+  targets: string[];
+}): Record<string, CSSProperties> {
   const styles: Record<string, CSSProperties> = {};
+  const { pieceHint, moveHint, selected, targets } = opts;
   if (pieceHint) {
     styles[pieceHint] = { boxShadow: 'inset 0 0 0 4px rgba(238, 242, 246, 0.55)' };
   }
@@ -22,11 +25,19 @@ function hintSquareStyles(
       boxShadow: 'inset 0 0 0 4px rgba(83, 179, 131, 0.8)',
     };
   }
+  if (selected) {
+    styles[selected] = { boxShadow: 'inset 0 0 0 4px rgba(127, 167, 220, 0.9)' };
+  }
+  
+  for (const target of targets) {
+    if (target === selected) continue;
+    styles[target] = { boxShadow: 'inset 0 0 0 3px rgba(83, 179, 131, 0.45)' };
+  }
   return styles;
 }
 
+
 const SKIP_ADVANCE_MS = 900;
-const SOLVED_ADVANCE_MS = 650;
 
 
 export function usePositionSolve(
@@ -35,12 +46,14 @@ export function usePositionSolve(
   engineAfter = true,
 ) {
   const [pending, setPending] = useState<SolvedAttempt | null>(null);
+  const [engineOn, setEngineOn] = useState(false);
 
   const handleFinish = (attempt: SolvedAttempt) => setPending(attempt);
   const solver = usePositionSolver(position, handleFinish);
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
-  const analysisFen = engineAfter && solved ? position.fen : null;
+  
+  const analysisFen = engineAfter && solved && engineOn ? position.fen : null;
   const { status: analysisStatus, evaluation } = useEngineAnalysis(analysisFen);
 
   
@@ -56,35 +69,37 @@ export function usePositionSolve(
 
   
   useEffect(() => {
-    if (!pending) return;
-    if (pending.result === 'SKIPPED' || !engineAfter) {
-      const timer = window.setTimeout(() => fire(pending), SKIP_ADVANCE_MS);
-      return () => window.clearTimeout(timer);
-    }
-    if (
-      analysisStatus === 'ready' ||
-      analysisStatus === 'unsupported' ||
-      analysisStatus === 'error'
-    ) {
-      const timer = window.setTimeout(() => fire(pending), SOLVED_ADVANCE_MS);
-      return () => window.clearTimeout(timer);
-    }
-    return undefined;
-  }, [pending, analysisStatus, engineAfter, fire]);
+    if (!pending || pending.result !== 'SKIPPED') return;
+    const timer = window.setTimeout(() => fire(pending), SKIP_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [pending, fire]);
 
   const advanceNow = useCallback(() => {
     if (!pending || firedRef.current) return;
     fire(pending);
   }, [pending, fire]);
 
-  const squareStyles = hintSquareStyles(solver.pieceHint, solver.moveHint);
+  
+  const toggleEngine = useCallback(() => {
+    setEngineOn((on) => (solved ? !on : on));
+  }, [solved]);
+
+  const targets = solver.selectedFrom ? solver.targetsFor(solver.selectedFrom) : [];
+  const squareStyles = boardSquareStyles({
+    pieceHint: solver.pieceHint,
+    moveHint: solver.moveHint,
+    selected: solver.selectedFrom,
+    targets,
+  });
 
   return {
     ...solver,
     pending,
     squareStyles,
-    analysisStatus: (solved ? analysisStatus : 'idle') as EngineAnalysisStatus,
-    analysisEval: solved ? evaluation : null,
+    engineOn: engineAfter && solved && engineOn,
+    toggleEngine,
+    analysisStatus: (solved && engineOn ? analysisStatus : 'idle') as EngineAnalysisStatus,
+    analysisEval: solved && engineOn ? evaluation : null,
     advanceNow,
   };
 }
