@@ -59,6 +59,7 @@ export const STR = {
     errorGeneric: 'Не удалось выполнить запрос. Попробуйте ещё раз.',
     errorEmailFormat: 'Введите корректный email.',
     errorPasswordLength: 'Пароль — минимум 8 символов.',
+    errorRequired: 'Заполните поле.',
     accountAria: 'Профиль',
     tierAria: 'Тариф',
   },

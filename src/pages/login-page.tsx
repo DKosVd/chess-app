@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useForm } from 'react-hook-form';
 import { Link } from 'wouter';
-import { useAuth } from '@/features/auth/auth-context';
+import { useAuth } from '@/features/auth/use-auth';
 import { ApiError } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,30 +8,46 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { STR } from '@/ui/strings';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+interface LoginFormValues {
+  email: string;
+  password: string;
+}
+
+type RootServerError = { serverError?: { message?: string } };
+
 export function LoginPage() {
   const { login } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    setError,
+    
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    
+    defaultValues: { email: '', password: '' },
+    
+  });
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setSubmitting(true);
+  async function onSubmit(values: LoginFormValues) {
     try {
-      await login({ email, password });
       
+      await login({ email: values.email.trim(), password: values.password });
     } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 401
-          ? STR.auth.errorInvalidCredentials
-          : STR.auth.errorGeneric,
-      );
-    } finally {
-      setSubmitting(false);
+      
+      setError('root.serverError', {
+        type: 'server',
+        message:
+          err instanceof ApiError && err.status === 401
+            ? STR.auth.errorInvalidCredentials
+            : STR.auth.errorGeneric,
+      });
     }
   }
+
+  const serverError = (errors.root as RootServerError | undefined)?.serverError?.message;
 
   return (
     <div className="mx-auto flex max-w-sm flex-col py-8">
@@ -41,7 +57,11 @@ export function LoginPage() {
           <CardDescription>{STR.auth.loginHint}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col gap-4"
+            noValidate
+          >
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="login-email">{STR.auth.emailLabel}</Label>
               <Input
@@ -50,31 +70,44 @@ export function LoginPage() {
                 autoComplete="email"
                 autoCapitalize="none"
                 spellCheck={false}
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                aria-invalid={errors.email ? true : undefined}
+                {...register('email', {
+                  required: STR.auth.errorRequired,
+                  pattern: { value: EMAIL_RE, message: STR.auth.errorEmailFormat },
+                })}
               />
+              {errors.email?.message && (
+                <p role="alert" className="text-sm text-danger">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
+
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="login-password">{STR.auth.passwordLabel}</Label>
               <Input
                 id="login-password"
                 type="password"
                 autoComplete="current-password"
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                aria-invalid={errors.password ? true : undefined}
+                {...register('password', { required: STR.auth.errorRequired })}
               />
+              {errors.password?.message && (
+                <p role="alert" className="text-sm text-danger">
+                  {errors.password.message}
+                </p>
+              )}
             </div>
 
-            {error && (
+            {serverError && (
               <p role="alert" className="text-sm text-danger">
-                {error}
+                {serverError}
               </p>
             )}
 
-            <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? STR.common.loading : STR.auth.loginSubmit}
+            
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? STR.common.loading : STR.auth.loginSubmit}
             </Button>
           </form>
 

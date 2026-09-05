@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider } from '@/features/auth/auth-context';
+import { bootstrapAuth } from '@/features/auth/auth-store';
 import { App } from '@/app';
 import '@/styles/global.css';
 
@@ -20,12 +20,13 @@ if (!rootElement) {
   throw new Error('Не найден #root для монтирования приложения');
 }
 
+
+void bootstrapAuth();
+
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <App />
     </QueryClientProvider>
   </StrictMode>,
 );
