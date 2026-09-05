@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'wouter';
 import { useAuth } from '@/features/auth/use-auth';
@@ -19,18 +18,17 @@ interface RegisterFormValues {
 type RootServerError = { serverError?: { message?: string } };
 
 
-const RegisterHeader = memo(function RegisterHeader() {
+function RegisterHeader() {
   return (
     <CardHeader>
       <CardTitle>{STR.auth.registerTitle}</CardTitle>
       <CardDescription>{STR.auth.registerHint}</CardDescription>
     </CardHeader>
   );
-});
-RegisterHeader.displayName = 'RegisterHeader';
+}
 
 
-const RegisterFooter = memo(function RegisterFooter() {
+function RegisterFooter() {
   return (
     <p className="mt-5 text-center">
       <Link
@@ -41,10 +39,10 @@ const RegisterFooter = memo(function RegisterFooter() {
       </Link>
     </p>
   );
-});
-RegisterFooter.displayName = 'RegisterFooter';
+}
 
-export function RegisterPage() {
+
+function RegisterBody() {
   const { register: registerUser } = useAuth();
   const {
     register,
@@ -76,79 +74,85 @@ export function RegisterPage() {
   const serverError = (errors.root as RootServerError | undefined)?.serverError?.message;
 
   return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-4"
+      noValidate
+    >
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="register-email">{STR.auth.emailLabel}</Label>
+        <Input
+          id="register-email"
+          type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-invalid={errors.email ? true : undefined}
+          {...register('email', {
+            required: STR.auth.errorRequired,
+            pattern: { value: EMAIL_RE, message: STR.auth.errorEmailFormat },
+          })}
+        />
+        {errors.email?.message && (
+          <p role="alert" className="text-sm text-danger">
+            {errors.email.message}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="register-password">{STR.auth.passwordLabel}</Label>
+        <Input
+          id="register-password"
+          type="password"
+          autoComplete="new-password"
+          aria-invalid={errors.password ? true : undefined}
+          {...register('password', {
+            required: STR.auth.errorRequired,
+            minLength: {
+              value: PASSWORD_MIN,
+              message: STR.auth.errorPasswordLength,
+            },
+          })}
+        />
+        {errors.password?.message && (
+          <p role="alert" className="text-sm text-danger">
+            {errors.password.message}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="register-name">{STR.auth.displayNameLabel}</Label>
+        <Input
+          id="register-name"
+          type="text"
+          autoComplete="name"
+          {...register('displayName')}
+        />
+      </div>
+
+      {serverError && (
+        <p role="alert" className="text-sm text-danger">
+          {serverError}
+        </p>
+      )}
+
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
+        {isSubmitting ? STR.common.loading : STR.auth.registerSubmit}
+      </Button>
+    </form>
+  );
+}
+
+
+export function RegisterPage() {
+  return (
     <div className="mx-auto flex max-w-sm flex-col py-8">
       <Card>
         <RegisterHeader />
         <CardContent>
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-4"
-            noValidate
-          >
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="register-email">{STR.auth.emailLabel}</Label>
-              <Input
-                id="register-email"
-                type="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                spellCheck={false}
-                aria-invalid={errors.email ? true : undefined}
-                {...register('email', {
-                  required: STR.auth.errorRequired,
-                  pattern: { value: EMAIL_RE, message: STR.auth.errorEmailFormat },
-                })}
-              />
-              {errors.email?.message && (
-                <p role="alert" className="text-sm text-danger">
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="register-password">{STR.auth.passwordLabel}</Label>
-              <Input
-                id="register-password"
-                type="password"
-                autoComplete="new-password"
-                aria-invalid={errors.password ? true : undefined}
-                {...register('password', {
-                  required: STR.auth.errorRequired,
-                  minLength: {
-                    value: PASSWORD_MIN,
-                    message: STR.auth.errorPasswordLength,
-                  },
-                })}
-              />
-              {errors.password?.message && (
-                <p role="alert" className="text-sm text-danger">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="register-name">{STR.auth.displayNameLabel}</Label>
-              <Input
-                id="register-name"
-                type="text"
-                autoComplete="name"
-                {...register('displayName')}
-              />
-            </div>
-
-            {serverError && (
-              <p role="alert" className="text-sm text-danger">
-                {serverError}
-              </p>
-            )}
-
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? STR.common.loading : STR.auth.registerSubmit}
-            </Button>
-          </form>
-
+          <RegisterBody />
           <RegisterFooter />
         </CardContent>
       </Card>
