@@ -1,0 +1,66 @@
+import type { ReactNode } from 'react';
+import { Link } from 'wouter';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
+import { STR } from '@/ui/strings';
+
+
+function BrandMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid h-5 w-5 shrink-0 grid-cols-2 overflow-hidden rounded-[3px] ring-1 ring-border-strong"
+    >
+      <span className="bg-surface-3" />
+      <span className="bg-background" />
+      <span className="bg-background" />
+      <span className="bg-surface-3" />
+    </span>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-background text-ink">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link
+            href="/"
+            aria-label={STR.shell.mark}
+            className="flex items-center gap-2.5 rounded-md"
+          >
+            <BrandMark />
+            <span className="text-sm font-semibold tracking-tight">
+              {STR.appNameShort}
+            </span>
+          </Link>
+
+          <nav className="flex items-center gap-1.5" aria-label="Основная навигация">
+            <Link
+              href="/login"
+              className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
+            >
+              {STR.nav.login}
+            </Link>
+            <Link
+              href="/register"
+              className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
+            >
+              {STR.nav.register}
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        {children}
+      </main>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6">
+          <p className="text-xs text-ink-faint">{STR.shell.footer}</p>
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,53 @@
+
+
+:root {
+  color-scheme: dark;
+
+  
+  --background: #0b0e12; 
+  --surface: #12161d; 
+  --surface-2: #1a212a; 
+  --surface-3: #222b37; 
+  --border: #222a35; 
+  --border-strong: #313c4b; 
+
+  
+  --ink: #e9eef4; 
+  --ink-muted: #a2adbb; 
+  --ink-faint: #6c7887; 
+  --ink-on-primary: #10151b; 
+
+  
+  --primary: #eef2f6;
+  --primary-hover: #dbe1e8;
+  --primary-active: #c8d0da;
+
+  
+  --success: #53b383; 
+  --danger: #e0605a; 
+  --warning: #d9a441; 
+  --info: #7fa7dc; 
+
+  
+  --ring: rgba(238, 242, 246, 0.45); 
+  --overlay: rgba(4, 6, 9, 0.72); 
+  --pv-gradient: linear-gradient(90deg, #e9eef4 0%, #7fa7dc 55%, #0b0e12 100%);
+
+  
+  --font-sans:
+    'Inter', 'Segoe UI', system-ui, -apple-system, 'Roboto', 'Helvetica Neue',
+    Arial, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'JetBrains Mono',
+    Consolas, monospace;
+
+  
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  
+  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+    0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.7);
+}
