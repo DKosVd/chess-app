@@ -18,6 +18,9 @@ const RegisterPage = lazy(() =>
 const OnboardingPage = lazy(() =>
   import('@/pages/onboarding-page').then((m) => ({ default: m.OnboardingPage })),
 );
+const TrainingRoomPage = lazy(() =>
+  import('@/pages/training-room-page').then((m) => ({ default: m.TrainingRoomPage })),
+);
 
 export function App() {
   return (
@@ -42,6 +45,13 @@ export function App() {
             {() => (
               <RequireAuth>
                 <OnboardingPage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.trainingRoom}>
+            {() => (
+              <RequireAuth>
+                <TrainingRoomPage />
               </RequireAuth>
             )}
           </Route>
