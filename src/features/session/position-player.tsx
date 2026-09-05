@@ -1,23 +1,12 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Chessboard, ChessboardProvider } from 'react-chessboard';
-import { sessionApi, type Position } from '@/api/session';
+import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
-import { usePositionSolver, type SolvedAttempt } from '@/features/session/position-solver';
+import { usePosition } from '@/features/session/use-position';
+import { usePositionSolve } from '@/features/session/use-position-solve';
+import type { SolvedAttempt } from '@/features/session/position-solver';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-
-function promotionFor(piece: string, target: string): string | undefined {
-  const color = piece[0];
-  const kind = piece[1];
-  const lastRank = target[1];
-  if (kind === 'P') {
-    if (color === 'w' && lastRank === '8') return 'q';
-    if (color === 'b' && lastRank === '1') return 'q';
-  }
-  return undefined;
-}
 
 
 function PositionBoard({
@@ -31,46 +20,8 @@ function PositionBoard({
   total: number;
   onAttempt: (attempt: SolvedAttempt) => void;
 }) {
-  const [pending, setPending] = useState<SolvedAttempt | null>(null);
-
-  const handleFinish = (attempt: SolvedAttempt) => setPending(attempt);
-  const solver = usePositionSolver(position, handleFinish);
-
-  useEffect(() => {
-    if (!pending) return;
-    const timer = window.setTimeout(() => onAttempt(pending), 900);
-    return () => window.clearTimeout(timer);
-  }, [pending, onAttempt]);
-
-  const squareStyles = useMemo(() => {
-    const styles: Record<string, CSSProperties> = {};
-    const { pieceHint, moveHint } = solver;
-    if (pieceHint) {
-      styles[pieceHint] = { boxShadow: 'inset 0 0 0 4px rgba(238, 242, 246, 0.55)' };
-    }
-    if (moveHint) {
-      styles[moveHint.slice(0, 2)] = {
-        boxShadow: 'inset 0 0 0 4px rgba(127, 167, 220, 0.7)',
-      };
-      styles[moveHint.slice(2, 4)] = {
-        boxShadow: 'inset 0 0 0 4px rgba(83, 179, 131, 0.8)',
-      };
-    }
-    return styles;
-  }, [solver.pieceHint, solver.moveHint]);
-
-  const dropPiece = (args: {
-    piece: { pieceType: string };
-    sourceSquare: string;
-    targetSquare: string | null;
-  }): boolean => {
-    if (!args.targetSquare) return false;
-    const promotion = promotionFor(
-      args.piece.pieceType,
-      args.targetSquare,
-    );
-    return solver.makeMove(args.sourceSquare, args.targetSquare, promotion);
-  };
+  const { fen, feedback, pending, makeDrop, hintPiece, hintMove, skip, squareStyles } =
+    usePositionSolve(position, onAttempt);
 
   return (
     <div className="flex flex-col gap-5">
@@ -93,13 +44,16 @@ function PositionBoard({
         <div className="w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong">
           <ChessboardProvider
             options={{
-              position: solver.fen,
+              position: fen,
               boardOrientation: 'white',
               allowDrawingArrows: false,
               squareStyles,
               darkSquareStyle: { backgroundColor: '#3a4452' },
               lightSquareStyle: { backgroundColor: '#dde3ea' },
-              onPieceDrop: dropPiece,
+              onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
+                targetSquare
+                  ? makeDrop(sourceSquare, targetSquare, piece.pieceType)
+                  : false,
             }}
           >
             <Chessboard />
@@ -122,18 +76,18 @@ function PositionBoard({
             </p>
           ) : (
             <>
-              {solver.feedback === 'wrong' && (
+              {feedback === 'wrong' && (
                 <p role="alert" className="text-sm text-danger">
                   {STR.session.wrongText}
                 </p>
               )}
-              <Button variant="outline" size="sm" onClick={solver.hintPiece}>
+              <Button variant="outline" size="sm" onClick={hintPiece}>
                 {STR.session.hintPiece}
               </Button>
-              <Button variant="outline" size="sm" onClick={solver.hintMove}>
+              <Button variant="outline" size="sm" onClick={hintMove}>
                 {STR.session.hintMove}
               </Button>
-              <Button variant="ghost" size="sm" onClick={solver.skip}>
+              <Button variant="ghost" size="sm" onClick={skip}>
                 {STR.session.skip}
               </Button>
             </>
@@ -156,12 +110,7 @@ export function PositionPlayer({
   total: number;
   onAttempt: (attempt: SolvedAttempt) => void;
 }) {
-  const { data: position, isLoading, isError, refetch } = useQuery<Position>({
-    queryKey: ['position', positionId],
-    queryFn: () => sessionApi.getPosition(positionId),
-    staleTime: 60_000,
-    enabled: Boolean(positionId),
-  });
+  const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
   if (isLoading || !position) return <RouteLoading />;
 

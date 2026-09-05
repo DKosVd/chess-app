@@ -31,6 +31,17 @@ export function applyUci(fen: string, uci: string): string {
   }
 }
 
+function promotionFor(piece: string, target: string): string | undefined {
+  const color = piece[0];
+  const kind = piece[1];
+  const lastRank = target[1];
+  if (kind === 'P') {
+    if (color === 'w' && lastRank === '8') return 'q';
+    if (color === 'b' && lastRank === '1') return 'q';
+  }
+  return undefined;
+}
+
 function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
   return nodes.find(
     (n) =>
@@ -125,6 +136,15 @@ export function usePositionSolver(
     [fen, finish],
   );
 
+  const makeDrop = useCallback(
+    (sourceSquare: string, targetSquare: string, pieceType: string): boolean => {
+      if (!targetSquare) return false;
+      const promotion = promotionFor(pieceType, targetSquare);
+      return makeMove(sourceSquare, targetSquare, promotion);
+    },
+    [makeMove],
+  );
+
   const hintPiece = useCallback(() => {
     if (finishedRef.current || pieceHintRef.current) return;
     pieceHintRef.current = true;
@@ -151,6 +171,7 @@ export function usePositionSolver(
     feedback,
     pieceHint,
     moveHint,
+    makeDrop,
     makeMove,
     hintPiece,
     hintMove,
