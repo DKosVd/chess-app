@@ -1,0 +1,105 @@
+
+
+:root {
+  color-scheme: dark;
+
+  
+  --bg-app: #0a0e15;
+  --bg-app-glow: radial-gradient(1200px 600px at 70% -10%, rgba(42, 156, 128, 0.09), transparent 60%);
+  --bg-surface: #10161f;
+  --bg-surface-2: #151d29;
+  --bg-surface-3: #1b2534;
+  --bg-raised: #202c3e;
+  --bg-hover: rgba(148, 163, 184, 0.08);
+  --bg-input: #0c1119;
+
+  
+  --border-subtle: rgba(148, 163, 184, 0.1);
+  --border-default: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.32);
+
+  
+  --text-primary: #eef2f8;
+  --text-secondary: #a7b2c4;
+  --text-tertiary: #6d7a90;
+  --text-faint: #4c5668;
+  --text-on-accent: #052019;
+
+  
+  --accent: #33d9a8;
+  --accent-strong: #15c18f;
+  --accent-deep: #0d9e73;
+  --accent-soft: rgba(51, 217, 168, 0.13);
+  --accent-softer: rgba(51, 217, 168, 0.07);
+  --accent-border: rgba(51, 217, 168, 0.42);
+  --accent-glow: 0 0 0 3px rgba(51, 217, 168, 0.18);
+
+  
+  --success: #35d07f;
+  --success-soft: rgba(53, 208, 127, 0.14);
+  --warning: #f2b23d;
+  --warning-soft: rgba(242, 178, 61, 0.15);
+  --danger: #f4576d;
+  --danger-soft: rgba(244, 87, 109, 0.13);
+  --info: #56a1fb;
+  --info-soft: rgba(86, 161, 251, 0.13);
+
+  
+  --rating-good: #35d07f;
+  --rating-loss: #f4576d;
+
+  
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 21px;
+  --fs-2xl: 26px;
+  --fs-3xl: 34px;
+  --lh-tight: 1.25;
+  --lh-normal: 1.5;
+
+  
+  --shadow-sm: 0 1px 2px rgba(3, 6, 10, 0.35);
+  --shadow-md: 0 6px 18px -4px rgba(3, 6, 10, 0.55);
+  --shadow-lg: 0 18px 44px -12px rgba(2, 5, 9, 0.7);
+  --shadow-board: 0 16px 40px -10px rgba(0, 0, 0, 0.6);
+
+  
+  --board-light: #ccd4bd;
+  --board-dark: #74866c;
+  --board-frame: #0e141d;
+  --board-last-move: rgba(247, 196, 79, 0.6);
+  --board-selected: rgba(86, 161, 251, 0.65);
+  --board-hint: rgba(51, 217, 168, 0.55);
+  --board-wrong: rgba(244, 87, 109, 0.6);
+  --board-check: rgba(244, 87, 109, 0.85);
+
+  
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 220ms;
+  --header-h: 60px;
+  --app-max-w: 1200px;
+}
