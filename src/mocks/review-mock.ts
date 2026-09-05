@@ -1,2 +1,229 @@
+import { ApiError } from '@/lib/api';
+import { HTTP_STATUS } from '@/constants';
+import type { ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
+import type { Session, SessionAttempt } from '@/api/session';
+import { sessionMock, registerSessionEffect, DEMO_POSITION_IDS } from '@/mocks/session-mock';
+import { progressMock } from '@/mocks/progress-mock';
+import { currentMockUserId } from '@/mocks/mock-user';
 
-export const reviewMock = {};
+
+
+interface ReviewRecord {
+  reviewStatus: ReviewStatus;
+  nextReviewAt: string | null;
+  masteredAt: string | null;
+  savedByUser: boolean;
+  timesSeen: number;
+  independentSolves: number;
+  failures: number;
+  hintsUsed: number;
+}
+
+type UserReviews = Record<string, ReviewRecord>;
+const reviewStore: Record<string, UserReviews> = {};
+
+function isoDaysFromNow(days: number): string {
+  return new Date(Date.now() + days * 86_400_000).toISOString();
+}
+
+function record(reviewStatus: ReviewStatus, over: Partial<ReviewRecord> = {}): ReviewRecord {
+  return {
+    reviewStatus,
+    nextReviewAt: null,
+    masteredAt: null,
+    savedByUser: false,
+    timesSeen: 1,
+    independentSolves: 0,
+    failures: 0,
+    hintsUsed: 0,
+    ...over,
+  };
+}
+
+
+function liteProfile(): UserReviews {
+  return {
+    'aaaaaaaa-bbbb-4ccc-8ddd-111111111111': record('DUE', {
+      timesSeen: 3,
+      failures: 1,
+      nextReviewAt: isoDaysFromNow(0),
+    }),
+    'aaaaaaaa-bbbb-4ccc-8ddd-222222222222': record('DUE', {
+      timesSeen: 2,
+      hintsUsed: 1,
+      nextReviewAt: isoDaysFromNow(0),
+    }),
+    'aaaaaaaa-bbbb-4ccc-8ddd-333333333333': record('LEARNING', {
+      timesSeen: 2,
+      independentSolves: 1,
+      savedByUser: true,
+      nextReviewAt: isoDaysFromNow(1),
+    }),
+    'aaaaaaaa-bbbb-4ccc-8ddd-444444444444': record('MASTERED', {
+      timesSeen: 5,
+      independentSolves: 3,
+      savedByUser: true,
+      masteredAt: isoDaysFromNow(-5),
+    }),
+    'aaaaaaaa-bbbb-4ccc-8ddd-555555555555': record('MASTERED', {
+      timesSeen: 4,
+      independentSolves: 2,
+      masteredAt: isoDaysFromNow(-2),
+    }),
+  };
+}
+
+
+function proProfile(): UserReviews {
+  return {
+    'aaaaaaaa-bbbb-4ccc-8ddd-111111111111': record('DUE', {
+      nextReviewAt: isoDaysFromNow(0),
+    }),
+    'aaaaaaaa-bbbb-4ccc-8ddd-333333333333': record('LEARNING', {
+      savedByUser: true,
+      nextReviewAt: isoDaysFromNow(1),
+    }),
+    'aaaaaaaa-bbbb-4ccc-8ddd-444444444444': record('MASTERED', {
+      masteredAt: isoDaysFromNow(-3),
+    }),
+  };
+}
+
+const LITE_ID = 'dd6146ad-4344-4893-b123-a5051e15102b';
+const PRO_ID = '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a';
+reviewStore[LITE_ID] = liteProfile();
+reviewStore[PRO_ID] = proProfile();
+
+function currentRecords(): UserReviews {
+  const userId = currentMockUserId();
+  return userId ? (reviewStore[userId] ?? {}) : {};
+}
+
+function toItem(positionId: string, r: ReviewRecord): ReviewItem {
+  return {
+    positionId,
+    reviewStatus: r.reviewStatus,
+    nextReviewAt: r.nextReviewAt,
+    masteredAt: r.masteredAt,
+    savedByUser: r.savedByUser,
+    timesSeen: r.timesSeen,
+    independentSolves: r.independentSolves,
+    failures: r.failures,
+    hintsUsed: r.hintsUsed,
+  };
+}
+
+function matches(r: ReviewRecord, filter: ReviewFilter): boolean {
+  switch (filter) {
+    case 'ALL':
+      return true;
+    case 'DUE':
+      return r.reviewStatus === 'DUE';
+    case 'ERRORS':
+      return r.failures > 0;
+    case 'WITH_HELP':
+      return r.hintsUsed > 0;
+    case 'MASTERED':
+      return r.reviewStatus === 'MASTERED';
+    case 'FAVORITES':
+      return r.savedByUser;
+  }
+}
+
+function duePositionIds(records: UserReviews): string[] {
+  return Object.entries(records)
+    .filter(([, r]) => r.reviewStatus === 'DUE')
+    .map(([id]) => id);
+}
+
+function syncDueCount(userId: string | null, records: UserReviews): void {
+  progressMock.setDueReviewCount(userId, duePositionIds(records).length);
+}
+
+
+function nextAfterClean(status: ReviewStatus): ReviewStatus {
+  switch (status) {
+    case 'DUE':
+      return 'LEARNING';
+    case 'LEARNING':
+      return 'MASTERED';
+    case 'MASTERED':
+      return 'MASTERED';
+    case 'NONE':
+      return 'LEARNING';
+  }
+}
+
+
+function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]): void {
+  if (!userId) return;
+  const records = reviewStore[userId];
+  if (!records) return;
+  for (const a of attempts) {
+    const rec = records[a.positionId];
+    if (!rec) continue;
+    rec.timesSeen += 1;
+    const clean = a.result === 'SOLVED';
+    const helped = a.result === 'SOLVED_AFTER_ERROR' || a.result === 'SOLVED_WITH_HELP';
+    if (clean) {
+      rec.independentSolves += 1;
+      rec.reviewStatus = nextAfterClean(rec.reviewStatus);
+    } else if (helped) {
+      rec.reviewStatus = 'LEARNING';
+    } else {
+      
+      rec.reviewStatus = 'DUE';
+    }
+    if (a.hadError) rec.failures += 1;
+    if (a.hintPieceUsed || a.hintMoveUsed) rec.hintsUsed += 1;
+    if (rec.reviewStatus === 'MASTERED') {
+      rec.masteredAt = new Date().toISOString();
+      rec.nextReviewAt = null;
+    } else if (rec.reviewStatus === 'DUE') {
+      rec.nextReviewAt = isoDaysFromNow(0);
+    } else {
+      rec.nextReviewAt = isoDaysFromNow(1);
+    }
+  }
+  syncDueCount(userId, records);
+}
+
+
+
+registerSessionEffect(({ userId, type, attempts }) => {
+  if (type === 'REVIEW') applyReviewComplete(userId, attempts);
+});
+
+export const reviewMock = {
+  async list(filter: ReviewFilter = 'ALL'): Promise<ReviewItem[]> {
+    const records = currentRecords();
+    return DEMO_POSITION_IDS.filter((id) => id in records && matches(records[id], filter)).map(
+      (id) => toItem(id, records[id]),
+    );
+  },
+
+  async start(): Promise<Session> {
+    const records = currentRecords();
+    const due = duePositionIds(records);
+    if (due.length === 0) {
+      throw new ApiError('No positions due for review', HTTP_STATUS.BAD_REQUEST);
+    }
+    return sessionMock.startWithIds('REVIEW', due);
+  },
+
+  async favorite(positionId: string): Promise<ReviewItem> {
+    const records = currentRecords();
+    if (!(positionId in records)) {
+      records[positionId] = record('NONE');
+    }
+    const rec = records[positionId];
+    rec.savedByUser = !rec.savedByUser;
+    syncDueCount(currentMockUserId(), records);
+    return toItem(positionId, rec);
+  },
+
+  
+  dueCount(): number {
+    return duePositionIds(currentRecords()).length;
+  },
+};

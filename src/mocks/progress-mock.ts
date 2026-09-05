@@ -14,7 +14,7 @@ const INITIAL: Record<string, Snapshot> = {
     positions30: 34,
     trainingDays30: 18,
     masteredCount: 12,
-    dueReviewCount: 4,
+    dueReviewCount: 2,
   },
   
   '33333333-3333-4333-8333-333333333333': {
@@ -25,13 +25,14 @@ const INITIAL: Record<string, Snapshot> = {
     masteredCount: 0,
     dueReviewCount: 0,
   },
+  
   '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a': {
     trainingRating: 1500,
     streak: 5,
     positions30: 28,
     trainingDays30: 16,
     masteredCount: 9,
-    dueReviewCount: 3,
+    dueReviewCount: 1,
   },
 };
 
@@ -57,6 +58,14 @@ function snapshotFor(userId: string | null): Snapshot {
 export const progressMock = {
   async get(): Promise<Snapshot> {
     return snapshotFor(currentMockUserId());
+  },
+
+  
+  setDueReviewCount(userId: string | null, count: number): void {
+    if (!userId) return;
+    const current = state[userId] ? { ...state[userId] } : fallback();
+    current.dueReviewCount = count;
+    state[userId] = current;
   },
 
   

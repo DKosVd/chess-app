@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { sessionApi } from '@/api/session';
+import { reviewApi } from '@/api/review';
 import type {
   Session,
   SessionAttempt,
@@ -9,7 +10,7 @@ import type {
 import { useAuth } from '@/features/auth/use-auth';
 import { DEFAULT_SESSION_VOLUME } from '@/features/session/constants';
 
-export type SessionMode = 'training' | 'daily';
+export type SessionMode = 'training' | 'daily' | 'review';
 export type FlowPhase = 'picking' | 'starting' | 'running' | 'summary';
 
 export interface SessionSummary {
@@ -61,6 +62,18 @@ export function useSessionFlow(mode: SessionMode) {
   }, []);
 
   
+  const startReview = useCallback(async () => {
+    setPhase('starting');
+    attemptsRef.current = [];
+    const s = await reviewApi.start();
+    sessionRef.current = s;
+    indexRef.current = 0;
+    setSession(s);
+    setIndex(0);
+    setPhase('running');
+  }, []);
+
+  
   const autoStartedRef = useRef(false);
   useEffect(() => {
     if (mode === 'daily' && !autoStartedRef.current) {
@@ -77,6 +90,10 @@ export function useSessionFlow(mode: SessionMode) {
     
     if (userIdRef.current) {
       await queryClient.invalidateQueries({ queryKey: ['progress', userIdRef.current] });
+      
+      if (result.type === 'REVIEW') {
+        await queryClient.invalidateQueries({ queryKey: ['review', userIdRef.current] });
+      }
     }
     const total = attemptsRef.current.length;
     const solved = attemptsRef.current.filter((a) => a.result.startsWith('SOLVED')).length;
@@ -124,6 +141,7 @@ export function useSessionFlow(mode: SessionMode) {
     summary,
     startTraining,
     startDaily,
+    startReview,
     onAttempt,
     backHome,
   };

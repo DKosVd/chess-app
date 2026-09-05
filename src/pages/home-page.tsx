@@ -79,10 +79,38 @@ function ProgressCard({ userId }: { userId?: string }) {
           <Stat value={data.trainingDays30} label={STR.home.labels.trainingDays30} />
           <Stat value={data.masteredCount} label={STR.home.labels.mastered} />
         </div>
-        {data.dueReviewCount > 0 && (
-          <p className="text-sm text-ink-muted">
-            {data.dueReviewCount} — {STR.home.labels.due}
-          </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+
+function ReviewCard({ userId }: { userId?: string }) {
+  const { data, isLoading } = useProgress(userId);
+  const due = data?.dueReviewCount ?? 0;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{STR.home.reviewTitle}</CardTitle>
+        <CardDescription>{STR.home.reviewText}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex items-center justify-between gap-4">
+        <div className="flex items-baseline gap-2">
+          <span className="tabular text-3xl font-semibold text-ink">
+            {isLoading ? '–' : due}
+          </span>
+          <span className="text-sm text-ink-muted">{STR.home.labels.due}</span>
+        </div>
+        {!isLoading && due === 0 ? (
+          <span className="text-sm text-ink-faint">{STR.home.reviewEmpty}</span>
+        ) : (
+          <Link
+            href={ROUTES.review}
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+          >
+            {STR.home.reviewCta}
+          </Link>
         )}
       </CardContent>
     </Card>
@@ -223,6 +251,7 @@ export function HomePage() {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-6">
           {isLite ? <PlanCard userId={user?.id} /> : <QuickTrainCard />}
+          {isLite && <ReviewCard userId={user?.id} />}
         </div>
         <ProgressCard userId={user?.id} />
       </div>
