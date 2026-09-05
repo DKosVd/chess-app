@@ -1,6 +1,11 @@
 import { useAuthStore } from './auth-store';
 
 
+export function useAuthStatus() {
+  return useAuthStore((s) => s.status);
+}
+
+
 export function useAuth() {
   const status = useAuthStore((s) => s.status);
   const user = useAuthStore((s) => s.user);
