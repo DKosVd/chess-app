@@ -6,22 +6,15 @@ import { RouteLoading } from '@/components/route-loading';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
+import {
+  FREE_TRAINING_CATEGORIES,
+  SESSION_VOLUMES,
+  TRAINING_CATEGORIES,
+} from '@/features/session/constants';
 import type { TrainingCategory } from '@/api/session';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-
-const ALL_CATEGORIES: TrainingCategory[] = [
-  'TACTICS',
-  'CALCULATION',
-  'STRATEGY',
-  'DEFENSE',
-  'ENDGAME',
-];
-
-const FREE_CATEGORIES: TrainingCategory[] = ['TACTICS', 'ENDGAME'];
-
-const VOLUMES = [5, 10, 20] as const;
 
 
 function PickPanel({
@@ -66,7 +59,7 @@ function PickPanel({
         <div className="flex flex-col gap-2.5">
           <p className="text-sm font-medium text-ink">{STR.session.volumeLabel}</p>
           <div className="flex flex-wrap gap-2">
-            {VOLUMES.map((v) => (
+            {SESSION_VOLUMES.map((v) => (
               <button
                 key={v}
                 type="button"
@@ -145,7 +138,7 @@ export function TrainingRoomPage() {
   const flow = useSessionFlow(isDaily ? 'daily' : 'training');
 
   const categories =
-    user?.tier === 'FREE' ? FREE_CATEGORIES : ALL_CATEGORIES;
+    user?.tier === 'FREE' ? FREE_TRAINING_CATEGORIES : TRAINING_CATEGORIES;
 
   
   useEffect(() => {
