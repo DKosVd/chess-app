@@ -1,15 +1,13 @@
 import { useForm } from 'react-hook-form';
 import { Link } from 'wouter';
 import { useAuth } from '@/features/auth/use-auth';
+import { EMAIL_RE, PASSWORD_MIN } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { STR } from '@/ui/strings';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD_MIN = 8;
 
 interface RegisterFormValues {
   email: string;
