@@ -1,5 +1,4 @@
-import { request, USE_MOCKS } from '@/lib/api';
-import { challengeMock } from '@/mocks/challenge-mock';
+import { request } from '@/lib/api';
 import { getAccessToken } from '@/features/auth/auth-store';
 
 
@@ -53,22 +52,18 @@ export interface ChallengeAttempt {
 export const challengeApi = {
   
   async today(date: string, groupId: string): Promise<ChallengeSet> {
-    return USE_MOCKS
-      ? challengeMock.today(date, groupId)
-      : request<ChallengeSet>(
-          `/challenge/today?date=${encodeURIComponent(date)}&groupId=${encodeURIComponent(groupId)}`,
-          { token: getAccessToken() },
-        );
+    return request<ChallengeSet>(
+      `/challenge/today?date=${encodeURIComponent(date)}&groupId=${encodeURIComponent(groupId)}`,
+      { token: getAccessToken() },
+    );
   },
 
   
   async leaderboard(date: string, groupId: string): Promise<LeaderboardEntry[]> {
-    return USE_MOCKS
-      ? challengeMock.leaderboard(date, groupId)
-      : request<LeaderboardEntry[]>(
-          `/challenge/leaderboard?date=${encodeURIComponent(date)}&groupId=${encodeURIComponent(groupId)}`,
-          { token: getAccessToken() },
-        );
+    return request<LeaderboardEntry[]>(
+      `/challenge/leaderboard?date=${encodeURIComponent(date)}&groupId=${encodeURIComponent(groupId)}`,
+      { token: getAccessToken() },
+    );
   },
 
   
@@ -78,12 +73,10 @@ export const challengeApi = {
     errors: number;
     timeSpentSeconds: number;
   }): Promise<ChallengeAttempt> {
-    return USE_MOCKS
-      ? challengeMock.submit(input)
-      : request<ChallengeAttempt>('/challenge/submit', {
-          method: 'POST',
-          body: input,
-          token: getAccessToken(),
-        });
+    return request<ChallengeAttempt>('/challenge/submit', {
+      method: 'POST',
+      body: input,
+      token: getAccessToken(),
+    });
   },
 };

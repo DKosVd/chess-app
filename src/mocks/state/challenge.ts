@@ -6,7 +6,7 @@ import type {
   LeaderboardEntry,
   LichessPuzzle,
 } from '@/api/challenge';
-import { currentMockUserId } from '@/mocks/mock-user';
+import { uuid } from '@/mocks/uuid';
 
 
 
@@ -84,66 +84,61 @@ function sortLeaderboard(entries: LeaderboardEntry[]): LeaderboardEntry[] {
   return sorted.map((e, i) => ({ ...e, rank: i + 1 }));
 }
 
-export const challengeMock = {
-  async today(_date: string, groupId: string): Promise<ChallengeSet> {
-    if (groupId !== GROUP_B) {
-      
-      throw new ApiError('Challenge belongs to another rating group', HTTP_STATUS.FORBIDDEN);
-    }
-    return {
-      id: '02020202-0202-4202-8202-020202020202',
-      date: localDate(),
-      groupId: GROUP_B,
-      puzzles: PUZZLES,
-      timeLimitSeconds: 180,
-    };
-  },
+export function todayChallengeSet(groupId: string): ChallengeSet {
+  if (groupId !== GROUP_B) {
+    throw new ApiError('Challenge belongs to another rating group', HTTP_STATUS.FORBIDDEN);
+  }
+  return {
+    id: '02020202-0202-4202-8202-020202020202',
+    date: localDate(),
+    groupId: GROUP_B,
+    puzzles: PUZZLES,
+    timeLimitSeconds: 180,
+  };
+}
 
-  async leaderboard(_date: string, groupId: string): Promise<LeaderboardEntry[]> {
-    const entries: LeaderboardEntry[] = SEED_LEADERBOARD.map((e) => ({ ...e, rank: 0 }));
-    const userId = currentMockUserId();
-    const attempt = userId ? attemptsByUser[userId] : undefined;
-    if (attempt && userId) {
-      entries.push({
-        userId,
-        displayName: DISPLAY_NAMES[userId] ?? 'Игрок',
-        groupCode: groupId === GROUP_B ? 'B' : undefined,
-        correct: attempt.correct,
-        errors: attempt.errors,
-        timeSpentSeconds: attempt.timeSpentSeconds,
-        rank: 0,
-      });
-    }
-    return sortLeaderboard(entries);
-  },
+export function challengeLeaderboard(userId: string, groupId: string): LeaderboardEntry[] {
+  const entries: LeaderboardEntry[] = SEED_LEADERBOARD.map((e) => ({ ...e, rank: 0 }));
+  const attempt = attemptsByUser[userId];
+  if (attempt) {
+    entries.push({
+      userId,
+      displayName: DISPLAY_NAMES[userId] ?? 'Игрок',
+      groupCode: groupId === GROUP_B ? 'B' : undefined,
+      correct: attempt.correct,
+      errors: attempt.errors,
+      timeSpentSeconds: attempt.timeSpentSeconds,
+      rank: 0,
+    });
+  }
+  return sortLeaderboard(entries);
+}
 
-  async submit(input: {
-    setId: string;
-    correct: number;
-    errors: number;
-    timeSpentSeconds: number;
-  }): Promise<ChallengeAttempt> {
-    const userId = currentMockUserId();
-    const stored = userId ? attemptsByUser[userId] : undefined;
-    if (stored && stored.setId === input.setId) {
-      throw new ApiError('Only one challenge attempt allowed', HTTP_STATUS.CONFLICT);
-    }
-    const attempt: StoredAttempt = {
-      setId: input.setId,
-      correct: input.correct,
-      errors: input.errors,
-      timeSpentSeconds: input.timeSpentSeconds,
-      finishedAt: new Date().toISOString(),
-    };
-    if (userId) attemptsByUser[userId] = attempt;
-    return {
-      id: crypto.randomUUID(),
-      setId: input.setId,
-      userId: userId ?? undefined,
-      correct: input.correct,
-      errors: input.errors,
-      timeSpentSeconds: input.timeSpentSeconds,
-      finishedAt: attempt.finishedAt,
-    };
-  },
-};
+export function submitChallengeAttempt(userId: string, input: {
+  setId: string;
+  correct: number;
+  errors: number;
+  timeSpentSeconds: number;
+}): ChallengeAttempt {
+  const stored = attemptsByUser[userId];
+  if (stored && stored.setId === input.setId) {
+    throw new ApiError('Only one challenge attempt allowed', HTTP_STATUS.CONFLICT);
+  }
+  const attempt: StoredAttempt = {
+    setId: input.setId,
+    correct: input.correct,
+    errors: input.errors,
+    timeSpentSeconds: input.timeSpentSeconds,
+    finishedAt: new Date().toISOString(),
+  };
+  attemptsByUser[userId] = attempt;
+  return {
+    id: uuid(),
+    setId: input.setId,
+    userId,
+    correct: input.correct,
+    errors: input.errors,
+    timeSpentSeconds: input.timeSpentSeconds,
+    finishedAt: attempt.finishedAt,
+  };
+}
