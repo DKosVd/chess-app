@@ -2,6 +2,8 @@ import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { BOARD_THEMES } from '@/features/board-prefs/constants';
+import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
 import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
@@ -118,6 +120,8 @@ function PositionBoardBody({
     analysisEval,
     advanceNow,
   } = usePositionSolve(position, onAttempt);
+  const { prefs } = useBoardPrefs();
+  const theme = BOARD_THEMES[prefs.themeId];
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
 
@@ -125,8 +129,11 @@ function PositionBoardBody({
     <div className="flex flex-col items-start gap-4 lg:flex-row">
       <InteractiveBoard
         fen={fen}
-        orientation="white"
+        orientation={prefs.boardOrientation}
         squareStyles={squareStyles}
+        lightSquare={theme.light}
+        darkSquare={theme.dark}
+        showNotation={prefs.showNotation}
         onPieceDrop={makeDrop}
         onSquareClick={selectSquare}
       />

@@ -30,6 +30,9 @@ const ChallengePage = lazy(() =>
 const BillingPage = lazy(() =>
   import('@/pages/billing-page').then((m) => ({ default: m.BillingPage })),
 );
+const SettingsPage = lazy(() =>
+  import('@/pages/settings-page').then((m) => ({ default: m.SettingsPage })),
+);
 
 export function App() {
   return (
@@ -89,6 +92,13 @@ export function App() {
             {() => (
               <RequireAuth>
                 <BillingPage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.settings}>
+            {() => (
+              <RequireAuth>
+                <SettingsPage />
               </RequireAuth>
             )}
           </Route>

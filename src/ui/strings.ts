@@ -10,6 +10,7 @@ export const STR = {
     review: 'Ревью',
     challenge: 'Челлендж',
     billing: 'Тарифы',
+    settings: 'Настройки',
     dailyPlan: 'План на день',
     login: 'Войти',
     register: 'Регистрация',
@@ -215,6 +216,26 @@ export const STR = {
       conflict: 'Подписка уже оформлена.',
       default: 'Не удалось обновить статус. Попробуйте позже.',
     },
+  },
+
+  settings: {
+    kicker: 'Настройки',
+    title: 'Настройки доски',
+    lead: 'Цвет, координаты и флип применяются ко всем доскам приложения.',
+    previewTitle: 'Превью',
+    themeTitle: 'Тема доски',
+    themeHint: 'Цвет светлых и тёмных клеток.',
+    themes: {
+      slate: 'Сланец',
+      emerald: 'Изумруд',
+      amber: 'Янтарь',
+    },
+    notationTitle: 'Координаты',
+    notationText: 'Показывать буквы и цифры по краям доски.',
+    flipTitle: 'Флип',
+    flipWhite: 'Белые снизу',
+    flipBlack: 'Чёрные снизу',
+    savedNote: 'Настройки хранятся на этом устройстве.',
   },
 
   onboarding: {

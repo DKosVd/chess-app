@@ -8,4 +8,5 @@ export const ROUTES = {
   review: '/review',
   challenge: '/challenge',
   billing: '/billing',
+  settings: '/settings',
 } as const;

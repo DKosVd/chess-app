@@ -12,7 +12,13 @@ export const FEATURE_ACCESS: Record<AccessFeature, readonly Tier[]> = {
   billing: ['FREE', 'LITE', 'PRO'],
 };
 
-export type AppNavId = 'home' | 'training' | 'review' | 'challenge' | 'billing';
+export type AppNavId =
+  | 'home'
+  | 'training'
+  | 'review'
+  | 'challenge'
+  | 'billing'
+  | 'settings';
 
 
 export interface AppNavItem {
@@ -30,4 +36,5 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
   { id: 'review', href: ROUTES.review, label: STR.nav.review, feature: 'review' },
   { id: 'challenge', href: ROUTES.challenge, label: STR.nav.challenge, feature: 'challenge' },
   { id: 'billing', href: ROUTES.billing, label: STR.nav.billing, feature: 'billing' },
+  { id: 'settings', href: ROUTES.settings, label: STR.nav.settings },
 ];

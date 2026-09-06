@@ -9,6 +9,11 @@ export interface InteractiveBoardProps {
   orientation?: 'white' | 'black';
   squareStyles?: Record<string, CSSProperties>;
   
+  lightSquare?: string;
+  darkSquare?: string;
+  
+  showNotation?: boolean;
+  
   onPieceDrop?: (from: string, to: string, pieceType: string) => boolean;
   
   onSquareClick?: (square: string, pieceType: string | null) => void;
@@ -20,6 +25,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   fen,
   orientation = 'white',
   squareStyles,
+  lightSquare = BOARD_LIGHT_SQUARE,
+  darkSquare = BOARD_DARK_SQUARE,
+  showNotation = true,
   onPieceDrop,
   onSquareClick,
   className,
@@ -36,12 +44,13 @@ export const InteractiveBoard = memo(function InteractiveBoard({
           position: fen,
           boardOrientation: orientation,
           allowDrawingArrows: false,
+          showNotation,
           
           
           showAnimations: true,
           squareStyles,
-          darkSquareStyle: { backgroundColor: BOARD_DARK_SQUARE },
-          lightSquareStyle: { backgroundColor: BOARD_LIGHT_SQUARE },
+          darkSquareStyle: { backgroundColor: darkSquare },
+          lightSquareStyle: { backgroundColor: lightSquare },
           onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
             targetSquare && onPieceDrop
               ? onPieceDrop(sourceSquare, targetSquare, piece.pieceType)

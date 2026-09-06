@@ -4,6 +4,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { BOARD_THEMES } from '@/features/board-prefs/constants';
+import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import type { LichessPuzzle } from '@/api/challenge';
 import { useAuth } from '@/features/auth/use-auth';
 import { useDailyPlan } from '@/features/plan/use-daily-plan';
@@ -181,6 +183,16 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
 }) {
   const { fen, userColor, phase, feedback, wrongSan, squareStyles, makeDrop, selectSquare } =
     useLichessPuzzle(puzzle, onDone);
+  const { prefs } = useBoardPrefs();
+  const theme = BOARD_THEMES[prefs.themeId];
+  
+  const userAtBottom: 'white' | 'black' = userColor === 'b' ? 'black' : 'white';
+  const orientation: 'white' | 'black' =
+    prefs.boardOrientation === 'black'
+      ? userAtBottom === 'black'
+        ? 'white'
+        : 'black'
+      : userAtBottom;
 
   const solved = phase === 'solved';
   const failed = phase === 'failed';
@@ -189,8 +201,11 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
     <div className="flex flex-col items-start gap-4 lg:flex-row">
       <InteractiveBoard
         fen={fen}
-        orientation={userColor === 'b' ? 'black' : 'white'}
+        orientation={orientation}
         squareStyles={squareStyles}
+        lightSquare={theme.light}
+        darkSquare={theme.dark}
+        showNotation={prefs.showNotation}
         onPieceDrop={makeDrop}
         onSquareClick={selectSquare}
       />
