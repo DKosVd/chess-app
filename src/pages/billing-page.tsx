@@ -101,29 +101,40 @@ function BillingBody() {
         <div className="flex w-full flex-col gap-3">
           <CurrentPlan tier={tier} subscription={subscription} trialDaysLeft={trialDaysLeft} />
 
-          {error && (
-            <p role="alert" className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+          {error ? (
+            <p
+              role="alert"
+              className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"
+            >
               {error}
             </p>
-          )}
+          ) : null}
 
-          {(showStart || showConfirm) && (
+          {showStart || showConfirm ? (
             <div className="flex flex-col items-start gap-1.5">
-              <Button type="button" onClick={showConfirm ? confirmLite : startTrial} disabled={busy}>
-                {busy ? STR.common.loading : showConfirm ? STR.billing.confirm : STR.billing.startTrial}
+              <Button
+                type="button"
+                onClick={showConfirm ? confirmLite : startTrial}
+                disabled={busy}
+              >
+                {busy
+                  ? STR.common.loading
+                  : showConfirm
+                    ? STR.billing.confirm
+                    : STR.billing.startTrial}
               </Button>
               <p className="text-xs text-ink-faint">
                 {showConfirm ? STR.billing.confirmLead : STR.billing.startTrialHint}
               </p>
             </div>
-          )}
+          ) : null}
 
-          {isPro && (
+          {isPro ? (
             <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-success/10 px-3 py-2.5">
               <p className="text-sm font-medium text-success">{STR.billing.proTitle}</p>
               <p className="text-xs text-ink-muted">{STR.billing.proLead}</p>
             </div>
-          )}
+          ) : null}
         </div>
 
         <LiteFeatures />
