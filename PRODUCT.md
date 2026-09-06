@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Фиксирован и согласован (не менять без согласования): React (Vite SPA) + `@tanstack/react-query` + `react-chessboard` + stockfish wasm + `wouter` + shadcn/ui + Tailwind CSS + zustand (локальное состояние) + react-hook-form (формы). Dev-моки — данные из файлов моков при `VITE_USE_MOCKS=1`; отдельный mock-сервер не поднимать. Фаза 1 в работе (скаффолд и auth готовы); стек зафиксирован здесь и в `AGENTS.md`.
+Фиксирован и согласован (не менять без согласования): React (Vite SPA) + `@tanstack/react-query` + `react-chessboard` + stockfish wasm + `wouter` + shadcn/ui + Tailwind CSS + zustand (локальное состояние) + react-hook-form (формы). Dev-моки — через MSW (Mock Service Worker) при `VITE_USE_MOCKS=1`, см. `msw.md`; отдельный mock-сервер не поднимать. Фаза 1 в работе (скаффолд и auth готовы); стек зафиксирован здесь и в `AGENTS.md`.
 
 ## Users
 
