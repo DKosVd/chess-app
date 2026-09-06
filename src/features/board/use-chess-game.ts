@@ -1,0 +1,87 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Chess, type Move, type Square } from 'chess.js';
+import { playOn, turnOf, type Side } from './chess-utils';
+
+
+export interface UseChessGameResult {
+  
+  fen: string;
+  
+  turn: Side;
+  
+  sanHistory: string[];
+  
+  moveHistory: Move[];
+  
+  tryMove: (uci: string) => Move | null;
+  
+  play: (uci: string) => Move | null;
+  
+  setPosition: (fen: string) => void;
+  
+  legalTargetsFrom: (from: string) => string[];
+}
+
+export function useChessGame(startFen: string): UseChessGameResult {
+  const gameRef = useRef<Chess | null>(null);
+  if (gameRef.current === null) gameRef.current = new Chess(startFen);
+
+  
+  
+  const [fen, setFen] = useState<string>(() => gameRef.current!.fen());
+
+  
+  const startFenRef = useRef(startFen);
+  useEffect(() => {
+    if (startFenRef.current === startFen) return;
+    startFenRef.current = startFen;
+    gameRef.current = new Chess(startFen);
+    setFen(gameRef.current.fen());
+  }, [startFen]);
+
+  
+  const play = useCallback((uci: string): Move | null => {
+    const game = gameRef.current;
+    if (!game) return null;
+    const move = playOn(game, uci);
+    if (move) setFen(game.fen());
+    return move;
+  }, []);
+
+  
+  const tryMove = useCallback((uci: string): Move | null => {
+    const game = gameRef.current;
+    if (!game) return null;
+    return playOn(new Chess(game.fen()), uci);
+  }, []);
+
+  
+  const setPosition = useCallback((nextFen: string) => {
+    startFenRef.current = nextFen;
+    gameRef.current = new Chess(nextFen);
+    setFen(gameRef.current.fen());
+  }, []);
+
+  const legalTargetsFrom = useCallback((from: string): string[] => {
+    const game = gameRef.current;
+    if (!game) return [];
+    return game.moves({ square: from as Square, verbose: true }).map((m) => m.to as string);
+  }, []);
+
+  
+  
+  const game = gameRef.current!;
+  const sanHistory = game.history();
+  const moveHistory = game.history({ verbose: true });
+
+  return {
+    fen,
+    turn: turnOf(fen),
+    sanHistory,
+    moveHistory,
+    tryMove,
+    play,
+    setPosition,
+    legalTargetsFrom,
+  };
+}

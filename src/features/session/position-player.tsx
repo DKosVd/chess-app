@@ -1,7 +1,7 @@
-import { Chessboard, ChessboardProvider } from 'react-chessboard';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
+import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
 import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
@@ -123,30 +123,13 @@ function PositionBoardBody({
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <div className="w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong">
-        <ChessboardProvider
-          options={{
-            position: fen,
-            boardOrientation: 'white',
-            allowDrawingArrows: false,
-            
-            
-            showAnimations: true,
-            squareStyles,
-            darkSquareStyle: { backgroundColor: '#3a4452' },
-            lightSquareStyle: { backgroundColor: '#dde3ea' },
-            onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
-              targetSquare
-                ? makeDrop(sourceSquare, targetSquare, piece.pieceType)
-                : false,
-            
-            onSquareClick: ({ square, piece }) =>
-              selectSquare(square, piece?.pieceType ?? null),
-          }}
-        >
-          <Chessboard />
-        </ChessboardProvider>
-      </div>
+      <InteractiveBoard
+        fen={fen}
+        orientation="white"
+        squareStyles={squareStyles}
+        onPieceDrop={makeDrop}
+        onSquareClick={selectSquare}
+      />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">
         <MoveHistoryPanel moves={moveHistory} />

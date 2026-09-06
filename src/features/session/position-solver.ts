@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
-import { Chess } from 'chess.js';
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Position, PositionResult, SolutionNode } from '@/api/session';
+import { useChessGame } from '@/features/board/use-chess-game';
+import { useBoardInput } from '@/features/board/use-board-input';
 
 export type SolveFeedback = 'idle' | 'wrong';
 
@@ -23,55 +24,15 @@ export interface MoveRecord {
 }
 
 
-export function applyUci(fen: string, uci: string): string {
-  try {
-    const chess = new Chess(fen);
-    const from = uci.slice(0, 2);
-    const to = uci.slice(2, 4);
-    const promotion = uci.length > 4 ? uci[4] : undefined;
-    const move = chess.move({ from, to, promotion });
-    if (!move) return fen;
-    return chess.fen();
-  } catch {
-    return fen;
-  }
-}
-
-
-function moveWithSan(fen: string, uci: string): { fen: string; san: string } | null {
-  try {
-    const chess = new Chess(fen);
-    const from = uci.slice(0, 2);
-    const to = uci.slice(2, 4);
-    const promotion = uci.length > 4 ? uci[4] : undefined;
-    const move = chess.move({ from, to, promotion });
-    if (!move) return null;
-    return { fen: chess.fen(), san: move.san };
-  } catch {
-    return null;
-  }
-}
-
-
-function turnOf(fen: string): 'w' | 'b' {
-  return fen.split(' ')[1] === 'b' ? 'b' : 'w';
-}
-
-function promotionFor(piece: string, target: string): string | undefined {
-  const color = piece[0];
-  const kind = piece[1];
-  const lastRank = target[1];
-  if (kind === 'P') {
-    if (color === 'w' && lastRank === '8') return 'q';
-    if (color === 'b' && lastRank === '1') return 'q';
-  }
-  return undefined;
-}
+const HINT_STYLES = {
+  piece: 'rgba(238, 242, 246, 0.55)',
+  moveFrom: 'rgba(127, 167, 220, 0.7)',
+  moveTo: 'rgba(83, 179, 131, 0.8)',
+} as const;
 
 function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
   return nodes.find(
-    (n) =>
-      n.uciMove === uci || (n.acceptedAlternatives ?? []).includes(uci),
+    (n) => n.uciMove === uci || (n.acceptedAlternatives ?? []).includes(uci),
   );
 }
 
@@ -95,12 +56,10 @@ export function usePositionSolver(
   position: Position,
   onFinish: (attempt: SolvedAttempt) => void,
 ) {
-  const [fen, setFen] = useState(position.fen);
+  const game = useChessGame(position.fen);
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
   const [pieceHint, setPieceHint] = useState<string | null>(null);
   const [moveHint, setMoveHint] = useState<string | null>(null);
-  const [moveHistory, setMoveHistory] = useState<MoveRecord[]>([]);
-  const [selectedFrom, setSelectedFrom] = useState<string | null>(null);
 
   const childrenRef = useRef<SolutionNode[]>(position.solution.rootChildren);
   const pathRef = useRef<string[]>([]);
@@ -113,18 +72,12 @@ export function usePositionSolver(
   const finishedRef = useRef(false);
 
   const candidates = (): SolutionNode[] => childrenRef.current;
-
   const hintCandidateUci = (): string | undefined => candidates()[0]?.uciMove;
-
-  const recordMove = useCallback((san: string, color: 'w' | 'b') => {
-    setMoveHistory((prev) => [...prev, { san, color }]);
-  }, []);
 
   const finish = useCallback(
     (result: PositionResult) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
-      setSelectedFrom(null);
       onFinish({
         result,
         hadError: errorRef.current,
@@ -139,6 +92,7 @@ export function usePositionSolver(
     [onFinish],
   );
 
+  
   const makeMove = useCallback(
     (source: string, target: string, promotion?: string): boolean => {
       if (finishedRef.current) return false;
@@ -155,20 +109,14 @@ export function usePositionSolver(
       }
 
       
-      const afterPlayer = applyUci(fen, uci);
-      const playerSan = node.san ?? moveWithSan(fen, uci)?.san;
-      if (playerSan) recordMove(playerSan, turnOf(fen));
+      const played = game.play(uci);
+      if (!played) return false;
       pathRef.current = [...pathRef.current, node.id];
 
       const children = node.children ?? [];
       const replyUci = node.replyUci ?? null;
 
-      
-      
-      
-      
       if (children.length === 0 && !replyUci) {
-        setFen(afterPlayer);
         const result: PositionResult = errorRef.current
           ? 'SOLVED_AFTER_ERROR'
           : pieceHintRef.current || moveHintRef.current
@@ -179,28 +127,11 @@ export function usePositionSolver(
       }
 
       
-      let nextFen = afterPlayer;
-      if (replyUci) {
-        const reply = moveWithSan(nextFen, replyUci);
-        if (reply) {
-          nextFen = reply.fen;
-          recordMove(reply.san, turnOf(afterPlayer) === 'w' ? 'b' : 'w');
-        }
-      }
+      if (replyUci) game.play(replyUci);
       childrenRef.current = children;
-      setFen(nextFen);
       return true;
     },
-    [fen, finish, recordMove],
-  );
-
-  const makeDrop = useCallback(
-    (sourceSquare: string, targetSquare: string, pieceType: string): boolean => {
-      if (!targetSquare) return false;
-      const promotion = promotionFor(pieceType, targetSquare);
-      return makeMove(sourceSquare, targetSquare, promotion);
-    },
-    [makeMove],
+    [game, finish],
   );
 
   
@@ -209,46 +140,11 @@ export function usePositionSolver(
     [],
   );
 
-  
-  const selectSquare = useCallback(
-    (square: string, pieceType: string | null): void => {
-      if (finishedRef.current) return;
-      const turn = turnOf(fen);
-      const isOwnPiece = pieceType !== null && pieceType[0] === turn;
-
-      if (selectedFrom === null) {
-        
-        if (isOwnPiece && targetsFor(square).length > 0) {
-          setSelectedFrom(square);
-        }
-        return;
-      }
-
-      if (square === selectedFrom) {
-        setSelectedFrom(null);
-        return;
-      }
-
-      if (targetsFor(selectedFrom).includes(square)) {
-        const promotion =
-          pieceType && selectedFrom[0] === turn
-            ? promotionFor(`${turn}P`, square)
-            : undefined;
-        const ok = makeMove(selectedFrom, square, promotion);
-        if (ok) setSelectedFrom(null);
-        return;
-      }
-
-      
-      setSelectedFrom(null);
-      if (isOwnPiece && targetsFor(square).length > 0) {
-        setSelectedFrom(square);
-      }
-    },
-    [fen, selectedFrom, targetsFor, makeMove],
-  );
-
-  const clearSelection = useCallback(() => setSelectedFrom(null), []);
+  const input = useBoardInput({
+    fen: game.fen,
+    onMove: makeMove,
+    targetsFor,
+  });
 
   const hintPiece = useCallback(() => {
     if (finishedRef.current || pieceHintRef.current) return;
@@ -268,21 +164,45 @@ export function usePositionSolver(
   }, []);
 
   const skip = useCallback(() => {
+    input.clearSelection();
     finish('SKIPPED');
-  }, [finish]);
+  }, [input, finish]);
+
+  
+  const moveHistory = useMemo<MoveRecord[]>(
+    () => game.moveHistory.map((m) => ({ san: m.san, color: m.color })),
+    
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [game.fen],
+  );
+
+  
+  
+  const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
+    const styles: Record<string, CSSProperties> = {};
+    if (pieceHint) {
+      styles[pieceHint] = { boxShadow: `inset 0 0 0 4px ${HINT_STYLES.piece}` };
+    }
+    if (moveHint) {
+      styles[moveHint.slice(0, 2)] = { boxShadow: `inset 0 0 0 4px ${HINT_STYLES.moveFrom}` };
+      styles[moveHint.slice(2, 4)] = { boxShadow: `inset 0 0 0 4px ${HINT_STYLES.moveTo}` };
+    }
+    return { ...styles, ...input.squareStyles };
+  }, [pieceHint, moveHint, input.squareStyles]);
 
   return {
-    fen,
+    fen: game.fen,
     feedback,
     pieceHint,
     moveHint,
     moveHistory,
-    selectedFrom,
+    selectedFrom: input.selectedFrom,
+    squareStyles,
     targetsFor,
-    makeDrop,
+    makeDrop: input.makeDrop,
     makeMove,
-    selectSquare,
-    clearSelection,
+    selectSquare: input.selectSquare,
+    clearSelection: input.clearSelection,
     hintPiece,
     hintMove,
     skip,

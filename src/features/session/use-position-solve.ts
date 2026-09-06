@@ -1,40 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Position } from '@/api/session';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/position-solver';
 import { useEngineAnalysis } from '@/features/engine/use-engine-analysis';
 import type { EngineAnalysisStatus } from '@/features/engine/use-engine-analysis';
 import type { EngineEval } from '@/features/engine/engine-client';
-
-
-function boardSquareStyles(opts: {
-  pieceHint: string | null;
-  moveHint: string | null;
-  selected: string | null;
-  targets: string[];
-}): Record<string, CSSProperties> {
-  const styles: Record<string, CSSProperties> = {};
-  const { pieceHint, moveHint, selected, targets } = opts;
-  if (pieceHint) {
-    styles[pieceHint] = { boxShadow: 'inset 0 0 0 4px rgba(238, 242, 246, 0.55)' };
-  }
-  if (moveHint) {
-    styles[moveHint.slice(0, 2)] = {
-      boxShadow: 'inset 0 0 0 4px rgba(127, 167, 220, 0.7)',
-    };
-    styles[moveHint.slice(2, 4)] = {
-      boxShadow: 'inset 0 0 0 4px rgba(83, 179, 131, 0.8)',
-    };
-  }
-  if (selected) {
-    styles[selected] = { boxShadow: 'inset 0 0 0 4px rgba(127, 167, 220, 0.9)' };
-  }
-  
-  for (const target of targets) {
-    if (target === selected) continue;
-    styles[target] = { boxShadow: 'inset 0 0 0 3px rgba(83, 179, 131, 0.45)' };
-  }
-  return styles;
-}
 
 
 const SKIP_ADVANCE_MS = 900;
@@ -84,18 +53,9 @@ export function usePositionSolve(
     setEngineOn((on) => (solved ? !on : on));
   }, [solved]);
 
-  const targets = solver.selectedFrom ? solver.targetsFor(solver.selectedFrom) : [];
-  const squareStyles = boardSquareStyles({
-    pieceHint: solver.pieceHint,
-    moveHint: solver.moveHint,
-    selected: solver.selectedFrom,
-    targets,
-  });
-
   return {
     ...solver,
     pending,
-    squareStyles,
     engineOn: engineAfter && solved && engineOn,
     toggleEngine,
     analysisStatus: (solved && engineOn ? analysisStatus : 'idle') as EngineAnalysisStatus,

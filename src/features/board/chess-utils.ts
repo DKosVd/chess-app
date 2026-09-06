@@ -1,0 +1,91 @@
+import { Chess, type Move, type Square } from 'chess.js';
+
+
+export type Side = 'w' | 'b';
+
+
+export interface ParsedUci {
+  from: string;
+  to: string;
+  promotion?: string;
+}
+
+
+export interface PlayedMove {
+  move: Move;
+  san: string;
+  fen: string;
+}
+
+
+
+
+export function parseUci(uci: string): ParsedUci {
+  return {
+    from: uci.slice(0, 2),
+    to: uci.slice(2, 4),
+    promotion: uci.length > 4 ? uci[4] : undefined,
+  };
+}
+
+
+export function turnOf(fen: string): Side {
+  return (fen.split(' ')[1] ?? 'w') === 'b' ? 'b' : 'w';
+}
+
+
+export function playOn(chess: Chess, uci: string): Move | null {
+  const { from, to, promotion } = parseUci(uci);
+  try {
+    return (
+      chess.move({
+        from: from as Square,
+        to: to as Square,
+        ...(promotion ? { promotion: promotion as 'q' | 'r' | 'b' | 'n' } : {}),
+      }) ?? null
+    );
+  } catch {
+    return null;
+  }
+}
+
+
+export function play(fen: string, uci: string): PlayedMove | null {
+  try {
+    const chess = new Chess(fen);
+    const move = playOn(chess, uci);
+    if (!move) return null;
+    return { move, san: move.san, fen: chess.fen() };
+  } catch {
+    return null;
+  }
+}
+
+
+export function uciToSan(fen: string, uci: string): string | null {
+  return play(fen, uci)?.san ?? null;
+}
+
+
+export function promotionFor(fen: string, from: string, to: string): string | undefined {
+  try {
+    const chess = new Chess(fen);
+    const piece = chess.get(from as Square);
+    if (!piece || piece.type !== 'p') return undefined;
+    if (piece.color === 'w' && to[1] === '8') return 'q';
+    if (piece.color === 'b' && to[1] === '1') return 'q';
+  } catch {
+    
+  }
+  return undefined;
+}
+
+
+export function legalTargets(fen: string, from: string): string[] {
+  try {
+    const chess = new Chess(fen);
+    return chess.moves({ square: from as Square, verbose: true }).map((m) => m.to as string);
+  } catch {
+    return [];
+  }
+}
