@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Position, PositionResult, SolutionNode } from '@/api/session';
+import { parseUci } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 
@@ -41,8 +42,7 @@ function candidatesByFrom(nodes: SolutionNode[]): Map<string, string[]> {
   const map = new Map<string, string[]>();
   for (const node of nodes) {
     for (const uci of [node.uciMove, ...(node.acceptedAlternatives ?? [])]) {
-      const from = uci.slice(0, 2);
-      const to = uci.slice(2, 4);
+      const { from, to } = parseUci(uci);
       const targets = map.get(from) ?? [];
       targets.push(to);
       map.set(from, targets);
@@ -151,7 +151,7 @@ export function usePositionSolver(
     pieceHintRef.current = true;
     const uci = hintCandidateUci();
     if (uci) {
-      setPieceHint(uci.slice(0, 2));
+      setPieceHint(parseUci(uci).from);
       setFeedback('idle');
     }
   }, []);
