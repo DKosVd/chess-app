@@ -1,13 +1,460 @@
+import { memo, useEffect, useRef, useState } from 'react';
+import { Chessboard, ChessboardProvider } from 'react-chessboard';
+import { Link } from 'wouter';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { RouteLoading } from '@/components/route-loading';
+import type { LichessPuzzle } from '@/api/challenge';
+import { useAuth } from '@/features/auth/use-auth';
+import { useDailyPlan } from '@/features/plan/use-daily-plan';
+import { useChallenge } from '@/features/challenge/use-challenge';
+import { useLeaderboard } from '@/features/challenge/use-leaderboard';
+import { useLichessPuzzle } from '@/features/challenge/use-lichess-puzzle';
+import type { LeaderboardEntry } from '@/api/challenge';
+import { cn } from '@/lib/cn';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+
+function formatTime(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+
+function ChallengeHeader() {
+  return (
+    <div className="max-w-xl">
+      <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
+        {STR.challenge.kicker}
+      </p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+        {STR.challenge.title}
+      </h1>
+      <p className="mt-2 text-sm text-ink-muted">{STR.challenge.lead}</p>
+    </div>
+  );
+}
+
+
+function ChallengeLiteGate() {
+  return (
+    <Card className="max-w-xl border-dashed border-border-strong">
+      <CardHeader>
+        <CardTitle>{STR.challenge.liteGateTitle}</CardTitle>
+        <CardDescription>{STR.challenge.liteGateText}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link href={ROUTES.billing} className={cn(buttonVariants({ size: 'sm' }))}>
+          {STR.challenge.liteGateCta}
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}
+
+
+function LeaderboardPanel({
+  entries,
+  myUserId,
+}: {
+  entries: LeaderboardEntry[] | undefined;
+  myUserId: string | undefined;
+}) {
+  if (entries === undefined) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-ink-muted">{STR.common.loading}</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (entries.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-ink-muted">{STR.challenge.noResults}</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ol className="flex flex-col gap-1.5">
+          {entries.map((entry) => {
+            const isMe = entry.userId === myUserId;
+            return (
+              <li
+                key={entry.userId}
+                className={cn(
+                  'grid grid-cols-[1.75rem_1fr_auto] items-center gap-2 rounded-md border px-3 py-2 text-sm',
+                  isMe
+                    ? 'border-primary/50 bg-primary/10 text-ink'
+                    : 'border-border bg-surface-2/60 text-ink',
+                )}
+              >
+                <span className="tabular text-ink-faint">{entry.rank}</span>
+                <span className="truncate">
+                  {entry.displayName}
+                  {isMe && (
+                    <span className="ml-2 text-xs text-primary">· {STR.challenge.myRow}</span>
+                  )}
+                </span>
+                <span className="tabular text-xs text-ink-muted">
+                  {entry.correct}/{entry.correct + entry.errors} · {formatTime(entry.timeSpentSeconds)}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </CardContent>
+    </Card>
+  );
+}
+
+
+function ReadyPanel({
+  count,
+  timeLimit,
+  onStart,
+  leaderboard,
+  myUserId,
+}: {
+  count: number;
+  timeLimit: number;
+  onStart: () => void;
+  leaderboard: LeaderboardEntry[] | undefined;
+  myUserId: string | undefined;
+}) {
+  return (
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <Card className="max-w-lg">
+        <CardHeader>
+          <CardTitle>{STR.challenge.kicker}</CardTitle>
+          <CardDescription>{STR.challenge.lead}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-5">
+          <div className="flex gap-3">
+            <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
+              <p className="tabular text-2xl font-semibold text-ink">{count}</p>
+              <p className="text-xs text-ink-faint">{STR.challenge.count}</p>
+            </div>
+            <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
+              <p className="tabular text-2xl font-semibold text-ink">{formatTime(timeLimit)}</p>
+              <p className="text-xs text-ink-faint">{STR.challenge.limit}</p>
+            </div>
+          </div>
+          <Button type="button" onClick={onStart} className="self-start">
+            {STR.challenge.start}
+          </Button>
+        </CardContent>
+      </Card>
+      <LeaderboardPanel entries={leaderboard} myUserId={myUserId} />
+    </div>
+  );
+}
+
+
+const ChallengePuzzle = memo(function ChallengePuzzle({
+  puzzle,
+  puzzleIndex,
+  total,
+  onDone,
+}: {
+  puzzle: LichessPuzzle;
+  puzzleIndex: number;
+  total: number;
+  onDone: (result: 'correct' | 'wrong') => void;
+}) {
+  const { fen, userColor, phase, feedback, wrongSan, squareStyles, makeDrop, selectSquare } =
+    useLichessPuzzle(puzzle, onDone);
+
+  const solved = phase === 'solved';
+  const failed = phase === 'failed';
+
+  return (
+    <div className="flex flex-col items-start gap-4 lg:flex-row">
+      <div className="w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong">
+        <ChessboardProvider
+          options={{
+            position: fen,
+            boardOrientation: userColor === 'b' ? 'black' : 'white',
+            allowDrawingArrows: false,
+            showAnimations: true,
+            squareStyles,
+            darkSquareStyle: { backgroundColor: '#3a4452' },
+            lightSquareStyle: { backgroundColor: '#dde3ea' },
+            onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
+              targetSquare
+                ? makeDrop(sourceSquare, targetSquare, piece.pieceType)
+                : false,
+            onSquareClick: ({ square, piece }) =>
+              selectSquare(square, piece?.pieceType ?? null),
+          }}
+        >
+          <Chessboard />
+        </ChessboardProvider>
+      </div>
+
+      <div className="flex w-full flex-col gap-3 lg:w-64">
+        <p className="tabular text-sm text-ink-faint">
+          {STR.challenge.title} · {puzzleIndex + 1} {STR.challenge.puzzleOf} {total}
+        </p>
+        {feedback === 'wrong' && !failed && (
+          <p role="alert" className="text-sm text-danger">
+            {STR.challenge.wrongText}
+          </p>
+        )}
+        {solved && (
+          <p className="rounded-md border border-border-strong bg-success/10 px-3 py-2 text-sm font-medium text-success">
+            {STR.challenge.correctText}
+          </p>
+        )}
+        {failed && (
+          <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-danger/10 px-3 py-2 text-sm">
+            <p className="font-medium text-danger">{STR.challenge.wrongText}</p>
+            {wrongSan && (
+              <p className="text-ink">
+                {STR.challenge.correctMove}: <span className="font-mono">{wrongSan}</span>
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
+
+
+function RunningTimer({
+  timeLimit,
+  onExpire,
+}: {
+  timeLimit: number;
+  onExpire: () => void;
+}) {
+  const [seconds, setSeconds] = useState(timeLimit);
+  const firedRef = useRef(false);
+
+  useEffect(() => {
+    if (seconds <= 0) return;
+    const timer = window.setInterval(() => {
+      setSeconds((s) => {
+        if (s <= 1) {
+          window.clearInterval(timer);
+          if (!firedRef.current) {
+            firedRef.current = true;
+            onExpire();
+          }
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [seconds, onExpire]);
+
+  return (
+    <span
+      className={cn('tabular font-mono text-base', seconds <= 30 ? 'text-danger' : 'text-ink')}
+    >
+      {formatTime(seconds)}
+    </span>
+  );
+}
+
+
+function RunningPanel({
+  puzzles,
+  index,
+  total,
+  timeLimit,
+  correct,
+  errors,
+  onExpire,
+  onPuzzleDone,
+}: {
+  puzzles: LichessPuzzle[];
+  index: number;
+  total: number;
+  timeLimit: number;
+  correct: number;
+  errors: number;
+  onExpire: () => void;
+  onPuzzleDone: (result: 'correct' | 'wrong') => void;
+}) {
+  const puzzle = puzzles[index];
+  if (!puzzle) return <RouteLoading />;
+
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-4 py-3">
+        <p className="text-sm text-ink-muted">
+          {STR.challenge.title} · {index + 1} {STR.challenge.puzzleOf} {total}
+        </p>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-ink-muted">
+            <span className="font-semibold text-success">{correct}</span>
+            <span className="mx-1 text-ink-faint">/</span>
+            <span className="text-danger">{errors}</span>
+          </span>
+          <RunningTimer timeLimit={timeLimit} onExpire={onExpire} />
+        </div>
+      </div>
+
+      <ChallengePuzzle
+        key={puzzles[index].puzzleId}
+        puzzle={puzzle}
+        puzzleIndex={index}
+        total={total}
+        onDone={onPuzzleDone}
+      />
+    </div>
+  );
+}
+
+
+function FinishedPanel({
+  correct,
+  errors,
+  timeSpentSeconds,
+  alreadyDone,
+  leaderboard,
+  myUserId,
+}: {
+  correct: number;
+  errors: number;
+  timeSpentSeconds: number | undefined;
+  alreadyDone: boolean;
+  leaderboard: LeaderboardEntry[] | undefined;
+  myUserId: string | undefined;
+}) {
+  return (
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <Card className="max-w-lg">
+        <CardHeader>
+          <CardTitle>{STR.challenge.finishTitle}</CardTitle>
+          {alreadyDone && !timeSpentSeconds && (
+            <CardDescription>{STR.challenge.alreadyText}</CardDescription>
+          )}
+        </CardHeader>
+        <CardContent className="flex flex-col gap-5">
+          {typeof timeSpentSeconds === 'number' ? (
+            <>
+              <div className="flex flex-wrap gap-3">
+                <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
+                  <p className="tabular text-2xl font-semibold text-success">{correct}</p>
+                  <p className="text-xs text-ink-faint">{STR.session.summarySolved}</p>
+                </div>
+                <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
+                  <p className="tabular text-2xl font-semibold text-danger">{errors}</p>
+                  <p className="text-xs text-ink-faint">{STR.challenge.errorsText}</p>
+                </div>
+                <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
+                  <p className="tabular text-2xl font-semibold text-ink">
+                    {formatTime(timeSpentSeconds)}
+                  </p>
+                  <p className="text-xs text-ink-faint">{STR.challenge.timeText}</p>
+                </div>
+              </div>
+              <p className="text-sm text-ink-muted">{STR.challenge.alreadyText}</p>
+            </>
+          ) : (
+            <p className="text-sm text-ink-muted">{STR.challenge.alreadyTitle}</p>
+          )}
+        </CardContent>
+      </Card>
+      <LeaderboardPanel entries={leaderboard} myUserId={myUserId} />
+    </div>
+  );
+}
+
+
+function ChallengeBody() {
+  const { user } = useAuth();
+  const userId = user?.id;
+  const isFree = user?.tier === 'FREE';
+
+  
+  const { data: plan } = useDailyPlan(userId);
+  const groupId = plan?.groupId;
+  const challenge = useChallenge(userId, groupId);
+  const leaderboard = useLeaderboard(userId, groupId);
+
+  if (user && isFree) return <ChallengeLiteGate />;
+
+  if (challenge.isLoading) return <RouteLoading />;
+
+  if (challenge.isError || !challenge.setData) {
+    return (
+      <p role="alert" className="max-w-xl text-sm text-danger">
+        {STR.challenge.error}
+      </p>
+    );
+  }
+
+  if (challenge.phase === 'ready') {
+    return (
+      <ReadyPanel
+        count={challenge.total}
+        timeLimit={challenge.timeLimit}
+        onStart={challenge.start}
+        leaderboard={leaderboard.data}
+        myUserId={userId}
+      />
+    );
+  }
+
+  if (challenge.phase === 'running') {
+    return (
+      <RunningPanel
+        puzzles={challenge.puzzles}
+        index={challenge.index}
+        total={challenge.total}
+        timeLimit={challenge.timeLimit}
+        correct={challenge.correct}
+        errors={challenge.errors}
+        onExpire={challenge.expire}
+        onPuzzleDone={challenge.onPuzzleDone}
+      />
+    );
+  }
+
+  if (challenge.phase === 'finished') {
+    return (
+      <FinishedPanel
+        correct={challenge.attempt?.correct ?? challenge.correct}
+        errors={challenge.attempt?.errors ?? challenge.errors}
+        timeSpentSeconds={challenge.attempt?.timeSpentSeconds}
+        alreadyDone
+        leaderboard={leaderboard.data}
+        myUserId={userId}
+      />
+    );
+  }
+
+  return <RouteLoading />;
+}
 
 
 export function ChallengePage() {
   return (
-    <div className="flex flex-col gap-2">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        {STR.nav.challenge}
-      </h1>
-      <p className="max-w-xl text-sm text-ink-muted">{STR.challenge.stub}</p>
+    <div className="flex flex-col gap-6 py-4 sm:py-6">
+      <ChallengeHeader />
+      <ChallengeBody />
     </div>
   );
 }
