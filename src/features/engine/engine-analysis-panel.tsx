@@ -1,31 +1,21 @@
-import { Chess } from 'chess.js';
 import { Button } from '@/components/ui/button';
+import { play, turnOf } from '@/features/board/chess-utils';
 import type { EngineAnalysisStatus } from '@/features/engine/use-engine-analysis';
 import type { EngineEval, EngineScore } from '@/features/engine/engine-client';
 import { STR } from '@/ui/strings';
 
 
-function sideToMove(fen: string): 'w' | 'b' {
-  return (fen.split(' ')[1] ?? 'w') === 'b' ? 'b' : 'w';
-}
-
-
 function sanLine(fen: string, uciMoves: string[]): string {
-  try {
-    const chess = new Chess(fen);
-    const san: string[] = [];
-    for (const uci of uciMoves) {
-      const promotion =
-        uci.length > 4 ? (uci[4] as 'q' | 'r' | 'b' | 'n') : undefined;
-      const move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion });
-      if (!move) break;
-      san.push(move.san);
-      if (san.length >= 5) break;
-    }
-    return san.join(' ');
-  } catch {
-    return uciMoves.join(' ');
+  const san: string[] = [];
+  let current = fen;
+  for (const uci of uciMoves) {
+    const played = play(current, uci);
+    if (!played) break;
+    san.push(played.san);
+    current = played.fen;
+    if (san.length >= 5) break;
   }
+  return san.join(' ');
 }
 
 
@@ -54,7 +44,7 @@ export function EngineAnalysisPanel({
   evaluation: EngineEval | null;
   onNext: () => void;
 }) {
-  const turn = sideToMove(fen);
+  const turn = turnOf(fen);
 
   return (
     <div className="flex flex-col gap-2 rounded-md border border-border-strong bg-surface-2/40 px-3 py-2.5">
