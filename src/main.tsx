@@ -21,12 +21,28 @@ if (!rootElement) {
 }
 
 
-void bootstrapAuth();
+async function enableMocking(): Promise<void> {
+  if (import.meta.env.VITE_USE_MOCKS !== '1') return;
+  try {
+    const { worker } = await import('./mocks/browser');
+    await worker.start({ onUnhandledRequest: 'bypass' });
+  } catch (err) {
+    
+    console.warn('MSW не запущен:', err);
+  }
+}
 
-createRoot(rootElement).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </StrictMode>,
-);
+async function startApp(): Promise<void> {
+  await enableMocking();
+  
+  await bootstrapAuth();
+  createRoot(rootElement!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+}
+
+void startApp();
