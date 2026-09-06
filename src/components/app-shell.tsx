@@ -54,12 +54,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <span className="max-w-44 truncate text-sm font-medium">
                     {user!.displayName ?? user!.email}
                   </span>
-                  <span
-                    aria-label={STR.auth.tierAria}
-                    className="rounded-sm bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-ink-muted uppercase"
+                  
+                  <Link
+                    href={ROUTES.billing}
+                    aria-label={`${STR.auth.tierAria}: ${user!.tier}`}
+                    title={STR.nav.billing}
+                    className="rounded-sm bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-ink-muted uppercase transition-colors hover:bg-surface-3 hover:text-ink"
                   >
                     {user!.tier}
-                  </span>
+                  </Link>
                 </div>
                 <Button variant="ghost" size="sm" onClick={logout}>
                   {STR.nav.logout}

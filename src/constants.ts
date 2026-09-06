@@ -17,3 +17,9 @@ export const HTTP_STATUS = {
 
 
 export const ROOT_SERVER_ERROR = 'root.serverError';
+
+
+export const BILLING_TRIAL_TOKEN = 'tok_sandbox_123';
+
+
+export const BILLING_TRIAL_DAYS = 7;

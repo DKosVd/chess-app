@@ -100,6 +100,12 @@ function unauthorized(): never {
   throw new ApiError('Unauthorized', HTTP_STATUS.UNAUTHORIZED);
 }
 
+
+export function authMockSetTier(userId: string, tier: Tier): void {
+  const user = findById(userId);
+  if (user) user.tier = tier;
+}
+
 export const authMock = {
   async login(input: LoginInput): Promise<AuthTokens> {
     const user = findByEmail(input.email);
