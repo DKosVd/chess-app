@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/features/auth/auth-store';
 import type { Tier } from '@/api/auth';
+import { USE_MOCKS } from '@/lib/api';
 import {
   NONE_SUBSCRIPTION,
   readBillingLocal,
@@ -10,6 +11,17 @@ import {
 
 
 export function syncBillingWithTier(user: { id: string; tier: Tier }): void {
+  if (!USE_MOCKS) {
+    
+    const sub: LocalSubscription =
+      user.tier === 'FREE'
+        ? { subscription: 'NONE', trialEndsAt: null }
+        : { subscription: 'ACTIVE', trialEndsAt: null };
+    useBillingStore.setState(sub);
+    return;
+  }
+
+  
   const local = readBillingLocal(user.id) ?? {
     subscription: user.tier === 'FREE' ? 'NONE' : 'ACTIVE',
     trialEndsAt: null,
@@ -25,6 +37,7 @@ export function syncBillingWithTier(user: { id: string; tier: Tier }): void {
   writeBillingLocal(user.id, local);
   useBillingStore.setState(local);
 
+  
   if (local.subscription !== 'NONE' && user.tier === 'FREE') {
     useAuthStore.setState((state) =>
       state.user ? { ...state, user: { ...state.user, tier: 'LITE' as Tier } } : state,

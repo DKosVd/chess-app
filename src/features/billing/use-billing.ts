@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { billingApi, type SubscriptionInfo } from '@/api/billing';
 import type { Tier } from '@/api/auth';
 import { BILLING_TRIAL_DAYS, BILLING_TRIAL_TOKEN, HTTP_STATUS } from '@/constants';
-import { ApiError } from '@/lib/api';
+import { ApiError, USE_MOCKS } from '@/lib/api';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { useBillingStore, writeBillingLocal, type LocalSubscription } from './billing-store';
 import { STR } from '@/ui/strings';
@@ -32,11 +32,15 @@ export function useBilling() {
       useBillingStore.setState(local);
       
       
-      useAuthStore.setState((state) =>
-        state.user && state.user.id === user.id && state.user.tier === 'FREE'
-          ? { ...state, user: { ...state.user, tier: 'LITE' as Tier } }
-          : state,
-      );
+      
+      
+      if (USE_MOCKS) {
+        useAuthStore.setState((state) =>
+          state.user && state.user.id === user.id && state.user.tier === 'FREE'
+            ? { ...state, user: { ...state.user, tier: 'LITE' as Tier } }
+            : state,
+        );
+      }
     },
     [user],
   );
