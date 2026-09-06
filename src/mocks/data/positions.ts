@@ -1,8 +1,4 @@
-import { ApiError } from '@/lib/api';
-import { HTTP_STATUS } from '@/constants';
-import type { Position, Session, SessionAttempt, TrainingCategory } from '@/api/session';
-import { currentMockUserId } from '@/mocks/mock-user';
-import { progressMock } from '@/mocks/progress-mock';
+import type { Position } from '@/api/session';
 
 
 
@@ -168,77 +164,3 @@ export const DEMO_POSITIONS: Position[] = [
 ];
 
 export const DEMO_POSITION_IDS = DEMO_POSITIONS.map((p) => p.id);
-
-function newSession(type: Session['type'], positionIds: string[]): Session {
-  return {
-    id: crypto.randomUUID(),
-    type,
-    currentIndex: 0,
-    positionIds,
-    startedAt: new Date().toISOString(),
-    finishedAt: null,
-  };
-}
-
-const sessions = new Map<string, Session>();
-
-
-export interface SessionCompletion {
-  userId: string | null;
-  type: Session['type'];
-  attempts: SessionAttempt[];
-}
-
-type SessionEffect = (completion: SessionCompletion) => void;
-
-const sessionEffects: SessionEffect[] = [];
-
-
-export function registerSessionEffect(effect: SessionEffect): void {
-  sessionEffects.push(effect);
-}
-
-
-registerSessionEffect(({ userId, attempts }) => progressMock.applySession(userId, attempts));
-
-export const sessionMock = {
-  
-  async startWithIds(type: Session['type'], positionIds: string[]): Promise<Session> {
-    const session = newSession(type, positionIds);
-    sessions.set(session.id, session);
-    return session;
-  },
-
-  async startTrainingRoom(_category: TrainingCategory, _volume = 10): Promise<Session> {
-    return sessionMock.startWithIds('TRAINING_ROOM', DEMO_POSITION_IDS);
-  },
-
-  async startDailyPlan(): Promise<Session> {
-    const session = await sessionMock.startWithIds('DAILY_PLAN', DEMO_POSITION_IDS);
-    session.metadata = { date: new Date().toISOString().slice(0, 10) };
-    return session;
-  },
-
-  async getPosition(id: string): Promise<Position> {
-    const position = DEMO_POSITIONS.find((p) => p.id === id);
-    if (!position) {
-      throw new ApiError('Position not found', HTTP_STATUS.NOT_FOUND);
-    }
-    return position;
-  },
-
-  async complete(sessionId: string, attempts: SessionAttempt[]): Promise<Session> {
-    const session = sessions.get(sessionId);
-    if (!session) {
-      throw new ApiError('Session not found', HTTP_STATUS.NOT_FOUND);
-    }
-    
-    
-    const userId = currentMockUserId();
-    for (const effect of sessionEffects) {
-      effect({ userId, type: session.type, attempts });
-    }
-    session.finishedAt = new Date().toISOString();
-    return session;
-  },
-};

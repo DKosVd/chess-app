@@ -2,9 +2,9 @@ import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import type { ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
-import { sessionMock, registerSessionEffect, DEMO_POSITION_IDS } from '@/mocks/session-mock';
-import { progressMock } from '@/mocks/progress-mock';
-import { currentMockUserId } from '@/mocks/mock-user';
+import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
+import { registerSessionEffect, createSession } from './sessions';
+import { setDueReviewCount } from './progress';
 
 
 
@@ -94,9 +94,13 @@ const PRO_ID = '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a';
 reviewStore[LITE_ID] = liteProfile();
 reviewStore[PRO_ID] = proProfile();
 
-function currentRecords(): UserReviews {
-  const userId = currentMockUserId();
-  return userId ? (reviewStore[userId] ?? {}) : {};
+function recordsFor(userId: string): UserReviews {
+  return reviewStore[userId] ?? {};
+}
+
+function ensureUserRecords(userId: string): UserReviews {
+  if (!reviewStore[userId]) reviewStore[userId] = {};
+  return reviewStore[userId];
 }
 
 function toItem(positionId: string, r: ReviewRecord): ReviewItem {
@@ -136,8 +140,8 @@ function duePositionIds(records: UserReviews): string[] {
     .map(([id]) => id);
 }
 
-function syncDueCount(userId: string | null, records: UserReviews): void {
-  progressMock.setDueReviewCount(userId, duePositionIds(records).length);
+function syncDueCount(userId: string, records: UserReviews): void {
+  setDueReviewCount(userId, duePositionIds(records).length);
 }
 
 
@@ -157,8 +161,8 @@ function nextAfterClean(status: ReviewStatus): ReviewStatus {
 
 function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]): void {
   if (!userId) return;
-  const records = reviewStore[userId];
-  if (!records) return;
+  const records = recordsFor(userId);
+  if (Object.keys(records).length === 0) return;
   for (const a of attempts) {
     const rec = records[a.positionId];
     if (!rec) continue;
@@ -189,41 +193,33 @@ function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]):
 }
 
 
-
 registerSessionEffect(({ userId, type, attempts }) => {
   if (type === 'REVIEW') applyReviewComplete(userId, attempts);
 });
 
-export const reviewMock = {
-  async list(filter: ReviewFilter = 'ALL'): Promise<ReviewItem[]> {
-    const records = currentRecords();
-    return DEMO_POSITION_IDS.filter((id) => id in records && matches(records[id], filter)).map(
-      (id) => toItem(id, records[id]),
-    );
-  },
+export function listReviews(userId: string, filter: ReviewFilter = 'ALL'): ReviewItem[] {
+  const records = recordsFor(userId);
+  return DEMO_POSITION_IDS.filter((id) => id in records && matches(records[id], filter)).map(
+    (id) => toItem(id, records[id]),
+  );
+}
 
-  async start(): Promise<Session> {
-    const records = currentRecords();
-    const due = duePositionIds(records);
-    if (due.length === 0) {
-      throw new ApiError('No positions due for review', HTTP_STATUS.BAD_REQUEST);
-    }
-    return sessionMock.startWithIds('REVIEW', due);
-  },
+export function startReviewSession(userId: string): Session {
+  const records = recordsFor(userId);
+  const due = duePositionIds(records);
+  if (due.length === 0) {
+    throw new ApiError('No positions due for review', HTTP_STATUS.BAD_REQUEST);
+  }
+  return createSession(userId, 'REVIEW', due);
+}
 
-  async favorite(positionId: string): Promise<ReviewItem> {
-    const records = currentRecords();
-    if (!(positionId in records)) {
-      records[positionId] = record('NONE');
-    }
-    const rec = records[positionId];
-    rec.savedByUser = !rec.savedByUser;
-    syncDueCount(currentMockUserId(), records);
-    return toItem(positionId, rec);
-  },
-
-  
-  dueCount(): number {
-    return duePositionIds(currentRecords()).length;
-  },
-};
+export function toggleFavorite(userId: string, positionId: string): ReviewItem {
+  const records = ensureUserRecords(userId);
+  if (!(positionId in records)) {
+    records[positionId] = record('NONE');
+  }
+  const rec = records[positionId];
+  rec.savedByUser = !rec.savedByUser;
+  syncDueCount(userId, records);
+  return toItem(positionId, rec);
+}

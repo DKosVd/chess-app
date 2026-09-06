@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import type { Tier, User } from '@/api/auth';
 import { HTTP_STATUS } from '@/constants';
+import { uuid } from '@/mocks/uuid';
 
 
 
@@ -192,12 +193,3 @@ export const authHandlers = [
     return HttpResponse.json({ ...toView(user), tier: effectiveMockTier(user.id, user.tier) });
   }),
 ];
-
-
-export function uuid(): string {
-  try {
-    return globalThis.crypto.randomUUID();
-  } catch {
-    return `mock-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  }
-}

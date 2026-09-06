@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
-import { DEMO_POSITION_IDS } from '@/mocks/session-mock';
+import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { getProgressSnapshot } from '@/mocks/state/progress';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';

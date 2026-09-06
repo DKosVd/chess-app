@@ -1,5 +1,4 @@
-import { request, USE_MOCKS } from '@/lib/api';
-import { sessionMock } from '@/mocks/session-mock';
+import { request } from '@/lib/api';
 import { getAccessToken } from '@/features/auth/auth-store';
 
 export type SessionType =
@@ -76,43 +75,36 @@ export interface SessionAttempt {
   timeSpentSeconds: number;
 }
 
+
 export const sessionApi = {
   
   async startTrainingRoom(category: TrainingCategory, volume = 10): Promise<Session> {
-    return USE_MOCKS
-      ? sessionMock.startTrainingRoom(category, volume)
-      : request<Session>('/training-room', {
-          method: 'POST',
-          body: { category, volume },
-          token: getAccessToken(),
-        });
+    return request<Session>('/training-room', {
+      method: 'POST',
+      body: { category, volume },
+      token: getAccessToken(),
+    });
   },
 
   
   async startDailyPlan(): Promise<Session> {
-    return USE_MOCKS
-      ? sessionMock.startDailyPlan()
-      : request<Session>('/plans/daily/start', {
-          method: 'POST',
-          token: getAccessToken(),
-        });
+    return request<Session>('/plans/daily/start', {
+      method: 'POST',
+      token: getAccessToken(),
+    });
   },
 
   
   async getPosition(id: string): Promise<Position> {
-    return USE_MOCKS
-      ? sessionMock.getPosition(id)
-      : request<Position>(`/positions/${id}`, { token: getAccessToken() });
+    return request<Position>(`/positions/${id}`, { token: getAccessToken() });
   },
 
   
   async complete(sessionId: string, attempts: SessionAttempt[]): Promise<Session> {
-    return USE_MOCKS
-      ? sessionMock.complete(sessionId, attempts)
-      : request<Session>(`/sessions/${sessionId}/complete`, {
-          method: 'POST',
-          body: { attempts },
-          token: getAccessToken(),
-        });
+    return request<Session>(`/sessions/${sessionId}/complete`, {
+      method: 'POST',
+      body: { attempts },
+      token: getAccessToken(),
+    });
   },
 };
