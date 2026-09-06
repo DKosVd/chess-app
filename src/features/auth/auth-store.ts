@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 import { authApi, type AuthTokens, type User } from '@/api/auth';
 import type { LoginInput, RegisterInput } from '@/api/auth';
-import { useBillingStore } from '@/features/billing/billing-store';
-import { syncBillingWithTier } from '@/features/billing/subscription-sync';
 
 
 const REFRESH_STORAGE_KEY = 'ctp.refreshToken';
@@ -52,15 +50,11 @@ function setSession(tokens: AuthTokens, user: User): void {
   accessToken = tokens.accessToken;
   persistRefreshToken(tokens.refreshToken);
   useAuthStore.setState({ user, status: 'authed' });
-  
-  
-  syncBillingWithTier(user);
 }
 
 function dropSession(): void {
   accessToken = null;
   clearStoredRefreshToken();
-  useBillingStore.getState().resetSubscription();
   useAuthStore.setState({ user: null, status: 'guest' });
 }
 
@@ -84,6 +78,20 @@ export const useAuthStore = create<AuthStoreState>()(() => ({
     dropSession();
   },
 }));
+
+
+export async function refreshUser(): Promise<void> {
+  const token = accessToken;
+  if (!token) return;
+  try {
+    const me = await authApi.me(token);
+    useAuthStore.setState((state) =>
+      state.user && state.user.id === me.id ? { ...state, user: me } : state,
+    );
+  } catch {
+    
+  }
+}
 
 
 export async function bootstrapAuth(): Promise<void> {

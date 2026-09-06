@@ -1,8 +1,7 @@
 import type { Tier } from '@/api/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useBilling } from '@/features/billing/use-billing';
-import type { SubscriptionStatus } from '@/features/billing/billing-store';
+import { useBilling, type BillingViewStatus } from '@/features/billing/use-billing';
 import { STR } from '@/ui/strings';
 
 
@@ -51,7 +50,7 @@ function CurrentPlan({
   trialDaysLeft,
 }: {
   tier: Tier;
-  subscription: SubscriptionStatus;
+  subscription: BillingViewStatus;
   trialDaysLeft: number;
 }) {
   const isPro = tier === 'PRO';

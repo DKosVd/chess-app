@@ -1,24 +1,16 @@
 import { ApiError } from '@/lib/api';
 import { BILLING_TRIAL_DAYS, BILLING_TRIAL_TOKEN, HTTP_STATUS } from '@/constants';
-import type { BillingStatus, SubscriptionInfo } from '@/api/billing';
-import { authMockSetTier } from '@/mocks/auth-mock';
+import type { SubscriptionInfo } from '@/api/billing';
 import { currentMockUserId } from '@/mocks/mock-user';
 import {
-  readBillingLocal,
-  writeBillingLocal,
-  type LocalSubscription,
-} from '@/features/billing/billing-store';
+  clearBillingEntry,
+  isBillingActive,
+  readBillingEntry,
+  writeBillingEntry,
+  type MockBillingEntry,
+} from '@/mocks/billing-db';
 
 
-
-interface StoredBilling {
-  status: BillingStatus;
-  trialEndsAt: string | null;
-  activatedAt: string;
-}
-
-
-const billingByUser: Record<string, StoredBilling> = {};
 
 function addDaysIso(days: number): string {
   const d = new Date();
@@ -34,23 +26,7 @@ function requireAuthUserId(): string {
   return userId;
 }
 
-
-function fromLocal(local: LocalSubscription | null): StoredBilling | null {
-  if (!local || local.subscription === 'NONE') return null;
-  return {
-    status: local.subscription,
-    trialEndsAt: local.trialEndsAt,
-    activatedAt: '',
-  };
-}
-
-
-function entryFor(userId: string): StoredBilling | null {
-  return billingByUser[userId] ?? fromLocal(readBillingLocal(userId));
-}
-
-function toView(userId: string): SubscriptionInfo {
-  const entry = entryFor(userId)!;
+function toView(entry: MockBillingEntry): SubscriptionInfo {
   return { status: entry.status, tier: 'LITE', trialEndsAt: entry.trialEndsAt };
 }
 
@@ -60,42 +36,43 @@ export const billingMock = {
     if (paymentMethodToken !== BILLING_TRIAL_TOKEN) {
       throw new ApiError('Invalid payment method token', HTTP_STATUS.BAD_REQUEST);
     }
-    if (entryFor(userId)) {
+    if (readBillingEntry(userId)) {
       throw new ApiError('Subscription already exists', HTTP_STATUS.CONFLICT);
     }
-    
-    authMockSetTier(userId, 'LITE');
-    billingByUser[userId] = {
+    const entry: MockBillingEntry = {
       status: 'TRIALING',
       trialEndsAt: addDaysIso(BILLING_TRIAL_DAYS),
       activatedAt: new Date().toISOString(),
     };
-    return toView(userId);
+    writeBillingEntry(userId, entry);
+    return toView(entry);
   },
 
   async confirmLite(): Promise<SubscriptionInfo> {
     const userId = requireAuthUserId();
-    const entry = entryFor(userId);
-    if (!entry) {
-      throw new ApiError('No subscription to confirm', HTTP_STATUS.CONFLICT);
+    const entry = readBillingEntry(userId);
+    if (!entry || !isBillingActive(entry)) {
+      throw new ApiError('No active trial to confirm', HTTP_STATUS.CONFLICT);
     }
-    billingByUser[userId] = {
+    const active: MockBillingEntry = {
       status: 'ACTIVE',
       trialEndsAt: null,
-      activatedAt: entry.activatedAt || new Date().toISOString(),
+      activatedAt: entry.activatedAt,
     };
-    
-    writeBillingLocal(userId, {
-      subscription: 'ACTIVE',
-      trialEndsAt: null,
-    });
-    return toView(userId);
+    writeBillingEntry(userId, active);
+    return toView(active);
   },
 
   async status(): Promise<SubscriptionInfo | null> {
     const userId = currentMockUserId();
-    if (!userId || !entryFor(userId)) return null;
-    return toView(userId);
+    if (!userId) return null;
+    const entry = readBillingEntry(userId);
+    if (!entry || !isBillingActive(entry)) return null;
+    return toView(entry);
   },
 };
 
+
+export function __resetBilling(userId: string): void {
+  clearBillingEntry(userId);
+}

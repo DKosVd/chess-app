@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
+import { effectiveMockTier } from '@/mocks/billing-db';
 import type {
   AuthTokens,
   LoginInput,
@@ -100,12 +101,6 @@ function unauthorized(): never {
   throw new ApiError('Unauthorized', HTTP_STATUS.UNAUTHORIZED);
 }
 
-
-export function authMockSetTier(userId: string, tier: Tier): void {
-  const user = findById(userId);
-  if (user) user.tier = tier;
-}
-
 export const authMock = {
   async login(input: LoginInput): Promise<AuthTokens> {
     const user = findByEmail(input.email);
@@ -146,6 +141,9 @@ export const authMock = {
     if (!user || accessToken !== accessTokenFor(user.id)) {
       unauthorized();
     }
-    return toUserView(user);
+    
+    
+    const view = toUserView(user!);
+    return { ...view, tier: effectiveMockTier(view.tier, user!.id) };
   },
 };

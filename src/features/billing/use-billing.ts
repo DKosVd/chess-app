@@ -1,49 +1,71 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { billingApi, type SubscriptionInfo } from '@/api/billing';
 import type { Tier } from '@/api/auth';
-import { BILLING_TRIAL_DAYS, BILLING_TRIAL_TOKEN, HTTP_STATUS } from '@/constants';
-import { ApiError, USE_MOCKS } from '@/lib/api';
-import { useAuthStore } from '@/features/auth/auth-store';
-import { useBillingStore, writeBillingLocal, type LocalSubscription } from './billing-store';
+import { BILLING_TRIAL_TOKEN, HTTP_STATUS } from '@/constants';
+import { ApiError } from '@/lib/api';
+import { refreshUser, useAuthStore } from '@/features/auth/auth-store';
 import { STR } from '@/ui/strings';
+
+
+export type BillingViewStatus = 'NONE' | 'TRIALING' | 'ACTIVE';
+
+
+const STATUS_QUERY_KEYS = ['billing', 'status'] as const;
 
 
 export function useBilling() {
   const user = useAuthStore((s) => s.user);
-  const subscription = useBillingStore((s) => s.subscription);
-  const trialEndsAt = useBillingStore((s) => s.trialEndsAt);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const userId = user?.id;
+  const queryClient = useQueryClient();
+
+  const statusQuery = useQuery({
+    queryKey: [STATUS_QUERY_KEYS[0], STATUS_QUERY_KEYS[1], userId],
+    queryFn: () => billingApi.status(),
+    enabled: !!userId,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+
+  const serverStatus: SubscriptionInfo | null = statusQuery.data ?? null;
+  const tier: Tier = user?.tier ?? 'FREE';
+  const isPro = tier === 'PRO';
 
   
-  const trialDaysLeft = trialEndsAt
-    ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - Date.now()) / 86_400_000))
-    : BILLING_TRIAL_DAYS;
+  
+  const subscription: BillingViewStatus =
+    isPro || tier === 'LITE'
+      ? (serverStatus?.status ?? 'ACTIVE')
+      : (serverStatus?.status ?? 'NONE');
 
   
-  const applyInfo = useCallback(
-    (info: SubscriptionInfo) => {
-      if (!user) return;
-      const local: LocalSubscription = {
-        subscription: info.status,
-        trialEndsAt: info.trialEndsAt,
-      };
-      writeBillingLocal(user.id, local);
-      useBillingStore.setState(local);
-      
-      
-      
-      
-      if (USE_MOCKS) {
-        useAuthStore.setState((state) =>
-          state.user && state.user.id === user.id && state.user.tier === 'FREE'
-            ? { ...state, user: { ...state.user, tier: 'LITE' as Tier } }
-            : state,
-        );
-      }
-    },
-    [user],
-  );
+  const trialDaysLeft = useMemo(() => {
+    if (serverStatus?.status !== 'TRIALING' || !serverStatus.trialEndsAt) return 0;
+    return Math.max(0, Math.ceil((new Date(serverStatus.trialEndsAt).getTime() - Date.now()) / 86_400_000));
+  }, [serverStatus]);
+
+  
+  
+  
+  const reconciledUserIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!userId || statusQuery.isLoading || tier !== 'LITE' || serverStatus) return;
+    if (reconciledUserIdRef.current === userId) return;
+    reconciledUserIdRef.current = userId;
+    void refreshUser();
+  }, [userId, statusQuery.isLoading, tier, serverStatus]);
+
+  
+  const applyGranted = useCallback(() => {
+    useAuthStore.setState((state) =>
+      state.user && state.user.id === userId && state.user.tier === 'FREE'
+        ? { ...state, user: { ...state.user, tier: 'LITE' as Tier } }
+        : state,
+    );
+    void queryClient.invalidateQueries({
+      queryKey: [STATUS_QUERY_KEYS[0], STATUS_QUERY_KEYS[1], userId],
+    });
+  }, [userId, queryClient]);
 
   const mapError = useCallback((err: unknown): string => {
     if (err instanceof ApiError) {
@@ -53,39 +75,26 @@ export function useBilling() {
     return STR.billing.errors.default;
   }, []);
 
-  const startTrial = useCallback(async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const info = await billingApi.trial(BILLING_TRIAL_TOKEN);
-      applyInfo(info);
-    } catch (err) {
-      setError(mapError(err));
-    } finally {
-      setBusy(false);
-    }
-  }, [applyInfo, mapError]);
+  const startTrial = useMutation({
+    mutationFn: () => billingApi.trial(BILLING_TRIAL_TOKEN),
+    onSuccess: applyGranted,
+  });
 
-  const confirmLite = useCallback(async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const info = await billingApi.confirmLite();
-      applyInfo(info);
-    } catch (err) {
-      setError(mapError(err));
-    } finally {
-      setBusy(false);
-    }
-  }, [applyInfo, mapError]);
+  const confirmLite = useMutation({
+    mutationFn: () => billingApi.confirmLite(),
+    onSuccess: applyGranted,
+  });
+
+  const lastError = startTrial.error ?? confirmLite.error;
 
   return {
     user,
     subscription,
     trialDaysLeft,
-    busy,
-    error,
-    startTrial,
-    confirmLite,
+    busy: startTrial.isPending || confirmLite.isPending,
+    loading: statusQuery.isLoading,
+    error: lastError ? mapError(lastError) : null,
+    startTrial: useCallback(() => startTrial.mutate(), [startTrial]),
+    confirmLite: useCallback(() => confirmLite.mutate(), [confirmLite]),
   };
 }
