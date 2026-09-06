@@ -1,37 +1,52 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import type { BoardPrefs, Profile } from '@/api/profile';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useProfile } from '@/features/profile/use-profile';
+import { DEFAULT_BOARD_PREFS } from './constants';
 import {
-  DEFAULT_BOARD_PREFS,
-  type BoardPrefs,
-} from './constants';
-import {
-  readBoardPrefsLocal,
-  useBoardPrefsStore,
-  writeBoardPrefsLocal,
-} from './board-prefs-store';
+  hasCustomBoardPrefsCache,
+  readBoardPrefsCache,
+  writeBoardPrefsCache,
+} from './board-prefs-cache';
 
 
-export function useBoardPrefs(): { prefs: BoardPrefs; setPrefs: (patch: Partial<BoardPrefs>) => void } {
+export function useBoardPrefs(): {
+  prefs: BoardPrefs;
+  loading: boolean;
+  setPrefs: (patch: Partial<BoardPrefs>) => void;
+} {
   const userId = useAuthStore((s) => s.user?.id);
-  const prefs = useBoardPrefsStore((s) => s.prefs);
+  const queryClient = useQueryClient();
+  const { profile, isLoading, updateSettings } = useProfile();
+
+  const prefs: BoardPrefs = profile?.settings.boardPrefs ?? DEFAULT_BOARD_PREFS;
 
   
+  const seededRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!userId) return;
-    const local = readBoardPrefsLocal(userId);
-    useBoardPrefsStore.setState({ prefs: local ?? DEFAULT_BOARD_PREFS });
-  }, [userId]);
+    if (!userId || isLoading || !profile || seededRef.current === userId) return;
+    const cached = readBoardPrefsCache(userId);
+    if (!cached || !hasCustomBoardPrefsCache(userId)) return;
+    seededRef.current = userId;
+    updateSettings.mutate({ boardPrefs: cached });
+  }, [userId, isLoading, profile, updateSettings]);
 
   const setPrefs = useCallback(
     (patch: Partial<BoardPrefs>) => {
-      useBoardPrefsStore.setState((state) => {
-        const next = { ...state.prefs, ...patch };
-        if (userId) writeBoardPrefsLocal(userId, next);
-        return { prefs: next };
-      });
+      const current: BoardPrefs = profile?.settings.boardPrefs ?? DEFAULT_BOARD_PREFS;
+      const next = { ...current, ...patch };
+      if (userId) writeBoardPrefsCache(userId, next);
+      if (!userId) return;
+
+      
+      queryClient.setQueryData<Profile>(['profile', userId], (old) =>
+        old ? { ...old, settings: { ...old.settings, boardPrefs: next } } : old,
+      );
+      updateSettings.mutate({ boardPrefs: next });
     },
-    [userId],
+    [userId, profile, queryClient, updateSettings],
   );
 
-  return { prefs, setPrefs };
+  return { prefs, loading: isLoading, setPrefs };
 }

@@ -31,12 +31,5 @@ export const billingApi = {
       token: getAccessToken(),
     });
   },
-
-  
-  async status(): Promise<SubscriptionInfo | null> {
-    return request<SubscriptionInfo | null>('/billing/status', {
-      token: getAccessToken(),
-    });
-  },
 };
 
