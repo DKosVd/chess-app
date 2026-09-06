@@ -1,0 +1,185 @@
+import { useCallback, useMemo, useRef, useState } from 'react';
+import type { CourseVariation } from '@/api/catalog';
+import { play, turnOf, type Side } from '@/features/board/chess-utils';
+import { useChessGame } from '@/features/board/use-chess-game';
+import { useBoardInput } from '@/features/board/use-board-input';
+
+export type TrainerPhase = 'running' | 'done';
+
+export interface TrainerResult {
+  perfect: boolean;
+  mistakes: number;
+}
+
+
+export type LineMoveState = 'played' | 'current' | 'upcoming';
+
+export interface LineMovePreview {
+  san: string;
+  key: boolean;
+  comment?: string | null;
+  state: LineMoveState;
+}
+
+
+export function useMoveTrainer(
+  variation: CourseVariation,
+  onComplete: (result: TrainerResult) => void,
+) {
+  const moves = variation.moves;
+  const keyIndices = useMemo(
+    () => moves.map((m, i) => (m.key ? i : -1)).filter((i) => i >= 0),
+    [moves],
+  );
+  const firstKeyIdx = keyIndices[0] ?? moves.length;
+
+  
+  const initialFen = useMemo(() => {
+    let f = variation.fen;
+    for (let i = 0; i < firstKeyIdx; i += 1) {
+      const next = play(f, moves[i].uci);
+      if (!next) break;
+      f = next.fen;
+    }
+    return f;
+  }, [variation.fen, moves, firstKeyIdx]);
+
+  const hasKeys = keyIndices.length > 0;
+  const userColor: Side = turnOf(initialFen);
+
+  const game = useChessGame(initialFen);
+
+  const [phase, setPhase] = useState<TrainerPhase>(hasKeys ? 'running' : 'done');
+  const [expectedIdx, setExpectedIdx] = useState(firstKeyIdx);
+  const [feedback, setFeedback] = useState<'idle' | 'wrong'>('idle');
+  const [mistakes, setMistakes] = useState(0);
+
+  const phaseRef = useRef<TrainerPhase>(phase);
+  phaseRef.current = phase;
+  const expectedIdxRef = useRef(firstKeyIdx);
+  expectedIdxRef.current = expectedIdx;
+  const mistakesRef = useRef(0);
+  const revealedRef = useRef(false);
+  const doneRef = useRef(!hasKeys);
+
+  const finish = useCallback(
+    (result: TrainerResult) => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      setPhase('done');
+      onComplete(result);
+    },
+    [onComplete],
+  );
+
+  
+  const advanceAfter = useCallback(
+    (playedIdx: number) => {
+      let i = playedIdx + 1;
+      while (i < moves.length && !moves[i].key) {
+        game.play(moves[i].uci);
+        i += 1;
+      }
+      if (i >= moves.length) {
+        finish({
+          perfect: mistakesRef.current === 0 && !revealedRef.current,
+          mistakes: mistakesRef.current,
+        });
+      } else {
+        expectedIdxRef.current = i;
+        setExpectedIdx(i);
+        setFeedback('idle');
+      }
+    },
+    [moves, game, finish],
+  );
+
+  
+  const applyCorrect = useCallback(
+    (idx: number) => {
+      game.play(moves[idx].uci);
+      advanceAfter(idx);
+    },
+    [moves, game, advanceAfter],
+  );
+
+  
+  const makeMove = useCallback(
+    (from: string, to: string, promotion?: string): boolean => {
+      if (phaseRef.current !== 'running') return false;
+      const piece = game.pieceAt(from);
+      if (!piece || piece.color !== userColor) return false;
+
+      const expected = moves[expectedIdxRef.current];
+      const uci = `${from}${to}${promotion ?? ''}`;
+      if (game.tryMove(uci) === null) return false;
+
+      if (uci === expected.uci) {
+        setFeedback('idle');
+        applyCorrect(expectedIdxRef.current);
+        return true;
+      }
+
+      
+      mistakesRef.current += 1;
+      setMistakes(mistakesRef.current);
+      setFeedback('wrong');
+      return true;
+    },
+    [game, moves, userColor, applyCorrect],
+  );
+
+  
+  const revealMove = useCallback(() => {
+    if (phaseRef.current !== 'running') return;
+    revealedRef.current = true;
+    applyCorrect(expectedIdxRef.current);
+  }, [applyCorrect]);
+
+  
+  const reset = useCallback(() => {
+    doneRef.current = false;
+    mistakesRef.current = 0;
+    revealedRef.current = false;
+    setMistakes(0);
+    setFeedback('idle');
+    game.setPosition(initialFen);
+    expectedIdxRef.current = firstKeyIdx;
+    setExpectedIdx(firstKeyIdx);
+    setPhase('running');
+  }, [game, initialFen, firstKeyIdx]);
+
+  const input = useBoardInput({ fen: game.fen, onMove: makeMove });
+
+  
+  const line = useMemo<LineMovePreview[]>(
+    () =>
+      moves.map((m, i) => {
+        const state: LineMoveState =
+          phase === 'done'
+            ? 'played'
+            : i < expectedIdx
+              ? 'played'
+              : i === expectedIdx
+                ? 'current'
+                : 'upcoming';
+        return { san: m.san, key: Boolean(m.key), comment: m.comment ?? null, state };
+      }),
+    [moves, expectedIdx, phase],
+  );
+
+  return {
+    fen: game.fen,
+    userColor,
+    phase,
+    feedback,
+    mistakes,
+    line,
+    hasKeys,
+    squareStyles: input.squareStyles,
+    makeDrop: input.makeDrop,
+    selectSquare: input.selectSquare,
+    revealMove,
+    reset,
+  };
+}

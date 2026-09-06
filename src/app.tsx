@@ -33,6 +33,12 @@ const BillingPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import('@/pages/settings-page').then((m) => ({ default: m.SettingsPage })),
 );
+const CatalogPage = lazy(() =>
+  import('@/pages/catalog-page').then((m) => ({ default: m.CatalogPage })),
+);
+const CoursePage = lazy(() =>
+  import('@/pages/course-page').then((m) => ({ default: m.CoursePage })),
+);
 
 export function App() {
   return (
@@ -99,6 +105,20 @@ export function App() {
             {() => (
               <RequireAuth>
                 <SettingsPage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.catalog}>
+            {() => (
+              <RequireAuth>
+                <CatalogPage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.course}>
+            {() => (
+              <RequireAuth>
+                <CoursePage />
               </RequireAuth>
             )}
           </Route>

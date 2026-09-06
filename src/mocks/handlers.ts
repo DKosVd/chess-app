@@ -6,6 +6,7 @@ import { reviewHandlers } from './handlers/review';
 import { challengeHandlers } from './handlers/challenge';
 import { billingHandlers } from './handlers/billing';
 import { profileHandlers } from './handlers/profile';
+import { catalogHandlers } from './handlers/catalog';
 
 
 export const handlers: HttpHandler[] = [
@@ -16,4 +17,5 @@ export const handlers: HttpHandler[] = [
   ...challengeHandlers,
   ...billingHandlers,
   ...profileHandlers,
+  ...catalogHandlers,
 ];

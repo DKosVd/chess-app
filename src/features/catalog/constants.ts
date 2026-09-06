@@ -1,0 +1,21 @@
+import { ROUTES } from '@/routes';
+import { STR } from '@/ui/strings';
+
+
+
+
+export function courseHref(courseId: string): string {
+  return ROUTES.course.replace(':id', courseId);
+}
+
+
+export function courseKindLabel(kind: string): string {
+  const labels = STR.catalog.kindLabels;
+  return kind in labels ? labels[kind as keyof typeof labels] : kind;
+}
+
+
+export function courseColorLabel(color: string): string {
+  const labels = STR.catalog.colorLabels;
+  return color in labels ? labels[color as keyof typeof labels] : color;
+}

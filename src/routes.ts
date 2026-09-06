@@ -9,4 +9,7 @@ export const ROUTES = {
   challenge: '/challenge',
   billing: '/billing',
   settings: '/settings',
+  
+  catalog: '/catalog',
+  course: '/catalog/courses/:id',
 } as const;
