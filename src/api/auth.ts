@@ -1,5 +1,4 @@
-import { request, USE_MOCKS } from '@/lib/api';
-import { authMock } from '@/mocks/auth-mock';
+import { request } from '@/lib/api';
 
 
 export type Tier = 'FREE' | 'LITE' | 'PRO';
@@ -32,31 +31,25 @@ export interface RegisterInput {
   displayName?: string;
 }
 
+
+
 export const authApi = {
   async login(input: LoginInput): Promise<AuthTokens> {
-    return USE_MOCKS
-      ? authMock.login(input)
-      : request<AuthTokens>('/auth/login', { method: 'POST', body: input });
+    return request<AuthTokens>('/auth/login', { method: 'POST', body: input });
   },
 
   async register(input: RegisterInput): Promise<AuthTokens> {
-    return USE_MOCKS
-      ? authMock.register(input)
-      : request<AuthTokens>('/auth/register', { method: 'POST', body: input });
+    return request<AuthTokens>('/auth/register', { method: 'POST', body: input });
   },
 
   async refresh(refreshToken: string): Promise<AuthTokens> {
-    return USE_MOCKS
-      ? authMock.refresh(refreshToken)
-      : request<AuthTokens>('/auth/refresh', {
-          method: 'POST',
-          body: { refreshToken },
-        });
+    return request<AuthTokens>('/auth/refresh', {
+      method: 'POST',
+      body: { refreshToken },
+    });
   },
 
   async me(accessToken: string): Promise<User> {
-    return USE_MOCKS
-      ? authMock.me(accessToken)
-      : request<User>('/me', { token: accessToken });
+    return request<User>('/me', { token: accessToken });
   },
 };
