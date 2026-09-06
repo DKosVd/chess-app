@@ -20,6 +20,8 @@ export interface UseChessGameResult {
   setPosition: (fen: string) => void;
   
   legalTargetsFrom: (from: string) => string[];
+  
+  pieceAt: (square: string) => { type: string; color: Side } | null;
 }
 
 export function useChessGame(startFen: string): UseChessGameResult {
@@ -69,6 +71,14 @@ export function useChessGame(startFen: string): UseChessGameResult {
   }, []);
 
   
+  const pieceAt = useCallback((square: string): { type: string; color: Side } | null => {
+    const game = gameRef.current;
+    if (!game) return null;
+    const piece = game.get(square as Square);
+    return piece ? { type: piece.type, color: piece.color } : null;
+  }, []);
+
+  
   
   const game = gameRef.current!;
   const sanHistory = game.history();
@@ -83,5 +93,6 @@ export function useChessGame(startFen: string): UseChessGameResult {
     play,
     setPosition,
     legalTargetsFrom,
+    pieceAt,
   };
 }

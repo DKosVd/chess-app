@@ -1,9 +1,9 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { Chessboard, ChessboardProvider } from 'react-chessboard';
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
+import { InteractiveBoard } from '@/features/board/interactive-board';
 import type { LichessPuzzle } from '@/api/challenge';
 import { useAuth } from '@/features/auth/use-auth';
 import { useDailyPlan } from '@/features/plan/use-daily-plan';
@@ -187,27 +187,13 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <div className="w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong">
-        <ChessboardProvider
-          options={{
-            position: fen,
-            boardOrientation: userColor === 'b' ? 'black' : 'white',
-            allowDrawingArrows: false,
-            showAnimations: true,
-            squareStyles,
-            darkSquareStyle: { backgroundColor: '#3a4452' },
-            lightSquareStyle: { backgroundColor: '#dde3ea' },
-            onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
-              targetSquare
-                ? makeDrop(sourceSquare, targetSquare, piece.pieceType)
-                : false,
-            onSquareClick: ({ square, piece }) =>
-              selectSquare(square, piece?.pieceType ?? null),
-          }}
-        >
-          <Chessboard />
-        </ChessboardProvider>
-      </div>
+      <InteractiveBoard
+        fen={fen}
+        orientation={userColor === 'b' ? 'black' : 'white'}
+        squareStyles={squareStyles}
+        onPieceDrop={makeDrop}
+        onSquareClick={selectSquare}
+      />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">
         <p className="tabular text-sm text-ink-faint">
