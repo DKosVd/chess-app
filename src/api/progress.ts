@@ -1,5 +1,4 @@
-import { request, USE_MOCKS } from '@/lib/api';
-import { progressMock } from '@/mocks/progress-mock';
+import { request } from '@/lib/api';
 import { getAccessToken } from '@/features/auth/auth-store';
 
 
@@ -14,8 +13,6 @@ export interface ProgressSnapshot {
 
 export const progressApi = {
   async get(): Promise<ProgressSnapshot> {
-    return USE_MOCKS
-      ? progressMock.get()
-      : request<ProgressSnapshot>('/progress', { token: getAccessToken() });
+    return request<ProgressSnapshot>('/progress', { token: getAccessToken() });
   },
 };

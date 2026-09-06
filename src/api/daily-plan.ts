@@ -1,5 +1,4 @@
-import { request, USE_MOCKS } from '@/lib/api';
-import { dailyPlanMock } from '@/mocks/daily-plan-mock';
+import { request } from '@/lib/api';
 import { getAccessToken } from '@/features/auth/auth-store';
 
 
@@ -24,8 +23,6 @@ export interface DailyPlan {
 
 export const dailyPlanApi = {
   async get(): Promise<DailyPlan> {
-    return USE_MOCKS
-      ? dailyPlanMock.get()
-      : request<DailyPlan>('/plans/daily', { token: getAccessToken() });
+    return request<DailyPlan>('/plans/daily', { token: getAccessToken() });
   },
 };

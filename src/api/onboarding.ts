@@ -1,5 +1,4 @@
-import { request, USE_MOCKS } from '@/lib/api';
-import { onboardingMock } from '@/mocks/onboarding-mock';
+import { request } from '@/lib/api';
 import { getAccessToken } from '@/features/auth/auth-store';
 import type { RatingSource, TimeBudget } from '@/features/onboarding/constants';
 
@@ -16,10 +15,6 @@ export interface FreeOnboardingInput {
 
 export const onboardingApi = {
   async complete(input: FreeOnboardingInput): Promise<void> {
-    if (USE_MOCKS) {
-      await onboardingMock.complete(input);
-      return;
-    }
     await request<void>('/onboarding/free', {
       method: 'POST',
       body: input,
