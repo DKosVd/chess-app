@@ -7,6 +7,20 @@ export type ChallengePhase = 'loading' | 'ready' | 'running' | 'finished';
 
 const BETWEEN_PUZZLES_MS = 900;
 
+
+function readCachedAttempt(raw: string): ChallengeAttempt | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const a = parsed as Record<string, unknown>;
+    const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+    if (!isNum(a.correct) || !isNum(a.errors) || !isNum(a.timeSpentSeconds)) return null;
+    return a as unknown as ChallengeAttempt;
+  } catch {
+    return null;
+  }
+}
+
 function localDate(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -31,7 +45,7 @@ export function useChallenge(userId: string | undefined, groupId: string | undef
     if (!attemptKey) return null;
     try {
       const raw = localStorage.getItem(attemptKey);
-      return raw ? (JSON.parse(raw) as ChallengeAttempt) : null;
+      return raw ? readCachedAttempt(raw) : null;
     } catch {
       return null;
     }
