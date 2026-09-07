@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { bootstrapAuth } from '@/features/auth/auth-store';
 import { App } from '@/app';
+import { ErrorBoundary } from '@/components/error-boundary';
 import '@/styles/global.css';
 
 const queryClient = new QueryClient({
@@ -39,7 +40,10 @@ async function startApp(): Promise<void> {
   createRoot(rootElement!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <App />
+        
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </QueryClientProvider>
     </StrictMode>,
   );
