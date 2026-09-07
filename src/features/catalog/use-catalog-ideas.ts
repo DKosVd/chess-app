@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { catalogApi, type Idea } from '@/api/catalog';
+import type { Idea } from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { useAuthStore } from '@/features/auth/auth-store';
 import type { Tier } from '@/api/auth';
 import { FREE_IDEA_LIMIT } from './constants';
+import { catalogIdeaOfTodayQueryOptions, catalogIdeasQueryOptions } from './queries';
 
 
 export function todayIso(): string {
@@ -29,13 +30,7 @@ export function useIdeaOfToday() {
   const userId = useAuthStore((s) => s.user?.id);
   const date = todayIso();
 
-  const query = useQuery({
-    queryKey: ['catalog', 'ideaOfToday', date, userId],
-    queryFn: () => catalogApi.ideaOfToday(date),
-    enabled: Boolean(userId),
-    staleTime: 60_000,
-    retry: false,
-  });
+  const query = useQuery(catalogIdeaOfTodayQueryOptions(date, userId));
 
   const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
@@ -52,12 +47,7 @@ export function useCatalogIdeas() {
   const userId = useAuthStore((s) => s.user?.id);
   const tier = useAuthStore((s) => s.user?.tier ?? null);
 
-  const query = useQuery({
-    queryKey: ['catalog', 'ideas', userId],
-    queryFn: () => catalogApi.listIdeas(),
-    enabled: Boolean(userId),
-    staleTime: 60_000,
-  });
+  const query = useQuery(catalogIdeasQueryOptions(userId));
 
   const ideas = useMemo(() => limitIdeasByTier(tier, query.data ?? []), [tier, query.data]);
 

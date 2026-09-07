@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { catalogApi, type CourseCard } from '@/api/catalog';
+import type { CourseCard } from '@/api/catalog';
 import type { Tier } from '@/api/auth';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { readCourseProgressCache, trainedVariationCount } from './course-progress-cache';
+import { catalogCoursesQueryOptions } from './queries';
 
 
 export interface CatalogCourseRow extends CourseCard {
@@ -20,12 +21,7 @@ export function useCatalogCourses() {
   const userId = useAuthStore((s) => s.user?.id);
   const tier = useAuthStore((s) => s.user?.tier ?? null);
 
-  const query = useQuery({
-    queryKey: ['catalog', 'courses', userId],
-    queryFn: () => catalogApi.listCourses(),
-    enabled: Boolean(userId),
-    staleTime: 60_000,
-  });
+  const query = useQuery(catalogCoursesQueryOptions(userId));
 
   
   const localCache = useMemo(() => readCourseProgressCache(userId), [userId]);

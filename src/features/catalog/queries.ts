@@ -1,0 +1,77 @@
+import { queryOptions } from '@tanstack/react-query';
+import { catalogApi } from '@/api/catalog';
+
+
+export const catalogKeys = {
+  all: ['catalog'] as const,
+  courses: (userId: string | undefined) => ['catalog', 'courses', userId] as const,
+  course: (id: string | undefined, userId: string | undefined) =>
+    ['catalog', 'course', id, userId] as const,
+  ideas: (userId: string | undefined) => ['catalog', 'ideas', userId] as const,
+  ideaOfToday: (date: string, userId: string | undefined) =>
+    ['catalog', 'ideaOfToday', date, userId] as const,
+  masterGames: (userId: string | undefined) => ['catalog', 'masterGames', userId] as const,
+  masterGame: (id: string | null, userId: string | undefined) =>
+    ['catalog', 'masterGame', id, userId] as const,
+};
+
+
+export function catalogCoursesQueryOptions(userId: string | undefined) {
+  return queryOptions({
+    queryKey: catalogKeys.courses(userId),
+    queryFn: () => catalogApi.listCourses(),
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+  });
+}
+
+
+export function catalogCourseQueryOptions(id: string | undefined, userId: string | undefined) {
+  return queryOptions({
+    queryKey: catalogKeys.course(id, userId),
+    queryFn: () => catalogApi.getCourse(id as string),
+    enabled: Boolean(userId && id),
+    staleTime: 60_000,
+  });
+}
+
+
+export function catalogIdeaOfTodayQueryOptions(date: string, userId: string | undefined) {
+  return queryOptions({
+    queryKey: catalogKeys.ideaOfToday(date, userId),
+    queryFn: () => catalogApi.ideaOfToday(date),
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+
+export function catalogIdeasQueryOptions(userId: string | undefined) {
+  return queryOptions({
+    queryKey: catalogKeys.ideas(userId),
+    queryFn: () => catalogApi.listIdeas(),
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+  });
+}
+
+
+export function catalogMasterGamesQueryOptions(userId: string | undefined) {
+  return queryOptions({
+    queryKey: catalogKeys.masterGames(userId),
+    queryFn: () => catalogApi.listMasterGames(),
+    enabled: Boolean(userId),
+    staleTime: 60_000,
+  });
+}
+
+
+export function catalogMasterGameQueryOptions(id: string | null, userId: string | undefined) {
+  return queryOptions({
+    queryKey: catalogKeys.masterGame(id, userId),
+    queryFn: () => catalogApi.getMasterGame(id as string),
+    enabled: Boolean(userId && id),
+    staleTime: 60_000,
+  });
+}

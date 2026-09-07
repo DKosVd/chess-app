@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { catalogApi } from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { useAuthStore } from '@/features/auth/auth-store';
@@ -11,18 +10,14 @@ import {
   type CourseProgressCache,
   type VariationTraining,
 } from './course-progress-cache';
+import { catalogCourseQueryOptions } from './queries';
 
 
 export function useCourse(id: string | undefined) {
   const userId = useAuthStore((s) => s.user?.id);
   const tier = useAuthStore((s) => s.user?.tier ?? null);
 
-  const query = useQuery({
-    queryKey: ['catalog', 'course', id, userId],
-    queryFn: () => catalogApi.getCourse(id as string),
-    enabled: Boolean(userId && id),
-    staleTime: 60_000,
-  });
+  const query = useQuery(catalogCourseQueryOptions(id, userId));
 
   const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
