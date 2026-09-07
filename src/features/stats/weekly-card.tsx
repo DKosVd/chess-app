@@ -1,12 +1,6 @@
 import { Link } from 'wouter';
 import { buttonVariants } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWeeklyReview } from '@/features/stats/use-stats';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -14,15 +8,7 @@ import { STR } from '@/ui/strings';
 import { formatDelta } from './stats-utils';
 
 
-function WeeklyStat({
-  value,
-  delta,
-  label,
-}: {
-  value: string;
-  delta?: number;
-  label: string;
-}) {
+function WeeklyStat({ value, delta, label }: { value: string; delta?: number; label: string }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2/60 px-3 py-2">
       <span
@@ -42,8 +28,7 @@ function WeeklyStat({
 export function WeeklyCard({ userId }: { userId?: string }) {
   const { data, isLoading, isError } = useWeeklyReview(userId);
 
-  const isEmpty =
-    data !== undefined && data.positionsDone === 0 && data.trainingDays === 0;
+  const isEmpty = data !== undefined && data.positionsDone === 0 && data.trainingDays === 0;
 
   return (
     <Card>
@@ -66,15 +51,9 @@ export function WeeklyCard({ userId }: { userId?: string }) {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-2">
-              <WeeklyStat
-                value={`${data.trainingDays}`}
-                label={STR.weekly.trainingDays}
-              />
+              <WeeklyStat value={`${data.trainingDays}`} label={STR.weekly.trainingDays} />
               <WeeklyStat value={`${data.positionsDone}`} label={STR.weekly.positionsDone} />
-              <WeeklyStat
-                value={`${data.solvedPercent}%`}
-                label={STR.weekly.solvedPercent}
-              />
+              <WeeklyStat value={`${data.solvedPercent}%`} label={STR.weekly.solvedPercent} />
               <WeeklyStat
                 value={formatDelta(data.ratingDelta)}
                 delta={data.ratingDelta}

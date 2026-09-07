@@ -25,10 +25,8 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
     const lo = rawMin - span * 0.18;
     const hi = rawMax + span * 0.18;
 
-    const x = (i: number) =>
-      PAD_X + (i * (W - 2 * PAD_X)) / Math.max(1, points.length - 1);
-    const y = (v: number) =>
-      H - PAD_Y - ((v - lo) / (hi - lo)) * (H - 2 * PAD_Y);
+    const x = (i: number) => PAD_X + (i * (W - 2 * PAD_X)) / Math.max(1, points.length - 1);
+    const y = (v: number) => H - PAD_Y - ((v - lo) / (hi - lo)) * (H - 2 * PAD_Y);
 
     const coords = points.map((p, i) => ({ x: x(i), y: y(p.rating), p }));
     const line = coords
@@ -146,9 +144,7 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
 }
 
 
-export function ratingPointsFrom(
-  history: { at: string; ratingAfter?: number }[],
-): RatingPoint[] {
+export function ratingPointsFrom(history: { at: string; ratingAfter?: number }[]): RatingPoint[] {
   return history
     .filter((h) => h.ratingAfter !== undefined)
     .map((h) => ({ at: h.at, rating: h.ratingAfter as number }))

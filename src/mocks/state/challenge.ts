@@ -28,17 +28,20 @@ const PUZZLES: LichessPuzzle[] = [
   
   puzzle('demo-mate-3', '6k1/8/6K1/8/8/8/8/5R2 b - - 0 1', 'g8h8 f1f8', 1200, ['mate']),
   
-  puzzle('demo-promo-1', '8/6P1/8/8/8/8/8/k6K b - - 0 1', 'a1a2 g7g8q', 1000, ['promotion', 'endgame']),
+  puzzle('demo-promo-1', '8/6P1/8/8/8/8/8/k6K b - - 0 1', 'a1a2 g7g8q', 1000, [
+    'promotion',
+    'endgame',
+  ]),
   
-  puzzle('demo-promo-2', '8/4P3/8/8/8/8/8/k1K5 b - - 0 1', 'a1a2 e7e8q', 950, ['promotion', 'endgame']),
+  puzzle('demo-promo-2', '8/4P3/8/8/8/8/8/k1K5 b - - 0 1', 'a1a2 e7e8q', 950, [
+    'promotion',
+    'endgame',
+  ]),
   
-  puzzle(
-    'ciPYw',
-    '2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 b - - 5 28',
-    'd1d8 e6e8 c8d7 e8d8',
-    1161,
-    ['skewer', 'endgame'],
-  ),
+  puzzle('ciPYw', '2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 b - - 5 28', 'd1d8 e6e8 c8d7 e8d8', 1161, [
+    'skewer',
+    'endgame',
+  ]),
 ];
 
 const GROUP_B = '02020202-0202-4202-8202-020202020202';
@@ -52,10 +55,38 @@ const DISPLAY_NAMES: Record<string, string> = {
 
 
 const SEED_LEADERBOARD: Omit<LeaderboardEntry, 'rank'>[] = [
-  { userId: 'bbbbbbbb-0000-4000-8000-000000000001', displayName: 'Алексей', groupCode: 'B', correct: 8, errors: 0, timeSpentSeconds: 94 },
-  { userId: 'bbbbbbbb-0000-4000-8000-000000000002', displayName: 'Марина', groupCode: 'B', correct: 8, errors: 2, timeSpentSeconds: 121 },
-  { userId: 'bbbbbbbb-0000-4000-8000-000000000003', displayName: 'Игорь', groupCode: 'B', correct: 7, errors: 1, timeSpentSeconds: 87 },
-  { userId: 'bbbbbbbb-0000-4000-8000-000000000004', displayName: 'Ольга', groupCode: 'B', correct: 5, errors: 3, timeSpentSeconds: 133 },
+  {
+    userId: 'bbbbbbbb-0000-4000-8000-000000000001',
+    displayName: 'Алексей',
+    groupCode: 'B',
+    correct: 8,
+    errors: 0,
+    timeSpentSeconds: 94,
+  },
+  {
+    userId: 'bbbbbbbb-0000-4000-8000-000000000002',
+    displayName: 'Марина',
+    groupCode: 'B',
+    correct: 8,
+    errors: 2,
+    timeSpentSeconds: 121,
+  },
+  {
+    userId: 'bbbbbbbb-0000-4000-8000-000000000003',
+    displayName: 'Игорь',
+    groupCode: 'B',
+    correct: 7,
+    errors: 1,
+    timeSpentSeconds: 87,
+  },
+  {
+    userId: 'bbbbbbbb-0000-4000-8000-000000000004',
+    displayName: 'Ольга',
+    groupCode: 'B',
+    correct: 5,
+    errors: 3,
+    timeSpentSeconds: 133,
+  },
 ];
 
 interface StoredAttempt {
@@ -77,9 +108,7 @@ function localDate(): string {
 function sortLeaderboard(entries: LeaderboardEntry[]): LeaderboardEntry[] {
   const sorted = [...entries].sort(
     (a, b) =>
-      b.correct - a.correct ||
-      a.errors - b.errors ||
-      a.timeSpentSeconds - b.timeSpentSeconds,
+      b.correct - a.correct || a.errors - b.errors || a.timeSpentSeconds - b.timeSpentSeconds,
   );
   return sorted.map((e, i) => ({ ...e, rank: i + 1 }));
 }
@@ -114,12 +143,15 @@ export function challengeLeaderboard(userId: string, groupId: string): Leaderboa
   return sortLeaderboard(entries);
 }
 
-export function submitChallengeAttempt(userId: string, input: {
-  setId: string;
-  correct: number;
-  errors: number;
-  timeSpentSeconds: number;
-}): ChallengeAttempt {
+export function submitChallengeAttempt(
+  userId: string,
+  input: {
+    setId: string;
+    correct: number;
+    errors: number;
+    timeSpentSeconds: number;
+  },
+): ChallengeAttempt {
   const stored = attemptsByUser[userId];
   if (stored && stored.setId === input.setId) {
     throw new ApiError('Only one challenge attempt allowed', HTTP_STATUS.CONFLICT);

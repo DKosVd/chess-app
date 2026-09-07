@@ -52,16 +52,12 @@ export function EngineAnalysisPanel({
         <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
           {STR.analysis.title}
         </p>
-        {status === 'loading' && (
-          <p className="text-xs text-ink-muted">{STR.analysis.searching}</p>
-        )}
+        {status === 'loading' && <p className="text-xs text-ink-muted">{STR.analysis.searching}</p>}
       </div>
 
       {status === 'ready' && evaluation?.score && (
         <>
-          <p className="text-sm font-semibold text-ink">
-            {describeScore(evaluation.score, turn)}
-          </p>
+          <p className="text-sm font-semibold text-ink">{describeScore(evaluation.score, turn)}</p>
           {evaluation.pv.length > 0 && (
             <p className="text-xs text-ink-muted">
               <span className="text-ink-faint">{STR.analysis.bestLine}: </span>
@@ -77,9 +73,7 @@ export function EngineAnalysisPanel({
       {status === 'unsupported' && (
         <p className="text-xs text-ink-muted">{STR.analysis.unsupported}</p>
       )}
-      {status === 'error' && (
-        <p className="text-xs text-danger">{STR.analysis.error}</p>
-      )}
+      {status === 'error' && <p className="text-xs text-danger">{STR.analysis.error}</p>}
 
       <Button variant="outline" size="sm" onClick={onNext} className="mt-1 self-start">
         {STR.analysis.next}

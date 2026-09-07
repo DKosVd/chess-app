@@ -32,9 +32,7 @@ const HINT_STYLES = {
 } as const;
 
 function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
-  return nodes.find(
-    (n) => n.uciMove === uci || (n.acceptedAlternatives ?? []).includes(uci),
-  );
+  return nodes.find((n) => n.uciMove === uci || (n.acceptedAlternatives ?? []).includes(uci));
 }
 
 
@@ -52,10 +50,7 @@ function candidatesByFrom(nodes: SolutionNode[]): Map<string, string[]> {
 }
 
 
-export function usePositionSolver(
-  position: Position,
-  onFinish: (attempt: SolvedAttempt) => void,
-) {
+export function usePositionSolver(position: Position, onFinish: (attempt: SolvedAttempt) => void) {
   const game = useChessGame(position.fen);
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
   const [pieceHint, setPieceHint] = useState<string | null>(null);
@@ -172,7 +167,6 @@ export function usePositionSolver(
   const moveHistory = useMemo<MoveRecord[]>(
     () => game.moveHistory.map((m) => ({ san: m.san, color: m.color })),
     
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [game.fen],
   );
 

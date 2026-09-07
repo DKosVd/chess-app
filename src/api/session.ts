@@ -17,12 +17,7 @@ export type PositionResult =
   | 'SKIPPED';
 
 
-export type TrainingCategory =
-  | 'TACTICS'
-  | 'CALCULATION'
-  | 'STRATEGY'
-  | 'DEFENSE'
-  | 'ENDGAME';
+export type TrainingCategory = 'TACTICS' | 'CALCULATION' | 'STRATEGY' | 'DEFENSE' | 'ENDGAME';
 
 export interface SolutionNode {
   id: string;

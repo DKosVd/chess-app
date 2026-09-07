@@ -22,8 +22,7 @@ export function useFeatureAccess() {
       ? []
       : APP_NAV_ITEMS.filter(
           (item) =>
-            (!item.feature ||
-              (FEATURE_ACCESS[item.feature] as readonly Tier[]).includes(tier)) &&
+            (!item.feature || (FEATURE_ACCESS[item.feature] as readonly Tier[]).includes(tier)) &&
             !(item.hideWhenGroupKnown && groupKnown),
         );
 

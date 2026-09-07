@@ -33,8 +33,8 @@ export function useChallenge(userId: string | undefined, groupId: string | undef
   const doneKey = userId ? `challenge.done.${userId}` : null;
   const attemptKey = userId ? `challenge.attempt.${userId}` : null;
 
-  const [phase, setPhase] = useState<ChallengePhase>(
-    () => (doneKey && localStorage.getItem(doneKey) === date ? 'finished' : 'loading'),
+  const [phase, setPhase] = useState<ChallengePhase>(() =>
+    doneKey && localStorage.getItem(doneKey) === date ? 'finished' : 'loading',
   );
   const [index, setIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
@@ -69,46 +69,58 @@ export function useChallenge(userId: string | undefined, groupId: string | undef
     if (phase === 'loading' && setQuery.data) {
       setPhase('ready');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setQuery.data, setQuery.isLoading, phase]);
 
   const submitRef = useRef<(() => void) | null>(null);
 
-  const finishSession = useCallback(
-    async () => {
-      if (submitting) return;
-      if (!setData) return;
-      setSubmitting(true);
-      const elapsed = startedAtRef.current
-        ? Math.round((Date.now() - startedAtRef.current) / 1000)
-        : timeLimit;
-      const spent = Math.min(Math.max(1, elapsed), timeLimit);
-      try {
-        const result = await challengeApi.submit({
-          setId: setData.id,
-          correct,
-          errors,
-          timeSpentSeconds: spent,
+  const finishSession = useCallback(async () => {
+    if (submitting) return;
+    if (!setData) return;
+    setSubmitting(true);
+    const elapsed = startedAtRef.current
+      ? Math.round((Date.now() - startedAtRef.current) / 1000)
+      : timeLimit;
+    const spent = Math.min(Math.max(1, elapsed), timeLimit);
+    try {
+      const result = await challengeApi.submit({
+        setId: setData.id,
+        correct,
+        errors,
+        timeSpentSeconds: spent,
+      });
+      setAttempt(result);
+      if (doneKey) localStorage.setItem(doneKey, date);
+      if (attemptKey)
+        localStorage.setItem(
+          attemptKey,
+          JSON.stringify({ correct, errors, timeSpentSeconds: spent }),
+        );
+      setPhase('finished');
+      
+      if (userId && groupId) {
+        await queryClient.invalidateQueries({
+          queryKey: ['challenge', 'leaderboard', userId, groupId],
         });
-        setAttempt(result);
-        if (doneKey) localStorage.setItem(doneKey, date);
-        if (attemptKey) localStorage.setItem(attemptKey, JSON.stringify({ correct, errors, timeSpentSeconds: spent }));
-        setPhase('finished');
-        
-        if (userId && groupId) {
-          await queryClient.invalidateQueries({
-            queryKey: ['challenge', 'leaderboard', userId, groupId],
-          });
-        }
-      } catch {
-        
-        setPhase('finished');
-      } finally {
-        setSubmitting(false);
       }
-    },
-    [submitting, setData, timeLimit, correct, errors, doneKey, attemptKey, date, queryClient, userId, groupId],
-  );
+    } catch {
+      
+      setPhase('finished');
+    } finally {
+      setSubmitting(false);
+    }
+  }, [
+    submitting,
+    setData,
+    timeLimit,
+    correct,
+    errors,
+    doneKey,
+    attemptKey,
+    date,
+    queryClient,
+    userId,
+    groupId,
+  ]);
   submitRef.current = finishSession;
 
   const start = useCallback(() => {

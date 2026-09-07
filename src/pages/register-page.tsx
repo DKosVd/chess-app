@@ -33,15 +33,8 @@ function RegisterFooter() {
 
 
 function RegisterBody() {
-  const {
-    register,
-    onSubmit,
-    errors,
-    isSubmitting,
-    serverError,
-    emailRules,
-    passwordRules,
-  } = useRegisterForm();
+  const { register, onSubmit, errors, isSubmitting, serverError, emailRules, passwordRules } =
+    useRegisterForm();
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
@@ -81,12 +74,7 @@ function RegisterBody() {
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="register-name">{STR.auth.displayNameLabel}</Label>
-        <Input
-          id="register-name"
-          type="text"
-          autoComplete="name"
-          {...register('displayName')}
-        />
+        <Input id="register-name" type="text" autoComplete="name" {...register('displayName')} />
       </div>
 
       {serverError && (

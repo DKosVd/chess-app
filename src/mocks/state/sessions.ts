@@ -80,10 +80,7 @@ registerSessionEffect(({ userId, attempts }) => {
 });
 
 
-export function completeSession(
-  sessionId: string,
-  attempts: SessionAttempt[],
-): Session {
+export function completeSession(sessionId: string, attempts: SessionAttempt[]): Session {
   const stored = sessions.get(sessionId);
   if (!stored) {
     throw new ApiError('Session not found', HTTP_STATUS.NOT_FOUND);

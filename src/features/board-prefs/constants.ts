@@ -1,8 +1,4 @@
-import {
-  DEFAULT_BOARD_PREFS,
-  type BoardPrefs,
-  type BoardThemeId,
-} from '@/api/profile';
+import { DEFAULT_BOARD_PREFS, type BoardPrefs, type BoardThemeId } from '@/api/profile';
 
 
 

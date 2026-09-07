@@ -36,9 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="flex items-center gap-2.5 rounded-md"
           >
             <BrandMark />
-            <span className="text-sm font-semibold tracking-tight">
-              {STR.appNameShort}
-            </span>
+            <span className="text-sm font-semibold tracking-tight">{STR.appNameShort}</span>
           </Link>
 
           <nav

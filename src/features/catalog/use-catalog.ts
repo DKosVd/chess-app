@@ -3,10 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { catalogApi, type CourseCard } from '@/api/catalog';
 import type { Tier } from '@/api/auth';
 import { useAuthStore } from '@/features/auth/auth-store';
-import {
-  readCourseProgressCache,
-  trainedVariationCount,
-} from './course-progress-cache';
+import { readCourseProgressCache, trainedVariationCount } from './course-progress-cache';
 
 
 export interface CatalogCourseRow extends CourseCard {
@@ -14,10 +11,7 @@ export interface CatalogCourseRow extends CourseCard {
 }
 
 
-export function isPremiumVisible(
-  tier: Tier | null | undefined,
-  premium: boolean,
-): boolean {
+export function isPremiumVisible(tier: Tier | null | undefined, premium: boolean): boolean {
   return !premium || tier === 'LITE' || tier === 'PRO';
 }
 

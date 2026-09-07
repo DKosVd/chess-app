@@ -33,15 +33,8 @@ function LoginFooter() {
 
 
 function LoginBody() {
-  const {
-    register,
-    onSubmit,
-    errors,
-    isSubmitting,
-    serverError,
-    emailRules,
-    passwordRules,
-  } = useLoginForm();
+  const { register, onSubmit, errors, isSubmitting, serverError, emailRules, passwordRules } =
+    useLoginForm();
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>

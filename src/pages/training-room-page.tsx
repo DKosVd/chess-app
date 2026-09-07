@@ -5,10 +5,7 @@ import { RouteLoading } from '@/components/route-loading';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { usePickPanel } from '@/features/session/use-pick-panel';
-import {
-  useSessionFlow,
-  type SessionMode,
-} from '@/features/session/use-session-flow';
+import { useSessionFlow, type SessionMode } from '@/features/session/use-session-flow';
 import {
   FREE_TRAINING_CATEGORIES,
   SESSION_VOLUMES,
@@ -181,8 +178,7 @@ function TrainingRoomBody({ mode }: { mode: SessionMode }) {
   const { user } = useAuth();
   const flow = useSessionFlow(mode);
 
-  const categories =
-    user?.tier === 'FREE' ? FREE_TRAINING_CATEGORIES : TRAINING_CATEGORIES;
+  const categories = user?.tier === 'FREE' ? FREE_TRAINING_CATEGORIES : TRAINING_CATEGORIES;
 
   if (flow.phase === 'picking') {
     return (

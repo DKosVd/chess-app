@@ -363,8 +363,7 @@ export const STR = {
     start: 'Начать диагностику',
     skip: 'Пропустить — назначить группу',
     skipConfirmTitle: 'Пропустить диагностику?',
-    skipConfirmText:
-      'Группа будет назначена по текущему рейтингу, без решения позиций.',
+    skipConfirmText: 'Группа будет назначена по текущему рейтингу, без решения позиций.',
     skipConfirmYes: 'Да, назначить группу',
     skipCancel: 'Отмена',
     resultKicker: 'Результат диагностики',
@@ -378,8 +377,7 @@ export const STR = {
     backHome: 'На главную',
     errorLoad: 'Не удалось получить результат. Попробуйте позже.',
     homePinTitle: 'Определить уровень',
-    homePinText:
-      'Не знаешь свою группу? Диагностика определит её за пару минут.',
+    homePinText: 'Не знаешь свою группу? Диагностика определит её за пару минут.',
     homePinCta: 'Пройти диагностику',
   },
 
@@ -472,8 +470,7 @@ export const STR = {
     loginSubmit: 'Войти',
     registerSubmit: 'Создать аккаунт',
     registerHint: 'Начните с бесплатного аккаунта — план соберём после короткого онбординга.',
-    loginHint:
-      'Демо-доступы: lite@chess.local, free@chess.local · пароль password123',
+    loginHint: 'Демо-доступы: lite@chess.local, free@chess.local · пароль password123',
     toLogin: 'Уже есть аккаунт? Войти',
     toRegister: 'Нет аккаунта? Зарегистрироваться',
     errorInvalidCredentials: 'Неверный email или пароль.',

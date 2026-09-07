@@ -7,11 +7,7 @@ import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { REVIEW_FILTERS } from '@/features/review/constants';
-import {
-  useReviewFavorite,
-  useReviewPanel,
-  type ReviewRow,
-} from '@/features/review/use-review';
+import { useReviewFavorite, useReviewPanel, type ReviewRow } from '@/features/review/use-review';
 import { useReviewSummary, type ReviewSummaryRow } from '@/features/review/use-review-summary';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -67,9 +63,7 @@ function ReviewHeader() {
       <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
         {STR.review.kicker}
       </p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-        {STR.review.title}
-      </h1>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{STR.review.title}</h1>
       <p className="mt-2 text-sm text-ink-muted">{STR.review.lead}</p>
     </div>
   );
@@ -134,24 +128,14 @@ function ReviewRowItem({
         >
           {STR.review.status[row.reviewStatus]}
         </span>
-        <FavouriteButton
-          active={row.savedByUser}
-          pending={pending}
-          onToggle={onToggleFavourite}
-        />
+        <FavouriteButton active={row.savedByUser} pending={pending} onToggle={onToggleFavourite} />
       </div>
     </li>
   );
 }
 
 
-function ReviewPanelBody({
-  userId,
-  onStart,
-}: {
-  userId: string | undefined;
-  onStart: () => void;
-}) {
+function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
   const panel = useReviewPanel(userId);
 
   return (
@@ -207,13 +191,7 @@ function ReviewPanelBody({
 }
 
 
-function ReviewListPanel({
-  userId,
-  onStart,
-}: {
-  userId: string | undefined;
-  onStart: () => void;
-}) {
+function ReviewListPanel({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
   return (
     <Card className="max-w-3xl">
       <ReviewPanelHeader />
@@ -312,10 +290,7 @@ function ReviewSummaryPanel({
           <Button variant="outline" size="sm" type="button" onClick={onBackToList}>
             {STR.review.toList}
           </Button>
-          <Link
-            href={ROUTES.home}
-            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
-          >
+          <Link href={ROUTES.home} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
             {STR.review.backHome}
           </Link>
         </div>

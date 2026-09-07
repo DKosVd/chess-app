@@ -1,11 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import type { ReviewFilter } from '@/api/review';
 import { ApiError } from '@/lib/api';
-import {
-  listReviews,
-  startReviewSession,
-  toggleFavorite,
-} from '@/mocks/state/review';
+import { listReviews, startReviewSession, toggleFavorite } from '@/mocks/state/review';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 

@@ -42,7 +42,9 @@ export function ideaOfDateOr404(date: string): Idea {
 
 
 export function listMasterGameCards(): MasterGameSummary[] {
-  return MASTER_GAMES.filter((g) => g.status === 'PUBLISHED').map(({ solution, ...card }) => card);
+  return MASTER_GAMES.filter((g) => g.status === 'PUBLISHED').map(
+    ({ solution: _solution, ...card }) => card,
+  );
 }
 
 

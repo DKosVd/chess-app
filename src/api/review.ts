@@ -8,13 +8,7 @@ import type { Session } from '@/api/session';
 export type ReviewStatus = 'NONE' | 'DUE' | 'LEARNING' | 'MASTERED';
 
 
-export type ReviewFilter =
-  | 'ALL'
-  | 'DUE'
-  | 'ERRORS'
-  | 'WITH_HELP'
-  | 'MASTERED'
-  | 'FAVORITES';
+export type ReviewFilter = 'ALL' | 'DUE' | 'ERRORS' | 'WITH_HELP' | 'MASTERED' | 'FAVORITES';
 
 
 export interface ReviewItem {

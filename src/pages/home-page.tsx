@@ -1,13 +1,7 @@
 import { Link } from 'wouter';
 import type { ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DailyPlan } from '@/api/daily-plan';
 import { useAuth } from '@/features/auth/use-auth';
 import { isOnboardingDone } from '@/features/onboarding/onboarding-status';
@@ -71,9 +65,7 @@ function ProgressCard({ userId }: { userId?: string }) {
           <span className="tabular text-4xl font-semibold tracking-tight text-ink">
             {data.trainingRating}
           </span>
-          <span className="pb-1 text-xs text-ink-faint">
-            {STR.home.labels.trainingRating}
-          </span>
+          <span className="pb-1 text-xs text-ink-faint">{STR.home.labels.trainingRating}</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <Stat value={data.streak} label={STR.home.labels.days} />
@@ -99,9 +91,7 @@ function ReviewCard({ userId }: { userId?: string }) {
       </CardHeader>
       <CardContent className="flex items-center justify-between gap-4">
         <div className="flex items-baseline gap-2">
-          <span className="tabular text-3xl font-semibold text-ink">
-            {isLoading ? '–' : due}
-          </span>
+          <span className="tabular text-3xl font-semibold text-ink">{isLoading ? '–' : due}</span>
           <span className="text-sm text-ink-muted">{STR.home.labels.due}</span>
         </div>
         {!isLoading && due === 0 ? (
@@ -212,9 +202,7 @@ function HomeHeader() {
       <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
         {STR.home.kicker}
       </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-        {STR.home.title}
-      </h1>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{STR.home.title}</h1>
       <p className="mt-3 text-base text-ink-muted">{STR.home.lead}</p>
     </section>
   );

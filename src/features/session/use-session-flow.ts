@@ -3,11 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { sessionApi } from '@/api/session';
 import { reviewApi } from '@/api/review';
 import { diagnosticApi } from '@/api/diagnostic';
-import type {
-  Session,
-  SessionAttempt,
-  TrainingCategory,
-} from '@/api/session';
+import type { Session, SessionAttempt, TrainingCategory } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
 import { DEFAULT_SESSION_VOLUME } from '@/features/session/constants';
 

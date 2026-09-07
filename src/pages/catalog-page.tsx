@@ -63,9 +63,7 @@ function CatalogTabBar({
           onClick={() => onChange(tab.id)}
           className={cn(
             'rounded-md px-4 py-1.5 text-sm font-medium transition-colors',
-            active === tab.id
-              ? 'bg-primary text-ink-on-primary'
-              : 'text-ink-muted hover:text-ink',
+            active === tab.id ? 'bg-primary text-ink-on-primary' : 'text-ink-muted hover:text-ink',
           )}
         >
           {tab.label}
@@ -267,9 +265,7 @@ function IdeasSection() {
   return (
     <div className="flex flex-col gap-6">
       <div className="max-w-2xl">
-        <h2 className="text-lg font-semibold tracking-tight text-ink">
-          {STR.catalog.ideasTitle}
-        </h2>
+        <h2 className="text-lg font-semibold tracking-tight text-ink">{STR.catalog.ideasTitle}</h2>
         <p className="mt-1 text-sm text-ink-muted">{STR.catalog.ideasHint}</p>
       </div>
 
@@ -442,4 +438,3 @@ export function CatalogPage() {
     </div>
   );
 }
-

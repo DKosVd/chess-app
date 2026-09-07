@@ -1,18 +1,9 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import { useAuth } from '@/features/auth/use-auth';
 import { useProgress } from '@/features/progress/use-progress';
 import { useRatingMe } from '@/features/stats/use-stats';
-import {
-  RatingChart,
-  ratingPointsFrom,
-} from '@/features/stats/rating-chart';
+import { RatingChart, ratingPointsFrom } from '@/features/stats/rating-chart';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { STR } from '@/ui/strings';
 
@@ -23,22 +14,14 @@ function StatsHeader() {
       <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
         {STR.stats.kicker}
       </p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-        {STR.stats.title}
-      </h1>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{STR.stats.title}</h1>
       <p className="mt-2 text-sm text-ink-muted">{STR.stats.lead}</p>
     </div>
   );
 }
 
 
-function Metric({
-  value,
-  label,
-}: {
-  value: number | string;
-  label: string;
-}) {
+function Metric({ value, label }: { value: number | string; label: string }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2/60 px-3 py-2">
       <span className="tabular text-lg font-semibold text-ink">{value}</span>
@@ -109,9 +92,7 @@ function StatsBody() {
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold tracking-tight text-ink">
-          {STR.stats.overviewTitle}
-        </h2>
+        <h2 className="text-lg font-semibold tracking-tight text-ink">{STR.stats.overviewTitle}</h2>
         <OverviewCards userId={userId} />
       </section>
 

@@ -8,16 +8,13 @@ export type PuzzlePhase = 'solving' | 'solved' | 'failed';
 export type PuzzleResult = 'correct' | 'wrong';
 
 
-export function useLichessPuzzle(
-  puzzle: LichessPuzzle,
-  onDone: (result: PuzzleResult) => void,
-) {
+export function useLichessPuzzle(puzzle: LichessPuzzle, onDone: (result: PuzzleResult) => void) {
   const ucis = puzzle.moves.trim().split(/\s+/).filter(Boolean);
   
   const userColor: 'w' | 'b' = turnOf(puzzle.fen) === 'w' ? 'b' : 'w';
 
   
-  const initialFen = ucis[0] ? play(puzzle.fen, ucis[0])?.fen ?? puzzle.fen : puzzle.fen;
+  const initialFen = ucis[0] ? (play(puzzle.fen, ucis[0])?.fen ?? puzzle.fen) : puzzle.fen;
   const game = useChessGame(initialFen);
 
   const [expectedIdx, setExpectedIdx] = useState(1);

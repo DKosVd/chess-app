@@ -8,10 +8,7 @@ import type { Tier } from '@/api/auth';
 import { FREE_MASTER_GAME_LIMIT } from './constants';
 
 
-export function isMasterGameVisible(
-  tier: Tier | null | undefined,
-  index: number,
-): boolean {
+export function isMasterGameVisible(tier: Tier | null | undefined, index: number): boolean {
   return tier !== 'FREE' || index < FREE_MASTER_GAME_LIMIT;
 }
 
@@ -46,8 +43,7 @@ export function useMasterGame(id: string | null) {
     staleTime: 60_000,
   });
 
-  const notFound =
-    query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
+  const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
   return {
     game: query.data as MasterGame | undefined,

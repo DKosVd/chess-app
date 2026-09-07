@@ -24,9 +24,7 @@ function checkTree(label: string, fen: string, children: SolutionNode[]): void {
       return;
     }
     if (node.san && move.san !== node.san) {
-      console.log(
-        `FAIL ${label}: SAN "${move.san}" != "${node.san}" (${node.uciMove})`,
-      );
+      console.log(`FAIL ${label}: SAN "${move.san}" != "${node.san}" (${node.uciMove})`);
       failed += 1;
     }
     for (const child of node.children ?? []) checkNode(chess, child);

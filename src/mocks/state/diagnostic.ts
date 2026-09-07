@@ -35,16 +35,10 @@ function buildResult(userId: string, attempts: SessionAttempt[]): DiagnosticResu
 
   const accuracy = attemptsCount === 0 ? 0 : solved / attemptsCount;
   
-  const rating = Math.max(
-    800,
-    Math.min(2400, Math.round(base + (accuracy - 0.5) * 400)),
-  );
+  const rating = Math.max(800, Math.min(2400, Math.round(base + (accuracy - 0.5) * 400)));
 
   
-  const byCategory = new Map<
-    string,
-    { solved: number; errors: number; attempts: number }
-  >();
+  const byCategory = new Map<string, { solved: number; errors: number; attempts: number }>();
   for (const attempt of attempts) {
     const position = DEMO_POSITIONS.find((p) => p.id === attempt.positionId);
     const category = position?.category ?? 'TACTICS';

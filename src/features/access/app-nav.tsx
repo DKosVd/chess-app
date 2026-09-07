@@ -13,9 +13,7 @@ export function AppNav({ className }: { className?: string }) {
     <nav className={cn('flex', className)} aria-label={STR.nav.mainAria}>
       {navItems.map((item) => {
         const isActive =
-          item.href === ROUTES.home
-            ? location === item.href
-            : location.startsWith(item.href);
+          item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);
         return (
           <Link
             key={item.id}

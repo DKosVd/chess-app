@@ -27,10 +27,7 @@ const IMMORTAL: MasterGame = {
         n('e7e5', 'e5', [
           n('f2f4', 'f4', [
             n('e5f4', 'exf4', [
-              n('f1c4', 'Bc4', [
-                n('d8h4', 'Qh4+', [n('e1f1', 'Kf1')]),
-                n('g8f6', 'Nf6'),
-              ]),
+              n('f1c4', 'Bc4', [n('d8h4', 'Qh4+', [n('e1f1', 'Kf1')]), n('g8f6', 'Nf6')]),
             ]),
           ]),
         ]),
@@ -93,10 +90,7 @@ const GIUOCO: MasterGame = {
             n('b8c6', 'Nc6', [
               n('f1c4', 'Bc4', [
                 n('f8c5', 'Bc5', [
-                  n('c2c3', 'c3', [
-                    n('g8f6', 'Nf6', [n('d2d3', 'd3')]),
-                    n('d7d6', 'd6'),
-                  ]),
+                  n('c2c3', 'c3', [n('g8f6', 'Nf6', [n('d2d3', 'd3')]), n('d7d6', 'd6')]),
                 ]),
               ]),
             ]),
@@ -125,11 +119,7 @@ const SPANISH: MasterGame = {
             n('b8c6', 'Nc6', [
               n('f1b5', 'Bb5', [
                 n('a7a6', 'a6', [
-                  n('b5a4', 'Ba4', [
-                    n('g8f6', 'Nf6', [
-                      n('e1g1', 'O-O', [n('f8e7', 'Be7')]),
-                    ]),
-                  ]),
+                  n('b5a4', 'Ba4', [n('g8f6', 'Nf6', [n('e1g1', 'O-O', [n('f8e7', 'Be7')])])]),
                 ]),
                 n('g8f6', 'Nf6'),
               ]),
@@ -160,9 +150,7 @@ const FOUR_KNIGHTS: MasterGame = {
               n('b1c3', 'Nc3', [
                 n('g8f6', 'Nf6', [
                   n('f1b5', 'Bb5', [
-                    n('f8b4', 'Bb4', [
-                      n('e1g1', 'O-O', [n('e8g8', 'O-O', [n('d2d3', 'd3')])]),
-                    ]),
+                    n('f8b4', 'Bb4', [n('e1g1', 'O-O', [n('e8g8', 'O-O', [n('d2d3', 'd3')])])]),
                   ]),
                 ]),
               ]),
@@ -192,11 +180,7 @@ const QUEENS_GAMBIT: MasterGame = {
             n('e7e6', 'e6', [
               n('b1c3', 'Nc3', [
                 n('g8f6', 'Nf6', [
-                  n('c1g5', 'Bg5', [
-                    n('f8e7', 'Be7', [
-                      n('e2e3', 'e3', [n('e8g8', 'O-O')]),
-                    ]),
-                  ]),
+                  n('c1g5', 'Bg5', [n('f8e7', 'Be7', [n('e2e3', 'e3', [n('e8g8', 'O-O')])])]),
                 ]),
               ]),
             ]),

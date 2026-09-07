@@ -3,10 +3,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import { PositionPlayer } from '@/features/session/position-player';
-import {
-  useDiagnosticPage,
-  useDiagnosticResult,
-} from '@/features/diagnostic/use-diagnostic';
+import { useDiagnosticPage, useDiagnosticResult } from '@/features/diagnostic/use-diagnostic';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -65,9 +62,7 @@ function DiagnosticIntro({
 
           {skipConfirm ? (
             <span className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-2/60 px-3 py-2">
-              <span className="text-xs text-ink-muted">
-                {STR.diagnostic.skipConfirmText}
-              </span>
+              <span className="text-xs text-ink-muted">{STR.diagnostic.skipConfirmText}</span>
               <Button size="sm" type="button" disabled={skipBusy} onClick={onSkip}>
                 {STR.diagnostic.skipConfirmYes}
               </Button>
@@ -135,15 +130,11 @@ function DiagnosticResultPanel({
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2/60 px-4 py-3">
             <span className="text-xs text-ink-faint">{STR.diagnostic.resultGroup}</span>
-            <span className="tabular text-2xl font-semibold text-ink">
-              {result.groupCode}
-            </span>
+            <span className="tabular text-2xl font-semibold text-ink">{result.groupCode}</span>
           </div>
           <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2/60 px-4 py-3">
             <span className="text-xs text-ink-faint">{STR.diagnostic.resultRating}</span>
-            <span className="tabular text-2xl font-semibold text-ink">
-              {result.trainingRating}
-            </span>
+            <span className="tabular text-2xl font-semibold text-ink">{result.trainingRating}</span>
           </div>
         </div>
 
@@ -157,8 +148,9 @@ function DiagnosticResultPanel({
                 <div className="flex flex-wrap gap-2">
                   {result.strengths.map((category) => (
                     <ResultChip key={category}>
-                      {STR.session.categoryLabels[category as keyof typeof STR.session.categoryLabels] ??
-                        category}
+                      {STR.session.categoryLabels[
+                        category as keyof typeof STR.session.categoryLabels
+                      ] ?? category}
                     </ResultChip>
                   ))}
                 </div>
@@ -172,8 +164,9 @@ function DiagnosticResultPanel({
                 <div className="flex flex-wrap gap-2">
                   {result.growthAreas.map((category) => (
                     <ResultChip key={category}>
-                      {STR.session.categoryLabels[category as keyof typeof STR.session.categoryLabels] ??
-                        category}
+                      {STR.session.categoryLabels[
+                        category as keyof typeof STR.session.categoryLabels
+                      ] ?? category}
                     </ResultChip>
                   ))}
                 </div>

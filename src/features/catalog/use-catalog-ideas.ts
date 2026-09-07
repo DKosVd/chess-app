@@ -37,8 +37,7 @@ export function useIdeaOfToday() {
     retry: false,
   });
 
-  const notFound =
-    query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
+  const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
   return {
     idea: query.data ?? null,
@@ -60,10 +59,7 @@ export function useCatalogIdeas() {
     staleTime: 60_000,
   });
 
-  const ideas = useMemo(
-    () => limitIdeasByTier(tier, query.data ?? []),
-    [tier, query.data],
-  );
+  const ideas = useMemo(() => limitIdeasByTier(tier, query.data ?? []), [tier, query.data]);
 
   return { ideas, isLoading: query.isLoading, isError: query.isError };
 }

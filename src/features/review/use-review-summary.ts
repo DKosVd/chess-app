@@ -9,10 +9,7 @@ export interface ReviewSummaryRow {
 }
 
 
-export function useReviewSummary(
-  positionIds: string[],
-  userId: string | undefined,
-) {
+export function useReviewSummary(positionIds: string[], userId: string | undefined) {
   const positionQueries = useQueries({
     queries: positionIds.map((id) => ({
       queryKey: ['position', id],
@@ -41,8 +38,7 @@ export function useReviewSummary(
     .filter((r): r is ReviewSummaryRow => r.position !== undefined);
 
   const isLoading =
-    (positionIds.length > 0 && positionQueries.some((q) => q.isLoading)) ||
-    savedQuery.isLoading;
+    (positionIds.length > 0 && positionQueries.some((q) => q.isLoading)) || savedQuery.isLoading;
 
   return { rows, isLoading };
 }

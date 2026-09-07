@@ -18,8 +18,7 @@ function mv(san: string, uci: string, key: boolean, comment?: string): CourseMov
 const COURSE_1111: CoursePage = {
   id: '11111111-1111-4111-8111-111111111111',
   title: 'Тактика: вилки и связки',
-  description:
-    'MoveTrainer-курс. Каждая вариация — позиция, где ты играешь ключевой ход.',
+  description: 'MoveTrainer-курс. Каждая вариация — позиция, где ты играешь ключевой ход.',
   authorName: 'Chess Platform',
   kind: 'TACTICS',
   color: 'BOTH',
@@ -50,9 +49,7 @@ const COURSE_1111: CoursePage = {
           text: 'Конь прыгает на c7 с шахом: король e8 и ладья a8 под ударом.',
           videoId: null,
           positionIds: [],
-          moves: [
-            mv('Nc7+', 'd5c7', true, 'Вилка: ладья a8 не защищена — чёрные теряют её.'),
-          ],
+          moves: [mv('Nc7+', 'd5c7', true, 'Вилка: ладья a8 не защищена — чёрные теряют её.')],
         },
         {
           id: '11111111-1111-4111-8111-111111111112',
@@ -389,7 +386,7 @@ export const COURSE_PAGES: CoursePage[] = [
 
 
 function toCard(page: CoursePage): CourseCard {
-  const { chapters, progress, ...card } = page;
+  const { chapters: _chapters, progress: _progress, ...card } = page;
   return card;
 }
 

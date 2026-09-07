@@ -65,9 +65,7 @@ export function setDueReviewCount(userId: string, count: number): void {
 export function applySessionToProgress(userId: string, attempts: SessionAttempt[]): void {
   if (attempts.length === 0) return;
   const current = state[userId] ? { ...state[userId] } : fallback();
-  const solved = attempts.filter(
-    (a) => a.result !== 'FAILED' && a.result !== 'SKIPPED',
-  ).length;
+  const solved = attempts.filter((a) => a.result !== 'FAILED' && a.result !== 'SKIPPED').length;
   current.trainingDays30 += 1;
   current.positions30 += attempts.length;
   if (solved > 0) {

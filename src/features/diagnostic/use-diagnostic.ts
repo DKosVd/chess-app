@@ -49,8 +49,7 @@ export function useDiagnosticResult(enabled: boolean, userId: string | undefined
     retry: false,
   });
 
-  const notFound =
-    query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
+  const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
   useEffect(() => {
     if (userId && query.data) markGroupKnown(userId);

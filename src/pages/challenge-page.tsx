@@ -116,7 +116,8 @@ function LeaderboardPanel({
                   )}
                 </span>
                 <span className="tabular text-xs text-ink-muted">
-                  {entry.correct}/{entry.correct + entry.errors} · {formatTime(entry.timeSpentSeconds)}
+                  {entry.correct}/{entry.correct + entry.errors} ·{' '}
+                  {formatTime(entry.timeSpentSeconds)}
                 </span>
               </li>
             );
@@ -240,13 +241,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
 });
 
 
-function RunningTimer({
-  timeLimit,
-  onExpire,
-}: {
-  timeLimit: number;
-  onExpire: () => void;
-}) {
+function RunningTimer({ timeLimit, onExpire }: { timeLimit: number; onExpire: () => void }) {
   const [seconds, setSeconds] = useState(timeLimit);
   const firedRef = useRef(false);
 
@@ -269,9 +264,7 @@ function RunningTimer({
   }, [seconds, onExpire]);
 
   return (
-    <span
-      className={cn('tabular font-mono text-base', seconds <= 30 ? 'text-danger' : 'text-ink')}
-    >
+    <span className={cn('tabular font-mono text-base', seconds <= 30 ? 'text-danger' : 'text-ink')}>
       {formatTime(seconds)}
     </span>
   );

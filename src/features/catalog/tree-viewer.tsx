@@ -169,13 +169,7 @@ function TreeHistory({
 }
 
 
-function TreeViewerBody({
-  state,
-  onExit,
-}: {
-  state: TreeViewerState;
-  onExit: () => void;
-}) {
+function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () => void }) {
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
   const main = state.options[0];
@@ -251,13 +245,7 @@ function TreeViewerBody({
           >
             {STR.treeViewer.atStart}
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            type="button"
-            onClick={onExit}
-            className="ml-auto"
-          >
+          <Button variant="ghost" size="sm" type="button" onClick={onExit} className="ml-auto">
             {STR.treeViewer.toList}
           </Button>
         </div>

@@ -1,13 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import type { CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
 import { useAuthStore } from '@/features/auth/auth-store';
@@ -138,13 +132,7 @@ function CourseMeta({ course }: { course: CoursePage }) {
 }
 
 
-function CourseProgressBar({
-  trained,
-  total,
-}: {
-  trained: number;
-  total: number;
-}) {
+function CourseProgressBar({ trained, total }: { trained: number; total: number }) {
   const percent = total === 0 ? 0 : Math.round((trained / total) * 100);
   return (
     <div className="flex max-w-md flex-col gap-1">
@@ -179,9 +167,7 @@ function VariationRowItem({
     <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2.5">
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="text-sm font-medium text-ink">{variation.title}</p>
-        {variation.text ? (
-          <p className="text-xs text-ink-faint">{variation.text}</p>
-        ) : null}
+        {variation.text ? <p className="text-xs text-ink-faint">{variation.text}</p> : null}
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <span
@@ -218,9 +204,7 @@ function CourseVariations({
       {course.chapters.map((chapter) => (
         <section key={chapter.id} className="flex flex-col gap-2">
           <div className="flex flex-col gap-0.5">
-            <h3 className="text-base font-semibold tracking-tight text-ink">
-              {chapter.title}
-            </h3>
+            <h3 className="text-base font-semibold tracking-tight text-ink">{chapter.title}</h3>
             {chapter.description ? (
               <p className="text-sm text-ink-muted">{chapter.description}</p>
             ) : null}
@@ -261,8 +245,7 @@ function CourseBody() {
     () => (course ? flattenVariations(course) : []),
     [course],
   );
-  const activeVariation =
-    variations.find((v) => v.id === activeVariationId) ?? null;
+  const activeVariation = variations.find((v) => v.id === activeVariationId) ?? null;
   const trainedCount = useMemo(
     () => Object.values(progress.courseProgress).filter((t) => t.trainedCount > 0).length,
     [progress.courseProgress],
@@ -301,9 +284,7 @@ function CourseBody() {
         <MoveTrainer
           key={activeVariation.id}
           variation={activeVariation}
-          onComplete={(result) =>
-            progress.recordTrained(activeVariation.id, result.perfect)
-          }
+          onComplete={(result) => progress.recordTrained(activeVariation.id, result.perfect)}
           onExit={() => setActiveVariationId(null)}
         />
       ) : (

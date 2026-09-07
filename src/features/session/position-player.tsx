@@ -7,10 +7,7 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
 import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
-import {
-  type MoveRecord,
-  type SolvedAttempt,
-} from '@/features/session/position-solver';
+import { type MoveRecord, type SolvedAttempt } from '@/features/session/position-solver';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -29,9 +26,7 @@ function PositionHeader({
       <p className="font-mono text-xs tracking-[0.18em] text-ink-faint uppercase">
         {position.topic} · {position.category}
       </p>
-      <h2 className="text-lg font-semibold tracking-tight text-ink">
-        {position.questionTitle}
-      </h2>
+      <h2 className="text-lg font-semibold tracking-tight text-ink">{position.questionTitle}</h2>
       <p className="tabular text-xs text-ink-faint">
         {index + 1} / {total}
       </p>
@@ -80,10 +75,7 @@ function MoveHistoryPanel({ moves }: { moves: MoveRecord[] }) {
       ) : (
         <ol className="flex flex-col gap-0.5 font-mono text-xs text-ink">
           {rows.map((row) => (
-            <li
-              key={row.n}
-              className="grid grid-cols-[1.4rem_1fr_1fr] items-center gap-x-2"
-            >
+            <li key={row.n} className="grid grid-cols-[1.4rem_1fr_1fr] items-center gap-x-2">
               <span className="text-ink-faint">{row.n}.</span>
               <span>{row.white ?? ''}</span>
               <span className="text-ink-muted">{row.black ?? ''}</span>

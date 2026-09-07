@@ -24,8 +24,7 @@ export function useCourse(id: string | undefined) {
     staleTime: 60_000,
   });
 
-  const notFound =
-    query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
+  const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
   const course = query.data;
   const gated = Boolean(course && !isPremiumVisible(tier, course.premium));
@@ -41,9 +40,7 @@ export function useCourse(id: string | undefined) {
 
 
 export function useCourseProgress(userId: string | undefined, courseId: string) {
-  const [cache, setCache] = useState<CourseProgressCache>(() =>
-    readCourseProgressCache(userId),
-  );
+  const [cache, setCache] = useState<CourseProgressCache>(() => readCourseProgressCache(userId));
 
   const recordTrained = useCallback(
     (variationId: string, perfect: boolean) => {
@@ -57,7 +54,7 @@ export function useCourseProgress(userId: string | undefined, courseId: string) 
         const next: CourseProgressCache = {
           ...prev,
           [courseId]: {
-            ...(prev[courseId] ?? {}),
+            ...prev[courseId],
             [variationId]: nextTraining,
           },
         };

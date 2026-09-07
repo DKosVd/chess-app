@@ -55,8 +55,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
             targetSquare && onPieceDrop
               ? onPieceDrop(sourceSquare, targetSquare, piece.pieceType)
               : false,
-          onSquareClick: ({ square, piece }) =>
-            onSquareClick?.(square, piece?.pieceType ?? null),
+          onSquareClick: ({ square, piece }) => onSquareClick?.(square, piece?.pieceType ?? null),
         }}
       >
         <Chessboard />

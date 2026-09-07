@@ -19,12 +19,7 @@ const IDEA_F7: Idea = {
   authorName: 'Chess Platform',
   fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
   solution: {
-    rootChildren: [
-      n('f8c5', 'Bc5', [
-        n('f3g5', 'Ng5', [n('d7d5', 'd5')]),
-      ]),
-      n('g8f6', 'Nf6'),
-    ],
+    rootChildren: [n('f8c5', 'Bc5', [n('f3g5', 'Ng5', [n('d7d5', 'd5')])]), n('g8f6', 'Nf6')],
   },
   status: 'PUBLISHED',
 };
@@ -38,12 +33,7 @@ const IDEA_DEVELOP: Idea = {
   authorName: 'Chess Platform',
   fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',
   solution: {
-    rootChildren: [
-      n('f1c4', 'Bc4', [
-        n('g8f6', 'Nf6', [n('d2d3', 'd3')]),
-      ]),
-      n('f1b5', 'Bb5'),
-    ],
+    rootChildren: [n('f1c4', 'Bc4', [n('g8f6', 'Nf6', [n('d2d3', 'd3')])]), n('f1b5', 'Bb5')],
   },
   status: 'PUBLISHED',
 };
@@ -57,12 +47,7 @@ const IDEA_CENTER: Idea = {
   authorName: 'Chess Platform',
   fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
   solution: {
-    rootChildren: [
-      n('e2e4', 'e4', [
-        n('e7e5', 'e5', [n('g1f3', 'Nf3')]),
-      ]),
-      n('d2d4', 'd4'),
-    ],
+    rootChildren: [n('e2e4', 'e4', [n('e7e5', 'e5', [n('g1f3', 'Nf3')])]), n('d2d4', 'd4')],
   },
   status: 'PUBLISHED',
 };
@@ -76,23 +61,13 @@ const IDEA_CASTLE: Idea = {
   authorName: 'Chess Platform',
   fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4',
   solution: {
-    rootChildren: [
-      n('e1g1', 'O-O', [
-        n('g8f6', 'Nf6', [n('d2d3', 'd3')]),
-      ]),
-      n('c2c3', 'c3'),
-    ],
+    rootChildren: [n('e1g1', 'O-O', [n('g8f6', 'Nf6', [n('d2d3', 'd3')])]), n('c2c3', 'c3')],
   },
   status: 'PUBLISHED',
 };
 
 
-export const IDEA_ARCHIVE: Idea[] = [
-  IDEA_F7,
-  IDEA_DEVELOP,
-  IDEA_CENTER,
-  IDEA_CASTLE,
-];
+export const IDEA_ARCHIVE: Idea[] = [IDEA_F7, IDEA_DEVELOP, IDEA_CENTER, IDEA_CASTLE];
 
 
 export const FREE_IDEA_LIMIT = 3;

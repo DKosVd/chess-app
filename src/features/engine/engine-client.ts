@@ -6,9 +6,7 @@ import {
 } from '@/features/engine/constants';
 
 
-export type EngineScore =
-  | { kind: 'cp'; value: number }
-  | { kind: 'mate'; value: number };
+export type EngineScore = { kind: 'cp'; value: number } | { kind: 'mate'; value: number };
 
 
 export interface EngineEval {
@@ -68,9 +66,7 @@ function ensureWorker(): Promise<Worker> {
   return workerReady;
 }
 
-function parseInfoLine(
-  line: string,
-): { depth: number; score: EngineScore | null; pv: string[] } {
+function parseInfoLine(line: string): { depth: number; score: EngineScore | null; pv: string[] } {
   const depthMatch = line.match(/ depth (\d+)/);
   const mateMatch = line.match(/ score mate (-?\d+)/);
   const cpMatch = line.match(/ score cp (-?\d+)/);
@@ -103,7 +99,11 @@ export interface EngineHandle {
 }
 
 
-export function analyzePosition({ fen, depth = ENGINE_DEPTH, onProgress }: AnalyzeOptions): EngineHandle {
+export function analyzePosition({
+  fen,
+  depth = ENGINE_DEPTH,
+  onProgress,
+}: AnalyzeOptions): EngineHandle {
   const safeDepth = Math.min(Math.max(1, depth), ENGINE_MAX_DEPTH);
 
   const promise = (async () => {

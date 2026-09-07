@@ -199,8 +199,8 @@ registerSessionEffect(({ userId, type, attempts }) => {
 
 export function listReviews(userId: string, filter: ReviewFilter = 'ALL'): ReviewItem[] {
   const records = recordsFor(userId);
-  return DEMO_POSITION_IDS.filter((id) => id in records && matches(records[id], filter)).map(
-    (id) => toItem(id, records[id]),
+  return DEMO_POSITION_IDS.filter((id) => id in records && matches(records[id], filter)).map((id) =>
+    toItem(id, records[id]),
   );
 }
 
