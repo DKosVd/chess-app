@@ -6,6 +6,9 @@ import { diagnosticApi } from '@/api/diagnostic';
 import type { Session, SessionAttempt, TrainingCategory } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
 import { DEFAULT_SESSION_VOLUME } from '@/features/session/constants';
+import { progressKeys } from '@/features/progress/queries';
+import { reviewKeys } from '@/features/review/queries';
+import { diagnosticKeys } from '@/features/diagnostic/queries';
 
 export type SessionMode = 'training' | 'daily' | 'review' | 'diagnostic';
 export type FlowPhase = 'picking' | 'starting' | 'running' | 'summary';
@@ -115,14 +118,14 @@ export function useSessionFlow(mode: SessionMode) {
     sessionRef.current = result;
     
     if (userIdRef.current) {
-      await queryClient.invalidateQueries({ queryKey: ['progress', userIdRef.current] });
+      await queryClient.invalidateQueries({ queryKey: progressKeys.detail(userIdRef.current) });
       
       if (result.type === 'REVIEW') {
-        await queryClient.invalidateQueries({ queryKey: ['review', userIdRef.current] });
+        await queryClient.invalidateQueries({ queryKey: reviewKeys.byUser(userIdRef.current) });
       }
       
       if (result.type === 'DIAGNOSTIC') {
-        await queryClient.invalidateQueries({ queryKey: ['diagnostic'] });
+        await queryClient.invalidateQueries({ queryKey: diagnosticKeys.all });
       }
     }
     const total = attemptsRef.current.length;
