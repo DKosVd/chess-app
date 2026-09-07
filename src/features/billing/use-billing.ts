@@ -6,6 +6,7 @@ import { BILLING_TRIAL_TOKEN, HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { refreshUser, useAuthStore } from '@/features/auth/auth-store';
 import { useProfile } from '@/features/profile/use-profile';
+import { profileKeys } from '@/features/profile/queries';
 import { billingApi } from '@/api/billing';
 import { STR } from '@/ui/strings';
 
@@ -55,7 +56,7 @@ export function useBilling() {
         ? { ...state, user: { ...state.user, tier: 'LITE' as Tier } }
         : state,
     );
-    void queryClient.invalidateQueries({ queryKey: ['profile', userId] });
+    void queryClient.invalidateQueries({ queryKey: profileKeys.detail(userId) });
   }, [userId, queryClient]);
 
   const mapError = useCallback((err: unknown): string => {

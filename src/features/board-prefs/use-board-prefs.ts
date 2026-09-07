@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { BoardPrefs, Profile } from '@/api/profile';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { useProfile } from '@/features/profile/use-profile';
+import { profileKeys } from '@/features/profile/queries';
 import { DEFAULT_BOARD_PREFS } from './constants';
 import {
   hasCustomBoardPrefsCache,
@@ -40,7 +41,7 @@ export function useBoardPrefs(): {
       if (!userId) return;
 
       
-      queryClient.setQueryData<Profile>(['profile', userId], (old) =>
+      queryClient.setQueryData<Profile>(profileKeys.detail(userId), (old) =>
         old ? { ...old, settings: { ...old.settings, boardPrefs: next } } : old,
       );
       updateSettings.mutate({ boardPrefs: next });
