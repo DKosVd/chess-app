@@ -34,6 +34,13 @@ function CatalogHeader() {
 }
 
 
+const CATALOG_TABS: { id: CatalogTabId; label: string }[] = [
+  { id: 'courses', label: STR.catalog.coursesTitle },
+  { id: 'ideas', label: STR.catalog.ideasTitle },
+  { id: 'games', label: STR.catalog.masterGamesTitle },
+];
+
+
 function CatalogTabBar({
   active,
   onChange,
@@ -41,18 +48,13 @@ function CatalogTabBar({
   active: CatalogTabId;
   onChange: (tab: CatalogTabId) => void;
 }) {
-  const tabs: { id: CatalogTabId; label: string }[] = [
-    { id: 'courses', label: STR.catalog.coursesTitle },
-    { id: 'ideas', label: STR.catalog.ideasTitle },
-    { id: 'games', label: STR.catalog.masterGamesTitle },
-  ];
   return (
     <div
       role="tablist"
       aria-label={STR.catalog.tabsAria}
       className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface-2/40 p-1"
     >
-      {tabs.map((tab) => (
+      {CATALOG_TABS.map((tab) => (
         <button
           key={tab.id}
           type="button"
