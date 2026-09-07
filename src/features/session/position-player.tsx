@@ -99,9 +99,11 @@ function MoveHistoryPanel({ moves }: { moves: MoveRecord[] }) {
 function PositionBoardBody({
   position,
   onAttempt,
+  allowEngine = true,
 }: {
   position: Position;
   onAttempt: (attempt: SolvedAttempt) => void;
+  allowEngine?: boolean;
 }) {
   const {
     fen,
@@ -119,7 +121,7 @@ function PositionBoardBody({
     analysisStatus,
     analysisEval,
     advanceNow,
-  } = usePositionSolve(position, onAttempt);
+  } = usePositionSolve(position, onAttempt, allowEngine);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
 
@@ -168,16 +170,18 @@ function PositionBoardBody({
               {STR.session.solvedText}
             </p>
             
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-muted select-none">
-              <input
-                type="checkbox"
-                checked={engineOn}
-                onChange={toggleEngine}
-                className="h-4 w-4 accent-primary"
-              />
-              {STR.session.engineToggle}
-            </label>
-            {engineOn ? (
+            {allowEngine ? (
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-muted select-none">
+                <input
+                  type="checkbox"
+                  checked={engineOn}
+                  onChange={toggleEngine}
+                  className="h-4 w-4 accent-primary"
+                />
+                {STR.session.engineToggle}
+              </label>
+            ) : null}
+            {allowEngine && engineOn ? (
               <EngineAnalysisPanel
                 fen={position.fen}
                 status={analysisStatus}
@@ -210,16 +214,18 @@ function PositionBoard({
   index,
   total,
   onAttempt,
+  allowEngine = true,
 }: {
   position: Position;
   index: number;
   total: number;
   onAttempt: (attempt: SolvedAttempt) => void;
+  allowEngine?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-5">
       <PositionHeader position={position} index={index} total={total} />
-      <PositionBoardBody position={position} onAttempt={onAttempt} />
+      <PositionBoardBody position={position} onAttempt={onAttempt} allowEngine={allowEngine} />
     </div>
   );
 }
@@ -230,11 +236,14 @@ export function PositionPlayer({
   index,
   total,
   onAttempt,
+  allowEngine = true,
 }: {
   positionId: string;
   index: number;
   total: number;
   onAttempt: (attempt: SolvedAttempt) => void;
+  
+  allowEngine?: boolean;
 }) {
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
@@ -260,6 +269,7 @@ export function PositionPlayer({
       index={index}
       total={total}
       onAttempt={onAttempt}
+      allowEngine={allowEngine}
     />
   );
 }

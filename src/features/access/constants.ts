@@ -15,6 +15,7 @@ export const FEATURE_ACCESS: Record<AccessFeature, readonly Tier[]> = {
 export type AppNavId =
   | 'home'
   | 'training'
+  | 'diagnostic'
   | 'catalog'
   | 'review'
   | 'challenge'
@@ -28,12 +29,21 @@ export interface AppNavItem {
   label: string;
   
   feature?: AccessFeature;
+  
+  hideWhenGroupKnown?: boolean;
 }
 
 
 export const APP_NAV_ITEMS: AppNavItem[] = [
   { id: 'home', href: ROUTES.home, label: STR.nav.home },
   { id: 'training', href: ROUTES.trainingRoom, label: STR.nav.trainingRoom },
+  
+  {
+    id: 'diagnostic',
+    href: ROUTES.diagnostic,
+    label: STR.nav.diagnostic,
+    hideWhenGroupKnown: true,
+  },
   
   { id: 'catalog', href: ROUTES.catalog, label: STR.nav.catalog },
   { id: 'review', href: ROUTES.review, label: STR.nav.review, feature: 'review' },

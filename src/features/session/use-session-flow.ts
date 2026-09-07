@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { sessionApi } from '@/api/session';
 import { reviewApi } from '@/api/review';
+import { diagnosticApi } from '@/api/diagnostic';
 import type {
   Session,
   SessionAttempt,
@@ -10,7 +11,7 @@ import type {
 import { useAuth } from '@/features/auth/use-auth';
 import { DEFAULT_SESSION_VOLUME } from '@/features/session/constants';
 
-export type SessionMode = 'training' | 'daily' | 'review';
+export type SessionMode = 'training' | 'daily' | 'review' | 'diagnostic';
 export type FlowPhase = 'picking' | 'starting' | 'running' | 'summary';
 
 export interface SessionSummary {
@@ -28,6 +29,7 @@ export function useSessionFlow(mode: SessionMode) {
   const [session, setSession] = useState<Session | null>(null);
   const [index, setIndex] = useState(0);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
+  const [skipping, setSkipping] = useState(false);
 
   const sessionRef = useRef<Session | null>(null);
   const indexRef = useRef(0);
@@ -74,6 +76,34 @@ export function useSessionFlow(mode: SessionMode) {
   }, []);
 
   
+  const startDiagnostic = useCallback(async () => {
+    setPhase('starting');
+    attemptsRef.current = [];
+    const s = await diagnosticApi.start();
+    sessionRef.current = s;
+    indexRef.current = 0;
+    setSession(s);
+    setIndex(0);
+    setPhase('running');
+  }, []);
+
+  
+  const skipDiagnostic = useCallback(async () => {
+    setSkipping(true);
+    try {
+      await diagnosticApi.skip();
+      attemptsRef.current = [];
+      sessionRef.current = null;
+      setSession(null);
+      setIndex(0);
+      setSummary(null);
+      setPhase('summary');
+    } finally {
+      setSkipping(false);
+    }
+  }, []);
+
+  
   const autoStartedRef = useRef(false);
   useEffect(() => {
     if (mode === 'daily' && !autoStartedRef.current) {
@@ -93,6 +123,10 @@ export function useSessionFlow(mode: SessionMode) {
       
       if (result.type === 'REVIEW') {
         await queryClient.invalidateQueries({ queryKey: ['review', userIdRef.current] });
+      }
+      
+      if (result.type === 'DIAGNOSTIC') {
+        await queryClient.invalidateQueries({ queryKey: ['diagnostic'] });
       }
     }
     const total = attemptsRef.current.length;
@@ -139,9 +173,12 @@ export function useSessionFlow(mode: SessionMode) {
     index,
     total: session?.positionIds.length ?? 0,
     summary,
+    skipping,
     startTraining,
     startDaily,
     startReview,
+    startDiagnostic,
+    skipDiagnostic,
     onAttempt,
     backHome,
   };

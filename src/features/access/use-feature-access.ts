@@ -6,10 +6,13 @@ import {
   type AppNavItem,
 } from '@/features/access/constants';
 import type { Tier } from '@/api/auth';
+import { isGroupKnown } from '@/features/diagnostic/diagnostic-status';
 
 
 export function useFeatureAccess() {
-  const tier = useAuthStore((s) => s.user?.tier ?? null);
+  const user = useAuthStore((s) => s.user ?? null);
+  const tier = user?.tier ?? null;
+  const groupKnown = isGroupKnown(user?.id);
 
   const canAccess = (feature: AccessFeature): boolean =>
     tier !== null && (FEATURE_ACCESS[feature] as readonly Tier[]).includes(tier);
@@ -19,8 +22,9 @@ export function useFeatureAccess() {
       ? []
       : APP_NAV_ITEMS.filter(
           (item) =>
-            !item.feature ||
-            (FEATURE_ACCESS[item.feature] as readonly Tier[]).includes(tier),
+            (!item.feature ||
+              (FEATURE_ACCESS[item.feature] as readonly Tier[]).includes(tier)) &&
+            !(item.hideWhenGroupKnown && groupKnown),
         );
 
   return { tier, canAccess, navItems };
