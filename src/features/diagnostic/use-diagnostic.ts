@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { diagnosticApi, type DiagnosticResult } from '@/api/diagnostic';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { markGroupKnown } from './diagnostic-status';
+import { diagnosticResultQueryOptions } from './queries';
 
 
 export function useDiagnosticPage() {
@@ -41,13 +41,7 @@ export function useDiagnosticPage() {
 
 
 export function useDiagnosticResult(enabled: boolean, userId: string | undefined) {
-  const query = useQuery({
-    queryKey: ['diagnostic', 'result', userId],
-    queryFn: () => diagnosticApi.result(),
-    enabled: Boolean(enabled && userId),
-    staleTime: 0,
-    retry: false,
-  });
+  const query = useQuery(diagnosticResultQueryOptions(enabled, userId));
 
   const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
@@ -56,7 +50,7 @@ export function useDiagnosticResult(enabled: boolean, userId: string | undefined
   }, [userId, query.data]);
 
   return {
-    result: query.data as DiagnosticResult | undefined,
+    result: query.data,
     isLoading: query.isLoading,
     isError: Boolean(query.isError) && !notFound,
     notFound,
