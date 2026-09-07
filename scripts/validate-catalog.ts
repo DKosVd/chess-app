@@ -1,8 +1,53 @@
 
 import { Chess } from 'chess.js';
 import { COURSE_PAGES } from '../src/mocks/data/catalog.ts';
+import { IDEA_ARCHIVE } from '../src/mocks/data/ideas.ts';
+import { MASTER_GAMES } from '../src/mocks/data/master-games.ts';
+import type { SolutionNode } from '../src/api/session.ts';
 
 let failed = 0;
+
+
+function checkTree(label: string, fen: string, children: SolutionNode[]): void {
+  const checkNode = (chess: Chess, node: SolutionNode): void => {
+    let move;
+    try {
+      move = chess.move(node.uciMove);
+    } catch {
+      move = null;
+    }
+    if (!move) {
+      console.log(
+        `FAIL ${label}: ход ${node.san} (${node.uciMove}) неприменим после "${chess.fen()}"`,
+      );
+      failed += 1;
+      return;
+    }
+    if (node.san && move.san !== node.san) {
+      console.log(
+        `FAIL ${label}: SAN "${move.san}" != "${node.san}" (${node.uciMove})`,
+      );
+      failed += 1;
+    }
+    for (const child of node.children ?? []) checkNode(chess, child);
+    chess.undo();
+  };
+  try {
+    const chess = new Chess(fen);
+    for (const node of children) checkNode(chess, node);
+  } catch {
+    console.log(`FAIL ${label}: невалидный FEN "${fen}"`);
+    failed += 1;
+  }
+}
+
+for (const idea of IDEA_ARCHIVE) {
+  checkTree(`idea ${idea.id}`, idea.fen, idea.solution.rootChildren);
+}
+
+for (const game of MASTER_GAMES) {
+  checkTree(`game ${game.id}`, game.fen, game.solution.rootChildren);
+}
 
 for (const course of COURSE_PAGES) {
   for (const chapter of course.chapters) {

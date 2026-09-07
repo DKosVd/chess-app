@@ -250,9 +250,29 @@ export const STR = {
     coursesTitle: 'Курсы',
     coursesHint: 'MoveTrainer спрашивает ключевые ходы линии — остальные показывает сам.',
     ideasTitle: 'Идеи',
+    ideasHint: 'Короткие объяснения с деревом — не задачи, а идеи для размышления.',
     masterGamesTitle: 'Мастер-партии',
+    masterGamesHint: 'Листай главную линию и боковые варианты, как в PGN.',
     tabsAria: 'Разделы каталога',
     liteHint: 'Полный каталог курсов — на тарифе LITE.',
+    ideaDay: {
+      kicker: 'Идея дня',
+      emptyTitle: 'На сегодня идеи нет',
+      emptyText: 'Идея дня публикуется не каждый день — загляни в архив.',
+      archiveCta: 'Перейти в архив',
+      open: 'Смотреть',
+    },
+    ideasSection: {
+      archiveTitle: 'Архив идей',
+      open: 'Смотреть',
+      noBody: 'Без описания.',
+    },
+    gamesSection: {
+      open: 'Смотреть партию',
+      themeLabel: 'Тема',
+      minutes: 'мин',
+      openHint: 'Смотреть партию',
+    },
     kindLabels: {
       TACTICS: 'Тактика',
       OPENING: 'Дебют',
@@ -311,6 +331,19 @@ export const STR = {
     repeat: 'Повторить линию',
     errorsCount: 'ошибок',
     loadError: 'Не удалось подготовить тренажёр.',
+  },
+
+  treeViewer: {
+    kicker: 'Просмотр',
+    back: 'Назад',
+    forward: 'Вперёд',
+    atStart: 'Начало',
+    atEnd: 'Конец линии',
+    movesTitle: 'Ходы',
+    variantsTitle: 'Дальше',
+    mainBadge: 'главная',
+    toList: 'К списку',
+    errorLoad: 'Не удалось загрузить. Попробуйте позже.',
   },
 
   onboarding: {

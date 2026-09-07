@@ -19,3 +19,7 @@ export function courseColorLabel(color: string): string {
   const labels = STR.catalog.colorLabels;
   return color in labels ? labels[color as keyof typeof labels] : color;
 }
+
+
+export const FREE_IDEA_LIMIT = 3;
+export const FREE_MASTER_GAME_LIMIT = 5;

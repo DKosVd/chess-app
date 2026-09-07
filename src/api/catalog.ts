@@ -1,5 +1,6 @@
 import { request } from '@/lib/api';
 import { getAccessToken } from '@/features/auth/auth-store';
+import type { SolutionTree } from '@/api/session';
 
 
 
@@ -79,6 +80,35 @@ export interface CoursePage extends CourseCard {
   progress: CourseProgress;
 }
 
+
+export interface Idea {
+  id: string;
+  date: string;
+  title: string;
+  body: string;
+  authorName: string;
+  fen: string;
+  solution: SolutionTree;
+  status: string;
+}
+
+
+export interface MasterGameSummary {
+  id: string;
+  title: string;
+  theme: string;
+  durationMinutes: number;
+  status: string;
+}
+
+
+export interface MasterGame extends MasterGameSummary {
+  style?: string | null;
+  fen: string;
+  solution: SolutionTree;
+  pgn?: string | null;
+}
+
 export const catalogApi = {
   
   async listCourses(): Promise<CourseCard[]> {
@@ -88,5 +118,29 @@ export const catalogApi = {
   
   async getCourse(id: string): Promise<CoursePage> {
     return request<CoursePage>(`/catalog/courses/${id}`, { token: getAccessToken() });
+  },
+
+  
+  async ideaOfToday(date: string): Promise<Idea> {
+    return request<Idea>(`/catalog/ideas/today?date=${date}`, { token: getAccessToken() });
+  },
+
+  
+  async listIdeas(): Promise<Idea[]> {
+    return request<Idea[]>('/catalog/ideas', { token: getAccessToken() });
+  },
+
+  
+  async listMasterGames(): Promise<MasterGameSummary[]> {
+    return request<MasterGameSummary[]>('/catalog/master-games', {
+      token: getAccessToken(),
+    });
+  },
+
+  
+  async getMasterGame(id: string): Promise<MasterGame> {
+    return request<MasterGame>(`/catalog/master-games/${id}`, {
+      token: getAccessToken(),
+    });
   },
 };

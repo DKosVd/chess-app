@@ -1,11 +1,14 @@
-import type { CourseCard, CoursePage } from '@/api/catalog';
+import type { CourseCard, CoursePage, Idea, MasterGame, MasterGameSummary } from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { CATALOG_COURSE_CARDS, COURSE_PAGES } from '@/mocks/data/catalog';
+import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
+import { MASTER_GAMES } from '@/mocks/data/master-games';
 
 
 
 const pagesById = new Map<string, CoursePage>(COURSE_PAGES.map((p) => [p.id, p]));
+const gamesById = new Map<string, MasterGame>(MASTER_GAMES.map((g) => [g.id, g]));
 
 
 export function listCourseCards(): CourseCard[] {
@@ -19,4 +22,34 @@ export function coursePageOr404(id: string): CoursePage {
     throw new ApiError('Course not found', HTTP_STATUS.NOT_FOUND);
   }
   return page;
+}
+
+
+export function listIdeas(): Idea[] {
+  return [...IDEA_ARCHIVE]
+    .filter((i) => i.status === 'PUBLISHED')
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+
+export function ideaOfDateOr404(date: string): Idea {
+  const idea = IDEA_ARCHIVE.find((i) => i.status === 'PUBLISHED' && i.date === date);
+  if (!idea) {
+    throw new ApiError('No idea for this date', HTTP_STATUS.NOT_FOUND);
+  }
+  return idea;
+}
+
+
+export function listMasterGameCards(): MasterGameSummary[] {
+  return MASTER_GAMES.filter((g) => g.status === 'PUBLISHED').map(({ solution, ...card }) => card);
+}
+
+
+export function masterGameOr404(id: string): MasterGame {
+  const game = gamesById.get(id);
+  if (!game) {
+    throw new ApiError('Master game not found', HTTP_STATUS.NOT_FOUND);
+  }
+  return game;
 }
