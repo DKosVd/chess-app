@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { reviewApi, type ReviewFilter, type ReviewItem } from '@/api/review';
-import { sessionApi, type Position } from '@/api/session';
+import type { Position } from '@/api/session';
 import { useProgress } from '@/features/progress/use-progress';
+import { positionQueryOptions } from '@/features/session/queries';
+import { reviewKeys, reviewListQueryOptions } from './queries';
 
 
 export interface ReviewRow extends ReviewItem {
@@ -11,21 +13,11 @@ export interface ReviewRow extends ReviewItem {
 
 
 export function useReviewList(filter: ReviewFilter, userId: string | undefined) {
-  const itemsQuery = useQuery({
-    queryKey: ['review', userId, filter],
-    queryFn: () => reviewApi.list(filter),
-    enabled: Boolean(userId),
-    staleTime: 15_000,
-  });
+  const itemsQuery = useQuery(reviewListQueryOptions(userId, filter));
 
   const items = itemsQuery.data ?? [];
   const positionQueries = useQueries({
-    queries: items.map((item) => ({
-      queryKey: ['position', item.positionId],
-      queryFn: () => sessionApi.getPosition(item.positionId),
-      enabled: Boolean(userId) && items.length > 0,
-      staleTime: 60_000,
-    })),
+    queries: items.map((item) => positionQueryOptions(item.positionId)),
   });
 
   const rows: ReviewRow[] = items
@@ -55,7 +47,7 @@ export function useReviewFavorite(userId: string | undefined) {
     },
     onSuccess: () => {
       if (userId) {
-        void queryClient.invalidateQueries({ queryKey: ['review', userId] });
+        void queryClient.invalidateQueries({ queryKey: reviewKeys.byUser(userId) });
       }
     },
   });

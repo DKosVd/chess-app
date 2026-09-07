@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { reviewApi } from '@/api/review';
-import { sessionApi, type Position } from '@/api/session';
+import type { Position } from '@/api/session';
+import { positionQueryOptions } from '@/features/session/queries';
+import { reviewListQueryOptions } from './queries';
 
 
 export interface ReviewSummaryRow {
@@ -11,20 +12,10 @@ export interface ReviewSummaryRow {
 
 export function useReviewSummary(positionIds: string[], userId: string | undefined) {
   const positionQueries = useQueries({
-    queries: positionIds.map((id) => ({
-      queryKey: ['position', id],
-      queryFn: () => sessionApi.getPosition(id),
-      enabled: positionIds.length > 0 && Boolean(userId),
-      staleTime: 60_000,
-    })),
+    queries: positionIds.map((id) => positionQueryOptions(id)),
   });
 
-  const savedQuery = useQuery({
-    queryKey: ['review', userId, 'ALL'],
-    queryFn: () => reviewApi.list('ALL'),
-    enabled: Boolean(userId),
-    staleTime: 15_000,
-  });
+  const savedQuery = useQuery(reviewListQueryOptions(userId, 'ALL'));
 
   const savedMap = new Map(
     (savedQuery.data ?? []).map((item) => [item.positionId, item.savedByUser]),
