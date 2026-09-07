@@ -44,6 +44,11 @@ typography:
     fontSize: "0.75rem"
     fontWeight: 500
     letterSpacing: "0.22em"
+  micro:
+    fontFamily: "ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace"
+    fontSize: "0.625rem"
+    fontWeight: 500
+    letterSpacing: "0.08em"
 rounded:
   sm: "0.375rem"
   md: "0.5rem"
@@ -150,6 +155,7 @@ components:
 - **Title** (600, 1rem, tracking -0.01em): заголовки карточек, секций.
 - **Body** (400, 0.875rem, lh 1.5): основной текст; muted-вариант для вторичного, faint для подписей.
 - **Label** (mono 500, 0.75rem, ls 0.22em, uppercase): кикеры над заголовками, бейдж тира, «технические» подписи; цифры рейтинга/оценок — `tabular-nums` (класс `.tabular`).
+- **Micro** (mono 500, 0.625rem/10px, ls 0.08em, uppercase): самая мелкая техническая метка — бейдж тира в шапке, «твой ход/авто-ход» в MoveTrainer, маркеры дерева партий, бейдж на экране тарифов. Только mono-uppercase, никогда для читаемого текста.
 
 ### Named Rules
 **The Mono-Tech Rule.** Моноширинный шрифт с разрядкой — только для «технического голоса»: кикеры, тир, идентификаторы, мелкие метрики. Обычный текст никогда не набирается mono.
