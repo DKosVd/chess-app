@@ -20,6 +20,7 @@ export type AppNavId =
   | 'review'
   | 'challenge'
   | 'billing'
+  | 'stats'
   | 'settings';
 
 
@@ -49,5 +50,7 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
   { id: 'review', href: ROUTES.review, label: STR.nav.review, feature: 'review' },
   { id: 'challenge', href: ROUTES.challenge, label: STR.nav.challenge, feature: 'challenge' },
   { id: 'billing', href: ROUTES.billing, label: STR.nav.billing, feature: 'billing' },
+  
+  { id: 'stats', href: ROUTES.stats, label: STR.nav.stats },
   { id: 'settings', href: ROUTES.settings, label: STR.nav.settings },
 ];

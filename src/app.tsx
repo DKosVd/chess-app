@@ -42,6 +42,9 @@ const CoursePage = lazy(() =>
 const DiagnosticPage = lazy(() =>
   import('@/pages/diagnostic-page').then((m) => ({ default: m.DiagnosticPage })),
 );
+const StatsPage = lazy(() =>
+  import('@/pages/stats-page').then((m) => ({ default: m.StatsPage })),
+);
 
 export function App() {
   return (
@@ -129,6 +132,13 @@ export function App() {
             {() => (
               <RequireAuth>
                 <DiagnosticPage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.stats}>
+            {() => (
+              <RequireAuth>
+                <StatsPage />
               </RequireAuth>
             )}
           </Route>

@@ -13,6 +13,7 @@ import { useAuth } from '@/features/auth/use-auth';
 import { isOnboardingDone } from '@/features/onboarding/onboarding-status';
 import { isGroupKnown } from '@/features/diagnostic/diagnostic-status';
 import { useProgress } from '@/features/progress/use-progress';
+import { WeeklyCard } from '@/features/stats/weekly-card';
 import { useDailyPlan } from '@/features/plan/use-daily-plan';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -273,6 +274,7 @@ export function HomePage() {
         <div className="flex flex-col gap-6">
           {isLite ? <PlanCard userId={user?.id} /> : <QuickTrainCard />}
           {isLite && <ReviewCard userId={user?.id} />}
+          <WeeklyCard userId={user?.id} />
         </div>
         <ProgressCard userId={user?.id} />
       </div>
