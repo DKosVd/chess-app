@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { challengeApi, type ChallengeAttempt, type ChallengeSet } from '@/api/challenge';
+import { challengeApi, type ChallengeAttempt } from '@/api/challenge';
+import { challengeKeys, challengeTodayQueryOptions, localDate } from './queries';
 
 export type ChallengePhase = 'loading' | 'ready' | 'running' | 'finished';
 
@@ -19,11 +20,6 @@ function readCachedAttempt(raw: string): ChallengeAttempt | null {
   } catch {
     return null;
   }
-}
-
-function localDate(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 
@@ -51,13 +47,7 @@ export function useChallenge(userId: string | undefined, groupId: string | undef
     }
   });
 
-  const setQuery = useQuery<ChallengeSet>({
-    queryKey: ['challenge', userId, groupId],
-    queryFn: () => challengeApi.today(date, groupId as string),
-    enabled: Boolean(userId && groupId),
-    staleTime: 30_000,
-    retry: false,
-  });
+  const setQuery = useQuery(challengeTodayQueryOptions(userId, groupId, date));
 
   const setData = setQuery.data;
   const puzzles = setData?.puzzles ?? [];
@@ -99,7 +89,7 @@ export function useChallenge(userId: string | undefined, groupId: string | undef
       
       if (userId && groupId) {
         await queryClient.invalidateQueries({
-          queryKey: ['challenge', 'leaderboard', userId, groupId],
+          queryKey: challengeKeys.leaderboard(userId, groupId),
         });
       }
     } catch {
