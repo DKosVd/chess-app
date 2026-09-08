@@ -5,6 +5,7 @@ import type { Tier } from '@/api/auth';
 import { BILLING_TRIAL_TOKEN, HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useProfileStore } from '@/features/profile/profile-store';
 import { billingApi } from '@/api/billing';
 import { useSubscriptionStore } from './subscription-store';
 import { STR } from '@/ui/strings';
@@ -21,7 +22,7 @@ export function useBilling() {
   const grant = useSubscriptionStore((s) => s.grant);
   const clearSub = useSubscriptionStore((s) => s.clear);
 
-  const tier: Tier = user?.tier ?? 'FREE';
+  const tier: Tier = useProfileStore((s) => s.profile?.tier ?? 'FREE');
   const isPro = tier === 'PRO';
 
   
@@ -50,11 +51,8 @@ export function useBilling() {
   const applyGranted = useCallback(
     (info: SubscriptionInfo) => {
       if (!userId) return;
-      useAuthStore.setState((state) =>
-        state.user && state.user.id === userId && state.user.tier === 'FREE'
-          ? { ...state, user: { ...state.user, tier: 'LITE' as Tier } }
-          : state,
-      );
+      
+      useProfileStore.getState().setTier('LITE');
       grant(userId, info);
     },
     [userId, grant],
@@ -82,6 +80,7 @@ export function useBilling() {
 
   return {
     user,
+    tier,
     subscription,
     trialDaysLeft,
     busy: startTrial.isPending || confirmLite.isPending,

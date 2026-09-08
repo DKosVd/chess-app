@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useProfileStore } from '@/features/profile/profile-store';
 import { isPremiumVisible } from './use-catalog';
 import {
   persistCourseProgress,
@@ -15,7 +16,7 @@ import { catalogCourseQueryOptions } from './queries';
 
 export function useCourse(id: string | undefined) {
   const userId = useAuthStore((s) => s.user?.id);
-  const tier = useAuthStore((s) => s.user?.tier ?? null);
+  const tier = useProfileStore((s) => s.profile?.tier ?? null);
 
   const query = useQuery(catalogCourseQueryOptions(id, userId));
 

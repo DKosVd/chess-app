@@ -1,7 +1,7 @@
 import { Link, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
-import { useAuth } from '@/features/auth/use-auth';
+import { useTier } from '@/features/profile/use-profile';
 import { ReviewLiteGate } from '@/features/review/review-lite-gate';
 import { ReviewTaskPlayer } from '@/features/review/review-task-player';
 import { usePosition } from '@/features/session/use-position';
@@ -25,11 +25,11 @@ function ReviewPositionHeader() {
 
 
 function ReviewPositionBody({ positionId }: { positionId: string }) {
-  const { user } = useAuth();
+  const tier = useTier();
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
   
-  if (user && user.tier === 'FREE') return <ReviewLiteGate />;
+  if (tier === 'FREE') return <ReviewLiteGate />;
 
   
   if (isError && !position) {

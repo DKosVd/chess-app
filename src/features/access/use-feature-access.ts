@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useProfileStore } from '@/features/profile/profile-store';
 import {
   APP_NAV_ITEMS,
   FEATURE_ACCESS,
@@ -11,7 +12,7 @@ import { isGroupKnown } from '@/features/diagnostic/diagnostic-status';
 
 export function useFeatureAccess() {
   const user = useAuthStore((s) => s.user ?? null);
-  const tier = user?.tier ?? null;
+  const tier = useProfileStore((s) => s.profile?.tier ?? null);
   const groupKnown = isGroupKnown(user?.id);
 
   const canAccess = (feature: AccessFeature): boolean =>

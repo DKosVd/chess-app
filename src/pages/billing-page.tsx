@@ -86,8 +86,7 @@ function CurrentPlan({
 
 
 function BillingBody() {
-  const { user, subscription, trialDaysLeft, busy, error, startTrial, confirmLite } = useBilling();
-  const tier: Tier = user?.tier ?? 'FREE';
+  const { tier, subscription, trialDaysLeft, busy, error, startTrial, confirmLite } = useBilling();
 
   const isPro = tier === 'PRO';
   const showStart = !isPro && subscription === 'NONE';

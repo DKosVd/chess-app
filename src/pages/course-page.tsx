@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { RouteLoading } from '@/components/route-loading';
 import type { CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useTier } from '@/features/profile/use-profile';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
 import { useCourse, useCourseProgress } from '@/features/catalog/use-course';
@@ -229,10 +230,11 @@ function CourseVariations({
 function CourseBody() {
   const [match, params] = useRoute(ROUTES.course);
   const courseId = match ? params?.id : undefined;
-  const user = useAuthStore((s) => s.user);
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  const tier = useTier();
 
   const { course, isLoading, isError, notFound } = useCourse(courseId);
-  const progress = useCourseProgress(user?.id, courseId ?? '');
+  const progress = useCourseProgress(userId ?? undefined, courseId ?? '');
 
   const [activeVariationId, setActiveVariationId] = useState<string | null>(null);
 
@@ -264,7 +266,7 @@ function CourseBody() {
   if (notFound || !course) return <CourseNotFound />;
 
   
-  if (user && course.premium && !isPremiumVisible(user.tier, course.premium)) {
+  if (course.premium && !isPremiumVisible(tier, course.premium)) {
     return <CoursePremiumGate />;
   }
 

@@ -1,41 +1,32 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { authApi, type Tier } from '@/api/auth';
-import { profileApi, type ProfileResponse } from '@/api/profile';
+import { authApi, type User } from '@/api/auth';
+import { profileApi } from '@/api/profile';
 import { useProfileStore } from '@/features/profile/profile-store';
 import type { LoginInput, RegisterInput } from '@/api/auth';
 
 
 type AuthStatus = 'loading' | 'guest' | 'authed';
 
-
-export interface SessionUser {
-  id: string;
-  email: string;
-  displayName?: string;
-  tier: Tier;
-}
-
 interface AuthStoreState {
   status: AuthStatus;
-  user: SessionUser | null;
+  user: User | null;
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
 }
 
 
-async function establishSession(): Promise<SessionUser> {
+async function establishSession(): Promise<User> {
   const me = await authApi.me();
-  let profile: ProfileResponse | null = null;
   try {
-    profile = await profileApi.get();
+    const profile = await profileApi.get();
+    useProfileStore.getState().setProfile(profile);
   } catch {
     
-    profile = null;
+    useProfileStore.getState().setProfile(null);
   }
-  useProfileStore.getState().setProfile(profile);
-  return { id: me.id, email: me.email, displayName: me.displayName, tier: profile?.tier ?? 'FREE' };
+  return me;
 }
 
 function dropSession(): void {

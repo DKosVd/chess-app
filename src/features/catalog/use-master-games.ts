@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useProfileStore } from '@/features/profile/profile-store';
 import type { Tier } from '@/api/auth';
 import { FREE_MASTER_GAME_LIMIT } from './constants';
 import { catalogMasterGameQueryOptions, catalogMasterGamesQueryOptions } from './queries';
@@ -15,7 +16,7 @@ export function isMasterGameVisible(tier: Tier | null | undefined, index: number
 
 export function useMasterGames() {
   const userId = useAuthStore((s) => s.user?.id);
-  const tier = useAuthStore((s) => s.user?.tier ?? null);
+  const tier = useProfileStore((s) => s.profile?.tier ?? null);
 
   const query = useQuery(catalogMasterGamesQueryOptions(userId));
 

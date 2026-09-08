@@ -8,6 +8,7 @@ import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import type { Position } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
+import { useTier } from '@/features/profile/use-profile';
 import { useChallenge } from '@/features/challenge/use-challenge';
 import { useLeaderboard } from '@/features/challenge/use-leaderboard';
 import { useChallengePuzzle } from '@/features/challenge/use-challenge-puzzle';
@@ -378,8 +379,9 @@ function FinishedPanel({
 
 function ChallengeBody() {
   const { user } = useAuth();
+  const tier = useTier();
   const userId = user?.id;
-  const isFree = user?.tier === 'FREE';
+  const isFree = tier === 'FREE';
 
   
   const challenge = useChallenge(userId);

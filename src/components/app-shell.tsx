@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AppNav } from '@/features/access/app-nav';
 import { useAuth } from '@/features/auth/use-auth';
+import { useTier } from '@/features/profile/use-profile';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -24,6 +25,7 @@ function BrandMark() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, user, logout } = useAuth();
+  const tier = useTier();
   const isAuthed = status === 'authed' && user !== null;
 
   return (
@@ -55,11 +57,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   
                   <Link
                     href={ROUTES.billing}
-                    aria-label={`${STR.auth.tierAria}: ${user!.tier}`}
+                    aria-label={`${STR.auth.tierAria}: ${tier}`}
                     title={STR.nav.billing}
                     className="rounded-sm bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-ink-muted uppercase transition-colors hover:bg-surface-3 hover:text-ink"
                   >
-                    {user!.tier}
+                    {tier}
                   </Link>
                 </div>
                 <Button variant="ghost" size="sm" onClick={logout}>

@@ -2,7 +2,7 @@ import { Link, useSearch } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
-import { useAuth } from '@/features/auth/use-auth';
+import { useTier } from '@/features/profile/use-profile';
 import { PositionPlayer } from '@/features/session/position-player';
 import { usePickPanel } from '@/features/session/use-pick-panel';
 import { useSessionFlow, type SessionMode } from '@/features/session/use-session-flow';
@@ -175,10 +175,10 @@ function TrainingRoomHeader({ isDaily }: { isDaily: boolean }) {
 
 
 function TrainingRoomBody({ mode }: { mode: SessionMode }) {
-  const { user } = useAuth();
   const flow = useSessionFlow(mode);
+  const tier = useTier();
 
-  const categories = user?.tier === 'FREE' ? FREE_TRAINING_CATEGORIES : TRAINING_CATEGORIES;
+  const categories = tier === 'FREE' ? FREE_TRAINING_CATEGORIES : TRAINING_CATEGORIES;
 
   if (flow.phase === 'picking') {
     return (

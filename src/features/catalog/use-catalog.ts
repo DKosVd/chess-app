@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { CourseCard } from '@/api/catalog';
 import type { Tier } from '@/api/auth';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useProfileStore } from '@/features/profile/profile-store';
 import { readCourseProgressCache, trainedVariationCount } from './course-progress-cache';
 import { catalogCoursesQueryOptions } from './queries';
 
@@ -19,7 +20,7 @@ export function isPremiumVisible(tier: Tier | null | undefined, premium: boolean
 
 export function useCatalogCourses() {
   const userId = useAuthStore((s) => s.user?.id);
-  const tier = useAuthStore((s) => s.user?.tier ?? null);
+  const tier = useProfileStore((s) => s.profile?.tier ?? null);
 
   const query = useQuery(catalogCoursesQueryOptions(userId));
 

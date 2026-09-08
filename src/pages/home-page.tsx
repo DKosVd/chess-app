@@ -9,6 +9,7 @@ import { isGroupKnown } from '@/features/diagnostic/diagnostic-status';
 import { useProgress } from '@/features/progress/use-progress';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { useDailyPlan } from '@/features/plan/use-daily-plan';
+import { useTier } from '@/features/profile/use-profile';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -214,8 +215,9 @@ function HomeCardFrame({ children }: { children: ReactNode }) {
 
 export function HomePage() {
   const { user } = useAuth();
-  const isLite = user?.tier !== undefined && user.tier !== 'FREE';
-  const showOnboardingPin = user?.tier === 'FREE' && !isOnboardingDone(user.id);
+  const tier = useTier();
+  const isLite = tier !== 'FREE';
+  const showOnboardingPin = tier === 'FREE' && !isOnboardingDone(user?.id ?? '');
   
   const showDiagnosticPin =
     Boolean(user) && isOnboardingDone(user?.id ?? '') && !isGroupKnown(user?.id);

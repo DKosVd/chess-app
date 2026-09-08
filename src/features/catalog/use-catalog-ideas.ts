@@ -4,6 +4,7 @@ import type { Idea } from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useProfileStore } from '@/features/profile/profile-store';
 import type { Tier } from '@/api/auth';
 import { FREE_IDEA_LIMIT } from './constants';
 import { catalogIdeaOfTodayQueryOptions, catalogIdeasQueryOptions } from './queries';
@@ -45,7 +46,7 @@ export function useIdeaOfToday() {
 
 export function useCatalogIdeas() {
   const userId = useAuthStore((s) => s.user?.id);
-  const tier = useAuthStore((s) => s.user?.tier ?? null);
+  const tier = useProfileStore((s) => s.profile?.tier ?? null);
 
   const query = useQuery(catalogIdeasQueryOptions(userId));
 

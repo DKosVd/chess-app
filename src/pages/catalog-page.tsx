@@ -3,7 +3,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import type { Idea, MasterGameSummary } from '@/api/catalog';
-import { useAuthStore } from '@/features/auth/auth-store';
+import { useProfileStore } from '@/features/profile/profile-store';
 import { courseColorLabel, courseHref, courseKindLabel } from '@/features/catalog/constants';
 import { useCatalogCourses, type CatalogCourseRow } from '@/features/catalog/use-catalog';
 import {
@@ -400,7 +400,7 @@ function GamesSection() {
 
 function CatalogBody() {
   const { tab, setTab } = useCatalogTab();
-  const tier = useAuthStore((s) => s.user?.tier ?? null);
+  const tier = useProfileStore((s) => s.profile?.tier ?? null);
 
   return (
     <div className="flex flex-col gap-6">

@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { RouteLoading } from '@/components/route-loading';
 import type { ReviewItem, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
+import { useTier } from '@/features/profile/use-profile';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { REVIEW_FILTERS, reviewPositionHref } from '@/features/review/constants';
@@ -287,9 +288,10 @@ function ReviewSummaryPanel({
 
 function ReviewBody() {
   const { user } = useAuth();
+  const tier = useTier();
   const flow = useSessionFlow('review');
   const userId = user?.id;
-  const isFree = user?.tier === 'FREE';
+  const isFree = tier === 'FREE';
 
   if (user && isFree) return <ReviewLiteGate />;
 
