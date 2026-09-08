@@ -84,6 +84,38 @@ function RatingCard({ userId }: { userId?: string }) {
 }
 
 
+function CategoryCurvesCard({ userId }: { userId?: string }) {
+  const { data, isLoading } = useProgress(userId);
+  const categories = (data?.categories ?? []).filter((c) => c.history.length >= 2);
+  const labels = STR.session.categoryLabels as Record<string, string>;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{STR.stats.categoriesTitle}</CardTitle>
+        <CardDescription>{STR.stats.categoriesLead}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <p className="text-sm text-ink-muted">{STR.common.loading}</p>
+        ) : categories.length === 0 ? (
+          <p className="text-sm text-ink-muted">{STR.stats.categoriesEmpty}</p>
+        ) : (
+          <div className="flex flex-col gap-5">
+            {categories.map((c) => (
+              <div key={c.category} className="flex flex-col gap-1.5">
+                <p className="text-sm font-medium text-ink">{labels[c.category] ?? c.category}</p>
+                <RatingChart points={ratingPointsFrom(c.history)} />
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+
 function StatsBody() {
   const { user } = useAuth();
   const userId = user?.id;
@@ -96,6 +128,8 @@ function StatsBody() {
       </section>
 
       <RatingCard userId={userId} />
+
+      <CategoryCurvesCard userId={userId} />
 
       <WeeklyCard userId={userId} />
     </div>

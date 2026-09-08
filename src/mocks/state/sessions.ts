@@ -44,12 +44,6 @@ export function startTrainingRoomSession(userId: string): Session {
   return createSession(userId, 'TRAINING_ROOM', DEMO_POSITION_IDS);
 }
 
-export function startDailyPlanSession(userId: string): Session {
-  const session = createSession(userId, 'DAILY_PLAN', DEMO_POSITION_IDS);
-  session.metadata = { date: new Date().toISOString().slice(0, 10) };
-  return session;
-}
-
 export function findSession(sessionId: string): Session {
   const stored = sessions.get(sessionId);
   if (!stored) {

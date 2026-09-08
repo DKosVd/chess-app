@@ -11,6 +11,20 @@ export interface DailyRatingChange {
 }
 
 
+export interface CategoryRatingHistory {
+  category: string;
+  history: DailyRatingChange[];
+}
+
+
+export interface ThemeRatingHistory {
+  themeId: string;
+  themeCode: string;
+  themeName: string;
+  history: DailyRatingChange[];
+}
+
+
 export interface ProgressSnapshot {
   trainingDays30: number;
   positions30: number;
@@ -21,6 +35,10 @@ export interface ProgressSnapshot {
   dueReviewCount: number;
   
   history: DailyRatingChange[];
+  
+  categories?: CategoryRatingHistory[];
+  
+  themes?: ThemeRatingHistory[];
 }
 
 export const progressApi = {
