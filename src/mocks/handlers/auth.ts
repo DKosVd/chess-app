@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
-import type { Tier, User } from '@/api/auth';
+import type { Tier } from '@/api/auth';
+import type { BoardSettingsDto } from '@/api/profile';
 import { HTTP_STATUS } from '@/constants';
 import { uuid } from '@/mocks/uuid';
 
@@ -69,6 +70,24 @@ const registeredUsers: MockUser[] = [];
 
 const tierOverrideByUser = new Map<string, Tier>();
 
+
+const boardSettingsByUser = new Map<string, BoardSettingsDto>();
+
+
+let activeUserId: string | null = null;
+
+export function getActiveUserId(): string | null {
+  return activeUserId;
+}
+
+function setActiveSession(userId: string | null): void {
+  activeUserId = userId;
+}
+
+function defaultBoardSettings(): BoardSettingsDto {
+  return { boardTheme: 1, pieceSet: 1, flipBoard: false, showCoordinates: true };
+}
+
 function userStore(): MockUser[] {
   return [...SEED_USERS, ...registeredUsers];
 }
@@ -82,25 +101,8 @@ function findById(id: string): MockUser | undefined {
   return userStore().find((u) => u.id === id);
 }
 
-function accessTokenFor(userId: string): string {
-  return `access.${userId}`;
-}
-
-function refreshTokenFor(userId: string): string {
-  return `refresh.${userId}`;
-}
-
-function toView(user: MockUser): User {
-  const { password: _password, ...rest } = user;
-  return rest;
-}
-
-function toTokens(user: MockUser) {
-  return {
-    accessToken: accessTokenFor(user.id),
-    refreshToken: refreshTokenFor(user.id),
-    userId: user.id,
-  };
+function toView(user: MockUser) {
+  return { id: user.id, email: user.email, displayName: user.displayName ?? null };
 }
 
 
@@ -124,10 +126,38 @@ export function seedTierOf(userId: string): Tier | null {
 }
 
 
+export function boardSettingsOf(userId: string): BoardSettingsDto {
+  return boardSettingsByUser.get(userId) ?? defaultBoardSettings();
+}
+
+export function setBoardSettings(userId: string, settings: BoardSettingsDto): void {
+  boardSettingsByUser.set(userId, settings);
+}
+
+
+function userIdFromCookie(request: Request): string | null {
+  const cookie = request.headers.get('cookie') ?? '';
+  const match = /(?:^|;\s*)access_token=mock\.([0-9a-fA-F-]+)/.exec(cookie);
+  return match ? match[1] : null;
+}
+
+
 export function userIdFromBearer(request: Request): string | null {
+  const fromCookie = userIdFromCookie(request);
+  if (fromCookie) return fromCookie;
+  if (activeUserId) return activeUserId;
   const auth = request.headers.get('authorization') ?? '';
   const match = /^Bearer access\.([0-9a-fA-F-]+)$/.exec(auth.trim());
   return match ? match[1] : null;
+}
+
+function sessionCookie(userId: string): string {
+  
+  return `access_token=mock.${userId}; Path=/; SameSite=Lax; Max-Age=1800`;
+}
+
+function clearSessionCookie(): string {
+  return 'access_token=; Path=/; Max-Age=0';
 }
 
 function jsonError(status: number, detail: string) {
@@ -144,7 +174,11 @@ export const authHandlers = [
     if (!user || user.password !== body.password) {
       return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
     }
-    return HttpResponse.json(toTokens(user));
+    setActiveSession(user.id);
+    return HttpResponse.json(
+      { userId: user.id },
+      { headers: { 'Set-Cookie': sessionCookie(user.id) } },
+    );
   }),
 
   http.post('/api/v1/auth/register', async ({ request }) => {
@@ -170,18 +204,19 @@ export const authHandlers = [
       ratedPositionsCount: 0,
     };
     registeredUsers.push(user);
-    return HttpResponse.json(toTokens(user));
+    setActiveSession(user.id);
+    return HttpResponse.json(
+      { userId: user.id },
+      { headers: { 'Set-Cookie': sessionCookie(user.id) } },
+    );
   }),
 
-  http.post('/api/v1/auth/refresh', async ({ request }) => {
-    const body = (await request.json().catch(() => ({}))) as { refreshToken?: string };
-    const token = body.refreshToken ?? '';
-    const userId = /^refresh\.([0-9a-fA-F-]+)$/.exec(token)?.[1];
-    const user = userId ? findById(userId) : undefined;
-    if (!user || token !== refreshTokenFor(user.id)) {
-      return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
-    }
-    return HttpResponse.json(toTokens(user));
+  http.post('/api/v1/auth/logout', () => {
+    setActiveSession(null);
+    return new HttpResponse(null, {
+      status: 204,
+      headers: { 'Set-Cookie': clearSessionCookie() },
+    });
   }),
 
   http.get('/api/v1/me', ({ request }) => {
@@ -190,6 +225,27 @@ export const authHandlers = [
     if (!user) {
       return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
     }
-    return HttpResponse.json({ ...toView(user), tier: effectiveMockTier(user.id, user.tier) });
+    return HttpResponse.json(toView(user));
+  }),
+
+  http.get('/api/v1/profile', ({ request }) => {
+    const userId = userIdFromBearer(request);
+    const user = userId ? findById(userId) : undefined;
+    if (!user) {
+      return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
+    }
+    return HttpResponse.json({
+      tier: effectiveMockTier(user.id, user.tier),
+      trainingRating: user.trainingRating,
+      ratingDeviation: 350,
+      ratingVolatility: 0.06,
+      ratedPositionsCount: user.ratedPositionsCount,
+      ratingGroupId: null,
+      groupCode: null,
+      boardSettings: boardSettingsOf(user.id),
+      categories: [],
+      themes: [],
+      trackedThemeIds: [],
+    });
   }),
 ];
