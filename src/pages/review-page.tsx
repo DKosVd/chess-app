@@ -118,26 +118,25 @@ function ReviewRowItem({
           darkSquare={board.dark}
           className="w-16 sm:w-24"
         />
+        
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex min-w-0 items-center gap-2">
-            <span
-              className={cn(
-                'shrink-0 rounded-md border px-2 py-0.5 text-xs font-medium',
-                STATUS_TONE[item.reviewStatus],
-              )}
-            >
-              {STR.review.status[item.reviewStatus]}
-            </span>
-            <span className="truncate text-sm font-medium text-ink">{item.topic}</span>
+          <span
+            className={cn(
+              'self-start rounded-md border px-2 py-0.5 text-xs font-medium',
+              STATUS_TONE[item.reviewStatus],
+            )}
+          >
+            {STR.review.status[item.reviewStatus]}
           </span>
-          <span className="truncate pl-1 text-xs text-ink-faint">
+          <span className="truncate text-sm font-medium text-ink">{item.topic}</span>
+          <span className="truncate text-xs text-ink-faint">
             {item.category}
             {date ? ` · ${date}` : ''}
           </span>
         </span>
         <span
           aria-hidden
-          className="shrink-0 text-sm text-ink-faint transition-transform group-hover:translate-x-0.5"
+          className="hidden shrink-0 text-sm text-ink-faint transition-transform group-hover:translate-x-0.5 sm:block"
         >
           →
         </span>
