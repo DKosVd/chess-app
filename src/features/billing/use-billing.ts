@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import type { SubscriptionInfo } from '@/api/billing';
 import type { Tier } from '@/api/auth';
 import { BILLING_TRIAL_TOKEN, HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
-import { refreshUser, useAuthStore } from '@/features/auth/auth-store';
-import { useProfile } from '@/features/profile/use-profile';
-import { profileKeys } from '@/features/profile/queries';
+import { useAuthStore } from '@/features/auth/auth-store';
 import { billingApi } from '@/api/billing';
+import { useSubscriptionStore } from './subscription-store';
 import { STR } from '@/ui/strings';
 
 
@@ -16,19 +15,27 @@ export type BillingViewStatus = 'NONE' | 'TRIALING' | 'ACTIVE';
 
 export function useBilling() {
   const user = useAuthStore((s) => s.user);
-  const userId = user?.id;
-  const queryClient = useQueryClient();
-  const { profile, isLoading } = useProfile();
+  const userId = user?.id ?? null;
+  const subscriptionInfo = useSubscriptionStore((s) => s.subscription);
+  const hydrate = useSubscriptionStore((s) => s.hydrate);
+  const grant = useSubscriptionStore((s) => s.grant);
+  const clearSub = useSubscriptionStore((s) => s.clear);
 
-  const serverStatus: SubscriptionInfo | null = profile?.subscription ?? null;
   const tier: Tier = user?.tier ?? 'FREE';
   const isPro = tier === 'PRO';
 
   
+  useEffect(() => {
+    if (userId) hydrate(userId);
+    else clearSub();
+  }, [userId, hydrate, clearSub]);
+
+  
+  const serverStatus: SubscriptionInfo | null = tier === 'FREE' ? null : subscriptionInfo;
+
+  
   const subscription: BillingViewStatus =
-    isPro || tier === 'LITE'
-      ? (serverStatus?.status ?? 'ACTIVE')
-      : (serverStatus?.status ?? 'NONE');
+    isPro || tier === 'LITE' ? (serverStatus?.status ?? 'ACTIVE') : 'NONE';
 
   
   const trialDaysLeft = useMemo(() => {
@@ -40,24 +47,18 @@ export function useBilling() {
   }, [serverStatus]);
 
   
-  
-  const reconciledRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!userId || isLoading || tier !== 'LITE' || serverStatus) return;
-    if (reconciledRef.current === userId) return;
-    reconciledRef.current = userId;
-    void refreshUser();
-  }, [userId, isLoading, tier, serverStatus]);
-
-  
-  const applyGranted = useCallback(() => {
-    useAuthStore.setState((state) =>
-      state.user && state.user.id === userId && state.user.tier === 'FREE'
-        ? { ...state, user: { ...state.user, tier: 'LITE' as Tier } }
-        : state,
-    );
-    void queryClient.invalidateQueries({ queryKey: profileKeys.detail(userId) });
-  }, [userId, queryClient]);
+  const applyGranted = useCallback(
+    (info: SubscriptionInfo) => {
+      if (!userId) return;
+      useAuthStore.setState((state) =>
+        state.user && state.user.id === userId && state.user.tier === 'FREE'
+          ? { ...state, user: { ...state.user, tier: 'LITE' as Tier } }
+          : state,
+      );
+      grant(userId, info);
+    },
+    [userId, grant],
+  );
 
   const mapError = useCallback((err: unknown): string => {
     if (err instanceof ApiError) {
@@ -84,7 +85,7 @@ export function useBilling() {
     subscription,
     trialDaysLeft,
     busy: startTrial.isPending || confirmLite.isPending,
-    loading: isLoading,
+    loading: false,
     error: lastError ? mapError(lastError) : null,
     startTrial: useCallback(() => startTrial.mutate(), [startTrial]),
     confirmLite: useCallback(() => confirmLite.mutate(), [confirmLite]),
