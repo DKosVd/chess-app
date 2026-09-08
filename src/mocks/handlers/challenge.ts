@@ -10,39 +10,30 @@ import { userIdFromBearer } from './auth';
 
 
 export const challengeHandlers = [
-  http.get('/api/v1/challenge/today', ({ request }) => {
+  http.get('/api/v1/challenge', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    const url = new URL(request.url);
-    const groupId = url.searchParams.get('groupId') ?? '';
-    try {
-      return HttpResponse.json(todayChallengeSet(groupId));
-    } catch (err) {
-      if (err instanceof ApiError) return jsonError(err.status, err.message);
-      throw err;
-    }
+    return HttpResponse.json(todayChallengeSet());
   }),
 
   http.get('/api/v1/challenge/leaderboard', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    const url = new URL(request.url);
-    const groupId = url.searchParams.get('groupId') ?? '';
-    return HttpResponse.json(challengeLeaderboard(userId, groupId));
+    return HttpResponse.json(challengeLeaderboard(userId));
   }),
 
   http.post('/api/v1/challenge/submit', async ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
     const body = (await request.json().catch(() => ({}))) as {
-      setId?: string;
+      date?: string;
       correct?: number;
       errors?: number;
       timeSpentSeconds?: number;
     };
     try {
       const attempt = submitChallengeAttempt(userId, {
-        setId: String(body.setId ?? ''),
+        date: body.date,
         correct: Number(body.correct ?? 0),
         errors: Number(body.errors ?? 0),
         timeSpentSeconds: Number(body.timeSpentSeconds ?? 0),

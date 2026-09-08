@@ -1,42 +1,93 @@
-import type { ProgressSnapshot } from '@/api/progress';
+import type { DailyRatingChange, ProgressSnapshot } from '@/api/progress';
 import type { SessionAttempt } from '@/api/session';
 
 
 
 type Snapshot = ProgressSnapshot;
 
+
+function daysAgoIso(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+
+function seedHistory(endRating: number): DailyRatingChange[] {
+  const points: DailyRatingChange[] = [];
+  const count = 14;
+  for (let i = 0; i < count; i += 1) {
+    const progress = i / (count - 1);
+    
+    const wobble = Math.sin(i * 1.7) * 18 * (1 - progress * 0.5);
+    const target = endRating - Math.round((1 - progress) * 90) + wobble;
+    const ratingAfter = Math.max(800, Math.round(target));
+    const ratingBefore = i === 0 ? ratingAfter : (points[i - 1]?.ratingAfter ?? ratingAfter);
+    const delta = ratingAfter - ratingBefore;
+    points.push({
+      date: daysAgoIso(count - 1 - i),
+      ratingBefore,
+      ratingAfter,
+      delta,
+      ratedPositions: Math.max(1, Math.round(3 + Math.sin(i) * 2)),
+    });
+  }
+  
+  const last = points[points.length - 1];
+  last.ratingAfter = endRating;
+  last.delta = endRating - (points[points.length - 2]?.ratingAfter ?? endRating);
+  return points;
+}
+
+function snapshot(over: Partial<Snapshot> & Pick<Snapshot, 'trainingRating'>): Snapshot {
+  const history = seedHistory(Math.round(over.trainingRating));
+  return {
+    trainingDays30: 0,
+    positions30: 0,
+    streak: 0,
+    masteredCount: 0,
+    dueReviewCount: 0,
+    ratedPositionsCount: history.length,
+    history,
+    ...over,
+  };
+}
+
 const INITIAL: Record<string, Snapshot> = {
   
-  'dd6146ad-4344-4893-b123-a5051e15102b': {
+  'dd6146ad-4344-4893-b123-a5051e15102b': snapshot({
     trainingRating: 1500,
     streak: 3,
     positions30: 34,
     trainingDays30: 18,
     masteredCount: 12,
     dueReviewCount: 2,
-  },
+  }),
   
-  '33333333-3333-4333-8333-333333333333': {
+  '33333333-3333-4333-8333-333333333333': snapshot({
     trainingRating: 1200,
     streak: 0,
     positions30: 2,
     trainingDays30: 1,
     masteredCount: 0,
     dueReviewCount: 0,
-  },
+  }),
   
-  '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a': {
+  '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a': snapshot({
     trainingRating: 1500,
     streak: 5,
     positions30: 28,
     trainingDays30: 16,
     masteredCount: 9,
     dueReviewCount: 1,
-  },
+  }),
 };
 
 const state: Record<string, Snapshot> = Object.fromEntries(
-  Object.entries(INITIAL).map(([id, s]) => [id, { ...s }]),
+  Object.entries(INITIAL).map(([id, s]) => [id, structuredClone(s)]),
 );
 
 function fallback(): Snapshot {
@@ -47,24 +98,49 @@ function fallback(): Snapshot {
     trainingDays30: 0,
     masteredCount: 0,
     dueReviewCount: 0,
+    ratedPositionsCount: 0,
+    history: [],
   };
 }
 
 export function getProgressSnapshot(userId: string | null): Snapshot {
-  return userId && state[userId] ? { ...state[userId] } : fallback();
+  return userId && state[userId] ? structuredClone(state[userId]) : fallback();
 }
 
 
 export function setDueReviewCount(userId: string, count: number): void {
-  const current = state[userId] ? { ...state[userId] } : fallback();
+  const current = state[userId] ? structuredClone(state[userId]) : fallback();
   current.dueReviewCount = count;
+  state[userId] = current;
+}
+
+
+function recordDay(userId: string, ratingDelta: number): void {
+  const current = state[userId] ? structuredClone(state[userId]) : fallback();
+  const today = daysAgoIso(0);
+  const history = current.history ?? [];
+  const last = history[history.length - 1];
+  const ratingBefore = last?.ratingAfter ?? current.trainingRating;
+  const ratingAfter = Math.round(ratingBefore + ratingDelta);
+  const existing = history.find((h) => h.date === today);
+  if (existing) {
+    existing.ratingBefore = ratingBefore;
+    existing.ratingAfter = ratingAfter;
+    existing.delta = ratingDelta;
+    existing.ratedPositions += 1;
+  } else {
+    history.push({ date: today, ratingBefore, ratingAfter, delta: ratingDelta, ratedPositions: 1 });
+  }
+  current.trainingRating = ratingAfter;
+  current.ratedPositionsCount = history.length;
+  current.history = history;
   state[userId] = current;
 }
 
 
 export function applySessionToProgress(userId: string, attempts: SessionAttempt[]): void {
   if (attempts.length === 0) return;
-  const current = state[userId] ? { ...state[userId] } : fallback();
+  const current = state[userId] ? structuredClone(state[userId]) : fallback();
   const solved = attempts.filter((a) => a.result !== 'FAILED' && a.result !== 'SKIPPED').length;
   current.trainingDays30 += 1;
   current.positions30 += attempts.length;
@@ -73,4 +149,8 @@ export function applySessionToProgress(userId: string, attempts: SessionAttempt[
   }
   current.masteredCount += attempts.filter((a) => a.result.startsWith('SOLVED')).length;
   state[userId] = current;
+  if (solved > 0) {
+    
+    recordDay(userId, solved * 3);
+  }
 }

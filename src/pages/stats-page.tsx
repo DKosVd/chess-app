@@ -2,7 +2,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { RouteLoading } from '@/components/route-loading';
 import { useAuth } from '@/features/auth/use-auth';
 import { useProgress } from '@/features/progress/use-progress';
-import { useRatingMe } from '@/features/stats/use-stats';
 import { RatingChart, ratingPointsFrom } from '@/features/stats/rating-chart';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { STR } from '@/ui/strings';
@@ -46,7 +45,7 @@ function OverviewCards({ userId }: { userId?: string }) {
 
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-      <Metric value={data.trainingRating} label={STR.stats.labels.trainingRating} />
+      <Metric value={Math.round(data.trainingRating)} label={STR.stats.labels.trainingRating} />
       <Metric value={data.streak} label={STR.stats.labels.streak} />
       <Metric value={data.trainingDays30} label={STR.stats.labels.days30} />
       <Metric value={data.positions30} label={STR.stats.labels.positions30} />
@@ -57,7 +56,7 @@ function OverviewCards({ userId }: { userId?: string }) {
 
 
 function RatingCard({ userId }: { userId?: string }) {
-  const { data, isLoading, isError } = useRatingMe(userId);
+  const { data, isLoading, isError } = useProgress(userId);
   const history = data?.history ?? [];
   const points = ratingPointsFrom(history);
 

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { challengeApi, type ChallengeAttempt } from '@/api/challenge';
-import { challengeKeys, challengeTodayQueryOptions, localDate } from './queries';
+import { ApiError } from '@/lib/api';
+import { challengeKeys, challengeTodayQueryOptions } from './queries';
 
 export type ChallengePhase = 'loading' | 'ready' | 'running' | 'finished';
 
@@ -23,15 +24,12 @@ function readCachedAttempt(raw: string): ChallengeAttempt | null {
 }
 
 
-export function useChallenge(userId: string | undefined, groupId: string | undefined) {
+export function useChallenge(userId: string | undefined) {
   const queryClient = useQueryClient();
-  const date = localDate();
   const doneKey = userId ? `challenge.done.${userId}` : null;
   const attemptKey = userId ? `challenge.attempt.${userId}` : null;
 
-  const [phase, setPhase] = useState<ChallengePhase>(() =>
-    doneKey && localStorage.getItem(doneKey) === date ? 'finished' : 'loading',
-  );
+  const [phase, setPhase] = useState<ChallengePhase>('loading');
   const [index, setIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [errors, setErrors] = useState(0);
@@ -47,19 +45,28 @@ export function useChallenge(userId: string | undefined, groupId: string | undef
     }
   });
 
-  const setQuery = useQuery(challengeTodayQueryOptions(userId, groupId, date));
+  const setQuery = useQuery(challengeTodayQueryOptions(userId));
 
   const setData = setQuery.data;
   const puzzles = setData?.puzzles ?? [];
   const total = puzzles.length;
   const timeLimit = setData?.timeLimitSeconds ?? 0;
+  const setDate = setData?.date ?? null;
+  const errorStatus = setQuery.error instanceof ApiError ? setQuery.error.status : undefined;
 
   
   useEffect(() => {
-    if (phase === 'loading' && setQuery.data) {
-      setPhase('ready');
+    if (phase !== 'loading' || !setDate) return;
+    let done = false;
+    if (doneKey) {
+      try {
+        done = localStorage.getItem(doneKey) === setDate;
+      } catch {
+        done = false;
+      }
     }
-  }, [setQuery.data, setQuery.isLoading, phase]);
+    setPhase(done ? 'finished' : 'ready');
+  }, [phase, setDate, doneKey]);
 
   const submitRef = useRef<(() => void) | null>(null);
 
@@ -73,23 +80,35 @@ export function useChallenge(userId: string | undefined, groupId: string | undef
     const spent = Math.min(Math.max(1, elapsed), timeLimit);
     try {
       const result = await challengeApi.submit({
-        setId: setData.id,
+        date: setData.date,
         correct,
         errors,
         timeSpentSeconds: spent,
       });
       setAttempt(result);
-      if (doneKey) localStorage.setItem(doneKey, date);
-      if (attemptKey)
-        localStorage.setItem(
-          attemptKey,
-          JSON.stringify({ correct, errors, timeSpentSeconds: spent }),
-        );
+      const doneDate = result.date || setData.date;
+      if (doneKey) {
+        try {
+          localStorage.setItem(doneKey, doneDate);
+        } catch {
+          
+        }
+      }
+      if (attemptKey) {
+        try {
+          localStorage.setItem(
+            attemptKey,
+            JSON.stringify({ date: doneDate, correct, errors, timeSpentSeconds: spent }),
+          );
+        } catch {
+          
+        }
+      }
       setPhase('finished');
       
-      if (userId && groupId) {
+      if (userId) {
         await queryClient.invalidateQueries({
-          queryKey: challengeKeys.leaderboard(userId, groupId),
+          queryKey: challengeKeys.leaderboard(userId, doneDate),
         });
       }
     } catch {
@@ -98,19 +117,7 @@ export function useChallenge(userId: string | undefined, groupId: string | undef
     } finally {
       setSubmitting(false);
     }
-  }, [
-    submitting,
-    setData,
-    timeLimit,
-    correct,
-    errors,
-    doneKey,
-    attemptKey,
-    date,
-    queryClient,
-    userId,
-    groupId,
-  ]);
+  }, [submitting, setData, timeLimit, correct, errors, doneKey, attemptKey, queryClient, userId]);
   submitRef.current = finishSession;
 
   const start = useCallback(() => {
@@ -154,6 +161,8 @@ export function useChallenge(userId: string | undefined, groupId: string | undef
     phase,
     isLoading,
     isError,
+    
+    notFound: errorStatus === 404,
     setData,
     puzzles,
     total,

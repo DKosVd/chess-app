@@ -144,9 +144,9 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
 }
 
 
-export function ratingPointsFrom(history: { at: string; ratingAfter?: number }[]): RatingPoint[] {
+export function ratingPointsFrom(history: { date: string; ratingAfter?: number }[]): RatingPoint[] {
   return history
     .filter((h) => h.ratingAfter !== undefined)
-    .map((h) => ({ at: h.at, rating: h.ratingAfter as number }))
+    .map((h) => ({ at: h.date, rating: h.ratingAfter as number }))
     .sort((a, b) => (a.at < b.at ? -1 : 1));
 }

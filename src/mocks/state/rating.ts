@@ -1,50 +1,6 @@
-import type { RatingChange, RatingMeResponse, WeeklyReview } from '@/api/rating';
-import { getProgressSnapshot } from './progress';
+import type { WeeklyReview } from '@/api/rating';
 
 
-
-interface RatingStore {
-  history: RatingChange[];
-  weekly: WeeklyReview;
-}
-
-
-function daysAgoIso(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}T12:00:00Z`;
-}
-
-
-function seedHistory(total: number, endRating: number): RatingChange[] {
-  const points: RatingChange[] = [];
-  const count = 14;
-  for (let i = 0; i < count; i += 1) {
-    const progress = i / (count - 1);
-    
-    const wobble = Math.sin(i * 1.7) * 18 * (1 - progress * 0.5);
-    const target = endRating - Math.round((1 - progress) * 90) + wobble;
-    const ratingAfter = Math.max(800, Math.round(target));
-    const ratingBefore = i === 0 ? ratingAfter : (points[i - 1]?.ratingAfter ?? ratingAfter);
-    const delta = ratingAfter - ratingBefore;
-    points.push({
-      positionId: total > 0 ? `rating-${i}` : undefined,
-      ratingBefore,
-      ratingAfter,
-      delta,
-      actual: 0,
-      at: daysAgoIso(count - 1 - i),
-    });
-  }
-  
-  const last = points[points.length - 1];
-  last.ratingAfter = endRating;
-  last.delta = endRating - (points[points.length - 2]?.ratingAfter ?? endRating);
-  return points;
-}
 
 const LITE_ID = 'dd6146ad-4344-4893-b123-a5051e15102b';
 const FREE_ID = '33333333-3333-4333-8333-333333333333';
@@ -66,71 +22,57 @@ function weekly(demotionRecommended: boolean, over: Partial<WeeklyReview> = {}):
   return {
     weekStart: thisMonday(),
     trainingDays: 0,
-    positionsDone: 0,
-    solvedPercent: 0,
+    positionsAttempted: 0,
+    independent: 0,
+    withError: 0,
+    withHelp: 0,
+    ratingBefore: 0,
+    ratingAfter: 0,
     ratingDelta: 0,
     demotionRecommended,
     ...over,
   };
 }
 
-const seedByUser: Record<string, Omit<RatingStore, 'history'> & { endRating: number }> = {
+const weeklyByUser: Record<string, WeeklyReview> = {
   
-  [LITE_ID]: {
-    endRating: 1500,
-    weekly: weekly(true, {
-      trainingDays: 5,
-      positionsDone: 41,
-      solvedPercent: 78,
-      ratingDelta: 12,
-    }),
-  },
-  [FREE_ID]: {
-    endRating: 1200,
-    weekly: weekly(false, {
-      trainingDays: 1,
-      positionsDone: 3,
-      solvedPercent: 66,
-      ratingDelta: 0,
-    }),
-  },
-  [PRO_ID]: {
-    endRating: 1500,
-    weekly: weekly(false, {
-      trainingDays: 6,
-      positionsDone: 47,
-      solvedPercent: 84,
-      ratingDelta: 18,
-    }),
-  },
+  [LITE_ID]: weekly(true, {
+    trainingDays: 5,
+    positionsAttempted: 41,
+    independent: 32,
+    withError: 5,
+    withHelp: 4,
+    ratingBefore: 1488,
+    ratingAfter: 1500,
+    ratingDelta: 12,
+    groupCode: 'B',
+    recommendedTrainer: 'TACTICS',
+  }),
+  [FREE_ID]: weekly(false, {
+    trainingDays: 1,
+    positionsAttempted: 3,
+    independent: 2,
+    withError: 1,
+    withHelp: 0,
+    ratingBefore: 1200,
+    ratingAfter: 1200,
+    ratingDelta: 0,
+    groupCode: 'D',
+  }),
+  [PRO_ID]: weekly(false, {
+    trainingDays: 6,
+    positionsAttempted: 47,
+    independent: 39,
+    withError: 5,
+    withHelp: 3,
+    ratingBefore: 1482,
+    ratingAfter: 1500,
+    ratingDelta: 18,
+    groupCode: 'B',
+  }),
 };
-
-function recordFor(userId: string): RatingStore {
-  const seed = seedByUser[userId];
-  if (!seed) {
-    return {
-      history: [],
-      weekly: weekly(false),
-    };
-  }
-  return {
-    history: seedHistory(0, seed.endRating),
-    weekly: seed.weekly,
-  };
-}
-
-
-export function ratingMeFor(userId: string): RatingMeResponse {
-  const record = recordFor(userId);
-  const trainingRating = Math.round(getProgressSnapshot(userId).trainingRating);
-  return {
-    trainingRating,
-    ratedPositionsCount: record.history.length,
-    history: record.history,
-  };
-}
 
 
 export function weeklyReviewFor(userId: string): WeeklyReview {
-  return recordFor(userId).weekly;
+  return weeklyByUser[userId] ?? weekly(false);
 }

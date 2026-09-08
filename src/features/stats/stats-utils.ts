@@ -23,6 +23,7 @@ export function shortDate(iso: string): string {
 
 
 export function formatDelta(delta: number): string {
-  if (delta > 0) return `+${delta}`;
-  return `${delta}`;
+  const rounded = Math.round(delta);
+  if (rounded > 0) return `+${rounded}`;
+  return `${rounded}`;
 }

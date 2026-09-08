@@ -63,7 +63,7 @@ function ProgressCard({ userId }: { userId?: string }) {
       <CardContent className="flex flex-col gap-4">
         <div className="flex items-end gap-2">
           <span className="tabular text-4xl font-semibold tracking-tight text-ink">
-            {data.trainingRating}
+            {Math.round(data.trainingRating)}
           </span>
           <span className="pb-1 text-xs text-ink-faint">{STR.home.labels.trainingRating}</span>
         </div>

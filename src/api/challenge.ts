@@ -1,37 +1,20 @@
 import { request } from '@/lib/api';
 import { getAccessToken } from '@/features/auth/auth-store';
+import type { Position } from '@/api/session';
 
 
-
-
-export interface LichessPuzzle {
-  puzzleId: string;
-  fen: string;
-  moves: string;
-  rating: number;
-  ratingDeviation?: number | null;
-  popularity?: number | null;
-  nbPlays?: number | null;
-  themes?: string[];
-  gameUrl?: string | null;
-  openingTags?: string | null;
-}
 
 
 export interface ChallengeSet {
-  id: string;
   date: string;
-  groupId: string;
-  puzzles: LichessPuzzle[];
-  timeLimitSeconds: number;
+  puzzles: Position[];
+  timeLimitSeconds?: number;
 }
 
 
 export interface LeaderboardEntry {
   userId: string;
   displayName: string;
-  groupId?: string;
-  groupCode?: string;
   correct: number;
   errors: number;
   timeSpentSeconds: number;
@@ -41,7 +24,7 @@ export interface LeaderboardEntry {
 
 export interface ChallengeAttempt {
   id: string;
-  setId: string;
+  date: string;
   userId?: string;
   correct: number;
   errors: number;
@@ -51,24 +34,21 @@ export interface ChallengeAttempt {
 
 export const challengeApi = {
   
-  async today(date: string, groupId: string): Promise<ChallengeSet> {
-    return request<ChallengeSet>(
-      `/challenge/today?date=${encodeURIComponent(date)}&groupId=${encodeURIComponent(groupId)}`,
-      { token: getAccessToken() },
-    );
+  async today(): Promise<ChallengeSet> {
+    return request<ChallengeSet>('/challenge', { token: getAccessToken() });
   },
 
   
-  async leaderboard(date: string, groupId: string): Promise<LeaderboardEntry[]> {
-    return request<LeaderboardEntry[]>(
-      `/challenge/leaderboard?date=${encodeURIComponent(date)}&groupId=${encodeURIComponent(groupId)}`,
-      { token: getAccessToken() },
-    );
+  async leaderboard(date?: string): Promise<LeaderboardEntry[]> {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : '';
+    return request<LeaderboardEntry[]>(`/challenge/leaderboard${qs}`, {
+      token: getAccessToken(),
+    });
   },
 
   
   async submit(input: {
-    setId: string;
+    date?: string;
     correct: number;
     errors: number;
     timeSpentSeconds: number;

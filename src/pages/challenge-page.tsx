@@ -6,12 +6,11 @@ import { RouteLoading } from '@/components/route-loading';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import type { LichessPuzzle } from '@/api/challenge';
+import type { Position } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
-import { useDailyPlan } from '@/features/plan/use-daily-plan';
 import { useChallenge } from '@/features/challenge/use-challenge';
 import { useLeaderboard } from '@/features/challenge/use-leaderboard';
-import { useLichessPuzzle } from '@/features/challenge/use-lichess-puzzle';
+import { useChallengePuzzle } from '@/features/challenge/use-challenge-puzzle';
 import type { LeaderboardEntry } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -177,17 +176,17 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   total,
   onDone,
 }: {
-  puzzle: LichessPuzzle;
+  puzzle: Position;
   puzzleIndex: number;
   total: number;
   onDone: (result: 'correct' | 'wrong') => void;
 }) {
-  const { fen, userColor, phase, feedback, wrongSan, squareStyles, makeDrop, selectSquare } =
-    useLichessPuzzle(puzzle, onDone);
+  const { fen, phase, feedback, wrongSan, squareStyles, makeDrop, selectSquare } =
+    useChallengePuzzle(puzzle, onDone);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
   
-  const userAtBottom: 'white' | 'black' = userColor === 'b' ? 'black' : 'white';
+  const userAtBottom: 'white' | 'black' = puzzle.sideToMove === 'b' ? 'black' : 'white';
   const orientation: 'white' | 'black' =
     prefs.boardOrientation === 'black'
       ? userAtBottom === 'black'
@@ -281,7 +280,7 @@ function RunningPanel({
   onExpire,
   onPuzzleDone,
 }: {
-  puzzles: LichessPuzzle[];
+  puzzles: Position[];
   index: number;
   total: number;
   timeLimit: number;
@@ -310,7 +309,7 @@ function RunningPanel({
       </div>
 
       <ChallengePuzzle
-        key={puzzles[index].puzzleId}
+        key={puzzles[index].id}
         puzzle={puzzle}
         puzzleIndex={index}
         total={total}
@@ -383,14 +382,21 @@ function ChallengeBody() {
   const isFree = user?.tier === 'FREE';
 
   
-  const { data: plan } = useDailyPlan(userId);
-  const groupId = plan?.groupId;
-  const challenge = useChallenge(userId, groupId);
-  const leaderboard = useLeaderboard(userId, groupId);
+  const challenge = useChallenge(userId);
+  const leaderboard = useLeaderboard(userId, challenge.setData?.date);
 
   if (user && isFree) return <ChallengeLiteGate />;
 
   if (challenge.isLoading) return <RouteLoading />;
+
+  
+  if (challenge.notFound) {
+    return (
+      <p role="status" className="max-w-xl text-sm text-ink-muted">
+        {STR.challenge.noneToday}
+      </p>
+    );
+  }
 
   if (challenge.isError || !challenge.setData) {
     return (

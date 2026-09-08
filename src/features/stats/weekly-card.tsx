@@ -25,10 +25,22 @@ function WeeklyStat({ value, delta, label }: { value: string; delta?: number; la
 }
 
 
+function solvedPercent(w: {
+  positionsAttempted: number;
+  independent: number;
+  withError: number;
+  withHelp: number;
+}): number {
+  if (w.positionsAttempted <= 0) return 0;
+  const solved = w.independent + w.withError + w.withHelp;
+  return Math.round((Math.min(solved, w.positionsAttempted) / w.positionsAttempted) * 100);
+}
+
+
 export function WeeklyCard({ userId }: { userId?: string }) {
   const { data, isLoading, isError } = useWeeklyReview(userId);
 
-  const isEmpty = data !== undefined && data.positionsDone === 0 && data.trainingDays === 0;
+  const isEmpty = data !== undefined && data.positionsAttempted === 0 && data.trainingDays === 0;
 
   return (
     <Card>
@@ -52,8 +64,8 @@ export function WeeklyCard({ userId }: { userId?: string }) {
           <>
             <div className="grid grid-cols-2 gap-2">
               <WeeklyStat value={`${data.trainingDays}`} label={STR.weekly.trainingDays} />
-              <WeeklyStat value={`${data.positionsDone}`} label={STR.weekly.positionsDone} />
-              <WeeklyStat value={`${data.solvedPercent}%`} label={STR.weekly.solvedPercent} />
+              <WeeklyStat value={`${data.positionsAttempted}`} label={STR.weekly.positionsDone} />
+              <WeeklyStat value={`${solvedPercent(data)}%`} label={STR.weekly.solvedPercent} />
               <WeeklyStat
                 value={formatDelta(data.ratingDelta)}
                 delta={data.ratingDelta}

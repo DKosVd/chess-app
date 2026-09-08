@@ -4,42 +4,31 @@ import { getAccessToken } from '@/features/auth/auth-store';
 
 
 
-export interface RatingChange {
-  positionId?: string;
-  ratingBefore?: number;
-  ratingAfter?: number;
-  delta?: number;
-  actual?: number;
-  at: string;
-}
-
-
-export interface RatingMeResponse {
-  trainingRating: number;
-  ratedPositionsCount: number;
-  history: RatingChange[];
-}
-
-
 export interface WeeklyReview {
   
   weekStart: string;
   trainingDays: number;
-  positionsDone: number;
   
-  solvedPercent: number;
+  positionsAttempted: number;
   
+  independent: number;
+  
+  withError: number;
+  
+  withHelp: number;
+  ratingBefore: number;
+  ratingAfter: number;
   ratingDelta: number;
+  strongestTheme?: string | null;
+  weakestTheme?: string | null;
+  groupCode?: string | null;
+  promotionRecommended?: boolean;
   
-  demotionRecommended: boolean;
+  demotionRecommended?: boolean;
+  recommendedTrainer?: string | null;
 }
 
 export const ratingApi = {
-  
-  async me(): Promise<RatingMeResponse> {
-    return request<RatingMeResponse>('/rating/me', { token: getAccessToken() });
-  },
-
   
   async weeklyReview(weekStart: string): Promise<WeeklyReview> {
     return request<WeeklyReview>(`/progress/weekly-review?weekStart=${weekStart}`, {

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import type { LichessPuzzle } from '@/api/challenge';
-import { play, turnOf, uciToSan } from '@/features/board/chess-utils';
+import type { Position, SolutionNode } from '@/api/session';
+import { uciToSan } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 
@@ -8,30 +8,26 @@ export type PuzzlePhase = 'solving' | 'solved' | 'failed';
 export type PuzzleResult = 'correct' | 'wrong';
 
 
-export function useLichessPuzzle(puzzle: LichessPuzzle, onDone: (result: PuzzleResult) => void) {
-  const ucis = puzzle.moves.trim().split(/\s+/).filter(Boolean);
-  
-  const userColor: 'w' | 'b' = turnOf(puzzle.fen) === 'w' ? 'b' : 'w';
+function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
+  return nodes.find((n) => n.uciMove === uci || (n.acceptedAlternatives ?? []).includes(uci));
+}
 
-  
-  const initialFen = ucis[0] ? (play(puzzle.fen, ucis[0])?.fen ?? puzzle.fen) : puzzle.fen;
-  const game = useChessGame(initialFen);
 
-  const [expectedIdx, setExpectedIdx] = useState(1);
+export function useChallengePuzzle(position: Position, onDone: (result: PuzzleResult) => void) {
+  const game = useChessGame(position.fen);
   const [phase, setPhase] = useState<PuzzlePhase>('solving');
   const [feedback, setFeedback] = useState<'idle' | 'wrong'>('idle');
   const [wrongSan, setWrongSan] = useState<string | null>(null);
 
   const doneRef = useRef(false);
-  const ucisRef = useRef(ucis);
-  const expectedIdxRef = useRef(1);
-  expectedIdxRef.current = expectedIdx;
+  const childrenRef = useRef<SolutionNode[]>(position.solution.rootChildren);
 
   const finish = useCallback(
     (result: PuzzleResult, san?: string | null) => {
       if (doneRef.current) return;
       doneRef.current = true;
       setWrongSan(san ?? null);
+      setFeedback(result === 'wrong' ? 'wrong' : 'idle');
       setPhase(result === 'correct' ? 'solved' : 'failed');
       onDone(result);
     },
@@ -42,54 +38,44 @@ export function useLichessPuzzle(puzzle: LichessPuzzle, onDone: (result: PuzzleR
   const makeMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
       if (phase !== 'solving' || doneRef.current) return false;
-      
-      const piece = game.pieceAt(from);
-      if (!piece || piece.color !== userColor) return false;
-
-      const expected = ucisRef.current[expectedIdxRef.current];
       const uci = `${from}${to}${promotion ?? ''}`;
-      
+      const node = matchNode(childrenRef.current, uci);
       const fenBefore = game.fen;
 
       
-      if (uci === expected) {
-        const played = game.play(expected);
+      if (!node) {
+        const played = game.play(uci);
         if (!played) return false;
-        const afterOpponentIdx = expectedIdxRef.current + 1;
-        if (afterOpponentIdx < ucisRef.current.length) {
-          game.play(ucisRef.current[afterOpponentIdx]);
-        }
-        setFeedback('idle');
-
-        const nextIdx = afterOpponentIdx + 1;
-        if (nextIdx >= ucisRef.current.length) {
-          finish('correct'); 
-        } else {
-          setExpectedIdx(nextIdx);
-        }
+        const expected = childrenRef.current[0]?.uciMove;
+        const expectedSan = expected ? uciToSan(fenBefore, expected) : null;
+        finish('wrong', expectedSan);
         return true;
       }
 
       
       const played = game.play(uci);
       if (!played) return false;
-      setFeedback('wrong');
-      const expectedSan = expected ? uciToSan(fenBefore, expected) : null;
-      finish('wrong', expectedSan);
+
+      const children = node.children ?? [];
+      const replyUci = node.replyUci ?? null;
+      if (children.length === 0 && !replyUci) {
+        finish('correct');
+        return true;
+      }
+      if (replyUci) game.play(replyUci);
+      childrenRef.current = children;
       return true;
     },
-    [phase, game, userColor, finish],
+    [phase, game, finish],
   );
 
   const input = useBoardInput({
     fen: game.fen,
     onMove: makeMove,
-    
   });
 
   return {
     fen: game.fen,
-    userColor,
     phase,
     feedback,
     wrongSan,

@@ -18,7 +18,15 @@ function localDate(): string {
 }
 
 const BLOCKS: DailyPlanBlock[] = [
-  { topic: 'Тактика', positionIds: DEMO_POSITION_IDS, coreCount: 1 },
+  {
+    topic: 'Тактика',
+    themeId: 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2cd', 
+    themeCode: 'tactics',
+    positionIds: DEMO_POSITION_IDS,
+    coreCount: 1,
+    done: 0,
+    completedPositionIds: [],
+  },
 ];
 
 function dailyPlan(): DailyPlan {
@@ -32,6 +40,9 @@ function dailyPlan(): DailyPlan {
     plannedCount: DEMO_POSITION_IDS.length,
     blocks: BLOCKS,
     visiblePositionIds: DEMO_POSITION_IDS,
+    done: 0,
+    progressPercent: 0,
+    completedPositionIds: [],
   };
 }
 

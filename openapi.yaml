@@ -11,6 +11,7 @@ tags:
   - name: Positions
   - name: Sessions
   - name: Plans
+  - name: Attempts
   - name: TrainingRoom
   - name: Review
   - name: Rating
@@ -417,6 +418,32 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SignedUrlResponse' }
+  /attempts:
+    post:
+      tags: [Attempts]
+      operationId: recordAttempt
+      summary: Submit one daily-plan position. No session required.
+      description: Play locally against the position solution, then post the result. Returns the updated daily plan with theme progress.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: YYYY-MM-DD. Omit for today.
+          schema: { type: string, format: date }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionAttempt' }
+            example:
+              {"positionId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "result": "SOLVED", "hadError": false, "hintPieceUsed": false, "hintMoveUsed": false, "wrongMoves": [], "attemptCount": 1, "timeSpentSeconds": 12}
+      responses:
+        '200':
+          description: Daily plan after this attempt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DailyPlanView' }
   /plans/daily:
     get:
       tags: [Plans]
@@ -430,16 +457,17 @@ paths:
           schema: { type: string, format: date }
       responses:
         '200':
-          description: Daily plan view
+          description: Daily plan as Aimchess-style theme trainers
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DailyPlanView' }
               example:
-                {"date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "version": 1, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+                {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "blocks": [{"topic": "Тактика", "themeCode": "tactics", "coreCount": 2, "done": 0, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}]}
   /plans/daily/start:
     post:
       tags: [Plans]
       operationId: startDailyPlan
+      summary: Start today's session, or one theme trainer
       security: [{ bearerAuth: [] }]
       parameters:
         - name: date
@@ -447,6 +475,11 @@ paths:
           required: false
           description: YYYY-MM-DD. Omit for today.
           schema: { type: string, format: date }
+        - name: themeId
+          in: query
+          required: false
+          description: Start only this theme block (Aimchess trainer row).
+          schema: { type: string, format: uuid }
       responses:
         '200':
           description: Training session
@@ -496,40 +529,21 @@ paths:
     get:
       tags: [Challenge]
       operationId: getChallenge
-      summary: 30 random Lichess puzzles
+      summary: Daily challenge mix from admin rating-group counts, easy to hard
       security: [{ bearerAuth: [] }]
       responses:
         '200':
-          description: Random mix of 30 Lichess puzzles (1000–2000)
+          description: Lichess puzzles from admin rating groups (`challengePuzzleCount` each), ordered easy → hard, same shape as GET /positions/{id}
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChallengeSet' }
               example:
-                {"timeLimitSeconds": 180, "puzzles": [{"puzzleId": "ciPYw", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 b - - 5 28", "moves": "d1d8 e6e8 c8d7 e8d8", "rating": 1161, "themes": ["skewer", "endgame"], "gameUrl": "https://lichess.org/ciPYw"}]}
-  /admin/challenge:
-    post:
-      tags: [Admin]
-      operationId: publishChallenge
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/PublishChallengeRequest' }
-            example:
-              {"date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "puzzleIds": ["ciPYw", "1KSop"], "timeLimitSeconds": 180}
-      responses:
-        '200':
-          description: Published challenge set
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ChallengeSet' }
-              example:
-                {"id": "02020202-0202-4202-8202-020202020202", "date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "timeLimitSeconds": 180}
+                {"date": "2026-09-05", "timeLimitSeconds": 180, "puzzles": [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29", "sideToMove": "w", "category": "TACTICS", "topic": "skewer", "subtopic": "lichess", "tags": ["lichess", "ciPYw", "skewer"], "editorialRating": 1161, "difficulty": 1, "questionTitle": "Lichess ciPYw", "status": "PUBLISHED", "solution": {"rootChildren": [{"id": "p0", "uciMove": "e6e8", "isDecisionPoint": true, "acceptedAlternatives": [], "replyUci": "c8d7", "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": [{"id": "p2", "uciMove": "e8d8", "isDecisionPoint": true, "acceptedAlternatives": [], "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": []}]}]}}]}
   /challenge/submit:
     post:
       tags: [Challenge]
       operationId: submitChallenge
+      summary: Submit today's random-challenge score. One attempt per user per day.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -537,7 +551,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/SubmitChallengeRequest' }
             example:
-              {"setId": "02020202-0202-4202-8202-020202020202", "correct": 4, "errors": 1, "timeSpentSeconds": 95}
+              {"correct": 24, "errors": 6, "timeSpentSeconds": 95}
       responses:
         '200':
           description: Attempt
@@ -545,30 +559,30 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ChallengeAttempt' }
               example:
-                {"setId": "02020202-0202-4202-8202-020202020202", "correct": 4, "errors": 1, "timeSpentSeconds": 95}
+                {"date": "2026-09-05", "correct": 24, "errors": 6, "timeSpentSeconds": 95}
   /challenge/leaderboard:
     get:
       tags: [Challenge]
       operationId: getChallengeLeaderboard
-      summary: Leaderboard for one rating group on a given day
+      summary: Players in your rating band who submitted the random challenge that day
+      description: >
+        Scoped to the caller's rating band, so `rank` is the position among players of a
+        comparable level rather than across the whole platform.
       security: [{ bearerAuth: [] }]
       parameters:
         - name: date
           in: query
-          required: true
+          required: false
+          description: YYYY-MM-DD. Omit for today.
           schema: { type: string, format: date }
-        - name: groupId
-          in: query
-          required: true
-          schema: { type: string, format: uuid }
       responses:
         '200':
-          description: Leaderboard for the rating group
+          description: Leaderboard for that day
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
               example:
-                [{"displayName": "Лайт Игрок", "groupId": "01010101-0101-4101-8101-010101010101", "groupCode": "A", "correct": 4, "errors": 1, "timeSpentSeconds": 95, "rank": 1}]
+                [{"displayName": "Лайт Игрок", "correct": 24, "errors": 6, "timeSpentSeconds": 95, "rank": 1}]
   /catalog/courses:
     get:
       tags: [Catalog]
@@ -1493,8 +1507,13 @@ components:
         timeBudget: { type: string, nullable: true }
         focusThemeId: { type: string, nullable: true }
         plannedCount: { type: integer, nullable: true }
+        done: { type: integer, description: Positions completed today }
+        progressPercent: { type: integer }
+        completedPositionIds:
+          type: array
+          items: { type: string, format: uuid }
       example:
-        {"date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "version": 1, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+        {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "done": 0, "progressPercent": 0, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
     TrainingRoomRequest:
       type: object
       required: [category]
@@ -1510,28 +1529,16 @@ components:
         paymentMethodToken: { type: string }
       example:
         {"paymentMethodToken": "tok_sandbox_123"}
-    PublishChallengeRequest:
-      type: object
-      required: [date, groupId, puzzleIds]
-      properties:
-        date: { type: string, format: date }
-        groupId: { type: string, format: uuid }
-        puzzleIds:
-          type: array
-          items: { type: string }
-        timeLimitSeconds: { type: integer, default: 180 }
-      example:
-        {"date": "2026-09-04", "groupId": "01010101-0101-4101-8101-010101010101", "puzzleIds": ["ciPYw", "1KSop"], "timeLimitSeconds": 180}
     SubmitChallengeRequest:
       type: object
-      required: [setId, correct, errors, timeSpentSeconds]
+      required: [correct, errors, timeSpentSeconds]
       properties:
-        setId: { type: string, format: uuid }
+        date: { type: string, format: date, description: YYYY-MM-DD. Omit for today. }
         correct: { type: integer }
         errors: { type: integer }
         timeSpentSeconds: { type: integer }
       example:
-        {"setId": "02020202-0202-4202-8202-020202020202", "correct": 4, "errors": 1, "timeSpentSeconds": 95}
+        {"correct": 24, "errors": 6, "timeSpentSeconds": 95}
     PurchaseCourseRequest:
       type: object
       required: [courseId, amountCents]
@@ -1649,11 +1656,17 @@ components:
       type: object
       required: [topic, positionIds, coreCount]
       properties:
-        topic: { type: string }
+        topic: { type: string, description: Display name (Тактика) }
+        themeId: { type: string, format: uuid }
+        themeCode: { type: string, description: tactics | calculation | strategy | defense | endgame }
         positionIds:
           type: array
           items: { type: string, format: uuid }
         coreCount: { type: integer }
+        done: { type: integer, description: Completed in this theme today }
+        completedPositionIds:
+          type: array
+          items: { type: string, format: uuid }
     ReviewItem:
       type: object
       required: [positionId, reviewStatus]
@@ -1667,45 +1680,22 @@ components:
         nextReviewAt: { type: string, format: date-time, nullable: true }
         masteredAt: { type: string, format: date-time, nullable: true }
         savedByUser: { type: boolean }
-    LichessPuzzle:
-      type: object
-      required: [puzzleId, fen, moves, rating]
-      properties:
-        puzzleId: { type: string }
-        fen:
-          type: string
-          description: FEN before the opponent's setup move, as in the Lichess dump
-        moves:
-          type: string
-          description: Space-separated UCI. First move is the opponent; the rest is the solution
-        rating: { type: integer }
-        ratingDeviation: { type: integer }
-        popularity: { type: integer }
-        nbPlays: { type: integer }
-        themes:
-          type: array
-          items: { type: string }
-        gameUrl: { type: string, nullable: true }
-        openingTags: { type: string, nullable: true }
     ChallengeSet:
       type: object
-      required: [puzzles]
+      required: [puzzles, date]
+      properties:
+        date: { type: string, format: date }
+        puzzles:
+          type: array
+          items: { $ref: '#/components/schemas/PositionResponse' }
+          description: Ordered easy → hard. Same SolutionTree as catalog positions; markup and acceptedAlternatives are empty.
+        timeLimitSeconds: { type: integer }
+    ChallengeAttempt:
+      type: object
+      required: [id, date, correct, errors, timeSpentSeconds]
       properties:
         id: { type: string, format: uuid }
         date: { type: string, format: date }
-        groupId: { type: string, format: uuid }
-        puzzles:
-          type: array
-          items: { $ref: '#/components/schemas/LichessPuzzle' }
-        timeLimitSeconds: { type: integer }
-      example:
-        {"timeLimitSeconds": 180, "puzzles": [{"puzzleId": "ciPYw", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 b - - 5 28", "moves": "d1d8 e6e8 c8d7 e8d8", "rating": 1161, "themes": ["skewer"]}]}
-    ChallengeAttempt:
-      type: object
-      required: [id, setId, correct, errors, timeSpentSeconds]
-      properties:
-        id: { type: string, format: uuid }
-        setId: { type: string, format: uuid }
         userId: { type: string, format: uuid }
         correct: { type: integer }
         errors: { type: integer }
@@ -1717,8 +1707,6 @@ components:
       properties:
         userId: { type: string, format: uuid }
         displayName: { type: string }
-        groupId: { type: string, format: uuid }
-        groupCode: { type: string }
         correct: { type: integer }
         errors: { type: integer }
         timeSpentSeconds: { type: integer }
@@ -1991,7 +1979,7 @@ components:
         sortOrder: { type: integer }
     RatingGroupResponse:
       type: object
-      required: [id, code, name, minRating, maxRating, sortOrder]
+      required: [id, code, name, minRating, maxRating, sortOrder, challengePuzzleCount]
       properties:
         id: { type: string, format: uuid }
         code: { type: string }
@@ -1999,6 +1987,9 @@ components:
         minRating: { type: integer }
         maxRating: { type: integer }
         sortOrder: { type: integer }
+        challengePuzzleCount:
+          type: integer
+          description: How many Lichess puzzles this band contributes to GET /challenge. 0 skips the band.
     RatingGroupRequest:
       type: object
       required: [code, name, minRating, maxRating]
@@ -2009,6 +2000,9 @@ components:
         minRating: { type: integer }
         maxRating: { type: integer }
         sortOrder: { type: integer }
+        challengePuzzleCount:
+          type: integer
+          description: Omit on update to keep the current count.
     DailyPlanResponse:
       type: object
       required: [id, date, groupId, blocks, status, version]
@@ -2112,14 +2106,20 @@ components:
           items: { $ref: '#/components/schemas/PlanBudgetSlot' }
     ProgressSnapshot:
       type: object
-      required: [trainingDays30, positions30, streak, trainingRating, masteredCount, dueReviewCount]
+      required:
+        [trainingDays30, positions30, streak, trainingRating, ratedPositionsCount, masteredCount, dueReviewCount]
       properties:
         trainingDays30: { type: integer }
         positions30: { type: integer }
         streak: { type: integer }
         trainingRating: { type: number }
+        ratedPositionsCount: { type: integer }
         masteredCount: { type: integer }
         dueReviewCount: { type: integer }
+        history:
+          type: array
+          description: Rating curve, one entry per day of training, newest first.
+          items: { $ref: '#/components/schemas/DailyRatingChange' }
     NextTaskResponse:
       type: object
       required: [themeId, themeCode, themeName, position]
@@ -2128,24 +2128,23 @@ components:
         themeCode: { type: string }
         themeName: { type: string }
         position: { $ref: '#/components/schemas/PositionResponse' }
-    RatingMeResponse:
+    DailyRatingChange:
       type: object
-      required: [trainingRating, ratedPositionsCount]
+      required: [date, ratingBefore, ratingAfter, delta, ratedPositions]
       properties:
-        trainingRating: { type: number }
-        ratedPositionsCount: { type: integer }
-        history:
-          type: array
-          items: { $ref: '#/components/schemas/RatingChange' }
-    RatingChange:
-      type: object
-      properties:
-        positionId: { type: string, format: uuid }
-        ratingBefore: { type: number }
-        ratingAfter: { type: number }
-        delta: { type: number }
-        actual: { type: number }
-        at: { type: string, format: date-time }
+        date: { type: string, format: date }
+        ratingBefore:
+          type: number
+          description: Rating at the start of that day.
+        ratingAfter:
+          type: number
+          description: Rating at the end of that day.
+        delta:
+          type: number
+          description: Net movement over the day, negative when the player lost rating.
+        ratedPositions:
+          type: integer
+          description: How many positions counted towards the rating that day.
     DiagnosticResult:
       type: object
       properties:

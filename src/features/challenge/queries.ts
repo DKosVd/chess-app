@@ -2,45 +2,30 @@ import { queryOptions } from '@tanstack/react-query';
 import { challengeApi } from '@/api/challenge';
 
 
-export function localDate(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-
 export const challengeKeys = {
   all: ['challenge'] as const,
-  today: (userId: string | undefined, groupId: string | undefined) =>
-    ['challenge', userId, groupId] as const,
-  leaderboard: (userId: string | undefined, groupId: string | undefined) =>
-    ['challenge', 'leaderboard', userId, groupId] as const,
+  today: (userId: string | undefined) => ['challenge', userId] as const,
+  leaderboard: (userId: string | undefined, date?: string) =>
+    ['challenge', 'leaderboard', userId, date ?? 'today'] as const,
 };
 
 
-export function challengeTodayQueryOptions(
-  userId: string | undefined,
-  groupId: string | undefined,
-  date: string = localDate(),
-) {
+export function challengeTodayQueryOptions(userId: string | undefined) {
   return queryOptions({
-    queryKey: challengeKeys.today(userId, groupId),
-    queryFn: () => challengeApi.today(date, groupId as string),
-    enabled: Boolean(userId && groupId),
+    queryKey: challengeKeys.today(userId),
+    queryFn: () => challengeApi.today(),
+    enabled: Boolean(userId),
     staleTime: 30_000,
     retry: false,
   });
 }
 
 
-export function leaderboardQueryOptions(
-  userId: string | undefined,
-  groupId: string | undefined,
-  date: string = localDate(),
-) {
+export function leaderboardQueryOptions(userId: string | undefined, date?: string) {
   return queryOptions({
-    queryKey: challengeKeys.leaderboard(userId, groupId),
-    queryFn: () => challengeApi.leaderboard(date, groupId as string),
-    enabled: Boolean(userId && groupId),
+    queryKey: challengeKeys.leaderboard(userId, date),
+    queryFn: () => challengeApi.leaderboard(date),
+    enabled: Boolean(userId),
     staleTime: 15_000,
   });
 }
