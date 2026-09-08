@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import { getAccessToken } from '@/features/auth/auth-store';
 
 
 
@@ -20,7 +19,6 @@ export const billingApi = {
     return request<SubscriptionInfo>('/billing/trial', {
       method: 'POST',
       body: { paymentMethodToken },
-      token: getAccessToken(),
     });
   },
 
@@ -28,7 +26,6 @@ export const billingApi = {
   async confirmLite(): Promise<SubscriptionInfo> {
     return request<SubscriptionInfo>('/billing/confirm-lite', {
       method: 'POST',
-      token: getAccessToken(),
     });
   },
 };

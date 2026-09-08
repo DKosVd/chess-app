@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import { getAccessToken } from '@/features/auth/auth-store';
 
 
 
@@ -20,7 +19,7 @@ export const DEFAULT_BOARD_PREFS: BoardPrefs = {
 };
 
 
-export interface BoardPrefsDto {
+export interface BoardSettingsDto {
   
   boardTheme: number;
   
@@ -38,8 +37,14 @@ export const BOARD_THEME_NUMBER: Record<BoardThemeId, number> = {
   amber: 3,
 };
 
+const THEME_ID_BY_NUMBER: Record<number, BoardThemeId> = {
+  1: 'slate',
+  2: 'emerald',
+  3: 'amber',
+};
 
-export function boardPrefsToDto(prefs: BoardPrefs): BoardPrefsDto {
+
+export function boardPrefsToDto(prefs: BoardPrefs): BoardSettingsDto {
   return {
     boardTheme: BOARD_THEME_NUMBER[prefs.themeId],
     pieceSet: 1,
@@ -48,13 +53,61 @@ export function boardPrefsToDto(prefs: BoardPrefs): BoardPrefsDto {
   };
 }
 
-export const boardPrefsApi = {
+
+export function boardSettingsToPrefs(dto: BoardSettingsDto): BoardPrefs {
+  return {
+    themeId: THEME_ID_BY_NUMBER[dto.boardTheme] ?? 'slate',
+    showNotation: dto.showCoordinates,
+    boardOrientation: dto.flipBoard ? 'black' : 'white',
+  };
+}
+
+
+export interface CategoryRating {
+  category: string;
+  rating: number;
+  deviation: number;
+  volatility: number;
+  games: number;
+}
+
+
+export interface ThemeRating {
+  themeId: string;
+  code?: string;
+  name?: string;
+  rating: number;
+  deviation: number;
+  volatility: number;
+  games: number;
+}
+
+
+export interface ProfileResponse {
+  tier: 'FREE' | 'LITE' | 'PRO';
+  trainingRating: number;
+  ratingDeviation: number;
+  ratingVolatility: number;
+  ratedPositionsCount: number;
+  ratingGroupId: string | null;
+  groupCode: string | null;
+  boardSettings: BoardSettingsDto;
+  categories: CategoryRating[];
+  themes: ThemeRating[];
+  trackedThemeIds: string[];
+}
+
+export const profileApi = {
   
-  async save(prefs: BoardPrefs): Promise<void> {
-    await request<void>('/me/board-prefs', {
+  async get(): Promise<ProfileResponse> {
+    return request<ProfileResponse>('/profile');
+  },
+
+  
+  async updateBoardSettings(settings: BoardSettingsDto): Promise<void> {
+    await request<void>('/profile/board-settings', {
       method: 'PUT',
-      body: boardPrefsToDto(prefs),
-      token: getAccessToken(),
+      body: settings,
     });
   },
 };

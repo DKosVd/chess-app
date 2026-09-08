@@ -1,61 +1,45 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { authApi, type AuthTokens, type User } from '@/api/auth';
+import { authApi, type Tier } from '@/api/auth';
+import { profileApi, type ProfileResponse } from '@/api/profile';
+import { useProfileStore } from '@/features/profile/profile-store';
 import type { LoginInput, RegisterInput } from '@/api/auth';
 
 
-const REFRESH_STORAGE_KEY = 'ctp.refreshToken';
-
 type AuthStatus = 'loading' | 'guest' | 'authed';
+
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  displayName?: string;
+  tier: Tier;
+}
 
 interface AuthStoreState {
   status: AuthStatus;
-  user: User | null;
+  user: SessionUser | null;
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
-let accessToken: string | null = null;
 
-
-export function getAccessToken(): string | null {
-  return accessToken;
-}
-
-function readStoredRefreshToken(): string | null {
+async function establishSession(): Promise<SessionUser> {
+  const me = await authApi.me();
+  let profile: ProfileResponse | null = null;
   try {
-    return localStorage.getItem(REFRESH_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function persistRefreshToken(token: string): void {
-  try {
-    localStorage.setItem(REFRESH_STORAGE_KEY, token);
+    profile = await profileApi.get();
   } catch {
     
+    profile = null;
   }
-}
-
-function clearStoredRefreshToken(): void {
-  try {
-    localStorage.removeItem(REFRESH_STORAGE_KEY);
-  } catch {
-    
-  }
-}
-
-function setSession(tokens: AuthTokens, user: User): void {
-  accessToken = tokens.accessToken;
-  persistRefreshToken(tokens.refreshToken);
-  useAuthStore.setState({ user, status: 'authed' });
+  useProfileStore.getState().setProfile(profile);
+  return { id: me.id, email: me.email, displayName: me.displayName, tier: profile?.tier ?? 'FREE' };
 }
 
 function dropSession(): void {
-  accessToken = null;
-  clearStoredRefreshToken();
+  useProfileStore.getState().clear();
   useAuthStore.setState({ user: null, status: 'guest' });
 }
 
@@ -66,19 +50,25 @@ export const useAuthStore = create<AuthStoreState>()(
       user: null,
 
       login: async (input) => {
-        const tokens = await authApi.login(input);
-        const me = await authApi.me(tokens.accessToken);
-        setSession(tokens, me);
+        await authApi.login(input);
+        const user = await establishSession();
+        useAuthStore.setState({ user, status: 'authed' });
       },
 
       register: async (input) => {
-        const tokens = await authApi.register(input);
-        const me = await authApi.me(tokens.accessToken);
-        setSession(tokens, me);
+        await authApi.register(input);
+        const user = await establishSession();
+        useAuthStore.setState({ user, status: 'authed' });
       },
 
-      logout: () => {
-        dropSession();
+      logout: async () => {
+        try {
+          await authApi.logout();
+        } catch {
+          
+        } finally {
+          dropSession();
+        }
       },
     }),
     
@@ -87,31 +77,12 @@ export const useAuthStore = create<AuthStoreState>()(
 );
 
 
-export async function refreshUser(): Promise<void> {
-  const token = accessToken;
-  if (!token) return;
+export async function bootstrapAuth(): Promise<void> {
   try {
-    const me = await authApi.me(token);
-    useAuthStore.setState((state) =>
-      state.user && state.user.id === me.id ? { ...state, user: me } : state,
-    );
+    const user = await establishSession();
+    useAuthStore.setState({ user, status: 'authed' });
   } catch {
     
-  }
-}
-
-
-export async function bootstrapAuth(): Promise<void> {
-  const refreshToken = readStoredRefreshToken();
-  if (!refreshToken) {
-    useAuthStore.setState({ status: 'guest' });
-    return;
-  }
-  try {
-    const tokens = await authApi.refresh(refreshToken);
-    const me = await authApi.me(tokens.accessToken);
-    setSession(tokens, me);
-  } catch {
-    dropSession();
+    useAuthStore.setState({ user: null, status: 'guest' });
   }
 }

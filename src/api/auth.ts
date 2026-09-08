@@ -4,9 +4,7 @@ import { request } from '@/lib/api';
 export type Tier = 'FREE' | 'LITE' | 'PRO';
 
 
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
+export interface AuthSession {
   userId: string;
 }
 
@@ -15,9 +13,6 @@ export interface User {
   id: string;
   email: string;
   displayName?: string;
-  tier: Tier;
-  trainingRating: number;
-  ratedPositionsCount: number;
 }
 
 export interface LoginInput {
@@ -32,24 +27,24 @@ export interface RegisterInput {
 }
 
 
-
 export const authApi = {
-  async login(input: LoginInput): Promise<AuthTokens> {
-    return request<AuthTokens>('/auth/login', { method: 'POST', body: input });
+  
+  async login(input: LoginInput): Promise<AuthSession> {
+    return request<AuthSession>('/auth/login', { method: 'POST', body: input });
   },
 
-  async register(input: RegisterInput): Promise<AuthTokens> {
-    return request<AuthTokens>('/auth/register', { method: 'POST', body: input });
+  
+  async register(input: RegisterInput): Promise<AuthSession> {
+    return request<AuthSession>('/auth/register', { method: 'POST', body: input });
   },
 
-  async refresh(refreshToken: string): Promise<AuthTokens> {
-    return request<AuthTokens>('/auth/refresh', {
-      method: 'POST',
-      body: { refreshToken },
-    });
+  
+  async me(): Promise<User> {
+    return request<User>('/me');
   },
 
-  async me(accessToken: string): Promise<User> {
-    return request<User>('/me', { token: accessToken });
+  
+  async logout(): Promise<void> {
+    await request<void>('/auth/logout', { method: 'POST' });
   },
 };

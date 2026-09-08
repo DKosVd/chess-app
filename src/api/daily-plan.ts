@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import { getAccessToken } from '@/features/auth/auth-store';
 
 
 export interface DailyPlanBlock {
@@ -35,6 +34,6 @@ export interface DailyPlan {
 
 export const dailyPlanApi = {
   async get(): Promise<DailyPlan> {
-    return request<DailyPlan>('/plans/daily', { token: getAccessToken() });
+    return request<DailyPlan>('/plans/daily');
   },
 };

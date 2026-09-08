@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { boardPrefsApi, DEFAULT_BOARD_PREFS, type BoardPrefs } from '@/api/profile';
+import { DEFAULT_BOARD_PREFS, boardPrefsToDto, profileApi, type BoardPrefs } from '@/api/profile';
+import { useProfileStore } from '@/features/profile/profile-store';
 import { readBoardPrefsCache, writeBoardPrefsCache } from './board-prefs-cache';
 
 
@@ -34,12 +35,16 @@ export const useBoardPrefsStore = create<BoardPrefsStoreState>()(
         if (current.userId !== userId) current.init(userId);
         const base = useBoardPrefsStore.getState().prefs;
         const next: BoardPrefs = { ...base, ...patch };
+        const dto = boardPrefsToDto(next);
         writeBoardPrefsCache(userId, next);
         set({ userId, prefs: next });
         
-        void boardPrefsApi.save(next).catch(() => {
-          
-        });
+        void profileApi
+          .updateBoardSettings(dto)
+          .then(() => useProfileStore.getState().patchBoardSettings(dto))
+          .catch(() => {
+            
+          });
       },
 
       clear: () => set({ userId: null, prefs: DEFAULT_BOARD_PREFS }),

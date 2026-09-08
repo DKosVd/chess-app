@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import { getAccessToken } from '@/features/auth/auth-store';
 
 
 export interface DailyRatingChange {
@@ -26,6 +25,6 @@ export interface ProgressSnapshot {
 
 export const progressApi = {
   async get(): Promise<ProgressSnapshot> {
-    return request<ProgressSnapshot>('/progress', { token: getAccessToken() });
+    return request<ProgressSnapshot>('/progress');
   },
 };

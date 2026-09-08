@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import { getAccessToken } from '@/features/auth/auth-store';
 import type { Session } from '@/api/session';
 
 
@@ -26,14 +25,13 @@ export interface ReviewItem {
 export const reviewApi = {
   
   async list(filter: ReviewFilter = 'ALL'): Promise<ReviewItem[]> {
-    return request<ReviewItem[]>(`/review?filter=${filter}`, { token: getAccessToken() });
+    return request<ReviewItem[]>(`/review?filter=${filter}`);
   },
 
   
   async start(): Promise<Session> {
     return request<Session>('/review/start', {
       method: 'POST',
-      token: getAccessToken(),
     });
   },
 
@@ -41,7 +39,6 @@ export const reviewApi = {
   async favorite(positionId: string): Promise<ReviewItem> {
     return request<ReviewItem>(`/review/${positionId}/favorite`, {
       method: 'POST',
-      token: getAccessToken(),
     });
   },
 };

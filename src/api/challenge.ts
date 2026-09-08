@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import { getAccessToken } from '@/features/auth/auth-store';
 import type { Position } from '@/api/session';
 
 
@@ -35,15 +34,13 @@ export interface ChallengeAttempt {
 export const challengeApi = {
   
   async today(): Promise<ChallengeSet> {
-    return request<ChallengeSet>('/challenge', { token: getAccessToken() });
+    return request<ChallengeSet>('/challenge');
   },
 
   
   async leaderboard(date?: string): Promise<LeaderboardEntry[]> {
     const qs = date ? `?date=${encodeURIComponent(date)}` : '';
-    return request<LeaderboardEntry[]>(`/challenge/leaderboard${qs}`, {
-      token: getAccessToken(),
-    });
+    return request<LeaderboardEntry[]>(`/challenge/leaderboard${qs}`);
   },
 
   
@@ -56,7 +53,6 @@ export const challengeApi = {
     return request<ChallengeAttempt>('/challenge/submit', {
       method: 'POST',
       body: input,
-      token: getAccessToken(),
     });
   },
 };

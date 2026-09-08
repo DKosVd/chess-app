@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import { getAccessToken } from '@/features/auth/auth-store';
 import type { Session } from '@/api/session';
 
 
@@ -20,7 +19,6 @@ export const diagnosticApi = {
   async start(): Promise<Session> {
     return request<Session>('/diagnostic/start', {
       method: 'POST',
-      token: getAccessToken(),
     });
   },
 
@@ -28,14 +26,11 @@ export const diagnosticApi = {
   async skip(): Promise<DiagnosticResult> {
     return request<DiagnosticResult>('/diagnostic/skip', {
       method: 'POST',
-      token: getAccessToken(),
     });
   },
 
   
   async result(): Promise<DiagnosticResult> {
-    return request<DiagnosticResult>('/diagnostic/result', {
-      token: getAccessToken(),
-    });
+    return request<DiagnosticResult>('/diagnostic/result');
   },
 };

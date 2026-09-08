@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import { getAccessToken } from '@/features/auth/auth-store';
 
 export type SessionType =
   | 'DAILY_PLAN'
@@ -77,7 +76,6 @@ export const sessionApi = {
     return request<Session>('/training-room', {
       method: 'POST',
       body: { category, volume },
-      token: getAccessToken(),
     });
   },
 
@@ -85,13 +83,12 @@ export const sessionApi = {
   async startDailyPlan(): Promise<Session> {
     return request<Session>('/plans/daily/start', {
       method: 'POST',
-      token: getAccessToken(),
     });
   },
 
   
   async getPosition(id: string): Promise<Position> {
-    return request<Position>(`/positions/${id}`, { token: getAccessToken() });
+    return request<Position>(`/positions/${id}`);
   },
 
   
@@ -99,7 +96,6 @@ export const sessionApi = {
     return request<Session>(`/sessions/${sessionId}/complete`, {
       method: 'POST',
       body: { attempts },
-      token: getAccessToken(),
     });
   },
 };
