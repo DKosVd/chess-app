@@ -130,20 +130,26 @@ export function useChallenge(userId: string | undefined) {
   }, [setData]);
 
   
+  
+  
+  const indexRef = useRef(0);
+  useEffect(() => {
+    indexRef.current = index;
+  }, [index]);
+
+  
   const onPuzzleDone = useCallback(
     (result: 'correct' | 'wrong') => {
       if (result === 'correct') setCorrect((c) => c + 1);
       else setErrors((e) => e + 1);
 
       window.setTimeout(() => {
-        setIndex((i) => {
-          const next = i + 1;
-          if (next >= total) {
-            void submitRef.current?.();
-            return i;
-          }
-          return next;
-        });
+        const next = indexRef.current + 1;
+        if (next >= total) {
+          void submitRef.current?.();
+        } else {
+          setIndex(next);
+        }
       }, BETWEEN_PUZZLES_MS);
     },
     [total],
