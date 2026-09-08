@@ -5,11 +5,12 @@ import { useProgress } from '@/features/progress/use-progress';
 import { reviewKeys, reviewListQueryOptions } from './queries';
 
 
-export function useReviewList(filter: ReviewFilter, userId: string | undefined) {
-  const itemsQuery = useQuery(reviewListQueryOptions(userId, filter));
+export function useReviewList(filter: ReviewFilter, userId: string | undefined, page = 1) {
+  const itemsQuery = useQuery(reviewListQueryOptions(userId, filter, page));
 
   return {
-    items: itemsQuery.data ?? [],
+    items: itemsQuery.data?.items ?? [],
+    total: itemsQuery.data?.total ?? 0,
     isLoading: itemsQuery.isLoading,
     isError: itemsQuery.isError,
     refetch: itemsQuery.refetch,
@@ -47,14 +48,25 @@ export function useReviewFavorite(userId: string | undefined) {
 
 export function useReviewPanel(userId: string | undefined) {
   const [filter, setFilter] = useState<ReviewFilter>('ALL');
-  const list = useReviewList(filter, userId);
+  const [page, setPage] = useState(1);
+  const list = useReviewList(filter, userId, page);
   const favourite = useReviewFavorite(userId);
   const progress = useProgress(userId);
 
+  const totalPages = Math.max(1, Math.ceil(list.total / 20));
+
+  const changeFilter = (next: ReviewFilter) => {
+    setFilter(next);
+    setPage(1);
+  };
+
   return {
     filter,
-    setFilter,
+    setFilter: changeFilter,
     rows: list.items,
+    page,
+    totalPages,
+    setPage,
     isLoading: list.isLoading,
     isError: list.isError,
     refetch: list.refetch,

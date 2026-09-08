@@ -18,7 +18,7 @@ export function useReviewSummary(positionIds: string[], userId: string | undefin
   const savedQuery = useQuery(reviewListQueryOptions(userId, 'ALL'));
 
   const savedMap = new Map(
-    (savedQuery.data ?? []).map((item) => [item.positionId, item.savedByUser]),
+    (savedQuery.data?.items ?? []).map((item) => [item.positionId, item.savedByUser]),
   );
 
   const rows: ReviewSummaryRow[] = positionIds

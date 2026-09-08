@@ -1,7 +1,13 @@
 import { http, HttpResponse } from 'msw';
 import type { ReviewFilter } from '@/api/review';
+import type { SessionAttempt } from '@/api/session';
 import { ApiError } from '@/lib/api';
-import { listReviews, startReviewSession, toggleFavorite } from '@/mocks/state/review';
+import {
+  listReviews,
+  startReviewSession,
+  submitReviewAttempt,
+  toggleFavorite,
+} from '@/mocks/state/review';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
@@ -12,7 +18,16 @@ export const reviewHandlers = [
     if (!userId) return UNAUTHORIZED();
     const url = new URL(request.url);
     const filter = (url.searchParams.get('filter') as ReviewFilter | null) ?? 'ALL';
-    return HttpResponse.json(listReviews(userId, filter));
+    const page = Number(url.searchParams.get('page') ?? '1') || 1;
+    const pageSize = Math.min(50, Number(url.searchParams.get('pageSize') ?? '20') || 20);
+    const all = listReviews(userId, filter);
+    const start = (page - 1) * pageSize;
+    return HttpResponse.json({
+      items: all.slice(start, start + pageSize),
+      page,
+      pageSize,
+      total: all.length,
+    });
   }),
 
   http.post('/api/v1/review/start', ({ request }) => {
@@ -30,5 +45,14 @@ export const reviewHandlers = [
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
     return HttpResponse.json(toggleFavorite(userId, String(params.positionId)));
+  }),
+
+  http.post('/api/v1/attempts', async ({ request }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    const body = (await request.json().catch(() => ({}))) as SessionAttempt;
+    submitReviewAttempt(userId, body);
+    
+    return HttpResponse.json({});
   }),
 ];

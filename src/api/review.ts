@@ -1,5 +1,5 @@
 import { request } from '@/lib/api';
-import type { Session } from '@/api/session';
+import type { Session, SessionAttempt } from '@/api/session';
 
 
 
@@ -20,12 +20,29 @@ export interface ReviewItem {
   independentSolves: number;
   failures: number;
   hintsUsed: number;
+  fen: string;
+  sideToMove: string;
+  category: string;
+  topic: string;
+  questionTitle: string;
+  editorialRating: number;
+  themeId: string | null;
+  difficulty: number;
+  tags: string[];
+}
+
+
+export interface ReviewPage {
+  items: ReviewItem[];
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
 export const reviewApi = {
   
-  async list(filter: ReviewFilter = 'ALL'): Promise<ReviewItem[]> {
-    return request<ReviewItem[]>(`/review?filter=${filter}`);
+  async list(filter: ReviewFilter = 'ALL', page = 1, pageSize = 20): Promise<ReviewPage> {
+    return request<ReviewPage>(`/review?filter=${filter}&page=${page}&pageSize=${pageSize}`);
   },
 
   
@@ -39,6 +56,14 @@ export const reviewApi = {
   async favorite(positionId: string): Promise<ReviewItem> {
     return request<ReviewItem>(`/review/${positionId}/favorite`, {
       method: 'POST',
+    });
+  },
+
+  
+  async attempt(attempt: SessionAttempt): Promise<void> {
+    await request<void>('/attempts', {
+      method: 'POST',
+      body: attempt,
     });
   },
 };

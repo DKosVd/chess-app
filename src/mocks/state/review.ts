@@ -2,7 +2,7 @@ import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import type { ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
-import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
+import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { registerSessionEffect, createSession } from './sessions';
 import { setDueReviewCount } from './progress';
 
@@ -104,6 +104,7 @@ function ensureUserRecords(userId: string): UserReviews {
 }
 
 function toItem(positionId: string, r: ReviewRecord): ReviewItem {
+  const pos = DEMO_POSITIONS.find((p) => p.id === positionId);
   return {
     positionId,
     reviewStatus: r.reviewStatus,
@@ -114,6 +115,16 @@ function toItem(positionId: string, r: ReviewRecord): ReviewItem {
     independentSolves: r.independentSolves,
     failures: r.failures,
     hintsUsed: r.hintsUsed,
+    
+    fen: pos?.fen ?? '8/8/8/8/8/8/8/8 w - - 0 1',
+    sideToMove: pos?.sideToMove ?? 'w',
+    category: pos?.category ?? 'TACTICS',
+    topic: pos?.topic ?? '',
+    questionTitle: pos?.questionTitle ?? '',
+    editorialRating: pos?.editorialRating ?? 0,
+    themeId: null,
+    difficulty: 1,
+    tags: [],
   };
 }
 
@@ -202,6 +213,11 @@ export function listReviews(userId: string, filter: ReviewFilter = 'ALL'): Revie
   return DEMO_POSITION_IDS.filter((id) => id in records && matches(records[id], filter)).map((id) =>
     toItem(id, records[id]),
   );
+}
+
+
+export function submitReviewAttempt(userId: string | null, attempt: SessionAttempt): void {
+  applyReviewComplete(userId, [attempt]);
 }
 
 export function startReviewSession(userId: string): Session {

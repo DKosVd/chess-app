@@ -99,18 +99,26 @@ function ReviewRowItem({
         aria-label={STR.review.openTask}
         className="group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2 transition-colors hover:border-border-strong hover:bg-surface-2"
       >
-        <span
-          className={cn(
-            'shrink-0 rounded-md border px-2 py-0.5 text-xs font-medium',
-            STATUS_TONE[item.reviewStatus],
-          )}
-        >
-          {STR.review.status[item.reviewStatus]}
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="flex min-w-0 items-center gap-2">
+            <span
+              className={cn(
+                'shrink-0 rounded-md border px-2 py-0.5 text-xs font-medium',
+                STATUS_TONE[item.reviewStatus],
+              )}
+            >
+              {STR.review.status[item.reviewStatus]}
+            </span>
+            <span className="truncate text-sm font-medium text-ink">{item.topic}</span>
+          </span>
+          <span className="truncate pl-1 text-xs text-ink-faint">
+            {item.category}
+            {date ? ` · ${date}` : ''}
+          </span>
         </span>
-        <span className="min-w-0 truncate text-left text-xs text-ink-faint">{date ?? '—'}</span>
         <span
           aria-hidden
-          className="text-sm text-ink-faint transition-transform group-hover:translate-x-0.5"
+          className="shrink-0 text-sm text-ink-faint transition-transform group-hover:translate-x-0.5"
         >
           →
         </span>
@@ -165,6 +173,33 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
           ))}
         </ul>
       )}
+
+      
+      {!panel.isLoading && !panel.isError && panel.totalPages > 1 ? (
+        <div className="flex items-center justify-between">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={panel.page <= 1}
+            onClick={() => panel.setPage(panel.page - 1)}
+          >
+            {STR.review.prevPage}
+          </Button>
+          <span className="tabular text-xs text-ink-faint">
+            {panel.page} / {panel.totalPages}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={panel.page >= panel.totalPages}
+            onClick={() => panel.setPage(panel.page + 1)}
+          >
+            {STR.review.nextPage}
+          </Button>
+        </div>
+      ) : null}
 
       <div className="flex items-center gap-3 border-t border-border pt-4">
         <Button type="button" disabled={panel.dueLoading || panel.dueCount === 0} onClick={onStart}>
