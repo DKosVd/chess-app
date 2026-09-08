@@ -5,7 +5,8 @@ import { RouteLoading } from '@/components/route-loading';
 import { useTier } from '@/features/profile/use-profile';
 import { PositionPlayer } from '@/features/session/position-player';
 import { usePickPanel } from '@/features/session/use-pick-panel';
-import { useSessionFlow, type SessionMode } from '@/features/session/use-session-flow';
+import { useSessionFlow } from '@/features/session/use-session-flow';
+import { DailyTrainer } from '@/features/plan/daily-trainer';
 import {
   FREE_TRAINING_CATEGORIES,
   SESSION_VOLUMES,
@@ -174,8 +175,8 @@ function TrainingRoomHeader({ isDaily }: { isDaily: boolean }) {
 }
 
 
-function TrainingRoomBody({ mode }: { mode: SessionMode }) {
-  const flow = useSessionFlow(mode);
+function TrainingSessionBody() {
+  const flow = useSessionFlow();
   const tier = useTier();
 
   const categories = tier === 'FREE' ? FREE_TRAINING_CATEGORIES : TRAINING_CATEGORIES;
@@ -217,14 +218,29 @@ function TrainingRoomBody({ mode }: { mode: SessionMode }) {
 }
 
 
+function DailySessionBody({ themeId }: { themeId: string | null }) {
+  if (!themeId) {
+    return <p className="max-w-xl text-sm text-ink-muted">{STR.daily.missing}</p>;
+  }
+  return <DailyTrainer themeId={themeId} />;
+}
+
+
+function TrainingRoomBody({ isDaily, themeId }: { isDaily: boolean; themeId: string | null }) {
+  return isDaily ? <DailySessionBody themeId={themeId} /> : <TrainingSessionBody />;
+}
+
+
 export function TrainingRoomPage() {
   const search = useSearch();
-  const isDaily = new URLSearchParams(search).get('mode') === 'daily';
+  const params = new URLSearchParams(search);
+  const isDaily = params.get('mode') === 'daily';
+  const themeId = params.get('themeId');
 
   return (
     <div className="flex flex-col gap-6 py-4 sm:py-6">
       <TrainingRoomHeader isDaily={isDaily} />
-      <TrainingRoomBody mode={isDaily ? 'daily' : 'training'} />
+      <TrainingRoomBody isDaily={isDaily} themeId={themeId} />
     </div>
   );
 }

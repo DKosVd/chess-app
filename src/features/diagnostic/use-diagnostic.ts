@@ -9,7 +9,7 @@ import { diagnosticResultQueryOptions } from './queries';
 
 
 export function useDiagnosticPage() {
-  const flow = useSessionFlow('diagnostic');
+  const flow = useSessionFlow();
   const userId = useAuthStore((s) => s.user?.id);
 
   const [skipConfirm, setSkipConfirm] = useState(false);

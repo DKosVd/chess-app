@@ -172,26 +172,31 @@ function PlanBody({ plan }: { plan: DailyPlan }) {
     <>
       <ul className="flex flex-col gap-2">
         {plan.blocks.map((block) => (
-          <li
-            key={block.topic}
-            className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2"
-          >
-            <span className="text-sm text-ink">{block.topic}</span>
-            <span className="tabular text-sm text-ink-muted">
-              {block.positionIds.length} {STR.home.labels.planned}
-            </span>
+          <li key={block.themeId}>
+            <Link
+              href={`${ROUTES.trainingRoom}?mode=daily&themeId=${encodeURIComponent(block.themeId)}`}
+              aria-label={block.topic}
+              className="group flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2 transition-colors hover:border-border-strong hover:bg-surface-2"
+            >
+              <span className="truncate text-sm font-medium text-ink">{block.topic}</span>
+              <span className="flex shrink-0 items-center gap-3">
+                <span className="tabular text-sm text-ink-muted">
+                  {block.done}/{block.coreCount}
+                </span>
+                <span
+                  aria-hidden
+                  className="text-sm text-ink-faint transition-transform group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </span>
+            </Link>
           </li>
         ))}
       </ul>
       <p className="text-sm text-ink-muted">
-        {plan.plannedCount} {STR.home.labels.planned} · {plan.date}
+        {plan.done}/{plan.plannedCount} {STR.home.labels.planned} · {plan.date}
       </p>
-      <Link
-        href={`${ROUTES.trainingRoom}?mode=daily`}
-        className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-      >
-        {STR.home.planStart}
-      </Link>
     </>
   );
 }

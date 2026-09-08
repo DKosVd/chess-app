@@ -324,7 +324,7 @@ function ReviewSummaryPanel({
 function ReviewBody() {
   const { user } = useAuth();
   const tier = useTier();
-  const flow = useSessionFlow('review');
+  const flow = useSessionFlow();
   const userId = user?.id;
   const isFree = tier === 'FREE';
 

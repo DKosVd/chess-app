@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { sessionApi } from '@/api/session';
 import { reviewApi } from '@/api/review';
@@ -10,8 +10,11 @@ import { progressKeys } from '@/features/progress/queries';
 import { reviewKeys } from '@/features/review/queries';
 import { diagnosticKeys } from '@/features/diagnostic/queries';
 
-export type SessionMode = 'training' | 'daily' | 'review' | 'diagnostic';
+export type SessionMode = 'training' | 'review' | 'diagnostic';
 export type FlowPhase = 'picking' | 'starting' | 'running' | 'summary';
+
+
+
 
 export interface SessionSummary {
   total: number;
@@ -20,11 +23,11 @@ export interface SessionSummary {
 }
 
 
-export function useSessionFlow(mode: SessionMode) {
+export function useSessionFlow() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const [phase, setPhase] = useState<FlowPhase>(mode === 'daily' ? 'starting' : 'picking');
+  const [phase, setPhase] = useState<FlowPhase>('picking');
   const [session, setSession] = useState<Session | null>(null);
   const [index, setIndex] = useState(0);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
@@ -51,18 +54,6 @@ export function useSessionFlow(mode: SessionMode) {
     [],
   );
 
-  const startDaily = useCallback(async () => {
-    setPhase('starting');
-    attemptsRef.current = [];
-    const s = await sessionApi.startDailySession();
-    sessionRef.current = s;
-    indexRef.current = 0;
-    setSession(s);
-    setIndex(0);
-    setPhase('running');
-  }, []);
-
-  
   const startReview = useCallback(async () => {
     setPhase('starting');
     attemptsRef.current = [];
@@ -103,13 +94,7 @@ export function useSessionFlow(mode: SessionMode) {
   }, []);
 
   
-  const autoStartedRef = useRef(false);
-  useEffect(() => {
-    if (mode === 'daily' && !autoStartedRef.current) {
-      autoStartedRef.current = true;
-      void startDaily();
-    }
-  }, [mode, startDaily]);
+  
 
   const complete = useCallback(async () => {
     const s = sessionRef.current;
@@ -158,13 +143,13 @@ export function useSessionFlow(mode: SessionMode) {
   );
 
   const backHome = useCallback(() => {
-    setPhase(mode === 'daily' ? 'starting' : 'picking');
+    setPhase('picking');
     setSession(null);
     setIndex(0);
     setSummary(null);
     attemptsRef.current = [];
     sessionRef.current = null;
-  }, [mode]);
+  }, []);
 
   return {
     phase,
@@ -174,7 +159,6 @@ export function useSessionFlow(mode: SessionMode) {
     summary,
     skipping,
     startTraining,
-    startDaily,
     startReview,
     startDiagnostic,
     skipDiagnostic,
