@@ -11,6 +11,8 @@ interface BoardPrefsStoreState {
   
   init: (userId: string) => void;
   
+  applyServer: (userId: string, prefs: BoardPrefs) => void;
+  
   patch: (userId: string, patch: Partial<BoardPrefs>) => void;
   
   clear: () => void;
@@ -27,6 +29,17 @@ export const useBoardPrefsStore = create<BoardPrefsStoreState>()(
           if (state.userId === userId) return state;
           const cached = readBoardPrefsCache(userId);
           return { userId, prefs: cached ?? { ...DEFAULT_BOARD_PREFS } };
+        });
+      },
+
+      
+      
+      
+      applyServer: (userId, prefs) => {
+        set((state) => {
+          if (state.userId !== userId && state.userId !== null) return state;
+          writeBoardPrefsCache(userId, prefs);
+          return { userId, prefs };
         });
       },
 
