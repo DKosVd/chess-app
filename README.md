@@ -34,8 +34,10 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Dev по умолчанию работает **на моках**: `VITE_USE_MOCKS=1` включён в закоммиченном
-`.env.development` (локально можно переопределить через `.env`, скопировав `.env.example`).
+Конфиг окружения — локальный `.env` (gitignored; шаблон — `.env.example`).
+По умолчанию из шаблона dev работает **на моках** (`VITE_USE_MOCKS=1`). Для реального
+бэка/стенда задайте в своём `.env`: `VITE_USE_MOCKS=0` и `VITE_API_PROXY_TARGET=<адрес>`
+(адреса внутренних стендов в репозиторий не коммитим).
 
 ### Демо-аккаунты
 
@@ -48,16 +50,21 @@ Dev по умолчанию работает **на моках**: `VITE_USE_MOCK
 | `pro-student@chess.local` | PRO | премиум-курсы без ограничений |
 | `editor@chess.local` | PRO (ADMIN + CONTENT_EDITOR) | админка (вне MVP, префикс `/admin`) |
 
+`free@chess.local` есть в моках; на реальном стенде FREE-путь — через регистрацию.
+
+
 ## Переменные окружения
 
 Все переменные — `VITE_`-префикс (попадают в клиент только так). Пример — `.env.example`.
 
 | Переменная | По умолчанию | Назначение |
 |---|---|---|
-| `VITE_USE_MOCKS` | — | `1` — MSW перехватывает `/api/v1/*` (dev на моках); `0`/пусто — запросы на реальный бэк |
-| `VITE_API_PROXY_TARGET` | `http://localhost:8080` | target vite-proxy для `/api` при живом бэке |
+| `VITE_USE_MOCKS` | — (шаблон `.env.example`: 1) | `1` — MSW перехватывает `/api/v1/*` (dev на моках); `0`/пусто — запросы на реальный бэк |
+| `VITE_API_PROXY_TARGET` | `http://localhost:8080` | target vite-proxy для `/api` при живом бэке; адрес стенда — только в локальном `.env` |
 
 ## Скрипты
+
+Требуется **Node >= 24** (см. `.nvmrc`; скрипты используют type-stripping).
 
 ```bash
 npm run dev           # dev-сервер (моки по умолчанию)
@@ -68,14 +75,15 @@ npm run lint          # oxlint (config: .oxlintrc.json)
 npm run lint:fix      # oxlint --fix
 npm run format        # oxfmt — форматирование в месте (config: .oxfmtrc.json)
 npm run format:check  # oxfmt --check (CI/локальная проверка)
+npm run check:fast    # lint + format:check + typecheck (гейт перед коммитом)
+npm run check         # check:fast + build + npm audit (полный локальный гейт)
 ```
 
 Форматтер настроен на `singleQuote` + `trailingComma: all`; документы (`.md`) и
-`openapi.yaml` oxfmt не трогает (в игнорах). Проверка качества перед коммитом:
+`openapi.yaml` oxfmt не трогает (в игнорах).
 
-```bash
-npm run lint && npm run format:check && npm run typecheck && npm run build
-```
+**Pre-commit:** husky запускает `npm run check:fast` перед каждым коммитом
+(зависимости ставятся через `npm install`, хук подхватывается сам).
 
 ## Структура
 
@@ -87,7 +95,8 @@ src/
   mocks/               # MSW: handlers + in-memory state + сид-данные
   pages/               # страницы-маршруты (тонкие: Header + Body)
   components/          # app-shell, route-loading, error-boundary, ui (shadcn)
-  ui/strings.ts        # все UI-строки (RU, готовность к i18n)
+  ui/strings.json      # все UI-строки (RU; файл данных, правки в PR без кода)
+  ui/strings.ts        # реэкспорт STR (готовность к i18n)
   routes.ts            # единый источник маршрутов
   constants.ts         # общие константы
 ```
@@ -97,11 +106,11 @@ src/
 
 ## Моки и реальный бэк
 
-- **Dev-моки (по умолчанию):** `VITE_USE_MOCKS=1` → `src/mocks/browser.ts` поднимает MSW
-  и перехватывает `/api/v1/*` до восстановления сессии. Состояние — in-memory в
-  `src/mocks/state/*`, сиды — в `src/mocks/data/*` (валидация: `node scripts/validate-catalog.ts`).
-- **Реальный бэк:** `VITE_USE_MOCKS` = пусто/`0` и включённый proxy (`/api` →
-  `VITE_API_PROXY_TARGET`). CORS на бэке нет — ходим только через vite proxy.
+- **Dev-моки:** `VITE_USE_MOCKS=1` (в локальном `.env`, шаблон `.env.example`) →
+  `src/mocks/browser.ts` поднимает MSW и перехватывает `/api/v1/*` до восстановления сессии.
+  Состояние — in-memory в `src/mocks/state/*`, сиды — в `src/mocks/data/*` (валидация: `node scripts/validate-catalog.ts`).
+- **Реальный бэк:** `VITE_USE_MOCKS=0` и включённый proxy (`/api` →
+  `VITE_API_PROXY_TARGET`, адрес — в локальном `.env`). CORS на бэке нет — ходим только через vite proxy.
 - **Прод:** в сборке worker моков не остаётся — vite-плагин `exclude-msw-worker-from-build`
   удаляет `dist/mockServiceWorker.js` после `closeBundle`.
 

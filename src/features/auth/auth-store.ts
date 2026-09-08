@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { devtools } from 'zustand/middleware';
 import { authApi, type AuthTokens, type User } from '@/api/auth';
 import type { LoginInput, RegisterInput } from '@/api/auth';
 
@@ -58,26 +59,32 @@ function dropSession(): void {
   useAuthStore.setState({ user: null, status: 'guest' });
 }
 
-export const useAuthStore = create<AuthStoreState>()(() => ({
-  status: 'loading',
-  user: null,
+export const useAuthStore = create<AuthStoreState>()(
+  devtools(
+    () => ({
+      status: 'loading',
+      user: null,
 
-  login: async (input) => {
-    const tokens = await authApi.login(input);
-    const me = await authApi.me(tokens.accessToken);
-    setSession(tokens, me);
-  },
+      login: async (input) => {
+        const tokens = await authApi.login(input);
+        const me = await authApi.me(tokens.accessToken);
+        setSession(tokens, me);
+      },
 
-  register: async (input) => {
-    const tokens = await authApi.register(input);
-    const me = await authApi.me(tokens.accessToken);
-    setSession(tokens, me);
-  },
+      register: async (input) => {
+        const tokens = await authApi.register(input);
+        const me = await authApi.me(tokens.accessToken);
+        setSession(tokens, me);
+      },
 
-  logout: () => {
-    dropSession();
-  },
-}));
+      logout: () => {
+        dropSession();
+      },
+    }),
+    
+    { name: 'auth-store', enabled: import.meta.env.DEV },
+  ),
+);
 
 
 export async function refreshUser(): Promise<void> {
