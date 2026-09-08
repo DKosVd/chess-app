@@ -18,14 +18,11 @@ interface AuthStoreState {
 
 
 async function establishSession(): Promise<User> {
-  const me = await authApi.me();
-  try {
-    const profile = await profileApi.get();
-    useProfileStore.getState().setProfile(profile);
-  } catch {
-    
-    useProfileStore.getState().setProfile(null);
-  }
+  const mePromise = authApi.me();
+  const profilePromise = profileApi.get().catch(() => null);
+  const me = await mePromise;
+  const profile = await profilePromise;
+  useProfileStore.getState().setProfile(profile);
   return me;
 }
 
