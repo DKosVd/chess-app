@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { reviewApi, type ReviewFilter } from '@/api/review';
 import { useProgress } from '@/features/progress/use-progress';
-import { reviewKeys, reviewListQueryOptions } from './queries';
+import { reviewKeys, reviewListQueryOptions, REVIEW_PAGE_SIZE } from './queries';
 
 
 export function useReviewList(filter: ReviewFilter, userId: string | undefined, page = 1) {
@@ -53,7 +53,7 @@ export function useReviewPanel(userId: string | undefined) {
   const favourite = useReviewFavorite(userId);
   const progress = useProgress(userId);
 
-  const totalPages = Math.max(1, Math.ceil(list.total / 20));
+  const totalPages = Math.max(1, Math.ceil(list.total / REVIEW_PAGE_SIZE));
 
   const changeFilter = (next: ReviewFilter) => {
     setFilter(next);

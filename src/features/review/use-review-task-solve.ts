@@ -10,10 +10,5 @@ export function useReviewTaskSolve(position: Position) {
 
   const solved = finished !== null && finished.result !== 'SKIPPED';
 
-  
-  const submit = () => {
-    
-  };
-
-  return { ...solver, finished, solved, submit };
+  return { ...solver, finished, solved };
 }
