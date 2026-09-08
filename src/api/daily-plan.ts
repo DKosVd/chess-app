@@ -1,4 +1,5 @@
 import { request } from '@/lib/api';
+import type { Position, SessionAttempt } from '@/api/session';
 
 
 export interface DailyPlanBlock {
@@ -32,8 +33,27 @@ export interface DailyPlan {
   completedPositionIds: string[];
 }
 
+
+export interface NextTaskResponse {
+  themeId: string;
+  themeCode: string;
+  themeName: string;
+  position: Position;
+}
+
 export const dailyPlanApi = {
+  
   async get(): Promise<DailyPlan> {
     return request<DailyPlan>('/plans/daily');
+  },
+
+  
+  async next(themeId: string): Promise<NextTaskResponse> {
+    return request<NextTaskResponse>(`/tasks/next?themeId=${encodeURIComponent(themeId)}`);
+  },
+
+  
+  async recordAttempt(attempt: SessionAttempt): Promise<void> {
+    await request<void>('/attempts', { method: 'POST', body: attempt });
   },
 };

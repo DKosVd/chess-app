@@ -54,7 +54,7 @@ export function useSessionFlow(mode: SessionMode) {
   const startDaily = useCallback(async () => {
     setPhase('starting');
     attemptsRef.current = [];
-    const s = await sessionApi.startDailyPlan();
+    const s = await sessionApi.startDailySession();
     sessionRef.current = s;
     indexRef.current = 0;
     setSession(s);

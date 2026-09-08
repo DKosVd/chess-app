@@ -80,9 +80,10 @@ export const sessionApi = {
   },
 
   
-  async startDailyPlan(): Promise<Session> {
-    return request<Session>('/plans/daily/start', {
+  async startDailySession(): Promise<Session> {
+    return request<Session>('/sessions', {
       method: 'POST',
+      body: { type: 'DAILY_PLAN' },
     });
   },
 
