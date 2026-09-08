@@ -133,24 +133,6 @@ function DailyTrainerBody({ themeId }: { themeId: string }) {
 }
 
 
-export function DailyTrainer({ themeId, themeName }: { themeId: string; themeName?: string }) {
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="font-mono text-xs tracking-[0.18em] text-ink-faint uppercase">
-            {STR.session.dailyTitle}
-          </p>
-          <h2 className="text-lg font-semibold tracking-tight text-ink">{themeName}</h2>
-        </div>
-        <a
-          href={ROUTES.home}
-          className="shrink-0 text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
-        >
-          {STR.session.backHome}
-        </a>
-      </div>
-      <DailyTrainerBody themeId={themeId} />
-    </div>
-  );
+export function DailyTrainer({ themeId }: { themeId: string }) {
+  return <DailyTrainerBody themeId={themeId} />;
 }
