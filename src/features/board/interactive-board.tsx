@@ -43,7 +43,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         options={{
           position: fen,
           boardOrientation: orientation,
-          allowDrawingArrows: false,
           showNotation,
           
           
