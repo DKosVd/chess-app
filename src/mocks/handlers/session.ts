@@ -1,10 +1,12 @@
 import { http, HttpResponse } from 'msw';
 import type { SessionAttempt } from '@/api/session';
 import { ApiError } from '@/lib/api';
+import { HTTP_STATUS } from '@/constants';
+import { DEMO_POSITIONS } from '@/mocks/data/positions';
 import {
   completeSession,
+  createSession,
   demoPositionOr404,
-  startDailyPlanSession,
   startTrainingRoomSession,
 } from '@/mocks/state/sessions';
 import { UNAUTHORIZED, jsonError } from './helpers';
@@ -19,10 +21,29 @@ export const sessionHandlers = [
     return HttpResponse.json(startTrainingRoomSession(userId));
   }),
 
-  http.post('/api/v1/plans/daily/start', ({ request }) => {
+  http.post('/api/v1/sessions', async ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    return HttpResponse.json(startDailyPlanSession(userId));
+    const body = (await request.json().catch(() => ({}))) as { type?: string };
+    if (body.type === 'DAILY_PLAN') {
+      
+      return HttpResponse.json(createSession(userId, 'DAILY_PLAN', []));
+    }
+    return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unsupported session type');
+  }),
+
+  http.get('/api/v1/tasks/next', ({ request }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    const url = new URL(request.url);
+    const themeId = url.searchParams.get('themeId') ?? '';
+    const position = DEMO_POSITIONS[0];
+    return HttpResponse.json({
+      themeId,
+      themeCode: 'tactics',
+      themeName: 'Тактика',
+      position,
+    });
   }),
 
   http.get('/api/v1/positions/:positionId', ({ request, params }) => {
