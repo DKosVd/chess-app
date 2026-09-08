@@ -2,12 +2,13 @@ import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
-import type { ReviewStatus } from '@/api/review';
+import type { ReviewItem, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
-import { REVIEW_FILTERS } from '@/features/review/constants';
-import { useReviewFavorite, useReviewPanel, type ReviewRow } from '@/features/review/use-review';
+import { REVIEW_FILTERS, reviewPositionHref } from '@/features/review/constants';
+import { ReviewLiteGate } from '@/features/review/review-lite-gate';
+import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
 import { useReviewSummary, type ReviewSummaryRow } from '@/features/review/use-review-summary';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -22,7 +23,7 @@ const STATUS_TONE: Record<ReviewStatus, string> = {
 };
 
 
-function reviewDate(row: ReviewRow): string | null {
+function reviewDate(row: ReviewItem): string | null {
   return (row.nextReviewAt ?? row.masteredAt)?.slice(0, 10) ?? null;
 }
 
@@ -70,26 +71,6 @@ function ReviewHeader() {
 }
 
 
-function ReviewLiteGate() {
-  return (
-    <Card className="max-w-xl border-dashed border-border-strong">
-      <CardHeader>
-        <CardTitle>{STR.review.liteGateTitle}</CardTitle>
-        <CardDescription>{STR.review.liteGateText}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Link
-          href={ROUTES.billing}
-          className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-        >
-          {STR.review.liteGateCta}
-        </Link>
-      </CardContent>
-    </Card>
-  );
-}
-
-
 function ReviewPanelHeader() {
   return (
     <CardHeader>
@@ -101,35 +82,39 @@ function ReviewPanelHeader() {
 
 
 function ReviewRowItem({
-  row,
+  item,
   pending,
   onToggleFavourite,
 }: {
-  row: ReviewRow;
+  item: ReviewItem;
   pending: boolean;
   onToggleFavourite: () => void;
 }) {
-  const date = reviewDate(row);
+  const date = reviewDate(item);
   return (
-    <li className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2">
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="truncate text-sm font-medium text-ink">{row.position.topic}</p>
-        <p className="text-xs text-ink-faint">
-          {row.position.category}
-          {date ? ` · ${date}` : ''}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
+    <li className="flex items-center gap-2">
+      <Link
+        href={reviewPositionHref(item.positionId)}
+        aria-label={STR.review.openTask}
+        className="group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2 transition-colors hover:border-border-strong hover:bg-surface-2"
+      >
         <span
           className={cn(
-            'rounded-md border px-2 py-0.5 text-xs font-medium',
-            STATUS_TONE[row.reviewStatus],
+            'shrink-0 rounded-md border px-2 py-0.5 text-xs font-medium',
+            STATUS_TONE[item.reviewStatus],
           )}
         >
-          {STR.review.status[row.reviewStatus]}
+          {STR.review.status[item.reviewStatus]}
         </span>
-        <FavouriteButton active={row.savedByUser} pending={pending} onToggle={onToggleFavourite} />
-      </div>
+        <span className="min-w-0 truncate text-left text-xs text-ink-faint">{date ?? '—'}</span>
+        <span
+          aria-hidden
+          className="text-sm text-ink-faint transition-transform group-hover:translate-x-0.5"
+        >
+          →
+        </span>
+      </Link>
+      <FavouriteButton active={item.savedByUser} pending={pending} onToggle={onToggleFavourite} />
     </li>
   );
 }
@@ -169,12 +154,12 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
         <p className="text-sm text-ink-muted">{STR.review.empty}</p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {panel.rows.map((row) => (
+          {panel.rows.map((item) => (
             <ReviewRowItem
-              key={row.positionId}
-              row={row}
-              pending={panel.favouritePendingId === row.positionId}
-              onToggleFavourite={() => panel.toggleFavourite(row.positionId)}
+              key={item.positionId}
+              item={item}
+              pending={panel.favouritePendingId === item.positionId}
+              onToggleFavourite={() => panel.toggleFavourite(item.positionId)}
             />
           ))}
         </ul>

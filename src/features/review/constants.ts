@@ -1,4 +1,5 @@
 import type { ReviewFilter } from '@/api/review';
+import { ROUTES } from '@/routes';
 
 
 export const REVIEW_FILTERS: ReviewFilter[] = [
@@ -9,3 +10,8 @@ export const REVIEW_FILTERS: ReviewFilter[] = [
   'MASTERED',
   'FAVORITES',
 ];
+
+
+export function reviewPositionHref(positionId: string): string {
+  return ROUTES.reviewPosition.replace(':positionId', positionId);
+}

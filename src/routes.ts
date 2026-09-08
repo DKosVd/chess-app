@@ -6,6 +6,7 @@ export const ROUTES = {
   onboardingFree: '/onboarding/free',
   trainingRoom: '/training-room',
   review: '/review',
+  reviewPosition: '/review/:positionId',
   challenge: '/challenge',
   billing: '/billing',
   settings: '/settings',

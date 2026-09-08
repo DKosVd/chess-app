@@ -1,34 +1,19 @@
 import { useState } from 'react';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { reviewApi, type ReviewFilter, type ReviewItem } from '@/api/review';
-import type { Position } from '@/api/session';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { reviewApi, type ReviewFilter } from '@/api/review';
 import { useProgress } from '@/features/progress/use-progress';
-import { positionQueryOptions } from '@/features/session/queries';
 import { reviewKeys, reviewListQueryOptions } from './queries';
-
-
-export interface ReviewRow extends ReviewItem {
-  position: Position;
-}
 
 
 export function useReviewList(filter: ReviewFilter, userId: string | undefined) {
   const itemsQuery = useQuery(reviewListQueryOptions(userId, filter));
 
-  const items = itemsQuery.data ?? [];
-  const positionQueries = useQueries({
-    queries: items.map((item) => positionQueryOptions(item.positionId)),
-  });
-
-  const rows: ReviewRow[] = items
-    .map((item, i) => ({ item, position: positionQueries[i]?.data }))
-    .filter((r): r is { item: ReviewItem; position: Position } => r.position !== undefined)
-    .map(({ item, position }) => ({ ...item, position }));
-
-  const isLoading = itemsQuery.isLoading || positionQueries.some((q) => q.isLoading);
-  const isError = itemsQuery.isError || positionQueries.some((q) => q.isError);
-
-  return { rows, isLoading, isError, refetch: itemsQuery.refetch };
+  return {
+    items: itemsQuery.data ?? [],
+    isLoading: itemsQuery.isLoading,
+    isError: itemsQuery.isError,
+    refetch: itemsQuery.refetch,
+  };
 }
 
 
@@ -69,7 +54,7 @@ export function useReviewPanel(userId: string | undefined) {
   return {
     filter,
     setFilter,
-    rows: list.rows,
+    rows: list.items,
     isLoading: list.isLoading,
     isError: list.isError,
     refetch: list.refetch,

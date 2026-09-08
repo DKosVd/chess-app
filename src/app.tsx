@@ -24,6 +24,9 @@ const TrainingRoomPage = lazy(() =>
 const ReviewPage = lazy(() =>
   import('@/pages/review-page').then((m) => ({ default: m.ReviewPage })),
 );
+const ReviewPositionPage = lazy(() =>
+  import('@/pages/review-position-page').then((m) => ({ default: m.ReviewPositionPage })),
+);
 const ChallengePage = lazy(() =>
   import('@/pages/challenge-page').then((m) => ({ default: m.ChallengePage })),
 );
@@ -88,6 +91,13 @@ export function App() {
             {() => (
               <RequireAuth>
                 <ReviewPage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.reviewPosition}>
+            {() => (
+              <RequireAuth>
+                <ReviewPositionPage />
               </RequireAuth>
             )}
           </Route>
