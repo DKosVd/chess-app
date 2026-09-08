@@ -12,7 +12,6 @@ import {
   type TimeBudget,
 } from '@/features/onboarding/constants';
 import { markOnboardingDone } from '@/features/onboarding/onboarding-status';
-import { markGroupKnown } from '@/features/diagnostic/diagnostic-status';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
@@ -98,8 +97,6 @@ export function useOnboardingForm() {
       });
       if (user) {
         markOnboardingDone(user.id);
-        
-        if (ratingValue !== null) markGroupKnown(user.id);
       }
       navigate(ROUTES.home);
     } catch {

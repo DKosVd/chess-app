@@ -13,6 +13,5 @@ export const ROUTES = {
   
   catalog: '/catalog',
   course: '/catalog/courses/:id',
-  diagnostic: '/diagnostic',
   stats: '/stats',
 } as const;

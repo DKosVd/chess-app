@@ -1,12 +1,6 @@
 import { request } from '@/lib/api';
 
-export type SessionType =
-  | 'DAILY_PLAN'
-  | 'TRAINING_ROOM'
-  | 'REVIEW'
-  | 'DAILY_CHALLENGE'
-  | 'DIAGNOSTIC'
-  | 'COURSE';
+export type SessionType = 'DAILY_PLAN' | 'TRAINING_ROOM' | 'REVIEW' | 'DAILY_CHALLENGE' | 'COURSE';
 
 export type PositionResult =
   | 'SOLVED'

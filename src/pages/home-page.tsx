@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import type { DailyPlan } from '@/api/daily-plan';
 import { useAuth } from '@/features/auth/use-auth';
 import { isOnboardingDone } from '@/features/onboarding/onboarding-status';
-import { isGroupKnown } from '@/features/diagnostic/diagnostic-status';
 import { useProgress } from '@/features/progress/use-progress';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { useDailyPlan } from '@/features/plan/use-daily-plan';
@@ -223,9 +222,6 @@ export function HomePage() {
   const tier = useTier();
   const isLite = tier !== 'FREE';
   const showOnboardingPin = tier === 'FREE' && !isOnboardingDone(user?.id ?? '');
-  
-  const showDiagnosticPin =
-    Boolean(user) && isOnboardingDone(user?.id ?? '') && !isGroupKnown(user?.id);
 
   return (
     <HomeCardFrame>
@@ -247,23 +243,6 @@ export function HomePage() {
           </CardContent>
         </Card>
       )}
-
-      {showDiagnosticPin ? (
-        <Card className="border-dashed border-border-strong">
-          <CardHeader>
-            <CardTitle>{STR.diagnostic.homePinTitle}</CardTitle>
-            <CardDescription>{STR.diagnostic.homePinText}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Link
-              href={ROUTES.diagnostic}
-              className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-            >
-              {STR.diagnostic.homePinCta}
-            </Link>
-          </CardContent>
-        </Card>
-      ) : null}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-6">
