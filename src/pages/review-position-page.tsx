@@ -1,9 +1,9 @@
 import { Link, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import { useAuth } from '@/features/auth/use-auth';
 import { ReviewLiteGate } from '@/features/review/review-lite-gate';
+import { ReviewTaskPlayer } from '@/features/review/review-task-player';
 import { usePosition } from '@/features/session/use-position';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -20,20 +20,6 @@ function ReviewPositionHeader() {
         ← {STR.review.toList}
       </Link>
     </div>
-  );
-}
-
-
-function SolvePanel() {
-  return (
-    <Card className="max-w-xl">
-      <CardContent className="flex flex-col items-start gap-2 pt-6">
-        <Button type="button" size="lg" disabled>
-          {STR.review.solve}
-        </Button>
-        <p className="text-xs text-ink-faint">{STR.review.solveSoon}</p>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -72,7 +58,7 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
           <p className="mt-1 text-sm text-ink-muted">{position.questionDescription}</p>
         )}
       </div>
-      <SolvePanel />
+      <ReviewTaskPlayer key={position.id} position={position} />
     </div>
   );
 }
