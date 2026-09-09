@@ -22,6 +22,14 @@
     "footer": "Тренируйся короткими сессиями — рейтинг растёт от регулярности.",
     "userAria": "Пользователь"
   },
+  "board": {
+    "promotion": "Превращение пешки",
+    "promotionQueen": "Ферзь",
+    "promotionRook": "Ладья",
+    "promotionBishop": "Слон",
+    "promotionKnight": "Конь",
+    "promotionCancel": "Отмена"
+  },
   "home": {
     "kicker": "Ежедневная тренировка",
     "title": "Твоя доска ждёт хода",

@@ -1,6 +1,7 @@
 import { memo, useMemo, type CSSProperties } from 'react';
 import { Chessboard, ChessboardProvider } from 'react-chessboard';
-import { kingInCheckSquare } from './chess-utils';
+import { PromotionPicker } from './promotion-picker';
+import { kingInCheckSquare, type PromotionPiece, type Side } from './chess-utils';
 import { BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE, HIGHLIGHT } from './constants';
 import { cn } from '@/lib/cn';
 
@@ -19,6 +20,12 @@ export interface InteractiveBoardProps {
   
   onSquareClick?: (square: string, pieceType: string | null) => void;
   
+  promotion?: { color: Side } | null;
+  
+  onPromotionPick?: (piece: PromotionPiece) => void;
+  
+  onPromotionCancel?: () => void;
+  
   className?: string;
 }
 
@@ -31,6 +38,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   showNotation = true,
   onPieceDrop,
   onSquareClick,
+  promotion,
+  onPromotionPick,
+  onPromotionCancel,
   className,
 }: InteractiveBoardProps) {
   
@@ -54,7 +64,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   return (
     <div
       className={cn(
-        'w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong',
+        'relative w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong',
         className,
       )}
     >
@@ -78,6 +88,15 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       >
         <Chessboard />
       </ChessboardProvider>
+
+      
+      {promotion && onPromotionPick ? (
+        <PromotionPicker
+          color={promotion.color}
+          onPick={onPromotionPick}
+          onCancel={onPromotionCancel ?? (() => undefined)}
+        />
+      ) : null}
     </div>
   );
 });

@@ -182,8 +182,18 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   total: number;
   onDone: (result: 'correct' | 'wrong') => void;
 }) {
-  const { fen, phase, feedback, wrongSan, squareStyles, makeDrop, selectSquare } =
-    useChallengePuzzle(puzzle, onDone);
+  const {
+    fen,
+    phase,
+    feedback,
+    wrongSan,
+    squareStyles,
+    makeDrop,
+    selectSquare,
+    promotion,
+    pickPromotion,
+    cancelPromotion,
+  } = useChallengePuzzle(puzzle, onDone);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
   
@@ -209,6 +219,9 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
         showNotation={prefs.showNotation}
         onPieceDrop={makeDrop}
         onSquareClick={selectSquare}
+        promotion={promotion}
+        onPromotionPick={pickPromotion}
+        onPromotionCancel={cancelPromotion}
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">

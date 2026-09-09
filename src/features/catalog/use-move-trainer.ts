@@ -179,6 +179,9 @@ export function useMoveTrainer(
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,
     selectSquare: input.selectSquare,
+    promotion: input.pendingPromotion,
+    pickPromotion: input.promote,
+    cancelPromotion: input.cancelPromotion,
     revealMove,
     reset,
   };

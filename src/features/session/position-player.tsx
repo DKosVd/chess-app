@@ -55,6 +55,9 @@ function PositionBoardBody({
     moveHistory,
     makeDrop,
     selectSquare,
+    promotion,
+    pickPromotion,
+    cancelPromotion,
     hintPiece,
     hintMove,
     skip,
@@ -81,6 +84,9 @@ function PositionBoardBody({
         showNotation={prefs.showNotation}
         onPieceDrop={makeDrop}
         onSquareClick={selectSquare}
+        promotion={promotion}
+        onPromotionPick={pickPromotion}
+        onPromotionCancel={cancelPromotion}
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">

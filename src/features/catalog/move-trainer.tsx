@@ -94,6 +94,9 @@ function MoveTrainerBody({
         showNotation={prefs.showNotation}
         onPieceDrop={trainer.makeDrop}
         onSquareClick={trainer.selectSquare}
+        promotion={trainer.promotion}
+        onPromotionPick={trainer.pickPromotion}
+        onPromotionCancel={trainer.cancelPromotion}
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-80">

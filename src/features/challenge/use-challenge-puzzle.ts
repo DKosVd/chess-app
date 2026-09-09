@@ -83,5 +83,8 @@ export function useChallengePuzzle(position: Position, onDone: (result: PuzzleRe
     makeDrop: input.makeDrop,
     makeMove,
     selectSquare: input.selectSquare,
+    promotion: input.pendingPromotion,
+    pickPromotion: input.promote,
+    cancelPromotion: input.cancelPromotion,
   };
 }

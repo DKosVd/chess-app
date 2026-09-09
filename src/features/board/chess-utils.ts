@@ -128,3 +128,18 @@ export function kingInCheckSquare(fen: string): string | null {
   }
   return null;
 }
+
+
+export type PromotionPiece = 'q' | 'r' | 'b' | 'n';
+
+
+export function needsPromotion(fen: string, from: string, to: string): boolean {
+  try {
+    const chess = new Chess(fen);
+    return chess
+      .moves({ square: from as Square, verbose: true })
+      .some((m) => m.to === to && m.flags.includes('p'));
+  } catch {
+    return false;
+  }
+}
