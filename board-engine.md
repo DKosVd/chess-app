@@ -24,9 +24,10 @@
 |---|---|---|
 | `chess-utils.ts` | чистые функции, без React | `parseUci`, `playOn` (мутирует инстанс), `play(fen,uci)` → `{move,san,fen}\|null`, `uciToSan`, `promotionFor`, `turnOf`, `legalTargets`, типы `Side`/`ParsedUci`/`PlayedMove` |
 | `use-chess-game.ts` | **владелец позиции** | живой `Chess` в ref, реактивен только `fen`; `play`/`tryMove`/`setPosition`/`legalTargetsFrom`/`pieceAt`, `sanHistory`/`moveHistory` |
-| `use-board-input.ts` | интерактив | клик-ход (`selectSquare`), drag (`makeDrop`), выделение и `squareStyles`; настраивается через `onMove` и `targetsFor` |
-| `constants.ts` | тема | цвета клеток (`BOARD_LIGHT_SQUARE`/`BOARD_DARK_SQUARE`), цвета подсветок `HIGHLIGHT` |
-| `interactive-board.tsx` | единственная доска | `ChessboardProvider + Chessboard`, memo; пропсы `{fen, orientation?, squareStyles?, onPieceDrop?, onSquareClick?, className?}` |
+| `use-board-input.ts` | интерактив | клик-ход (`selectSquare`), drag (`makeDrop`), выделение/точки/кольца в `squareStyles`; перехват превращения (`pendingPromotion` + `promote`/`cancelPromotion`); настраивается через `onMove` и `targetsFor` |
+| `constants.ts` | тема | цвета клеток (`BOARD_LIGHT_SQUARE`/`BOARD_DARK_SQUARE`), цвета подсветок `HIGHLIGHT` (выбор/кольцо взятия/точка/шах) |
+| `promotion-picker.tsx` | панель превращения пешки | выбор Q/R/B/N поверх доски (SVG `defaultPieces`, цвет стороны), «Отмена» |
+| `interactive-board.tsx` | единственная доска | `ChessboardProvider + Chessboard`, memo; пропсы `{fen, orientation?, squareStyles?, onPieceDrop?, onSquareClick?, promotion?, onPromotionPick?, onPromotionCancel?, className?}`; сам добавляет кольцо шаха |
 
 Правило границ: **в `board/` нет продуктовой логики** (результаты попытки,
 подсказки, лидерборд, счёт). Если видишь в новом коде парс UCI или `new Chess(fen)`
@@ -87,7 +88,10 @@ const input = useBoardInput({ fen: game.fen, onMove, targetsFor? });
 | `play(fen, uci)` | применить на копии → `{move,san,fen}\|null` |
 | `playOn(chess, uci)` | применить на живом инстансе (мутирует) |
 | `uciToSan(fen, uci)` | SAN или `null` |
-| `promotionFor(fen,from,to)` | `'q'` если пешка дошла до края (MVP — всегда ферзь) |
+| `promotionFor(fen,from,to)` | `'q'` по умолчанию, если пешка дошла до края (интерактив — выбор фигуры: `needsPromotion` + пикер) |
+| `needsPromotion(fen,from,to)` | `true`, если ход — легальное превращение пешки (тогда ждём выбор Q/R/B/N) |
+| `legalMoveKinds(fen,from)` | `{клетка: 'move'\|'capture'}` — цели с типом (точка на «тихий», кольцо на взятие, вкл. en passant) |
+| `kingInCheckSquare(fen)` | клетка короля стороны, чей ход, под шахом (или `null`) — красное кольцо на доске |
 | `turnOf(fen)` | `'w'\|'b'` |
 | `legalTargets(fen, from)` | легальные цели (для клик-хода по умолчанию) |
 
@@ -133,7 +137,9 @@ const input = useBoardInput({ fen: game.fen, onMove, targetsFor? });
 - **Браузерная проверка доски**: свежая вкладка (HMR-загрязнённые ломают
   drag/клик), viewport высотой ~950px (длинные ходы `e1→e8` иначе вне окна).
 - **Сравнение с ожидаемым ходом**: у UCI с превращением есть суффикс (`e7e8q`).
-  `promotionFor` подставляет `q`, поэтому сравнивай полный `uci = from+to+promotion`
-  (образец — `use-lichess-puzzle.ts`), либо сравнивай `move.lan`.
+  Интерактивный промоушен теперь не подставляет `q` автоматически: `use-board-input`
+  перехватывает легальное превращение (`needsPromotion`) и показывает пикер
+  Q/R/B/N — политика получает полный `uci = from+to+выбранная` (образец —
+  `use-challenge-puzzle.ts`), либо сравнивай `move.lan`.
 - **Движок (stockfish) — отдельно**: `features/engine/` живёт сам по себе и лишь
   получает FEN (`EngineAnalysisPanel`); к досковому рантайму не относится.
