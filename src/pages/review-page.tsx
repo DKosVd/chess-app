@@ -3,9 +3,6 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import type { ReviewItem, ReviewStatus } from '@/api/review';
-import { MiniBoard } from '@/features/board/mini-board';
-import { BOARD_THEMES } from '@/features/board-prefs/constants';
-import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useAuth } from '@/features/auth/use-auth';
 import { useTier } from '@/features/profile/use-profile';
 import { PositionPlayer } from '@/features/session/position-player';
@@ -85,21 +82,12 @@ function ReviewPanelHeader() {
 }
 
 
-interface RowBoard {
-  orientation: 'white' | 'black';
-  light: string;
-  dark: string;
-}
-
-
 function ReviewRowItem({
   item,
-  board,
   pending,
   onToggleFavourite,
 }: {
   item: ReviewItem;
-  board: RowBoard;
   pending: boolean;
   onToggleFavourite: () => void;
 }) {
@@ -111,13 +99,6 @@ function ReviewRowItem({
         aria-label={STR.review.openTask}
         className="group flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-surface-2/60 py-2 pr-3 pl-2 transition-colors hover:border-border-strong hover:bg-surface-2"
       >
-        <MiniBoard
-          fen={item.fen}
-          orientation={board.orientation}
-          lightSquare={board.light}
-          darkSquare={board.dark}
-          className="w-16 sm:w-24"
-        />
         
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span
@@ -149,13 +130,6 @@ function ReviewRowItem({
 
 function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
   const panel = useReviewPanel(userId);
-  const { prefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
-  const rowBoard: RowBoard = {
-    orientation: prefs.boardOrientation,
-    light: theme.light,
-    dark: theme.dark,
-  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -192,7 +166,6 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
             <ReviewRowItem
               key={item.positionId}
               item={item}
-              board={rowBoard}
               pending={panel.favouritePendingId === item.positionId}
               onToggleFavourite={() => panel.toggleFavourite(item.positionId)}
             />
