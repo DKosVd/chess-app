@@ -1,6 +1,7 @@
-import { memo, type CSSProperties } from 'react';
+import { memo, useMemo, type CSSProperties } from 'react';
 import { Chessboard, ChessboardProvider } from 'react-chessboard';
-import { BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE } from './constants';
+import { kingInCheckSquare } from './chess-utils';
+import { BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE, HIGHLIGHT } from './constants';
 import { cn } from '@/lib/cn';
 
 
@@ -32,6 +33,24 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   onSquareClick,
   className,
 }: InteractiveBoardProps) {
+  
+  
+  
+  const mergedSquareStyles = useMemo(() => {
+    const checked = kingInCheckSquare(fen);
+    if (!checked) return squareStyles;
+    const checkShadow = `inset 0 0 0 4px ${HIGHLIGHT.check}`;
+    const existing = squareStyles?.[checked];
+    const existingShadow = existing?.boxShadow;
+    return {
+      ...squareStyles,
+      [checked]: {
+        ...existing,
+        boxShadow: existingShadow ? `${existingShadow}, ${checkShadow}` : checkShadow,
+      },
+    };
+  }, [fen, squareStyles]);
+
   return (
     <div
       className={cn(
@@ -47,7 +66,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
           
           
           showAnimations: true,
-          squareStyles,
+          squareStyles: mergedSquareStyles,
           darkSquareStyle: { backgroundColor: darkSquare },
           lightSquareStyle: { backgroundColor: lightSquare },
           onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>

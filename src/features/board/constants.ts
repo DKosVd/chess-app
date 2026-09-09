@@ -11,4 +11,6 @@ export const HIGHLIGHT = {
   selected: 'rgba(127, 167, 220, 0.9)',
   
   target: 'rgba(83, 179, 131, 0.45)',
+  
+  check: 'rgba(224, 96, 90, 0.85)',
 } as const;

@@ -89,3 +89,23 @@ export function legalTargets(fen: string, from: string): string[] {
     return [];
   }
 }
+
+
+export function kingInCheckSquare(fen: string): string | null {
+  try {
+    const chess = new Chess(fen);
+    if (!chess.inCheck()) return null;
+    const board = chess.board();
+    for (let row = 0; row < 8; row += 1) {
+      for (let col = 0; col < 8; col += 1) {
+        const piece = board[row][col];
+        if (piece && piece.type === 'k' && piece.color === chess.turn()) {
+          return `${String.fromCharCode(97 + col)}${8 - row}`;
+        }
+      }
+    }
+  } catch {
+    
+  }
+  return null;
+}
