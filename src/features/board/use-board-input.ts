@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type CSSProperties } from 'react';
 import { HIGHLIGHT } from './constants';
-import { legalTargets, promotionFor, turnOf } from './chess-utils';
+import { legalMoveKinds, legalTargets, promotionFor, turnOf } from './chess-utils';
 
 
 export interface BoardInputOptions {
@@ -35,6 +35,12 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
   const targets = useMemo(
     () => (selectedFrom ? targetsOf(selectedFrom) : []),
     [selectedFrom, targetsOf],
+  );
+
+  
+  const targetKinds = useMemo(
+    () => (selectedFrom ? legalMoveKinds(fen, selectedFrom) : {}),
+    [fen, selectedFrom],
   );
 
   
@@ -87,7 +93,14 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
   }
   for (const target of targets) {
     if (target === selectedFrom) continue;
-    squareStyles[target] = { boxShadow: `inset 0 0 0 3px ${HIGHLIGHT.target}` };
+    
+    if (targetKinds[target] === 'capture') {
+      squareStyles[target] = { boxShadow: `inset 0 0 0 3px ${HIGHLIGHT.target}` };
+    } else {
+      squareStyles[target] = {
+        backgroundImage: `radial-gradient(circle, ${HIGHLIGHT.dot} 0 18%, transparent 22%)`,
+      };
+    }
   }
 
   return { selectedFrom, targets, squareStyles, selectSquare, makeDrop, clearSelection };

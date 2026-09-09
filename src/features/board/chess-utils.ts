@@ -91,6 +91,25 @@ export function legalTargets(fen: string, from: string): string[] {
 }
 
 
+export type TargetKind = 'move' | 'capture';
+
+
+export function legalMoveKinds(fen: string, from: string): Record<string, TargetKind> {
+  try {
+    const chess = new Chess(fen);
+    const kinds: Record<string, TargetKind> = {};
+    for (const m of chess.moves({ square: from as Square, verbose: true })) {
+      const kind: TargetKind = m.flags.includes('c') || m.flags.includes('e') ? 'capture' : 'move';
+      const prev = kinds[m.to];
+      if (!prev || prev === 'move') kinds[m.to] = kind;
+    }
+    return kinds;
+  } catch {
+    return {};
+  }
+}
+
+
 export function kingInCheckSquare(fen: string): string | null {
   try {
     const chess = new Chess(fen);

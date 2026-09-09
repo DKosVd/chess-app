@@ -12,5 +12,7 @@ export const HIGHLIGHT = {
   
   target: 'rgba(83, 179, 131, 0.45)',
   
+  dot: 'rgba(83, 179, 131, 0.55)',
+  
   check: 'rgba(224, 96, 90, 0.85)',
 } as const;
