@@ -12,6 +12,7 @@ import { STORM_REVIEW_MS } from './constants';
 import { DrillCard } from './drill-card';
 import { DrillHistory } from './drill-history';
 import { DrillLeaderboard } from './drill-leaderboard';
+import { useDrillSetting } from './drill-settings';
 import { useDrillAttempt, drillAttemptBody } from './use-drill-attempt';
 import type { DrillAnswer } from './use-drill-solver';
 import { useDrillStorm, useDrillStormSubmit } from './use-drill-storm';
@@ -71,6 +72,8 @@ export function DrillStorm({
   const attempt = useDrillAttempt(kind);
   const submit = useDrillStormSubmit(kind);
   const { user } = useAuth();
+  
+  const reviewMs = useDrillSetting('stormReview') === 'instant' ? 0 : STORM_REVIEW_MS;
 
   const handleAnswer = useCallback(
     (result: DrillAnswer) => {
@@ -89,9 +92,9 @@ export function DrillStorm({
   
   useEffect(() => {
     if (storm.phase !== 'review') return;
-    const timer = window.setTimeout(() => storm.commit(), STORM_REVIEW_MS);
+    const timer = window.setTimeout(() => storm.commit(), reviewMs);
     return () => window.clearTimeout(timer);
-  }, [storm.phase, storm.commit]);
+  }, [reviewMs, storm.phase, storm.commit]);
 
   if (!storm.done && storm.current) {
     return (
@@ -113,7 +116,7 @@ export function DrillStorm({
           item={storm.current}
           onAnswer={handleAnswer}
           actions={
-            storm.phase === 'review' ? (
+            storm.phase === 'review' && reviewMs > 0 ? (
               <Button type="button" onClick={storm.commit}>
                 {STR.drills.next}
               </Button>

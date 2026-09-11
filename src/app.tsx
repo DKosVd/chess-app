@@ -43,6 +43,12 @@ const CoursePage = lazy(() =>
   import('@/pages/course-page').then((m) => ({ default: m.CoursePage })),
 );
 const StatsPage = lazy(() => import('@/pages/stats-page').then((m) => ({ default: m.StatsPage })));
+const DrillKindPage = lazy(() =>
+  import('@/pages/drill-kind-page').then((m) => ({ default: m.DrillKindPage })),
+);
+const DrillRunPage = lazy(() =>
+  import('@/pages/drill-run-page').then((m) => ({ default: m.DrillRunPage })),
+);
 
 export function App() {
   return (
@@ -137,6 +143,20 @@ export function App() {
             {() => (
               <RequireAuth>
                 <StatsPage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.drillKind}>
+            {() => (
+              <RequireAuth>
+                <DrillKindPage />
+              </RequireAuth>
+            )}
+          </Route>
+          <Route path={ROUTES.drillRun}>
+            {() => (
+              <RequireAuth>
+                <DrillRunPage />
               </RequireAuth>
             )}
           </Route>

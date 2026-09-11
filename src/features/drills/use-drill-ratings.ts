@@ -14,3 +14,21 @@ export function useDrillRatings(): Partial<Record<DrillKind, number>> {
     return ratings;
   }, [profile]);
 }
+
+export interface DrillAxisStat {
+  rating: number;
+  games: number;
+}
+
+
+export function useDrillAxisStats(): Partial<Record<DrillKind, DrillAxisStat>> {
+  const { profile } = useProfile();
+
+  return useMemo(() => {
+    const axes: Partial<Record<DrillKind, DrillAxisStat>> = {};
+    for (const axis of profile?.drills ?? []) {
+      axes[axis.kind] = { rating: Math.round(axis.rating), games: axis.games };
+    }
+    return axes;
+  }, [profile]);
+}

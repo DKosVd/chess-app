@@ -8,14 +8,11 @@ import { usePickPanel } from '@/features/session/use-pick-panel';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { DailyTrainer } from '@/features/plan/daily-trainer';
 import { DrillPanel } from '@/features/drills/drill-panel';
-import { DrillRunner } from '@/features/drills/drill-runner';
-import { parseDrillParams } from '@/features/drills/constants';
 import {
   FREE_TRAINING_CATEGORIES,
   SESSION_VOLUMES,
   TRAINING_CATEGORIES,
 } from '@/features/session/constants';
-import type { DrillKind, DrillMode } from '@/api/drills';
 import type { TrainingCategory } from '@/api/session';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -229,17 +226,8 @@ function DailySessionBody({ themeId }: { themeId: string | null }) {
 }
 
 
-function TrainingRoomBody({
-  isDaily,
-  themeId,
-  drill,
-}: {
-  isDaily: boolean;
-  themeId: string | null;
-  drill: { kind: DrillKind; mode: DrillMode } | null;
-}) {
+function TrainingRoomBody({ isDaily, themeId }: { isDaily: boolean; themeId: string | null }) {
   if (isDaily) return <DailySessionBody themeId={themeId} />;
-  if (drill) return <DrillRunner kind={drill.kind} mode={drill.mode} />;
   return <TrainingHubBody />;
 }
 
@@ -249,12 +237,11 @@ export function TrainingRoomPage() {
   const params = new URLSearchParams(search);
   const isDaily = params.get('mode') === 'daily';
   const themeId = params.get('themeId');
-  const drill = parseDrillParams(search);
 
   return (
     <div className="flex flex-col gap-6 py-4 sm:py-6">
       <TrainingRoomHeader isDaily={isDaily} />
-      <TrainingRoomBody isDaily={isDaily} themeId={themeId} drill={drill} />
+      <TrainingRoomBody isDaily={isDaily} themeId={themeId} />
     </div>
   );
 }

@@ -134,27 +134,28 @@ export function canStorm(kind: DrillKind): boolean {
 }
 
 
-export const DRILL_QUERY_PARAM = 'drill';
 export const DRILL_MODE_QUERY_PARAM = 'drillMode';
 
 
-export function drillHref(kind: DrillKind, mode: DrillMode): string {
-  const params = new URLSearchParams({
-    [DRILL_QUERY_PARAM]: kind,
-    [DRILL_MODE_QUERY_PARAM]: mode,
-  });
-  return `${ROUTES.trainingRoom}?${params.toString()}`;
+export function drillKindHref(kind: DrillKind): string {
+  return ROUTES.drillKind.replace(':kind', kind);
 }
 
 
-export function parseDrillParams(search: string): { kind: DrillKind; mode: DrillMode } | null {
-  const params = new URLSearchParams(search);
-  const kind = params.get(DRILL_QUERY_PARAM);
-  if (!kind || !(DRILL_KINDS as readonly string[]).includes(kind)) return null;
-  const drillKind = kind as DrillKind;
-  const rawMode = params.get(DRILL_MODE_QUERY_PARAM);
-  
-  const stormReady = canStorm(drillKind) && IMPLEMENTED_DRILL_MODES.includes('storm');
-  const mode: DrillMode = rawMode === 'storm' && stormReady ? 'storm' : 'single';
-  return { kind: drillKind, mode };
+export function drillRunHref(kind: DrillKind, mode: DrillMode): string {
+  const params = new URLSearchParams({ [DRILL_MODE_QUERY_PARAM]: mode });
+  return `${ROUTES.drillRun.replace(':kind', kind)}?${params.toString()}`;
+}
+
+
+export function parseDrillKind(value: string | undefined): DrillKind | null {
+  if (!value) return null;
+  return (DRILL_KINDS as readonly string[]).includes(value) ? (value as DrillKind) : null;
+}
+
+
+export function parseDrillMode(kind: DrillKind, search: string): DrillMode {
+  const raw = new URLSearchParams(search).get(DRILL_MODE_QUERY_PARAM);
+  const stormReady = canStorm(kind) && IMPLEMENTED_DRILL_MODES.includes('storm');
+  return raw === 'storm' && stormReady ? 'storm' : DEFAULT_DRILL_MODE;
 }
