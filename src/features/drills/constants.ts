@@ -13,7 +13,7 @@ export const DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET', 'EVAL', 'GUESS'];
 export const DEFAULT_DRILL_MODE: DrillMode = 'single';
 
 
-export const IMPLEMENTED_DRILL_MODES: DrillMode[] = ['single'];
+export const IMPLEMENTED_DRILL_MODES: DrillMode[] = ['single', 'storm'];
 
 
 export function canStorm(kind: DrillKind): boolean {

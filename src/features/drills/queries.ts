@@ -18,3 +18,13 @@ export function drillNextQueryOptions(kind: DrillKind, mode: DrillMode) {
     refetchOnWindowFocus: false,
   });
 }
+
+
+export function drillStormLeaderboardQueryOptions(kind: DrillKind) {
+  return queryOptions({
+    queryKey: drillKeys.stormLeaderboard(kind),
+    queryFn: () => drillsApi.stormLeaderboard(kind),
+    staleTime: 30_000,
+    retry: false,
+  });
+}

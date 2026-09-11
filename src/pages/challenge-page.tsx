@@ -14,14 +14,9 @@ import { useLeaderboard } from '@/features/challenge/use-leaderboard';
 import { useChallengePuzzle } from '@/features/challenge/use-challenge-puzzle';
 import type { LeaderboardEntry } from '@/api/challenge';
 import { cn } from '@/lib/cn';
+import { formatTime } from '@/lib/format-time';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
 
 
 function ChallengeHeader() {

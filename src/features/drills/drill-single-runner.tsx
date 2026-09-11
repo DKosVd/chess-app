@@ -1,0 +1,54 @@
+import { useCallback, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import type { DrillItem } from '@/api/drills';
+import { STR } from '@/ui/strings';
+import { DrillCard } from './drill-card';
+import { useDrillAttempt } from './use-drill-attempt';
+import type { DrillAnswer } from './use-drill-solver';
+
+
+export function DrillSingle({ item, onNext }: { item: DrillItem; onNext: () => void }) {
+  const attempt = useDrillAttempt();
+  const [answer, setAnswer] = useState<DrillAnswer | null>(null);
+
+  const handleAnswer = useCallback(
+    (result: DrillAnswer) => {
+      setAnswer(result);
+      attempt.mutate({ id: item.id, body: { correct: result.correct } });
+    },
+    [attempt, item.id],
+  );
+
+  const sendAgain = () => {
+    if (answer) attempt.mutate({ id: item.id, body: { correct: answer.correct } });
+  };
+
+  return (
+    <DrillCard
+      item={item}
+      onAnswer={handleAnswer}
+      actions={
+        answer ? (
+          <>
+            {attempt.isError ? (
+              <p role="alert" className="text-sm text-danger">
+                {STR.drills.attemptError}
+              </p>
+            ) : null}
+            <Button
+              type="button"
+              disabled={attempt.isPending}
+              onClick={attempt.isError ? sendAgain : onNext}
+            >
+              {attempt.isPending
+                ? STR.drills.sending
+                : attempt.isError
+                  ? STR.common.retry
+                  : STR.drills.next}
+            </Button>
+          </>
+        ) : null
+      }
+    />
+  );
+}
