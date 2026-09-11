@@ -55,29 +55,33 @@ function EvalChoices({
       <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
         {STR.drills.evalQuestion}
       </p>
-      <div className="flex flex-wrap gap-1.5">
+      
+      <div className="flex flex-col gap-1.5">
         {EVAL_CATEGORIES.map((category) => {
-          const label = capitalizeFirst(evalCategoryLabel(category, sideToMove));
+          const label = evalCategoryLabel(category, sideToMove);
+          const isPicked = picked === category.id;
           return (
             <button
               key={category.id}
               type="button"
               disabled={disabled}
-              title={label}
-              aria-label={label}
-              aria-pressed={picked === category.id}
+              aria-label={`${category.symbol} ${label}, ${category.rangeLabel}`}
+              aria-pressed={isPicked}
               onClick={() => onPick(category.id)}
               className={cn(
-                
-                
-                'rounded-md border px-3 py-1.5 font-mono text-sm transition-colors',
-                picked === category.id
+                'flex flex-col items-start gap-0.5 rounded-md border px-3 py-1.5 text-left transition-colors',
+                isPicked
                   ? 'border-primary bg-primary/10 text-ink'
                   : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
-                disabled && picked !== category.id ? 'opacity-50' : null,
+                disabled && !isPicked ? 'opacity-50' : null,
               )}
             >
-              {category.symbol}
+              <span className="text-sm">
+                <span className="font-mono">{category.symbol}</span> {label}
+              </span>
+              <span className="tabular font-mono text-[11px] text-ink-faint">
+                {category.rangeLabel}
+              </span>
             </button>
           );
         })}

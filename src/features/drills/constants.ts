@@ -33,6 +33,8 @@ export interface EvalCategory {
   min: number;
   max: number;
   
+  rangeLabel: string;
+  
   side: 'mover' | 'opponent' | 'equal';
   
   degree: 'winning' | 'big' | 'slight' | 'equal';
@@ -45,6 +47,7 @@ export const EVAL_CATEGORIES: EvalCategory[] = [
     symbol: '-+',
     min: Number.NEGATIVE_INFINITY,
     max: -201,
+    rangeLabel: '< −2.00',
     side: 'opponent',
     degree: 'winning',
   },
@@ -53,6 +56,7 @@ export const EVAL_CATEGORIES: EvalCategory[] = [
     symbol: '∓',
     min: -200,
     max: -91,
+    rangeLabel: '−2.00…−0.91',
     side: 'opponent',
     degree: 'big',
   },
@@ -61,6 +65,7 @@ export const EVAL_CATEGORIES: EvalCategory[] = [
     symbol: '⩱',
     min: -90,
     max: -36,
+    rangeLabel: '−0.90…−0.36',
     side: 'opponent',
     degree: 'slight',
   },
@@ -69,6 +74,7 @@ export const EVAL_CATEGORIES: EvalCategory[] = [
     symbol: '=',
     min: -35,
     max: 35,
+    rangeLabel: '−0.35…+0.35',
     side: 'equal',
     degree: 'equal',
   },
@@ -77,6 +83,7 @@ export const EVAL_CATEGORIES: EvalCategory[] = [
     symbol: '⩲',
     min: 36,
     max: 90,
+    rangeLabel: '+0.36…+0.90',
     side: 'mover',
     degree: 'slight',
   },
@@ -85,6 +92,7 @@ export const EVAL_CATEGORIES: EvalCategory[] = [
     symbol: '±',
     min: 91,
     max: 200,
+    rangeLabel: '+0.91…+2.00',
     side: 'mover',
     degree: 'big',
   },
@@ -93,6 +101,7 @@ export const EVAL_CATEGORIES: EvalCategory[] = [
     symbol: '+-',
     min: 201,
     max: Number.POSITIVE_INFINITY,
+    rangeLabel: '> +2.00',
     side: 'mover',
     degree: 'winning',
   },
