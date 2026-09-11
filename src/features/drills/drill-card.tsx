@@ -1,42 +1,18 @@
 import type { ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { sanToUci, turnOf } from '@/features/board/chess-utils';
+import { turnOf } from '@/features/board/chess-utils';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
-import { formatEvaluation } from '@/lib/format-eval';
 import { STR } from '@/ui/strings';
-import { EVAL_CATEGORIES, type EvalCategory, type EvalCategoryId } from './constants';
-import { evalCategoryOf } from './eval';
+import { EVAL_CATEGORIES, type EvalCategoryId } from './constants';
+import { evalCategoryLabel } from './eval-label';
 import { GameMeta } from './game-meta';
+import { answerScore, drillVerdict } from './drill-verdict';
+import { DrillSolution } from './drill-solution';
 import type { DrillAnswer } from './use-drill-solver';
 import { useDrillSolver } from './use-drill-solver';
-
-
-function answerTone(score: number): 'success' | 'warning' | 'danger' {
-  if (score === 1) return 'success';
-  return score > 0 ? 'warning' : 'danger';
-}
-
-function answerText(score: number): string {
-  if (score === 1) return STR.drills.correct;
-  return score > 0 ? STR.drills.partial : STR.drills.wrong;
-}
-
-
-function evalCategoryLabel(category: EvalCategory, sideToMove: 'w' | 'b'): string {
-  const phrase = STR.drills.evalPhrases[category.degree];
-  if (category.side === 'equal') return phrase;
-  const better: 'w' | 'b' = category.side === 'mover' ? sideToMove : sideToMove === 'w' ? 'b' : 'w';
-  const side = better === 'w' ? STR.drills.sideWhite : STR.drills.sideBlack;
-  return `${phrase} ${side}`;
-}
-
-
-function capitalizeFirst(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 
 function EvalChoices({
@@ -91,97 +67,6 @@ function EvalChoices({
 }
 
 
-function DrillSolution({
-  item,
-  answer,
-  playedUci,
-}: {
-  item: DrillItem;
-  answer: DrillAnswer;
-  playedUci: string | null;
-}) {
-  if (item.kind === 'STORM') {
-    if (!item.topMove) return null;
-    return (
-      <p className="text-sm text-ink-muted">
-        {STR.drills.expected}: <span className="font-mono text-ink">{item.topMove}</span>
-      </p>
-    );
-  }
-
-  if (item.kind === 'QUIET' && item.topMoves?.length) {
-    const fen = item.fen ?? '';
-    return (
-      <div className="flex flex-col gap-1.5">
-        <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
-          {STR.drills.candidates}
-        </p>
-        <ul className="flex flex-col gap-1">
-          {item.topMoves.map((move) => {
-            const uci = move.uci ?? sanToUci(fen, move.san);
-            const isPlayed = playedUci !== null && uci === playedUci;
-            return (
-              <li
-                key={move.uci ?? move.san}
-                className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface-2/60 px-2 py-1 text-sm"
-              >
-                <span className="font-mono text-ink">
-                  {move.san}
-                  {isPlayed ? (
-                    <span className="ml-2 font-sans text-xs text-primary">
-                      · {STR.drills.playedMark}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="tabular text-xs text-ink-muted">
-                  {formatEvaluation(move.evaluation)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    );
-  }
-
-  if (item.kind === 'EVAL') {
-    const sideToMove = turnOf(item.fen ?? '');
-    const category = evalCategoryOf(item.evaluation ?? 0);
-    const picked = answer.picked ? EVAL_CATEGORIES.find((c) => c.id === answer.picked) : null;
-    return (
-      <div className="flex flex-col gap-1.5">
-        <p className="text-sm text-ink-muted">
-          {STR.drills.evalCorrect}: <span className="font-mono text-ink">{category.symbol}</span>{' '}
-          <span className="text-xs">
-            {capitalizeFirst(evalCategoryLabel(category, sideToMove))}
-          </span>
-        </p>
-        {picked && picked.id !== category.id ? (
-          <p className="text-sm text-ink-muted">
-            {STR.drills.evalPicked}: <span className="font-mono text-ink">{picked.symbol}</span>{' '}
-            <span className="text-xs">
-              {capitalizeFirst(evalCategoryLabel(picked, sideToMove))}
-            </span>
-          </p>
-        ) : null}
-        <p className="text-sm text-ink-muted">
-          {STR.drills.evalValue}:{' '}
-          <span className="tabular text-ink">{formatEvaluation(item.evaluation ?? 0)}</span>
-          {item.bestMove ? (
-            <>
-              {' · '}
-              {STR.drills.bestMove}: <span className="font-mono text-ink">{item.bestMove}</span>
-            </>
-          ) : null}
-        </p>
-      </div>
-    );
-  }
-
-  return null;
-}
-
-
 export function DrillCard({
   item,
   onAnswer,
@@ -199,8 +84,8 @@ export function DrillCard({
   const sideToMove = item.colorToMove ?? turnOf(solver.fen);
   const orientation: 'white' | 'black' = sideToMove === 'b' ? 'black' : 'white';
   const answer = solver.answer;
-  const score = answer?.score ?? (answer?.correct ? 1 : 0);
-  const tone = answerTone(score);
+  const score = answer ? answerScore(answer) : 0;
+  const verdict = drillVerdict(score);
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
@@ -226,23 +111,16 @@ export function DrillCard({
           <>
             <p
               role="alert"
-              className={cn(
-                'rounded-md border px-3 py-2 text-sm font-medium',
-                tone === 'success'
-                  ? 'border-success/30 bg-success/10 text-success'
-                  : tone === 'warning'
-                    ? 'border-warning/30 bg-warning/10 text-warning'
-                    : 'border-danger/30 bg-danger/10 text-danger',
-              )}
+              className={cn('rounded-md border px-3 py-2 text-sm font-medium', verdict.className)}
             >
-              {answerText(score)}
+              {verdict.text}
               {answer.score !== undefined && score !== 1 ? (
                 <span className="tabular ml-2 text-xs">
                   {STR.drills.scoreLabel}: {score.toFixed(1)}
                 </span>
               ) : null}
             </p>
-            <DrillSolution item={item} answer={answer} playedUci={solver.playedUci} />
+            <DrillSolution item={item} answer={answer} />
             
             {solver.isMoveKind ? null : (
               <EvalChoices

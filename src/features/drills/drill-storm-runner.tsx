@@ -8,7 +8,9 @@ import { useAuth } from '@/features/auth/use-auth';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
 import { STR } from '@/ui/strings';
+import { STORM_REVIEW_MS } from './constants';
 import { DrillCard } from './drill-card';
+import { DrillHistory } from './drill-history';
 import { DrillLeaderboard } from './drill-leaderboard';
 import { useDrillAttempt, drillAttemptBody } from './use-drill-attempt';
 import type { DrillAnswer } from './use-drill-solver';
@@ -83,6 +85,14 @@ export function DrillStorm({
   const already = submit.error instanceof ApiError && submit.error.status === HTTP_STATUS.CONFLICT;
   const submitted = submit.isSuccess || already;
 
+  
+  
+  useEffect(() => {
+    if (storm.phase !== 'review') return;
+    const timer = window.setTimeout(() => storm.commit(), STORM_REVIEW_MS);
+    return () => window.clearTimeout(timer);
+  }, [storm.phase, storm.commit]);
+
   if (!storm.done && storm.current) {
     return (
       <div className="flex flex-col gap-4">
@@ -98,7 +108,18 @@ export function DrillStorm({
             {STR.drills.errorsShort}: {storm.errors}
           </span>
         </div>
-        <DrillCard key={storm.current.id} item={storm.current} onAnswer={handleAnswer} />
+        <DrillCard
+          key={storm.current.id}
+          item={storm.current}
+          onAnswer={handleAnswer}
+          actions={
+            storm.phase === 'review' ? (
+              <Button type="button" onClick={storm.commit}>
+                {STR.drills.next}
+              </Button>
+            ) : null
+          }
+        />
       </div>
     );
   }
@@ -149,6 +170,8 @@ export function DrillStorm({
       </Card>
 
       {submitted ? <DrillLeaderboard kind={kind} myUserId={user?.id} /> : null}
+
+      <DrillHistory entries={storm.entries} />
     </div>
   );
 }

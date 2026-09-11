@@ -4,6 +4,19 @@ import { drillsApi, type DrillKind, type DrillItem, type DrillStormSubmitBody } 
 import type { DrillAnswer } from './use-drill-solver';
 
 
+export type DrillStormPhase = 'solving' | 'review' | 'finished';
+
+
+export interface DrillStormEntry {
+  
+  number: number;
+  item: DrillItem;
+  answer: DrillAnswer;
+  
+  seconds: number;
+}
+
+
 export interface DrillStormRun {
   
   current: DrillItem | null;
@@ -14,33 +27,65 @@ export interface DrillStormRun {
   
   done: boolean;
   
+  phase: DrillStormPhase;
+  
+  entries: DrillStormEntry[];
+  
   timeSpentSeconds: number;
   
   startedAt: number;
+  
   answer: (result: DrillAnswer) => void;
+  
+  commit: () => void;
 }
 
 export function useDrillStorm(items: DrillItem[]): DrillStormRun {
   const total = items.length;
   const startedAtRef = useRef(Date.now());
   const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<DrillStormPhase>(total > 0 ? 'solving' : 'finished');
   const [correct, setCorrect] = useState(0);
   const [errors, setErrors] = useState(0);
+  const [entries, setEntries] = useState<DrillStormEntry[]>([]);
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
+  
+  const shownAtRef = useRef(Date.now());
+  const answeredAtRef = useRef(0);
+  const lastAnswerRef = useRef<DrillAnswer | null>(null);
 
   const done = finishedAt !== null;
 
   const answer = useCallback(
     (result: DrillAnswer) => {
-      if (finishedAt !== null) return;
+      if (finishedAt !== null || phase !== 'solving') return;
+      lastAnswerRef.current = result;
+      answeredAtRef.current = Date.now();
       setCorrect((value) => (result.correct ? value + 1 : value));
       setErrors((value) => (result.correct ? value : value + 1));
-      const next = index + 1;
-      setIndex(next);
-      if (next >= total) setFinishedAt(Date.now());
+      setPhase('review');
     },
-    [finishedAt, index, total],
+    [finishedAt, phase],
   );
+
+  const commit = useCallback(() => {
+    if (finishedAt !== null || phase !== 'review') return;
+    const item = items[index];
+    if (item) {
+      const seconds = Math.max(1, Math.round((answeredAtRef.current - shownAtRef.current) / 1000));
+      const answer_ = lastAnswerRef.current ?? { correct: false };
+      setEntries((list) => [...list, { number: index + 1, item, answer: answer_, seconds }]);
+    }
+    const next = index + 1;
+    if (next >= total) {
+      setFinishedAt(Date.now());
+      setPhase('finished');
+      return;
+    }
+    setIndex(next);
+    shownAtRef.current = Date.now();
+    setPhase('solving');
+  }, [finishedAt, index, items, phase, total]);
 
   const elapsedUntil = finishedAt ?? Date.now();
   const timeSpentSeconds = Math.max(1, Math.round((elapsedUntil - startedAtRef.current) / 1000));
@@ -52,9 +97,12 @@ export function useDrillStorm(items: DrillItem[]): DrillStormRun {
     correct,
     errors,
     done,
+    phase,
+    entries,
     timeSpentSeconds,
     startedAt: startedAtRef.current,
     answer,
+    commit,
   };
 }
 

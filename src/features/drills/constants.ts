@@ -120,6 +120,9 @@ export const GUESS_GOOD_THRESHOLD_CP = 30;
 export const GUESS_DRILL_KIND: DrillKind = 'GUESS';
 
 
+export const STORM_REVIEW_MS = 1500;
+
+
 export const DEFAULT_DRILL_MODE: DrillMode = 'single';
 
 

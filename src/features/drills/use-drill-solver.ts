@@ -11,6 +11,8 @@ export interface DrillAnswer {
   correct: boolean;
   score?: number;
   picked?: EvalCategoryId;
+  
+  playedUci?: string | null;
 }
 
 export interface DrillSolver {
@@ -66,7 +68,7 @@ export function useDrillSolver(
       if (game.tryMove(uci) === null) return false;
       if (!game.play(uci)) return false;
 
-      const result: DrillAnswer = { correct: expected.has(uci) };
+      const result: DrillAnswer = { correct: expected.has(uci), playedUci: uci };
       setPlayedUci(uci);
       setAnswer(result);
       onAnswer(result);

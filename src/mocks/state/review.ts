@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
+import { fenToBoardSvg } from '@/lib/fen-svg';
 import type { PlayBucket, ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
 import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
@@ -112,53 +113,6 @@ function playBucketFor(r: ReviewRecord): PlayBucket {
   return 'NONE';
 }
 
-
-const SVG_GLYPH: Record<string, string> = {
-  k: '♚',
-  q: '♛',
-  r: '♜',
-  b: '♝',
-  n: '♞',
-  p: '♟',
-};
-
-const SVG_CELL = 12;
-
-
-function boardSvgOf(fen: string): string {
-  const rows = (fen.split(' ')[0] ?? '').split('/');
-  const parts: string[] = [];
-
-  
-  for (let rank = 0; rank < 8; rank += 1) {
-    for (let file = 0; file < 8; file += 1) {
-      const light = (file + rank) % 2 === 0;
-      parts.push(
-        `<rect x="${file * SVG_CELL}" y="${rank * SVG_CELL}" width="${SVG_CELL}" height="${SVG_CELL}" fill="${light ? '#f0d9b5' : '#b58863'}"/>`,
-      );
-    }
-  }
-
-  rows.forEach((row, rank) => {
-    let file = 0;
-    for (const char of row) {
-      if (char >= '1' && char <= '8') {
-        file += Number(char);
-        continue;
-      }
-      const isWhite = char === char.toUpperCase();
-      const x = file * SVG_CELL + SVG_CELL / 2;
-      const y = rank * SVG_CELL + SVG_CELL / 2 + 1;
-      
-      parts.push(
-        `<text x="${x}" y="${y}" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="${isWhite ? '#f8fafc' : '#111827'}" stroke="${isWhite ? '#111827' : '#f8fafc'}" stroke-width="0.5">${SVG_GLYPH[char.toLowerCase()] ?? ''}</text>`,
-      );
-      file += 1;
-    }
-  });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">${parts.join('')}</svg>`;
-}
-
 function toItem(positionId: string, r: ReviewRecord): ReviewItem {
   const pos = DEMO_POSITIONS.find((p) => p.id === positionId);
   const fen = pos?.fen ?? '8/8/8/8/8/8/8/8 w - - 0 1';
@@ -166,7 +120,8 @@ function toItem(positionId: string, r: ReviewRecord): ReviewItem {
     positionId,
     reviewStatus: r.reviewStatus,
     playBucket: playBucketFor(r),
-    boardSvg: boardSvgOf(fen),
+    
+    boardSvg: fenToBoardSvg(fen) ?? '',
     nextReviewAt: r.nextReviewAt,
     masteredAt: r.masteredAt,
     savedByUser: r.savedByUser,

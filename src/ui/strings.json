@@ -226,6 +226,8 @@
     "timeShort": "Время",
     "stormFinish": "Спринт завершён",
     "stormSubmit": "Сдать результат",
+    "historyTitle": "Разбор прогона",
+    "historyCard": "Карточка",
     "stormSubmitted": "Результат отправлен.",
     "stormAlreadyTitle": "Сегодня уже сдано",
     "stormAlreadyText": "Повтор сдачи шторма в один день невозможен — возвращайся завтра.",
