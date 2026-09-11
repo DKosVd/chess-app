@@ -131,21 +131,26 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
 
   const clearSelection = useCallback(() => setSelectedFrom(null), []);
 
-  const squareStyles: Record<string, CSSProperties> = {};
-  if (selectedFrom) {
-    squareStyles[selectedFrom] = { boxShadow: `inset 0 0 0 4px ${HIGHLIGHT.selected}` };
-  }
-  for (const target of targets) {
-    if (target === selectedFrom) continue;
-    
-    if (targetKinds[target] === 'capture') {
-      squareStyles[target] = { boxShadow: `inset 0 0 0 3px ${HIGHLIGHT.target}` };
-    } else {
-      squareStyles[target] = {
-        backgroundImage: `radial-gradient(circle, ${HIGHLIGHT.dot} 0 18%, transparent 22%)`,
-      };
+  
+  
+  const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
+    const styles: Record<string, CSSProperties> = {};
+    if (selectedFrom) {
+      styles[selectedFrom] = { boxShadow: `inset 0 0 0 4px ${HIGHLIGHT.selected}` };
     }
-  }
+    for (const target of targets) {
+      if (target === selectedFrom) continue;
+      
+      if (targetKinds[target] === 'capture') {
+        styles[target] = { boxShadow: `inset 0 0 0 3px ${HIGHLIGHT.target}` };
+      } else {
+        styles[target] = {
+          backgroundImage: `radial-gradient(circle, ${HIGHLIGHT.dot} 0 18%, transparent 22%)`,
+        };
+      }
+    }
+    return styles;
+  }, [selectedFrom, targetKinds, targets]);
 
   return {
     selectedFrom,

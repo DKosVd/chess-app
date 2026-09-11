@@ -43,7 +43,7 @@ function DrillSolution({ item, playedUci }: { item: DrillItem; playedUci: string
             const isPlayed = playedUci !== null && uci === playedUci;
             return (
               <li
-                key={move.san}
+                key={move.uci ?? move.san}
                 className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface-2/60 px-2 py-1 text-sm"
               >
                 <span className="font-mono text-ink">
