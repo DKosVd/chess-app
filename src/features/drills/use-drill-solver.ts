@@ -7,8 +7,6 @@ import { useBoardInput } from '@/features/board/use-board-input';
 
 export interface DrillAnswer {
   correct: boolean;
-  
-  expected: string | null;
 }
 
 export interface DrillSolver {
@@ -18,6 +16,25 @@ export interface DrillSolver {
   makeDrop: (from: string, to: string, pieceType: string) => boolean;
   selectSquare: (square: string, pieceType: string | null) => void;
   answer: DrillAnswer | null;
+  
+  playedUci: string | null;
+}
+
+
+function expectedUcis(item: DrillItem): Set<string> {
+  const fen = item.fen ?? '';
+  const ucis = new Set<string>();
+  if (item.kind === 'STORM' && item.topMove) {
+    const uci = sanToUci(fen, item.topMove);
+    if (uci) ucis.add(uci);
+  }
+  if (item.kind === 'QUIET') {
+    for (const move of item.topMoves ?? []) {
+      const uci = move.uci ?? sanToUci(fen, move.san);
+      if (uci) ucis.add(uci);
+    }
+  }
+  return ucis;
 }
 
 
@@ -27,12 +44,10 @@ export function useDrillSolver(
 ): DrillSolver {
   const game = useChessGame(item.fen ?? '');
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
+  const [playedUci, setPlayedUci] = useState<string | null>(null);
 
   
-  const expectedUci = useMemo(() => {
-    if (!item.fen || item.kind !== 'STORM' || !item.topMove) return null;
-    return sanToUci(item.fen, item.topMove);
-  }, [item.fen, item.kind, item.topMove]);
+  const expected = useMemo(() => expectedUcis(item), [item]);
 
   const handleMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
@@ -41,15 +56,13 @@ export function useDrillSolver(
       if (game.tryMove(uci) === null) return false;
       if (!game.play(uci)) return false;
 
-      const result: DrillAnswer = {
-        correct: expectedUci !== null && uci === expectedUci,
-        expected: item.topMove ?? null,
-      };
+      const result: DrillAnswer = { correct: expected.has(uci) };
+      setPlayedUci(uci);
       setAnswer(result);
       onAnswer(result);
       return true;
     },
-    [answer, expectedUci, game, item.topMove, onAnswer],
+    [answer, expected, game, onAnswer],
   );
 
   const input = useBoardInput({ fen: game.fen, onMove: handleMove });
@@ -61,5 +74,6 @@ export function useDrillSolver(
     makeDrop: input.makeDrop,
     selectSquare: input.selectSquare,
     answer,
+    playedUci,
   };
 }

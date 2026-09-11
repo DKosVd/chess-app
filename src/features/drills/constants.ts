@@ -4,7 +4,7 @@ import { ROUTES } from '@/routes';
 
 
 
-export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['STORM'];
+export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET'];
 
 
 export const DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET', 'EVAL', 'GUESS'];

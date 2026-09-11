@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import type { DrillGame, DrillItem } from '@/api/drills';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { turnOf } from '@/features/board/chess-utils';
+import { sanToUci, turnOf } from '@/features/board/chess-utils';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
+import { formatPawns } from '@/lib/format-eval';
 import { STR } from '@/ui/strings';
 import type { DrillAnswer } from './use-drill-solver';
 import { useDrillSolver } from './use-drill-solver';
@@ -16,6 +17,55 @@ export function gameLine(game: DrillGame): string | null {
   if (players && year) return `${players}, ${year}`;
   if (players) return players;
   return year ?? null;
+}
+
+
+function DrillSolution({ item, playedUci }: { item: DrillItem; playedUci: string | null }) {
+  if (item.kind === 'STORM') {
+    if (!item.topMove) return null;
+    return (
+      <p className="text-sm text-ink-muted">
+        {STR.drills.expected}: <span className="font-mono text-ink">{item.topMove}</span>
+      </p>
+    );
+  }
+
+  if (item.kind === 'QUIET' && item.topMoves?.length) {
+    const fen = item.fen ?? '';
+    return (
+      <div className="flex flex-col gap-1.5">
+        <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
+          {STR.drills.candidates}
+        </p>
+        <ul className="flex flex-col gap-1">
+          {item.topMoves.map((move) => {
+            const uci = move.uci ?? sanToUci(fen, move.san);
+            const isPlayed = playedUci !== null && uci === playedUci;
+            return (
+              <li
+                key={move.san}
+                className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface-2/60 px-2 py-1 text-sm"
+              >
+                <span className="font-mono text-ink">
+                  {move.san}
+                  {isPlayed ? (
+                    <span className="ml-2 font-sans text-xs text-primary">
+                      · {STR.drills.playedMark}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="tabular text-xs text-ink-muted">
+                  {formatPawns(move.evaluation)}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
+
+  return null;
 }
 
 
@@ -70,11 +120,7 @@ export function DrillCard({
             >
               {answer.correct ? STR.drills.correct : STR.drills.wrong}
             </p>
-            {answer.expected ? (
-              <p className="text-sm text-ink-muted">
-                {STR.drills.expected}: <span className="font-mono text-ink">{answer.expected}</span>
-              </p>
-            ) : null}
+            <DrillSolution item={item} playedUci={solver.playedUci} />
           </>
         ) : (
           <p className="text-sm text-ink-muted">{STR.drills.answerHint}</p>
