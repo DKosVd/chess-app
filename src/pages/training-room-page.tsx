@@ -7,11 +7,15 @@ import { PositionPlayer } from '@/features/session/position-player';
 import { usePickPanel } from '@/features/session/use-pick-panel';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { DailyTrainer } from '@/features/plan/daily-trainer';
+import { DrillPanel } from '@/features/drills/drill-panel';
+import { DrillRunner } from '@/features/drills/drill-runner';
+import { parseDrillParams } from '@/features/drills/constants';
 import {
   FREE_TRAINING_CATEGORIES,
   SESSION_VOLUMES,
   TRAINING_CATEGORIES,
 } from '@/features/session/constants';
+import type { DrillKind, DrillMode } from '@/api/drills';
 import type { TrainingCategory } from '@/api/session';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -175,20 +179,11 @@ function TrainingRoomHeader({ isDaily }: { isDaily: boolean }) {
 }
 
 
-function TrainingSessionBody() {
+function TrainingHubBody() {
   const flow = useSessionFlow();
   const tier = useTier();
 
   const categories = tier === 'FREE' ? FREE_TRAINING_CATEGORIES : TRAINING_CATEGORIES;
-
-  if (flow.phase === 'picking') {
-    return (
-      <PickPanel
-        categories={categories}
-        onStart={(category, volume) => void flow.startTraining(category, volume)}
-      />
-    );
-  }
 
   if (flow.phase === 'starting') return <RouteLoading />;
 
@@ -214,7 +209,15 @@ function TrainingSessionBody() {
     );
   }
 
-  return null;
+  return (
+    <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      <PickPanel
+        categories={categories}
+        onStart={(category, volume) => void flow.startTraining(category, volume)}
+      />
+      <DrillPanel />
+    </div>
+  );
 }
 
 
@@ -226,8 +229,18 @@ function DailySessionBody({ themeId }: { themeId: string | null }) {
 }
 
 
-function TrainingRoomBody({ isDaily, themeId }: { isDaily: boolean; themeId: string | null }) {
-  return isDaily ? <DailySessionBody themeId={themeId} /> : <TrainingSessionBody />;
+function TrainingRoomBody({
+  isDaily,
+  themeId,
+  drill,
+}: {
+  isDaily: boolean;
+  themeId: string | null;
+  drill: { kind: DrillKind; mode: DrillMode } | null;
+}) {
+  if (isDaily) return <DailySessionBody themeId={themeId} />;
+  if (drill) return <DrillRunner kind={drill.kind} mode={drill.mode} />;
+  return <TrainingHubBody />;
 }
 
 
@@ -236,11 +249,12 @@ export function TrainingRoomPage() {
   const params = new URLSearchParams(search);
   const isDaily = params.get('mode') === 'daily';
   const themeId = params.get('themeId');
+  const drill = parseDrillParams(search);
 
   return (
     <div className="flex flex-col gap-6 py-4 sm:py-6">
       <TrainingRoomHeader isDaily={isDaily} />
-      <TrainingRoomBody isDaily={isDaily} themeId={themeId} />
+      <TrainingRoomBody isDaily={isDaily} themeId={themeId} drill={drill} />
     </div>
   );
 }

@@ -143,3 +143,15 @@ export function needsPromotion(fen: string, from: string, to: string): boolean {
     return false;
   }
 }
+
+
+export function sanToUci(fen: string, san: string): string | null {
+  try {
+    const chess = new Chess(fen);
+    const move = chess.move(san);
+    if (!move) return null;
+    return `${move.from}${move.to}${move.promotion ?? ''}`;
+  } catch {
+    return null;
+  }
+}
