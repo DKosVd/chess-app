@@ -104,7 +104,7 @@ function DrillGuessBody({ item }: { item: DrillItem }) {
         <p className="text-xs text-ink-faint">
           {run.playerColor === 'w' ? STR.drills.guessPlayWhite : STR.drills.guessPlayBlack}
         </p>
-        {item.game ? <GameMeta game={item.game} showResult={finished} /> : null}
+        {item.game ? <GameMeta game={item.game} /> : null}
         <GuessCounters
           counters={run.counters}
           moveNumber={run.moveNumber}

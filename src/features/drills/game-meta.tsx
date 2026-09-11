@@ -34,7 +34,7 @@ function MetaRow({ label, value }: { label: string; value: string }) {
 }
 
 
-export function GameMeta({ game, showResult }: { game: DrillGame; showResult: boolean }) {
+export function GameMeta({ game }: { game: DrillGame }) {
   const white = playerLine(game.white, game.whiteElo);
   const black = playerLine(game.black, game.blackElo);
   const event = eventLine(game);
@@ -46,9 +46,6 @@ export function GameMeta({ game, showResult }: { game: DrillGame; showResult: bo
       {black ? <MetaRow label={STR.drills.gameBlack} value={black} /> : null}
       {event ? <MetaRow label={STR.drills.gameEvent} value={event} /> : null}
       {opening ? <MetaRow label={STR.drills.gameOpening} value={opening} /> : null}
-      {showResult && game.result ? (
-        <MetaRow label={STR.drills.gameResult} value={game.result} />
-      ) : null}
     </dl>
   );
 }

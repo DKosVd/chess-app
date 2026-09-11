@@ -105,7 +105,7 @@ export function DrillCard({
         <p className="tabular text-xs text-ink-faint">
           {STR.drills.rating}: {item.rating}
         </p>
-        {item.game ? <GameMeta game={item.game} showResult /> : null}
+        {item.game ? <GameMeta game={item.game} /> : null}
 
         {answer ? (
           <>

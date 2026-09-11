@@ -28,10 +28,28 @@ export const EMPTY_GUESS_COUNTERS: GuessCounters = {
 };
 
 
+export function stripPgnAnnotations(pgn: string): string {
+  const lines = pgn.split(/\r?\n/);
+  const head: string[] = [];
+  let index = 0;
+  while (index < lines.length && (/^\s*\[/.test(lines[index]) || lines[index].trim() === '')) {
+    head.push(lines[index]);
+    index += 1;
+  }
+  const movetext = lines
+    .slice(index)
+    .map((line) => line.replace(/;[^\n]*/g, ' '))
+    .join(' ')
+    .replace(/\{[^}]*\}/g, ' ')
+    .replace(/\$\d+/g, ' ');
+  return [...head, movetext].join('\n');
+}
+
+
 export function buildGuessLine(pgn: string): GuessPly[] {
   const source = new Chess();
   try {
-    source.loadPgn(pgn);
+    source.loadPgn(stripPgnAnnotations(pgn));
   } catch {
     return [];
   }
