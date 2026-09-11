@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { DrillItem } from '@/api/drills';
 import { STR } from '@/ui/strings';
 import { DrillCard } from './drill-card';
-import { useDrillAttempt } from './use-drill-attempt';
+import { drillAttemptBody, useDrillAttempt } from './use-drill-attempt';
 import type { DrillAnswer } from './use-drill-solver';
 
 
@@ -14,13 +14,13 @@ export function DrillSingle({ item, onNext }: { item: DrillItem; onNext: () => v
   const handleAnswer = useCallback(
     (result: DrillAnswer) => {
       setAnswer(result);
-      attempt.mutate({ id: item.id, body: { correct: result.correct } });
+      attempt.mutate({ id: item.id, body: drillAttemptBody(result) });
     },
     [attempt, item.id],
   );
 
   const sendAgain = () => {
-    if (answer) attempt.mutate({ id: item.id, body: { correct: answer.correct } });
+    if (answer) attempt.mutate({ id: item.id, body: drillAttemptBody(answer) });
   };
 
   return (

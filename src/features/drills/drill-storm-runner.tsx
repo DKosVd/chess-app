@@ -10,7 +10,7 @@ import { formatTime } from '@/lib/format-time';
 import { STR } from '@/ui/strings';
 import { DrillCard } from './drill-card';
 import { DrillLeaderboard } from './drill-leaderboard';
-import { useDrillAttempt } from './use-drill-attempt';
+import { useDrillAttempt, drillAttemptBody } from './use-drill-attempt';
 import type { DrillAnswer } from './use-drill-solver';
 import { useDrillStorm, useDrillStormSubmit } from './use-drill-storm';
 
@@ -74,7 +74,7 @@ export function DrillStorm({
     (result: DrillAnswer) => {
       const card = items[storm.index];
       
-      if (card) attempt.mutate({ id: card.id, body: { correct: result.correct } });
+      if (card) attempt.mutate({ id: card.id, body: drillAttemptBody(result) });
       storm.answer(result);
     },
     [attempt, items, storm],

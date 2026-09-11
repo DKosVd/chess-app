@@ -3,10 +3,14 @@ import type { DrillItem } from '@/api/drills';
 import { sanToUci } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
+import { MOVE_DRILL_KINDS, type EvalCategoryId } from './constants';
+import { evalCategoryOf, evalScore } from './eval';
 
 
 export interface DrillAnswer {
   correct: boolean;
+  score?: number;
+  picked?: EvalCategoryId;
 }
 
 export interface DrillSolver {
@@ -18,6 +22,10 @@ export interface DrillSolver {
   answer: DrillAnswer | null;
   
   playedUci: string | null;
+  
+  isMoveKind: boolean;
+  
+  pickCategory: (id: EvalCategoryId) => void;
 }
 
 
@@ -42,16 +50,18 @@ export function useDrillSolver(
   item: DrillItem,
   onAnswer: (answer: DrillAnswer) => void,
 ): DrillSolver {
+  const isMoveKind = MOVE_DRILL_KINDS.includes(item.kind);
   const game = useChessGame(item.fen ?? '');
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
   const [playedUci, setPlayedUci] = useState<string | null>(null);
 
   
   const expected = useMemo(() => expectedUcis(item), [item]);
+  const expectedCategory = useMemo(() => evalCategoryOf(item.evaluation ?? 0), [item.evaluation]);
 
   const handleMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
-      if (answer) return false;
+      if (answer || !isMoveKind) return false;
       const uci = `${from}${to}${promotion ?? ''}`;
       if (game.tryMove(uci) === null) return false;
       if (!game.play(uci)) return false;
@@ -62,7 +72,18 @@ export function useDrillSolver(
       onAnswer(result);
       return true;
     },
-    [answer, expected, game, onAnswer],
+    [answer, expected, game, isMoveKind, onAnswer],
+  );
+
+  const pickCategory = useCallback(
+    (id: EvalCategoryId) => {
+      if (answer || isMoveKind) return;
+      const score = evalScore(id, expectedCategory.id);
+      const result: DrillAnswer = { correct: score === 1, score, picked: id };
+      setAnswer(result);
+      onAnswer(result);
+    },
+    [answer, expectedCategory.id, isMoveKind, onAnswer],
   );
 
   const input = useBoardInput({ fen: game.fen, onMove: handleMove });
@@ -75,5 +96,7 @@ export function useDrillSolver(
     selectSquare: input.selectSquare,
     answer,
     playedUci,
+    isMoveKind,
+    pickCategory,
   };
 }

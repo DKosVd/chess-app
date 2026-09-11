@@ -4,10 +4,105 @@ import { ROUTES } from '@/routes';
 
 
 
-export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET'];
+export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET', 'EVAL'];
 
 
 export const DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET', 'EVAL', 'GUESS'];
+
+
+export const MOVE_DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET'];
+
+
+export const EVAL_DRILL_KIND: DrillKind = 'EVAL';
+
+
+export type EvalCategoryId =
+  | 'losing'
+  | 'bigOpp'
+  | 'slightOpp'
+  | 'equal'
+  | 'slight'
+  | 'bigEdge'
+  | 'winning';
+
+
+export interface EvalCategory {
+  id: EvalCategoryId;
+  
+  symbol: string;
+  min: number;
+  max: number;
+  
+  side: 'mover' | 'opponent' | 'equal';
+  
+  degree: 'winning' | 'big' | 'slight' | 'equal';
+}
+
+
+export const EVAL_CATEGORIES: EvalCategory[] = [
+  {
+    id: 'losing',
+    symbol: '-+',
+    min: Number.NEGATIVE_INFINITY,
+    max: -201,
+    side: 'opponent',
+    degree: 'winning',
+  },
+  {
+    id: 'bigOpp',
+    symbol: '∓',
+    min: -200,
+    max: -91,
+    side: 'opponent',
+    degree: 'big',
+  },
+  {
+    id: 'slightOpp',
+    symbol: '⩱',
+    min: -90,
+    max: -36,
+    side: 'opponent',
+    degree: 'slight',
+  },
+  {
+    id: 'equal',
+    symbol: '=',
+    min: -35,
+    max: 35,
+    side: 'equal',
+    degree: 'equal',
+  },
+  {
+    id: 'slight',
+    symbol: '⩲',
+    min: 36,
+    max: 90,
+    side: 'mover',
+    degree: 'slight',
+  },
+  {
+    id: 'bigEdge',
+    symbol: '±',
+    min: 91,
+    max: 200,
+    side: 'mover',
+    degree: 'big',
+  },
+  {
+    id: 'winning',
+    symbol: '+-',
+    min: 201,
+    max: Number.POSITIVE_INFINITY,
+    side: 'mover',
+    degree: 'winning',
+  },
+];
+
+
+export const EVAL_SCORE_BY_DISTANCE = [1, 0.5, 0.1] as const;
+
+
+export const EVAL_MIN_SCORE = 0;
 
 
 export const DEFAULT_DRILL_MODE: DrillMode = 'single';
