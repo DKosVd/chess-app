@@ -1,0 +1,119 @@
+import { http, HttpResponse } from 'msw';
+import { ApiError } from '@/lib/api';
+import { HTTP_STATUS } from '@/constants';
+import {
+  STORM_DRILL_KINDS,
+  type DrillAttemptBody,
+  type DrillKind,
+  type DrillMode,
+} from '@/api/drills';
+import {
+  drillStormLeaderboard,
+  nextDrills,
+  recordDrillAttempt,
+  submitDrillStorm,
+} from '@/mocks/state/drills';
+import { UNAUTHORIZED, jsonError } from './helpers';
+import { userIdFromBearer } from './auth';
+
+
+
+const KINDS: readonly DrillKind[] = ['EVAL', 'GUESS', 'QUIET', 'STORM'];
+
+function isKind(value: string): value is DrillKind {
+  return (KINDS as readonly string[]).includes(value);
+}
+
+
+function isAttemptBody(body: Record<string, unknown>): boolean {
+  if (typeof body.correct === 'boolean') return true;
+  if (typeof body.score === 'number') return true;
+  return (
+    typeof body.yourGoodMoves === 'number' &&
+    typeof body.playerGoodMoves === 'number' &&
+    typeof body.sameMoves === 'number' &&
+    typeof body.movesPlayed === 'number'
+  );
+}
+
+export const drillHandlers = [
+  http.get('/api/v1/drills/:kind/next', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+
+    const kind = String(params.kind);
+    if (!isKind(kind)) return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown drill kind');
+
+    const modeParam = new URL(request.url).searchParams.get('mode') ?? 'single';
+    if (modeParam !== 'single' && modeParam !== 'storm') {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown mode');
+    }
+    const mode = modeParam as DrillMode;
+    
+    if (mode === 'storm' && kind === 'GUESS') {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'GUESS does not support storm');
+    }
+
+    const data = nextDrills(userId, kind, mode);
+    if (!data) return jsonError(HTTP_STATUS.NOT_FOUND, 'Pool empty');
+    return HttpResponse.json(data);
+  }),
+
+  http.post('/api/v1/drills/:kind/storm/submit', async ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+
+    const kind = String(params.kind);
+    if (!isKind(kind) || !STORM_DRILL_KINDS.includes(kind)) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'Invalid kind for storm');
+    }
+
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    if (
+      typeof body.correct !== 'number' ||
+      typeof body.errors !== 'number' ||
+      typeof body.timeSpentSeconds !== 'number'
+    ) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'correct/errors/timeSpentSeconds required');
+    }
+
+    try {
+      const attempt = submitDrillStorm(userId, kind, {
+        correct: body.correct,
+        errors: body.errors,
+        timeSpentSeconds: body.timeSpentSeconds,
+        runId: typeof body.runId === 'string' ? body.runId : null,
+        date: typeof body.date === 'string' ? body.date : undefined,
+      });
+      return HttpResponse.json(attempt);
+    } catch (error) {
+      if (error instanceof ApiError) return jsonError(error.status, error.message);
+      throw error;
+    }
+  }),
+
+  http.get('/api/v1/drills/:kind/storm/leaderboard', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+
+    const kind = String(params.kind);
+    if (!isKind(kind) || !STORM_DRILL_KINDS.includes(kind)) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'Invalid kind for storm');
+    }
+    return HttpResponse.json(drillStormLeaderboard(userId, kind));
+  }),
+
+  http.post('/api/v1/drills/:id/attempts', async ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!isAttemptBody(body)) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'correct, score or guess counts required');
+    }
+
+    const response = recordDrillAttempt(userId, String(params.id), body as DrillAttemptBody);
+    if (!response) return jsonError(HTTP_STATUS.NOT_FOUND, 'Unknown drill');
+    return HttpResponse.json(response);
+  }),
+];

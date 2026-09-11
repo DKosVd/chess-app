@@ -10,6 +10,9 @@ export type DrillKind = 'EVAL' | 'GUESS' | 'QUIET' | 'STORM';
 export type DrillMode = 'single' | 'storm';
 
 
+export const STORM_DRILL_KINDS: readonly DrillKind[] = ['EVAL', 'QUIET', 'STORM'];
+
+
 export interface DrillKindRating {
   kind: DrillKind;
   rating: number;
