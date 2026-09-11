@@ -4,7 +4,7 @@ import { ROUTES } from '@/routes';
 
 
 
-export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET', 'EVAL'];
+export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET', 'EVAL', 'GUESS'];
 
 
 export const DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET', 'EVAL', 'GUESS'];
@@ -103,6 +103,12 @@ export const EVAL_SCORE_BY_DISTANCE = [1, 0.5, 0.1] as const;
 
 
 export const EVAL_MIN_SCORE = 0;
+
+
+export const GUESS_GOOD_THRESHOLD_CP = 30;
+
+
+export const GUESS_DRILL_KIND: DrillKind = 'GUESS';
 
 
 export const DEFAULT_DRILL_MODE: DrillMode = 'single';

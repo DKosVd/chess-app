@@ -4,6 +4,8 @@ import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import type { DrillKind, DrillMode } from '@/api/drills';
 import { STR } from '@/ui/strings';
+import { GUESS_DRILL_KIND } from './constants';
+import { DrillGuess } from './drill-guess';
 import { DrillNotice } from './drill-notice';
 import { DrillSingle } from './drill-single-runner';
 import { DrillStorm } from './drill-storm-runner';
@@ -42,6 +44,11 @@ function DrillRunnerBody({ kind, mode }: { kind: DrillKind; mode: DrillMode }) {
 
   const { items, runId } = query.data;
   if (items.length === 0) return <DrillNotice text={STR.drills.empty} />;
+
+  if (kind === GUESS_DRILL_KIND) {
+    
+    return <DrillGuess key={items[0].id} item={items[0]} />;
+  }
 
   if (mode === 'storm') {
     return (

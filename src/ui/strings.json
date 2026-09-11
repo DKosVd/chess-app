@@ -223,7 +223,19 @@
     "myRow": "Вы",
     "empty": "Пул пройден — загляни позже.",
     "errorLoad": "Не удалось получить карточку. Попробуйте позже.",
-    "attemptError": "Не удалось отправить результат. Попробуйте ещё раз."
+    "attemptError": "Не удалось отправить результат. Попробуйте ещё раз.",
+    "guessHint": "Ходи за игрока: твой ход сравниваем с движком и с ходом из партии.",
+    "guessAnalyzing": "Анализирую…",
+    "guessAnalyzeError": "Движок не ответил — сделай ход ещё раз.",
+    "guessProgress": "Ход",
+    "guessMovesPlayed": "Ходов сыграно",
+    "guessYourGoodMoves": "Твои хорошие ходы",
+    "guessPlayerGoodMoves": "Хорошие ходы игрока",
+    "guessSameMoves": "Совпадения с партией",
+    "guessFinished": "Партия пройдена",
+    "guessSubmitted": "Результат отправлен.",
+    "guessSending": "Отправляем…",
+    "guessUnsupported": "GUESS работает на движке Stockfish в Web Worker — в этом браузере он недоступен. Остальные дриллы доступны."
   },
   "challenge": {
     "kicker": "Челлендж дня",
