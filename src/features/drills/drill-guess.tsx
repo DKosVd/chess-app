@@ -6,6 +6,7 @@ import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { STR } from '@/ui/strings';
 import { DrillNotice } from './drill-notice';
+import { GameMeta } from './game-meta';
 import { useDrillAttempt } from './use-drill-attempt';
 import { useGuessRun } from './use-guess-run';
 import type { GuessCounters } from './guess-moves';
@@ -66,6 +67,11 @@ function DrillGuessBody({ item }: { item: DrillItem }) {
     return <DrillNotice text={STR.drills.guessUnsupported} />;
   }
 
+  
+  if (run.status === 'empty') {
+    return <DrillNotice text={STR.drills.guessEmpty} />;
+  }
+
   const finished = run.status === 'finished';
 
   return (
@@ -95,6 +101,10 @@ function DrillGuessBody({ item }: { item: DrillItem }) {
 
       <div className="flex w-full flex-col gap-3 lg:w-72">
         <p className="text-sm text-ink-muted">{STR.drills.guessHint}</p>
+        <p className="text-xs text-ink-faint">
+          {run.playerColor === 'w' ? STR.drills.guessPlayWhite : STR.drills.guessPlayBlack}
+        </p>
+        {item.game ? <GameMeta game={item.game} showResult={finished} /> : null}
         <GuessCounters
           counters={run.counters}
           moveNumber={run.moveNumber}

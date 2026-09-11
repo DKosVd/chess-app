@@ -152,6 +152,24 @@ const GUESS_ITEMS: DrillItem[] = [
     startPly: 0,
     game: GAME_QGD,
   },
+  
+  {
+    id: 'd4000000-0000-4000-8000-000000000003',
+    kind: 'GUESS',
+    rating: 1500,
+    pgn: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5',
+    startPly: 8,
+    game: GAME_RUY,
+  },
+  
+  {
+    id: 'd4000000-0000-4000-8000-000000000004',
+    kind: 'GUESS',
+    rating: 1500,
+    pgn: '1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 Be7 6. e3 O-O 7. Bd3 Nbd7 8. Nf3 Re8',
+    startPly: 1,
+    game: GAME_QGD,
+  },
 ];
 
 export const DEMO_DRILLS: DrillItem[] = [

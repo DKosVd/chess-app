@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { DrillGame, DrillItem } from '@/api/drills';
+import type { DrillItem } from '@/api/drills';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { sanToUci, turnOf } from '@/features/board/chess-utils';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
@@ -9,17 +9,9 @@ import { formatEvaluation } from '@/lib/format-eval';
 import { STR } from '@/ui/strings';
 import { EVAL_CATEGORIES, type EvalCategory, type EvalCategoryId } from './constants';
 import { evalCategoryOf } from './eval';
+import { GameMeta } from './game-meta';
 import type { DrillAnswer } from './use-drill-solver';
 import { useDrillSolver } from './use-drill-solver';
-
-
-function gameLine(game: DrillGame): string | null {
-  const players = [game.white, game.black].filter(Boolean).join(' — ');
-  const year = game.playedOn?.slice(0, 4);
-  if (players && year) return `${players}, ${year}`;
-  if (players) return players;
-  return year ?? null;
-}
 
 
 function answerTone(score: number): 'success' | 'warning' | 'danger' {
@@ -202,7 +194,6 @@ export function DrillCard({
   
   const sideToMove = item.colorToMove ?? turnOf(solver.fen);
   const orientation: 'white' | 'black' = sideToMove === 'b' ? 'black' : 'white';
-  const meta = item.game ? gameLine(item.game) : null;
   const answer = solver.answer;
   const score = answer?.score ?? (answer?.correct ? 1 : 0);
   const tone = answerTone(score);
@@ -225,7 +216,7 @@ export function DrillCard({
         <p className="tabular text-xs text-ink-faint">
           {STR.drills.rating}: {item.rating}
         </p>
-        {meta ? <p className="text-xs text-ink-muted">{meta}</p> : null}
+        {item.game ? <GameMeta game={item.game} showResult /> : null}
 
         {answer ? (
           <>

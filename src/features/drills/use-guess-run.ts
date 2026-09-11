@@ -20,11 +20,14 @@ import {
   type GuessCounters,
 } from './guess-moves';
 
-export type GuessStatus = 'ready' | 'analyzing' | 'finished' | 'unsupported';
+export type GuessStatus = 'ready' | 'analyzing' | 'finished' | 'unsupported' | 'empty';
 
 export interface GuessRun {
   fen: string;
+  
   orientation: 'white' | 'black';
+  
+  playerColor: 'w' | 'b';
   squareStyles: Record<string, CSSProperties>;
   makeDrop: (from: string, to: string, pieceType: string) => boolean;
   selectSquare: (square: string, pieceType: string | null) => void;
@@ -39,19 +42,34 @@ export interface GuessRun {
 }
 
 
+function normalizeStartPly(value: number | null | undefined): number {
+  if (value == null || !Number.isFinite(value)) return 0;
+  return Math.max(0, Math.floor(value));
+}
+
+
 export function useGuessRun(
   item: DrillItem,
   onFinish: (counters: GuessCounters) => void,
 ): GuessRun {
   const plies = useMemo(() => buildGuessLine(item.pgn ?? ''), [item.pgn]);
-  const startPly = item.startPly ?? 0;
+  const startPly = normalizeStartPly(item.startPly);
   const userPlies = useMemo(() => userPlyIndexes(plies, startPly), [plies, startPly]);
   const totalMoves = userPlies.length;
+  
+  const playerColor: 'w' | 'b' = useMemo(() => {
+    if (item.colorToMove === 'w' || item.colorToMove === 'b') return item.colorToMove;
+    return startPly % 2 === 0 ? 'w' : 'b';
+  }, [item.colorToMove, startPly]);
+  const orientation: 'white' | 'black' = playerColor === 'w' ? 'white' : 'black';
 
   const game = useChessGame(startFenOf(plies, startPly));
   const [moveIndex, setMoveIndex] = useState(0);
   const [counters, setCounters] = useState<GuessCounters>(EMPTY_GUESS_COUNTERS);
-  const [status, setStatus] = useState<GuessStatus>(isEngineSupported() ? 'ready' : 'unsupported');
+  const [status, setStatus] = useState<GuessStatus>(() => {
+    if (!isEngineSupported()) return 'unsupported';
+    return totalMoves === 0 ? 'empty' : 'ready';
+  });
   const [failed, setFailed] = useState(false);
 
   
@@ -183,11 +201,10 @@ export function useGuessRun(
 
   const input = useBoardInput({ fen: game.fen, onMove: handleMove });
 
-  const orientation: 'white' | 'black' = currentFen.split(' ')[1] === 'b' ? 'black' : 'white';
-
   return {
     fen: game.fen,
     orientation,
+    playerColor,
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,
     selectSquare: input.selectSquare,
