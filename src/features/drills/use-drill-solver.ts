@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type CSSProperties } from 'react';
 import type { DrillItem } from '@/api/drills';
-import { sanToUci } from '@/features/board/chess-utils';
+import { sanToUci, turnOf, type Side } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 import { MOVE_DRILL_KINDS, type EvalCategoryId } from './constants';
@@ -26,6 +26,10 @@ export interface DrillSolver {
   playedUci: string | null;
   
   isMoveKind: boolean;
+  
+  sideToMove: Side;
+  
+  orientation: 'white' | 'black';
   
   pickCategory: (id: EvalCategoryId) => void;
 }
@@ -56,6 +60,10 @@ export function useDrillSolver(
   const game = useChessGame(item.fen ?? '');
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
   const [playedUci, setPlayedUci] = useState<string | null>(null);
+
+  
+  const sideToMove: Side = item.colorToMove ?? turnOf(item.fen ?? '');
+  const orientation: 'white' | 'black' = sideToMove === 'b' ? 'black' : 'white';
 
   
   const expected = useMemo(() => expectedUcis(item), [item]);
@@ -99,6 +107,8 @@ export function useDrillSolver(
     answer,
     playedUci,
     isMoveKind,
+    sideToMove,
+    orientation,
     pickCategory,
   };
 }

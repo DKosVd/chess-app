@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { turnOf } from '@/features/board/chess-utils';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
@@ -81,8 +80,8 @@ export function DrillCard({
   const solver = useDrillSolver(item, onAnswer);
 
   
-  const sideToMove = item.colorToMove ?? turnOf(solver.fen);
-  const orientation: 'white' | 'black' = sideToMove === 'b' ? 'black' : 'white';
+  
+  const sideToMove = solver.sideToMove;
   const answer = solver.answer;
   const score = answer ? answerScore(answer) : 0;
   const verdict = drillVerdict(score);
@@ -91,7 +90,7 @@ export function DrillCard({
     <div className="flex flex-col items-start gap-4 lg:flex-row">
       <InteractiveBoard
         fen={solver.fen}
-        orientation={orientation}
+        orientation={solver.orientation}
         squareStyles={solver.squareStyles}
         lightSquare={theme.light}
         darkSquare={theme.dark}
