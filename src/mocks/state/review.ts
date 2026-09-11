@@ -128,22 +128,30 @@ const SVG_CELL = 12;
 function boardSvgOf(fen: string): string {
   const rows = (fen.split(' ')[0] ?? '').split('/');
   const parts: string[] = [];
-  rows.forEach((row, rowIndex) => {
+
+  
+  for (let rank = 0; rank < 8; rank += 1) {
+    for (let file = 0; file < 8; file += 1) {
+      const light = (file + rank) % 2 === 0;
+      parts.push(
+        `<rect x="${file * SVG_CELL}" y="${rank * SVG_CELL}" width="${SVG_CELL}" height="${SVG_CELL}" fill="${light ? '#f0d9b5' : '#b58863'}"/>`,
+      );
+    }
+  }
+
+  rows.forEach((row, rank) => {
     let file = 0;
     for (const char of row) {
       if (char >= '1' && char <= '8') {
         file += Number(char);
         continue;
       }
-      const x = file * SVG_CELL;
-      const y = rowIndex * SVG_CELL;
-      const light = (file + rowIndex) % 2 === 0;
       const isWhite = char === char.toUpperCase();
+      const x = file * SVG_CELL + SVG_CELL / 2;
+      const y = rank * SVG_CELL + SVG_CELL / 2 + 1;
+      
       parts.push(
-        `<rect x="${x}" y="${y}" width="${SVG_CELL}" height="${SVG_CELL}" fill="${light ? '#f0d9b5' : '#b58863'}"/>`,
-      );
-      parts.push(
-        `<text x="${x + SVG_CELL / 2}" y="${y + SVG_CELL / 2 + 1}" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="${isWhite ? '#ffffff' : '#1b1b1b'}" stroke="#1b1b1b" stroke-width="0.35">${SVG_GLYPH[char.toLowerCase()] ?? ''}</text>`,
+        `<text x="${x}" y="${y}" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="${isWhite ? '#f8fafc' : '#111827'}" stroke="${isWhite ? '#111827' : '#f8fafc'}" stroke-width="0.5">${SVG_GLYPH[char.toLowerCase()] ?? ''}</text>`,
       );
       file += 1;
     }

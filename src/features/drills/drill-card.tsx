@@ -76,7 +76,9 @@ function EvalChoices({
               aria-pressed={picked === category.id}
               onClick={() => onPick(category.id)}
               className={cn(
-                'rounded-md border px-2.5 py-1 font-mono text-sm transition-colors',
+                
+                
+                'rounded-md border px-3 py-1.5 font-mono text-sm transition-colors',
                 picked === category.id
                   ? 'border-primary bg-primary/10 text-ink'
                   : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',

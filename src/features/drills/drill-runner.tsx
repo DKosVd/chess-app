@@ -18,9 +18,10 @@ function DrillRunnerHeader({ kind }: { kind: DrillKind }) {
       <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
         {STR.drills.kicker}
       </p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+      
+      <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
         {STR.drills.kinds[kind]}
-      </h1>
+      </h2>
       <p className="mt-2 text-sm text-ink-muted">{STR.drills.kindHints[kind]}</p>
     </div>
   );

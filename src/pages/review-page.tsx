@@ -20,8 +20,8 @@ import { STR } from '@/ui/strings';
 
 const STATUS_TONE: Record<ReviewStatus, string> = {
   NONE: 'border-border bg-surface-2 text-ink-muted',
-  DUE: 'border-amber-300/30 bg-amber-300/10 text-amber-300',
-  LEARNING: 'border-sky-300/30 bg-sky-300/10 text-sky-300',
+  DUE: 'border-warning/30 bg-warning/10 text-warning',
+  LEARNING: 'border-info/30 bg-info/10 text-info',
   MASTERED: 'border-success/30 bg-success/10 text-success',
 };
 
