@@ -24,7 +24,7 @@ if (!rootElement) {
 
 async function enableMocking(): Promise<void> {
   if (!import.meta.env.DEV) return;
-  console.log('import.meta.env.VITE_USE_MOCKS', import.meta.env.VITE_USE_MOCKS)
+  console.log('import.meta.env.VITE_USE_MOCKS', import.meta.env.VITE_USE_MOCKS);
   if (import.meta.env.VITE_USE_MOCKS !== '1') return;
   try {
     const { worker } = await import('./mocks/browser');
