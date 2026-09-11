@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { RouteLoading } from '@/components/route-loading';
 import { useAuth } from '@/features/auth/use-auth';
 import { useProgress } from '@/features/progress/use-progress';
+import { DrillRatingsCard } from '@/features/stats/drill-ratings-card';
 import { RatingChart, ratingPointsFrom } from '@/features/stats/rating-chart';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { STR } from '@/ui/strings';
@@ -128,6 +129,8 @@ function StatsBody() {
       </section>
 
       <RatingCard userId={userId} />
+
+      <DrillRatingsCard />
 
       <CategoryCurvesCard userId={userId} />
 

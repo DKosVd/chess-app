@@ -8,7 +8,7 @@ import type { DrillAnswer } from './use-drill-solver';
 
 
 export function DrillSingle({ item, onNext }: { item: DrillItem; onNext: () => void }) {
-  const attempt = useDrillAttempt();
+  const attempt = useDrillAttempt(item.kind);
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
 
   const handleAnswer = useCallback(

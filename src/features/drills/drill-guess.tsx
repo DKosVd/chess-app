@@ -51,7 +51,7 @@ function GuessCounters({
 function DrillGuessBody({ item }: { item: DrillItem }) {
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
-  const attempt = useDrillAttempt();
+  const attempt = useDrillAttempt(item.kind);
 
   const handleFinish = useCallback(
     (counters: GuessCounters) => {

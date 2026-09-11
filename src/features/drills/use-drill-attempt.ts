@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { drillsApi, type DrillAttemptBody } from '@/api/drills';
+import { drillsApi, type DrillAttemptBody, type DrillKind } from '@/api/drills';
+import { useProfileStore } from '@/features/profile/profile-store';
 import type { DrillAnswer } from './use-drill-solver';
 
 
@@ -8,9 +9,13 @@ export function drillAttemptBody(answer: DrillAnswer): DrillAttemptBody {
 }
 
 
-export function useDrillAttempt() {
+export function useDrillAttempt(kind: DrillKind) {
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: DrillAttemptBody }) =>
       drillsApi.attempt(id, body),
+    onSuccess: (data) => {
+      if (data.applied)
+        useProfileStore.getState().patchDrillRating(kind, Math.round(data.kindRating));
+    },
   });
 }

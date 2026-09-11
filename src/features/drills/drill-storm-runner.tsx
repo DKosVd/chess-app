@@ -66,7 +66,7 @@ export function DrillStorm({
   runId: string | null;
 }) {
   const storm = useDrillStorm(items);
-  const attempt = useDrillAttempt();
+  const attempt = useDrillAttempt(kind);
   const submit = useDrillStormSubmit(kind);
   const { user } = useAuth();
 

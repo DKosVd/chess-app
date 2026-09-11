@@ -4,6 +4,7 @@ import type {
   DrillAttemptBody,
   DrillAttemptResponse,
   DrillKind,
+  DrillKindRating,
   DrillMode,
   DrillNextResponse,
   DrillStormAttempt,
@@ -68,6 +69,46 @@ interface StormEntry {
 
 const stormByUser: Record<string, Partial<Record<DrillKind, StormEntry>>> = {};
 
+
+const START_DRILL_RATING = 1500;
+const DRILL_RATING_SPAN = 24;
+
+interface KindAxis {
+  rating: number;
+  games: number;
+}
+
+
+const axesByUser: Record<string, Partial<Record<DrillKind, KindAxis>>> = {};
+
+const ALL_KINDS: readonly DrillKind[] = ['EVAL', 'GUESS', 'QUIET', 'STORM'];
+
+
+export function drillAxes(userId: string): DrillKindRating[] {
+  const forUser = axesByUser[userId] ?? {};
+  return ALL_KINDS.map((kind) => {
+    const axis = forUser[kind] ?? { rating: START_DRILL_RATING, games: 0 };
+    return { kind, rating: axis.rating, deviation: 350, volatility: 0.06, games: axis.games };
+  });
+}
+
+
+function attemptScore(body: DrillAttemptBody): number {
+  if ('score' in body) return body.score;
+  if ('correct' in body) return body.correct ? 1 : 0;
+  return body.movesPlayed > 0 ? body.yourGoodMoves / body.movesPlayed : 0;
+}
+
+
+function bumpAxis(userId: string, kind: DrillKind, score: number): KindAxis {
+  const forUser = axesByUser[userId] ?? (axesByUser[userId] = {});
+  const current = forUser[kind] ?? { rating: START_DRILL_RATING, games: 0 };
+  const delta = Math.round((score - 0.5) * DRILL_RATING_SPAN);
+  const next: KindAxis = { rating: current.rating + delta, games: current.games + 1 };
+  forUser[kind] = next;
+  return next;
+}
+
 function localDate(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -105,10 +146,11 @@ export function recordDrillAttempt(
   if (!item) return null;
   seenSet(userId).add(drillId);
 
+  const axis = bumpAxis(userId, item.kind, attemptScore(body));
   const response: DrillAttemptResponse = {
     applied: true,
     trainingRating: 1500,
-    kindRating: 1500,
+    kindRating: axis.rating,
     itemRating: item.rating,
   };
   if ('yourGoodMoves' in body) {

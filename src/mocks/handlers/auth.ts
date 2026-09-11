@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import type { Tier } from '@/api/auth';
 import type { BoardSettingsDto } from '@/api/profile';
 import { HTTP_STATUS } from '@/constants';
+import { drillAxes } from '@/mocks/state/drills';
 import { uuid } from '@/mocks/uuid';
 
 
@@ -247,12 +248,7 @@ export const authHandlers = [
       themes: [],
       trackedThemeIds: [],
       
-      drills: [
-        { kind: 'EVAL', rating: 1500, deviation: 350, volatility: 0.06, games: 0 },
-        { kind: 'GUESS', rating: 1500, deviation: 350, volatility: 0.06, games: 0 },
-        { kind: 'QUIET', rating: 1500, deviation: 350, volatility: 0.06, games: 0 },
-        { kind: 'STORM', rating: 1500, deviation: 350, volatility: 0.06, games: 0 },
-      ],
+      drills: drillAxes(user.id),
       puzzleRating: 1500,
       puzzleRatingDeviation: 350,
       puzzleGames: 0,
