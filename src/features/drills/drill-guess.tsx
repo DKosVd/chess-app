@@ -7,6 +7,7 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { STR } from '@/ui/strings';
 import { DrillNotice } from './drill-notice';
 import { GameMeta } from './game-meta';
+import { GuessLastMove } from './guess-last-move';
 import { GuessSummary } from './guess-summary';
 import type { GuessCounters } from './guess-moves';
 import { useDrillAttempt } from './use-drill-attempt';
@@ -74,6 +75,8 @@ function DrillGuessBody({ item }: { item: DrillItem }) {
           <p className="tabular text-xs text-ink-faint">
             {STR.drills.guessProgress}: {run.moveNumber} / {run.totalMoves}
           </p>
+          
+          {run.lastMove && !finished ? <GuessLastMove record={run.lastMove} /> : null}
           {finished ? (
             <>
               <p

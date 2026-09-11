@@ -37,6 +37,8 @@ export interface GuessRun {
   
   records: GuessMoveRecord[];
   
+  lastMove: GuessMoveRecord | null;
+  
   estimate: GuessRatingEstimate | null;
   
   totalMoves: number;
@@ -245,6 +247,7 @@ export function useGuessRun(
     selectSquare: input.selectSquare,
     counters,
     records,
+    lastMove: records.length > 0 ? records[records.length - 1] : null,
     estimate,
     totalMoves,
     moveNumber: Math.min(moveIndex + 1, Math.max(totalMoves, 1)),
