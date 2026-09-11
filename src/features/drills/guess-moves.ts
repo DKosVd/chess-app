@@ -20,6 +20,27 @@ export interface GuessCounters {
   sameMoves: number;
 }
 
+
+export interface GuessMoveRecord {
+  
+  moveNumber: number;
+  userUci: string;
+  userSan: string;
+  
+  playerUci: string;
+  playerSan: string;
+  
+  bestUci: string | null;
+  bestSan: string | null;
+  
+  same: boolean;
+  
+  good: boolean | null;
+  userCp: number | null;
+  playerCp: number | null;
+  bestCp: number | null;
+}
+
 export const EMPTY_GUESS_COUNTERS: GuessCounters = {
   movesPlayed: 0,
   yourGoodMoves: 0,

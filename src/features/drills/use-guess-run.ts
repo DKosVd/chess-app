@@ -18,7 +18,9 @@ import {
   startFenOf,
   userPlyIndexes,
   type GuessCounters,
+  type GuessMoveRecord,
 } from './guess-moves';
+import { estimateGuessRating, type GuessRatingEstimate } from './guess-rating';
 
 export type GuessStatus = 'ready' | 'analyzing' | 'finished' | 'unsupported' | 'empty';
 
@@ -32,6 +34,10 @@ export interface GuessRun {
   makeDrop: (from: string, to: string, pieceType: string) => boolean;
   selectSquare: (square: string, pieceType: string | null) => void;
   counters: GuessCounters;
+  
+  records: GuessMoveRecord[];
+  
+  estimate: GuessRatingEstimate | null;
   
   totalMoves: number;
   
@@ -66,6 +72,7 @@ export function useGuessRun(
   const game = useChessGame(startFenOf(plies, startPly));
   const [moveIndex, setMoveIndex] = useState(0);
   const [counters, setCounters] = useState<GuessCounters>(EMPTY_GUESS_COUNTERS);
+  const [records, setRecords] = useState<GuessMoveRecord[]>([]);
   const [status, setStatus] = useState<GuessStatus>(() => {
     if (!isEngineSupported()) return 'unsupported';
     return totalMoves === 0 ? 'empty' : 'ready';
@@ -138,17 +145,19 @@ export function useGuessRun(
         if (runIdRef.current !== runId) return;
 
         const bestCp = afterBest ? evalAfterMoveCp(afterBest) : null;
+        const userCp = evalAfterMoveCp(afterPlayer);
+        const playerCp = evalAfterMoveCp(afterGame);
         const result = {
           same,
           
-          yourGood: matchesBest ? true : isGoodMove(bestCp, evalAfterMoveCp(afterPlayer)),
+          yourGood: matchesBest ? true : isGoodMove(bestCp, userCp),
           playerGood: playerMatchesBest
             ? true
             : same
               ? matchesBest
                 ? true
-                : isGoodMove(bestCp, evalAfterMoveCp(afterPlayer))
-              : isGoodMove(bestCp, evalAfterMoveCp(afterGame)),
+                : isGoodMove(bestCp, playerCp)
+              : isGoodMove(bestCp, playerCp),
         };
 
         
@@ -156,8 +165,25 @@ export function useGuessRun(
         game.play(ply.uci);
         if (reply) game.play(reply.uci);
 
+        
+        const record: GuessMoveRecord = {
+          moveNumber: Math.floor(plyIndex / 2) + 1,
+          userUci: playedUci,
+          userSan: play(beforeFen, playedUci)?.san ?? playedUci,
+          playerUci: ply.uci,
+          playerSan: ply.san,
+          bestUci,
+          bestSan: bestUci ? (play(beforeFen, bestUci)?.san ?? null) : null,
+          same,
+          good: result.yourGood,
+          userCp,
+          playerCp,
+          bestCp,
+        };
+
         const updated = nextCounters(counters, result);
         setCounters(updated);
+        setRecords((previous) => [...previous, record]);
         setFailed(false);
 
         const nextIndex = moveIndex + 1;
@@ -201,6 +227,15 @@ export function useGuessRun(
 
   const input = useBoardInput({ fen: game.fen, onMove: handleMove });
 
+  
+  const playerElo =
+    playerColor === 'w' ? (item.game?.whiteElo ?? null) : (item.game?.blackElo ?? null);
+  
+  const estimate = useMemo(
+    () => (status === 'finished' ? estimateGuessRating({ records, playerElo }) : null),
+    [playerElo, records, status],
+  );
+
   return {
     fen: game.fen,
     orientation,
@@ -209,6 +244,8 @@ export function useGuessRun(
     makeDrop: input.makeDrop,
     selectSquare: input.selectSquare,
     counters,
+    records,
+    estimate,
     totalMoves,
     moveNumber: Math.min(moveIndex + 1, Math.max(totalMoves, 1)),
     status,

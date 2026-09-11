@@ -120,6 +120,27 @@ export const GUESS_GOOD_THRESHOLD_CP = 30;
 export const GUESS_DRILL_KIND: DrillKind = 'GUESS';
 
 
+export const GUESS_RATING_BASE = 3100;
+
+export const GUESS_RATING_DECAY = 0.01;
+
+export const GUESS_RATING_ELO_STEP = 8;
+
+export const GUESS_RATING_MIN = 800;
+export const GUESS_RATING_MAX = 3000;
+
+export const GUESS_ACPL_FALLBACK = 100;
+
+export const GUESS_ACPL_MAX_LOSS = 200;
+
+export const GUESS_ACPL_ADVANTAGE_STEPS = [
+  { min: 500, factor: 0.2 },
+  { min: 300, factor: 0.4 },
+  { min: 150, factor: 0.6 },
+  { min: 50, factor: 0.8 },
+] as const;
+
+
 export const STORM_REVIEW_MS = 1500;
 
 
