@@ -1,6 +1,6 @@
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
-import type { ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
+import type { PlayBucket, ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
 import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { registerSessionEffect, createSession } from './sessions';
@@ -103,11 +103,21 @@ function ensureUserRecords(userId: string): UserReviews {
   return reviewStore[userId];
 }
 
+
+function playBucketFor(r: ReviewRecord): PlayBucket {
+  const ready = r.nextReviewAt !== null && new Date(r.nextReviewAt).getTime() <= Date.now();
+  if (r.reviewStatus === 'DUE') return ready ? 'DUE_PLAY_NOW' : 'WAITING';
+  if (r.reviewStatus === 'LEARNING') return ready ? 'LEARNING_PLAY_NOW' : 'WAITING';
+  if (r.reviewStatus === 'MASTERED') return 'MASTERED';
+  return 'NONE';
+}
+
 function toItem(positionId: string, r: ReviewRecord): ReviewItem {
   const pos = DEMO_POSITIONS.find((p) => p.id === positionId);
   return {
     positionId,
     reviewStatus: r.reviewStatus,
+    playBucket: playBucketFor(r),
     nextReviewAt: r.nextReviewAt,
     masteredAt: r.masteredAt,
     savedByUser: r.savedByUser,

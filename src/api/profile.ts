@@ -1,4 +1,5 @@
 import { request } from '@/lib/api';
+import type { DrillKindRating } from '@/api/drills';
 
 
 
@@ -95,6 +96,12 @@ export interface ProfileResponse {
   categories: CategoryRating[];
   themes: ThemeRating[];
   trackedThemeIds: string[];
+  
+  drills: DrillKindRating[];
+  
+  puzzleRating: number;
+  puzzleRatingDeviation: number;
+  puzzleGames: number;
 }
 
 export const profileApi = {
