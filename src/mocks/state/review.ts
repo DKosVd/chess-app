@@ -112,12 +112,53 @@ function playBucketFor(r: ReviewRecord): PlayBucket {
   return 'NONE';
 }
 
+
+const SVG_GLYPH: Record<string, string> = {
+  k: '♚',
+  q: '♛',
+  r: '♜',
+  b: '♝',
+  n: '♞',
+  p: '♟',
+};
+
+const SVG_CELL = 12;
+
+
+function boardSvgOf(fen: string): string {
+  const rows = (fen.split(' ')[0] ?? '').split('/');
+  const parts: string[] = [];
+  rows.forEach((row, rowIndex) => {
+    let file = 0;
+    for (const char of row) {
+      if (char >= '1' && char <= '8') {
+        file += Number(char);
+        continue;
+      }
+      const x = file * SVG_CELL;
+      const y = rowIndex * SVG_CELL;
+      const light = (file + rowIndex) % 2 === 0;
+      const isWhite = char === char.toUpperCase();
+      parts.push(
+        `<rect x="${x}" y="${y}" width="${SVG_CELL}" height="${SVG_CELL}" fill="${light ? '#f0d9b5' : '#b58863'}"/>`,
+      );
+      parts.push(
+        `<text x="${x + SVG_CELL / 2}" y="${y + SVG_CELL / 2 + 1}" font-size="10" text-anchor="middle" dominant-baseline="middle" fill="${isWhite ? '#ffffff' : '#1b1b1b'}" stroke="#1b1b1b" stroke-width="0.35">${SVG_GLYPH[char.toLowerCase()] ?? ''}</text>`,
+      );
+      file += 1;
+    }
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">${parts.join('')}</svg>`;
+}
+
 function toItem(positionId: string, r: ReviewRecord): ReviewItem {
   const pos = DEMO_POSITIONS.find((p) => p.id === positionId);
+  const fen = pos?.fen ?? '8/8/8/8/8/8/8/8 w - - 0 1';
   return {
     positionId,
     reviewStatus: r.reviewStatus,
     playBucket: playBucketFor(r),
+    boardSvg: boardSvgOf(fen),
     nextReviewAt: r.nextReviewAt,
     masteredAt: r.masteredAt,
     savedByUser: r.savedByUser,
@@ -126,7 +167,7 @@ function toItem(positionId: string, r: ReviewRecord): ReviewItem {
     failures: r.failures,
     hintsUsed: r.hintsUsed,
     
-    fen: pos?.fen ?? '8/8/8/8/8/8/8/8 w - - 0 1',
+    fen,
     sideToMove: pos?.sideToMove ?? 'w',
     category: pos?.category ?? 'TACTICS',
     topic: pos?.topic ?? '',
@@ -139,11 +180,18 @@ function toItem(positionId: string, r: ReviewRecord): ReviewItem {
 }
 
 function matches(r: ReviewRecord, filter: ReviewFilter): boolean {
+  const bucket = playBucketFor(r);
   switch (filter) {
     case 'ALL':
       return true;
     case 'DUE':
       return r.reviewStatus === 'DUE';
+    case 'DUE_PLAY_NOW':
+      return bucket === 'DUE_PLAY_NOW';
+    case 'LEARNING_PLAY_NOW':
+      return bucket === 'LEARNING_PLAY_NOW';
+    case 'WAITING':
+      return bucket === 'WAITING';
     case 'ERRORS':
       return r.failures > 0;
     case 'WITH_HELP':

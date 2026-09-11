@@ -10,7 +10,16 @@ export type ReviewStatus = 'NONE' | 'DUE' | 'LEARNING' | 'MASTERED';
 export type PlayBucket = 'DUE_PLAY_NOW' | 'LEARNING_PLAY_NOW' | 'WAITING' | 'MASTERED' | 'NONE';
 
 
-export type ReviewFilter = 'ALL' | 'DUE' | 'ERRORS' | 'WITH_HELP' | 'MASTERED' | 'FAVORITES';
+export type ReviewFilter =
+  | 'ALL'
+  | 'DUE'
+  | 'DUE_PLAY_NOW'
+  | 'LEARNING_PLAY_NOW'
+  | 'WAITING'
+  | 'ERRORS'
+  | 'WITH_HELP'
+  | 'MASTERED'
+  | 'FAVORITES';
 
 
 export interface ReviewItem {

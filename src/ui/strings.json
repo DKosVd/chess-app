@@ -118,6 +118,9 @@
     "filters": {
       "ALL": "Все",
       "DUE": "К повторению",
+      "DUE_PLAY_NOW": "Играть сейчас",
+      "LEARNING_PLAY_NOW": "Учу сейчас",
+      "WAITING": "Ждут срока",
       "ERRORS": "С ошибками",
       "WITH_HELP": "С подсказкой",
       "MASTERED": "Освоено",
@@ -129,6 +132,15 @@
       "LEARNING": "В обучении",
       "MASTERED": "Освоено"
     },
+    "playBucket": {
+      "DUE_PLAY_NOW": "Играть сейчас",
+      "LEARNING_PLAY_NOW": "Повторить сейчас",
+      "WAITING": "Ждёт срока",
+      "MASTERED": "Освоено",
+      "NONE": "Вне квоты"
+    },
+    "boardPreview": "Превью позиции",
+    "waitingUntil": "ждёт до",
     "startReview": "Начать пересмотр",
     "startReviewAria": "Начать пересмотр позиций",
     "dueBadge": "к повторению",
