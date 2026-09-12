@@ -1,9 +1,10 @@
-import { useCallback, useDeferredValue, useEffect, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
 import {
   analyzePosition,
   EngineUnsupportedError,
   isEngineSupported,
   type EngineEval,
+  type EngineHandle,
   type EngineScore,
 } from '@/features/engine/engine-client';
 import { useAnalysisSettings, type AnalysisSettings } from './analysis-settings';
@@ -11,7 +12,14 @@ import { rememberEvaluation } from './eval-cache';
 
 
 
-export type AnalysisEngineStatus = 'off' | 'searching' | 'ready' | 'unsupported' | 'error';
+export type AnalysisEngineStatus =
+  | 'off'
+  | 'searching'
+  | 'ready'
+  
+  | 'stopped'
+  | 'unsupported'
+  | 'error';
 
 
 interface AnalysisResult {
@@ -27,6 +35,10 @@ export interface AnalysisEngine {
   settings: AnalysisSettings;
   
   settingsOpen: boolean;
+  
+  stop: () => void;
+  
+  searchAgain: () => void;
   toggleEngine: () => void;
   toggleSettings: () => void;
   setSettings: (patch: Partial<AnalysisSettings>) => void;
@@ -38,6 +50,12 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
   const [status, setStatus] = useState<AnalysisEngineStatus>('off');
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  
+  const handleRef = useRef<EngineHandle | null>(null);
+  
+  const [runId, setRunId] = useState(0);
+  
+  const retriedKey = useRef<string | null>(null);
   
   const shown = useDeferredValue(result);
   
@@ -60,6 +78,7 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
     setStatus('searching');
     
     
+    const searchKey = `${fen}|${movetimeMs}|${multiPv}|${hashMb}`;
 
     const handle = analyzePosition({
       fen,
@@ -70,27 +89,45 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
         if (!cancelled) setResult({ fen, evaluation: next });
       },
     });
+    handleRef.current = handle;
 
     void handle.promise
       .then((next) => {
         if (cancelled) return;
         setResult({ fen, evaluation: next });
-        setStatus('ready');
+        
+        
+        setStatus(next.complete ? 'ready' : 'stopped');
+        if (next.complete) retriedKey.current = null;
         
         
         rememberEvaluation(fen, next);
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        setStatus(error instanceof EngineUnsupportedError ? 'unsupported' : 'error');
+        if (error instanceof EngineUnsupportedError) {
+          setStatus('unsupported');
+          return;
+        }
+        
+        
+        if (retriedKey.current !== searchKey) {
+          retriedKey.current = searchKey;
+          setRunId((prev) => prev + 1);
+          return;
+        }
+        setStatus('error');
       });
 
     return () => {
       cancelled = true;
+      if (handleRef.current === handle) handleRef.current = null;
       handle.cancel();
     };
-  }, [enabled, fen, movetimeMs, multiPv, hashMb]);
+  }, [enabled, fen, movetimeMs, multiPv, hashMb, runId]);
 
+  const stop = useCallback(() => handleRef.current?.cancel(), []);
+  const searchAgain = useCallback(() => setRunId((prev) => prev + 1), []);
   const toggleSettings = useCallback(() => setSettingsOpen((prev) => !prev), []);
 
   return {
@@ -99,6 +136,8 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
     score: evaluation?.score ?? null,
     settings,
     settingsOpen,
+    stop,
+    searchAgain,
     toggleEngine: toggle,
     toggleSettings,
     setSettings: set,

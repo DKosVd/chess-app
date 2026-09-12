@@ -4,7 +4,42 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { EngineLines } from './engine-lines';
 import { EngineSettings } from './engine-settings';
-import type { AnalysisEngine } from './use-analysis-engine';
+import type { AnalysisEngine, AnalysisEngineStatus } from './use-analysis-engine';
+
+
+function statusText(status: AnalysisEngineStatus): string {
+  if (status === 'searching') return STR.analysisEngine.statusSearching;
+  if (status === 'ready') return STR.analysisEngine.statusReady;
+  if (status === 'stopped') return STR.analysisEngine.statusStopped;
+  return '';
+}
+
+
+function SearchAction({
+  status,
+  onStop,
+  onAgain,
+}: {
+  status: AnalysisEngineStatus;
+  onStop: () => void;
+  onAgain: () => void;
+}) {
+  if (status === 'searching') {
+    return (
+      <Button variant="ghost" size="sm" className="h-6 px-2 text-[10px]" onClick={onStop}>
+        {STR.analysisEngine.stop}
+      </Button>
+    );
+  }
+  if (status === 'stopped' || status === 'error') {
+    return (
+      <Button variant="ghost" size="sm" className="h-6 px-2 text-[10px]" onClick={onAgain}>
+        {status === 'stopped' ? STR.analysisEngine.searchAgain : STR.analysisEngine.retry}
+      </Button>
+    );
+  }
+  return null;
+}
 
 
 export function EnginePanel({
@@ -58,14 +93,13 @@ export function EnginePanel({
 
       {settings.enabled ? (
         <div className="flex flex-col gap-2">
-          <p className="font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase">
-            {status === 'searching'
-              ? STR.analysisEngine.statusSearching
-              : status === 'ready'
-                ? STR.analysisEngine.statusReady
-                : ''}
-            {evaluation ? ` · ${STR.analysisEngine.depthShort} ${evaluation.depth}` : ''}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase">
+              {statusText(status)}
+              {evaluation ? ` · ${STR.analysisEngine.depthShort} ${evaluation.depth}` : ''}
+            </p>
+            <SearchAction status={status} onStop={engine.stop} onAgain={engine.searchAgain} />
+          </div>
 
           {status === 'unsupported' ? (
             <p className="text-xs text-ink-muted">{STR.analysis.unsupported}</p>
@@ -74,6 +108,10 @@ export function EnginePanel({
             <p role="alert" className="text-xs text-danger">
               {STR.analysis.error}
             </p>
+          ) : null}
+          
+          {evaluation && !evaluation.complete ? (
+            <p className="text-xs text-ink-faint">{STR.analysisEngine.incompleteHint}</p>
           ) : null}
 
           {!isBroken ? (
