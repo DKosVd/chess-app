@@ -127,7 +127,7 @@ export const GUESS_RATING_DECAY = 0.01;
 
 export const GUESS_RATING_ELO_STEP = 8;
 
-export const GUESS_RATING_MIN = 800;
+export const GUESS_RATING_MIN = 200;
 export const GUESS_RATING_MAX = 3000;
 
 export const GUESS_ACPL_FALLBACK = 100;
