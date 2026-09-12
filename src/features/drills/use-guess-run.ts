@@ -157,6 +157,9 @@ export function useGuessRun(
 
         
         const partial =
+          !root.complete ||
+          !afterPlayer.complete ||
+          !afterGame.complete ||
           root.depth < GUESS_ENGINE_DEPTH ||
           afterPlayer.depth < GUESS_ENGINE_DEPTH ||
           afterGame.depth < GUESS_ENGINE_DEPTH;

@@ -15,6 +15,8 @@ export interface EngineEval {
   depth: number;
   
   pv: string[];
+  
+  complete: boolean;
 }
 
 export class EngineError extends Error {}
@@ -23,7 +25,21 @@ export class EngineUnsupportedError extends EngineError {}
 let worker: Worker | null = null;
 let workerReady: Promise<Worker> | null = null;
 
-let activeHandler: ((line: string) => void) | null = null;
+let active: { onLine: (line: string) => void; onFail: (error: EngineError) => void } | null = null;
+
+
+function resetWorker(error: EngineError): void {
+  const current = active;
+  active = null;
+  try {
+    worker?.terminate();
+  } catch {
+    
+  }
+  worker = null;
+  workerReady = null;
+  current?.onFail(error);
+}
 
 
 export function isEngineSupported(): boolean {
@@ -51,9 +67,10 @@ function ensureWorker(): Promise<Worker> {
             window.clearTimeout(timer);
             resolve();
           }
-          activeHandler?.(line);
+          active?.onLine(line);
         });
         w.addEventListener('error', fail);
+        w.addEventListener('messageerror', fail);
         w.postMessage('uci');
       });
       worker = w;
@@ -105,36 +122,58 @@ export function analyzePosition({
   onProgress,
 }: AnalyzeOptions): EngineHandle {
   const safeDepth = Math.min(Math.max(1, depth), ENGINE_MAX_DEPTH);
+  
+  let stopped = false;
 
   const promise = (async () => {
     const w = await ensureWorker();
-    return new Promise<EngineEval>((resolve) => {
-      let best: EngineEval = { score: null, depth: 0, pv: [] };
+    return new Promise<EngineEval>((resolve, reject) => {
+      let best: EngineEval = { score: null, depth: 0, pv: [], complete: false };
+
+      const detach = () => {
+        if (active?.onLine === onMessage) active = null;
+        window.clearTimeout(timeout);
+      };
 
       const onMessage = (line: string) => {
         if (line.startsWith('bestmove')) {
-          if (activeHandler === onMessage) activeHandler = null;
-          window.clearTimeout(timeout);
-          resolve(best);
+          detach();
+          resolve({ ...best, complete: !stopped });
           return;
         }
         const info = parseInfoLine(line);
         if (info.depth > best.depth) {
-          best = { score: info.score, depth: info.depth, pv: info.pv };
+          best = { score: info.score, depth: info.depth, pv: info.pv, complete: false };
           onProgress?.(best);
         }
       };
 
-      const timeout = window.setTimeout(() => w.postMessage('stop'), ENGINE_TIMEOUT_MS);
-      activeHandler = onMessage;
+      
+      const onFail = (error: EngineError) => {
+        detach();
+        reject(error);
+      };
+
+      const timeout = window.setTimeout(() => {
+        stopped = true;
+        w.postMessage('stop');
+      }, ENGINE_TIMEOUT_MS);
+      active = { onLine: onMessage, onFail };
       w.postMessage(`position fen ${fen}`);
       w.postMessage(`go depth ${safeDepth}`);
+    }).catch((error: unknown) => {
+      
+      if (!worker && !(error instanceof EngineUnsupportedError)) {
+        resetWorker(error instanceof EngineError ? error : new EngineError('Движок недоступен'));
+      }
+      throw error;
     });
   })();
 
   return {
     promise,
     cancel: () => {
+      stopped = true;
       if (worker) worker.postMessage('stop');
     },
   };

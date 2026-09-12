@@ -139,6 +139,8 @@ export const GUESS_ANALYZE_BUDGET_MS = 3000;
 
 export const GUESS_BEAT_MS = 500;
 
+export const GUESS_DECIDED_CP = 500;
+
 export const GUESS_ACPL_MAX_LOSS = 200;
 
 export const GUESS_ACPL_ADVANTAGE_STEPS = [

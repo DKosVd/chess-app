@@ -1,4 +1,5 @@
 import type { GuessMoveRecord } from './guess-moves';
+import { MOVE_QUALITY_GOOD_MAX_CP } from '@/lib/move-quality';
 import {
   GUESS_ACPL_ADVANTAGE_STEPS,
   GUESS_ACPL_FALLBACK,
@@ -32,6 +33,10 @@ export interface GuessRatingEstimate {
   playerAcpl: number;
   
   playerBase: number;
+  
+  cleanShare: number;
+  
+  cleanMoves: number;
   
   accuracy: number;
   playerElo: number | null;
@@ -101,6 +106,19 @@ export function accuracyFromAcpl(acpl: number): number {
 }
 
 
+export function cleanMovesOf(
+  records: GuessMoveRecord[],
+  side: GuessSide,
+): { count: number; share: number } {
+  const losses = records
+    .map((record) => lossOf(record, side))
+    .filter((loss): loss is number => loss !== null);
+  if (losses.length === 0) return { count: 0, share: 0 };
+  const count = losses.filter((loss) => loss <= MOVE_QUALITY_GOOD_MAX_CP).length;
+  return { count, share: Math.round((count / losses.length) * 100) };
+}
+
+
 export function clampGuessRating(value: number): number {
   return Math.min(GUESS_RATING_MAX, Math.max(GUESS_RATING_MIN, value));
 }
@@ -114,6 +132,7 @@ export function estimateGuessRating({
 
   const acpl = acplOf(records, 'user');
   const playerAcpl = acplOf(records, 'player');
+  const clean = cleanMovesOf(records, 'user');
   const base = ratingFromAcpl(acpl);
   let value = base;
 
@@ -135,6 +154,8 @@ export function estimateGuessRating({
     playerAcpl,
     playerBase: ratingFromAcpl(playerAcpl),
     accuracy: accuracyFromAcpl(acpl),
+    cleanShare: clean.share,
+    cleanMoves: clean.count,
     playerElo: elo,
     adjusted: elo !== null && value !== base,
     counted: countedMoves(records, 'user'),
