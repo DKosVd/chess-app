@@ -317,7 +317,7 @@
     "guessMovesTitle": "Ваши ходы",
     "guessMovesGame": "партия",
     "guessMovesEngine": "движок",
-    "guessPartialNote": "Ходы без полной оценки движка в расчёт не вошли:",
+    "guessPartialNote": "Без полной оценки движка (не успел досчитать) — не в расчёте:",
     "guessLastMoveTitle": "Ваш ход",
     "guessMasterMove": "Ход мастера",
     "guessEvalBefore": "до",
