@@ -15,12 +15,19 @@ import {
   evalAfterMoveCp,
   isGoodMove,
   nextCounters,
+  scoreToCp,
   startFenOf,
   userPlyIndexes,
   type GuessCounters,
   type GuessMoveRecord,
 } from './guess-moves';
 import { estimateGuessRating, type GuessRatingEstimate } from './guess-rating';
+import { GUESS_ANALYZE_BUDGET_MS, GUESS_BEAT_MS, GUESS_ENGINE_DEPTH } from './constants';
+
+
+function beat(): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, GUESS_BEAT_MS));
+}
 
 export type GuessStatus = 'ready' | 'analyzing' | 'finished' | 'unsupported' | 'empty';
 
@@ -97,7 +104,12 @@ export function useGuessRun(
     const cached = cache.get(fen);
     if (cached) return cached;
     const promise = queueRef.current
-      .then(() => analyzePosition({ fen }).promise)
+      .then(() => {
+        const handle = analyzePosition({ fen, depth: GUESS_ENGINE_DEPTH });
+        
+        const budget = window.setTimeout(() => handle.cancel(), GUESS_ANALYZE_BUDGET_MS);
+        return handle.promise.finally(() => window.clearTimeout(budget));
+      })
       .catch((error: unknown) => {
         
         cache.delete(fen);
@@ -130,42 +142,45 @@ export function useGuessRun(
       setStatus('analyzing');
 
       try {
-        const best = await analyze(beforeFen);
         
-        
-        const bestUci = best.pv[0] ?? null;
-        const bestPosition = bestUci ? play(beforeFen, bestUci) : null;
-        const afterBest = bestPosition ? await analyze(bestPosition.fen) : null;
+        const root = await analyze(beforeFen);
+        const rootCp = root.score ? scoreToCp(root.score) : null;
+        const bestUci = root.pv[0] ?? null;
 
         const afterPlayer = await analyze(afterPlayerFen);
         const same = playedUci === ply.uci;
         const matchesBest = bestUci !== null && playedUci === bestUci;
         const playerMatchesBest = bestUci !== null && ply.uci === bestUci;
         
-        const afterGame =
-          same || playerMatchesBest || !reply ? afterPlayer : await analyze(reply.fen);
+        const afterGame = same || !reply ? afterPlayer : await analyze(reply.fen);
         if (runIdRef.current !== runId) return;
 
-        const bestCp = afterBest ? evalAfterMoveCp(afterBest) : null;
+        
+        const partial =
+          root.depth < GUESS_ENGINE_DEPTH ||
+          afterPlayer.depth < GUESS_ENGINE_DEPTH ||
+          afterGame.depth < GUESS_ENGINE_DEPTH;
         const userCp = evalAfterMoveCp(afterPlayer);
         const playerCp = evalAfterMoveCp(afterGame);
         const result = {
           same,
           
-          yourGood: matchesBest ? true : isGoodMove(bestCp, userCp),
-          playerGood: playerMatchesBest
-            ? true
-            : same
-              ? matchesBest
-                ? true
-                : isGoodMove(bestCp, playerCp)
-              : isGoodMove(bestCp, playerCp),
+          yourGood: matchesBest ? true : isGoodMove(rootCp, userCp),
+          playerGood: playerMatchesBest ? true : isGoodMove(rootCp, playerCp),
         };
 
         
-        game.setPosition(beforeFen);
-        game.play(ply.uci);
-        if (reply) game.play(reply.uci);
+        if (!same) {
+          await beat();
+          if (runIdRef.current !== runId) return;
+          game.setPosition(beforeFen);
+          game.play(ply.uci);
+        }
+        if (reply) {
+          await beat();
+          if (runIdRef.current !== runId) return;
+          game.play(reply.uci);
+        }
 
         
         const record: GuessMoveRecord = {
@@ -178,9 +193,10 @@ export function useGuessRun(
           bestSan: bestUci ? (play(beforeFen, bestUci)?.san ?? null) : null,
           same,
           good: result.yourGood,
+          rootCp,
           userCp,
           playerCp,
-          bestCp,
+          partial,
         };
 
         const updated = nextCounters(counters, result);

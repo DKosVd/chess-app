@@ -37,6 +37,9 @@ export interface GuessRatingEstimate {
   playerElo: number | null;
   
   adjusted: boolean;
+  
+  counted: number;
+  total: number;
 }
 
 
@@ -55,13 +58,18 @@ function moveOf(record: GuessMoveRecord, side: GuessSide) {
 }
 
 
-function lossOf(record: GuessMoveRecord, side: GuessSide): number | null {
-  const { cp } = moveOf(record, side);
-  if (record.bestCp === null || cp === null) return null;
-  if (record.bestUci !== null && record.bestUci === moveOf(record, side).uci) return 0;
-  const raw = Math.max(0, record.bestCp - cp);
-  
-  return Math.min(raw * advantageFactor(cp), GUESS_ACPL_MAX_LOSS);
+export function clampedToRoot(rootCp: number, playedCp: number): number {
+  return Math.min(playedCp, rootCp);
+}
+
+
+export function lossOf(record: GuessMoveRecord, side: GuessSide): number | null {
+  const { uci, cp } = moveOf(record, side);
+  if (record.rootCp === null || cp === null || record.partial) return null;
+  if (record.bestUci !== null && record.bestUci === uci) return 0;
+  const clamped = clampedToRoot(record.rootCp, cp);
+  const raw = Math.max(0, record.rootCp - clamped);
+  return Math.min(raw * advantageFactor(clamped), GUESS_ACPL_MAX_LOSS);
 }
 
 
@@ -75,6 +83,11 @@ export function acplOf(records: GuessMoveRecord[], side: GuessSide): number {
     counted += 1;
   }
   return counted === 0 ? GUESS_ACPL_FALLBACK : total / counted;
+}
+
+
+export function countedMoves(records: GuessMoveRecord[], side: GuessSide): number {
+  return records.filter((record) => lossOf(record, side) !== null).length;
 }
 
 
@@ -124,5 +137,7 @@ export function estimateGuessRating({
     accuracy: accuracyFromAcpl(acpl),
     playerElo: elo,
     adjusted: elo !== null && value !== base,
+    counted: countedMoves(records, 'user'),
+    total: records.length,
   };
 }

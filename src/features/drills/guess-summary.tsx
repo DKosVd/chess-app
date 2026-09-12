@@ -1,6 +1,13 @@
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import { GUESS_TONE_CLASS, guessMoveTone, guessMoveVerdict } from './guess-verdict';
+import {
+  GUESS_TONE_CLASS,
+  guessMatchLabel,
+  guessMoveTone,
+  guessMoveVerdict,
+  moveLoss,
+  type GuessMoveTone,
+} from './guess-verdict';
 import type { GuessCounters, GuessMoveRecord } from './guess-moves';
 import type { GuessRatingEstimate } from './guess-rating';
 
@@ -21,10 +28,9 @@ function CounterCard({
   label: string;
   value: number;
   shareValue?: number;
-  tone: 'best' | 'plain' | 'muted';
+  tone: GuessMoveTone;
 }) {
-  const toneClass =
-    tone === 'best' ? GUESS_TONE_CLASS.best : tone === 'plain' ? GUESS_TONE_CLASS.good : null;
+  const toneClass = tone === 'muted' ? null : GUESS_TONE_CLASS[tone];
   return (
     <div
       className={cn(
@@ -44,8 +50,18 @@ function CounterCard({
 }
 
 
+function lossLabel(record: GuessMoveRecord): string | null {
+  const loss = moveLoss(record);
+  if (loss === null) return null;
+  if (loss === 0) return STR.drills.guessLossNone;
+  return `−${(loss / 100).toFixed(2)}`;
+}
+
+
 function MoveRow({ record }: { record: GuessMoveRecord }) {
   const tone = guessMoveTone(record);
+  const loss = lossLabel(record);
+  const matched = guessMatchLabel(record);
   return (
     <li className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-2/60 px-3 py-1.5">
       <span className="tabular w-20 shrink-0 text-sm text-ink">
@@ -56,6 +72,17 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
       >
         {guessMoveVerdict(record)}
       </span>
+      {loss !== null ? <span className="tabular text-xs text-ink-muted">{loss}</span> : null}
+      {matched !== null ? (
+        <span
+          className={cn(
+            'rounded-md border px-2 py-0.5 text-xs font-medium',
+            GUESS_TONE_CLASS.success,
+          )}
+        >
+          {matched}
+        </span>
+      ) : null}
       {!record.same ? (
         <span className="text-xs text-ink-faint">
           {STR.drills.guessMovesGame}: {record.playerSan}
@@ -103,6 +130,11 @@ function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
         </dl>
       </div>
       <p className="text-xs text-ink-faint">{STR.drills.guessRatingHint}</p>
+      {estimate.counted < estimate.total ? (
+        <p className="text-xs text-warning">
+          {STR.drills.guessPartialNote}: {estimate.counted} / {estimate.total}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -126,7 +158,7 @@ export function GuessSummary({
       <p
         className={cn(
           'self-start rounded-md border px-3 py-1.5 text-sm font-medium',
-          GUESS_TONE_CLASS.best,
+          GUESS_TONE_CLASS.success,
         )}
       >
         {STR.drills.guessSummaryMatched}: {counters.sameMoves} / {counters.movesPlayed} (
@@ -143,7 +175,7 @@ export function GuessSummary({
           label={STR.drills.guessYourGoodMoves}
           value={counters.yourGoodMoves}
           shareValue={share(counters.yourGoodMoves, counters.movesPlayed)}
-          tone="plain"
+          tone="success"
         />
         <CounterCard
           label={STR.drills.guessPlayerGoodMoves}
@@ -155,7 +187,7 @@ export function GuessSummary({
           label={STR.drills.guessSameMoves}
           value={counters.sameMoves}
           shareValue={share(counters.sameMoves, counters.movesPlayed)}
-          tone="best"
+          tone="success"
         />
       </dl>
 

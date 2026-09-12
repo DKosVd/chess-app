@@ -1,9 +1,12 @@
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import { GUESS_TONE_CLASS, guessMoveTone, guessMoveVerdict, moveLoss } from './guess-verdict';
 import type { GuessMoveRecord } from './guess-moves';
 
 
 export function GuessLastMove({ record }: { record: GuessMoveRecord }) {
+  const loss = moveLoss(record);
+  const tone = guessMoveTone(record);
   return (
     <div
       className={cn(
@@ -17,13 +20,14 @@ export function GuessLastMove({ record }: { record: GuessMoveRecord }) {
         <span
           className={cn(
             'rounded-md border px-2 py-0.5 text-xs font-medium',
-            record.same
-              ? 'border-success/40 bg-success/15 text-success'
-              : 'border-border bg-surface-2 text-ink-muted',
+            record.same ? 'border-success/40 bg-success/15 text-success' : GUESS_TONE_CLASS[tone],
           )}
         >
-          {record.same ? STR.drills.guessLastMoveMatched : STR.drills.guessLastMoveMissed}
+          {record.same ? STR.drills.guessLastMoveMatched : guessMoveVerdict(record)}
         </span>
+        {loss !== null && loss > 0 ? (
+          <span className="tabular text-xs text-ink-muted">−{(loss / 100).toFixed(2)}</span>
+        ) : null}
       </p>
       {!record.same ? (
         <p className="text-xs text-ink-muted">

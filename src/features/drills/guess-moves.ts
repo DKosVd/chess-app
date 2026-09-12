@@ -36,9 +36,12 @@ export interface GuessMoveRecord {
   same: boolean;
   
   good: boolean | null;
+  
+  rootCp: number | null;
   userCp: number | null;
   playerCp: number | null;
-  bestCp: number | null;
+  
+  partial: boolean;
 }
 
 export const EMPTY_GUESS_COUNTERS: GuessCounters = {
@@ -120,11 +123,12 @@ export function evalAfterMoveCp(evaluation: EngineEval): number | null {
 }
 
 
-export function isGoodMove(afterBestCp: number | null, playedCp: number | null): boolean | null {
-  if (afterBestCp === null || playedCp === null) return null;
-  if (afterBestCp >= MATE_SCORE_CP) return playedCp >= MATE_SCORE_CP;
-  if (afterBestCp <= -MATE_SCORE_CP) return playedCp <= -MATE_SCORE_CP;
-  return afterBestCp - playedCp <= GUESS_GOOD_THRESHOLD_CP;
+export function isGoodMove(rootCp: number | null, playedCp: number | null): boolean | null {
+  if (rootCp === null || playedCp === null) return null;
+  if (rootCp >= MATE_SCORE_CP) return playedCp >= MATE_SCORE_CP;
+  if (rootCp <= -MATE_SCORE_CP) return playedCp <= -MATE_SCORE_CP;
+  const clamped = Math.min(playedCp, rootCp);
+  return rootCp - clamped <= GUESS_GOOD_THRESHOLD_CP;
 }
 
 
