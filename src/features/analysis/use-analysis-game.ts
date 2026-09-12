@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { Move } from 'chess.js';
+import { play as playOnFen, type Side } from '@/features/board/chess-utils';
 import type { BoardInput } from '@/features/board/use-board-input';
 import { useBoardInput } from '@/features/board/use-board-input';
 import { useChessGame } from '@/features/board/use-chess-game';
-import type { Side } from '@/features/board/chess-utils';
 
 
 export interface AnalysisMove {
@@ -72,13 +72,18 @@ export function useAnalysisGame(rootFen: string): AnalysisGame {
 
   const onMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
+      const uci = `${from}${to}${promotion ?? ''}`;
+      
+      
+      
+      if (!playOnFen(fen, uci)) return false;
       
       if (pinnedPly !== null) truncateTo(pinnedPly);
-      const played = play(`${from}${to}${promotion ?? ''}`);
+      const played = play(uci);
       if (played) setPinnedPly(null);
       return played !== null;
     },
-    [pinnedPly, play, truncateTo],
+    [fen, pinnedPly, play, truncateTo],
   );
 
   const input = useBoardInput({ fen, onMove });
@@ -86,11 +91,20 @@ export function useAnalysisGame(rootFen: string): AnalysisGame {
   const jumpTo = useCallback((ply: number) => setPinnedPly(ply >= linePly ? null : ply), [linePly]);
   const toStart = useCallback(() => setPinnedPly(0), []);
   const toEnd = useCallback(() => setPinnedPly(null), []);
-  const toPrev = useCallback(() => setPinnedPly(Math.max(0, viewPly - 1)), [viewPly]);
-  const toNext = useCallback(() => {
-    const next = viewPly + 1;
-    setPinnedPly(next >= linePly ? null : next);
-  }, [viewPly, linePly]);
+  
+  
+  const toPrev = useCallback(
+    () => setPinnedPly((prev) => Math.max(0, (prev ?? linePly) - 1)),
+    [linePly],
+  );
+  const toNext = useCallback(
+    () =>
+      setPinnedPly((prev) => {
+        const next = (prev ?? linePly) + 1;
+        return next >= linePly ? null : next;
+      }),
+    [linePly],
+  );
 
   return {
     fen,
