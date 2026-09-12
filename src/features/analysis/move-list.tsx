@@ -64,7 +64,7 @@ function MoveButton({
         isCurrent ? 'bg-primary/15 text-ink' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
       )}
     >
-      <span className="truncate">{move.san}</span>
+      <span className="min-w-0 truncate">{move.san}</span>
       {quality ? <QualityBadge quality={quality} /> : null}
     </button>
   );

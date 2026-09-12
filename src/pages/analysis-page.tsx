@@ -31,14 +31,20 @@ function AnalysisBody() {
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-6">
       
-      <div className="flex w-full flex-col gap-2 lg:w-auto">
-        {engine.settings.enabled ? (
-          <EvalBarHorizontal score={engine.score} turn={game.turn} className="lg:hidden" />
-        ) : null}
-        <div className="flex gap-3">
+      <div className="flex w-full min-w-0 flex-col gap-2 lg:flex-1">
+        
+        <div className="h-2 w-full max-w-[560px] lg:hidden">
           {engine.settings.enabled ? (
-            <EvalBarVertical score={engine.score} turn={game.turn} className="hidden lg:block" />
+            <EvalBarHorizontal score={engine.score} turn={game.turn} />
           ) : null}
+        </div>
+        <div className="flex min-w-0 gap-3">
+          
+          <div className="hidden w-2.5 shrink-0 lg:flex">
+            {engine.settings.enabled ? (
+              <EvalBarVertical score={engine.score} turn={game.turn} className="flex-1" />
+            ) : null}
+          </div>
           <InteractiveBoard
             fen={game.fen}
             orientation={board.orientation}
@@ -57,7 +63,7 @@ function AnalysisBody() {
         <p className="text-xs text-ink-faint">{STR.analysisBoard.arrowsHint}</p>
       </div>
 
-      <div className="flex w-full flex-col gap-4 lg:w-80">
+      <div className="flex w-full min-w-0 flex-col gap-4 lg:w-80 lg:shrink-0">
         <PositionInput position={position} />
 
         <EnginePanel engine={engine} fen={game.fen} turn={game.turn} onPlayLine={game.playUci} />

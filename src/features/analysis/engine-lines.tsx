@@ -36,7 +36,8 @@ export function EngineLines({
             <span className="w-12 shrink-0 font-mono text-xs text-ink-muted tabular">
               {row.score}
             </span>
-            <span className="truncate font-mono text-xs text-ink">{row.san}</span>
+            
+            <span className="min-w-0 truncate font-mono text-xs text-ink">{row.san}</span>
           </button>
         </li>
       ))}
