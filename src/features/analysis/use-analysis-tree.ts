@@ -46,7 +46,8 @@ export interface AnalysisTreeState {
   
   toVariation: (direction: 1 | -1) => void;
   loadPosition: (fen: string) => void;
-  loadLine: (fen: string, moves: readonly string[]) => void;
+  
+  loadTree: (tree: MoveTree, currentId?: string) => void;
 }
 
 interface TreeState {
@@ -54,36 +55,15 @@ interface TreeState {
   currentId: string;
 }
 
-
-function treeFromLine(rootFen: string, moves: readonly string[]): MoveTree {
-  let tree = createMoveTree(rootFen);
-  let parentId = ROOT_NODE_ID;
-  for (const uci of moves) {
-    const parent = tree.nodes.get(parentId);
-    const played = parent ? playOnFen(parent.after, uci) : null;
-    if (!parent || !played) break;
-    const added = appendMove(tree, parentId, {
-      san: played.san,
-      uci,
-      before: parent.after,
-      after: played.fen,
-    });
-    if (!added) break;
-    tree = added.tree;
-    parentId = added.nodeId;
-  }
-  return tree;
-}
-
 export function useAnalysisTree(
-  initialFen: string,
-  initialMoves: readonly string[] = [],
+  initialTree: MoveTree,
+  initialCurrentId: string = ROOT_NODE_ID,
 ): AnalysisTreeState {
   
-  const [state, setState] = useState<TreeState>(() => {
-    const tree = treeFromLine(initialFen, initialMoves);
-    return { tree, currentId: mainlineEndId(tree, ROOT_NODE_ID) };
-  });
+  const [state, setState] = useState<TreeState>(() => ({
+    tree: initialTree,
+    currentId: initialCurrentId,
+  }));
   const { tree, currentId } = state;
 
   const current = tree.nodes.get(currentId) ?? tree.nodes.get(ROOT_NODE_ID)!;
@@ -161,9 +141,11 @@ export function useAnalysisTree(
   }, []);
 
   
-  const loadLine = useCallback((nextFen: string, moves: readonly string[]) => {
-    const nextTree = treeFromLine(nextFen, moves);
-    setState({ tree: nextTree, currentId: mainlineEndId(nextTree, ROOT_NODE_ID) });
+  const loadTree = useCallback((nextTree: MoveTree, nextCurrentId?: string) => {
+    setState({
+      tree: nextTree,
+      currentId: nextCurrentId ?? mainlineEndId(nextTree, ROOT_NODE_ID),
+    });
   }, []);
 
   return {
@@ -187,6 +169,6 @@ export function useAnalysisTree(
     toEnd,
     toVariation,
     loadPosition,
-    loadLine,
+    loadTree,
   };
 }

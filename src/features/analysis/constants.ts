@@ -1,7 +1,8 @@
 import { DEFAULT_POSITION } from 'chess.js';
 import { normalizeFen } from '@/features/board/chess-utils';
 import { ARROW_COLORS } from '@/features/board/constants';
-import { parsePgn } from '@/lib/pgn';
+import { ROOT_NODE_ID, createMoveTree, mainlineEndId, type MoveTree } from '@/lib/move-tree';
+import { parsePgn, treeFromPgnNodes } from '@/lib/pgn';
 import { ROUTES } from '@/routes';
 
 
@@ -58,8 +59,9 @@ export function pgnHref(pgn: string): string {
 
 
 export interface AnalysisInitial {
-  startFen: string;
-  moves: string[];
+  tree: MoveTree;
+  
+  currentId: string;
 }
 
 
@@ -68,14 +70,12 @@ export function readInitialPosition(search: string): AnalysisInitial {
   if (pgnText) {
     const parsed = parsePgn(pgnText);
     if (parsed.ok) {
-      return {
-        startFen: normalizeFen(parsed.value.startFen) ?? ANALYSIS_START_FEN,
-        moves: parsed.value.moves,
-      };
+      const tree = treeFromPgnNodes(parsed.value.startFen, parsed.value.nodes);
+      return { tree, currentId: mainlineEndId(tree, ROOT_NODE_ID) };
     }
   }
 
   const fenText = readFenParam(search);
-  const fen = fenText ? normalizeFen(fenText) : null;
-  return { startFen: fen ?? ANALYSIS_START_FEN, moves: [] };
+  const fen = (fenText ? normalizeFen(fenText) : null) ?? ANALYSIS_START_FEN;
+  return { tree: createMoveTree(fen), currentId: ROOT_NODE_ID };
 }

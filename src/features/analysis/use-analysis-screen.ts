@@ -3,7 +3,7 @@ import { useLocation, useSearch } from 'wouter';
 import type { BoardArrow } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { lineToPgn, type ParsedPgn } from '@/lib/pgn';
+import { treeFromPgnNodes, treeToPgn, type ParsedPgn } from '@/lib/pgn';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import { fenHref, pgnHref, readInitialPosition, type AnalysisInitial } from './constants';
 import { useAnalysisArrows } from './use-analysis-arrows';
@@ -43,8 +43,8 @@ export function useAnalysisScreen(): AnalysisScreen {
   
   
   const [initial] = useState<AnalysisInitial>(() => readInitialPosition(search));
-  const game = useAnalysisGame(initial.startFen, initial.moves);
-  const { loadPosition, loadLine, rootFen, nodes, path } = game;
+  const game = useAnalysisGame(initial.tree, initial.currentId);
+  const { loadPosition, loadTree, rootFen, nodes, tree } = game;
 
   const loadFen = useCallback(
     (fen: string) => {
@@ -57,23 +57,18 @@ export function useAnalysisScreen(): AnalysisScreen {
 
   const loadPgn = useCallback(
     (line: ParsedPgn) => {
-      loadLine(line.startFen, line.moves);
       
-      navigate(pgnHref(lineToPgn(line.startFen, line.sans)), { replace: true });
+      const nextTree = treeFromPgnNodes(line.startFen, line.nodes);
+      loadTree(nextTree);
+      
+      navigate(pgnHref(treeToPgn(nextTree)), { replace: true });
     },
-    [loadLine, navigate],
+    [loadTree, navigate],
   );
 
   
-  const pgn = useMemo(
-    () =>
-      lineToPgn(
-        rootFen,
-        path.map((node) => node.san).filter((san): san is string => san !== null),
-      ),
-    [rootFen, path],
-  );
-  const shareHref = path.length > 1 ? pgnHref(pgn) : fenHref(rootFen);
+  const pgn = useMemo(() => treeToPgn(tree), [tree]);
+  const shareHref = nodes.length > 0 ? pgnHref(pgn) : fenHref(rootFen);
 
   
   const syncShareUrl = useCallback((): string => {

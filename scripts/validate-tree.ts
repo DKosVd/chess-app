@@ -134,6 +134,19 @@ check(
 );
 
 
+const blackRoot = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+let blackRootLine = createMoveTree(blackRoot);
+const brE5 = appendMove(blackRootLine, ROOT_NODE_ID, play('e5', 'e7e5'));
+blackRootLine = brE5!.tree;
+const brNf3 = appendMove(blackRootLine, brE5!.nodeId, play('Nf3', 'g1f3'));
+blackRootLine = brNf3!.tree;
+check(
+  'партия за чёрных: нумерация от старта',
+  render(blackRootLine) === '1... e5 2. Nf3',
+  render(blackRootLine),
+);
+
+
 check('от корня перехода нет', siblingVariationId(empty, ROOT_NODE_ID, 1) === null);
 
 let linear = createMoveTree('root');

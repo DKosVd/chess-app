@@ -120,7 +120,7 @@ export function useAnalysisPosition({
     setError(null);
     
     setNotices([
-      ...(line.hasVariations ? [STR.analysisBoard.pgnVariations] : []),
+      ...(line.droppedVariations > 0 ? [STR.analysisBoard.pgnVariationsDropped] : []),
       ...(line.games > 1 ? [STR.analysisBoard.pgnMultipleGames] : []),
     ]);
     setTextValue(value);

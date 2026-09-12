@@ -179,8 +179,30 @@ export type MoveListToken =
   | { kind: 'close' };
 
 
-function numberLabel(ply: number): string {
-  return `${Math.ceil(ply / 2)}${ply % 2 === 1 ? '.' : '...'}`;
+interface NumberBase {
+  
+  whiteFirst: boolean;
+  
+  offset: number;
+  
+  firstNumber: number;
+}
+
+function numberBaseOf(rootFen: string): NumberBase {
+  const fields = rootFen.split(/\s+/);
+  const whiteFirst = fields[1] !== 'b';
+  return { whiteFirst, offset: whiteFirst ? 0 : 1, firstNumber: Number(fields[5]) || 1 };
+}
+
+
+function isWhiteMove(base: NumberBase, ply: number): boolean {
+  return (ply - 1 + base.offset) % 2 === 0;
+}
+
+
+function numberLabel(base: NumberBase, ply: number): string {
+  const number = base.firstNumber + Math.floor((ply - 1 + base.offset) / 2);
+  return `${number}${isWhiteMove(base, ply) ? '.' : '...'}`;
 }
 
 
@@ -188,13 +210,17 @@ export function moveListTokens(tree: MoveTree): MoveListToken[] {
   const tokens: MoveListToken[] = [];
   const root = tree.nodes.get(ROOT_NODE_ID);
   const firstChild = root?.children[0];
-  if (firstChild) emitLine(tree, firstChild, tokens, { needNumber: true }, 0);
+  if (firstChild) {
+    const state: NumberState = { needNumber: true, base: numberBaseOf(tree.rootFen) };
+    emitLine(tree, firstChild, tokens, state, 0);
+  }
   return tokens;
 }
 
 
 interface NumberState {
   needNumber: boolean;
+  base: NumberBase;
 }
 
 
@@ -209,8 +235,8 @@ function emitLine(
   while (nodeId !== null) {
     const node = tree.nodes.get(nodeId);
     if (!node) return;
-    if (state.needNumber || node.ply % 2 === 1) {
-      tokens.push({ kind: 'number', text: numberLabel(node.ply) });
+    if (state.needNumber || isWhiteMove(state.base, node.ply)) {
+      tokens.push({ kind: 'number', text: numberLabel(state.base, node.ply) });
     }
     tokens.push({ kind: 'move', nodeId: node.id, san: node.san ?? '', ply: node.ply, depth });
     state.needNumber = false;
@@ -221,7 +247,8 @@ function emitLine(
     if (parent && parent.children[0] === node.id) {
       for (const alternativeId of parent.children.slice(1)) {
         tokens.push({ kind: 'open' });
-        emitLine(tree, alternativeId, tokens, { needNumber: true }, depth + 1);
+        state.needNumber = true;
+        emitLine(tree, alternativeId, tokens, state, depth + 1);
         tokens.push({ kind: 'close' });
         state.needNumber = true;
       }

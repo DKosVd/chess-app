@@ -1,6 +1,13 @@
 
-import { DEFAULT_POSITION } from 'chess.js';
-import { lineToPgn, parsePgn, splitPgnGames } from '../src/lib/pgn.ts';
+import { Chess, DEFAULT_POSITION } from 'chess.js';
+import { ROOT_NODE_ID, appendMove, createMoveTree, type MoveTree } from '../src/lib/move-tree.ts';
+import {
+  parsePgn,
+  splitPgnGames,
+  treeFromPgnNodes,
+  treeToPgn,
+  type PgnMove,
+} from '../src/lib/pgn.ts';
 
 let failed = 0;
 
@@ -28,6 +35,37 @@ function expectError(label: string, pgn: string, error: string): void {
 }
 
 
+function sansOf(result: ReturnType<typeof parsePgn>): string {
+  return result.ok ? result.value.nodes.map((move) => move.san).join(' ') : '';
+}
+
+
+function structure(nodes: readonly PgnMove[]): unknown {
+  return nodes.map((move) => [move.san, move.variations.map((line) => structure(line))]);
+}
+
+
+function treeOfLine(startFen: string, sans: readonly string[]): MoveTree {
+  const chess = new Chess(startFen);
+  let tree = createMoveTree(chess.fen());
+  let parentId = ROOT_NODE_ID;
+  for (const san of sans) {
+    const before = chess.fen();
+    const move = chess.move(san);
+    const added = appendMove(tree, parentId, {
+      san: move.san,
+      uci: `${move.from}${move.to}${move.promotion ?? ''}`,
+      before,
+      after: chess.fen(),
+    });
+    if (!added) throw new Error(`не удалось добавить ход ${san}`);
+    tree = added.tree;
+    parentId = added.nodeId;
+  }
+  return tree;
+}
+
+
 const simple = expectOk('простая партия', '1. e4 e5 2. Nf3 Nc6 3. Bb5');
 if (simple.ok) {
   check(
@@ -35,12 +73,8 @@ if (simple.ok) {
     simple.value.startFen === DEFAULT_POSITION,
     simple.value.startFen,
   );
-  check('простая: 5 полуходов', simple.value.moves.length === 5, String(simple.value.moves.length));
-  check(
-    'простая: SAN главной линии',
-    simple.value.sans.join(' ') === 'e4 e5 Nf3 Nc6 Bb5',
-    simple.value.sans.join(' '),
-  );
+  check('простая: 5 полуходов', simple.value.nodes.length === 5, String(simple.value.nodes.length));
+  check('простая: SAN главной линии', sansOf(simple) === 'e4 e5 Nf3 Nc6 Bb5', sansOf(simple));
   check('простая: без вариаций', !simple.value.hasVariations);
   check('простая: одна партия', simple.value.games === 1);
 }
@@ -53,8 +87,8 @@ const annotated = expectOk(
 if (annotated.ok) {
   check(
     'аннотации: 4 полухода',
-    annotated.value.moves.length === 4,
-    String(annotated.value.moves.length),
+    annotated.value.nodes.length === 4,
+    String(annotated.value.nodes.length),
   );
 }
 
@@ -62,11 +96,79 @@ if (annotated.ok) {
 const rav = expectOk('вариации', '1. e4 e5 (1... c5 2. Nf3) 2. Nf3 Nc6');
 if (rav.ok) {
   check('вариации: отмечены', rav.value.hasVariations);
+  check('вариации: главная линия', sansOf(rav) === 'e4 e5 Nf3 Nc6', sansOf(rav));
+  check('вариации: ничего не потеряно', rav.value.droppedVariations === 0);
   check(
-    'вариации: главная линия',
-    rav.value.sans.join(' ') === 'e4 e5 Nf3 Nc6',
-    rav.value.sans.join(' '),
+    'вариации: 4 хода главной линии',
+    rav.value.nodes.length === 4,
+    String(rav.value.nodes.length),
   );
+  const variations = rav.value.nodes[1]?.variations ?? [];
+  check('вариации: ветка у второго хода', variations.length === 1, String(variations.length));
+  check(
+    'вариации: SAN ветки',
+    variations[0]?.map((move) => move.san).join(' ') === 'c5 Nf3',
+    variations[0]?.map((move) => move.san).join(' '),
+  );
+
+  
+  const tree = treeFromPgnNodes(rav.value.startFen, rav.value.nodes);
+  const e4 = tree.nodes.get(ROOT_NODE_ID)?.children[0];
+  const siblings = e4 ? (tree.nodes.get(e4)?.children ?? []) : [];
+  check('вариации: главная линия первым ребёнком', siblings.length === 2, String(siblings.length));
+  check(
+    'вариации: порядок e5 → c5',
+    siblings.map((id) => tree.nodes.get(id)?.san).join(' ') === 'e5 c5',
+    siblings.map((id) => tree.nodes.get(id)?.san).join(' '),
+  );
+}
+
+
+const nested = expectOk('вложенные вариации', '1. e4 e5 (1... c5 2. Nf3 (2. Nc3 Nc6)) 2. Nf3');
+if (nested.ok) {
+  check('вложенные: главная линия', sansOf(nested) === 'e4 e5 Nf3', sansOf(nested));
+  const branch = nested.value.nodes[1]?.variations[0] ?? [];
+  check(
+    'вложенные: ветка с c5',
+    branch.map((move) => move.san).join(' ') === 'c5 Nf3',
+    branch.map((move) => move.san).join(' '),
+  );
+  const inner = branch[1]?.variations[0] ?? [];
+  check(
+    'вложенные: вариация второго уровня',
+    inner.map((move) => move.san).join(' ') === 'Nc3 Nc6',
+    inner.map((move) => move.san).join(' '),
+  );
+}
+
+
+const glued = expectOk(
+  'вариации с аннотациями',
+  '1. e4 { [%clk 0:03:00] } e5 (1...c5 2.Nf3 { [%eval -0.2] } Nc6 $2) 2. Nf3',
+);
+if (glued.ok) {
+  check('вариации с аннотациями: главная линия', sansOf(glued) === 'e4 e5 Nf3', sansOf(glued));
+  check(
+    'вариации с аннотациями: ветка',
+    glued.value.nodes[1]?.variations[0]?.map((move) => move.san).join(' ') === 'c5 Nf3 Nc6',
+    glued.value.nodes[1]?.variations[0]?.map((move) => move.san).join(' '),
+  );
+}
+
+
+const brokenBranch = expectOk('битая вариация', '1. e4 e5 (1... c5 2. Nf3 Nf3) 2. Nf3 Nc6');
+if (brokenBranch.ok) {
+  check(
+    'битая вариация: главная линия цела',
+    sansOf(brokenBranch) === 'e4 e5 Nf3 Nc6',
+    sansOf(brokenBranch),
+  );
+  check(
+    'битая вариация: ветка отброшена',
+    brokenBranch.value.droppedVariations === 1,
+    String(brokenBranch.value.droppedVariations),
+  );
+  check('битая вариация: ветки нет', (brokenBranch.value.nodes[1]?.variations.length ?? -1) === 0);
 }
 
 
@@ -74,11 +176,7 @@ const multi = '1. e4 e5 2. Nf3\n\n[Event "second"]\n\n1. d4 d5 2. c4';
 const multiResult = expectOk('мульти-партии', multi);
 if (multiResult.ok) {
   check('мульти-партии: две', multiResult.value.games === 2, String(multiResult.value.games));
-  check(
-    'мульти-партии: первая линия',
-    multiResult.value.sans.join(' ') === 'e4 e5 Nf3',
-    multiResult.value.sans.join(' '),
-  );
+  check('мульти-партии: первая линия', sansOf(multiResult) === 'e4 e5 Nf3', sansOf(multiResult));
 }
 check(
   'splitPgnGames: 2 блока',
@@ -95,11 +193,7 @@ if (fenResult.ok) {
     fenResult.value.startFen === '4k3/8/8/8/8/8/8/4K2R w K - 0 1',
     fenResult.value.startFen,
   );
-  check(
-    'из позиции: 2 полухода',
-    fenResult.value.sans.join(' ') === 'Rh8+ Kf7',
-    fenResult.value.sans.join(' '),
-  );
+  check('из позиции: 2 полухода', sansOf(fenResult) === 'Rh8+ Kf7', sansOf(fenResult));
 }
 
 
@@ -107,28 +201,73 @@ expectError('пустой текст', '   ', 'empty');
 expectError('битый ход', '1. e4 e5 2. Nf3 Nf6 3. Nf3', 'illegalMove');
 
 
-const line = lineToPgn(DEFAULT_POSITION, ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']);
+const line = treeToPgn(treeOfLine(DEFAULT_POSITION, ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']));
 check('сборка: текст линии', line === '1. e4 e5 2. Nf3 Nc6 3. Bb5', line);
 const roundTrip = parsePgn(line);
 check(
   'сборка: round-trip',
-  roundTrip.ok && roundTrip.value.sans.join(' ') === 'e4 e5 Nf3 Nc6 Bb5',
-  roundTrip.ok ? roundTrip.value.sans.join(' ') : `ошибка ${roundTrip.error}`,
+  roundTrip.ok && sansOf(roundTrip) === 'e4 e5 Nf3 Nc6 Bb5',
+  roundTrip.ok ? sansOf(roundTrip) : `ошибка ${roundTrip.error}`,
 );
 
 
-const blackLine = lineToPgn('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', [
-  'e5',
-  'Nf3',
-]);
+const blackStart = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+const blackLine = treeToPgn(treeOfLine(blackStart, ['e5', 'Nf3']));
 check('сборка за чёрных: заголовок [FEN]', blackLine.startsWith('[SetUp "1"]'), blackLine);
 check('сборка за чёрных: ход с многоточием', blackLine.includes('1... e5 2. Nf3'), blackLine);
 const blackRoundTrip = parsePgn(blackLine);
 check(
   'сборка за чёрных: round-trip',
-  blackRoundTrip.ok && blackRoundTrip.value.sans.join(' ') === 'e5 Nf3',
-  blackRoundTrip.ok ? blackRoundTrip.value.sans.join(' ') : `ошибка ${blackRoundTrip.error}`,
+  blackRoundTrip.ok && sansOf(blackRoundTrip) === 'e5 Nf3',
+  blackRoundTrip.ok ? sansOf(blackRoundTrip) : `ошибка ${blackRoundTrip.error}`,
 );
+
+
+const ravText = '1. e4 e5 (1... c5 2. Nf3) 2. Nf3 Nc6 (2... d6 3. d4)';
+const firstParsee = expectOk('round-trip RAV', ravText);
+if (firstParsee.ok) {
+  const firstTree = treeFromPgnNodes(firstParsee.value.startFen, firstParsee.value.nodes);
+  const exported = treeToPgn(firstTree);
+  const secondParse = expectOk('round-trip RAV: свой же текст', exported);
+  if (secondParse.ok) {
+    check(
+      'round-trip RAV: структура совпала',
+      JSON.stringify(structure(secondParse.value.nodes)) ===
+        JSON.stringify(structure(firstParsee.value.nodes)),
+      exported,
+    );
+    const secondTree = treeFromPgnNodes(secondParse.value.startFen, secondParse.value.nodes);
+    check(
+      'round-trip RAV: текст стабилен',
+      treeToPgn(secondTree) === exported,
+      treeToPgn(secondTree),
+    );
+  }
+  check('round-trip RAV: заголовки не появились', !exported.startsWith('[SetUp'), exported);
+}
+
+
+const fenRav = expectOk(
+  'RAV из позиции',
+  '[FEN "4k3/8/8/8/8/8/8/4K2R w K - 0 1"]\n\n1. Rh8+ Kf7 (1... Kd7 2. Ra8) 2. Ra8',
+);
+if (fenRav.ok) {
+  check(
+    'RAV из позиции: старт из заголовка',
+    fenRav.value.startFen === '4k3/8/8/8/8/8/8/4K2R w K - 0 1',
+    fenRav.value.startFen,
+  );
+  check('RAV из позиции: главная линия', sansOf(fenRav) === 'Rh8+ Kf7 Ra8', sansOf(fenRav));
+  check(
+    'RAV из позиции: ветка',
+    fenRav.value.nodes[1]?.variations[0]?.map((move) => move.san).join(' ') === 'Kd7 Ra8',
+    fenRav.value.nodes[1]?.variations[0]?.map((move) => move.san).join(' '),
+  );
+  const fenTree = treeFromPgnNodes(fenRav.value.startFen, fenRav.value.nodes);
+  const fenPgn = treeToPgn(fenTree);
+  check('RAV из позиции: заголовки в экспорте', fenPgn.startsWith('[SetUp "1"]'), fenPgn);
+  check('RAV из позиции: скобки в экспорте', fenPgn.includes('(1... Kd7'), fenPgn);
+}
 
 if (failed === 0) {
   console.log('PGN: все проверки пройдены');
