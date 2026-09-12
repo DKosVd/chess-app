@@ -1,0 +1,58 @@
+import { useEffect } from 'react';
+
+
+
+
+export interface AnalysisKeyboardActions {
+  toStart: () => void;
+  toPrev: () => void;
+  toNext: () => void;
+  toEnd: () => void;
+}
+
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  const element = target as HTMLElement | null;
+  if (!element) return false;
+  const tag = element.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || element.isContentEditable;
+}
+
+export function useAnalysisKeyboard({
+  toStart,
+  toPrev,
+  toNext,
+  toEnd,
+}: AnalysisKeyboardActions): void {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (isTypingTarget(event.target)) return;
+
+      switch (event.key) {
+        case 'ArrowLeft':
+          event.preventDefault();
+          toPrev();
+          return;
+        case 'ArrowRight':
+          event.preventDefault();
+          toNext();
+          return;
+        case 'Home':
+          event.preventDefault();
+          toStart();
+          return;
+        case 'End':
+          event.preventDefault();
+          toEnd();
+          return;
+        default:
+          return;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [toStart, toPrev, toNext, toEnd]);
+}

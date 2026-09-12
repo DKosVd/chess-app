@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Move, type Square } from 'chess.js';
 import { playOn, turnOf, type Side } from './chess-utils';
 
@@ -20,6 +20,8 @@ export interface UseChessGameResult {
   currentFen: () => string;
   
   setPosition: (fen: string) => void;
+  
+  truncateTo: (plies: number) => void;
   
   legalTargetsFrom: (from: string) => string[];
   
@@ -69,6 +71,19 @@ export function useChessGame(startFen: string): UseChessGameResult {
   
   const currentFen = useCallback((): string => gameRef.current!.fen(), []);
 
+  
+  const truncateTo = useCallback((plies: number): void => {
+    const game = gameRef.current;
+    if (!game) return;
+    let length = game.history().length;
+    let undone = false;
+    while (length > plies && game.undo()) {
+      length -= 1;
+      undone = true;
+    }
+    if (undone) setFen(game.fen());
+  }, []);
+
   const legalTargetsFrom = useCallback((from: string): string[] => {
     const game = gameRef.current;
     if (!game) return [];
@@ -85,9 +100,12 @@ export function useChessGame(startFen: string): UseChessGameResult {
 
   
   
+  
+  
+  
   const game = gameRef.current!;
-  const sanHistory = game.history();
-  const moveHistory = game.history({ verbose: true });
+  const moveHistory = useMemo(() => game.history({ verbose: true }), [game, fen]);
+  const sanHistory = useMemo(() => moveHistory.map((move) => move.san), [moveHistory]);
 
   return {
     fen,
@@ -98,6 +116,7 @@ export function useChessGame(startFen: string): UseChessGameResult {
     play,
     currentFen,
     setPosition,
+    truncateTo,
     legalTargetsFrom,
     pieceAt,
   };

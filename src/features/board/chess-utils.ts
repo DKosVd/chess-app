@@ -67,6 +67,15 @@ export function uciToSan(fen: string, uci: string): string | null {
 }
 
 
+export function normalizeFen(fen: string): string | null {
+  try {
+    return new Chess(fen).fen();
+  } catch {
+    return null;
+  }
+}
+
+
 export function promotionFor(fen: string, from: string, to: string): string | undefined {
   try {
     const chess = new Chess(fen);
