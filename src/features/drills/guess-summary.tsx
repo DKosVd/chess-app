@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { formatEvaluation } from '@/lib/format-eval';
 import type { MoveQualityTone } from '@/lib/move-quality';
 import { MOVE_QUALITY_TONE_CLASS } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
@@ -7,6 +8,7 @@ import {
   guessMoveTone,
   guessMoveVerdict,
   guessToneClass,
+  isDecidedPosition,
   moveLoss,
 } from './guess-verdict';
 import type { GuessCounters, GuessMoveRecord } from './guess-moves';
@@ -58,10 +60,21 @@ function lossLabel(record: GuessMoveRecord): string | null {
 }
 
 
+function evalPair(record: GuessMoveRecord): string | null {
+  if (record.rootCp === null && record.userCp === null) return null;
+  const before =
+    record.rootCp === null ? STR.drills.guessVerdictNoEval : formatEvaluation(record.rootCp);
+  const after =
+    record.userCp === null ? STR.drills.guessVerdictNoEval : formatEvaluation(record.userCp);
+  return `${STR.drills.guessEvalBefore} ${before} → ${STR.drills.guessEvalAfter} ${after}`;
+}
+
+
 function MoveRow({ record }: { record: GuessMoveRecord }) {
   const tone = guessMoveTone(record);
   const loss = lossLabel(record);
   const matched = guessMatchLabel(record);
+  const evals = evalPair(record);
   return (
     <li className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-2/60 px-3 py-1.5">
       <span className="tabular w-20 shrink-0 text-sm text-ink">
@@ -92,6 +105,9 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
         <span className="text-xs text-ink-faint">
           {STR.drills.guessMovesEngine}: {record.bestSan}
         </span>
+      ) : null}
+      {evals !== null ? (
+        <span className="tabular ml-auto text-xs text-ink-faint">{evals}</span>
       ) : null}
     </li>
   );
@@ -198,6 +214,9 @@ export function GuessSummary({
       {records.length > 0 ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-ink">{STR.drills.guessMovesTitle}</p>
+          {records.some((record) => isDecidedPosition(record.rootCp)) ? (
+            <p className="text-xs text-ink-faint">{STR.drills.guessDecidedHint}</p>
+          ) : null}
           <ul className="flex max-h-96 flex-col gap-1.5 overflow-y-auto pr-1">
             {records.map((record) => (
               <MoveRow key={`${record.moveNumber}-${record.userUci}`} record={record} />
