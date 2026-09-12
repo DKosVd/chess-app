@@ -1,17 +1,9 @@
-import { useCallback, useState } from 'react';
-import { useLocation, useSearch } from 'wouter';
-import { normalizeFen } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { BOARD_THEMES } from '@/features/board-prefs/constants';
-import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { STR } from '@/ui/strings';
-import { ANALYSIS_START_FEN, analysisHref, readFenParam } from '@/features/analysis/constants';
 import { MoveList } from '@/features/analysis/move-list';
 import { MoveNav } from '@/features/analysis/nav-controls';
 import { PositionInput } from '@/features/analysis/position-input';
-import { useAnalysisGame } from '@/features/analysis/use-analysis-game';
-import { useAnalysisKeyboard } from '@/features/analysis/use-analysis-keyboard';
-import { useAnalysisPosition } from '@/features/analysis/use-analysis-position';
+import { useAnalysisScreen } from '@/features/analysis/use-analysis-screen';
+import { STR } from '@/ui/strings';
 
 
 
@@ -32,39 +24,16 @@ function AnalysisHeader() {
 
 
 function AnalysisBody() {
-  const search = useSearch();
-  const [, navigate] = useLocation();
-  const { prefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
-
-  
-  
-  const [rootFen, setRootFen] = useState<string>(() => {
-    const fromUrl = readFenParam(search);
-    return (fromUrl ? normalizeFen(fromUrl) : null) ?? ANALYSIS_START_FEN;
-  });
-
-  const loadFen = useCallback(
-    (fen: string) => {
-      setRootFen(fen);
-      
-      navigate(analysisHref(fen), { replace: true });
-    },
-    [navigate],
-  );
-
-  const game = useAnalysisGame(rootFen);
-  const position = useAnalysisPosition({ fen: rootFen, onLoad: loadFen });
-  useAnalysisKeyboard(game);
+  const { board, game, position } = useAnalysisScreen();
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-6">
       <InteractiveBoard
         fen={game.fen}
-        orientation={prefs.boardOrientation}
-        lightSquare={theme.light}
-        darkSquare={theme.dark}
-        showNotation={prefs.showNotation}
+        orientation={board.orientation}
+        lightSquare={board.lightSquare}
+        darkSquare={board.darkSquare}
+        showNotation={board.showNotation}
         squareStyles={game.input.squareStyles}
         onPieceDrop={game.input.makeDrop}
         onSquareClick={game.input.selectSquare}
