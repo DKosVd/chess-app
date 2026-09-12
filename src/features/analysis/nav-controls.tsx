@@ -4,15 +4,18 @@ import { STR } from '@/ui/strings';
 
 
 export function MoveNav({
-  viewPly,
-  linePly,
+  ply,
+  canPrev,
+  canNext,
   onStart,
   onPrev,
   onNext,
   onEnd,
 }: {
-  viewPly: number;
-  linePly: number;
+  
+  ply: number;
+  canPrev: boolean;
+  canNext: boolean;
   onStart: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -25,7 +28,7 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.toStart}
-        disabled={viewPly === 0}
+        disabled={!canPrev}
         onClick={onStart}
       >
         <ChevronsLeft aria-hidden />
@@ -35,7 +38,7 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.prevMove}
-        disabled={viewPly === 0}
+        disabled={!canPrev}
         onClick={onPrev}
       >
         <ChevronLeft aria-hidden />
@@ -45,7 +48,7 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.nextMove}
-        disabled={viewPly >= linePly}
+        disabled={!canNext}
         onClick={onNext}
       >
         <ChevronRight aria-hidden />
@@ -55,13 +58,13 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.toEnd}
-        disabled={viewPly >= linePly}
+        disabled={!canNext}
         onClick={onEnd}
       >
         <ChevronsRight aria-hidden />
       </Button>
       <span className="ml-auto font-mono text-xs text-ink-faint tabular" aria-hidden>
-        {viewPly} / {linePly}
+        {ply}
       </span>
     </div>
   );

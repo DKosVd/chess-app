@@ -110,7 +110,7 @@ export function EnginePanel({
             </p>
           ) : null}
           
-          {evaluation && !evaluation.complete ? (
+          {status === 'stopped' ? (
             <p className="text-xs text-ink-faint">{STR.analysisEngine.incompleteHint}</p>
           ) : null}
 

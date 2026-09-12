@@ -30,7 +30,7 @@ export interface AnalysisScreen {
   position: AnalysisPosition;
   engine: AnalysisEngine;
   
-  quality: (MoveQualityBand | null)[];
+  quality: Map<string, MoveQualityBand | null>;
 }
 
 
@@ -44,7 +44,7 @@ export function useAnalysisScreen(): AnalysisScreen {
   
   const [initial] = useState<AnalysisInitial>(() => readInitialPosition(search));
   const game = useAnalysisGame(initial.startFen, initial.moves);
-  const { loadPosition, loadLine, rootFen, moves } = game;
+  const { loadPosition, loadLine, rootFen, nodes, path } = game;
 
   const loadFen = useCallback(
     (fen: string) => {
@@ -69,11 +69,11 @@ export function useAnalysisScreen(): AnalysisScreen {
     () =>
       lineToPgn(
         rootFen,
-        moves.map((move) => move.san),
+        path.map((node) => node.san).filter((san): san is string => san !== null),
       ),
-    [rootFen, moves],
+    [rootFen, path],
   );
-  const shareHref = moves.length > 0 ? pgnHref(pgn) : fenHref(rootFen);
+  const shareHref = path.length > 1 ? pgnHref(pgn) : fenHref(rootFen);
 
   
   const syncShareUrl = useCallback((): string => {
@@ -90,7 +90,7 @@ export function useAnalysisScreen(): AnalysisScreen {
   });
   const engine = useAnalysisEngine(game.fen);
   const arrows = useAnalysisArrows(engine.evaluation);
-  const quality = useAnalysisMoveQuality(moves);
+  const quality = useAnalysisMoveQuality(nodes);
   useAnalysisKeyboard(game);
 
   return {

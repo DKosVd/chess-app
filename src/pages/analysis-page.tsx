@@ -70,27 +70,29 @@ function AnalysisBody() {
 
         <div className="flex flex-col gap-2">
           <MoveNav
-            viewPly={game.viewPly}
-            linePly={game.linePly}
+            ply={game.ply}
+            canPrev={game.canPrev}
+            canNext={game.canNext}
             onStart={game.toStart}
             onPrev={game.toPrev}
             onNext={game.toNext}
             onEnd={game.toEnd}
           />
-          {game.isViewingPast ? (
+          
+          {game.canNext ? (
             <p className="text-xs text-warning">{STR.analysisBoard.viewPast}</p>
           ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
           <MoveList
-            moves={game.moves}
+            tokens={game.tokens}
             qualities={quality}
-            viewPly={game.viewPly}
+            currentId={game.currentId}
             onJump={game.jumpTo}
           />
           
-          {engine.settings.enabled && game.moves.length > 0 ? (
+          {engine.settings.enabled && game.nodes.length > 0 ? (
             <p className="text-xs text-ink-faint">{STR.analysisBoard.qualityHint}</p>
           ) : null}
         </div>

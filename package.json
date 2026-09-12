@@ -11,6 +11,7 @@
     "validate:pgn": "node scripts/validate-pgn.ts",
     "validate:engine": "node scripts/validate-engine.ts",
     "validate:quality": "node scripts/validate-quality.ts",
+    "validate:tree": "node scripts/validate-tree.ts",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "format": "oxfmt .",

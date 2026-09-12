@@ -1,30 +1,10 @@
 import { cn } from '@/lib/cn';
 import type { MoveQualityBand } from '@/lib/move-quality';
+import type { MoveListToken } from '@/lib/move-tree';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
-import type { AnalysisMove } from './use-analysis-game';
 
 
-
-
-interface MoveRow {
-  number: number;
-  white: AnalysisMove;
-  black: AnalysisMove | null;
-}
-
-
-function toRows(moves: AnalysisMove[]): MoveRow[] {
-  const rows: MoveRow[] = [];
-  for (let index = 0; index < moves.length; index += 2) {
-    rows.push({
-      number: Math.floor(index / 2) + 1,
-      white: moves[index],
-      black: moves[index + 1] ?? null,
-    });
-  }
-  return rows;
-}
 
 
 function QualityBadge({ quality }: { quality: MoveQualityBand }) {
@@ -43,82 +23,84 @@ function QualityBadge({ quality }: { quality: MoveQualityBand }) {
 
 
 function MoveButton({
-  move,
+  token,
   quality,
   isCurrent,
   onJump,
 }: {
-  move: AnalysisMove;
+  token: Extract<MoveListToken, { kind: 'move' }>;
   
   quality: MoveQualityBand | null;
   isCurrent: boolean;
-  onJump: (ply: number) => void;
+  onJump: (nodeId: string) => void;
 }) {
   return (
     <button
       type="button"
-      onClick={() => onJump(move.index + 1)}
+      onClick={() => onJump(token.nodeId)}
       aria-current={isCurrent ? 'step' : undefined}
       className={cn(
-        'flex flex-1 items-center gap-1 rounded px-2 py-1 text-left font-mono text-xs transition-colors',
-        isCurrent ? 'bg-primary/15 text-ink' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
+        'flex items-center gap-1 rounded px-1.5 py-0.5 text-left font-mono text-xs transition-colors',
+        
+        token.depth > 0 ? 'text-ink-faint' : 'text-ink-muted',
+        isCurrent ? 'bg-primary/15 text-ink' : 'hover:bg-surface-2 hover:text-ink',
       )}
     >
-      <span className="min-w-0 truncate">{move.san}</span>
+      <span className="truncate">{token.san}</span>
       {quality ? <QualityBadge quality={quality} /> : null}
     </button>
   );
 }
 
 export function MoveList({
-  moves,
+  tokens,
   qualities,
-  viewPly,
+  currentId,
   onJump,
 }: {
-  moves: AnalysisMove[];
+  tokens: MoveListToken[];
   
-  qualities: (MoveQualityBand | null)[];
+  qualities: Map<string, MoveQualityBand | null>;
   
-  viewPly: number;
-  onJump: (ply: number) => void;
+  currentId: string;
+  onJump: (nodeId: string) => void;
 }) {
-  const rows = toRows(moves);
-
   return (
     <div className="flex flex-col gap-2">
       <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
         {STR.analysisBoard.movesTitle}
       </p>
 
-      {rows.length === 0 ? (
+      {tokens.length === 0 ? (
         <p className="text-xs text-ink-faint">{STR.analysisBoard.movesEmpty}</p>
       ) : (
-        <ol className="flex max-h-[420px] flex-col gap-0.5 overflow-y-auto rounded-md border border-border bg-surface-2/40 p-1.5">
-          {rows.map((row) => (
-            <li key={row.number} className="flex items-center gap-1">
-              <span className="w-7 shrink-0 text-right font-mono text-xs text-ink-faint tabular">
-                {row.number}.
-              </span>
+        <div className="flex max-h-[420px] flex-wrap items-center gap-x-0.5 gap-y-1 overflow-y-auto rounded-md border border-border bg-surface-2/40 p-1.5">
+          {tokens.map((token, index) => {
+            if (token.kind === 'number') {
+              return (
+                <span key={`n-${index}`} className="font-mono text-xs text-ink-faint">
+                  {token.text}
+                </span>
+              );
+            }
+            if (token.kind === 'open' || token.kind === 'close') {
+              return (
+                <span key={`p-${index}`} className="font-mono text-xs text-ink-faint">
+                  {token.kind === 'open' ? '(' : ')'}
+                </span>
+              );
+            }
+            return (
               <MoveButton
-                move={row.white}
-                quality={qualities[row.white.index] ?? null}
-                isCurrent={viewPly === row.white.index + 1}
+                key={token.nodeId}
+                token={token}
+                quality={qualities.get(token.nodeId) ?? null}
+                isCurrent={token.nodeId === currentId}
                 onJump={onJump}
               />
-              {row.black ? (
-                <MoveButton
-                  move={row.black}
-                  quality={qualities[row.black.index] ?? null}
-                  isCurrent={viewPly === row.black.index + 1}
-                  onJump={onJump}
-                />
-              ) : (
-                <span className="flex-1" />
-              )}
-            </li>
-          ))}
-        </ol>
+            );
+          })}
+        </div>
       )}
     </div>
   );

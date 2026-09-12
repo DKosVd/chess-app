@@ -29,7 +29,7 @@
 | `promotion-picker.tsx` | панель превращения пешки | выбор Q/R/B/N поверх доски (SVG `defaultPieces`, цвет стороны), «Отмена» |
 | `interactive-board.tsx` | единственная доска | `ChessboardProvider + Chessboard`, memo; пропсы `{fen, orientation?, squareStyles?, onPieceDrop?, onSquareClick?, promotion?, onPromotionPick?, onPromotionCancel?, arrows?, className?}`; сам добавляет кольцо шаха и палитру стрелок |
 
-Политики верхнего уровня для ориентира: сессии/дриллы (`features/session`, `features/drills`), челлендж (`features/challenge`), курсы (`features/catalog`), разбор позиции (`features/analysis` — свободная игра за обе стороны + движок + стрелки; дерева вариаций пока нет).
+Политики верхнего уровня для ориентира: сессии/дриллы (`features/session`, `features/drills`), челлендж (`features/challenge`), курсы (`features/catalog`), разбор позиции (`features/analysis` — свободная игра за обе стороны + движок + стрелки + дерево ходов: позицию держит дерево (`lib/move-tree.ts`), а не `useChessGame`).
 
 Правило границ: **в `board/` нет продуктовой логики** (результаты попытки,
 подсказки, лидерборд, счёт). Если видишь в новом коде парс UCI или `new Chess(fen)`
