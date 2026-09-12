@@ -2,40 +2,31 @@ import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import type { AnalysisPosition, PositionCopy, PositionTab } from './use-analysis-position';
 
 
-export interface PositionInputProps {
-  text: string;
-  error: string | null;
-  copied: boolean;
-  isOpen: boolean;
-  onTextChange: (value: string) => void;
-  onToggle: () => void;
-  onLoad: () => void;
-  onLoadStart: () => void;
-  onCopyFen: () => void;
-}
 
-const FEN_FIELD_ID = 'analysis-fen';
 
-export function PositionInput({
-  text,
-  error,
-  copied,
-  isOpen,
-  onTextChange,
-  onToggle,
-  onLoad,
-  onLoadStart,
-  onCopyFen,
-}: PositionInputProps) {
+const TABS: readonly { id: PositionTab; label: string }[] = [
+  { id: 'fen', label: STR.analysisBoard.tabFen },
+  { id: 'pgn', label: STR.analysisBoard.tabPgn },
+];
+
+const FIELD_ID = 'analysis-position-field';
+
+export function PositionInput({ position }: { position: AnalysisPosition }) {
+  const { tab, text, error, notices, copied, isOpen } = position;
+  const labelOf = (what: PositionCopy, label: string) =>
+    copied === what ? STR.analysisBoard.copied : label;
+
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card">
       <button
         type="button"
-        onClick={onToggle}
+        onClick={position.toggle}
         aria-expanded={isOpen}
         className="flex items-center justify-between gap-2 text-left"
       >
@@ -50,25 +41,55 @@ export function PositionInput({
       </button>
 
       {isOpen ? (
-        <div className="flex flex-col gap-2">
-          <Label
-            htmlFor={FEN_FIELD_ID}
-            className="font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase"
-          >
-            {STR.analysisBoard.fenLabel}
+        <div className="flex flex-col gap-2.5">
+          <div role="group" aria-label={STR.analysisBoard.positionTitle} className="flex gap-1.5">
+            {TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={tab === item.id}
+                onClick={() => position.selectTab(item.id)}
+                className={cn(
+                  'rounded-md border px-2.5 py-1 font-mono text-xs tracking-wide transition-colors',
+                  tab === item.id
+                    ? 'border-primary bg-primary text-ink-on-primary'
+                    : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          
+          <Label htmlFor={FIELD_ID} className="sr-only">
+            {tab === 'fen' ? STR.analysisBoard.tabFen : STR.analysisBoard.tabPgn}
           </Label>
-          <Input
-            id={FEN_FIELD_ID}
-            value={text}
-            onChange={(event) => onTextChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') onLoad();
-            }}
-            placeholder={STR.analysisBoard.fenPlaceholder}
-            spellCheck={false}
-            autoComplete="off"
-            className="font-mono text-xs"
-          />
+
+          {tab === 'fen' ? (
+            <Input
+              id={FIELD_ID}
+              value={text}
+              onChange={(event) => position.setText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') position.load();
+              }}
+              placeholder={STR.analysisBoard.fenPlaceholder}
+              spellCheck={false}
+              autoComplete="off"
+              className="font-mono text-xs"
+            />
+          ) : (
+            <Textarea
+              id={FIELD_ID}
+              value={text}
+              onChange={(event) => position.setText(event.target.value)}
+              rows={5}
+              placeholder={STR.analysisBoard.pgnPlaceholder}
+              spellCheck={false}
+              className="font-mono text-xs"
+            />
+          )}
 
           {error ? (
             <p role="alert" className="text-xs text-danger">
@@ -76,15 +97,30 @@ export function PositionInput({
             </p>
           ) : null}
 
+          {notices.map((notice) => (
+            <p key={notice} className="text-xs text-warning">
+              {notice}
+            </p>
+          ))}
+
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={onLoad}>
+            <Button size="sm" onClick={position.load}>
               {STR.analysisBoard.load}
             </Button>
-            <Button size="sm" variant="outline" onClick={onLoadStart}>
+            <Button size="sm" variant="outline" onClick={position.loadStart}>
               {STR.analysisBoard.startPosition}
             </Button>
-            <Button size="sm" variant="ghost" onClick={onCopyFen}>
-              {copied ? STR.analysisBoard.copied : STR.analysisBoard.copyFen}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="ghost" onClick={position.copyFen}>
+              {labelOf('fen', STR.analysisBoard.copyFen)}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={position.copyPgn}>
+              {labelOf('pgn', STR.analysisBoard.copyPgn)}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={position.copyLink}>
+              {labelOf('link', STR.analysisBoard.copyLink)}
             </Button>
           </div>
         </div>

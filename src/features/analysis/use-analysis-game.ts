@@ -22,6 +22,8 @@ export interface AnalysisGame {
   
   fen: string;
   
+  rootFen: string;
+  
   moves: AnalysisMove[];
   
   viewPly: number;
@@ -31,6 +33,10 @@ export interface AnalysisGame {
   isViewingPast: boolean;
   
   input: BoardInput;
+  
+  loadPosition: (fen: string) => void;
+  
+  loadLine: (startFen: string, moves: readonly string[]) => void;
   toStart: () => void;
   toPrev: () => void;
   toNext: () => void;
@@ -43,20 +49,36 @@ function toAnalysisMove(move: Move, index: number): AnalysisMove {
 }
 
 
-export function useAnalysisGame(rootFen: string): AnalysisGame {
-  const game = useChessGame(rootFen);
-  const { play, truncateTo, moveHistory, fen: liveFen } = game;
+export function useAnalysisGame(
+  initialFen: string,
+  initialMoves: readonly string[] = [],
+): AnalysisGame {
+  const game = useChessGame(initialFen, initialMoves);
+  const { play, setPosition, setLine, truncateTo, moveHistory, fen: liveFen } = game;
+  
+  const [rootFen, setRootFen] = useState(initialFen);
   
   const [pinnedPly, setPinnedPly] = useState<number | null>(null);
 
   
+  const loadPosition = useCallback(
+    (fen: string) => {
+      setRootFen(fen);
+      setPinnedPly(null);
+      setPosition(fen);
+    },
+    [setPosition],
+  );
+
   
-  
-  const [rootFenState, setRootFenState] = useState(rootFen);
-  if (rootFenState !== rootFen) {
-    setRootFenState(rootFen);
-    setPinnedPly(null);
-  }
+  const loadLine = useCallback(
+    (startFen: string, moves: readonly string[]) => {
+      setRootFen(startFen);
+      setPinnedPly(null);
+      setLine(startFen, moves);
+    },
+    [setLine],
+  );
 
   const moves = useMemo(
     () => moveHistory.map((move, index) => toAnalysisMove(move, index)),
@@ -108,11 +130,14 @@ export function useAnalysisGame(rootFen: string): AnalysisGame {
 
   return {
     fen,
+    rootFen,
     moves,
     viewPly,
     linePly,
     isViewingPast: viewPly < linePly,
     input,
+    loadPosition,
+    loadLine,
     toStart,
     toPrev,
     toNext,

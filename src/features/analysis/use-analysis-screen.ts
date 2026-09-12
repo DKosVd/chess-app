@@ -1,9 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
-import { normalizeFen } from '@/features/board/chess-utils';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { ANALYSIS_START_FEN, analysisHref, readFenParam } from './constants';
+import { lineToPgn, type ParsedPgn } from '@/lib/pgn';
+import { fenHref, pgnHref, readInitialPosition, type AnalysisInitial } from './constants';
 import { useAnalysisGame, type AnalysisGame } from './use-analysis-game';
 import { useAnalysisKeyboard } from './use-analysis-keyboard';
 import { useAnalysisPosition, type AnalysisPosition } from './use-analysis-position';
@@ -32,22 +32,52 @@ export function useAnalysisScreen(): AnalysisScreen {
 
   
   
-  const [rootFen, setRootFen] = useState<string>(() => {
-    const fromUrl = readFenParam(search);
-    return (fromUrl ? normalizeFen(fromUrl) : null) ?? ANALYSIS_START_FEN;
-  });
+  const [initial] = useState<AnalysisInitial>(() => readInitialPosition(search));
+  const game = useAnalysisGame(initial.startFen, initial.moves);
+  const { loadPosition, loadLine, rootFen, moves } = game;
 
   const loadFen = useCallback(
     (fen: string) => {
-      setRootFen(fen);
+      loadPosition(fen);
       
-      navigate(analysisHref(fen), { replace: true });
+      navigate(fenHref(fen), { replace: true });
     },
-    [navigate],
+    [loadPosition, navigate],
   );
 
-  const game = useAnalysisGame(rootFen);
-  const position = useAnalysisPosition({ fen: rootFen, onLoad: loadFen });
+  const loadPgn = useCallback(
+    (line: ParsedPgn) => {
+      loadLine(line.startFen, line.moves);
+      
+      navigate(pgnHref(lineToPgn(line.startFen, line.sans)), { replace: true });
+    },
+    [loadLine, navigate],
+  );
+
+  
+  const pgn = useMemo(
+    () =>
+      lineToPgn(
+        rootFen,
+        moves.map((move) => move.san),
+      ),
+    [rootFen, moves],
+  );
+  const shareHref = moves.length > 0 ? pgnHref(pgn) : fenHref(rootFen);
+
+  
+  const syncShareUrl = useCallback((): string => {
+    navigate(shareHref, { replace: true });
+    return new URL(shareHref, window.location.origin).toString();
+  }, [navigate, shareHref]);
+
+  const position = useAnalysisPosition({
+    fen: rootFen,
+    pgn,
+    onLoadFen: loadFen,
+    onLoadLine: loadPgn,
+    onCopyLink: syncShareUrl,
+  });
   useAnalysisKeyboard(game);
 
   return {

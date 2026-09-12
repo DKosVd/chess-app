@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { MATE_SCORE_CP } from '@/lib/format-eval';
+import { stripPgnAnnotations } from '@/lib/pgn';
 import { GUESS_GOOD_THRESHOLD_CP } from './constants';
 
 
@@ -54,22 +55,6 @@ export const EMPTY_GUESS_COUNTERS: GuessCounters = {
 };
 
 
-export function stripPgnAnnotations(pgn: string): string {
-  const lines = pgn.split(/\r?\n/);
-  const head: string[] = [];
-  let index = 0;
-  while (index < lines.length && (/^\s*\[/.test(lines[index]) || lines[index].trim() === '')) {
-    head.push(lines[index]);
-    index += 1;
-  }
-  const movetext = lines
-    .slice(index)
-    .map((line) => line.replace(/;[^\n]*/g, ' '))
-    .join(' ')
-    .replace(/\{[^}]*\}/g, ' ')
-    .replace(/\$\d+/g, ' ');
-  return [...head, movetext].join('\n');
-}
 
 
 export function buildGuessLine(pgn: string): GuessPly[] {

@@ -21,6 +21,8 @@ export interface UseChessGameResult {
   
   setPosition: (fen: string) => void;
   
+  setLine: (fen: string, moves: readonly string[]) => void;
+  
   truncateTo: (plies: number) => void;
   
   legalTargetsFrom: (from: string) => string[];
@@ -28,9 +30,22 @@ export interface UseChessGameResult {
   pieceAt: (square: string) => { type: string; color: Side } | null;
 }
 
-export function useChessGame(startFen: string): UseChessGameResult {
+
+function buildGame(startFen: string, moves: readonly string[] = []): Chess {
+  const chess = new Chess(startFen);
+  for (const uci of moves) {
+    if (!playOn(chess, uci)) break;
+  }
+  return chess;
+}
+
+
+export function useChessGame(
+  startFen: string,
+  startMoves: readonly string[] = [],
+): UseChessGameResult {
   const gameRef = useRef<Chess | null>(null);
-  if (gameRef.current === null) gameRef.current = new Chess(startFen);
+  if (gameRef.current === null) gameRef.current = buildGame(startFen, startMoves);
 
   
   
@@ -65,6 +80,13 @@ export function useChessGame(startFen: string): UseChessGameResult {
   const setPosition = useCallback((nextFen: string) => {
     startFenRef.current = nextFen;
     gameRef.current = new Chess(nextFen);
+    setFen(gameRef.current.fen());
+  }, []);
+
+  
+  const setLine = useCallback((nextFen: string, moves: readonly string[]) => {
+    startFenRef.current = nextFen;
+    gameRef.current = buildGame(nextFen, moves);
     setFen(gameRef.current.fen());
   }, []);
 
@@ -116,6 +138,7 @@ export function useChessGame(startFen: string): UseChessGameResult {
     play,
     currentFen,
     setPosition,
+    setLine,
     truncateTo,
     legalTargetsFrom,
     pieceAt,

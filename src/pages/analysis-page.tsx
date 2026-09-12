@@ -43,17 +43,7 @@ function AnalysisBody() {
       />
 
       <div className="flex w-full flex-col gap-4 lg:w-80">
-        <PositionInput
-          text={position.text}
-          error={position.error}
-          copied={position.copied}
-          isOpen={position.isOpen}
-          onTextChange={position.setText}
-          onToggle={position.toggle}
-          onLoad={position.load}
-          onLoadStart={position.loadStart}
-          onCopyFen={position.copyFen}
-        />
+        <PositionInput position={position} />
 
         <div className="flex flex-col gap-2">
           <MoveNav

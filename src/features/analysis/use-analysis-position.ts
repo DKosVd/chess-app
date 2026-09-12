@@ -1,16 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizeFen } from '@/features/board/chess-utils';
+import { parsePgn, type PgnErrorId, type ParsedPgn } from '@/lib/pgn';
 import { STR } from '@/ui/strings';
 import { ANALYSIS_START_FEN } from './constants';
 
 
+
+
+export type PositionTab = 'fen' | 'pgn';
+
+
+export type PositionCopy = PositionTab | 'link';
+
 export interface AnalysisPosition {
+  tab: PositionTab;
+  selectTab: (tab: PositionTab) => void;
   
   text: string;
-  
   error: string | null;
   
-  copied: boolean;
+  notices: string[];
+  copied: PositionCopy | null;
   
   isOpen: boolean;
   setText: (value: string) => void;
@@ -19,24 +29,43 @@ export interface AnalysisPosition {
   load: () => void;
   
   loadStart: () => void;
-  
   copyFen: () => void;
+  copyPgn: () => void;
+  copyLink: () => void;
 }
 
 
 const COPIED_FEEDBACK_MS = 2000;
 
+
+const PGN_ERRORS: Record<PgnErrorId, string> = {
+  empty: STR.analysisBoard.emptyPgn,
+  invalid: STR.analysisBoard.invalidPgn,
+  invalidFen: STR.analysisBoard.invalidPgnFen,
+  illegalMove: STR.analysisBoard.illegalPgnMove,
+};
+
 export function useAnalysisPosition({
   fen,
-  onLoad,
+  pgn,
+  onLoadFen,
+  onLoadLine,
+  onCopyLink,
 }: {
   
   fen: string;
-  onLoad: (fen: string) => void;
+  
+  pgn: string;
+  onLoadFen: (fen: string) => void;
+  onLoadLine: (line: ParsedPgn) => void;
+  
+  onCopyLink: () => string;
 }): AnalysisPosition {
+  const [tab, setTab] = useState<PositionTab>('fen');
   const [text, setTextValue] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [notices, setNotices] = useState<string[]>([]);
+  const [copied, setCopied] = useState<PositionCopy | null>(null);
   const [isOpen, setIsOpen] = useState(true);
   const copiedTimer = useRef(0);
 
@@ -51,45 +80,94 @@ export function useAnalysisPosition({
   const setText = useCallback((value: string) => {
     setTextValue(value);
     setError(null);
+    setNotices([]);
+  }, []);
+
+  const selectTab = useCallback((next: PositionTab) => {
+    setTab(next);
+    setError(null);
+    setNotices([]);
   }, []);
 
   const load = useCallback(() => {
     const value = text.trim();
-    if (!value) {
-      setError(STR.analysisBoard.emptyInput);
+
+    if (tab === 'fen') {
+      if (!value) {
+        setError(STR.analysisBoard.emptyInput);
+        return;
+      }
+      const normalized = normalizeFen(value);
+      if (!normalized) {
+        setError(STR.analysisBoard.invalidFen);
+        return;
+      }
+      setError(null);
+      setNotices([]);
+      setTextValue(normalized);
+      onLoadFen(normalized);
       return;
     }
-    const normalized = normalizeFen(value);
-    if (!normalized) {
-      setError(STR.analysisBoard.invalidFen);
+
+    const parsed = parsePgn(value);
+    if (!parsed.ok) {
+      setError(PGN_ERRORS[parsed.error]);
+      setNotices([]);
       return;
     }
+
+    const line = parsed.value;
     setError(null);
-    setTextValue(normalized);
-    onLoad(normalized);
-  }, [text, onLoad]);
+    
+    setNotices([
+      ...(line.hasVariations ? [STR.analysisBoard.pgnVariations] : []),
+      ...(line.games > 1 ? [STR.analysisBoard.pgnMultipleGames] : []),
+    ]);
+    setTextValue(value);
+    onLoadLine(line);
+  }, [tab, text, onLoadFen, onLoadLine]);
 
   const loadStart = useCallback(() => {
     setError(null);
+    setNotices([]);
     setTextValue('');
-    onLoad(ANALYSIS_START_FEN);
-  }, [onLoad]);
+    onLoadFen(ANALYSIS_START_FEN);
+  }, [onLoadFen]);
 
-  const copyFen = useCallback(() => {
+  const copy = useCallback((what: PositionCopy, value: string) => {
     void (async () => {
       try {
         if (!navigator.clipboard) throw new Error('clipboard unavailable');
-        await navigator.clipboard.writeText(fen);
-        setCopied(true);
+        await navigator.clipboard.writeText(value);
+        setCopied(what);
         window.clearTimeout(copiedTimer.current);
-        copiedTimer.current = window.setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
+        copiedTimer.current = window.setTimeout(() => setCopied(null), COPIED_FEEDBACK_MS);
       } catch {
         setError(STR.analysisBoard.copyFailed);
       }
     })();
-  }, [fen]);
+  }, []);
+
+  const copyFen = useCallback(() => copy('fen', fen), [copy, fen]);
+  const copyPgn = useCallback(() => copy('pgn', pgn), [copy, pgn]);
+  const copyLink = useCallback(() => copy('link', onCopyLink()), [copy, onCopyLink]);
 
   const toggle = useCallback(() => setIsOpen((prev) => !prev), []);
 
-  return { text, error, copied, isOpen, setText, toggle, load, loadStart, copyFen };
+  return {
+    tab,
+    selectTab,
+    text,
+    error,
+    notices,
+    copied,
+    isOpen,
+    setText,
+    toggle,
+    load,
+    loadStart,
+    copyFen,
+    copyPgn,
+    copyLink,
+  };
 }
