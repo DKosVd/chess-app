@@ -119,7 +119,7 @@ export function DrillCard({
                 </span>
               ) : null}
             </p>
-            <DrillSolution item={item} answer={answer} />
+            <DrillSolution item={item} answer={answer} playedLossCp={solver.playedLossCp} />
             
             {solver.isMoveKind ? null : (
               <EvalChoices

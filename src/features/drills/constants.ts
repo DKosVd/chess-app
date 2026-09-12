@@ -153,6 +153,19 @@ export const GUESS_ACPL_ADVANTAGE_STEPS = [
 export const STORM_REVIEW_MS = 1500;
 
 
+export const STORM_TIME_LIMIT_SECONDS: Partial<Record<DrillKind, number>> = {
+  STORM: 180,
+};
+
+
+export function stormTimeLimitSeconds(kind: DrillKind): number | null {
+  return STORM_TIME_LIMIT_SECONDS[kind] ?? null;
+}
+
+
+export const CARD_REVIEW_BUDGET_MS = 2500;
+
+
 export const DEFAULT_DRILL_MODE: DrillMode = 'single';
 
 

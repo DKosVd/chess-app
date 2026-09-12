@@ -13,15 +13,14 @@ import {
   addPlayerGood,
   buildGuessLine,
   EMPTY_GUESS_COUNTERS,
-  evalAfterMoveCp,
   isGoodMove,
   nextCounters,
-  scoreToCp,
   startFenOf,
   userPlyIndexes,
   type GuessCounters,
   type GuessMoveRecord,
 } from './guess-moves';
+import { evalAfterMoveCp, scoreToCp } from '@/lib/eval-score';
 import { estimateGuessRating, type GuessRatingEstimate } from './guess-rating';
 import { GUESS_ANALYZE_BUDGET_MS, GUESS_BEAT_MS, GUESS_ENGINE_DEPTH } from './constants';
 

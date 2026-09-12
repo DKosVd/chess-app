@@ -8,7 +8,7 @@ import { useAuth } from '@/features/auth/use-auth';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
 import { STR } from '@/ui/strings';
-import { STORM_REVIEW_MS } from './constants';
+import { STORM_REVIEW_MS, stormTimeLimitSeconds } from './constants';
 import { DrillCard } from './drill-card';
 import { DrillHistory } from './drill-history';
 import { DrillLeaderboard } from './drill-leaderboard';
@@ -43,7 +43,13 @@ function StormStat({
 }
 
 
-function StormTimer({ startedAt }: { startedAt: number }) {
+function StormTimer({
+  startedAt,
+  timeLimitSeconds,
+}: {
+  startedAt: number;
+  timeLimitSeconds: number | null;
+}) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -51,9 +57,17 @@ function StormTimer({ startedAt }: { startedAt: number }) {
     return () => window.clearInterval(id);
   }, []);
 
+  const elapsed = Math.round((now - startedAt) / 1000);
+  if (timeLimitSeconds === null) {
+    return <span className="tabular text-xs text-ink-faint">{formatTime(elapsed)}</span>;
+  }
+
+  const remaining = Math.max(0, timeLimitSeconds - elapsed);
+  const tone =
+    remaining <= 30 ? 'text-danger' : remaining <= 60 ? 'text-warning' : 'text-ink-muted';
   return (
-    <span className="tabular text-xs text-ink-faint">
-      {formatTime(Math.round((now - startedAt) / 1000))}
+    <span className={cn('tabular text-xs', tone)}>
+      {STR.drills.stormTimeLeft} {formatTime(remaining)}
     </span>
   );
 }
@@ -68,7 +82,7 @@ export function DrillStorm({
   items: DrillItem[];
   runId: string | null;
 }) {
-  const storm = useDrillStorm(items);
+  const storm = useDrillStorm(items, stormTimeLimitSeconds(kind));
   const attempt = useDrillAttempt(kind);
   const submit = useDrillStormSubmit(kind);
   const { user } = useAuth();
@@ -100,10 +114,13 @@ export function DrillStorm({
     return (
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-4 text-sm">
-          <span className="text-ink-muted">
-            {STR.drills.progress} {storm.index + 1} / {storm.total}
-          </span>
-          <StormTimer startedAt={storm.startedAt} />
+          
+          {storm.timeLimitSeconds === null ? (
+            <span className="text-ink-muted">
+              {STR.drills.progress} {storm.index + 1} / {storm.total}
+            </span>
+          ) : null}
+          <StormTimer startedAt={storm.startedAt} timeLimitSeconds={storm.timeLimitSeconds} />
           <span className="tabular text-xs text-success">
             {STR.drills.correctShort}: {storm.correct}
           </span>
@@ -134,6 +151,9 @@ export function DrillStorm({
           <CardTitle>{STR.drills.stormFinish}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
+          <p className="text-sm text-ink-muted">
+            {storm.timeUp ? STR.drills.stormTimeUp : STR.drills.stormCardsDone}
+          </p>
           <div className="flex flex-wrap gap-3">
             <StormStat value={storm.correct} label={STR.drills.correctShort} tone="success" />
             <StormStat value={storm.errors} label={STR.drills.errorsShort} tone="danger" />

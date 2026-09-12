@@ -1,5 +1,4 @@
 import { Chess } from 'chess.js';
-import type { EngineEval, EngineScore } from '@/features/engine/engine-client';
 import { MATE_SCORE_CP } from '@/lib/format-eval';
 import { GUESS_GOOD_THRESHOLD_CP } from './constants';
 
@@ -110,19 +109,6 @@ export function userPlyIndexes(plies: GuessPly[], startPly: number): number[] {
 
 export function startFenOf(plies: GuessPly[], startPly: number): string {
   return plies[Math.max(0, startPly)]?.fen ?? new Chess().fen();
-}
-
-
-export function scoreToCp(score: EngineScore | null): number | null {
-  if (!score) return null;
-  if (score.kind === 'cp') return score.value;
-  return score.value > 0 ? MATE_SCORE_CP : -MATE_SCORE_CP;
-}
-
-
-export function evalAfterMoveCp(evaluation: EngineEval): number | null {
-  const cp = scoreToCp(evaluation.score);
-  return cp === null ? null : -cp;
 }
 
 

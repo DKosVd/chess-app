@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { drillsApi, type DrillKind, type DrillItem, type DrillStormSubmitBody } from '@/api/drills';
 import type { DrillAnswer } from './use-drill-solver';
@@ -27,6 +27,10 @@ export interface DrillStormRun {
   
   done: boolean;
   
+  timeUp: boolean;
+  
+  timeLimitSeconds: number | null;
+  
   phase: DrillStormPhase;
   
   entries: DrillStormEntry[];
@@ -40,7 +44,10 @@ export interface DrillStormRun {
   commit: () => void;
 }
 
-export function useDrillStorm(items: DrillItem[]): DrillStormRun {
+export function useDrillStorm(
+  items: DrillItem[],
+  timeLimitSeconds: number | null = null,
+): DrillStormRun {
   const total = items.length;
   const startedAtRef = useRef(Date.now());
   const [index, setIndex] = useState(0);
@@ -49,6 +56,7 @@ export function useDrillStorm(items: DrillItem[]): DrillStormRun {
   const [errors, setErrors] = useState(0);
   const [entries, setEntries] = useState<DrillStormEntry[]>([]);
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
+  const [timeUp, setTimeUp] = useState(false);
   
   const shownAtRef = useRef(Date.now());
   const answeredAtRef = useRef(0);
@@ -90,6 +98,23 @@ export function useDrillStorm(items: DrillItem[]): DrillStormRun {
   const elapsedUntil = finishedAt ?? Date.now();
   const timeSpentSeconds = Math.max(1, Math.round((elapsedUntil - startedAtRef.current) / 1000));
 
+  
+  
+  
+  useEffect(() => {
+    if (timeLimitSeconds === null || finishedAt !== null) return;
+    const deadline = startedAtRef.current + timeLimitSeconds * 1000;
+    const id = window.setInterval(() => {
+      if (Date.now() < deadline) return;
+      
+      if (phase === 'review') commit();
+      setTimeUp(true);
+      setFinishedAt(Date.now());
+      setPhase('finished');
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [commit, finishedAt, phase, timeLimitSeconds]);
+
   return {
     current: items[index] ?? null,
     index,
@@ -97,6 +122,8 @@ export function useDrillStorm(items: DrillItem[]): DrillStormRun {
     correct,
     errors,
     done,
+    timeUp,
+    timeLimitSeconds,
     phase,
     entries,
     timeSpentSeconds,

@@ -1,6 +1,9 @@
 import type { DrillItem } from '@/api/drills';
-import { sanToUci, turnOf } from '@/features/board/chess-utils';
+import { sanToUci, turnOf, uciToSan } from '@/features/board/chess-utils';
 import { formatEvaluation } from '@/lib/format-eval';
+import { cn } from '@/lib/cn';
+import { moveQualityOf } from '@/lib/move-quality';
+import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
 import { EVAL_CATEGORIES } from './constants';
 import { capitalizeFirst, evalCategoryLabel } from './eval-label';
@@ -8,13 +11,52 @@ import { evalCategoryOf } from './eval';
 import type { DrillAnswer } from './use-drill-solver';
 
 
-export function DrillSolution({ item, answer }: { item: DrillItem; answer: DrillAnswer }) {
+export function DrillSolution({
+  item,
+  answer,
+  playedLossCp = null,
+}: {
+  item: DrillItem;
+  answer: DrillAnswer;
+  
+  playedLossCp?: number | null;
+}) {
   if (item.kind === 'STORM') {
     if (!item.topMove) return null;
+    const playedSan = answer.playedUci ? uciToSan(item.fen ?? '', answer.playedUci) : null;
+    const band = moveQualityOf(playedLossCp);
     return (
-      <p className="text-sm text-ink-muted">
-        {STR.drills.expected}: <span className="font-mono text-ink">{item.topMove}</span>
-      </p>
+      <div className="flex flex-col gap-1.5">
+        {playedSan ? (
+          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+            {STR.drills.solutionYourMove}:<span className="font-mono text-ink">{playedSan}</span>
+            {band ? (
+              <span
+                className={cn(
+                  'rounded-md border px-2 py-0.5 text-xs font-medium',
+                  MOVE_QUALITY_TONE_CLASS[band.tone],
+                )}
+              >
+                {moveQualityLabel(band.id)}
+              </span>
+            ) : null}
+            {playedLossCp !== null && playedLossCp > 0 ? (
+              <span className="tabular text-xs text-ink-faint">
+                {STR.drills.moveLossLabel} −{(playedLossCp / 100).toFixed(2)}
+              </span>
+            ) : null}
+          </p>
+        ) : null}
+        <p className="text-sm text-ink-muted">
+          {STR.drills.expected}: <span className="font-mono text-ink">{item.topMove}</span>
+          {item.evaluation != null ? (
+            <span className="tabular text-xs text-ink-faint">
+              {' '}
+              {formatEvaluation(item.evaluation)}
+            </span>
+          ) : null}
+        </p>
+      </div>
     );
   }
 
