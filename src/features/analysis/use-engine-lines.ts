@@ -1,0 +1,29 @@
+import { useMemo } from 'react';
+import type { EngineLine } from '@/features/engine/engine-client';
+import { formatLineScore, sanLine } from '@/features/engine/score-label';
+
+
+export interface EngineLineRow {
+  
+  multipv: number;
+  
+  uci: string | null;
+  
+  score: string;
+  
+  san: string;
+}
+
+
+export function useEngineLines(fen: string, turn: 'w' | 'b', lines: EngineLine[]): EngineLineRow[] {
+  return useMemo(
+    () =>
+      lines.map((line) => ({
+        multipv: line.multipv,
+        uci: line.pv[0] ?? null,
+        score: formatLineScore(line.score, turn),
+        san: sanLine(fen, line.pv, 8),
+      })),
+    [fen, turn, lines],
+  );
+}

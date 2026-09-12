@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { Move } from 'chess.js';
-import { play as playOnFen, type Side } from '@/features/board/chess-utils';
+import { play as playOnFen, turnOf, type Side } from '@/features/board/chess-utils';
 import type { BoardInput } from '@/features/board/use-board-input';
 import { useBoardInput } from '@/features/board/use-board-input';
 import { useChessGame } from '@/features/board/use-chess-game';
@@ -32,11 +32,15 @@ export interface AnalysisGame {
   
   isViewingPast: boolean;
   
+  turn: Side;
+  
   input: BoardInput;
   
   loadPosition: (fen: string) => void;
   
   loadLine: (startFen: string, moves: readonly string[]) => void;
+  
+  playUci: (uci: string) => boolean;
   toStart: () => void;
   toPrev: () => void;
   toNext: () => void;
@@ -92,9 +96,8 @@ export function useAnalysisGame(
     return viewPly === 0 ? rootFen : moves[viewPly - 1].after;
   }, [viewPly, linePly, liveFen, moves, rootFen]);
 
-  const onMove = useCallback(
-    (from: string, to: string, promotion?: string): boolean => {
-      const uci = `${from}${to}${promotion ?? ''}`;
+  const playUci = useCallback(
+    (uci: string): boolean => {
       
       
       
@@ -106,6 +109,12 @@ export function useAnalysisGame(
       return played !== null;
     },
     [fen, pinnedPly, play, truncateTo],
+  );
+
+  const onMove = useCallback(
+    (from: string, to: string, promotion?: string): boolean =>
+      playUci(`${from}${to}${promotion ?? ''}`),
+    [playUci],
   );
 
   const input = useBoardInput({ fen, onMove });
@@ -135,9 +144,11 @@ export function useAnalysisGame(
     viewPly,
     linePly,
     isViewingPast: viewPly < linePly,
+    turn: turnOf(fen),
     input,
     loadPosition,
     loadLine,
+    playUci,
     toStart,
     toPrev,
     toNext,

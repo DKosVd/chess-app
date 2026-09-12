@@ -21,3 +21,19 @@ export function lossVsRootCp(rootCp: number | null, afterCp: number | null): num
   if (rootCp === null || afterCp === null) return null;
   return Math.max(0, rootCp - afterCp);
 }
+
+
+export function whitePovCp(score: EngineScore | null, turn: 'w' | 'b'): number | null {
+  const cp = scoreToCp(score);
+  if (cp === null) return null;
+  return turn === 'w' ? cp : -cp;
+}
+
+
+const BAR_CP_LIMIT = 1000;
+
+
+export function whiteWinPercent(cp: number): number {
+  const bounded = Math.max(-BAR_CP_LIMIT, Math.min(BAR_CP_LIMIT, cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * bounded)) - 1);
+}

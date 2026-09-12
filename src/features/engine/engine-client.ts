@@ -11,6 +11,7 @@ import {
   createUciLines,
   goCommand,
   parseInfoLine,
+  positionCommand,
   safetyTimeoutMs,
   setOptionCommand,
   uciLinesToEval,
@@ -28,6 +29,10 @@ let worker: Worker | null = null;
 let workerReady: Promise<Worker> | null = null;
 
 let active: { onLine: (line: string) => void; onFail: (error: EngineError) => void } | null = null;
+
+let searchTail: Promise<void> = Promise.resolve();
+
+let activeCancel: (() => void) | null = null;
 
 
 function resetWorker(error: EngineError): void {
@@ -56,8 +61,22 @@ function ensureWorker(): Promise<Worker> {
     workerReady = (async () => {
       const w = new Worker(ENGINE_WORKER_URL);
       let gotUciOk = false;
-      const timer = window.setTimeout(() => w.terminate(), ENGINE_TIMEOUT_MS);
+      
+      let rejectStart: (error: EngineError) => void = () => undefined;
+      const timer = window.setTimeout(() => {
+        try {
+          w.terminate();
+        } catch {
+          
+        }
+        rejectStart(new EngineError('Движок не ответил на старте'));
+      }, ENGINE_TIMEOUT_MS);
+
       await new Promise<void>((resolve, reject) => {
+        rejectStart = (error) => {
+          window.clearTimeout(timer);
+          reject(error);
+        };
         const fail = () => {
           window.clearTimeout(timer);
           reject(new EngineError('Ошибка worker движка'));
@@ -92,6 +111,8 @@ export interface AnalyzeOptions {
   
   multiPv?: number;
   
+  options?: Record<string, string | number>;
+  
   onProgress?: (evaluation: EngineEval) => void;
 }
 
@@ -106,26 +127,61 @@ export function analyzePosition({
   fen,
   limit = { depth: ENGINE_DEPTH },
   multiPv = 1,
+  options,
   onProgress,
 }: AnalyzeOptions): EngineHandle {
   const safeLimit = clampLimit(limit);
   const safeMultiPv = clampMultiPv(multiPv);
   
+  const extraOptions = Object.entries(options ?? {});
   
-  const safeFen = fen.replace(/[\r\n]+/g, ' ').trim();
+  let cancelled = false;
   
-  let stopped = false;
+  let finished = false;
   
-  const holder: { arm: (() => void) | null } = { arm: null };
+  const holder: { arm: (() => void) | null; stop: (() => void) | null } = {
+    arm: null,
+    stop: null,
+  };
+  
+  let releaseIdle: () => void = () => undefined;
+  const idle = new Promise<void>((resolve) => {
+    releaseIdle = resolve;
+  });
 
-  const cancel = (): void => {
-    stopped = true;
-    holder.arm?.();
-    worker?.postMessage('stop');
+  const finish = (): void => {
+    if (finished) return;
+    finished = true;
+    releaseIdle();
   };
 
+  const cancel = (): void => {
+    if (finished || cancelled) return;
+    cancelled = true;
+    holder.arm?.();
+    holder.stop?.();
+  };
+
+  
+  
+  
+  
+  const waitForIdle = searchTail;
+  searchTail = idle;
+  activeCancel?.();
+  activeCancel = cancel;
+
   const promise = (async () => {
+    await waitForIdle;
+    if (cancelled) {
+      return { score: null, depth: 0, pv: [], lines: [], complete: false };
+    }
+
     const w = await ensureWorker();
+    
+    if (cancelled) {
+      return { score: null, depth: 0, pv: [], lines: [], complete: false };
+    }
     return new Promise<EngineEval>((resolve, reject) => {
       const collected = createUciLines();
       
@@ -140,7 +196,8 @@ export function analyzePosition({
       const onMessage = (line: string) => {
         if (line.startsWith('bestmove')) {
           detach();
-          resolve(uciLinesToEval(collected, !stopped));
+          finish();
+          resolve(uciLinesToEval(collected, !cancelled));
           return;
         }
         const info = parseInfoLine(line);
@@ -160,9 +217,9 @@ export function analyzePosition({
       
       const onFail = (error: EngineError) => {
         detach();
+        finish();
         reject(error);
       };
-
       
       let graceTimer = 0;
       const armWatchdog = () => {
@@ -172,22 +229,32 @@ export function analyzePosition({
         }, ENGINE_STOP_GRACE_MS);
       };
       holder.arm = armWatchdog;
+      holder.stop = () => w.postMessage('stop');
 
       const timeout = window.setTimeout(() => cancel(), safetyTimeoutMs(safeLimit));
       active = { onLine: onMessage, onFail };
       
       
       w.postMessage(setOptionCommand('MultiPV', safeMultiPv));
-      w.postMessage(`position fen ${safeFen}`);
+      for (const [name, value] of extraOptions) w.postMessage(setOptionCommand(name, value));
+      w.postMessage(positionCommand(fen));
       w.postMessage(goCommand(safeLimit));
-    }).catch((error: unknown) => {
+    });
+  })()
+    
+    
+    
+    .catch((error: unknown) => {
       
       if (!worker && !(error instanceof EngineUnsupportedError)) {
         resetWorker(error instanceof EngineError ? error : new EngineError('Движок недоступен'));
       }
       throw error;
+    })
+    .finally(() => {
+      finish();
+      if (activeCancel === cancel) activeCancel = null;
     });
-  })();
 
   return {
     promise,

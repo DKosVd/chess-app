@@ -6,6 +6,7 @@ import {
   createUciLines,
   goCommand,
   parseInfoLine,
+  positionCommand,
   safetyTimeoutMs,
   setOptionCommand,
   uciLinesToEval,
@@ -110,6 +111,28 @@ check(
   'страховка глубины',
   safetyTimeoutMs({ depth: 18 }) === UCI_DEPTH_TIMEOUT_MS,
   String(safetyTimeoutMs({ depth: 18 })),
+);
+
+
+const injectedOption = setOptionCommand('Hash', '16\nquit');
+check(
+  'setoption: перевод строки схлопнут',
+  injectedOption === 'setoption name Hash value 16 quit' && !injectedOption.includes('\n'),
+  JSON.stringify(injectedOption),
+);
+const injectedName = setOptionCommand('MultiPV\nquit', 3);
+check(
+  'setoption: имя в одну строку',
+  injectedName === 'setoption name MultiPV quit value 3' && !injectedName.includes('\n'),
+  JSON.stringify(injectedName),
+);
+const injectedFen = positionCommand(
+  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\nquit',
+);
+check(
+  'position: перевод строки схлопнут',
+  injectedFen === 'position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 quit',
+  JSON.stringify(injectedFen),
 );
 
 if (failed === 0) {

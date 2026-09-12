@@ -114,8 +114,20 @@ export function uciLinesToEval(state: UciLines, complete: boolean): EngineEval {
 }
 
 
+function oneLine(value: string | number): string {
+  return String(value)
+    .replace(/[\r\n]+/g, ' ')
+    .trim();
+}
+
+
 export function setOptionCommand(name: string, value: string | number): string {
-  return `setoption name ${name} value ${value}`;
+  return `setoption name ${oneLine(name)} value ${oneLine(value)}`;
+}
+
+
+export function positionCommand(fen: string): string {
+  return `position fen ${oneLine(fen)}`;
 }
 
 

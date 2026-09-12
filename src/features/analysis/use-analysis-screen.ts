@@ -4,6 +4,7 @@ import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { lineToPgn, type ParsedPgn } from '@/lib/pgn';
 import { fenHref, pgnHref, readInitialPosition, type AnalysisInitial } from './constants';
+import { useAnalysisEngine, type AnalysisEngine } from './use-analysis-engine';
 import { useAnalysisGame, type AnalysisGame } from './use-analysis-game';
 import { useAnalysisKeyboard } from './use-analysis-keyboard';
 import { useAnalysisPosition, type AnalysisPosition } from './use-analysis-position';
@@ -21,6 +22,7 @@ export interface AnalysisScreen {
   board: AnalysisBoardView;
   game: AnalysisGame;
   position: AnalysisPosition;
+  engine: AnalysisEngine;
 }
 
 
@@ -78,6 +80,7 @@ export function useAnalysisScreen(): AnalysisScreen {
     onLoadLine: loadPgn,
     onCopyLink: syncShareUrl,
   });
+  const engine = useAnalysisEngine(game.fen);
   useAnalysisKeyboard(game);
 
   return {
@@ -89,5 +92,6 @@ export function useAnalysisScreen(): AnalysisScreen {
     },
     game,
     position,
+    engine,
   };
 }

@@ -1,4 +1,6 @@
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { EnginePanel } from '@/features/analysis/engine-panel';
+import { EvalBarHorizontal, EvalBarVertical } from '@/features/analysis/eval-bar';
 import { MoveList } from '@/features/analysis/move-list';
 import { MoveNav } from '@/features/analysis/nav-controls';
 import { PositionInput } from '@/features/analysis/position-input';
@@ -24,26 +26,37 @@ function AnalysisHeader() {
 
 
 function AnalysisBody() {
-  const { board, game, position } = useAnalysisScreen();
+  const { board, game, position, engine } = useAnalysisScreen();
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-6">
-      <InteractiveBoard
-        fen={game.fen}
-        orientation={board.orientation}
-        lightSquare={board.lightSquare}
-        darkSquare={board.darkSquare}
-        showNotation={board.showNotation}
-        squareStyles={game.input.squareStyles}
-        onPieceDrop={game.input.makeDrop}
-        onSquareClick={game.input.selectSquare}
-        promotion={game.input.pendingPromotion}
-        onPromotionPick={game.input.promote}
-        onPromotionCancel={game.input.cancelPromotion}
-      />
+      <div className="flex w-full flex-col gap-2 lg:w-auto lg:flex-row lg:items-stretch lg:gap-3">
+        
+        {engine.settings.enabled ? (
+          <>
+            <EvalBarHorizontal score={engine.score} turn={game.turn} className="lg:hidden" />
+            <EvalBarVertical score={engine.score} turn={game.turn} className="hidden lg:block" />
+          </>
+        ) : null}
+        <InteractiveBoard
+          fen={game.fen}
+          orientation={board.orientation}
+          lightSquare={board.lightSquare}
+          darkSquare={board.darkSquare}
+          showNotation={board.showNotation}
+          squareStyles={game.input.squareStyles}
+          onPieceDrop={game.input.makeDrop}
+          onSquareClick={game.input.selectSquare}
+          promotion={game.input.pendingPromotion}
+          onPromotionPick={game.input.promote}
+          onPromotionCancel={game.input.cancelPromotion}
+        />
+      </div>
 
       <div className="flex w-full flex-col gap-4 lg:w-80">
         <PositionInput position={position} />
+
+        <EnginePanel engine={engine} fen={game.fen} turn={game.turn} onPlayLine={game.playUci} />
 
         <div className="flex flex-col gap-2">
           <MoveNav
