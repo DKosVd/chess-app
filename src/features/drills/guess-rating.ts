@@ -70,7 +70,10 @@ export function clampedToRoot(rootCp: number, playedCp: number): number {
 
 export function lossOf(record: GuessMoveRecord, side: GuessSide): number | null {
   const { uci, cp } = moveOf(record, side);
-  if (record.rootCp === null || cp === null || record.partial) return null;
+  
+  
+  const incomplete = side === 'user' ? record.partial : record.playerPartial;
+  if (record.rootCp === null || cp === null || incomplete) return null;
   if (record.bestUci !== null && record.bestUci === uci) return 0;
   const clamped = clampedToRoot(record.rootCp, cp);
   const raw = Math.max(0, record.rootCp - clamped);

@@ -39,9 +39,12 @@ export interface GuessMoveRecord {
   
   rootCp: number | null;
   userCp: number | null;
+  
   playerCp: number | null;
   
   partial: boolean;
+  
+  playerPartial: boolean;
 }
 
 export const EMPTY_GUESS_COUNTERS: GuessCounters = {
@@ -142,4 +145,9 @@ export function nextCounters(
     playerGoodMoves: counters.playerGoodMoves + (move.playerGood ? 1 : 0),
     sameMoves: counters.sameMoves + (move.same ? 1 : 0),
   };
+}
+
+
+export function addPlayerGood(counters: GuessCounters, good: boolean | null): GuessCounters {
+  return { ...counters, playerGoodMoves: counters.playerGoodMoves + (good ? 1 : 0) };
 }

@@ -10,6 +10,7 @@ import {
   type EngineEval,
 } from '@/features/engine/engine-client';
 import {
+  addPlayerGood,
   buildGuessLine,
   EMPTY_GUESS_COUNTERS,
   evalAfterMoveCp,
@@ -98,6 +99,14 @@ export function useGuessRun(
   useEffect(() => {
     finishRef.current = onFinish;
   }, [onFinish]);
+  
+  
+  const sentRef = useRef(false);
+  useEffect(() => {
+    if (status !== 'finished' || sentRef.current) return;
+    sentRef.current = true;
+    finishRef.current(counters);
+  }, [counters, status]);
 
   const analyze = useCallback((fen: string): Promise<EngineEval> => {
     const cache = cacheRef.current;
@@ -148,28 +157,28 @@ export function useGuessRun(
         const bestUci = root.pv[0] ?? null;
 
         const afterPlayer = await analyze(afterPlayerFen);
+        if (runIdRef.current !== runId) return;
         const same = playedUci === ply.uci;
         const matchesBest = bestUci !== null && playedUci === bestUci;
         const playerMatchesBest = bestUci !== null && ply.uci === bestUci;
         
-        const afterGame = same || !reply ? afterPlayer : await analyze(reply.fen);
-        if (runIdRef.current !== runId) return;
+        
+        
+        const playerAnalysis = same || !reply ? Promise.resolve(afterPlayer) : analyze(reply.fen);
 
         
         const partial =
           !root.complete ||
           !afterPlayer.complete ||
-          !afterGame.complete ||
           root.depth < GUESS_ENGINE_DEPTH ||
-          afterPlayer.depth < GUESS_ENGINE_DEPTH ||
-          afterGame.depth < GUESS_ENGINE_DEPTH;
+          afterPlayer.depth < GUESS_ENGINE_DEPTH;
         const userCp = evalAfterMoveCp(afterPlayer);
-        const playerCp = evalAfterMoveCp(afterGame);
         const result = {
           same,
           
           yourGood: matchesBest ? true : isGoodMove(rootCp, userCp),
-          playerGood: playerMatchesBest ? true : isGoodMove(rootCp, playerCp),
+          
+          playerGood: null,
         };
 
         
@@ -198,19 +207,41 @@ export function useGuessRun(
           good: result.yourGood,
           rootCp,
           userCp,
-          playerCp,
+          
+          playerCp: null,
           partial,
+          playerPartial: false,
         };
 
-        const updated = nextCounters(counters, result);
-        setCounters(updated);
+        
+        
+        setCounters((previous) => nextCounters(previous, result));
         setRecords((previous) => [...previous, record]);
         setFailed(false);
 
+        
+        
+        
+        void playerAnalysis
+          .then((afterGame) => {
+            const playerCp = evalAfterMoveCp(afterGame);
+            const playerPartial = !afterGame.complete || afterGame.depth < GUESS_ENGINE_DEPTH;
+            const playerGood = playerMatchesBest ? true : isGoodMove(rootCp, playerCp);
+            setRecords((previous) =>
+              previous.map((item) =>
+                item === record ? { ...record, playerCp, playerPartial } : item,
+              ),
+            );
+            setCounters((previous) => addPlayerGood(previous, playerGood));
+          })
+          .catch(() => {
+            
+          });
+
         const nextIndex = moveIndex + 1;
         if (nextIndex >= totalMoves) {
+          
           setStatus('finished');
-          finishRef.current(updated);
         } else {
           setMoveIndex(nextIndex);
           setStatus('ready');
@@ -227,7 +258,7 @@ export function useGuessRun(
         setStatus('ready');
       }
     },
-    [analyze, counters, game, moveIndex, plies, totalMoves, userPlies],
+    [analyze, game, moveIndex, plies, totalMoves, userPlies],
   );
 
   const handleMove = useCallback(
