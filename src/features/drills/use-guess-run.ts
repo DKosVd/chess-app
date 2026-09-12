@@ -164,7 +164,14 @@ export function useGuessRun(
         
         
         
-        const playerAnalysis = same || !reply ? Promise.resolve(afterPlayer) : analyze(reply.fen);
+        
+        
+        
+        const playerAnalysis: Promise<EngineEval | null> = same
+          ? Promise.resolve<EngineEval | null>(afterPlayer)
+          : reply
+            ? analyze(reply.fen)
+            : Promise.resolve(null);
 
         
         const partial =
@@ -224,6 +231,8 @@ export function useGuessRun(
         
         void playerAnalysis
           .then((afterGame) => {
+            
+            if (!afterGame) return;
             const playerCp = evalAfterMoveCp(afterGame);
             const playerPartial = !afterGame.complete || afterGame.depth < GUESS_ENGINE_DEPTH;
             const playerGood = playerMatchesBest ? true : isGoodMove(rootCp, playerCp);
