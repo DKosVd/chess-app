@@ -7,7 +7,18 @@ import { ROUTES } from '@/routes';
 
 
 
-export const ANALYSIS_BEST_MOVE_ARROW_COLOR = ARROW_COLORS.success;
+export const ANALYSIS_LINE_COLORS = [
+  ARROW_COLORS.success,
+  ARROW_COLORS.info,
+  ARROW_COLORS.ink,
+  ARROW_COLORS.primary,
+  ARROW_COLORS.danger,
+] as const;
+
+
+export function analysisLineColor(multipv: number): string {
+  return ANALYSIS_LINE_COLORS[multipv - 1] ?? ANALYSIS_LINE_COLORS[0];
+}
 
 
 export const ANALYSIS_START_FEN = DEFAULT_POSITION;

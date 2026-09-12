@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { EngineLine } from '@/features/engine/engine-client';
 import { formatLineScore, sanLine } from '@/features/engine/score-label';
+import { analysisLineColor } from './constants';
 
 
 export interface EngineLineRow {
@@ -12,6 +13,8 @@ export interface EngineLineRow {
   score: string;
   
   san: string;
+  
+  color: string;
 }
 
 
@@ -23,6 +26,7 @@ export function useEngineLines(fen: string, turn: 'w' | 'b', lines: EngineLine[]
         uci: line.pv[0] ?? null,
         score: formatLineScore(line.score, turn),
         san: sanLine(fen, line.pv, 8),
+        color: analysisLineColor(line.multipv),
       })),
     [fen, turn, lines],
   );

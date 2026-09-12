@@ -33,6 +33,12 @@ export function EngineLines({
             }}
             className="flex w-full items-baseline gap-2 rounded-md border border-border bg-surface-2/40 px-2.5 py-1.5 text-left transition-colors hover:border-border-strong disabled:opacity-60"
           >
+            
+            <span
+              aria-hidden
+              className="size-1.5 shrink-0 rounded-full"
+              style={{ backgroundColor: row.color }}
+            />
             <span className="w-12 shrink-0 font-mono text-xs text-ink-muted tabular">
               {row.score}
             </span>
