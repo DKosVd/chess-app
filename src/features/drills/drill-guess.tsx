@@ -76,7 +76,9 @@ function DrillGuessBody({ item }: { item: DrillItem }) {
             {STR.drills.guessProgress}: {run.moveNumber} / {run.totalMoves}
           </p>
           
-          {run.lastMove && !finished ? <GuessLastMove record={run.lastMove} /> : null}
+          {run.lastMove && !finished ? (
+            <GuessLastMove record={run.lastMove} stale={run.status !== 'ready'} />
+          ) : null}
           {finished ? (
             <>
               <p

@@ -1,20 +1,44 @@
 import { cn } from '@/lib/cn';
+import { formatEvaluation } from '@/lib/format-eval';
 import { STR } from '@/ui/strings';
-import { guessMoveTone, guessMoveVerdict, guessToneClass, moveLoss } from './guess-verdict';
+import {
+  guessMoveTone,
+  guessMoveVerdict,
+  guessToneClass,
+  isDecidedPosition,
+  moveLoss,
+} from './guess-verdict';
 import type { GuessMoveRecord } from './guess-moves';
 
 
-export function GuessLastMove({ record }: { record: GuessMoveRecord }) {
+export function GuessLastMove({
+  record,
+  stale = false,
+}: {
+  record: GuessMoveRecord;
+  
+  stale?: boolean;
+}) {
   const loss = moveLoss(record);
   const tone = guessMoveTone(record);
+  const decided = isDecidedPosition(record.rootCp);
 
   return (
     <div className={cn('flex flex-col gap-2 rounded-md border px-3 py-2', guessToneClass(tone))}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs text-ink-faint">{STR.drills.guessLastMoveTitle}</span>
-        {loss !== null && loss > 0 ? (
-          <span className="tabular text-xs font-medium">−{(loss / 100).toFixed(2)}</span>
-        ) : null}
+        <span className="text-xs text-ink-faint">
+          {stale ? STR.drills.guessPreviousMove : STR.drills.guessLastMoveTitle}
+        </span>
+        <span className="flex items-baseline gap-3">
+          {record.rootCp !== null ? (
+            <span className="tabular text-xs text-ink-faint">
+              {STR.drills.guessPositionEval} {formatEvaluation(record.rootCp)}
+            </span>
+          ) : null}
+          {loss !== null && loss > 0 ? (
+            <span className="tabular text-xs font-medium">−{(loss / 100).toFixed(2)}</span>
+          ) : null}
+        </span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -28,16 +52,28 @@ export function GuessLastMove({ record }: { record: GuessMoveRecord }) {
         </span>
       </div>
 
-      <p className="text-xs text-ink-muted">
-        {record.same ? (
-          STR.drills.guessMatch
-        ) : (
-          <>
-            {STR.drills.guessLastMovePlayer}:{' '}
-            <span className="tabular text-ink">{record.playerSan}</span>
-          </>
-        )}
-      </p>
+      <ul className="flex flex-col gap-0.5 text-xs text-ink-muted">
+        {record.bestSan !== null ? (
+          <li>
+            {STR.drills.guessMovesEngine}:{' '}
+            <span className="tabular text-ink">{record.bestSan}</span>
+            {record.bestUci === record.userUci ? ` · ${STR.drills.guessEngineMatch}` : null}
+          </li>
+        ) : null}
+        <li>
+          {record.same ? (
+            STR.drills.guessMatch
+          ) : (
+            <>
+              {STR.drills.guessLastMovePlayer}:{' '}
+              <span className="tabular text-ink">{record.playerSan}</span>
+            </>
+          )}
+        </li>
+      </ul>
+
+      {decided ? <p className="text-xs text-ink-faint">{STR.drills.guessDecidedHint}</p> : null}
+      {stale ? <p className="text-xs text-ink-faint">{STR.drills.guessAnalyzing}</p> : null}
     </div>
   );
 }

@@ -320,6 +320,8 @@
     "guessPartialNote": "Ходы без полной оценки движка в расчёт не вошли:",
     "guessLastMoveTitle": "Ваш ход",
     "guessPositionEval": "Оценка",
+    "guessPreviousMove": "Предыдущий ход",
+    "guessEngineMatch": "движок выбрал бы то же",
     "guessDecidedHint": "Позиция уже решена — движок считает почти все ходы равными, поэтому потеря за ход крошечная.",
     "guessLastMovePlayer": "у игрока",
     "guessMatch": "совпал с мастером",

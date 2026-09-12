@@ -1,6 +1,7 @@
 import {
   ENGINE_DEPTH,
   ENGINE_MAX_DEPTH,
+  ENGINE_STOP_GRACE_MS,
   ENGINE_TIMEOUT_MS,
   ENGINE_WORKER_URL,
 } from '@/features/engine/constants';
@@ -124,6 +125,14 @@ export function analyzePosition({
   const safeDepth = Math.min(Math.max(1, depth), ENGINE_MAX_DEPTH);
   
   let stopped = false;
+  
+  const holder: { arm: (() => void) | null } = { arm: null };
+
+  const cancel = (): void => {
+    stopped = true;
+    holder.arm?.();
+    worker?.postMessage('stop');
+  };
 
   const promise = (async () => {
     const w = await ensureWorker();
@@ -133,6 +142,7 @@ export function analyzePosition({
       const detach = () => {
         if (active?.onLine === onMessage) active = null;
         window.clearTimeout(timeout);
+        window.clearTimeout(graceTimer);
       };
 
       const onMessage = (line: string) => {
@@ -154,10 +164,17 @@ export function analyzePosition({
         reject(error);
       };
 
-      const timeout = window.setTimeout(() => {
-        stopped = true;
-        w.postMessage('stop');
-      }, ENGINE_TIMEOUT_MS);
+      
+      let graceTimer = 0;
+      const armWatchdog = () => {
+        if (graceTimer !== 0) return;
+        graceTimer = window.setTimeout(() => {
+          resetWorker(new EngineError('Движок не отвечает — перезапускаю'));
+        }, ENGINE_STOP_GRACE_MS);
+      };
+      holder.arm = armWatchdog;
+
+      const timeout = window.setTimeout(() => cancel(), ENGINE_TIMEOUT_MS);
       active = { onLine: onMessage, onFail };
       w.postMessage(`position fen ${fen}`);
       w.postMessage(`go depth ${safeDepth}`);
@@ -172,9 +189,6 @@ export function analyzePosition({
 
   return {
     promise,
-    cancel: () => {
-      stopped = true;
-      if (worker) worker.postMessage('stop');
-    },
+    cancel,
   };
 }
