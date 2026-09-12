@@ -16,3 +16,17 @@ export const HIGHLIGHT = {
   
   check: 'rgba(224, 96, 90, 0.85)',
 } as const;
+
+
+export const ARROW_COLORS = {
+  
+  primary: '#d9a441',
+  
+  success: '#53b383',
+  
+  danger: '#e0605a',
+  
+  info: '#7fa7dc',
+  
+  ink: '#eef2f6',
+} as const;

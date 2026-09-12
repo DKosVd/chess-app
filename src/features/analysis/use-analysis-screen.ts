@@ -1,9 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
+import type { BoardArrow } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { lineToPgn, type ParsedPgn } from '@/lib/pgn';
 import { fenHref, pgnHref, readInitialPosition, type AnalysisInitial } from './constants';
+import { useAnalysisArrows } from './use-analysis-arrows';
 import { useAnalysisEngine, type AnalysisEngine } from './use-analysis-engine';
 import { useAnalysisGame, type AnalysisGame } from './use-analysis-game';
 import { useAnalysisKeyboard } from './use-analysis-keyboard';
@@ -15,6 +17,8 @@ export interface AnalysisBoardView {
   lightSquare: string;
   darkSquare: string;
   showNotation: boolean;
+  
+  arrows: BoardArrow[];
 }
 
 
@@ -81,6 +85,7 @@ export function useAnalysisScreen(): AnalysisScreen {
     onCopyLink: syncShareUrl,
   });
   const engine = useAnalysisEngine(game.fen);
+  const arrows = useAnalysisArrows(engine.evaluation);
   useAnalysisKeyboard(game);
 
   return {
@@ -89,6 +94,7 @@ export function useAnalysisScreen(): AnalysisScreen {
       lightSquare: theme.light,
       darkSquare: theme.dark,
       showNotation: prefs.showNotation,
+      arrows,
     },
     game,
     position,

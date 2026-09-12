@@ -1,9 +1,13 @@
 import { DEFAULT_POSITION } from 'chess.js';
 import { normalizeFen } from '@/features/board/chess-utils';
+import { ARROW_COLORS } from '@/features/board/constants';
 import { parsePgn } from '@/lib/pgn';
 import { ROUTES } from '@/routes';
 
 
+
+
+export const ANALYSIS_BEST_MOVE_ARROW_COLOR = ARROW_COLORS.success;
 
 
 export const ANALYSIS_START_FEN = DEFAULT_POSITION;

@@ -25,9 +25,9 @@
 | `chess-utils.ts` | чистые функции, без React | `parseUci`, `playOn` (мутирует инстанс), `play(fen,uci)` → `{move,san,fen}\|null`, `uciToSan`, `promotionFor`, `turnOf`, `legalTargets`, типы `Side`/`ParsedUci`/`PlayedMove` |
 | `use-chess-game.ts` | **владелец позиции** | живой `Chess` в ref, реактивен только `fen`; `play`/`tryMove`/`setPosition`/`legalTargetsFrom`/`pieceAt`, `sanHistory`/`moveHistory` |
 | `use-board-input.ts` | интерактив | клик-ход (`selectSquare`), drag (`makeDrop`), выделение/точки/кольца в `squareStyles`; перехват превращения (`pendingPromotion` + `promote`/`cancelPromotion`); настраивается через `onMove` и `targetsFor` |
-| `constants.ts` | тема | цвета клеток (`BOARD_LIGHT_SQUARE`/`BOARD_DARK_SQUARE`), цвета подсветок `HIGHLIGHT` (выбор/кольцо взятия/точка/шах) |
+| `constants.ts` | тема | цвета клеток (`BOARD_LIGHT_SQUARE`/`BOARD_DARK_SQUARE`), цвета подсветок `HIGHLIGHT` (выбор/кольцо взятия/точка/шах), цвета стрелок `ARROW_COLORS` |
 | `promotion-picker.tsx` | панель превращения пешки | выбор Q/R/B/N поверх доски (SVG `defaultPieces`, цвет стороны), «Отмена» |
-| `interactive-board.tsx` | единственная доска | `ChessboardProvider + Chessboard`, memo; пропсы `{fen, orientation?, squareStyles?, onPieceDrop?, onSquareClick?, promotion?, onPromotionPick?, onPromotionCancel?, className?}`; сам добавляет кольцо шаха |
+| `interactive-board.tsx` | единственная доска | `ChessboardProvider + Chessboard`, memo; пропсы `{fen, orientation?, squareStyles?, onPieceDrop?, onSquareClick?, promotion?, onPromotionPick?, onPromotionCancel?, arrows?, className?}`; сам добавляет кольцо шаха и палитру стрелок |
 
 Правило границ: **в `board/` нет продуктовой логики** (результаты попытки,
 подсказки, лидерборд, счёт). Если видишь в новом коде парс UCI или `new Chess(fen)`
@@ -52,6 +52,14 @@
    компоненте (`RunningTimer` в челлендже), колбэки политик — через `useCallback`.
 7. **Смена позиции без ремаунта** — `game.setPosition(fen)`; но проще и надёжнее
    ремаунт по ключу: `key={puzzleId}` / `key={positionId}`.
+8. **Стрелки — тоже политика.** Доска показывает стрелки из пропса `arrows`
+   (например, лучший ход движка — цвет даёт политика) и сама рисуемые мышью
+   (правая кнопка; модификаторы → цвета `ARROW_COLORS`), очищая их по клику и
+   смене позиции. Опцию библиотеки `clearArrowsOnClick` не трогаем: она гейтит
+   и очистку при смене позиции — со `false` нарисованные стрелки «переехали» бы
+   на новую позицию. Массив стрелок политика обязана держать стабильным по
+   идентичности (`useMemo` по самому ходу): иначе мемо-доска перерисовывается на
+   каждом тике движка.
 
 ## Как использовать (минимальный режим)
 

@@ -30,27 +30,31 @@ function AnalysisBody() {
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-6">
-      <div className="flex w-full flex-col gap-2 lg:w-auto lg:flex-row lg:items-stretch lg:gap-3">
-        
+      
+      <div className="flex w-full flex-col gap-2 lg:w-auto">
         {engine.settings.enabled ? (
-          <>
-            <EvalBarHorizontal score={engine.score} turn={game.turn} className="lg:hidden" />
-            <EvalBarVertical score={engine.score} turn={game.turn} className="hidden lg:block" />
-          </>
+          <EvalBarHorizontal score={engine.score} turn={game.turn} className="lg:hidden" />
         ) : null}
-        <InteractiveBoard
-          fen={game.fen}
-          orientation={board.orientation}
-          lightSquare={board.lightSquare}
-          darkSquare={board.darkSquare}
-          showNotation={board.showNotation}
-          squareStyles={game.input.squareStyles}
-          onPieceDrop={game.input.makeDrop}
-          onSquareClick={game.input.selectSquare}
-          promotion={game.input.pendingPromotion}
-          onPromotionPick={game.input.promote}
-          onPromotionCancel={game.input.cancelPromotion}
-        />
+        <div className="flex gap-3">
+          {engine.settings.enabled ? (
+            <EvalBarVertical score={engine.score} turn={game.turn} className="hidden lg:block" />
+          ) : null}
+          <InteractiveBoard
+            fen={game.fen}
+            orientation={board.orientation}
+            lightSquare={board.lightSquare}
+            darkSquare={board.darkSquare}
+            showNotation={board.showNotation}
+            arrows={board.arrows}
+            squareStyles={game.input.squareStyles}
+            onPieceDrop={game.input.makeDrop}
+            onSquareClick={game.input.selectSquare}
+            promotion={game.input.pendingPromotion}
+            onPromotionPick={game.input.promote}
+            onPromotionCancel={game.input.cancelPromotion}
+          />
+        </div>
+        <p className="text-xs text-ink-faint">{STR.analysisBoard.arrowsHint}</p>
       </div>
 
       <div className="flex w-full flex-col gap-4 lg:w-80">

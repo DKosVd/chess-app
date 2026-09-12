@@ -12,6 +12,12 @@ import { useAnalysisSettings, type AnalysisSettings } from './analysis-settings'
 
 export type AnalysisEngineStatus = 'off' | 'searching' | 'ready' | 'unsupported' | 'error';
 
+
+interface AnalysisResult {
+  fen: string;
+  evaluation: EngineEval;
+}
+
 export interface AnalysisEngine {
   status: AnalysisEngineStatus;
   evaluation: EngineEval | null;
@@ -29,20 +35,23 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
   const { settings, set, toggle } = useAnalysisSettings();
   const { enabled, movetimeMs, multiPv, hashMb } = settings;
   const [status, setStatus] = useState<AnalysisEngineStatus>('off');
-  const [evaluation, setEvaluation] = useState<EngineEval | null>(null);
+  const [result, setResult] = useState<AnalysisResult | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   
-  const shown = useDeferredValue(evaluation);
+  const shown = useDeferredValue(result);
+  
+  
+  const evaluation = shown && shown.fen === fen ? shown.evaluation : null;
 
   useEffect(() => {
     if (!enabled) {
       setStatus('off');
-      setEvaluation(null);
+      setResult(null);
       return;
     }
     if (!isEngineSupported()) {
       setStatus('unsupported');
-      setEvaluation(null);
+      setResult(null);
       return;
     }
 
@@ -57,14 +66,14 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
       multiPv,
       options: { Hash: hashMb },
       onProgress: (next) => {
-        if (!cancelled) setEvaluation(next);
+        if (!cancelled) setResult({ fen, evaluation: next });
       },
     });
 
     void handle.promise
       .then((next) => {
         if (cancelled) return;
-        setEvaluation(next);
+        setResult({ fen, evaluation: next });
         setStatus('ready');
       })
       .catch((error: unknown) => {
@@ -82,8 +91,8 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
 
   return {
     status,
-    evaluation: shown,
-    score: shown?.score ?? null,
+    evaluation,
+    score: evaluation?.score ?? null,
     settings,
     settingsOpen,
     toggleEngine: toggle,

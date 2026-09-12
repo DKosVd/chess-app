@@ -1,9 +1,24 @@
 import { memo, useMemo, type CSSProperties } from 'react';
-import { Chessboard, ChessboardProvider } from 'react-chessboard';
+import { Chessboard, ChessboardProvider, defaultArrowOptions, type Arrow } from 'react-chessboard';
 import { PromotionPicker } from './promotion-picker';
 import { kingInCheckSquare, type PromotionPiece, type Side } from './chess-utils';
-import { BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE, HIGHLIGHT } from './constants';
+import { ARROW_COLORS, BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE, HIGHLIGHT } from './constants';
 import { cn } from '@/lib/cn';
+
+
+export type BoardArrow = Arrow;
+
+
+const ARROW_OPTIONS = {
+  ...defaultArrowOptions,
+  colors: {
+    default: ARROW_COLORS.primary,
+    shift: ARROW_COLORS.success,
+    ctrl: ARROW_COLORS.danger,
+    alt: ARROW_COLORS.info,
+    meta: ARROW_COLORS.ink,
+  },
+};
 
 
 export interface InteractiveBoardProps {
@@ -15,6 +30,8 @@ export interface InteractiveBoardProps {
   darkSquare?: string;
   
   showNotation?: boolean;
+  
+  arrows?: BoardArrow[];
   
   onPieceDrop?: (from: string, to: string, pieceType: string) => boolean;
   
@@ -36,6 +53,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   lightSquare = BOARD_LIGHT_SQUARE,
   darkSquare = BOARD_DARK_SQUARE,
   showNotation = true,
+  arrows,
   onPieceDrop,
   onSquareClick,
   promotion,
@@ -77,6 +95,12 @@ export const InteractiveBoard = memo(function InteractiveBoard({
           
           showAnimations: true,
           squareStyles: mergedSquareStyles,
+          
+          
+          
+          
+          arrows,
+          arrowOptions: ARROW_OPTIONS,
           darkSquareStyle: { backgroundColor: darkSquare },
           lightSquareStyle: { backgroundColor: lightSquare },
           onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
