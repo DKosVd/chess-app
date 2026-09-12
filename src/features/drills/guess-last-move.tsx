@@ -29,16 +29,13 @@ export function GuessLastMove({
         <span className="text-xs text-ink-faint">
           {stale ? STR.drills.guessPreviousMove : STR.drills.guessLastMoveTitle}
         </span>
-        <span className="flex items-baseline gap-3">
-          {record.rootCp !== null ? (
-            <span className="tabular text-xs text-ink-faint">
-              {STR.drills.guessPositionEval} {formatEvaluation(record.rootCp)}
-            </span>
-          ) : null}
-          {loss !== null && loss > 0 ? (
-            <span className="tabular text-xs font-medium">−{(loss / 100).toFixed(2)}</span>
-          ) : null}
-        </span>
+        {record.rootCp !== null && record.userCp !== null ? (
+          <span className="tabular flex items-baseline gap-1.5 text-xs text-ink-faint">
+            {STR.drills.guessEvalBefore} {formatEvaluation(record.rootCp)}
+            <span aria-hidden>→</span>
+            {STR.drills.guessEvalAfter} {formatEvaluation(record.userCp)}
+          </span>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -49,6 +46,14 @@ export function GuessLastMove({
           className={cn('rounded-md border px-2 py-0.5 text-xs font-medium', guessToneClass(tone))}
         >
           {guessMoveVerdict(record)}
+        </span>
+        <span className="tabular text-xs text-ink-muted">
+          {STR.drills.guessLossLabel}:{' '}
+          {loss === null
+            ? STR.drills.guessVerdictNoEval
+            : loss === 0
+              ? STR.drills.guessLossNone
+              : (loss / 100).toFixed(2)}
         </span>
       </div>
 
