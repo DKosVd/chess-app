@@ -8,6 +8,7 @@ export interface AnalysisKeyboardActions {
   toPrev: () => void;
   toNext: () => void;
   toEnd: () => void;
+  toVariation: (direction: 1 | -1) => void;
 }
 
 
@@ -23,6 +24,7 @@ export function useAnalysisKeyboard({
   toPrev,
   toNext,
   toEnd,
+  toVariation,
 }: AnalysisKeyboardActions): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -47,6 +49,14 @@ export function useAnalysisKeyboard({
           event.preventDefault();
           toEnd();
           return;
+        case 'ArrowUp':
+          event.preventDefault();
+          toVariation(-1);
+          return;
+        case 'ArrowDown':
+          event.preventDefault();
+          toVariation(1);
+          return;
         default:
           return;
       }
@@ -54,5 +64,5 @@ export function useAnalysisKeyboard({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [toStart, toPrev, toNext, toEnd]);
+  }, [toStart, toPrev, toNext, toEnd, toVariation]);
 }

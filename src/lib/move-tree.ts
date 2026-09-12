@@ -138,6 +138,39 @@ export function childNodes(tree: MoveTree): MoveNode[] {
 }
 
 
+export function siblingVariationId(
+  tree: MoveTree,
+  nodeId: string,
+  direction: 1 | -1,
+): string | null {
+  const start = tree.nodes.get(nodeId);
+  if (!start) return null;
+  const targetPly = start.ply;
+
+  let node: MoveNode | null = start;
+  while (node && node.parentId !== null) {
+    const parent = tree.nodes.get(node.parentId);
+    if (!parent) return null;
+    if (parent.children.length > 1) {
+      const index = parent.children.indexOf(node.id);
+      if (index === -1) return null;
+      const siblingId =
+        parent.children[(index + direction + parent.children.length) % parent.children.length];
+      let cursor = tree.nodes.get(siblingId) ?? null;
+      while (cursor && cursor.ply < targetPly) {
+        const nextId = cursor.children[0];
+        const next = nextId ? tree.nodes.get(nextId) : null;
+        if (!next) break;
+        cursor = next;
+      }
+      return cursor?.id ?? null;
+    }
+    node = parent;
+  }
+  return null;
+}
+
+
 export type MoveListToken =
   | { kind: 'number'; text: string }
   

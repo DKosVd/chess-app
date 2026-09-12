@@ -10,6 +10,7 @@ import {
   moveListTokens,
   nodePath,
   pathSans,
+  siblingVariationId,
 } from '../src/lib/move-tree.ts';
 
 let failed = 0;
@@ -131,6 +132,24 @@ check(
   render(blackBranch) === '1. e4 e5 (1... c5)',
   render(blackBranch),
 );
+
+
+check('от корня перехода нет', siblingVariationId(empty, ROOT_NODE_ID, 1) === null);
+
+let linear = createMoveTree('root');
+const lE4 = appendMove(linear, ROOT_NODE_ID, play('e4', 'e2e4'));
+linear = lE4!.tree;
+const lE5 = appendMove(linear, lE4!.nodeId, play('e5', 'e7e5'));
+linear = lE5!.tree;
+check('в линии без альтернатив — null', siblingVariationId(linear, lE5!.nodeId, 1) === null);
+check('в линии без альтернатив — null назад', siblingVariationId(linear, lE5!.nodeId, -1) === null);
+check('альтернатива на той же глубине', siblingVariationId(tree, nf3!.nodeId, 1) === bc4!.nodeId);
+check(
+  'сосед короче — встаём на его конец',
+  siblingVariationId(tree, nc6!.nodeId, 1) === nf3!.nodeId,
+);
+check('цикл вперёд', siblingVariationId(blackBranch, bE5!.nodeId, 1) === bC5!.nodeId);
+check('цикл назад', siblingVariationId(blackBranch, bC5!.nodeId, -1) === bE5!.nodeId);
 
 if (failed === 0) {
   console.log('Дерево ходов: все проверки пройдены');

@@ -73,11 +73,14 @@ function AnalysisBody() {
             ply={game.ply}
             canPrev={game.canPrev}
             canNext={game.canNext}
+            canVariation={game.canVariation}
             onStart={game.toStart}
             onPrev={game.toPrev}
             onNext={game.toNext}
             onEnd={game.toEnd}
+            onVariation={game.toVariation}
           />
+          <p className="text-xs text-ink-faint">{STR.analysisBoard.keysHint}</p>
           
           {game.canNext ? (
             <p className="text-xs text-warning">{STR.analysisBoard.viewPast}</p>

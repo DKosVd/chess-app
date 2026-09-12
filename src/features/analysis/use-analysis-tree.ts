@@ -9,6 +9,7 @@ import {
   mainlineEndId,
   moveListTokens,
   nodePath,
+  siblingVariationId,
   type MoveListToken,
   type MoveNode,
   type MoveTree,
@@ -34,12 +35,16 @@ export interface AnalysisTreeState {
   canPrev: boolean;
   canNext: boolean;
   
+  canVariation: boolean;
+  
   playUci: (uci: string) => boolean;
   jumpTo: (nodeId: string) => void;
   toStart: () => void;
   toPrev: () => void;
   toNext: () => void;
   toEnd: () => void;
+  
+  toVariation: (direction: 1 | -1) => void;
   loadPosition: (fen: string) => void;
   loadLine: (fen: string, moves: readonly string[]) => void;
 }
@@ -120,6 +125,14 @@ export function useAnalysisTree(
     });
   }, []);
 
+  
+  const toVariation = useCallback((direction: 1 | -1) => {
+    setState((prev) => {
+      const nextId = siblingVariationId(prev.tree, prev.currentId, direction);
+      return nextId ? { ...prev, currentId: nextId } : prev;
+    });
+  }, []);
+
   const playUci = useCallback(
     (uci: string): boolean => {
       
@@ -165,12 +178,14 @@ export function useAnalysisTree(
     ply: current.ply,
     canPrev: currentId !== ROOT_NODE_ID,
     canNext: current.children.length > 0,
+    canVariation: siblingVariationId(tree, currentId, 1) !== null,
     playUci,
     jumpTo,
     toStart,
     toPrev,
     toNext,
     toEnd,
+    toVariation,
     loadPosition,
     loadLine,
   };
