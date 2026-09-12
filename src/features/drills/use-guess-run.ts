@@ -236,9 +236,19 @@ export function useGuessRun(
       const uci = `${from}${to}${promotion ?? ''}`;
       if (game.tryMove(uci) === null) return false;
 
-      const beforeFen = game.fen;
-      if (!game.play(uci)) return false;
-      const afterPlayerFen = game.fen;
+      
+      
+      
+      
+      const beforeFen = game.currentFen();
+      const played = game.play(uci);
+      if (!played) return false;
+      const afterPlayerFen = played.after;
+      if (afterPlayerFen === beforeFen) {
+        
+        setFailed(true);
+        return false;
+      }
       
       void classify(beforeFen, uci, afterPlayerFen);
       return true;

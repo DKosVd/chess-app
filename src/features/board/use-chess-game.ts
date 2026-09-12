@@ -17,6 +17,8 @@ export interface UseChessGameResult {
   
   play: (uci: string) => Move | null;
   
+  currentFen: () => string;
+  
   setPosition: (fen: string) => void;
   
   legalTargetsFrom: (from: string) => string[];
@@ -64,6 +66,9 @@ export function useChessGame(startFen: string): UseChessGameResult {
     setFen(gameRef.current.fen());
   }, []);
 
+  
+  const currentFen = useCallback((): string => gameRef.current!.fen(), []);
+
   const legalTargetsFrom = useCallback((from: string): string[] => {
     const game = gameRef.current;
     if (!game) return [];
@@ -91,6 +96,7 @@ export function useChessGame(startFen: string): UseChessGameResult {
     moveHistory,
     tryMove,
     play,
+    currentFen,
     setPosition,
     legalTargetsFrom,
     pieceAt,
