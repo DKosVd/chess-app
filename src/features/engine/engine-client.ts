@@ -1,24 +1,25 @@
 import {
   ENGINE_DEPTH,
-  ENGINE_MAX_DEPTH,
   ENGINE_STOP_GRACE_MS,
   ENGINE_TIMEOUT_MS,
   ENGINE_WORKER_URL,
 } from '@/features/engine/constants';
+import {
+  applyUciInfo,
+  clampLimit,
+  clampMultiPv,
+  createUciLines,
+  goCommand,
+  parseInfoLine,
+  safetyTimeoutMs,
+  setOptionCommand,
+  uciLinesToEval,
+  type EngineEval,
+  type EngineLimit,
+} from './uci';
 
 
-export type EngineScore = { kind: 'cp'; value: number } | { kind: 'mate'; value: number };
-
-
-export interface EngineEval {
-  score: EngineScore | null;
-  
-  depth: number;
-  
-  pv: string[];
-  
-  complete: boolean;
-}
+export type { EngineEval, EngineLine, EngineLimit, EngineScore } from './uci';
 
 export class EngineError extends Error {}
 export class EngineUnsupportedError extends EngineError {}
@@ -84,28 +85,12 @@ function ensureWorker(): Promise<Worker> {
   return workerReady;
 }
 
-function parseInfoLine(line: string): { depth: number; score: EngineScore | null; pv: string[] } {
-  const depthMatch = line.match(/ depth (\d+)/);
-  const mateMatch = line.match(/ score mate (-?\d+)/);
-  const cpMatch = line.match(/ score cp (-?\d+)/);
-  const pvMatch = line.match(/ pv (.+)$/);
-  let score: EngineScore | null = null;
-  if (mateMatch) {
-    score = { kind: 'mate', value: Number(mateMatch[1]) };
-  } else if (cpMatch) {
-    score = { kind: 'cp', value: Number(cpMatch[1]) };
-  }
-  return {
-    depth: depthMatch ? Number(depthMatch[1]) : 0,
-    score,
-    pv: pvMatch ? pvMatch[1].trim().split(/\s+/) : [],
-  };
-}
-
 export interface AnalyzeOptions {
   fen: string;
   
-  depth?: number;
+  limit?: EngineLimit;
+  
+  multiPv?: number;
   
   onProgress?: (evaluation: EngineEval) => void;
 }
@@ -119,10 +104,15 @@ export interface EngineHandle {
 
 export function analyzePosition({
   fen,
-  depth = ENGINE_DEPTH,
+  limit = { depth: ENGINE_DEPTH },
+  multiPv = 1,
   onProgress,
 }: AnalyzeOptions): EngineHandle {
-  const safeDepth = Math.min(Math.max(1, depth), ENGINE_MAX_DEPTH);
+  const safeLimit = clampLimit(limit);
+  const safeMultiPv = clampMultiPv(multiPv);
+  
+  
+  const safeFen = fen.replace(/[\r\n]+/g, ' ').trim();
   
   let stopped = false;
   
@@ -137,7 +127,9 @@ export function analyzePosition({
   const promise = (async () => {
     const w = await ensureWorker();
     return new Promise<EngineEval>((resolve, reject) => {
-      let best: EngineEval = { score: null, depth: 0, pv: [], complete: false };
+      const collected = createUciLines();
+      
+      let progressKey = '';
 
       const detach = () => {
         if (active?.onLine === onMessage) active = null;
@@ -148,14 +140,21 @@ export function analyzePosition({
       const onMessage = (line: string) => {
         if (line.startsWith('bestmove')) {
           detach();
-          resolve({ ...best, complete: !stopped });
+          resolve(uciLinesToEval(collected, !stopped));
           return;
         }
         const info = parseInfoLine(line);
-        if (info.depth > best.depth) {
-          best = { score: info.score, depth: info.depth, pv: info.pv, complete: false };
-          onProgress?.(best);
-        }
+        if (!info) return;
+        applyUciInfo(collected, info);
+        if (!onProgress) return;
+        const snapshot = uciLinesToEval(collected, false);
+        
+        
+        
+        const key = `${snapshot.depth}|${snapshot.lines.length}|${snapshot.pv.join(' ')}|${JSON.stringify(snapshot.score)}`;
+        if (key === progressKey) return;
+        progressKey = key;
+        onProgress(snapshot);
       };
 
       
@@ -174,10 +173,13 @@ export function analyzePosition({
       };
       holder.arm = armWatchdog;
 
-      const timeout = window.setTimeout(() => cancel(), ENGINE_TIMEOUT_MS);
+      const timeout = window.setTimeout(() => cancel(), safetyTimeoutMs(safeLimit));
       active = { onLine: onMessage, onFail };
-      w.postMessage(`position fen ${fen}`);
-      w.postMessage(`go depth ${safeDepth}`);
+      
+      
+      w.postMessage(setOptionCommand('MultiPV', safeMultiPv));
+      w.postMessage(`position fen ${safeFen}`);
+      w.postMessage(goCommand(safeLimit));
     }).catch((error: unknown) => {
       
       if (!worker && !(error instanceof EngineUnsupportedError)) {

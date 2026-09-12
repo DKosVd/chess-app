@@ -113,7 +113,7 @@ export function useGuessRun(
     if (cached) return cached;
     const promise = queueRef.current
       .then(() => {
-        const handle = analyzePosition({ fen, depth: GUESS_ENGINE_DEPTH });
+        const handle = analyzePosition({ fen, limit: { depth: GUESS_ENGINE_DEPTH } });
         
         const budget = window.setTimeout(() => handle.cancel(), GUESS_ANALYZE_BUDGET_MS);
         return handle.promise.finally(() => window.clearTimeout(budget));

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "validate:pgn": "node scripts/validate-pgn.ts",
+    "validate:engine": "node scripts/validate-engine.ts",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "format": "oxfmt .",

@@ -94,7 +94,7 @@ export function useDrillSolver(
       
       
       if (item.kind === 'STORM' && item.evaluation != null && isEngineSupported()) {
-        const handle = analyzePosition({ fen: played.after, depth: ENGINE_DEPTH });
+        const handle = analyzePosition({ fen: played.after, limit: { depth: ENGINE_DEPTH } });
         const budget = window.setTimeout(() => handle.cancel(), CARD_REVIEW_BUDGET_MS);
         void handle.promise
           .then((evaluation) => {
@@ -132,9 +132,11 @@ export function useDrillSolver(
   useEffect(() => {
     if (item.kind !== 'STORM' || engineWarmed || !isEngineSupported()) return;
     engineWarmed = true;
-    void analyzePosition({ fen: item.fen ?? '', depth: ENGINE_DEPTH }).promise.catch(() => {
-      
-    });
+    void analyzePosition({ fen: item.fen ?? '', limit: { depth: ENGINE_DEPTH } }).promise.catch(
+      () => {
+        
+      },
+    );
   }, [item.fen, item.kind]);
 
   return {
