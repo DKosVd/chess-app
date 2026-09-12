@@ -1,12 +1,13 @@
 import { cn } from '@/lib/cn';
+import type { MoveQualityTone } from '@/lib/move-quality';
+import { MOVE_QUALITY_TONE_CLASS } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
 import {
-  GUESS_TONE_CLASS,
   guessMatchLabel,
   guessMoveTone,
   guessMoveVerdict,
+  guessToneClass,
   moveLoss,
-  type GuessMoveTone,
 } from './guess-verdict';
 import type { GuessCounters, GuessMoveRecord } from './guess-moves';
 import type { GuessRatingEstimate } from './guess-rating';
@@ -28,9 +29,9 @@ function CounterCard({
   label: string;
   value: number;
   shareValue?: number;
-  tone: GuessMoveTone;
+  tone: MoveQualityTone | 'muted';
 }) {
-  const toneClass = tone === 'muted' ? null : GUESS_TONE_CLASS[tone];
+  const toneClass = tone === 'muted' ? null : MOVE_QUALITY_TONE_CLASS[tone];
   return (
     <div
       className={cn(
@@ -52,8 +53,7 @@ function CounterCard({
 
 function lossLabel(record: GuessMoveRecord): string | null {
   const loss = moveLoss(record);
-  if (loss === null) return null;
-  if (loss === 0) return STR.drills.guessLossNone;
+  if (loss === null || loss === 0) return null;
   return `−${(loss / 100).toFixed(2)}`;
 }
 
@@ -68,7 +68,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
         {record.moveNumber}. {record.userSan}
       </span>
       <span
-        className={cn('rounded-md border px-2 py-0.5 text-xs font-medium', GUESS_TONE_CLASS[tone])}
+        className={cn('rounded-md border px-2 py-0.5 text-xs font-medium', guessToneClass(tone))}
       >
         {guessMoveVerdict(record)}
       </span>
@@ -77,7 +77,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
         <span
           className={cn(
             'rounded-md border px-2 py-0.5 text-xs font-medium',
-            GUESS_TONE_CLASS.success,
+            MOVE_QUALITY_TONE_CLASS.success,
           )}
         >
           {matched}
@@ -158,7 +158,7 @@ export function GuessSummary({
       <p
         className={cn(
           'self-start rounded-md border px-3 py-1.5 text-sm font-medium',
-          GUESS_TONE_CLASS.success,
+          MOVE_QUALITY_TONE_CLASS.success,
         )}
       >
         {STR.drills.guessSummaryMatched}: {counters.sameMoves} / {counters.movesPlayed} (

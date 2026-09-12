@@ -1,4 +1,5 @@
 import { STORM_DRILL_KINDS, type DrillKind, type DrillMode } from '@/api/drills';
+import { MOVE_QUALITY_GOOD_MAX_CP } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
 
 
@@ -114,7 +115,7 @@ export const EVAL_SCORE_BY_DISTANCE = [1, 0.5, 0.1] as const;
 export const EVAL_MIN_SCORE = 0;
 
 
-export const GUESS_GOOD_THRESHOLD_CP = 30;
+export const GUESS_GOOD_THRESHOLD_CP = MOVE_QUALITY_GOOD_MAX_CP;
 
 
 export const GUESS_DRILL_KIND: DrillKind = 'GUESS';
@@ -135,9 +136,6 @@ export const GUESS_ACPL_FALLBACK = 100;
 export const GUESS_ENGINE_DEPTH = 18;
 
 export const GUESS_ANALYZE_BUDGET_MS = 3000;
-
-export const GUESS_LOSS_GOOD_CP = 50;
-export const GUESS_LOSS_BAD_CP = 150;
 
 export const GUESS_BEAT_MS = 500;
 

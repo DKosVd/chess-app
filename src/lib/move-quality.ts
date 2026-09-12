@@ -1,0 +1,33 @@
+
+
+export type MoveQualityId = 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
+
+
+export type MoveQualityTone = 'success' | 'warning' | 'danger';
+
+export interface MoveQualityBand {
+  id: MoveQualityId;
+  
+  maxLossCp: number;
+  tone: MoveQualityTone;
+}
+
+
+export const MOVE_QUALITY_BANDS: readonly MoveQualityBand[] = [
+  { id: 'best', maxLossCp: 0, tone: 'success' },
+  { id: 'excellent', maxLossCp: 1, tone: 'success' },
+  { id: 'good', maxLossCp: 35, tone: 'success' },
+  { id: 'inaccuracy', maxLossCp: 70, tone: 'warning' },
+  { id: 'mistake', maxLossCp: 150, tone: 'danger' },
+  { id: 'blunder', maxLossCp: Number.POSITIVE_INFINITY, tone: 'danger' },
+];
+
+
+export const MOVE_QUALITY_GOOD_MAX_CP = 35;
+
+
+export function moveQualityOf(lossCp: number | null): MoveQualityBand | null {
+  if (lossCp === null || !Number.isFinite(lossCp)) return null;
+  const loss = Math.max(0, lossCp);
+  return MOVE_QUALITY_BANDS.find((band) => loss <= band.maxLossCp) ?? null;
+}

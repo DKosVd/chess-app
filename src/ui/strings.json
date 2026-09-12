@@ -22,6 +22,14 @@
     "footer": "Тренируйся короткими сессиями — рейтинг растёт от регулярности.",
     "userAria": "Пользователь"
   },
+  "quality": {
+    "best": "лучший ход",
+    "excellent": "отличный ход",
+    "good": "хороший ход",
+    "inaccuracy": "неточность",
+    "mistake": "ошибка",
+    "blunder": "грубая ошибка"
+  },
   "board": {
     "promotion": "Превращение пешки",
     "promotionQueen": "Ферзь",
@@ -309,18 +317,10 @@
     "guessMovesTitle": "Ваши ходы",
     "guessMovesGame": "партия",
     "guessMovesEngine": "движок",
-    "guessLossNone": "без потерь",
-    "guessVerdictInaccuracy": "неточность",
-    "guessVerdictBlunder": "ошибка",
     "guessPartialNote": "Ходы без полной оценки движка в расчёт не вошли:",
     "guessLastMoveTitle": "Ваш ход",
-    "guessLastMoveMatched": "совпал с игроком",
-    "guessLastMoveMissed": "другой ход",
     "guessLastMovePlayer": "у игрока",
-    "guessVerdictBest": "совпал · лучший ход",
-    "guessVerdictSame": "совпал с партией",
-    "guessVerdictGood": "хороший ход",
-    "guessVerdictWeak": "слабее лучшего",
+    "guessMatch": "совпал с мастером",
     "guessVerdictNoEval": "нет оценки",
     "guessUnsupported": "GUESS работает на движке Stockfish в Web Worker — в этом браузере он недоступен. Остальные дриллы доступны."
   },
