@@ -10,6 +10,7 @@
     "typecheck": "tsc -b --noEmit",
     "validate:pgn": "node scripts/validate-pgn.ts",
     "validate:engine": "node scripts/validate-engine.ts",
+    "validate:quality": "node scripts/validate-quality.ts",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "format": "oxfmt .",

@@ -7,6 +7,7 @@ import {
   type EngineScore,
 } from '@/features/engine/engine-client';
 import { useAnalysisSettings, type AnalysisSettings } from './analysis-settings';
+import { rememberEvaluation } from './eval-cache';
 
 
 
@@ -75,6 +76,9 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
         if (cancelled) return;
         setResult({ fen, evaluation: next });
         setStatus('ready');
+        
+        
+        rememberEvaluation(fen, next);
       })
       .catch((error: unknown) => {
         if (cancelled) return;

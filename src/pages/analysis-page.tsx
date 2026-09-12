@@ -26,7 +26,7 @@ function AnalysisHeader() {
 
 
 function AnalysisBody() {
-  const { board, game, position, engine } = useAnalysisScreen();
+  const { board, game, position, engine, quality } = useAnalysisScreen();
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-6">
@@ -76,7 +76,18 @@ function AnalysisBody() {
           ) : null}
         </div>
 
-        <MoveList moves={game.moves} viewPly={game.viewPly} onJump={game.jumpTo} />
+        <div className="flex flex-col gap-2">
+          <MoveList
+            moves={game.moves}
+            qualities={quality}
+            viewPly={game.viewPly}
+            onJump={game.jumpTo}
+          />
+          
+          {engine.settings.enabled && game.moves.length > 0 ? (
+            <p className="text-xs text-ink-faint">{STR.analysisBoard.qualityHint}</p>
+          ) : null}
+        </div>
       </div>
     </div>
   );

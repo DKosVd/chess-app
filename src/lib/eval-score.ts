@@ -1,5 +1,6 @@
 import type { EngineEval, EngineScore } from '@/features/engine/engine-client';
-import { MATE_SCORE_CP } from '@/lib/format-eval';
+import { moveQualityOf, type MoveQualityBand } from './move-quality.ts';
+import { MATE_SCORE_CP } from './format-eval.ts';
 
 
 
@@ -36,4 +37,13 @@ const BAR_CP_LIMIT = 1000;
 export function whiteWinPercent(cp: number): number {
   const bounded = Math.max(-BAR_CP_LIMIT, Math.min(BAR_CP_LIMIT, cp));
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * bounded)) - 1);
+}
+
+
+export function moveQualityFromPair(
+  before: EngineEval | null | undefined,
+  after: EngineEval | null | undefined,
+): MoveQualityBand | null {
+  if (!before?.complete || !after?.complete) return null;
+  return moveQualityOf(lossVsRootCp(scoreToCp(before.score), evalAfterMoveCp(after)));
 }
