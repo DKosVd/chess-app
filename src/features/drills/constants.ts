@@ -141,7 +141,6 @@ export const GUESS_BEAT_MS = 500;
 
 export const GUESS_DECIDED_CP = 500;
 
-export const GUESS_ACPL_MAX_LOSS = 1000;
 
 export const GUESS_ACPL_ADVANTAGE_STEPS = [
   { min: 500, factor: 0.2 },

@@ -1,5 +1,5 @@
 import { cn } from '@/lib/cn';
-import { formatEvaluation } from '@/lib/format-eval';
+import { formatEvaluation, MATE_SCORE_CP } from '@/lib/format-eval';
 import type { MoveQualityTone } from '@/lib/move-quality';
 import { MOVE_QUALITY_TONE_CLASS } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
@@ -56,6 +56,8 @@ function CounterCard({
 function lossLabel(record: GuessMoveRecord): string | null {
   const loss = moveLoss(record);
   if (loss === null || loss === 0) return null;
+  const after = record.userCp;
+  if (after !== null && Math.abs(after) >= MATE_SCORE_CP) return STR.drills.guessLossMate;
   return `−${(loss / 100).toFixed(2)}`;
 }
 

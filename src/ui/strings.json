@@ -324,6 +324,7 @@
     "guessEvalAfter": "после",
     "guessLossLabel": "потеря",
     "guessLossNone": "без потерь",
+    "guessLossMate": "мат",
     "guessPreviousMove": "Предыдущий ход",
     "guessDecidedHint": "Позиция уже решена — движок считает почти все ходы равными, поэтому потеря за ход крошечная.",
     "guessMatch": "совпал с мастером",

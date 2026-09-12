@@ -3,7 +3,6 @@ import { MOVE_QUALITY_GOOD_MAX_CP } from '@/lib/move-quality';
 import {
   GUESS_ACPL_ADVANTAGE_STEPS,
   GUESS_ACPL_FALLBACK,
-  GUESS_ACPL_MAX_LOSS,
   GUESS_RATING_BASE,
   GUESS_RATING_DECAY,
   GUESS_RATING_ELO_STEP,
@@ -68,6 +67,7 @@ export function clampedToRoot(rootCp: number, playedCp: number): number {
 }
 
 
+
 export function lossOf(record: GuessMoveRecord, side: GuessSide): number | null {
   const { uci, cp } = moveOf(record, side);
   
@@ -77,7 +77,7 @@ export function lossOf(record: GuessMoveRecord, side: GuessSide): number | null 
   if (record.bestUci !== null && record.bestUci === uci) return 0;
   const clamped = clampedToRoot(record.rootCp, cp);
   const raw = Math.max(0, record.rootCp - clamped);
-  return Math.min(raw * advantageFactor(clamped), GUESS_ACPL_MAX_LOSS);
+  return raw * advantageFactor(clamped);
 }
 
 
