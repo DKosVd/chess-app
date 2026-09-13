@@ -153,7 +153,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Фича | Описание | Тесты |
 |---|---|---|
 | Каркас тестов | — | `src/test/harness.integration.test.tsx` |
-| Челлендж | `src/features/challenge/FEATURE.md` | — (итерация тестов впереди) |
+| Челлендж | `src/features/challenge/FEATURE.md` | `challenge-run.integration.test.tsx` |
 | Ревью | `src/features/review/FEATURE.md` | — (итерация тестов впереди) |
 | Дриллы | `src/features/drills/FEATURE.md` | — (итерация тестов впереди) |
 
