@@ -50,6 +50,7 @@ export function useMoveTrainer(
   const game = useChessGame(initialFen);
 
   const [phase, setPhase] = useState<TrainerPhase>(hasKeys ? 'running' : 'done');
+  const [result, setResult] = useState<TrainerResult | null>(null);
   const [expectedIdx, setExpectedIdx] = useState(firstKeyIdx);
   const [feedback, setFeedback] = useState<'idle' | 'wrong'>('idle');
   const [mistakes, setMistakes] = useState(0);
@@ -63,11 +64,12 @@ export function useMoveTrainer(
   const doneRef = useRef(!hasKeys);
 
   const finish = useCallback(
-    (result: TrainerResult) => {
+    (finished: TrainerResult) => {
       if (doneRef.current) return;
       doneRef.current = true;
+      setResult(finished);
       setPhase('done');
-      onComplete(result);
+      onComplete(finished);
     },
     [onComplete],
   );
@@ -141,6 +143,7 @@ export function useMoveTrainer(
     doneRef.current = false;
     mistakesRef.current = 0;
     revealedRef.current = false;
+    setResult(null);
     setMistakes(0);
     setFeedback('idle');
     game.setPosition(initialFen);
@@ -172,6 +175,8 @@ export function useMoveTrainer(
     fen: game.fen,
     userColor,
     phase,
+    
+    result,
     feedback,
     mistakes,
     line,

@@ -34,6 +34,9 @@ Element.prototype.getBoundingClientRect = function getBoundingClientRect(): DOMR
 };
 
 
+Element.prototype.scrollIntoView ??= () => {};
+
+
 export const server = setupServer(...handlers);
 
 beforeAll(() => {

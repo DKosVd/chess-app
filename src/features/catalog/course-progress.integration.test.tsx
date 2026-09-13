@@ -1,0 +1,107 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { COURSE_PAGES } from '@/mocks/data/catalog';
+import { renderApp } from '@/test/render-app';
+import { STR } from '@/ui/strings';
+import { courseHref } from './constants';
+
+
+
+const seededCourse = COURSE_PAGES.find(
+  (page) => page.progress.percent > 0 && page.progress.variations.length > 0,
+);
+if (!seededCourse) throw new Error('В сидах нет курса с прогрессом');
+
+
+const course = seededCourse;
+const progress = seededCourse.progress;
+
+
+const variations = course.chapters.flatMap((chapter) => chapter.variations);
+
+
+function hubCard() {
+  const title = screen.getByText(course.title);
+  const card = title.closest('li');
+  if (!card) throw new Error('Карточка курса в каталоге не найдена');
+  return within(card);
+}
+
+async function openCourse() {
+  await renderApp(courseHref(course.id));
+  return screen.findByRole('heading', { name: course.title, level: 1 });
+}
+
+
+function variationRow(variationId: string) {
+  const variation = variations.find((candidate) => candidate.id === variationId);
+  if (!variation) throw new Error(`Вариация ${variationId} не найдена в сидах курса`);
+  const row = screen.getByText(variation.title).closest('li');
+  if (!row) throw new Error('Строка вариации не найдена на странице курса');
+  return row;
+}
+
+describe('Прогресс курса: сервер — единственный источник', () => {
+  it('карточка в каталоге показывает процент, который отдал сервер', async () => {
+    
+    await renderApp('/catalog');
+    await screen.findByText(course.title);
+
+    
+    expect(hubCard().getByText(`${progress.percent}%`)).toBeInTheDocument();
+    expect(hubCard().getByText(STR.catalog.card.trained)).toBeInTheDocument();
+  });
+
+  it('страница курса показывает тот же прогресс: бар и статус вариации', async () => {
+    
+    await openCourse();
+
+    
+    expect(screen.getByText(STR.course.progressTitle)).toBeInTheDocument();
+    expect(screen.getByText(`${progress.learned} / ${progress.total}`)).toBeInTheDocument();
+
+    
+    const trained = progress.variations[0];
+    expect(
+      within(variationRow(trained.variationId)).getByText(
+        `${STR.course.statusTrained} · ${trained.trainedCount}`,
+      ),
+    ).toBeInTheDocument();
+
+    
+    const untouched = variations.find((variation) => variation.id !== trained.variationId);
+    if (!untouched) throw new Error('В курсе только одна вариация — сравнить не с чем');
+    expect(within(variationRow(untouched.id)).getByText(STR.course.statusNew)).toBeInTheDocument();
+  });
+
+  it('не двигает прогресс в обход сервера: после линии числа те же', async () => {
+    
+    const trained = progress.variations[0];
+    const variation = variations.find((candidate) => candidate.id === trained.variationId);
+    if (!variation) throw new Error('Вариация с прогрессом не найдена');
+    await openCourse();
+    const row = variationRow(trained.variationId);
+
+    
+    fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
+    const keyMove = variation.moves.find((move) => move.key);
+    if (!keyMove) throw new Error('В вариации нет ключевого хода');
+    for (const square of [keyMove.uci.slice(0, 2), keyMove.uci.slice(2, 4)]) {
+      const cell = document.querySelector(`[data-square="${square}"]`);
+      if (!cell) throw new Error(`Клетка ${square} не найдена на доске`);
+      fireEvent.click(cell);
+    }
+    await screen.findByText(STR.trainer.doneTitle);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.trainer.backToVariations }));
+
+    
+    expect(screen.getByText(`${progress.learned} / ${progress.total}`)).toBeInTheDocument();
+    expect(
+      within(variationRow(trained.variationId)).getByText(
+        `${STR.course.statusTrained} · ${trained.trainedCount}`,
+      ),
+    ).toBeInTheDocument();
+  });
+});

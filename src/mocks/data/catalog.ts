@@ -89,11 +89,20 @@ const COURSE_1111: CoursePage = {
   ],
   progress: {
     courseId: '11111111-1111-4111-8111-111111111111',
-    learned: 0,
+    learned: 1,
     total: 3,
-    due: 3,
-    percent: 0,
-    variations: [],
+    due: 2,
+    percent: 33,
+    
+    
+    variations: [
+      {
+        variationId: '11111111-1111-4111-8111-111111111111',
+        status: 'TRAINED',
+        trainedCount: 2,
+        lastTrainedAt: '2026-09-01T10:00:00.000Z',
+      },
+    ],
   },
 };
 

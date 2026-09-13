@@ -1,0 +1,156 @@
+import { HttpResponse, http } from 'msw';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import type { SolutionNode } from '@/api/session';
+import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
+import { MASTER_GAMES } from '@/mocks/data/master-games';
+import { ROUTES } from '@/routes';
+import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
+import { STR } from '@/ui/strings';
+import { todayIso } from './use-catalog-ideas';
+
+
+
+const publishedIdeas = IDEA_ARCHIVE.filter((idea) => idea.status === 'PUBLISHED');
+const publishedGames = MASTER_GAMES.filter((game) => game.status === 'PUBLISHED');
+
+
+function publishNoIdeaToday() {
+  server.use(
+    http.get('/api/v1/catalog/ideas/today', () => new HttpResponse(null, { status: 404 })),
+  );
+}
+
+
+function publishIdeaToday() {
+  const idea = { ...publishedIdeas[0], date: todayIso() };
+  server.use(http.get('/api/v1/catalog/ideas/today', () => HttpResponse.json(idea)));
+  return idea;
+}
+
+async function openCatalogTab(tab: string) {
+  fireEvent.click(await screen.findByRole('tab', { name: tab }));
+}
+
+
+async function openCardWithTitle(title: string, buttonName: string) {
+  const titleElement = await screen.findByText(title);
+  const card = titleElement.closest('li');
+  if (!card) throw new Error(`Карточка «${title}» не найдена`);
+  fireEvent.click(within(card).getByRole('button', { name: buttonName }));
+}
+
+
+function walkToFirstBranch(root: SolutionNode[]) {
+  const passed: SolutionNode[] = [];
+  let options = root;
+  while (options.length === 1) {
+    passed.push(options[0]);
+    options = options[0].children ?? [];
+  }
+  return { passed, options };
+}
+
+describe('Каталог: идея дня', () => {
+  it('без публикации на сегодня показывает спокойный текст и отправляет в архив', async () => {
+    
+    await publishNoIdeaToday();
+
+    
+    await renderApp(ROUTES.catalog);
+    await openCatalogTab(STR.catalog.ideasTitle);
+
+    
+    expect(await screen.findByText(STR.catalog.ideaDay.emptyTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.catalog.ideaDay.emptyText)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.catalog.ideaDay.archiveCta }));
+
+    
+    expect(
+      screen.getByRole('heading', { name: STR.catalog.ideasSection.archiveTitle }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(publishedIdeas[0].title)).toBeInTheDocument();
+  });
+
+  it('опубликованную идею открывает как дерево: главная линия и боковые варианты', async () => {
+    
+    const idea = await publishIdeaToday();
+    const [mainMove, sideMove] = idea.solution.rootChildren;
+
+    
+    await renderApp(ROUTES.catalog);
+    await openCatalogTab(STR.catalog.ideasTitle);
+    await screen.findAllByText(idea.title);
+    fireEvent.click(screen.getAllByRole('button', { name: STR.catalog.ideaDay.open })[0]);
+    
+    expect(screen.getByText(STR.treeViewer.kicker)).toBeInTheDocument();
+    expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
+    expect(screen.getByText(STR.treeViewer.mainBadge)).toBeInTheDocument();
+    expect(screen.getByText(sideMove.san ?? sideMove.uciMove)).toBeInTheDocument();
+
+    
+    fireEvent.click(screen.getByText(sideMove.san ?? sideMove.uciMove));
+
+    
+    expect(
+      screen.getByRole('button', { name: sideMove.san ?? sideMove.uciMove, current: 'step' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(STR.treeViewer.atEnd)).toBeInTheDocument();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: `← ${STR.treeViewer.back}` }));
+
+    
+    expect(screen.queryByRole('button', { current: 'step' })).not.toBeInTheDocument();
+    expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
+  });
+});
+
+describe('Каталог: просмотр мастер-партии', () => {
+  it('листает главную линию и даёт выбрать боковой вариант', async () => {
+    
+    const game = publishedGames[0];
+    const { passed, options } = walkToFirstBranch(game.solution.rootChildren);
+    const [mainMove, sideMove] = options;
+
+    
+    await renderApp(ROUTES.catalog);
+    await openCatalogTab(STR.catalog.masterGamesTitle);
+    await openCardWithTitle(game.title, STR.catalog.gamesSection.open);
+
+    
+    expect(await screen.findByText(passed[0].san ?? passed[0].uciMove)).toBeInTheDocument();
+    expect(screen.getByText(STR.treeViewer.mainBadge)).toBeInTheDocument();
+
+    
+    for (const move of passed) {
+      fireEvent.click(screen.getByText(move.san ?? move.uciMove));
+    }
+
+    
+    const lastMove = passed[passed.length - 1];
+    expect(
+      screen.getByRole('button', { name: lastMove.san ?? lastMove.uciMove, current: 'step' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { current: 'step' })).toHaveLength(1);
+
+    
+    expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
+    expect(screen.getByText(sideMove.san ?? sideMove.uciMove)).toBeInTheDocument();
+
+    
+    fireEvent.click(screen.getByText(sideMove.san ?? sideMove.uciMove));
+
+    
+    expect(
+      screen.getByRole('button', { name: sideMove.san ?? sideMove.uciMove, current: 'step' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: passed[0].san ?? passed[0].uciMove }),
+    ).toBeInTheDocument();
+  });
+});

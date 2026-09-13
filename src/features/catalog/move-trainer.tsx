@@ -68,6 +68,9 @@ function LinePreviewPanel({ line }: { line: LineMovePreview[] }) {
 }
 
 
+const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
+
+
 function MoveTrainerBody({
   variation,
   onComplete,
@@ -82,6 +85,7 @@ function MoveTrainerBody({
   const theme = BOARD_THEMES[prefs.themeId];
 
   const running = trainer.phase === 'running';
+  const result = trainer.result ?? NO_MISTAKES;
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
@@ -115,15 +119,19 @@ function MoveTrainerBody({
           </>
         ) : (
           <>
-            <p className="rounded-md border border-border-strong bg-surface-2/60 px-3 py-2 text-sm font-medium">
-              {trainer.mistakes === 0 ? (
-                <span className="text-success">{STR.trainer.donePerfect}</span>
-              ) : (
-                <span className="text-ink">
-                  {STR.trainer.doneMistakes}: {trainer.mistakes}
-                </span>
-              )}
-            </p>
+            <div className="flex flex-col gap-1 rounded-md border border-border-strong bg-surface-2/60 px-3 py-2">
+              <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>
+              <p className="text-sm">
+                {result.perfect ? (
+                  <span className="text-success">{STR.trainer.donePerfect}</span>
+                ) : (
+                  <span className="text-ink">
+                    {STR.trainer.doneMistakes}
+                    {result.mistakes > 0 ? `: ${result.mistakes}` : ''}
+                  </span>
+                )}
+              </p>
+            </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
                 {STR.trainer.repeat}
