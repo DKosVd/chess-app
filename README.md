@@ -16,6 +16,7 @@ UI — русский; тёмная тема «в духе Aimchess» на CSS-�
 | `openapi.yaml` | контракт API (схемы) |
 | `msw.md` | как работают dev-моки (MSW) |
 | `board-engine.md` | единый модуль доски и политики режимов решения |
+| `TESTING.md` | канон тестов: пропорции, критичные ядра, изоляция, как писать и запускать |
 | `security.md` | план безопасности на прод (CSP, токены, заголовки) — пока не реализован |
 | `AGENTS.md` | процессные правила разработки |
 | `summary.md` | отчёты по фазам |
@@ -32,6 +33,7 @@ shadcn/ui + Tailwind CSS v4 · MSW (dev-моки) · качество: **oxc** �
 ```bash
 npm install
 npm run dev        # http://localhost:5173
+npm test           # тесты: unit (чистая логика) + integration (jsdom)
 ```
 
 Конфиг окружения — локальный `.env` (gitignored; шаблон — `.env.example`).
