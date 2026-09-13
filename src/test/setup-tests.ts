@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useEvalCacheStore } from '@/features/analysis/eval-cache';
 import { useSubscriptionStore } from '@/features/billing/subscription-store';
 import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
 import { useProfileStore } from '@/features/profile/profile-store';
@@ -57,6 +58,7 @@ afterEach(() => {
   
   useSubscriptionStore.setState({ userId: null, subscription: null });
   useOnboardingStatusStore.setState({ completedUserIds: [] });
+  useEvalCacheStore.setState({ evals: new Map() });
 });
 
 afterAll(() => {

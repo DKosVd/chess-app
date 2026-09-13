@@ -23,10 +23,10 @@ export const useEvalCacheStore = create<EvalCacheState>()(
           
           evals.delete(key);
           evals.set(key, evaluation);
-          while (evals.size > EVAL_CACHE_LIMIT) {
-            const oldest = evals.keys().next().value;
-            if (oldest === undefined) break;
-            evals.delete(oldest);
+          
+          const excess = evals.size - EVAL_CACHE_LIMIT;
+          if (excess > 0) {
+            for (const oldest of [...evals.keys()].slice(0, excess)) evals.delete(oldest);
           }
           return { evals };
         }),

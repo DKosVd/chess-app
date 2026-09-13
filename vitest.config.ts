@@ -5,12 +5,15 @@ import { configDefaults, defineConfig } from 'vitest/config';
 
 
 const COVERED_CORES = [
+  'src/features/analysis/eval-cache.ts',
   'src/features/drills/eval.ts',
   'src/features/drills/eval-label.ts',
   'src/features/drills/guess-rating.ts',
   'src/features/drills/guess-verdict.ts',
   'src/features/engine/uci.ts',
+  'src/lib/api.ts',
   'src/lib/eval-score.ts',
+  'src/lib/format-eval.ts',
   'src/lib/move-quality.ts',
   'src/lib/move-tree.ts',
   'src/lib/pgn.ts',
