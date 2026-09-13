@@ -6,68 +6,12 @@ import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import { EVAL_CATEGORIES, type EvalCategoryId } from './constants';
-import { evalCategoryDisplay, evalCategoryLabel } from './eval-label';
 import { GameMeta } from './game-meta';
 import { answerScore, drillVerdict } from './drill-verdict';
 import { DrillSolution } from './drill-solution';
+import { EvalAnswer } from './eval-answer';
 import type { DrillAnswer } from './use-drill-solver';
 import { useDrillSolver } from './use-drill-solver';
-
-
-function EvalChoices({
-  onPick,
-  picked,
-  disabled,
-  sideToMove,
-}: {
-  onPick: (id: EvalCategoryId) => void;
-  picked: EvalCategoryId | null;
-  disabled: boolean;
-  sideToMove: 'w' | 'b';
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
-        {STR.drills.evalQuestion}
-      </p>
-      
-      <div className="flex flex-col gap-1.5">
-        {EVAL_CATEGORIES.map((category) => {
-          const label = evalCategoryLabel(category, sideToMove);
-          
-          
-          const shown = evalCategoryDisplay(category, sideToMove);
-          const isPicked = picked === category.id;
-          return (
-            <button
-              key={category.id}
-              type="button"
-              disabled={disabled}
-              aria-label={`${shown.symbol} ${label}, ${shown.rangeLabel}`}
-              aria-pressed={isPicked}
-              onClick={() => onPick(category.id)}
-              className={cn(
-                'flex flex-col items-start gap-0.5 rounded-md border px-3 py-1.5 text-left transition-colors',
-                isPicked
-                  ? 'border-primary bg-primary/10 text-ink'
-                  : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
-                disabled && !isPicked ? 'opacity-50' : null,
-              )}
-            >
-              <span className="text-sm">
-                <span className="font-mono">{shown.symbol}</span> {label}
-              </span>
-              <span className="tabular font-mono text-[11px] text-ink-faint">
-                {shown.rangeLabel}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 
 export function DrillCard({
@@ -128,11 +72,11 @@ export function DrillCard({
             {item.fen ? <AnalyzeButton fen={item.fen} /> : null}
             
             {solver.isMoveKind ? null : (
-              <EvalChoices
-                onPick={solver.pickCategory}
-                picked={answer.picked ?? null}
-                disabled
+              <EvalAnswer
                 sideToMove={sideToMove}
+                answered={answer}
+                onPickCategory={solver.pickCategory}
+                onPickValue={solver.pickValue}
               />
             )}
           </>
@@ -141,11 +85,11 @@ export function DrillCard({
             {solver.isMoveKind ? (
               <p className="text-sm text-ink-muted">{STR.drills.answerHint}</p>
             ) : (
-              <EvalChoices
-                onPick={solver.pickCategory}
-                picked={null}
-                disabled={false}
+              <EvalAnswer
                 sideToMove={sideToMove}
+                answered={null}
+                onPickCategory={solver.pickCategory}
+                onPickValue={solver.pickValue}
               />
             )}
           </>

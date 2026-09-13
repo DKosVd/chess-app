@@ -7,7 +7,7 @@ import { analyzePosition, isEngineSupported } from '@/features/engine/engine-cli
 import { ENGINE_DEPTH } from '@/features/engine/constants';
 import { evalAfterMoveCp, lossVsRootCp } from '@/lib/eval-score';
 import { CARD_REVIEW_BUDGET_MS, MOVE_DRILL_KINDS, type EvalCategoryId } from './constants';
-import { evalCategoryOf, evalScore } from './eval';
+import { evalCategoryOf, evalCategoryOfWhitePa, evalScore } from './eval';
 
 
 let engineWarmed = false;
@@ -17,6 +17,8 @@ export interface DrillAnswer {
   correct: boolean;
   score?: number;
   picked?: EvalCategoryId;
+  
+  pickedPa?: number;
   
   playedUci?: string | null;
 }
@@ -40,6 +42,8 @@ export interface DrillSolver {
   orientation: 'white' | 'black';
   
   pickCategory: (id: EvalCategoryId) => void;
+  
+  pickValue: (pa: number) => void;
 }
 
  function expectedUcis(item: DrillItem): Set<string> {
@@ -112,15 +116,25 @@ export function useDrillSolver(
     [answer, expected, game, isMoveKind, item.evaluation, item.kind, onAnswer],
   );
 
-  const pickCategory = useCallback(
-    (id: EvalCategoryId) => {
+  const pickEval = useCallback(
+    (id: EvalCategoryId, pickedPa: number | null) => {
       if (answer || isMoveKind) return;
       const score = evalScore(id, expectedCategory.id);
       const result: DrillAnswer = { correct: score === 1, score, picked: id };
+      
+      if (pickedPa !== null) result.pickedPa = pickedPa;
       setAnswer(result);
       onAnswer(result);
     },
     [answer, expectedCategory.id, isMoveKind, onAnswer],
+  );
+
+  const pickCategory = useCallback((id: EvalCategoryId) => pickEval(id, null), [pickEval]);
+
+  
+  const pickValue = useCallback(
+    (pa: number) => pickEval(evalCategoryOfWhitePa(pa, sideToMove).id, pa),
+    [pickEval, sideToMove],
   );
 
   const input = useBoardInput({ fen: game.fen, onMove: handleMove });
@@ -152,5 +166,6 @@ export function useDrillSolver(
     sideToMove,
     orientation,
     pickCategory,
+    pickValue,
   };
 }

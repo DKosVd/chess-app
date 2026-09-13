@@ -45,7 +45,5 @@ export function evalCategoryDisplay(
 export function evalValueLabel(centipawns: number, sideToMove: 'w' | 'b'): string {
   const whitePov = sideToMove === 'w' ? centipawns : -centipawns;
   const value = formatEvaluation(whitePov);
-  if (whitePov === 0) return value;
-  const side = whitePov > 0 ? STR.analysis.whiteAdvantage : STR.analysis.blackAdvantage;
-  return `${value} · ${side}`;
+  return `${value}`;
 }
