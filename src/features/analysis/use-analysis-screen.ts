@@ -1,11 +1,21 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import type { BoardArrow } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { treeFromPgnNodes, treeToPgn, type ParsedPgn } from '@/lib/pgn';
 import type { MoveQualityBand } from '@/lib/move-quality';
-import { fenHref, pgnHref, readInitialPosition, type AnalysisInitial } from './constants';
+import { ROUTES } from '@/routes';
+import { useAnalysisHandoffStore } from './analysis-handoff';
+import {
+  fenHref,
+  initialFromHandoff,
+  pgnHref,
+  readFenParam,
+  readInitialPosition,
+  readPgnParam,
+  type AnalysisInitial,
+} from './constants';
 import { useAnalysisArrows } from './use-analysis-arrows';
 import { useAnalysisEngine, type AnalysisEngine } from './use-analysis-engine';
 import { useAnalysisGame, type AnalysisGame } from './use-analysis-game';
@@ -42,28 +52,39 @@ export function useAnalysisScreen(): AnalysisScreen {
 
   
   
-  const [initial] = useState<AnalysisInitial>(() => readInitialPosition(search));
+  
+  const [initial] = useState<AnalysisInitial>(() => {
+    const handoff = useAnalysisHandoffStore.getState().take();
+    return handoff ? initialFromHandoff(handoff) : readInitialPosition(search);
+  });
   const game = useAnalysisGame(initial.tree, initial.currentId);
   const { loadPosition, loadTree, rootFen, nodes, tree } = game;
+
+  
+  
+  
+  const cleanedOnce = useRef(false);
+  useEffect(() => {
+    if (cleanedOnce.current) return;
+    cleanedOnce.current = true;
+    if (readFenParam(search) !== null || readPgnParam(search) !== null) {
+      navigate(ROUTES.analysis, { replace: true });
+    }
+  }, [search, navigate]);
 
   const loadFen = useCallback(
     (fen: string) => {
       loadPosition(fen);
-      
-      navigate(fenHref(fen), { replace: true });
     },
-    [loadPosition, navigate],
+    [loadPosition],
   );
 
   const loadPgn = useCallback(
     (line: ParsedPgn) => {
       
-      const nextTree = treeFromPgnNodes(line.startFen, line.nodes);
-      loadTree(nextTree);
-      
-      navigate(pgnHref(treeToPgn(nextTree)), { replace: true });
+      loadTree(treeFromPgnNodes(line.startFen, line.nodes));
     },
-    [loadTree, navigate],
+    [loadTree],
   );
 
   
@@ -71,17 +92,16 @@ export function useAnalysisScreen(): AnalysisScreen {
   const shareHref = nodes.length > 0 ? pgnHref(pgn) : fenHref(rootFen);
 
   
-  const syncShareUrl = useCallback((): string => {
-    navigate(shareHref, { replace: true });
+  const buildShareUrl = useCallback((): string => {
     return new URL(shareHref, window.location.origin).toString();
-  }, [navigate, shareHref]);
+  }, [shareHref]);
 
   const position = useAnalysisPosition({
     fen: rootFen,
     pgn,
     onLoadFen: loadFen,
     onLoadLine: loadPgn,
-    onCopyLink: syncShareUrl,
+    onCopyLink: buildShareUrl,
   });
   const engine = useAnalysisEngine(game.fen);
   const arrows = useAnalysisArrows(engine.evaluation);

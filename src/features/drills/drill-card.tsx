@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
+import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -120,6 +121,8 @@ export function DrillCard({
               ) : null}
             </p>
             <DrillSolution item={item} answer={answer} playedLossCp={solver.playedLossCp} />
+            
+            {item.fen ? <AnalyzeButton fen={item.fen} /> : null}
             
             {solver.isMoveKind ? null : (
               <EvalChoices

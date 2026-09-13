@@ -3,6 +3,7 @@ import { Chess, DEFAULT_POSITION } from 'chess.js';
 import { ROOT_NODE_ID, appendMove, createMoveTree, type MoveTree } from '../src/lib/move-tree.ts';
 import {
   parsePgn,
+  pgnFromSans,
   splitPgnGames,
   treeFromPgnNodes,
   treeToPgn,
@@ -268,6 +269,35 @@ if (fenRav.ok) {
   check('RAV из позиции: заголовки в экспорте', fenPgn.startsWith('[SetUp "1"]'), fenPgn);
   check('RAV из позиции: скобки в экспорте', fenPgn.includes('(1... Kd7'), fenPgn);
 }
+
+
+const linePgn = pgnFromSans(DEFAULT_POSITION, ['e4', 'e5', 'Nf3']);
+check('линия из ходов: текст главной линии', linePgn.includes('1. e4 e5 2. Nf3'), linePgn);
+check('линия из ходов: без заголовков для стандартного старта', !linePgn.includes('[FEN'), linePgn);
+check(
+  'линия из ходов: round-trip',
+  sansOf(expectOk('линия из ходов', linePgn)) === 'e4 e5 Nf3',
+  sansOf(expectOk('линия из ходов', linePgn)),
+);
+check(
+  'линия из ходов: пустой список — пустой текст',
+  pgnFromSans(DEFAULT_POSITION, []).trim() === '',
+);
+check(
+  'линия из ходов: нелегальный ход обрывает линию',
+  sansOf(
+    expectOk('линия из ходов с обрывом', pgnFromSans(DEFAULT_POSITION, ['e4', 'e4', 'Nf3'])),
+  ) === 'e4',
+);
+check(
+  'линия из ходов: нестандартный старт с заголовками',
+  pgnFromSans('8/8/8/8/8/8/4K3/7k w - - 0 1', ['Kd2']).startsWith('[SetUp "1"]'),
+);
+check(
+  'линия из ходов: битый стартовый FEN не роняет',
+  pgnFromSans('не fen', ['e4']) === '',
+  pgnFromSans('не fen', ['e4']),
+);
 
 if (failed === 0) {
   console.log('PGN: все проверки пройдены');

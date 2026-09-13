@@ -4,6 +4,7 @@ import { ARROW_COLORS } from '@/features/board/constants';
 import { ROOT_NODE_ID, createMoveTree, mainlineEndId, type MoveTree } from '@/lib/move-tree';
 import { parsePgn, treeFromPgnNodes } from '@/lib/pgn';
 import { ROUTES } from '@/routes';
+import type { AnalysisHandoff } from './analysis-handoff';
 
 
 
@@ -65,8 +66,7 @@ export interface AnalysisInitial {
 }
 
 
-export function readInitialPosition(search: string): AnalysisInitial {
-  const pgnText = readPgnParam(search);
+function initialFromSources(fenText: string | null, pgnText: string | null): AnalysisInitial {
   if (pgnText) {
     const parsed = parsePgn(pgnText);
     if (parsed.ok) {
@@ -75,7 +75,16 @@ export function readInitialPosition(search: string): AnalysisInitial {
     }
   }
 
-  const fenText = readFenParam(search);
   const fen = (fenText ? normalizeFen(fenText) : null) ?? ANALYSIS_START_FEN;
   return { tree: createMoveTree(fen), currentId: ROOT_NODE_ID };
+}
+
+
+export function readInitialPosition(search: string): AnalysisInitial {
+  return initialFromSources(readFenParam(search), readPgnParam(search));
+}
+
+
+export function initialFromHandoff(handoff: AnalysisHandoff): AnalysisInitial {
+  return initialFromSources(handoff.fen, handoff.pgn ?? null);
 }

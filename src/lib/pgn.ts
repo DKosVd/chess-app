@@ -1,4 +1,5 @@
 import { Chess, DEFAULT_POSITION } from 'chess.js';
+import type { Move } from 'chess.js';
 import {
   ROOT_NODE_ID,
   appendMove,
@@ -339,6 +340,39 @@ function joinParts(parts: readonly string[]): string {
     .join('\n')
     .replace(EARLY_SPACES_AFTER_PAREN_RE, '(')
     .replace(SPACES_BEFORE_PAREN_RE, ')');
+}
+
+
+export function pgnFromSans(startFen: string, sans: readonly string[]): string {
+  let chess: Chess;
+  try {
+    chess = new Chess(startFen);
+  } catch {
+    
+    return '';
+  }
+
+  let tree = createMoveTree(startFen);
+  let nodeId = ROOT_NODE_ID;
+  for (const san of sans) {
+    let move: Move | null = null;
+    try {
+      move = chess.move(san);
+    } catch {
+      move = null;
+    }
+    if (!move) break;
+    const added = appendMove(tree, nodeId, {
+      san: move.san,
+      uci: `${move.from}${move.to}${move.promotion ?? ''}`,
+      before: move.before,
+      after: move.after,
+    });
+    if (!added) break;
+    tree = added.tree;
+    nodeId = added.nodeId;
+  }
+  return treeToPgn(tree);
 }
 
 

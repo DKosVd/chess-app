@@ -693,7 +693,9 @@
     "moveMenuHint": "Правый клик по ходу (Shift+F10) — действия с веткой; на тач — долгое нажатие.",
     "moveMenuTitle": "Меню хода",
     "movePromote": "Повысить до главной",
-    "moveRemove": "Удалить ветку"
+    "moveRemove": "Удалить ветку",
+    "openInAnalysis": "Анализировать",
+    "openHint": "Открыть эту позицию в разборе"
   },
   "analysisEngine": {
     "title": "Анализ движка",

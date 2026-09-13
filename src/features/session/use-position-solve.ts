@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Position } from '@/api/session';
+import type { AnalysisHandoff } from '@/features/analysis/analysis-handoff';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/position-solver';
 import { useEngineAnalysis } from '@/features/engine/use-engine-analysis';
 import type { EngineAnalysisStatus } from '@/features/engine/use-engine-analysis';
 import type { EngineEval } from '@/features/engine/engine-client';
+import { pgnFromSans } from '@/lib/pgn';
 
 
 const SKIP_ADVANCE_MS = 900;
@@ -53,6 +55,15 @@ export function usePositionSolve(
     setEngineOn((on) => (solved ? !on : on));
   }, [solved]);
 
+  
+  const analyzeHandoff = useMemo<AnalysisHandoff | null>(() => {
+    if (!pending) return null;
+    const sans = solver.moveHistory.map((move) => move.san);
+    return sans.length > 0
+      ? { fen: solver.fen, pgn: pgnFromSans(position.fen, sans) }
+      : { fen: solver.fen };
+  }, [pending, solver.fen, solver.moveHistory, position.fen]);
+
   return {
     ...solver,
     pending,
@@ -60,6 +71,7 @@ export function usePositionSolve(
     toggleEngine,
     analysisStatus: (solved && engineOn ? analysisStatus : 'idle') as EngineAnalysisStatus,
     analysisEval: solved && engineOn ? evaluation : null,
+    analyzeHandoff,
     advanceNow,
   };
 }

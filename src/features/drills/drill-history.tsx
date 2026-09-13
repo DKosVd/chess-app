@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { fenToBoardSvg } from '@/lib/fen-svg';
 import { formatTime } from '@/lib/format-time';
 import { cn } from '@/lib/cn';
@@ -59,6 +60,14 @@ const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry 
             {verdict}
           </span>
           <span className="tabular text-xs text-ink-faint">{formatTime(entry.seconds)}</span>
+          
+          {entry.item.fen ? (
+            <AnalyzeButton
+              fen={entry.item.fen}
+              label={`${STR.analysisBoard.openHint}: №${entry.number}`}
+              className="ml-auto"
+            />
+          ) : null}
         </div>
         <DrillSolution item={entry.item} answer={entry.answer} />
       </div>

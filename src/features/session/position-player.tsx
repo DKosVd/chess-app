@@ -1,6 +1,7 @@
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
+import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -66,6 +67,7 @@ function PositionBoardBody({
     toggleEngine,
     analysisStatus,
     analysisEval,
+    analyzeHandoff,
     advanceNow,
   } = usePositionSolve(position, onAttempt, allowEngine);
   const { prefs } = useBoardPrefs();
@@ -142,6 +144,8 @@ function PositionBoardBody({
                 {STR.session.next}
               </Button>
             )}
+            
+            {analyzeHandoff ? <AnalyzeButton {...analyzeHandoff} /> : null}
           </>
         ) : (
           <p
