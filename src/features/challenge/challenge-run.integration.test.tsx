@@ -1,0 +1,162 @@
+import { act, fireEvent, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ROUTES } from '@/routes';
+import { PERSONAS } from '@/test/personas';
+import { renderApp } from '@/test/render-app';
+import { STR } from '@/ui/strings';
+import { CHALLENGE_MAX_ERRORS, CHALLENGE_TIME_LIMIT_SECONDS, scoreLabel } from './constants';
+
+
+
+
+const RESULT_PAUSE_MS = 1000;
+
+
+const WRONG_MOVES = [
+  ['f7', 'f6'],
+  ['e2', 'e3'],
+  ['h1', 'h2'],
+] as const;
+
+async function advanceTimers(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+function clickSquare(square: string) {
+  const element = document.querySelector(`[data-square="${square}"]`);
+  if (!element) throw new Error(`Клетка ${square} не найдена на доске`);
+  fireEvent.click(element);
+}
+
+function playMove(from: string, to: string) {
+  clickSquare(from);
+  clickSquare(to);
+}
+
+
+function expectScore(correct: number, errors: number) {
+  expect(screen.getByRole('status', { name: scoreLabel(correct, errors) })).toBeInTheDocument();
+}
+
+
+async function startRun() {
+  fireEvent.click(await screen.findByRole('button', { name: STR.challenge.start }));
+}
+
+
+function todayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate(),
+  ).padStart(2, '0')}`;
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('Челлендж: прохождение', () => {
+  it('засчитывает верный ход и увеличивает счёт', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await startRun();
+
+    
+    playMove('f7', 'g7');
+
+    
+    expect(screen.getByText(STR.challenge.correctText)).toBeInTheDocument();
+    expectScore(1, 0);
+  });
+
+  it('на неверный ход показывает ошибку и верный ход', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await startRun();
+
+    
+    playMove('f7', 'f6');
+
+    
+    expect(screen.getByText(STR.challenge.wrongText)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(STR.challenge.correctMove))).toHaveTextContent('Qg7#');
+    expectScore(0, 1);
+  });
+
+  it('завершает прогон на третьей ошибке и открывает разбор сыгранных пазлов', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+
+    
+    playMove(...WRONG_MOVES[0]);
+    await advanceTimers(RESULT_PAUSE_MS);
+
+    playMove(...WRONG_MOVES[1]);
+
+    
+    expect(screen.getByText(STR.challenge.errorsWarning)).toBeInTheDocument();
+    expectScore(0, CHALLENGE_MAX_ERRORS - 1);
+    expect(screen.getByText(STR.challenge.wrongText)).toBeInTheDocument();
+
+    await advanceTimers(RESULT_PAUSE_MS);
+
+    
+    playMove(...WRONG_MOVES[2]);
+    await advanceTimers(RESULT_PAUSE_MS);
+    vi.useRealTimers();
+
+    
+    expect(await screen.findByText(STR.challenge.finishTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.reasonErrors)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: STR.challenge.reviewTitle })).toBeInTheDocument();
+    expect(screen.getAllByText(STR.challenge.wrongLabel)).toHaveLength(CHALLENGE_MAX_ERRORS);
+    expect(screen.getByText(`${STR.challenge.puzzle} 1`)).toBeInTheDocument();
+  });
+
+  it('завершает прогон по истечении лимита времени', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+
+    
+    await advanceTimers(CHALLENGE_TIME_LIMIT_SECONDS * 1000);
+    vi.useRealTimers();
+
+    
+    expect(await screen.findByText(STR.challenge.finishTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.reasonTime)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: STR.challenge.reviewTitle }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('Челлендж: доступ и повтор', () => {
+  it('не пускает в повтор: сегодня уже пройден', async () => {
+    
+    localStorage.setItem(`challenge.done.${PERSONAS.lite.userId}`, todayIso());
+
+    
+    await renderApp(ROUTES.challenge);
+
+    
+    expect(await screen.findByText(STR.challenge.alreadyTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.challenge.start })).not.toBeInTheDocument();
+  });
+
+  it('показывает мягкий гейт на тарифе FREE', async () => {
+    
+    await renderApp(ROUTES.challenge, { as: 'free' });
+
+    
+    expect(await screen.findByText(STR.challenge.liteGateTitle)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.challenge.liteGateCta })).toBeInTheDocument();
+  });
+});

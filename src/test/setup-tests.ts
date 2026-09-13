@@ -18,6 +18,22 @@ class ResizeObserverStub {
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
 
 
+const TEST_SQUARE_SIZE_PX = 80;
+Element.prototype.getBoundingClientRect = function getBoundingClientRect(): DOMRect {
+  return {
+    x: 0,
+    y: 0,
+    width: TEST_SQUARE_SIZE_PX,
+    height: TEST_SQUARE_SIZE_PX,
+    top: 0,
+    left: 0,
+    right: TEST_SQUARE_SIZE_PX,
+    bottom: TEST_SQUARE_SIZE_PX,
+    toJSON: () => ({}),
+  } as DOMRect;
+};
+
+
 export const server = setupServer(...handlers);
 
 beforeAll(() => {

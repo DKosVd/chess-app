@@ -86,6 +86,7 @@
 | Третья ошибка завершает прогон и открывает разбор сыгранных пазлов | integration | `challenge-run.integration.test.tsx` |
 | Лимит времени: истечение завершает прогон с текущим счётом | integration | `challenge-run.integration.test.tsx` |
 | Один прогон в день: повтор даёт «Сегодня уже пройден» | integration | `challenge-run.integration.test.tsx` |
+| Бесплатный тариф видит мягкий гейт вместо сета | integration | `challenge-run.integration.test.tsx` |
 
 ## Что не входит
 
