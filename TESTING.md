@@ -48,9 +48,21 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 
 Порог: **100 % по ветвям и строкам на файл** внутри этого списка. Остальной код
 (`*.tsx`, хуки-обвязки) в покрытие не входит — по нему претензий нет. В
-`coverage.include` попадают только ядра, у которых уже есть тесты (остальные
-перечислены в `vitest.config.ts` как ещё не покрытые): иначе отчёт был бы красным
-из-за ненаписанных тестов, а не из-за регрессии.
+`coverage.include` попадают только ядра, у которых уже есть тесты и они доведены
+до 100 %: остальные перечислены в `vitest.config.ts` как ещё не покрытые (иначе
+отчёт был бы красным из-за ненаписанных тестов, а не из-за регрессии).
+
+**Корпуса — часть `npm test`.** Раньше проверки ядер жили отдельными Node-скриптами
+(`scripts/validate-*.ts` + `npm run validate:*`) со своим мини-фреймворком
+(`check(label, condition)`) и запускались вручную; теперь они переехали в
+юнит-тесты рядом с ядрами (`pgn.test.ts`, `move-tree.test.ts`, `share-link.test.ts`,
+`move-quality.test.ts`, `uci.test.ts`, `src/mocks/data/catalog.test.ts` для сидов) —
+один запуск, один отчёт, те же правила.
+
+Границы, недостижимые по конструкции (например, лестница качества закрыта полосой
+`Infinity`), **переписываем так, чтобы ветки не было** — а не глушим `v8 ignore`:
+в `move-quality.ts` ступень ищется подсчётом полос, поэтому запасной `null` не
+нужен.
 
 ## Где лежат тесты и как называются
 
@@ -157,9 +169,11 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Челлендж | `src/features/challenge/FEATURE.md` | `challenge-run.integration.test.tsx` |
 | Ревью | `src/features/review/FEATURE.md` | `review-flow.integration.test.tsx` |
 | Дриллы | `src/features/drills/FEATURE.md` | `eval.test.ts`, `eval-label.test.ts`, `guess-rating.test.ts`, `guess-verdict.test.ts` (ядра), `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `drills-guess-unsupported.integration.test.tsx` |
-| Каталог | `src/features/catalog/FEATURE.md` | — (итерация тестов впереди) |
-| Тариф и статус | `src/features/billing/FEATURE.md` | — (итерация тестов впереди) |
-| Настройки доски | `src/features/board-prefs/FEATURE.md` | — (итерация тестов впереди) |
+| Каталог | `src/features/catalog/FEATURE.md` | `catalog-gates.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `move-trainer.integration.test.tsx`, `course-progress.integration.test.tsx`, сиды — `src/mocks/data/catalog.test.ts` |
+| Тариф и статус | `src/features/billing/FEATURE.md` | `billing-flow.integration.test.tsx`, `subscription-store.test.ts` |
+| Настройки доски | `src/features/board-prefs/FEATURE.md` | `board-prefs.integration.test.tsx` |
+| Онбординг (подсказка на главной) | `PRODUCT.md` (Фаза 1) | `onboarding-pin.integration.test.tsx` |
+| Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `src/lib/move-tree.test.ts`, `src/lib/share-link.test.ts`, `src/lib/move-quality.test.ts`, `src/features/engine/uci.test.ts` |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
 итерации: описание → юниты ядер → интеграционные тесты → дописать «Тесты» и
@@ -172,6 +186,9 @@ husky на коммит запускает `check:fast` — тесты туда 
   минимум три описания (иначе скрипт требует файл ради файла).
 - Браузерный режим (drag на доске, реальный воркер движка) — если вернутся баги,
   которые кликами не ловятся.
+- `lib/move-tree.ts` (92 % строк) и `lib/pgn.ts` (89 %) — перенесённые корпуса
+  закрывают правила, но не ветки ошибок: до 100 % их надо доводить тестами
+  (битые заголовки, редкие формы вариаций), тогда они попадут в `coverage.include`.
 
 ## От чего отказались
 

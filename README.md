@@ -110,7 +110,7 @@ src/
 
 - **Dev-моки:** `VITE_USE_MOCKS=1` (в локальном `.env`, шаблон `.env.example`) →
   `src/mocks/browser.ts` поднимает MSW и перехватывает `/api/v1/*` до восстановления сессии.
-  Состояние — in-memory в `src/mocks/state/*`, сиды — в `src/mocks/data/*` (валидация: `node scripts/validate-catalog.ts`).
+  Состояние — in-memory в `src/mocks/state/*`, сиды — в `src/mocks/data/*` (контракт данных — легальность ходов, совпадение SAN, уникальность id — проверяет `src/mocks/data/catalog.test.ts`).
 - **Реальный бэк:** `VITE_USE_MOCKS=0` и включённый proxy (`/api` →
   `VITE_API_PROXY_TARGET`, адрес — в локальном `.env`). CORS на бэке нет — ходим только через vite proxy.
 - **Прод:** в сборке worker моков не остаётся — vite-плагин `exclude-msw-worker-from-build`

@@ -9,6 +9,10 @@ const COVERED_CORES = [
   'src/features/drills/eval-label.ts',
   'src/features/drills/guess-rating.ts',
   'src/features/drills/guess-verdict.ts',
+  'src/features/engine/uci.ts',
+  'src/lib/eval-score.ts',
+  'src/lib/move-quality.ts',
+  'src/lib/share-link.ts',
 ];
 
 

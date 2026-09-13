@@ -29,5 +29,9 @@ export const MOVE_QUALITY_GOOD_MAX_CP = 35;
 export function moveQualityOf(lossCp: number | null): MoveQualityBand | null {
   if (lossCp === null || !Number.isFinite(lossCp)) return null;
   const loss = Math.max(0, lossCp);
-  return MOVE_QUALITY_BANDS.find((band) => loss <= band.maxLossCp) ?? null;
+  
+  
+  
+  const index = MOVE_QUALITY_BANDS.filter((band) => band.maxLossCp < loss).length;
+  return MOVE_QUALITY_BANDS[Math.min(index, MOVE_QUALITY_BANDS.length - 1)];
 }
