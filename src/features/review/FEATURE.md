@@ -80,6 +80,7 @@
 | CTA-бейдж и превью позиции показываются по данным карточки | integration | `review-flow.integration.test.tsx` |
 | Избранное переключается в списке и после решения | integration | `review-flow.integration.test.tsx` |
 | Задача: верное решение → «Готово» → результат отправлен, статус и счётчик обновились | integration | `review-flow.integration.test.tsx` |
+| «Начать пересмотр» собирает созревшие позиции и открывает плеер | integration | `review-flow.integration.test.tsx` |
 | FREE видит мягкий гейт вместо списка | integration | `review-flow.integration.test.tsx` |
 
 ## Что не входит
