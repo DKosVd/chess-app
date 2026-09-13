@@ -64,7 +64,7 @@ const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry 
           {entry.item.fen ? (
             <AnalyzeButton
               fen={entry.item.fen}
-              label={`${STR.analysisBoard.openHint}: №${entry.number}`}
+              label={`${STR.analysisBoard.openInAnalysis} · №${entry.number}`}
               className="ml-auto"
             />
           ) : null}

@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { formatEvaluation, MATE_SCORE_CP } from '@/lib/format-eval';
 import type { MoveQualityTone } from '@/lib/move-quality';
 import { MOVE_QUALITY_TONE_CLASS } from '@/ui/move-quality-label';
@@ -111,6 +112,12 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
       {evals !== null ? (
         <span className="tabular ml-auto text-xs text-ink-faint">{evals}</span>
       ) : null}
+      
+      <AnalyzeButton
+        fen={record.beforeFen}
+        pgn={record.linePgn || undefined}
+        label={`${STR.analysisBoard.openInAnalysis} · ${record.moveNumber}`}
+      />
     </li>
   );
 }

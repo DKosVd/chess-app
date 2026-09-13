@@ -35,7 +35,9 @@ export function AnalyzeButton({
       size="sm"
       onClick={open}
       title={STR.analysisBoard.openHint}
-      aria-label={label ?? STR.analysisBoard.openHint}
+      
+      
+      aria-label={label}
       className={cn('self-start text-xs', className)}
     >
       {STR.analysisBoard.openInAnalysis}

@@ -40,6 +40,10 @@ export interface GuessMoveRecord {
   rootCp: number | null;
   userCp: number | null;
   
+  beforeFen: string;
+  
+  linePgn: string;
+  
   playerCp: number | null;
   
   partial: boolean;

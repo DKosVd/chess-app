@@ -9,6 +9,7 @@ import {
   isEngineSupported,
   type EngineEval,
 } from '@/features/engine/engine-client';
+import { pgnFromSans } from '@/lib/pgn';
 import {
   addPlayerGood,
   buildGuessLine,
@@ -213,6 +214,16 @@ export function useGuessRun(
           good: result.yourGood,
           rootCp,
           userCp,
+          
+          
+          beforeFen,
+          linePgn:
+            plies.length > 0
+              ? pgnFromSans(
+                  plies[0].fen,
+                  plies.slice(0, plyIndex).map((item) => item.san),
+                )
+              : '',
           
           playerCp: null,
           partial,
