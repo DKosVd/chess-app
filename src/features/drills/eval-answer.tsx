@@ -123,7 +123,7 @@ function EvalSliderControl({ control }: { control: EvalAnswerControl }) {
   return (
     <div className="flex flex-col gap-3">
       
-      <p className="tabular text-sm text-ink" aria-live="polite">
+      <p className="tabular min-h-10 text-sm text-ink" aria-live="polite">
         {control.valueLabel}
       </p>
       <Slider
