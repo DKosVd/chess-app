@@ -157,6 +157,9 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Челлендж | `src/features/challenge/FEATURE.md` | `challenge-run.integration.test.tsx` |
 | Ревью | `src/features/review/FEATURE.md` | `review-flow.integration.test.tsx` |
 | Дриллы | `src/features/drills/FEATURE.md` | `eval.test.ts`, `eval-label.test.ts`, `guess-rating.test.ts`, `guess-verdict.test.ts` (ядра), `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `drills-guess-unsupported.integration.test.tsx` |
+| Каталог | `src/features/catalog/FEATURE.md` | — (итерация тестов впереди) |
+| Тариф и статус | `src/features/billing/FEATURE.md` | — (итерация тестов впереди) |
+| Настройки доски | `src/features/board-prefs/FEATURE.md` | — (итерация тестов впереди) |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
 итерации: описание → юниты ядер → интеграционные тесты → дописать «Тесты» и
