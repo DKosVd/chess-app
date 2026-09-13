@@ -2,6 +2,17 @@ import { fileURLToPath, URL } from 'node:url';
 import { configDefaults, defineConfig } from 'vitest/config';
 
 
+
+
+const COVERED_CORES = [
+  'src/features/drills/eval.ts',
+  'src/features/drills/eval-label.ts',
+  'src/features/drills/guess-rating.ts',
+  'src/features/drills/guess-verdict.ts',
+];
+
+
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -33,21 +44,9 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       
-      include: [
-        'src/lib/pgn.ts',
-        'src/lib/move-tree.ts',
-        'src/lib/share-link.ts',
-        'src/lib/move-quality.ts',
-        'src/lib/eval-score.ts',
-        'src/lib/format-eval.ts',
-        'src/lib/api.ts',
-        'src/features/drills/eval.ts',
-        'src/features/drills/eval-label.ts',
-        'src/features/drills/guess-rating.ts',
-        'src/features/drills/guess-verdict.ts',
-        'src/features/analysis/eval-cache.ts',
-        'src/features/engine/uci.ts',
-      ],
+      include: COVERED_CORES,
+      
+      thresholds: { perFile: true, lines: 100, functions: 100, branches: 100, statements: 100 },
     },
   },
 });

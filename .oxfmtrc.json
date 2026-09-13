@@ -3,5 +3,13 @@
   "singleQuote": true,
   "trailingComma": "all",
   "semi": true,
-  "ignorePatterns": [".agents/**", "public/**", "dist/**", "**/*.md", "**/*.yaml", "**/*.yml"]
+  "ignorePatterns": [
+    ".agents/**",
+    "public/**",
+    "dist/**",
+    "coverage/**",
+    "**/*.md",
+    "**/*.yaml",
+    "**/*.yml"
+  ]
 }

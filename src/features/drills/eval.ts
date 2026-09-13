@@ -65,8 +65,7 @@ export function parseEvalInput(raw: string): number | null {
     .replace(' ', '');
   if (!normalized) return null;
   
+  
   if (!/^[+-]?\d{0,3}(\.\d{0,2})?$/.test(normalized)) return null;
-  const value = Number(normalized);
-  if (!Number.isFinite(value)) return null;
-  return clampEvalPa(value);
+  return clampEvalPa(Number(normalized));
 }

@@ -30,15 +30,17 @@ const OPPOSITE_CATEGORY_ID: Record<EvalCategoryId, EvalCategoryId> = {
 };
 
 
+const CATEGORY_BY_ID = Object.fromEntries(
+  EVAL_CATEGORIES.map((category) => [category.id, category]),
+) as Record<EvalCategoryId, EvalCategory>;
+
+
 export function evalCategoryDisplay(
   category: EvalCategory,
   sideToMove: 'w' | 'b',
 ): { symbol: string; rangeLabel: string } {
-  if (sideToMove === 'w') return { symbol: category.symbol, rangeLabel: category.rangeLabel };
-  const opposite = EVAL_CATEGORIES.find((c) => c.id === OPPOSITE_CATEGORY_ID[category.id]);
-  return opposite
-    ? { symbol: opposite.symbol, rangeLabel: opposite.rangeLabel }
-    : { symbol: category.symbol, rangeLabel: category.rangeLabel };
+  const shown = sideToMove === 'w' ? category : CATEGORY_BY_ID[OPPOSITE_CATEGORY_ID[category.id]];
+  return { symbol: shown.symbol, rangeLabel: shown.rangeLabel };
 }
 
 
