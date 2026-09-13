@@ -1,0 +1,53 @@
+import { fileURLToPath, URL } from 'node:url';
+import { configDefaults, defineConfig } from 'vitest/config';
+
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'node',
+          include: ['src/**/*.test.ts'],
+          exclude: [...configDefaults.exclude, 'src/**/*.integration.test.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          setupFiles: ['./src/test/setup-tests.ts'],
+          include: ['src/**/*.test.tsx', 'src/**/*.integration.test.ts'],
+        },
+      },
+    ],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      
+      include: [
+        'src/lib/pgn.ts',
+        'src/lib/move-tree.ts',
+        'src/lib/share-link.ts',
+        'src/lib/move-quality.ts',
+        'src/lib/eval-score.ts',
+        'src/lib/format-eval.ts',
+        'src/lib/api.ts',
+        'src/features/drills/eval.ts',
+        'src/features/drills/eval-label.ts',
+        'src/features/drills/guess-rating.ts',
+        'src/features/drills/guess-verdict.ts',
+        'src/features/analysis/eval-cache.ts',
+        'src/features/engine/uci.ts',
+      ],
+    },
+  },
+});

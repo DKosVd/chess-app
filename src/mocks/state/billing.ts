@@ -16,6 +16,11 @@ export interface MockBillingEntry {
 
 const billingByUser = new Map<string, MockBillingEntry>();
 
+
+export function resetBillingState(): void {
+  billingByUser.clear();
+}
+
 function addDaysIso(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);

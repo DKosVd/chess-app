@@ -14,6 +14,12 @@ interface StoredSession {
 
 const sessions = new Map<string, StoredSession>();
 
+
+export function resetSessionState(): void {
+  sessions.clear();
+  sessionEffects.length = 0;
+}
+
 export function demoPositionOr404(id: string): Position {
   const position = DEMO_POSITIONS.find((p) => p.id === id);
   if (!position) {

@@ -2,69 +2,13 @@ import { http, HttpResponse } from 'msw';
 import type { Tier } from '@/api/auth';
 import type { BoardSettingsDto } from '@/api/profile';
 import { HTTP_STATUS } from '@/constants';
+import { SEED_USERS, type MockUser } from '@/mocks/data/users';
 import { drillAxes } from '@/mocks/state/drills';
 import { uuid } from '@/mocks/uuid';
 
 
 
-interface MockUser {
-  id: string;
-  email: string;
-  displayName?: string;
-  password: string;
-  tier: Tier;
-  trainingRating: number;
-  ratedPositionsCount: number;
-}
 
-const SEED_USERS: MockUser[] = [
-  {
-    id: 'dd6146ad-4344-4893-b123-a5051e15102b',
-    email: 'lite@chess.local',
-    displayName: 'Лайт Игрок',
-    password: 'password123',
-    tier: 'LITE',
-    trainingRating: 1500,
-    ratedPositionsCount: 12,
-  },
-  {
-    id: '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a',
-    email: 'pro-student@chess.local',
-    displayName: 'Pro Студент',
-    password: 'password123',
-    tier: 'PRO',
-    trainingRating: 1500,
-    ratedPositionsCount: 5,
-  },
-  {
-    id: '11111111-1111-4111-8111-111111111111',
-    email: 'editor@chess.local',
-    displayName: 'Контент-редактор',
-    password: 'password123',
-    tier: 'PRO',
-    trainingRating: 1600,
-    ratedPositionsCount: 8,
-  },
-  {
-    id: '22222222-2222-4222-8222-222222222222',
-    email: 'coach@chess.local',
-    displayName: 'Тренер',
-    password: 'password123',
-    tier: 'PRO',
-    trainingRating: 1700,
-    ratedPositionsCount: 10,
-  },
-  {
-    
-    id: '33333333-3333-4333-8333-333333333333',
-    email: 'free@chess.local',
-    displayName: 'Свободный Игрок',
-    password: 'password123',
-    tier: 'FREE',
-    trainingRating: 1200,
-    ratedPositionsCount: 0,
-  },
-];
 
 const registeredUsers: MockUser[] = [];
 
@@ -83,6 +27,19 @@ export function getActiveUserId(): string | null {
 
 function setActiveSession(userId: string | null): void {
   activeUserId = userId;
+}
+
+
+export function setActiveMockUser(userId: string | null): void {
+  setActiveSession(userId);
+}
+
+
+export function resetAuthState(): void {
+  registeredUsers.length = 0;
+  tierOverrideByUser.clear();
+  boardSettingsByUser.clear();
+  setActiveSession(null);
 }
 
 function defaultBoardSettings(): BoardSettingsDto {

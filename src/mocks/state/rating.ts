@@ -34,7 +34,7 @@ function weekly(demotionRecommended: boolean, over: Partial<WeeklyReview> = {}):
   };
 }
 
-const weeklyByUser: Record<string, WeeklyReview> = {
+const SEED_WEEKLY: Record<string, WeeklyReview> = {
   
   [LITE_ID]: weekly(true, {
     trainingDays: 5,
@@ -71,6 +71,18 @@ const weeklyByUser: Record<string, WeeklyReview> = {
     groupCode: 'B',
   }),
 };
+
+function seedWeeklyByUser(): Record<string, WeeklyReview> {
+  return structuredClone(SEED_WEEKLY);
+}
+
+const weeklyByUser: Record<string, WeeklyReview> = seedWeeklyByUser();
+
+
+export function resetRatingState(): void {
+  for (const key of Object.keys(weeklyByUser)) delete weeklyByUser[key];
+  Object.assign(weeklyByUser, seedWeeklyByUser());
+}
 
 
 export function weeklyReviewFor(userId: string): WeeklyReview {

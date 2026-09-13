@@ -92,8 +92,20 @@ function proProfile(): UserReviews {
 
 const LITE_ID = 'dd6146ad-4344-4893-b123-a5051e15102b';
 const PRO_ID = '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a';
-reviewStore[LITE_ID] = liteProfile();
-reviewStore[PRO_ID] = proProfile();
+
+
+function seedReviewStore(): void {
+  reviewStore[LITE_ID] = liteProfile();
+  reviewStore[PRO_ID] = proProfile();
+}
+
+seedReviewStore();
+
+
+export function resetReviewState(): void {
+  for (const key of Object.keys(reviewStore)) delete reviewStore[key];
+  seedReviewStore();
+}
 
 function recordsFor(userId: string): UserReviews {
   return reviewStore[userId] ?? {};

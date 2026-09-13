@@ -86,9 +86,18 @@ const INITIAL: Record<string, Snapshot> = {
   }),
 };
 
-const state: Record<string, Snapshot> = Object.fromEntries(
-  Object.entries(INITIAL).map(([id, s]) => [id, structuredClone(s)]),
-);
+
+function initialProgressState(): Record<string, Snapshot> {
+  return Object.fromEntries(Object.entries(INITIAL).map(([id, s]) => [id, structuredClone(s)]));
+}
+
+const state: Record<string, Snapshot> = initialProgressState();
+
+
+export function resetProgressState(): void {
+  for (const key of Object.keys(state)) delete state[key];
+  Object.assign(state, initialProgressState());
+}
 
 function fallback(): Snapshot {
   return {

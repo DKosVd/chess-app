@@ -81,6 +81,13 @@ interface KindAxis {
 
 const axesByUser: Record<string, Partial<Record<DrillKind, KindAxis>>> = {};
 
+
+export function resetDrillState(): void {
+  for (const key of Object.keys(seenByUser)) delete seenByUser[key];
+  for (const key of Object.keys(stormByUser)) delete stormByUser[key];
+  for (const key of Object.keys(axesByUser)) delete axesByUser[key];
+}
+
 const ALL_KINDS: readonly DrillKind[] = ['EVAL', 'GUESS', 'QUIET', 'STORM'];
 
 
