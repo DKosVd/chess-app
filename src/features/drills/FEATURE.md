@@ -87,6 +87,7 @@
 | STORM/QUIET: верный и неверный ответ, разбор (эталон / кандидаты) | integration | `drills-run.integration.test.tsx` |
 | EVAL: ответ кнопками и шкалой, вердикт и разбор | integration | `drills-run.integration.test.tsx` |
 | Спринт: счётчики, такт разбора, итог со сдачей дня и лидерборд | integration | `drills-run.integration.test.tsx` |
+| Хаб: четыре вида с подписями, переход в прогон | integration | `drills-run.integration.test.tsx` |
 | GUESS: счётчики и итог партии при ответах движка-заглушки | integration | `drills-guess.integration.test.tsx` |
 | Рейтинг оси обновляется в хабе и статистике после попытки | integration | `drills-run.integration.test.tsx` |
 

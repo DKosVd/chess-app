@@ -156,7 +156,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Каркас тестов | — | `src/test/harness.integration.test.tsx` |
 | Челлендж | `src/features/challenge/FEATURE.md` | `challenge-run.integration.test.tsx` |
 | Ревью | `src/features/review/FEATURE.md` | `review-flow.integration.test.tsx` |
-| Дриллы | `src/features/drills/FEATURE.md` | — (итерация тестов впереди) |
+| Дриллы | `src/features/drills/FEATURE.md` | `eval.test.ts`, `eval-label.test.ts`, `guess-rating.test.ts`, `guess-verdict.test.ts` (ядра), `drills-run.integration.test.tsx`; GUESS — в работе |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
 итерации: описание → юниты ядер → интеграционные тесты → дописать «Тесты» и

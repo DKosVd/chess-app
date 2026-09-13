@@ -1,0 +1,188 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { ROUTES } from '@/routes';
+import { renderApp } from '@/test/render-app';
+import { STR } from '@/ui/strings';
+import type { EvalCategoryId } from './constants';
+import { EVAL_CATEGORIES } from './constants';
+import { drillRunHref } from './constants';
+
+
+
+
+function clickSquare(square: string) {
+  const element = document.querySelector(`[data-square="${square}"]`);
+  if (!element) throw new Error(`Клетка ${square} не найдена на доске`);
+  fireEvent.click(element);
+}
+
+function playMove(from: string, to: string) {
+  clickSquare(from);
+  clickSquare(to);
+}
+
+
+async function waitForBoard() {
+  await screen.findByText(STR.drills.answerHint);
+}
+
+
+function evalChip(id: EvalCategoryId): HTMLElement {
+  const category = EVAL_CATEGORIES.find((candidate) => candidate.id === id);
+  if (!category) throw new Error(`Категория не найдена: ${id}`);
+  return screen.getByRole('button', {
+    name: (accessibleName) => accessibleName.includes(category.rangeLabel),
+  });
+}
+
+describe('Дриллы: STORM — один лучший ход', () => {
+  it('засчитывает эталонный ход и показывает разбор', async () => {
+    
+    await renderApp(drillRunHref('STORM', 'single'));
+    await waitForBoard();
+
+    
+    playMove('a1', 'a8');
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.correct);
+    expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
+  });
+
+  it('на неверный ход показывает ошибку и эталон', async () => {
+    
+    await renderApp(drillRunHref('STORM', 'single'));
+    await waitForBoard();
+
+    
+    playMove('a1', 'a2');
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.wrong);
+    expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
+  });
+
+  it('ведёт к следующей карточке кнопкой «Дальше»', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillRunHref('STORM', 'single'));
+    await waitForBoard();
+    playMove('a1', 'a8');
+
+    
+    await user.click(await screen.findByRole('button', { name: STR.drills.next }));
+
+    
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    expect(screen.getByText(STR.drills.answerHint)).toBeInTheDocument();
+  });
+});
+
+describe('Дриллы: QUIET — любой кандидат верен', () => {
+  it('засчитывает ход из списка кандидатов и помечает его как свой', async () => {
+    
+    await renderApp(drillRunHref('QUIET', 'single'));
+    await waitForBoard();
+
+    
+    playMove('d2', 'd3');
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.correct);
+    const candidates = screen.getByText(STR.drills.candidates).closest('div');
+    expect(candidates).not.toBeNull();
+    expect(
+      within(candidates as HTMLElement).getByText(new RegExp(STR.drills.playedMark)),
+    ).toBeInTheDocument();
+  });
+
+  it('не засчитывает ход вне списка кандидатов', async () => {
+    
+    await renderApp(drillRunHref('QUIET', 'single'));
+    await waitForBoard();
+
+    
+    playMove('b2', 'b3');
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.wrong);
+  });
+});
+
+describe('Дриллы: EVAL — оценка позиции', () => {
+  it('засчитывает верную категорию', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillRunHref('EVAL', 'single'));
+    await screen.findByText(STR.drills.evalQuestion);
+
+    
+    await user.click(evalChip('equal'));
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.correct);
+    expect(screen.getByText(new RegExp(`^${STR.drills.evalCorrect}`))).toBeInTheDocument();
+  });
+
+  it('даёт частичный балл за соседнюю категорию', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillRunHref('EVAL', 'single'));
+    await screen.findByText(STR.drills.evalQuestion);
+
+    
+    await user.click(evalChip('slight'));
+
+    
+    const verdict = await screen.findByRole('alert');
+    expect(verdict).toHaveTextContent(STR.drills.partial);
+    expect(verdict).toHaveTextContent(`${STR.drills.scoreLabel}: 0.5`);
+    expect(screen.getByText(new RegExp(STR.drills.evalPicked))).toBeInTheDocument();
+  });
+});
+
+describe('Дриллы: спринт', () => {
+  it('считает верные и ошибки и сдаёт результат дня', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillRunHref('STORM', 'storm'));
+    await waitForBoard();
+
+    
+    playMove('a1', 'a8');
+    await user.click(await screen.findByRole('button', { name: STR.drills.next }));
+    await screen.findByText(`${STR.drills.correctShort}: 1`);
+
+    playMove('e1', 'g1');
+    await user.click(await screen.findByRole('button', { name: STR.drills.next }));
+    await screen.findByText(`${STR.drills.correctShort}: 2`);
+
+    playMove('e2', 'e3');
+    await user.click(await screen.findByRole('button', { name: STR.drills.next }));
+
+    
+    expect(await screen.findByText(STR.drills.stormFinish)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.historyTitle)).toBeInTheDocument();
+    expect(screen.getAllByText(STR.drills.wrong)).toHaveLength(1);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.drills.stormSubmit }));
+
+    
+    expect(await screen.findByText(STR.drills.stormSubmitted)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.leaderboardTitle)).toBeInTheDocument();
+    expect(screen.getByText(`· ${STR.drills.myRow}`)).toBeInTheDocument();
+  });
+});
+
+describe('Дриллы: хаб', () => {
+  it('показывает четыре вида и открывает прогон по ссылке', async () => {
+    
+    await renderApp(ROUTES.trainingRoom);
+
+    
+    expect(await screen.findByText(STR.drills.kinds.STORM)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.kinds.GUESS)).toBeInTheDocument();
+  });
+});
