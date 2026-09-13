@@ -67,7 +67,7 @@ function PositionBoardBody({
     toggleEngine,
     analysisStatus,
     analysisEval,
-    analyzeHandoff,
+    analyzeTarget,
     advanceNow,
   } = usePositionSolve(position, onAttempt, allowEngine);
   const { prefs } = useBoardPrefs();
@@ -145,7 +145,7 @@ function PositionBoardBody({
               </Button>
             )}
             
-            {analyzeHandoff ? <AnalyzeButton {...analyzeHandoff} /> : null}
+            {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}
           </>
         ) : (
           <p

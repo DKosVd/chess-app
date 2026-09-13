@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Position } from '@/api/session';
-import type { AnalysisHandoff } from '@/features/analysis/analysis-handoff';
+import type { AnalysisTarget } from '@/features/analysis/constants';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/position-solver';
 import { useEngineAnalysis } from '@/features/engine/use-engine-analysis';
 import type { EngineAnalysisStatus } from '@/features/engine/use-engine-analysis';
@@ -56,7 +56,7 @@ export function usePositionSolve(
   }, [solved]);
 
   
-  const analyzeHandoff = useMemo<AnalysisHandoff | null>(() => {
+  const analyzeTarget = useMemo<AnalysisTarget | null>(() => {
     if (!pending) return null;
     const sans = solver.moveHistory.map((move) => move.san);
     return sans.length > 0
@@ -71,7 +71,7 @@ export function usePositionSolve(
     toggleEngine,
     analysisStatus: (solved && engineOn ? analysisStatus : 'idle') as EngineAnalysisStatus,
     analysisEval: solved && engineOn ? evaluation : null,
-    analyzeHandoff,
+    analyzeTarget,
     advanceNow,
   };
 }

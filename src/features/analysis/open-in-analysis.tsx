@@ -1,10 +1,7 @@
-import { useCallback } from 'react';
-import { useLocation } from 'wouter';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
-import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { useAnalysisHandoffStore } from './analysis-handoff';
+import { fenHref, pgnHref, type AnalysisTarget } from './constants';
 
 
 export function AnalyzeButton({
@@ -13,34 +10,28 @@ export function AnalyzeButton({
   
   label,
   className,
-}: {
-  fen: string;
-  
-  pgn?: string;
+}: AnalysisTarget & {
   label?: string;
   className?: string;
 }) {
-  const [, navigate] = useLocation();
-  const handOff = useAnalysisHandoffStore((state) => state.handOff);
-
-  const open = useCallback(() => {
-    handOff(pgn ? { fen, pgn } : { fen });
-    navigate(ROUTES.analysis);
-  }, [fen, pgn, handOff, navigate]);
-
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      onClick={open}
+    <a
+      href={pgn ? pgnHref(pgn) : fenHref(fen)}
+      
+      
+      target="_blank"
+      rel="noopener"
       title={STR.analysisBoard.openHint}
       
       
       aria-label={label}
-      className={cn('self-start text-xs', className)}
+      className={cn(
+        buttonVariants({ variant: 'ghost', size: 'sm' }),
+        'self-start text-xs',
+        className,
+      )}
     >
       {STR.analysisBoard.openInAnalysis}
-    </Button>
+    </a>
   );
 }

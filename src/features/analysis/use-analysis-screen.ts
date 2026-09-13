@@ -6,10 +6,8 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { treeFromPgnNodes, treeToPgn, type ParsedPgn } from '@/lib/pgn';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
-import { useAnalysisHandoffStore } from './analysis-handoff';
 import {
   fenHref,
-  initialFromHandoff,
   pgnHref,
   readFenParam,
   readInitialPosition,
@@ -52,11 +50,7 @@ export function useAnalysisScreen(): AnalysisScreen {
 
   
   
-  
-  const [initial] = useState<AnalysisInitial>(() => {
-    const handoff = useAnalysisHandoffStore.getState().take();
-    return handoff ? initialFromHandoff(handoff) : readInitialPosition(search);
-  });
+  const [initial] = useState<AnalysisInitial>(() => readInitialPosition(search));
   const game = useAnalysisGame(initial.tree, initial.currentId);
   const { loadPosition, loadTree, rootFen, nodes, tree } = game;
 

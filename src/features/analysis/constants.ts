@@ -4,7 +4,6 @@ import { ARROW_COLORS } from '@/features/board/constants';
 import { ROOT_NODE_ID, createMoveTree, mainlineEndId, type MoveTree } from '@/lib/move-tree';
 import { parsePgn, treeFromPgnNodes } from '@/lib/pgn';
 import { ROUTES } from '@/routes';
-import type { AnalysisHandoff } from './analysis-handoff';
 
 
 
@@ -85,6 +84,7 @@ export function readInitialPosition(search: string): AnalysisInitial {
 }
 
 
-export function initialFromHandoff(handoff: AnalysisHandoff): AnalysisInitial {
-  return initialFromSources(handoff.fen, handoff.pgn ?? null);
+export interface AnalysisTarget {
+  fen: string;
+  pgn?: string;
 }
