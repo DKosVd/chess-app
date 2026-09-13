@@ -81,6 +81,17 @@ export function appendMove(
 }
 
 
+export function appendMoveStrict(
+  tree: MoveTree,
+  parentId: string,
+  move: PlayedMoveData,
+): { tree: MoveTree; nodeId: string } {
+  const added = appendMove(tree, parentId, move);
+  if (!added) throw new Error(`Узел ${parentId} не найден в дереве ходов`);
+  return added;
+}
+
+
 export function childByUci(tree: MoveTree, parentId: string, uci: string): string | null {
   const parent = tree.nodes.get(parentId);
   if (!parent) return null;

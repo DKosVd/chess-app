@@ -12,6 +12,8 @@ const COVERED_CORES = [
   'src/features/engine/uci.ts',
   'src/lib/eval-score.ts',
   'src/lib/move-quality.ts',
+  'src/lib/move-tree.ts',
+  'src/lib/pgn.ts',
   'src/lib/share-link.ts',
 ];
 

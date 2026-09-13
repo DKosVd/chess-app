@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ROOT_NODE_ID,
   appendMove,
+  appendMoveStrict,
   branchIds,
   canPromoteVariation,
   childByUci,
@@ -10,6 +11,7 @@ import {
   mainlineEndId,
   mainlineSans,
   moveListTokens,
+  nodeById,
   nodePath,
   pathSans,
   promoteVariation,
@@ -94,6 +96,54 @@ function hasNoDanglingChildren(tree: MoveTree): boolean {
 }
 
 
+function treeWithoutNode(tree: MoveTree, nodeId: string): MoveTree {
+  const nodes = new Map(tree.nodes);
+  nodes.delete(nodeId);
+  return { ...tree, nodes };
+}
+
+
+function treeWithStaleChild(tree: MoveTree, parentId: string, ghostId = 'ghost'): MoveTree {
+  const nodes = new Map(tree.nodes);
+  const parent = nodes.get(parentId);
+  if (!parent) throw new Error(`нет родителя ${parentId}`);
+  nodes.set(parentId, { ...parent, children: [...parent.children, ghostId] });
+  return { ...tree, nodes };
+}
+
+
+function treeWithDetachedChild(tree: MoveTree, childId: string): MoveTree {
+  const nodes = new Map(tree.nodes);
+  const child = nodes.get(childId);
+  if (!child?.parentId) throw new Error('нужен не корень');
+  const parent = nodes.get(child.parentId);
+  if (!parent) throw new Error('нет родителя');
+  nodes.set(parent.id, {
+    ...parent,
+    children: parent.children.filter((id) => id !== childId),
+  });
+  return { ...tree, nodes };
+}
+
+
+function treeWithOrphanNode(tree: MoveTree, nodeId: string): MoveTree {
+  const nodes = new Map(tree.nodes);
+  const node = nodes.get(nodeId);
+  if (!node) throw new Error(`нет узла ${nodeId}`);
+  nodes.set(nodeId, { ...node, parentId: null });
+  return { ...tree, nodes };
+}
+
+
+function treeWithNullSan(tree: MoveTree, nodeId: string): MoveTree {
+  const nodes = new Map(tree.nodes);
+  const node = nodes.get(nodeId);
+  if (!node) throw new Error(`нет узла ${nodeId}`);
+  nodes.set(nodeId, { ...node, san: null });
+  return { ...tree, nodes };
+}
+
+
 function linearTree() {
   let tree = createMoveTree(ROOT_FEN);
   const e4 = appendMove(tree, ROOT_NODE_ID, play('e4', 'e2e4'))!;
@@ -113,6 +163,24 @@ function blackBranchTree() {
   const c5 = appendMove(tree, e4.nodeId, play('c5', 'c7c5'))!;
   tree = c5.tree;
   return { tree, e5Id: e5.nodeId, c5Id: c5.nodeId };
+}
+
+
+function threeBranchTree() {
+  let tree = createMoveTree(ROOT_FEN);
+  const id: Record<string, string> = {};
+  const put = (san: string, uci: string): void => {
+    const result = appendMove(tree, ROOT_NODE_ID, play(san, uci));
+    if (!result) throw new Error('нет корня');
+    tree = result.tree;
+    id[san] = result.nodeId;
+  };
+
+  put('e4', 'e2e4');
+  put('d4', 'd2d4');
+  put('c4', 'c2c4');
+
+  return { tree, id };
 }
 
 describe('Дерево ходов: структура', () => {
@@ -336,5 +404,188 @@ describe('Дерево ходов: удаление ветки', () => {
     
     expect(removeBranch(tree, ROOT_NODE_ID)).toBeNull();
     expect(removeBranch(tree, 'nope')).toBeNull();
+  });
+});
+
+describe('Дерево ходов: поиск узла и хода', () => {
+  it('узел находится по id, неизвестный id — null', () => {
+    
+    const { tree, id } = scene();
+
+    
+    expect(nodeById(tree, id.Nf3)?.san).toBe('Nf3');
+    expect(nodeById(tree, 'nope')).toBeNull();
+  });
+
+  it('ход ищется среди детей, неизвестный родитель и ход — null', () => {
+    
+    const { tree } = scene();
+
+    
+    expect(childByUci(tree, ROOT_NODE_ID, 'e2e4')).not.toBeNull();
+    expect(childByUci(tree, ROOT_NODE_ID, 'h2h4')).toBeNull();
+    expect(childByUci(tree, 'nope', 'e2e4')).toBeNull();
+  });
+
+  it('добавить ход можно только к существующему узлу', () => {
+    
+    const { tree } = scene();
+
+    
+    expect(appendMove(tree, ROOT_NODE_ID, play('h4', 'h2h4'))).not.toBeNull();
+    expect(appendMove(tree, 'nope', play('h4', 'h2h4'))).toBeNull();
+  });
+
+  it('строгое добавление отказывает только на ошибке вызывающего', () => {
+    
+    const { tree, id } = scene();
+
+    
+    const added = appendMoveStrict(tree, id.Nf3, play('Nc6', 'b8c6'));
+
+    
+    expect(nodeById(added.tree, added.nodeId)?.san).toBe('Nc6');
+    expect(() => appendMoveStrict(tree, 'nope', play('h4', 'h2h4'))).toThrow(/не найден/);
+  });
+
+  it('поддерево и сосед ищутся по существующему узлу', () => {
+    
+    const { tree, id } = scene();
+
+    
+    expect(branchIds(tree, 'nope')).toEqual([]);
+    expect(siblingVariationId(tree, 'nope', 1)).toBeNull();
+    expect(branchIds(tree, id.e4)).toContain(id.e4);
+  });
+});
+
+describe('Дерево ходов: соседняя ветка длиннее', () => {
+  
+  function sceneWithLongerSibling() {
+    let tree = createMoveTree(ROOT_FEN);
+    const id: Record<string, string> = {};
+    const put = (parentId: string, san: string, uci: string): void => {
+      const result = appendMove(tree, parentId, play(san, uci));
+      if (!result) throw new Error(`нет родителя ${parentId}`);
+      tree = result.tree;
+      id[san] = result.nodeId;
+    };
+
+    put(ROOT_NODE_ID, 'e4', 'e2e4');
+    put(ROOT_NODE_ID, 'd4', 'd2d4');
+    put(id.e4, 'e5', 'e7e5');
+    put(id.e5, 'Nf3', 'g1f3');
+    put(id.Nf3, 'Nc6', 'b8c6');
+    put(id.e5, 'Bc4', 'f1c4');
+    put(id.Bc4, 'Bd3', 'f1d3');
+
+    return { tree, id };
+  }
+
+  it('переход встаёт на конец соседней ветки той же глубины', () => {
+    
+    const { tree, id } = sceneWithLongerSibling();
+
+    
+    const neighbour = siblingVariationId(tree, id.Bd3, 1);
+
+    
+    expect(neighbour).toBe(id.Nc6);
+  });
+});
+
+describe('Дерево ходов: битая карта узлов', () => {
+  it('операции над веткой отвечают отказом, а не падают', () => {
+    
+    const { tree, id } = scene();
+    const broken = treeWithoutNode(tree, id.e4);
+
+    
+    expect(canPromoteVariation(broken, id.e5)).toBe(false);
+    expect(promoteVariation(broken, id.e5)).toBeNull();
+    expect(removeBranch(broken, id.e5)).toBeNull();
+    expect(siblingVariationId(broken, id.e5, 1)).toBeNull();
+  });
+
+  it('ветка, которую родитель уже не помнит, даёт null', () => {
+    
+    const { tree, id } = threeBranchTree();
+    const broken = treeWithDetachedChild(tree, id.d4);
+
+    
+    expect(siblingVariationId(broken, id.d4, 1)).toBeNull();
+  });
+
+  it('сосед-призрак не превращается в ход', () => {
+    
+    const { tree, id } = scene();
+    const broken = treeWithStaleChild(treeWithDetachedChild(tree, id.d4), ROOT_NODE_ID);
+
+    
+    const neighbour = siblingVariationId(broken, id.e4, 1);
+
+    
+    expect(neighbour).toBeNull();
+  });
+
+  it('обходы не падают на битых ссылках', () => {
+    
+    const { tree, id } = scene();
+    const ghostFirst = treeWithDetachedChild(treeWithStaleChild(tree, id.e4), id.e5);
+
+    
+    expect(mainlineSans(treeWithoutNode(tree, ROOT_NODE_ID))).toEqual([]);
+    expect(mainlineSans(ghostFirst)).toEqual(['e4']);
+    expect(mainlineEndId(ghostFirst, ROOT_NODE_ID)).toBe(ROOT_NODE_ID);
+    expect(mainlineEndId(ghostFirst, 'nope')).toBe('nope');
+    
+    expect(nodePath(ghostFirst, id.e5).map((node) => node.id)).toEqual([
+      ROOT_NODE_ID,
+      id.e4,
+      id.e5,
+    ]);
+    expect(nodePath(treeWithoutNode(tree, id.e4), id.e5).map((node) => node.id)).toEqual([id.e5]);
+    expect(nodePath(ghostFirst, 'nope')).toEqual([]);
+  });
+
+  it('поддерево считается и при битой ссылке внутри ветки', () => {
+    
+    const { tree, id } = scene();
+    const broken = treeWithStaleChild(tree, id.e4);
+
+    
+    const ids = branchIds(broken, id.e4);
+
+    
+    expect(ids).toContain(id.e4);
+    expect(ids).toContain(id.Nc6);
+    expect(ids).toContain('ghost');
+  });
+
+  it('ссылка на удалённый узел не печатается в списке', () => {
+    
+    const broken = treeWithStaleChild(scene().tree, ROOT_NODE_ID);
+
+    
+    const tokens = moveListTokens(broken);
+
+    
+    expect(tokens.some((token) => token.kind === 'move' && token.nodeId === 'ghost')).toBe(false);
+    expect(render(broken)).toContain('1. e4');
+  });
+
+  it('узел без родителя и ход без SAN в списке не ломают печать', () => {
+    
+    const { tree, id } = scene();
+    const orphan = treeWithNullSan(treeWithOrphanNode(tree, id.e4), id.e4);
+
+    
+    const tokens = moveListTokens(orphan);
+
+    
+    expect(
+      tokens.some((token) => token.kind === 'move' && token.san === '' && token.ply === 1),
+    ).toBe(true);
+    expect(render(orphan)).toBe('1.  e5 2. Nf3 (2. Bc4 Nc6)');
   });
 });

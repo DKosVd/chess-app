@@ -2,9 +2,11 @@ import { Chess, DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { ROOT_NODE_ID, appendMove, createMoveTree, type MoveTree } from './move-tree';
 import {
+  MAX_VARIATION_DEPTH,
   parsePgn,
   pgnFromSans,
   splitPgnGames,
+  stripPgnAnnotations,
   treeFromPgnNodes,
   treeToPgn,
   type PgnMove,
@@ -123,6 +125,25 @@ describe('PGN: разбор', () => {
     expect(pgn.nodes[1]?.variations).toHaveLength(0);
   });
 
+  it('после нелегального хода в вариации добираем скобки до закрывающей', () => {
+    
+    const pgn = parsed('1. e4 e5 (1... c5 2. Nf3 Nf3 Nc6) 2. Nf3');
+
+    
+    expect(pgn.droppedVariations).toBe(1);
+    expect(sansOf(pgn.nodes)).toBe('e4 e5 Nf3');
+    expect(pgn.nodes[1]?.variations).toHaveLength(0);
+  });
+
+  it('вариация до первого хода привязывать не к чему — пропускаем', () => {
+    
+    const pgn = parsed('(1. d4) 1. e4 e5');
+
+    
+    expect(pgn.droppedVariations).toBe(1);
+    expect(sansOf(pgn.nodes)).toBe('e4 e5');
+  });
+
   it('мульти-партийный файл: партии считаются, грузится первая', () => {
     
     const multi = '1. e4 e5 2. Nf3\n\n[Event "second"]\n\n1. d4 d5 2. c4';
@@ -145,6 +166,15 @@ describe('PGN: разбор', () => {
     expect(sansOf(pgn.nodes)).toBe('Rh8+ Kf7');
   });
 
+  it('результат партии заканчивает текст, а не считается ходом', () => {
+    
+    const result = parsed('1. e4 e5 1-0');
+
+    
+    expect(sansOf(result.nodes)).toBe('e4 e5');
+    expect(sansOf(parsed('1. e4 *').nodes)).toBe('e4');
+  });
+
   it.each([
     ['пустой текст', '   ', 'empty'],
     ['нелегальный ход в главной линии', '1. e4 e5 2. Nf3 Nf6 3. Nf3', 'illegalMove'],
@@ -155,6 +185,40 @@ describe('PGN: разбор', () => {
     
     expect(result.ok).toBe(false);
     expect(result.ok ? null : result.error).toBe(error);
+  });
+
+  it('битый FEN в заголовке отклоняется кодом, а не исключением', () => {
+    
+    expect(parsePgn('[FEN "не fen"]\n\n1. e4')).toEqual({ ok: false, error: 'invalidFen' });
+  });
+
+  it('патологическая вложенность вариаций — чистый отказ, а не переполнение стека', () => {
+    
+    const nested = `1. e4 ${'('.repeat(MAX_VARIATION_DEPTH + 2)}1... c5${')'.repeat(
+      MAX_VARIATION_DEPTH + 2,
+    )}`;
+
+    
+    expect(parsePgn(nested)).toEqual({ ok: false, error: 'invalid' });
+  });
+});
+
+describe('PGN: чистка аннотаций', () => {
+  it('комментарии и аннотации убираются, ходы остаются', () => {
+    
+    expect(stripPgnAnnotations('1. e4 { [%eval 0.24] } e5 ; note')).toBe('1. e4 e5');
+  });
+
+  it('заголовки позиции сохраняются: без них партия из позиции не соберётся', () => {
+    
+    const fromPosition = '[SetUp "1"]\n[FEN "4k3/8/8/8/8/8/8/4K2R w K - 0 1"]\n\n1. Rh8+';
+
+    
+    const cleaned = stripPgnAnnotations(fromPosition);
+
+    
+    expect(cleaned).toContain('[FEN "4k3/8/8/8/8/8/8/4K2R w K - 0 1"]');
+    expect(cleaned.trimEnd().endsWith('1. Rh8+')).toBe(true);
   });
 });
 
