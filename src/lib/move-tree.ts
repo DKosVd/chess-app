@@ -91,6 +91,60 @@ export function childByUci(tree: MoveTree, parentId: string, uci: string): strin
 }
 
 
+export function canPromoteVariation(tree: MoveTree, nodeId: string): boolean {
+  const node = tree.nodes.get(nodeId);
+  if (!node || node.parentId === null) return false;
+  const parent = tree.nodes.get(node.parentId);
+  return parent ? parent.children.indexOf(nodeId) > 0 : false;
+}
+
+
+export function promoteVariation(tree: MoveTree, nodeId: string): MoveTree | null {
+  const node = tree.nodes.get(nodeId);
+  if (!node || node.parentId === null) return null;
+  const parent = tree.nodes.get(node.parentId);
+  if (!parent) return null;
+  const index = parent.children.indexOf(nodeId);
+  if (index <= 0) return null;
+  const children = [nodeId, ...parent.children.filter((id) => id !== nodeId)];
+  const nodes = new Map(tree.nodes);
+  nodes.set(parent.id, { ...parent, children });
+  return { ...tree, nodes };
+}
+
+
+export function branchIds(tree: MoveTree, nodeId: string): string[] {
+  const ids: string[] = [];
+  if (!tree.nodes.has(nodeId)) return ids;
+  ids.push(nodeId);
+  
+  for (let index = 0; index < ids.length; index += 1) {
+    const node = tree.nodes.get(ids[index]);
+    if (node) ids.push(...node.children);
+  }
+  return ids;
+}
+
+
+export function removeBranch(
+  tree: MoveTree,
+  nodeId: string,
+): { tree: MoveTree; parentId: string } | null {
+  const node = tree.nodes.get(nodeId);
+  if (!node || node.parentId === null) return null;
+  const parent = tree.nodes.get(node.parentId);
+  if (!parent) return null;
+  const doomed = new Set(branchIds(tree, nodeId));
+  const nodes = new Map(tree.nodes);
+  for (const id of doomed) nodes.delete(id);
+  nodes.set(parent.id, {
+    ...parent,
+    children: parent.children.filter((id) => !doomed.has(id)),
+  });
+  return { tree: { ...tree, nodes }, parentId: parent.id };
+}
+
+
 export function nodePath(tree: MoveTree, nodeId: string): MoveNode[] {
   const path: MoveNode[] = [];
   let node = tree.nodes.get(nodeId) ?? null;

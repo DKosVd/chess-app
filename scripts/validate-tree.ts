@@ -2,6 +2,8 @@
 import {
   ROOT_NODE_ID,
   appendMove,
+  branchIds,
+  canPromoteVariation,
   childByUci,
   childNodes,
   createMoveTree,
@@ -10,6 +12,8 @@ import {
   moveListTokens,
   nodePath,
   pathSans,
+  promoteVariation,
+  removeBranch,
   siblingVariationId,
 } from '../src/lib/move-tree.ts';
 
@@ -163,6 +167,127 @@ check(
 );
 check('цикл вперёд', siblingVariationId(blackBranch, bE5!.nodeId, 1) === bC5!.nodeId);
 check('цикл назад', siblingVariationId(blackBranch, bC5!.nodeId, -1) === bE5!.nodeId);
+
+
+
+function menuTree() {
+  let current = createMoveTree('root');
+  const id: Record<string, string> = {};
+  const put = (parentId: string, san: string, uci: string): void => {
+    const result = appendMove(current, parentId, play(san, uci));
+    if (!result) throw new Error(`нет родителя ${parentId}`);
+    current = result.tree;
+    id[san] = result.nodeId;
+  };
+  put(ROOT_NODE_ID, 'e4', 'e2e4');
+  put(ROOT_NODE_ID, 'd4', 'd2d4');
+  put(id.e4, 'e5', 'e7e5');
+  put(id.e5, 'Nf3', 'g1f3');
+  put(id.e5, 'Bc4', 'f1c4');
+  return { tree: current, id };
+}
+
+
+function noDanglingChildren(tree: ReturnType<typeof createMoveTree>): boolean {
+  for (const node of tree.nodes.values()) {
+    if (node.children.some((childId) => !tree.nodes.has(childId))) return false;
+  }
+  return true;
+}
+
+const menu = menuTree();
+check('главную повышать нечего', canPromoteVariation(menu.tree, menu.id.e4) === false);
+check('вариацию повысить можно', canPromoteVariation(menu.tree, menu.id.d4) === true);
+check('корень не повышается', canPromoteVariation(menu.tree, ROOT_NODE_ID) === false);
+check('повышение главной — null', promoteVariation(menu.tree, menu.id.e4) === null);
+check('повышение корня — null', promoteVariation(menu.tree, ROOT_NODE_ID) === null);
+check('повышение неизвестного узла — null', promoteVariation(menu.tree, 'nope') === null);
+
+const promotedRoot = promoteVariation(menu.tree, menu.id.d4)!;
+check(
+  'повышенный стал первым ребёнком',
+  promotedRoot.nodes.get(ROOT_NODE_ID)?.children[0] === menu.id.d4,
+);
+check('узлов не потеряли', promotedRoot.nodes.size === menu.tree.nodes.size);
+check(
+  'прежняя главная осталась вариацией',
+  childByUci(promotedRoot, ROOT_NODE_ID, 'e2e4') === menu.id.e4,
+);
+check(
+  'главная линия — новая',
+  mainlineSans(promotedRoot).join(' ') === 'd4',
+  mainlineSans(promotedRoot).join(' '),
+);
+check(
+  'PGN-раскладка после повышения',
+  render(promotedRoot) === '1. d4 (1. e4 e5 2. Nf3 (2. Bc4))',
+  render(promotedRoot),
+);
+check('повышенный уже главный', canPromoteVariation(promotedRoot, menu.id.d4) === false);
+
+
+const promotedInner = promoteVariation(menu.tree, menu.id.Bc4)!;
+check(
+  'внутри ветки: порядок детей',
+  promotedInner.nodes.get(menu.id.e5)?.children.join(',') === `${menu.id.Bc4},${menu.id.Nf3}`,
+);
+check(
+  'внутри ветки: корень не тронут',
+  promotedInner.nodes.get(ROOT_NODE_ID)?.children.join(',') === `${menu.id.e4},${menu.id.d4}`,
+);
+check(
+  'внутри ветки: главная линия списка',
+  render(promotedInner) === '1. e4 (1. d4) 1... e5 2. Bc4 (2. Nf3)',
+  render(promotedInner),
+);
+check(
+  'прочие дети сохранили порядок',
+  promotedInner.nodes.get(menu.id.e5)?.children[1] === menu.id.Nf3,
+);
+
+
+const del = menuTree();
+check('корень не удаляется', removeBranch(del.tree, ROOT_NODE_ID) === null);
+check('неизвестный узел не удаляется', removeBranch(del.tree, 'nope') === null);
+check(
+  'поддерево узла целиком',
+  branchIds(del.tree, del.id.e4).length === 4,
+  String(branchIds(del.tree, del.id.e4).length),
+);
+check('поддерево листа — один узел', branchIds(del.tree, del.id.Bc4).length === 1);
+
+const removedMain = removeBranch(del.tree, del.id.e4)!;
+check('удалён узел вместе с потомками', removedMain.tree.nodes.size === del.tree.nodes.size - 4);
+check(
+  'родитель потерял ветку',
+  removedMain.tree.nodes.get(ROOT_NODE_ID)?.children.join(',') === del.id.d4,
+);
+check('вид — на родителя удалённого', removedMain.parentId === ROOT_NODE_ID);
+check('главной стала соседняя ветка', mainlineSans(removedMain.tree).join(' ') === 'd4');
+check('нет висячих ссылок', noDanglingChildren(removedMain.tree));
+
+const removedVariation = removeBranch(del.tree, del.id.Bc4)!;
+check(
+  'лист удалён из родителя',
+  removedVariation.tree.nodes.get(del.id.e5)?.children.join(',') === del.id.Nf3,
+);
+check('вид — на родителя удалённого листа', removedVariation.parentId === del.id.e5);
+check('главная линия не тронута', mainlineSans(removedVariation.tree).join(' ') === 'e4 e5 Nf3');
+check(
+  'список после удаления листа',
+  render(removedVariation.tree) === '1. e4 (1. d4) 1... e5 2. Nf3',
+  render(removedVariation.tree),
+);
+
+const removedFirstChild = removeBranch(del.tree, del.id.Nf3)!;
+check(
+  'главной стал следующий ребёнок',
+  mainlineSans(removedFirstChild.tree).join(' ') === 'e4 e5 Bc4',
+);
+check('ids не переиспользуются', removedFirstChild.tree.nextId === del.tree.nextId);
+const afterRemove = appendMove(removedFirstChild.tree, del.id.e5, play('Bb5', 'f1b5'))!;
+check('новый ход получает свежий id', !removedFirstChild.tree.nodes.has(afterRemove.nodeId));
+check('нет висячих ссылок после удаления', noDanglingChildren(removedFirstChild.tree));
 
 if (failed === 0) {
   console.log('Дерево ходов: все проверки пройдены');
