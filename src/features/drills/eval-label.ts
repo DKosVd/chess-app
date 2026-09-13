@@ -1,6 +1,6 @@
 import { formatEvaluation } from '@/lib/format-eval';
 import { STR } from '@/ui/strings';
-import type { EvalCategory } from './constants';
+import { EVAL_CATEGORIES, type EvalCategory, type EvalCategoryId } from './constants';
 
 
 
@@ -16,6 +16,29 @@ export function evalCategoryLabel(category: EvalCategory, sideToMove: 'w' | 'b')
   const better: 'w' | 'b' = category.side === 'mover' ? sideToMove : sideToMove === 'w' ? 'b' : 'w';
   const side = better === 'w' ? STR.drills.sideWhite : STR.drills.sideBlack;
   return `${phrase} ${side}`;
+}
+
+
+const OPPOSITE_CATEGORY_ID: Record<EvalCategoryId, EvalCategoryId> = {
+  losing: 'winning',
+  bigOpp: 'bigEdge',
+  slightOpp: 'slight',
+  equal: 'equal',
+  slight: 'slightOpp',
+  bigEdge: 'bigOpp',
+  winning: 'losing',
+};
+
+
+export function evalCategoryDisplay(
+  category: EvalCategory,
+  sideToMove: 'w' | 'b',
+): { symbol: string; rangeLabel: string } {
+  if (sideToMove === 'w') return { symbol: category.symbol, rangeLabel: category.rangeLabel };
+  const opposite = EVAL_CATEGORIES.find((c) => c.id === OPPOSITE_CATEGORY_ID[category.id]);
+  return opposite
+    ? { symbol: opposite.symbol, rangeLabel: opposite.rangeLabel }
+    : { symbol: category.symbol, rangeLabel: category.rangeLabel };
 }
 
 

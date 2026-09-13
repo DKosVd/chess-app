@@ -7,7 +7,7 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { EVAL_CATEGORIES, type EvalCategoryId } from './constants';
-import { evalCategoryLabel } from './eval-label';
+import { evalCategoryDisplay, evalCategoryLabel } from './eval-label';
 import { GameMeta } from './game-meta';
 import { answerScore, drillVerdict } from './drill-verdict';
 import { DrillSolution } from './drill-solution';
@@ -35,13 +35,16 @@ function EvalChoices({
       <div className="flex flex-col gap-1.5">
         {EVAL_CATEGORIES.map((category) => {
           const label = evalCategoryLabel(category, sideToMove);
+          
+          
+          const shown = evalCategoryDisplay(category, sideToMove);
           const isPicked = picked === category.id;
           return (
             <button
               key={category.id}
               type="button"
               disabled={disabled}
-              aria-label={`${category.symbol} ${label}, ${category.rangeLabel}`}
+              aria-label={`${shown.symbol} ${label}, ${shown.rangeLabel}`}
               aria-pressed={isPicked}
               onClick={() => onPick(category.id)}
               className={cn(
@@ -53,10 +56,10 @@ function EvalChoices({
               )}
             >
               <span className="text-sm">
-                <span className="font-mono">{category.symbol}</span> {label}
+                <span className="font-mono">{shown.symbol}</span> {label}
               </span>
               <span className="tabular font-mono text-[11px] text-ink-faint">
-                {category.rangeLabel}
+                {shown.rangeLabel}
               </span>
             </button>
           );

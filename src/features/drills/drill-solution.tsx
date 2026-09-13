@@ -6,7 +6,12 @@ import { moveQualityOf } from '@/lib/move-quality';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
 import { EVAL_CATEGORIES } from './constants';
-import { capitalizeFirst, evalCategoryLabel, evalValueLabel } from './eval-label';
+import {
+  capitalizeFirst,
+  evalCategoryDisplay,
+  evalCategoryLabel,
+  evalValueLabel,
+} from './eval-label';
 import { evalCategoryOf } from './eval';
 import type { DrillAnswer } from './use-drill-solver';
 
@@ -100,17 +105,21 @@ export function DrillSolution({
     const sideToMove = turnOf(item.fen ?? '');
     const category = evalCategoryOf(item.evaluation ?? 0);
     const picked = answer.picked ? EVAL_CATEGORIES.find((c) => c.id === answer.picked) : null;
+    
+    const shown = evalCategoryDisplay(category, sideToMove);
+    const shownPicked = picked ? evalCategoryDisplay(picked, sideToMove) : null;
     return (
       <div className="flex flex-col gap-1.5">
         <p className="text-sm text-ink-muted">
-          {STR.drills.evalCorrect}: <span className="font-mono text-ink">{category.symbol}</span>{' '}
+          {STR.drills.evalCorrect}: <span className="font-mono text-ink">{shown.symbol}</span>{' '}
           <span className="text-xs">
             {capitalizeFirst(evalCategoryLabel(category, sideToMove))}
           </span>
         </p>
         {picked && picked.id !== category.id ? (
           <p className="text-sm text-ink-muted">
-            {STR.drills.evalPicked}: <span className="font-mono text-ink">{picked.symbol}</span>{' '}
+            {STR.drills.evalPicked}:{' '}
+            <span className="font-mono text-ink">{shownPicked?.symbol}</span>{' '}
             <span className="text-xs">
               {capitalizeFirst(evalCategoryLabel(picked, sideToMove))}
             </span>
