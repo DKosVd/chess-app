@@ -191,7 +191,6 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   const {
     fen,
     phase,
-    feedback,
     expectedSan,
     squareStyles,
     makeDrop,
@@ -234,19 +233,21 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
         <p className="tabular text-sm text-ink-faint">
           {STR.challenge.title} · {puzzleIndex + 1} {STR.challenge.puzzleOf} {total}
         </p>
-        {feedback === 'wrong' && !failed && (
-          <p role="alert" className="text-sm text-danger">
-            {STR.challenge.wrongText}
-          </p>
-        )}
         {solved && (
-          <p className="rounded-md border border-border-strong bg-success/10 px-3 py-2 text-sm font-medium text-success">
+          
+          <p
+            role="status"
+            className="rounded-md border border-border-strong bg-success/10 px-3 py-2 text-sm font-medium text-success"
+          >
             {STR.challenge.correctText}
           </p>
         )}
         {failed && (
           <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-danger/10 px-3 py-2 text-sm">
-            <p className="font-medium text-danger">{STR.challenge.wrongText}</p>
+            
+            <p role="alert" className="font-medium text-danger">
+              {STR.challenge.wrongText}
+            </p>
             {expectedSan && (
               <p className="text-ink">
                 {STR.challenge.correctMove}: <span className="font-mono">{expectedSan}</span>

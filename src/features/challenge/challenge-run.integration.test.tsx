@@ -67,7 +67,8 @@ describe('Челлендж: прохождение', () => {
     playMove('f7', 'g7');
 
     
-    expect(screen.getByText(STR.challenge.correctText)).toBeInTheDocument();
+    const announced = screen.getAllByRole('status').map((element) => element.textContent ?? '');
+    expect(announced).toContain(STR.challenge.correctText);
     expectScore(1, 0);
   });
 
@@ -80,7 +81,7 @@ describe('Челлендж: прохождение', () => {
     playMove('f7', 'f6');
 
     
-    expect(screen.getByText(STR.challenge.wrongText)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.challenge.wrongText);
     expect(screen.getByText(new RegExp(STR.challenge.correctMove))).toHaveTextContent('Qg7#');
     expectScore(0, 1);
   });
