@@ -3,14 +3,12 @@ import { Link, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
-import type { CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
-import { useAuthStore } from '@/features/auth/auth-store';
+import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
 import { useTier } from '@/features/profile/use-profile';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
-import { useCourse, useCourseProgress } from '@/features/catalog/use-course';
+import { useCourse } from '@/features/catalog/use-course';
 import { isPremiumVisible } from '@/features/catalog/use-catalog';
-import type { VariationTraining } from '@/features/catalog/course-progress-cache';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -156,14 +154,14 @@ function CourseProgressBar({ trained, total }: { trained: number; total: number 
 
 function VariationRowItem({
   variation,
-  training,
+  progress,
   onTrain,
 }: {
   variation: VariationRow;
-  training: VariationTraining | undefined;
+  progress: VariationProgress | undefined;
   onTrain: () => void;
 }) {
-  const trained = Boolean(training && training.trainedCount > 0);
+  const trained = (progress?.trainedCount ?? 0) > 0;
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2.5">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -180,7 +178,7 @@ function VariationRowItem({
           )}
         >
           {trained ? STR.course.statusTrained : STR.course.statusNew}
-          {trained && training ? ` · ${training.trainedCount}` : ''}
+          {trained && progress ? ` · ${progress.trainedCount}` : ''}
         </span>
         <Button size="sm" type="button" onClick={onTrain}>
           {STR.course.train}
@@ -197,7 +195,7 @@ function CourseVariations({
   onTrain,
 }: {
   course: CoursePage;
-  courseProgress: Record<string, VariationTraining>;
+  courseProgress: Record<string, VariationProgress>;
   onTrain: (variationId: string) => void;
 }) {
   return (
@@ -215,7 +213,7 @@ function CourseVariations({
               <VariationRowItem
                 key={variation.id}
                 variation={{ ...variation, chapterId: chapter.id, chapterTitle: chapter.title }}
-                training={courseProgress[variation.id]}
+                progress={courseProgress[variation.id]}
                 onTrain={() => onTrain(variation.id)}
               />
             ))}
@@ -230,11 +228,10 @@ function CourseVariations({
 function CourseBody() {
   const [match, params] = useRoute(ROUTES.course);
   const courseId = match ? params?.id : undefined;
-  const userId = useAuthStore((s) => s.user?.id ?? null);
   const tier = useTier();
 
-  const { course, isLoading, isError, notFound } = useCourse(courseId);
-  const progress = useCourseProgress(userId ?? undefined, courseId ?? '');
+  const { course, progressByVariation, isLoading, isError, notFound, refetch } =
+    useCourse(courseId);
 
   const [activeVariationId, setActiveVariationId] = useState<string | null>(null);
 
@@ -248,10 +245,6 @@ function CourseBody() {
     [course],
   );
   const activeVariation = variations.find((v) => v.id === activeVariationId) ?? null;
-  const trainedCount = useMemo(
-    () => Object.values(progress.courseProgress).filter((t) => t.trainedCount > 0).length,
-    [progress.courseProgress],
-  );
 
   if (isLoading) return <RouteLoading />;
 
@@ -279,20 +272,24 @@ function CourseBody() {
           <p className="text-sm text-ink-muted">{course.description}</p>
         </div>
         <CourseMeta course={course} />
-        <CourseProgressBar trained={trainedCount} total={variations.length} />
+        <CourseProgressBar trained={course.progress.learned} total={course.progress.total} />
       </div>
 
       {activeVariation ? (
         <MoveTrainer
           key={activeVariation.id}
           variation={activeVariation}
-          onComplete={(result) => progress.recordTrained(activeVariation.id, result.perfect)}
+          
+          
+          onComplete={() => {
+            void refetch();
+          }}
           onExit={() => setActiveVariationId(null)}
         />
       ) : (
         <CourseVariations
           course={course}
-          courseProgress={progress.courseProgress}
+          courseProgress={progressByVariation}
           onTrain={setActiveVariationId}
         />
       )}

@@ -1,16 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import type { VariationProgress } from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { isPremiumVisible } from './use-catalog';
-import {
-  persistCourseProgress,
-  readCourseProgressCache,
-  type CourseProgressCache,
-  type VariationTraining,
-} from './course-progress-cache';
 import { catalogCourseQueryOptions } from './queries';
 
 
@@ -25,45 +20,20 @@ export function useCourse(id: string | undefined) {
   const course = query.data;
   const gated = Boolean(course && !isPremiumVisible(tier, course.premium));
 
+  
+  const progressByVariation = useMemo(() => {
+    const map: Record<string, VariationProgress> = {};
+    for (const item of course?.progress.variations ?? []) map[item.variationId] = item;
+    return map;
+  }, [course]);
+
   return {
     course,
+    progressByVariation,
     isLoading: query.isLoading,
     isError: Boolean(query.isError) && !notFound,
     notFound,
     gated,
-  };
-}
-
-
-export function useCourseProgress(userId: string | undefined, courseId: string) {
-  const [cache, setCache] = useState<CourseProgressCache>(() => readCourseProgressCache(userId));
-
-  const recordTrained = useCallback(
-    (variationId: string, perfect: boolean) => {
-      setCache((prev) => {
-        const prevTraining = prev[courseId]?.[variationId];
-        const nextTraining: VariationTraining = {
-          trainedCount: (prevTraining?.trainedCount ?? 0) + 1,
-          lastTrainedAt: new Date().toISOString(),
-          lastPerfect: perfect,
-        };
-        const next: CourseProgressCache = {
-          ...prev,
-          [courseId]: {
-            ...prev[courseId],
-            [variationId]: nextTraining,
-          },
-        };
-        persistCourseProgress(userId ?? '', next);
-        return next;
-      });
-    },
-    [userId, courseId],
-  );
-
-  return {
-    
-    courseProgress: cache[courseId] ?? {},
-    recordTrained,
+    refetch: query.refetch,
   };
 }

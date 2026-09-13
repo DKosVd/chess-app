@@ -2,10 +2,10 @@ import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
-import type { Idea, MasterGameSummary } from '@/api/catalog';
+import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { courseColorLabel, courseHref, courseKindLabel } from '@/features/catalog/constants';
-import { useCatalogCourses, type CatalogCourseRow } from '@/features/catalog/use-catalog';
+import { useCatalogCourses } from '@/features/catalog/use-catalog';
 import {
   useCatalogTab,
   useGamesSection,
@@ -74,10 +74,11 @@ function CatalogTabBar({
 }
 
 
-function CourseCardItem({ course }: { course: CatalogCourseRow }) {
+function CourseCardItem({ course }: { course: CourseCard }) {
   const kindLabel = courseKindLabel(course.kind);
   const colorLabel = courseColorLabel(course.color);
-  const percent = Math.round((course.trainedCount / course.variationCount) * 100);
+  
+  const percent = Math.round(course.progressPercent);
 
   return (
     <Card className="flex flex-col">
@@ -101,9 +102,7 @@ function CourseCardItem({ course }: { course: CatalogCourseRow }) {
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between text-xs">
             <span className="text-ink-muted">{STR.catalog.card.trained}</span>
-            <span className="tabular text-ink-faint">
-              {course.trainedCount} / {course.variationCount}
-            </span>
+            <span className="tabular text-ink-faint">{percent}%</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
             <div

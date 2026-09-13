@@ -12,7 +12,10 @@ const gamesById = new Map<string, MasterGame>(MASTER_GAMES.map((g) => [g.id, g])
 
 
 export function listCourseCards(): CourseCard[] {
-  return CATALOG_COURSE_CARDS.filter((c) => c.status === 'PUBLISHED');
+  return CATALOG_COURSE_CARDS.filter((c) => c.status === 'PUBLISHED').map((card) => ({
+    ...card,
+    progressPercent: pagesById.get(card.id)?.progress.percent ?? card.progressPercent,
+  }));
 }
 
 
