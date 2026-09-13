@@ -6,7 +6,7 @@ import { moveQualityOf } from '@/lib/move-quality';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
 import { EVAL_CATEGORIES } from './constants';
-import { capitalizeFirst, evalCategoryLabel } from './eval-label';
+import { capitalizeFirst, evalCategoryLabel, evalValueLabel } from './eval-label';
 import { evalCategoryOf } from './eval';
 import type { DrillAnswer } from './use-drill-solver';
 
@@ -118,7 +118,9 @@ export function DrillSolution({
         ) : null}
         <p className="text-sm text-ink-muted">
           {STR.drills.evalValue}:{' '}
-          <span className="tabular text-ink">{formatEvaluation(item.evaluation ?? 0)}</span>
+          <span className="tabular text-ink">
+            {evalValueLabel(item.evaluation ?? 0, sideToMove)}
+          </span>
           {item.bestMove ? (
             <>
               {' · '}
