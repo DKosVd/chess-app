@@ -1,7 +1,8 @@
+import { useMemo } from 'react';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EnginePanel } from '@/features/analysis/engine-panel';
 import { EvalBarHorizontal, EvalBarVertical } from '@/features/analysis/eval-bar';
-import { MoveList } from '@/features/analysis/move-list';
+import { MoveList, type MoveListMenu } from '@/features/analysis/move-list';
 import { MoveNav } from '@/features/analysis/nav-controls';
 import { PositionInput } from '@/features/analysis/position-input';
 import { useAnalysisScreen } from '@/features/analysis/use-analysis-screen';
@@ -27,6 +28,16 @@ function AnalysisHeader() {
 
 function AnalysisBody() {
   const { board, game, position, engine, quality } = useAnalysisScreen();
+
+  
+  const menu: MoveListMenu = useMemo(
+    () => ({
+      canPromote: game.canPromote,
+      onPromote: game.promoteAt,
+      onRemove: game.removeAt,
+    }),
+    [game.canPromote, game.promoteAt, game.removeAt],
+  );
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-6">
@@ -93,6 +104,8 @@ function AnalysisBody() {
             qualities={quality}
             currentId={game.currentId}
             onJump={game.jumpTo}
+            menu={menu}
+            focus={game.focus}
           />
           
           {engine.settings.enabled && game.nodes.length > 0 ? (

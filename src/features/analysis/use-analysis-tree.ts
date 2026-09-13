@@ -3,17 +3,26 @@ import { play as playOnFen, turnOf, type Side } from '@/features/board/chess-uti
 import {
   ROOT_NODE_ID,
   appendMove,
+  canPromoteVariation,
   childByUci,
   childNodes,
   createMoveTree,
   mainlineEndId,
   moveListTokens,
   nodePath,
+  promoteVariation,
+  removeBranch,
   siblingVariationId,
   type MoveListToken,
   type MoveNode,
   type MoveTree,
 } from '@/lib/move-tree';
+
+
+export interface FocusRequest {
+  
+  nodeId: string | null;
+}
 
 
 export interface AnalysisTreeState {
@@ -45,6 +54,14 @@ export interface AnalysisTreeState {
   toEnd: () => void;
   
   toVariation: (direction: 1 | -1) => void;
+  
+  canPromote: (nodeId: string) => boolean;
+  
+  promoteAt: (nodeId: string) => void;
+  
+  removeAt: (nodeId: string) => void;
+  
+  focus: FocusRequest | null;
   loadPosition: (fen: string) => void;
   
   loadTree: (tree: MoveTree, currentId?: string) => void;
@@ -53,6 +70,7 @@ export interface AnalysisTreeState {
 interface TreeState {
   tree: MoveTree;
   currentId: string;
+  focus: FocusRequest | null;
 }
 
 export function useAnalysisTree(
@@ -63,6 +81,7 @@ export function useAnalysisTree(
   const [state, setState] = useState<TreeState>(() => ({
     tree: initialTree,
     currentId: initialCurrentId,
+    focus: null,
   }));
   const { tree, currentId } = state;
 
@@ -113,6 +132,33 @@ export function useAnalysisTree(
     });
   }, []);
 
+  
+  const canPromote = useCallback((nodeId: string) => canPromoteVariation(tree, nodeId), [tree]);
+
+  const promoteAt = useCallback((nodeId: string) => {
+    setState((prev) => {
+      const nextTree = promoteVariation(prev.tree, nodeId);
+      return nextTree ? { ...prev, tree: nextTree } : prev;
+    });
+  }, []);
+
+  const removeAt = useCallback((nodeId: string) => {
+    setState((prev) => {
+      const removed = removeBranch(prev.tree, nodeId);
+      if (!removed) return prev;
+      const { tree: nextTree, parentId } = removed;
+      
+      
+      const nextId = nextTree.nodes.has(prev.currentId) ? prev.currentId : parentId;
+      return {
+        ...prev,
+        tree: nextTree,
+        currentId: nextId,
+        focus: { nodeId: nextId === ROOT_NODE_ID ? null : nextId },
+      };
+    });
+  }, []);
+
   const playUci = useCallback(
     (uci: string): boolean => {
       
@@ -128,7 +174,7 @@ export function useAnalysisTree(
           before: fen,
           after: played.fen,
         });
-        return added ? { tree: added.tree, currentId: added.nodeId } : prev;
+        return added ? { ...prev, tree: added.tree, currentId: added.nodeId } : prev;
       });
       return true;
     },
@@ -137,7 +183,7 @@ export function useAnalysisTree(
 
   
   const loadPosition = useCallback((nextFen: string) => {
-    setState({ tree: createMoveTree(nextFen), currentId: ROOT_NODE_ID });
+    setState({ tree: createMoveTree(nextFen), currentId: ROOT_NODE_ID, focus: null });
   }, []);
 
   
@@ -145,6 +191,7 @@ export function useAnalysisTree(
     setState({
       tree: nextTree,
       currentId: nextCurrentId ?? mainlineEndId(nextTree, ROOT_NODE_ID),
+      focus: null,
     });
   }, []);
 
@@ -168,6 +215,10 @@ export function useAnalysisTree(
     toNext,
     toEnd,
     toVariation,
+    canPromote,
+    promoteAt,
+    removeAt,
+    focus: state.focus,
     loadPosition,
     loadTree,
   };
