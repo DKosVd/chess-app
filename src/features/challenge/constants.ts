@@ -1,0 +1,46 @@
+import type { Position } from '@/api/session';
+import { STR } from '@/ui/strings';
+
+
+
+
+export const CHALLENGE_TIME_LIMIT_SECONDS = 600;
+
+
+export const CHALLENGE_MAX_ERRORS = 3;
+
+
+export type ChallengeFinishReason = 'errors' | 'time' | 'end';
+
+
+export interface ChallengePuzzleResult {
+  
+  puzzle: Position;
+  
+  number: number;
+  result: 'correct' | 'wrong';
+  
+  sans: string[];
+  
+  playedSan: string | null;
+  
+  expectedSan: string | null;
+}
+
+
+export type ChallengePuzzleDetail = Pick<
+  ChallengePuzzleResult,
+  'sans' | 'playedSan' | 'expectedSan'
+>;
+
+
+export function finishReasonText(reason: ChallengeFinishReason): string {
+  if (reason === 'errors') return STR.challenge.reasonErrors;
+  if (reason === 'time') return STR.challenge.reasonTime;
+  return STR.challenge.reasonEnd;
+}
+
+
+export function errorsAreCritical(errors: number): boolean {
+  return errors === CHALLENGE_MAX_ERRORS - 1;
+}

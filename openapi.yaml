@@ -637,7 +637,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ChallengeSet' }
               example:
-                {"date": "2026-09-05", "timeLimitSeconds": 180, "puzzles": [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29", "sideToMove": "w", "category": "TACTICS", "topic": "skewer", "subtopic": "lichess", "tags": ["lichess", "ciPYw", "skewer"], "editorialRating": 1161, "difficulty": 1, "questionTitle": "Lichess ciPYw", "status": "PUBLISHED", "solution": {"rootChildren": [{"id": "p0", "uciMove": "e6e8", "isDecisionPoint": true, "acceptedAlternatives": [], "replyUci": "c8d7", "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": [{"id": "p2", "uciMove": "e8d8", "isDecisionPoint": true, "acceptedAlternatives": [], "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": []}]}]}}]}
+                {"date": "2026-09-05", "timeLimitSeconds": 600, "puzzles": [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29", "sideToMove": "w", "category": "TACTICS", "topic": "skewer", "subtopic": "lichess", "tags": ["lichess", "ciPYw", "skewer"], "editorialRating": 1161, "difficulty": 1, "questionTitle": "Lichess ciPYw", "status": "PUBLISHED", "solution": {"rootChildren": [{"id": "p0", "uciMove": "e6e8", "isDecisionPoint": true, "acceptedAlternatives": [], "replyUci": "c8d7", "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": [{"id": "p2", "uciMove": "e8d8", "isDecisionPoint": true, "acceptedAlternatives": [], "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": []}]}]}}]}
   /challenge/submit:
     post:
       tags: [Challenge]
@@ -2174,7 +2174,9 @@ components:
           type: array
           items: { $ref: '#/components/schemas/PositionResponse' }
           description: Ordered easy → hard. Same SolutionTree as catalog positions; markup and acceptedAlternatives are empty.
-        timeLimitSeconds: { type: integer }
+        timeLimitSeconds:
+          type: integer
+          description: Time limit for the whole set, seconds. The client keeps a 600 s floor and falls back to 600 when the field is missing.
     ChallengeAttempt:
       type: object
       required: [id, date, correct, errors, timeSpentSeconds]

@@ -9,9 +9,18 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import type { Position } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
 import { useTier } from '@/features/profile/use-profile';
+import { ChallengeReview } from '@/features/challenge/challenge-review';
+import {
+  CHALLENGE_MAX_ERRORS,
+  errorsAreCritical,
+  finishReasonText,
+  type ChallengeFinishReason,
+  type ChallengePuzzleDetail,
+  type ChallengePuzzleResult,
+} from '@/features/challenge/constants';
 import { useChallenge } from '@/features/challenge/use-challenge';
 import { useLeaderboard } from '@/features/challenge/use-leaderboard';
-import { useChallengePuzzle } from '@/features/challenge/use-challenge-puzzle';
+import { useChallengePuzzle, type PuzzleResult } from '@/features/challenge/use-challenge-puzzle';
 import type { LeaderboardEntry } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
@@ -175,13 +184,13 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   puzzle: Position;
   puzzleIndex: number;
   total: number;
-  onDone: (result: 'correct' | 'wrong') => void;
+  onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
 }) {
   const {
     fen,
     phase,
     feedback,
-    wrongSan,
+    expectedSan,
     squareStyles,
     makeDrop,
     selectSquare,
@@ -236,9 +245,9 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
         {failed && (
           <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-danger/10 px-3 py-2 text-sm">
             <p className="font-medium text-danger">{STR.challenge.wrongText}</p>
-            {wrongSan && (
+            {expectedSan && (
               <p className="text-ink">
-                {STR.challenge.correctMove}: <span className="font-mono">{wrongSan}</span>
+                {STR.challenge.correctMove}: <span className="font-mono">{expectedSan}</span>
               </p>
             )}
           </div>
@@ -296,7 +305,7 @@ function RunningPanel({
   correct: number;
   errors: number;
   onExpire: () => void;
-  onPuzzleDone: (result: 'correct' | 'wrong') => void;
+  onPuzzleDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
 }) {
   const puzzle = puzzles[index];
   if (!puzzle) return <RouteLoading />;
@@ -308,14 +317,25 @@ function RunningPanel({
           {STR.challenge.title} · {index + 1} {STR.challenge.puzzleOf} {total}
         </p>
         <div className="flex items-center gap-4">
-          <span className="text-sm text-ink-muted">
-            <span className="font-semibold text-success">{correct}</span>
-            <span className="mx-1 text-ink-faint">/</span>
-            <span className="text-danger">{errors}</span>
+          
+          <span className="tabular text-sm text-ink-muted">
+            {STR.challenge.runSolved} <span className="font-semibold text-success">{correct}</span>
+            <span className="mx-1 text-ink-faint">·</span>
+            {STR.challenge.runErrors}{' '}
+            <span className={cn('font-semibold', errors > 0 ? 'text-danger' : 'text-ink-faint')}>
+              {errors}
+            </span>{' '}
+            <span className="text-ink-faint">/ {CHALLENGE_MAX_ERRORS}</span>
           </span>
           <RunningTimer timeLimit={timeLimit} onExpire={onExpire} />
         </div>
       </div>
+
+      {errorsAreCritical(errors) && (
+        <p role="alert" className="text-sm text-warning">
+          {STR.challenge.errorsWarning}
+        </p>
+      )}
 
       <ChallengePuzzle
         key={puzzles[index].id}
@@ -333,6 +353,8 @@ function FinishedPanel({
   correct,
   errors,
   timeSpentSeconds,
+  reason,
+  results,
   alreadyDone,
   leaderboard,
   myUserId,
@@ -340,6 +362,8 @@ function FinishedPanel({
   correct: number;
   errors: number;
   timeSpentSeconds: number | undefined;
+  reason: ChallengeFinishReason | null;
+  results: ChallengePuzzleResult[];
   alreadyDone: boolean;
   leaderboard: LeaderboardEntry[] | undefined;
   myUserId: string | undefined;
@@ -356,6 +380,8 @@ function FinishedPanel({
         <CardContent className="flex flex-col gap-5">
           {typeof timeSpentSeconds === 'number' ? (
             <>
+              
+              {reason && <p className="text-sm font-medium text-ink">{finishReasonText(reason)}</p>}
               <div className="flex flex-wrap gap-3">
                 <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
                   <p className="tabular text-2xl font-semibold text-success">{correct}</p>
@@ -377,6 +403,8 @@ function FinishedPanel({
           ) : (
             <p className="text-sm text-ink-muted">{STR.challenge.alreadyTitle}</p>
           )}
+          
+          {results.length > 0 && <ChallengeReview results={results} />}
         </CardContent>
       </Card>
       <LeaderboardPanel entries={leaderboard} myUserId={myUserId} />
@@ -449,6 +477,8 @@ function ChallengeBody() {
         correct={challenge.attempt?.correct ?? challenge.correct}
         errors={challenge.attempt?.errors ?? challenge.errors}
         timeSpentSeconds={challenge.attempt?.timeSpentSeconds}
+        reason={challenge.reason}
+        results={challenge.results}
         alreadyDone
         leaderboard={leaderboard.data}
         myUserId={userId}

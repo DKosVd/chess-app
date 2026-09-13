@@ -3,6 +3,7 @@ import type { Position, SolutionNode } from '@/api/session';
 import { uciToSan } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
+import type { ChallengePuzzleDetail } from './constants';
 
 export type PuzzlePhase = 'solving' | 'solved' | 'failed';
 export type PuzzleResult = 'correct' | 'wrong';
@@ -13,23 +14,26 @@ function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined
 }
 
 
-export function useChallengePuzzle(position: Position, onDone: (result: PuzzleResult) => void) {
+export function useChallengePuzzle(
+  position: Position,
+  onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void,
+) {
   const game = useChessGame(position.fen);
   const [phase, setPhase] = useState<PuzzlePhase>('solving');
   const [feedback, setFeedback] = useState<'idle' | 'wrong'>('idle');
-  const [wrongSan, setWrongSan] = useState<string | null>(null);
+  const [expectedSan, setExpectedSan] = useState<string | null>(null);
 
   const doneRef = useRef(false);
   const childrenRef = useRef<SolutionNode[]>(position.solution.rootChildren);
 
   const finish = useCallback(
-    (result: PuzzleResult, san?: string | null) => {
+    (result: PuzzleResult, detail: ChallengePuzzleDetail) => {
       if (doneRef.current) return;
       doneRef.current = true;
-      setWrongSan(san ?? null);
+      setExpectedSan(detail.expectedSan);
       setFeedback(result === 'wrong' ? 'wrong' : 'idle');
       setPhase(result === 'correct' ? 'solved' : 'failed');
-      onDone(result);
+      onDone(result, detail);
     },
     [onDone],
   );
@@ -48,7 +52,8 @@ export function useChallengePuzzle(position: Position, onDone: (result: PuzzleRe
         if (!played) return false;
         const expected = childrenRef.current[0]?.uciMove;
         const expectedSan = expected ? uciToSan(fenBefore, expected) : null;
-        finish('wrong', expectedSan);
+        
+        finish('wrong', { sans: game.currentSans(), playedSan: played.san, expectedSan });
         return true;
       }
 
@@ -59,7 +64,7 @@ export function useChallengePuzzle(position: Position, onDone: (result: PuzzleRe
       const children = node.children ?? [];
       const replyUci = node.replyUci ?? null;
       if (children.length === 0 && !replyUci) {
-        finish('correct');
+        finish('correct', { sans: game.currentSans(), playedSan: null, expectedSan: null });
         return true;
       }
       if (replyUci) game.play(replyUci);
@@ -78,7 +83,7 @@ export function useChallengePuzzle(position: Position, onDone: (result: PuzzleRe
     fen: game.fen,
     phase,
     feedback,
-    wrongSan,
+    expectedSan,
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,
     makeMove,

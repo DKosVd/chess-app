@@ -19,6 +19,8 @@ export interface UseChessGameResult {
   
   currentFen: () => string;
   
+  currentSans: () => string[];
+  
   setPosition: (fen: string) => void;
   
   setLine: (fen: string, moves: readonly string[]) => void;
@@ -94,6 +96,9 @@ export function useChessGame(
   const currentFen = useCallback((): string => gameRef.current!.fen(), []);
 
   
+  const currentSans = useCallback((): string[] => gameRef.current!.history(), []);
+
+  
   const truncateTo = useCallback((plies: number): void => {
     const game = gameRef.current;
     if (!game) return;
@@ -137,6 +142,7 @@ export function useChessGame(
     tryMove,
     play,
     currentFen,
+    currentSans,
     setPosition,
     setLine,
     truncateTo,

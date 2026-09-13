@@ -1,0 +1,84 @@
+import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { cn } from '@/lib/cn';
+import { STR } from '@/ui/strings';
+import type { ChallengePuzzleResult } from './constants';
+import { useChallengeReview } from './use-challenge-review';
+
+
+
+
+export function ChallengeReviewHeader() {
+  return (
+    <div className="flex flex-col gap-1">
+      <h3 className="text-lg font-semibold tracking-tight text-ink">{STR.challenge.reviewTitle}</h3>
+      <p className="text-sm text-ink-muted">{STR.challenge.reviewHint}</p>
+    </div>
+  );
+}
+
+
+const VERDICT_CLASS = {
+  solved: 'border-success/30 bg-success/10 text-success',
+  wrong: 'border-danger/30 bg-danger/10 text-danger',
+} as const;
+
+
+function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) {
+  const rows = useChallengeReview(results);
+
+  return (
+    <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto pr-1">
+      {rows.map((row) => (
+        <li
+          key={row.key}
+          className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-2/60 px-3 py-2 text-sm"
+        >
+          <span className="tabular text-xs text-ink-faint">
+            {STR.challenge.puzzle} {row.number}
+          </span>
+          <span
+            className={cn(
+              'rounded-md border px-2 py-0.5 text-xs font-medium',
+              row.wrong ? VERDICT_CLASS.wrong : VERDICT_CLASS.solved,
+            )}
+          >
+            {row.wrong ? STR.challenge.wrongLabel : STR.challenge.solvedLabel}
+          </span>
+          {row.wrong && (
+            <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              {row.playedSan && (
+                <span>
+                  {STR.challenge.reviewYourMove}:{' '}
+                  <span className="font-mono text-ink">{row.playedSan}</span>
+                </span>
+              )}
+              {row.expectedSan && (
+                <span>
+                  {STR.challenge.reviewCorrect}:{' '}
+                  <span className="font-mono text-success">{row.expectedSan}</span>
+                </span>
+              )}
+            </span>
+          )}
+          
+          <AnalyzeButton
+            fen={row.target.fen}
+            pgn={row.target.pgn}
+            label={`${STR.analysisBoard.openInAnalysis} · №${row.number}`}
+            className="ml-auto"
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+
+export function ChallengeReview({ results }: { results: ChallengePuzzleResult[] }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <ChallengeReviewHeader />
+      <ChallengeReviewBody results={results} />
+    </section>
+  );
+}
