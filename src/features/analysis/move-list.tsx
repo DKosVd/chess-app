@@ -81,8 +81,11 @@ const MoveButton = memo(function MoveButton({
           type="button"
           onClick={() => onJump(token.nodeId)}
           aria-current={isCurrent ? 'step' : undefined}
+          
+          aria-haspopup="menu"
           className={cn(
-            'flex items-center gap-1 rounded px-1.5 py-0.5 text-left font-mono text-xs transition-colors',
+            
+            'flex items-center gap-1 rounded px-1.5 py-1 text-left font-mono text-xs transition-colors',
             
             token.depth > 0 ? 'text-ink-faint' : 'text-ink-muted',
             isCurrent ? 'bg-primary/15 text-ink' : 'hover:bg-surface-2 hover:text-ink',
@@ -96,6 +99,8 @@ const MoveButton = memo(function MoveButton({
       </ContextMenuTrigger>
 
       <ContextMenuContent
+        
+        aria-label={`${STR.analysisBoard.moveMenuTitle} · ${token.san}`}
         onCloseAutoFocus={(event) => {
           
           
