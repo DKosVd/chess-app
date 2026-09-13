@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizeFen } from '@/features/board/chess-utils';
 import { parsePgn, type PgnErrorId, type ParsedPgn } from '@/lib/pgn';
+import { linkFits } from '@/lib/share-link';
 import { STR } from '@/ui/strings';
 import { ANALYSIS_START_FEN } from './constants';
 
@@ -150,7 +151,15 @@ export function useAnalysisPosition({
 
   const copyFen = useCallback(() => copy('fen', fen), [copy, fen]);
   const copyPgn = useCallback(() => copy('pgn', pgn), [copy, pgn]);
-  const copyLink = useCallback(() => copy('link', onCopyLink()), [copy, onCopyLink]);
+  const copyLink = useCallback(() => {
+    
+    
+    if (!linkFits(pgn)) {
+      setError(STR.analysisBoard.linkTooLong);
+      return;
+    }
+    copy('link', onCopyLink());
+  }, [copy, onCopyLink, pgn]);
 
   const toggle = useCallback(() => setIsOpen((prev) => !prev), []);
 

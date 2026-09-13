@@ -3,6 +3,7 @@ import { normalizeFen } from '@/features/board/chess-utils';
 import { ARROW_COLORS } from '@/features/board/constants';
 import { ROOT_NODE_ID, createMoveTree, mainlineEndId, type MoveTree } from '@/lib/move-tree';
 import { parsePgn, treeFromPgnNodes } from '@/lib/pgn';
+import { compressLine, decompressLine } from '@/lib/share-link';
 import { ROUTES } from '@/routes';
 
 
@@ -53,8 +54,14 @@ export function fenHref(fen: string): string {
 
 
 export function pgnHref(pgn: string): string {
-  const query = new URLSearchParams({ [PGN_QUERY_PARAM]: pgn });
+  const query = new URLSearchParams({ [PGN_QUERY_PARAM]: compressLine(pgn) });
   return `${ROUTES.analysis}?${query.toString()}`;
+}
+
+
+export function hasShareParams(search: string): boolean {
+  const params = new URLSearchParams(search);
+  return params.has(FEN_QUERY_PARAM) || params.has(PGN_QUERY_PARAM);
 }
 
 
@@ -65,9 +72,16 @@ export interface AnalysisInitial {
 }
 
 
+function pgnCandidates(pgnText: string | null): string[] {
+  if (!pgnText) return [];
+  const decompressed = decompressLine(pgnText);
+  return decompressed && decompressed !== pgnText ? [decompressed, pgnText] : [pgnText];
+}
+
+
 function initialFromSources(fenText: string | null, pgnText: string | null): AnalysisInitial {
-  if (pgnText) {
-    const parsed = parsePgn(pgnText);
+  for (const text of pgnCandidates(pgnText)) {
+    const parsed = parsePgn(text);
     if (parsed.ok) {
       const tree = treeFromPgnNodes(parsed.value.startFen, parsed.value.nodes);
       return { tree, currentId: mainlineEndId(tree, ROOT_NODE_ID) };

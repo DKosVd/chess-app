@@ -8,10 +8,9 @@ import type { MoveQualityBand } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
 import {
   fenHref,
+  hasShareParams,
   pgnHref,
-  readFenParam,
   readInitialPosition,
-  readPgnParam,
   type AnalysisInitial,
 } from './constants';
 import { useAnalysisArrows } from './use-analysis-arrows';
@@ -61,9 +60,7 @@ export function useAnalysisScreen(): AnalysisScreen {
   useEffect(() => {
     if (cleanedOnce.current) return;
     cleanedOnce.current = true;
-    if (readFenParam(search) !== null || readPgnParam(search) !== null) {
-      navigate(ROUTES.analysis, { replace: true });
-    }
+    if (hasShareParams(search)) navigate(ROUTES.analysis, { replace: true });
   }, [search, navigate]);
 
   const loadFen = useCallback(
@@ -83,12 +80,12 @@ export function useAnalysisScreen(): AnalysisScreen {
 
   
   const pgn = useMemo(() => treeToPgn(tree), [tree]);
-  const shareHref = nodes.length > 0 ? pgnHref(pgn) : fenHref(rootFen);
 
   
   const buildShareUrl = useCallback((): string => {
-    return new URL(shareHref, window.location.origin).toString();
-  }, [shareHref]);
+    const href = nodes.length > 0 ? pgnHref(pgn) : fenHref(rootFen);
+    return new URL(href, window.location.origin).toString();
+  }, [nodes.length, pgn, rootFen]);
 
   const position = useAnalysisPosition({
     fen: rootFen,
