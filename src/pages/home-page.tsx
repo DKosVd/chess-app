@@ -4,7 +4,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DailyPlan } from '@/api/daily-plan';
 import { useAuth } from '@/features/auth/use-auth';
-import { isOnboardingDone } from '@/features/onboarding/onboarding-status';
+import { useOnboardingDone } from '@/features/onboarding/onboarding-status';
 import { useProgress } from '@/features/progress/use-progress';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { useDailyPlan } from '@/features/plan/use-daily-plan';
@@ -221,7 +221,10 @@ export function HomePage() {
   const { user } = useAuth();
   const tier = useTier();
   const isLite = tier !== 'FREE';
-  const showOnboardingPin = tier === 'FREE' && !isOnboardingDone(user?.id ?? '');
+  
+  
+  const onboardingDone = useOnboardingDone(user?.id ?? '');
+  const showOnboardingPin = tier === 'FREE' && !onboardingDone;
 
   return (
     <HomeCardFrame>

@@ -1,0 +1,112 @@
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { BILLING_TRIAL_DAYS, BILLING_TRIAL_TOKEN } from '@/constants';
+import { startTrial } from '@/mocks/state/billing';
+import { ROUTES } from '@/routes';
+import { PERSONAS, type PersonaId } from '@/test/personas';
+import { renderApp } from '@/test/render-app';
+import { STR } from '@/ui/strings';
+
+
+
+
+function actionButton(name: string) {
+  return screen.queryByRole('button', { name });
+}
+
+
+async function openBilling(as: PersonaId) {
+  await renderApp(ROUTES.billing, { as });
+  await screen.findByText(STR.billing.currentPlan);
+}
+
+describe('Биллинг: воронка FREE → LITE', () => {
+  it('FREE видит бесплатный план и сам шаг воронки', async () => {
+    
+    await openBilling('free');
+
+    
+    expect(screen.getByText(STR.billing.planNames.FREE)).toBeInTheDocument();
+    expect(screen.getByText(STR.billing.statusTitles.NONE)).toBeInTheDocument();
+    expect(actionButton(STR.billing.startTrial)).toBeInTheDocument();
+    expect(actionButton(STR.billing.confirm)).toBeNull();
+  });
+
+  it('после активации показывает пробный период, а после подтверждения — активный LITE', async () => {
+    
+    await openBilling('free');
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
+
+    
+    expect(await screen.findByText(STR.billing.statusTitles.TRIALING)).toBeInTheDocument();
+    expect(screen.getByText(STR.billing.trialBadge)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${BILLING_TRIAL_DAYS} ${STR.billing.trialDaysLeft}`),
+    ).toBeInTheDocument();
+    expect(actionButton(STR.billing.startTrial)).toBeNull();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.billing.confirm }));
+
+    
+    expect(await screen.findByText(STR.billing.statusTitles.ACTIVE)).toBeInTheDocument();
+    expect(screen.queryByText(STR.billing.trialBadge)).toBeNull();
+    expect(actionButton(STR.billing.confirm)).toBeNull();
+    expect(actionButton(STR.billing.startTrial)).toBeNull();
+  });
+
+  it('сразу открывает LITE: пункты «Ревью» и «Челлендж» появляются без перезагрузки', async () => {
+    
+    await openBilling('free');
+    expect(screen.queryAllByRole('link', { name: STR.nav.review })).toHaveLength(0);
+    expect(screen.queryAllByRole('link', { name: STR.nav.challenge })).toHaveLength(0);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
+    await screen.findByText(STR.billing.statusTitles.TRIALING);
+
+    
+    expect(screen.queryAllByRole('link', { name: STR.nav.review }).length).toBeGreaterThan(0);
+    expect(screen.queryAllByRole('link', { name: STR.nav.challenge }).length).toBeGreaterThan(0);
+  });
+
+  it('ничего не пишет на устройство: после активации хранилищ браузера пусто', async () => {
+    
+    await openBilling('free');
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
+    await screen.findByText(STR.billing.statusTitles.TRIALING);
+
+    
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('повторный пробный период объясняется как «подписка уже оформлена»', async () => {
+    
+    
+    startTrial(PERSONAS.free.userId, BILLING_TRIAL_TOKEN);
+
+    
+    await openBilling('free');
+    fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.billing.errors.conflict);
+    expect(screen.getByText(STR.billing.statusTitles.NONE)).toBeInTheDocument();
+  });
+
+  it('PRO видит максимальный тариф и не получает кнопок подписки', async () => {
+    
+    await openBilling('pro');
+
+    
+    expect(screen.getAllByText(STR.billing.proTitle).length).toBeGreaterThan(0);
+    expect(screen.getByText(STR.billing.proLead)).toBeInTheDocument();
+    expect(actionButton(STR.billing.startTrial)).toBeNull();
+    expect(actionButton(STR.billing.confirm)).toBeNull();
+    expect(screen.queryByText(STR.billing.trialBadge)).toBeNull();
+  });
+});

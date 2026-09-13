@@ -106,8 +106,8 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 
 `src/test/setup-tests.ts` (проект `dom`) делает это до/после каждого теста:
 `cleanup()` RTL, `server.resetHandlers()`, `resetMockState()` (мок-«сервер»),
-`localStorage.clear()` (настройки разбора, прогресс курса, флаги челленджа),
-сброс сторов `auth`/`profile`. Каждый тест получает свой `QueryClient` с
+`localStorage.clear()` (настройки разбора, флаг челленджа), сброс сторов
+`auth`/`profile`/`subscription`/`onboarding`. Каждый тест получает свой `QueryClient` с
 `retry: false`. Незнакомый сетевой запрос — ошибка (`onUnhandledRequest: 'error'`):
 дыра в моках должна падать сразу, а не проходить тихо.
 

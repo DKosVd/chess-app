@@ -18,7 +18,7 @@ export function useBilling() {
   const user = useAuthStore((s) => s.user);
   const userId = user?.id ?? null;
   const subscriptionInfo = useSubscriptionStore((s) => s.subscription);
-  const hydrate = useSubscriptionStore((s) => s.hydrate);
+  const attachUser = useSubscriptionStore((s) => s.attachUser);
   const grant = useSubscriptionStore((s) => s.grant);
   const clearSub = useSubscriptionStore((s) => s.clear);
 
@@ -27,9 +27,9 @@ export function useBilling() {
 
   
   useEffect(() => {
-    if (userId) hydrate(userId);
+    if (userId) attachUser(userId);
     else clearSub();
-  }, [userId, hydrate, clearSub]);
+  }, [userId, attachUser, clearSub]);
 
   
   const serverStatus: SubscriptionInfo | null = tier === 'FREE' ? null : subscriptionInfo;

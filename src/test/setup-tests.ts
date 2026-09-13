@@ -3,6 +3,8 @@ import { cleanup } from '@testing-library/react';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { useSubscriptionStore } from '@/features/billing/subscription-store';
+import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { handlers } from '@/mocks/handlers';
 import { resetMockState } from '@/mocks/reset';
@@ -52,6 +54,9 @@ afterEach(() => {
   localStorage.clear();
   useAuthStore.setState({ status: 'loading', user: null });
   useProfileStore.setState({ profile: null });
+  
+  useSubscriptionStore.setState({ userId: null, subscription: null });
+  useOnboardingStatusStore.setState({ completedUserIds: [] });
 });
 
 afterAll(() => {

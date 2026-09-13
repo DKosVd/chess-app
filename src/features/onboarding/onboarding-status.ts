@@ -1,20 +1,29 @@
+import { create } from 'zustand';
 
-function storageKey(userId: string): string {
-  return `ctp.onboarding.${userId}`;
+
+interface OnboardingStatusState {
+  
+  completedUserIds: readonly string[];
+  mark: (userId: string) => void;
 }
 
-export function isOnboardingDone(userId: string): boolean {
-  try {
-    return localStorage.getItem(storageKey(userId)) === '1';
-  } catch {
-    return false;
-  }
+
+export const useOnboardingStatusStore = create<OnboardingStatusState>()((set) => ({
+  completedUserIds: [],
+  mark: (userId) =>
+    set((state) =>
+      state.completedUserIds.includes(userId)
+        ? state
+        : { completedUserIds: [...state.completedUserIds, userId] },
+    ),
+}));
+
+
+export function useOnboardingDone(userId: string): boolean {
+  return useOnboardingStatusStore((state) => state.completedUserIds.includes(userId));
 }
+
 
 export function markOnboardingDone(userId: string): void {
-  try {
-    localStorage.setItem(storageKey(userId), '1');
-  } catch {
-    
-  }
+  useOnboardingStatusStore.getState().mark(userId);
 }
