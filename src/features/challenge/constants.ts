@@ -44,3 +44,8 @@ export function finishReasonText(reason: ChallengeFinishReason): string {
 export function errorsAreCritical(errors: number): boolean {
   return errors === CHALLENGE_MAX_ERRORS - 1;
 }
+
+
+export function scoreLabel(correct: number, errors: number): string {
+  return `${STR.challenge.runSolved} ${correct}, ${STR.challenge.runErrors} ${errors} ${STR.challenge.outOf} ${CHALLENGE_MAX_ERRORS}`;
+}

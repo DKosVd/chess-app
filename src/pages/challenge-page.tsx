@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState, type RefObject } from 'react';
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,11 +14,13 @@ import {
   CHALLENGE_MAX_ERRORS,
   errorsAreCritical,
   finishReasonText,
+  scoreLabel,
   type ChallengeFinishReason,
   type ChallengePuzzleDetail,
   type ChallengePuzzleResult,
 } from '@/features/challenge/constants';
 import { useChallenge } from '@/features/challenge/use-challenge';
+import { useChallengeFocus } from '@/features/challenge/use-challenge-focus';
 import { useLeaderboard } from '@/features/challenge/use-leaderboard';
 import { useChallengePuzzle, type PuzzleResult } from '@/features/challenge/use-challenge-puzzle';
 import type { LeaderboardEntry } from '@/api/challenge';
@@ -295,6 +297,7 @@ function RunningPanel({
   timeLimit,
   correct,
   errors,
+  containerRef,
   onExpire,
   onPuzzleDone,
 }: {
@@ -304,6 +307,7 @@ function RunningPanel({
   timeLimit: number;
   correct: number;
   errors: number;
+  containerRef: RefObject<HTMLDivElement | null>;
   onExpire: () => void;
   onPuzzleDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
 }) {
@@ -311,14 +315,18 @@ function RunningPanel({
   if (!puzzle) return <RouteLoading />;
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div ref={containerRef} tabIndex={-1} className="flex max-w-3xl flex-col gap-4 outline-none">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-4 py-3">
         <p className="text-sm text-ink-muted">
           {STR.challenge.title} · {index + 1} {STR.challenge.puzzleOf} {total}
         </p>
         <div className="flex items-center gap-4">
           
-          <span className="tabular text-sm text-ink-muted">
+          <span
+            role="status"
+            aria-label={scoreLabel(correct, errors)}
+            className="tabular text-sm text-ink-muted"
+          >
             {STR.challenge.runSolved} <span className="font-semibold text-success">{correct}</span>
             <span className="mx-1 text-ink-faint">·</span>
             {STR.challenge.runErrors}{' '}
@@ -358,6 +366,7 @@ function FinishedPanel({
   alreadyDone,
   leaderboard,
   myUserId,
+  containerRef,
 }: {
   correct: number;
   errors: number;
@@ -367,9 +376,14 @@ function FinishedPanel({
   alreadyDone: boolean;
   leaderboard: LeaderboardEntry[] | undefined;
   myUserId: string | undefined;
+  containerRef: RefObject<HTMLDivElement | null>;
 }) {
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div
+      ref={containerRef}
+      tabIndex={-1}
+      className="grid grid-cols-1 items-start gap-6 outline-none lg:grid-cols-[minmax(0,1fr)_340px]"
+    >
       <Card className="max-w-lg">
         <CardHeader>
           <CardTitle>{STR.challenge.finishTitle}</CardTitle>
@@ -422,6 +436,7 @@ function ChallengeBody() {
   
   const challenge = useChallenge(userId);
   const leaderboard = useLeaderboard(userId, challenge.setData?.date);
+  const phaseRef = useChallengeFocus<HTMLDivElement>(challenge.phase);
 
   if (user && isFree) return <ChallengeLiteGate />;
 
@@ -459,6 +474,7 @@ function ChallengeBody() {
   if (challenge.phase === 'running') {
     return (
       <RunningPanel
+        containerRef={phaseRef}
         puzzles={challenge.puzzles}
         index={challenge.index}
         total={challenge.total}
@@ -474,6 +490,7 @@ function ChallengeBody() {
   if (challenge.phase === 'finished') {
     return (
       <FinishedPanel
+        containerRef={phaseRef}
         correct={challenge.attempt?.correct ?? challenge.correct}
         errors={challenge.attempt?.errors ?? challenge.errors}
         timeSpentSeconds={challenge.attempt?.timeSpentSeconds}

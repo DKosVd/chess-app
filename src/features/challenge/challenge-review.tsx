@@ -10,7 +10,8 @@ import { useChallengeReview } from './use-challenge-review';
 export function ChallengeReviewHeader() {
   return (
     <div className="flex flex-col gap-1">
-      <h3 className="text-lg font-semibold tracking-tight text-ink">{STR.challenge.reviewTitle}</h3>
+      
+      <h2 className="text-lg font-semibold tracking-tight text-ink">{STR.challenge.reviewTitle}</h2>
       <p className="text-sm text-ink-muted">{STR.challenge.reviewHint}</p>
     </div>
   );
@@ -27,7 +28,7 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
   const rows = useChallengeReview(results);
 
   return (
-    <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto pr-1">
+    <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto overscroll-contain pr-1">
       {rows.map((row) => (
         <li
           key={row.key}
