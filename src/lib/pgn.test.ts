@@ -192,6 +192,22 @@ describe('PGN: разбор', () => {
     expect(parsePgn('[FEN "не fen"]\n\n1. e4')).toEqual({ ok: false, error: 'invalidFen' });
   });
 
+  it('нулевой ход `--` не превращается в ход линии', () => {
+    
+    
+    
+    expect(parsePgn('1. e4 --')).toEqual({ ok: false, error: 'illegalMove' });
+  });
+
+  it('нулевой ход внутри вариации отбрасывает только ветку', () => {
+    
+    const pgn = parsed('1. e4 e5 (1... --) 2. Nf3');
+
+    
+    expect(sansOf(pgn.nodes)).toBe('e4 e5 Nf3');
+    expect(pgn.droppedVariations).toBe(1);
+  });
+
   it('патологическая вложенность вариаций — чистый отказ, а не переполнение стека', () => {
     
     const nested = `1. e4 ${'('.repeat(MAX_VARIATION_DEPTH + 2)}1... c5${')'.repeat(

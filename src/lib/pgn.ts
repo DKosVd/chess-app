@@ -167,8 +167,11 @@ function tokenizeMovetext(movetext: string): PgnToken[] {
 function playSan(fen: string, san: string): { san: string; uci: string; after: string } | null {
   try {
     
+    
+    
     const chess = new Chess(fen);
     const move = chess.move(san);
+    if (move.from === move.to) return null;
     return {
       san: move.san,
       uci: `${move.from}${move.to}${move.promotion ?? ''}`,
