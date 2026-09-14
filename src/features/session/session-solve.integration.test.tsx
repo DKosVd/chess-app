@@ -6,7 +6,7 @@ import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { completeSession, createSession } from '@/mocks/state/sessions';
 import { ROUTES } from '@/routes';
-import { playMoveAndWait } from '@/test/board';
+import { clickSquare, playMoveAndWait } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -22,11 +22,10 @@ const FIRST_POSITION = 'Ферзевый мат';
 const SECOND_POSITION = 'Первый ход';
 
 
-async function startSession() {
-  const session = createSession(PERSONAS.lite.userId, 'TRAINING_ROOM', [
-    DEMO_POSITION_IDS[0] as string,
-    DEMO_POSITION_IDS[1] as string,
-  ]);
+async function startSession(
+  positionIds: string[] = [DEMO_POSITION_IDS[0] as string, DEMO_POSITION_IDS[1] as string],
+) {
+  const session = createSession(PERSONAS.lite.userId, 'TRAINING_ROOM', positionIds);
   server.use(http.post('/api/v1/training-room', () => HttpResponse.json(session)));
 
   const user = userEvent.setup();
@@ -159,6 +158,34 @@ describe('Сессия: решение позиций', () => {
       hintMoveUsed: false,
       wrongMoves: [],
       pathNodeIds: ['p1n1'],
+    });
+  });
+
+  it('превращение пешки требует выбора фигуры и решается только после него', async () => {
+    
+    const attempts = captureAttempts();
+    const user = await startSession([DEMO_POSITION_IDS[2] as string]);
+    await screen.findByText('Превращение');
+
+    
+    clickSquare('g7');
+    clickSquare('g8');
+
+    
+    const picker = await screen.findByRole('dialog', { name: STR.board.promotion });
+    expect(attempts.current).toHaveLength(0);
+
+    
+    await user.click(within(picker).getByRole('button', { name: STR.board.promotionQueen }));
+
+    
+    expect(await screen.findByText(SOLVED)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: NEXT }));
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({
+      positionId: DEMO_POSITION_IDS[2],
+      result: 'SOLVED',
+      pathNodeIds: ['p3n1'],
     });
   });
 

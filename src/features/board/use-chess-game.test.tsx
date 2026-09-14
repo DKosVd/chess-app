@@ -1,0 +1,131 @@
+import { act, renderHook } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { useChessGame } from './use-chess-game';
+
+
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+const PAWN_FEN = '8/6P1/8/8/8/8/8/k6K w - - 0 1';
+
+describe('Доска: владелец позиции', () => {
+  it('ход применяется сразу и в состоянии, и в живом инстансе', () => {
+    
+    const { result } = renderHook(() => useChessGame(START));
+    expect(result.current.turn).toBe('w');
+
+    
+    let san: string | null = null;
+    act(() => {
+      san = result.current.play('e2e4')?.san ?? null;
+    });
+
+    
+    expect(san).toBe('e4');
+    expect(result.current.currentFen()).toBe(result.current.fen);
+    expect(result.current.turn).toBe('b');
+    expect(result.current.sanHistory).toEqual(['e4']);
+    expect(result.current.currentSans()).toEqual(['e4']);
+    expect(result.current.moveHistory).toHaveLength(1);
+  });
+
+  it('нелегальный ход не меняет ни историю, ни позицию', () => {
+    
+    const { result } = renderHook(() => useChessGame(START));
+
+    
+    let move: unknown = 'не вызывалось';
+    act(() => {
+      move = result.current.play('e2e5');
+    });
+
+    
+    expect(move).toBeNull();
+    expect(result.current.currentSans()).toEqual([]);
+    expect(result.current.currentFen()).toBe(START);
+  });
+
+  it('tryMove проверяет ход, не двигая позицию', () => {
+    
+    const { result } = renderHook(() => useChessGame(START));
+
+    
+    expect(result.current.tryMove('g1f3')?.san).toBe('Nf3');
+    expect(result.current.currentSans()).toEqual([]);
+    expect(result.current.currentFen()).toBe(START);
+
+    
+    expect(result.current.tryMove('g1g4')).toBeNull();
+  });
+
+  it('стартовая линия проигрывается при создании', () => {
+    
+    const { result } = renderHook(() => useChessGame(START, ['e2e4', 'e7e5']));
+
+    
+    expect(result.current.sanHistory).toEqual(['e4', 'e5']);
+    expect(result.current.turn).toBe('w');
+  });
+
+  it('setPosition и setLine сбрасывают историю под новую задачу', () => {
+    
+    const { result } = renderHook(() => useChessGame(START));
+    act(() => result.current.play('e2e4'));
+
+    
+    act(() => result.current.setPosition(PAWN_FEN));
+
+    
+    expect(result.current.sanHistory).toEqual([]);
+    expect(result.current.pieceAt('g7')).toEqual({ type: 'p', color: 'w' });
+
+    
+    act(() => result.current.setLine(START, ['e2e4', 'e7e5']));
+
+    
+    expect(result.current.sanHistory).toEqual(['e4', 'e5']);
+  });
+
+  it('truncateTo обрезает линию до нужного полухода', () => {
+    
+    const { result } = renderHook(() => useChessGame(START, ['e2e4', 'e7e5', 'g1f3']));
+    expect(result.current.currentSans()).toEqual(['e4', 'e5', 'Nf3']);
+
+    
+    act(() => result.current.truncateTo(1));
+
+    
+    expect(result.current.currentSans()).toEqual(['e4']);
+    expect(result.current.turn).toBe('b');
+    expect(result.current.legalTargetsFrom('e7')).toContain('e5');
+  });
+
+  it('смена стартового FEN снаружи пересоздаёт игру', () => {
+    
+    const { result, rerender } = renderHook(({ fen }) => useChessGame(fen), {
+      initialProps: { fen: START },
+    });
+    act(() => result.current.play('e2e4'));
+
+    
+    rerender({ fen: PAWN_FEN });
+
+    
+    expect(result.current.fen).toBe(PAWN_FEN);
+    expect(result.current.currentSans()).toEqual([]);
+  });
+
+  it('pieceAt и legalTargetsFrom отвечают про текущую позицию', () => {
+    
+    const { result } = renderHook(() => useChessGame(START));
+
+    
+    expect(result.current.pieceAt('e1')).toEqual({ type: 'k', color: 'w' });
+    expect(result.current.pieceAt('e4')).toBeNull();
+    expect(result.current.pieceAt('zz')).toBeNull();
+
+    
+    expect(result.current.legalTargetsFrom('a1')).toEqual([]);
+    expect(result.current.legalTargetsFrom('e2').sort()).toEqual(['e3', 'e4']);
+  });
+});
