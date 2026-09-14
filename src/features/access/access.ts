@@ -1,6 +1,13 @@
 import type { Tier } from '@/api/auth';
 import type { BillingStatus, SubscriptionInfo } from '@/api/billing';
-import { ACCESS, LIMITS, type AccessFeature, type AccessLimit } from './constants';
+import {
+  ACCESS,
+  LIMITS,
+  type AccessFeature,
+  type AccessLimit,
+  type AppNavId,
+  type NavItem,
+} from './constants';
 
 
 
@@ -65,4 +72,29 @@ export function planOf(
     paidActive: subs.active,
     subscriptionStatus: isPro || isLite ? (serverStatus?.status ?? 'ACTIVE') : 'NONE',
   };
+}
+
+
+export function isRouteAllowed(
+  entry: { feature?: AccessFeature },
+  canAccess: (feature: AccessFeature) => boolean,
+): boolean {
+  return entry.feature === undefined || canAccess(entry.feature);
+}
+
+
+export interface NavEntry {
+  path: string;
+  feature?: AccessFeature;
+  nav?: { id: AppNavId; label: string };
+}
+
+
+export function navItemsOf<T extends NavEntry>(
+  entries: readonly T[],
+  canAccess: (feature: AccessFeature) => boolean,
+): NavItem[] {
+  return entries
+    .filter((entry) => entry.nav && (!entry.feature || canAccess(entry.feature)))
+    .map((entry) => ({ id: entry.nav!.id, href: entry.path, label: entry.nav!.label }));
 }

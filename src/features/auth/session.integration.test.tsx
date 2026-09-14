@@ -63,7 +63,7 @@ describe('Авторизация: выход', () => {
     await renderApp(ROUTES.home);
 
     
-    expect(await screen.findByText(STR.home.title)).toBeInTheDocument();
+    expect(await screen.findByText(STR.access.errorTitle)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: STR.nav.logout })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: STR.auth.loginSubmit })).not.toBeInTheDocument();
   });

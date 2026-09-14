@@ -25,6 +25,8 @@ export interface Access {
   
   limit: (limit: AccessLimit) => number;
   canSeePremium: (premium: boolean) => boolean;
+  
+  retry: () => void;
 }
 
 export function useAccess(): Access {
@@ -43,6 +45,9 @@ export function useAccess(): Access {
     (premium: boolean): boolean => isPremiumVisible(usable, premium),
     [usable],
   );
+  const retry = useCallback(() => {
+    void useProfileStore.getState().loadProfile();
+  }, []);
 
   return {
     status,
@@ -51,5 +56,6 @@ export function useAccess(): Access {
     canAccess,
     limit,
     canSeePremium,
+    retry,
   };
 }

@@ -1,7 +1,9 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { HTTP_STATUS } from '@/constants';
+import { useProfileStore } from '@/features/profile/profile-store';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -10,12 +12,20 @@ import { STR } from '@/ui/strings';
 
 
 
-function navLinks(label: string): number {
-  return screen.queryAllByRole('link', { name: label }).length;
+function linkCount(name: string): number {
+  return screen.queryAllByRole('link', { name }).length;
 }
 
 
-async function openHome(as: 'free' | 'lite') {
+function watchRequests(): { urls: string[]; stop: () => void } {
+  const urls: string[] = [];
+  const listener = ({ request }: { request: Request }) => urls.push(request.url);
+  server.events.on('request:start', listener);
+  return { urls, stop: () => server.events.removeListener('request:start', listener) };
+}
+
+
+async function openHome(as: 'free' | 'lite' | 'pro') {
   await renderApp(ROUTES.home, { as });
   await screen.findByText(STR.home.title);
 }
@@ -26,13 +36,13 @@ describe('Доступ по тирам: навигация', () => {
     await openHome('free');
 
     
-    expect(navLinks(STR.nav.review)).toBe(0);
-    expect(navLinks(STR.nav.challenge)).toBe(0);
+    expect(linkCount(STR.nav.review)).toBe(0);
+    expect(linkCount(STR.nav.challenge)).toBe(0);
     
-    expect(navLinks(STR.nav.billing)).toBeGreaterThan(0);
+    expect(linkCount(STR.nav.billing)).toBeGreaterThan(0);
     
     for (const base of [STR.nav.trainingRoom, STR.nav.analysis, STR.nav.catalog, STR.nav.stats]) {
-      expect(navLinks(base)).toBeGreaterThan(0);
+      expect(linkCount(base)).toBeGreaterThan(0);
     }
   });
 
@@ -41,9 +51,9 @@ describe('Доступ по тирам: навигация', () => {
     await openHome('lite');
 
     
-    expect(navLinks(STR.nav.review)).toBeGreaterThan(0);
-    expect(navLinks(STR.nav.challenge)).toBeGreaterThan(0);
-    expect(navLinks(STR.nav.billing)).toBeGreaterThan(0);
+    expect(linkCount(STR.nav.review)).toBeGreaterThan(0);
+    expect(linkCount(STR.nav.challenge)).toBeGreaterThan(0);
+    expect(linkCount(STR.nav.billing)).toBeGreaterThan(0);
   });
 
   it('у гостя меню нет вовсе', async () => {
@@ -52,13 +62,94 @@ describe('Доступ по тирам: навигация', () => {
     await screen.findByText(STR.auth.loginTitle);
 
     
-    expect(navLinks(STR.nav.trainingRoom)).toBe(0);
-    expect(navLinks(STR.nav.review)).toBe(0);
-    expect(navLinks(STR.nav.billing)).toBe(0);
-    expect(navLinks(STR.nav.login)).toBeGreaterThan(0);
+    expect(linkCount(STR.nav.trainingRoom)).toBe(0);
+    expect(linkCount(STR.nav.review)).toBe(0);
+    expect(linkCount(STR.nav.billing)).toBe(0);
+    expect(linkCount(STR.nav.login)).toBeGreaterThan(0);
+  });
+});
+
+describe('Доступ по тирам: платные маршруты', () => {
+  it('FREE на /review видит замок и путь к тарифам, а запросов к ревью нет', async () => {
+    
+    const spy = watchRequests();
+
+    
+    await renderApp(ROUTES.review, { as: 'free' });
+
+    
+    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: STR.nav.review })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
+      'href',
+      ROUTES.billing,
+    );
+
+    
+    spy.stop();
+    expect(spy.urls.filter((url) => url.includes('/review'))).toEqual([]);
+    expect(screen.queryAllByRole('link', { name: STR.review.openTask })).toHaveLength(0);
   });
 
-  it('пока тир неизвестен, меню пустое', async () => {
+  it('FREE на /challenge получает такой же замок и не тянет челлендж', async () => {
+    
+    const spy = watchRequests();
+
+    
+    await renderApp(ROUTES.challenge, { as: 'free' });
+
+    
+    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: STR.nav.challenge })).toBeInTheDocument();
+
+    
+    spy.stop();
+    expect(spy.urls.filter((url) => url.includes('/challenge'))).toEqual([]);
+  });
+
+  it('LITE и PRO открывают /review как страницу (замка нет)', async () => {
+    for (const as of ['lite', 'pro'] as const) {
+      
+      const view = await renderApp(ROUTES.review, { as });
+
+      
+      expect(
+        (await screen.findAllByRole('link', { name: STR.review.openTask })).length,
+      ).toBeGreaterThan(0);
+      expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
+  it('гостя платный маршрут отправляет на вход, а не показывает замок', async () => {
+    
+    await renderApp(ROUTES.review, { as: null });
+
+    
+    expect(await screen.findByText(STR.auth.loginTitle)).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
+  });
+
+  it('после активации LITE страница оживает без перезагрузки', async () => {
+    
+    await renderApp(ROUTES.review, { as: 'free' });
+    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
+
+    
+    useProfileStore.getState().setTier('LITE');
+
+    
+    expect(await screen.findByText(STR.review.kicker)).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
+  });
+});
+
+describe('Доступ по тирам: профиль не ответил', () => {
+  afterEach(() => {
+    server.resetHandlers();
+  });
+
+  it('это «не смогли узнать»: экран ошибки с повтором, без замка и без меню', async () => {
     
     server.use(
       http.get('/api/v1/profile', () =>
@@ -67,51 +158,19 @@ describe('Доступ по тирам: навигация', () => {
     );
 
     
-    await openHome('lite');
+    await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    expect(navLinks(STR.nav.review)).toBe(0);
-    expect(navLinks(STR.nav.challenge)).toBe(0);
-    
-    expect(screen.getByText(STR.home.title)).toBeInTheDocument();
-  });
-});
-
-describe('Доступ по тирам: мягкий гейт', () => {
-  it('FREE открывает ревью по прямой ссылке и видит путь к тарифу', async () => {
-    
-    await renderApp(ROUTES.review, { as: 'free' });
+    expect(await screen.findByText(STR.access.errorTitle)).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
+    expect(linkCount(STR.nav.review)).toBe(0);
 
     
-    expect(await screen.findByText(STR.review.liteGateTitle)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.review.liteGateCta })).toHaveAttribute(
-      'href',
-      ROUTES.billing,
-    );
-    
-    expect(screen.queryAllByRole('link', { name: STR.review.openTask })).toHaveLength(0);
-  });
-
-  it('FREE открывает челлендж и тоже видит гейт', async () => {
-    
-    await renderApp(ROUTES.challenge, { as: 'free' });
+    server.resetHandlers();
+    await userEvent.click(screen.getByRole('button', { name: STR.access.errorCta }));
 
     
-    expect(await screen.findByText(STR.challenge.liteGateTitle)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.challenge.liteGateCta })).toHaveAttribute(
-      'href',
-      ROUTES.billing,
-    );
-  });
-
-  it('гейта нет, когда тир открывает фичу', async () => {
-    
-    await renderApp(ROUTES.review, { as: 'lite' });
-
-    
-    expect(
-      (await screen.findAllByRole('link', { name: STR.review.openTask })).length,
-    ).toBeGreaterThan(0);
-    expect(screen.queryByText(STR.review.liteGateTitle)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(STR.home.title)).toBeInTheDocument());
+    expect(linkCount(STR.nav.review)).toBeGreaterThan(0);
   });
 });

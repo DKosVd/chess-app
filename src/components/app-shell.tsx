@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'wouter';
+import { APP_ROUTES } from '@/app-routes';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { navItemsOf } from '@/features/access/access';
 import { AppNav } from '@/features/access/app-nav';
+import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
-import { useTier } from '@/features/profile/use-profile';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -25,8 +28,13 @@ function BrandMark() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { status, user, logout } = useAuth();
-  const tier = useTier();
+  const access = useAccess();
   const isAuthed = status === 'authed' && user !== null;
+  
+  const navItems = useMemo(() => navItemsOf(APP_ROUTES, access.canAccess), [access.canAccess]);
+  
+  
+  const showNav = isAuthed && access.status === 'ready';
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-ink">
@@ -55,14 +63,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {user!.displayName ?? user!.email}
                   </span>
                   
-                  <Link
-                    href={ROUTES.billing}
-                    aria-label={`${STR.auth.tierAria}: ${tier}`}
-                    title={STR.nav.billing}
-                    className="rounded-sm bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-ink-muted uppercase transition-colors hover:bg-surface-3 hover:text-ink"
-                  >
-                    {tier}
-                  </Link>
+                  {access.plan.tier ? (
+                    <Link
+                      href={ROUTES.billing}
+                      aria-label={`${STR.auth.tierAria}: ${access.plan.tier}`}
+                      title={STR.nav.billing}
+                      className="rounded-sm bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-ink-muted uppercase transition-colors hover:bg-surface-3 hover:text-ink"
+                    >
+                      {access.plan.tier}
+                    </Link>
+                  ) : (
+                    <Skeleton className="h-4 w-9" />
+                  )}
                 </div>
                 <Button variant="ghost" size="sm" onClick={logout}>
                   {STR.nav.logout}
@@ -89,19 +101,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       
-      {isAuthed && (
+      {showNav && (
         <div className="border-b border-border md:hidden">
           <div className="mx-auto w-full max-w-6xl">
-            <AppNav className="w-full gap-1 overflow-x-auto px-4 py-1.5 sm:px-6" />
+            <AppNav items={navItems} className="w-full gap-1 overflow-x-auto px-4 py-1.5 sm:px-6" />
           </div>
         </div>
       )}
 
       <div className="mx-auto flex w-full max-w-6xl flex-1 items-start gap-8 px-4 py-8 sm:px-6 sm:py-10">
         
-        {isAuthed && (
+        {showNav && (
           <aside className="sticky top-20 hidden w-56 shrink-0 md:block">
-            <AppNav className="flex-col gap-1" />
+            <AppNav items={navItems} className="flex-col gap-1" />
           </aside>
         )}
         <main className="min-w-0 flex-1">{children}</main>

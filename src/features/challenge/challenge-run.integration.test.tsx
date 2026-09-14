@@ -152,12 +152,13 @@ describe('Челлендж: доступ и повтор', () => {
     expect(screen.queryByRole('button', { name: STR.challenge.start })).not.toBeInTheDocument();
   });
 
-  it('показывает мягкий гейт на тарифе FREE', async () => {
+  it('показывает замок на тарифе FREE и не тянет сет', async () => {
     
     await renderApp(ROUTES.challenge, { as: 'free' });
 
     
-    expect(await screen.findByText(STR.challenge.liteGateTitle)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.challenge.liteGateCta })).toBeInTheDocument();
+    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: STR.nav.challenge })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.access.plansCta })).toBeInTheDocument();
   });
 });

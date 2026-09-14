@@ -1,0 +1,137 @@
+import { lazy, type ComponentType } from 'react';
+import type { AccessFeature, AppNavId } from '@/features/access/constants';
+import { ROUTES } from '@/routes';
+import { STR } from '@/ui/strings';
+
+
+export interface AppRouteEntry {
+  path: string;
+  Component: ComponentType;
+  
+  layout: 'guest' | 'auth';
+  
+  feature?: AccessFeature;
+  
+  nav?: { id: AppNavId; label: string };
+}
+
+const HomePage = lazy(() => import('@/pages/home-page').then((m) => ({ default: m.HomePage })));
+const LoginPage = lazy(() => import('@/pages/login-page').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() =>
+  import('@/pages/register-page').then((m) => ({ default: m.RegisterPage })),
+);
+const OnboardingPage = lazy(() =>
+  import('@/pages/onboarding-page').then((m) => ({ default: m.OnboardingPage })),
+);
+const TrainingRoomPage = lazy(() =>
+  import('@/pages/training-room-page').then((m) => ({ default: m.TrainingRoomPage })),
+);
+const AnalysisPage = lazy(() =>
+  import('@/pages/analysis-page').then((m) => ({ default: m.AnalysisPage })),
+);
+const ReviewPage = lazy(() =>
+  import('@/pages/review-page').then((m) => ({ default: m.ReviewPage })),
+);
+const ReviewPositionPage = lazy(() =>
+  import('@/pages/review-position-page').then((m) => ({ default: m.ReviewPositionPage })),
+);
+const ChallengePage = lazy(() =>
+  import('@/pages/challenge-page').then((m) => ({ default: m.ChallengePage })),
+);
+const BillingPage = lazy(() =>
+  import('@/pages/billing-page').then((m) => ({ default: m.BillingPage })),
+);
+const SettingsPage = lazy(() =>
+  import('@/pages/settings-page').then((m) => ({ default: m.SettingsPage })),
+);
+const CatalogPage = lazy(() =>
+  import('@/pages/catalog-page').then((m) => ({ default: m.CatalogPage })),
+);
+const CoursePage = lazy(() =>
+  import('@/pages/course-page').then((m) => ({ default: m.CoursePage })),
+);
+const StatsPage = lazy(() => import('@/pages/stats-page').then((m) => ({ default: m.StatsPage })));
+const DrillKindPage = lazy(() =>
+  import('@/pages/drill-kind-page').then((m) => ({ default: m.DrillKindPage })),
+);
+const DrillRunPage = lazy(() =>
+  import('@/pages/drill-run-page').then((m) => ({ default: m.DrillRunPage })),
+);
+
+
+export const APP_ROUTES: readonly AppRouteEntry[] = [
+  { path: ROUTES.login, Component: LoginPage, layout: 'guest' },
+  { path: ROUTES.register, Component: RegisterPage, layout: 'guest' },
+  {
+    path: ROUTES.home,
+    Component: HomePage,
+    layout: 'auth',
+    nav: { id: 'home', label: STR.nav.home },
+  },
+  { path: ROUTES.onboardingFree, Component: OnboardingPage, layout: 'auth' },
+  {
+    path: ROUTES.trainingRoom,
+    Component: TrainingRoomPage,
+    layout: 'auth',
+    feature: 'training',
+    nav: { id: 'training', label: STR.nav.trainingRoom },
+  },
+  {
+    path: ROUTES.analysis,
+    Component: AnalysisPage,
+    layout: 'auth',
+    feature: 'analysis',
+    nav: { id: 'analysis', label: STR.nav.analysis },
+  },
+  {
+    path: ROUTES.catalog,
+    Component: CatalogPage,
+    layout: 'auth',
+    feature: 'catalog',
+    nav: { id: 'catalog', label: STR.nav.catalog },
+  },
+  {
+    path: ROUTES.review,
+    Component: ReviewPage,
+    layout: 'auth',
+    feature: 'review',
+    nav: { id: 'review', label: STR.nav.review },
+  },
+  {
+    path: ROUTES.challenge,
+    Component: ChallengePage,
+    layout: 'auth',
+    feature: 'challenge',
+    nav: { id: 'challenge', label: STR.nav.challenge },
+  },
+  {
+    path: ROUTES.billing,
+    Component: BillingPage,
+    layout: 'auth',
+    feature: 'billing',
+    nav: { id: 'billing', label: STR.nav.billing },
+  },
+  {
+    path: ROUTES.stats,
+    Component: StatsPage,
+    layout: 'auth',
+    feature: 'stats',
+    nav: { id: 'stats', label: STR.nav.stats },
+  },
+  {
+    path: ROUTES.settings,
+    Component: SettingsPage,
+    layout: 'auth',
+    feature: 'settings',
+    nav: { id: 'settings', label: STR.nav.settings },
+  },
+  {
+    path: ROUTES.reviewPosition,
+    Component: ReviewPositionPage,
+    layout: 'auth',
+    feature: 'review',
+  },
+  { path: ROUTES.course, Component: CoursePage, layout: 'auth', feature: 'catalog' },
+  { path: ROUTES.drillKind, Component: DrillKindPage, layout: 'auth', feature: 'drills' },
+  { path: ROUTES.drillRun, Component: DrillRunPage, layout: 'auth', feature: 'drills' },
+];

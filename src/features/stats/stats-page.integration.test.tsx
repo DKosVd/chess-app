@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { ProgressSnapshot } from '@/api/progress';
@@ -229,7 +230,7 @@ describe('Статистика: неделя и режимы', () => {
     expect(screen.getByText(STR.stats.puzzleTitle)).toBeInTheDocument();
   });
 
-  it('недоступный профиль не ломает страницу: режимы просто пустые', async () => {
+  it('недоступный профиль не ломает приложение: экран ошибки с повтором', async () => {
     
     server.use(
       http.get('/api/v1/profile', () =>
@@ -238,10 +239,17 @@ describe('Статистика: неделя и режимы', () => {
     );
 
     
-    await openStats();
+    await renderApp(ROUTES.stats);
 
     
-    expect(await screen.findByText(STR.stats.modesEmpty)).toBeInTheDocument();
+    expect(await screen.findByText(STR.access.errorTitle)).toBeInTheDocument();
+
+    
+    server.resetHandlers();
+    await userEvent.click(screen.getByRole('button', { name: STR.access.errorCta }));
+
+    
+    await waitFor(() => expect(screen.getByText(STR.stats.title)).toBeInTheDocument());
     expect(metric(STR.stats.labels.streak)).toBe('3');
   });
 });

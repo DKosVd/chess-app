@@ -135,12 +135,15 @@ describe('Ревью: задача пересмотра', () => {
 });
 
 describe('Ревью: доступ', () => {
-  it('показывает мягкий гейт на тарифе FREE', async () => {
+  it('показывает замок на тарифе FREE', async () => {
     
     await renderApp(ROUTES.review, { as: 'free' });
 
     
-    expect(await screen.findByText(STR.review.liteGateTitle)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.review.liteGateCta })).toBeInTheDocument();
+    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
+      'href',
+      ROUTES.billing,
+    );
   });
 });
