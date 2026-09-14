@@ -1,0 +1,229 @@
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AnalyzeOptions, EngineEval, EngineHandle } from '@/features/engine/engine-client';
+import { evalBarLabel } from '@/features/engine/score-label';
+import { renderApp } from '@/test/render-app';
+import { STR } from '@/ui/strings';
+import {
+  ANALYSIS_SETTINGS_KEY,
+  DEFAULT_ANALYSIS_SETTINGS,
+  useAnalysisSettingsStore,
+} from './analysis-settings';
+import { ANALYSIS_START_FEN } from './constants';
+import { cachedEvaluation, fenKey } from './eval-cache';
+
+
+
+const engine = vi.hoisted(() => ({
+  analyzePosition: vi.fn(),
+  isEngineSupported: vi.fn(() => true),
+}));
+
+vi.mock('@/features/engine/engine-client', () => ({
+  analyzePosition: engine.analyzePosition,
+  isEngineSupported: engine.isEngineSupported,
+  EngineUnsupportedError: class EngineUnsupportedError extends Error {},
+}));
+
+
+const EVAL: EngineEval = {
+  score: { kind: 'cp', value: 34 },
+  depth: 18,
+  pv: ['e2e4', 'e7e5'],
+  lines: [{ multipv: 1, score: { kind: 'cp', value: 34 }, pv: ['e2e4', 'e7e5'] }],
+  complete: true,
+};
+
+
+function manualSearch() {
+  let resolve: (evaluation: EngineEval) => void = () => undefined;
+  const promise = new Promise<EngineEval>((next) => {
+    resolve = next;
+  });
+  
+  const cancel = vi.fn(() => resolve({ ...EVAL, complete: false }));
+  return { handle: { promise, cancel }, resolve };
+}
+
+
+function lastSearch(): AnalyzeOptions {
+  const call = engine.analyzePosition.mock.calls.at(-1);
+  if (!call) throw new Error('Поиск не запускался');
+  return call[0] as AnalyzeOptions;
+}
+
+
+function engineToggle(): HTMLElement {
+  return screen.getByRole('button', { name: new RegExp(STR.analysisEngine.title) });
+}
+
+
+async function openAnalysis() {
+  await renderApp('/analysis');
+  await screen.findByText(STR.analysisBoard.movesTitle);
+}
+
+
+async function switchEngineOn(search: { handle: EngineHandle }) {
+  engine.analyzePosition.mockReturnValue(search.handle);
+  await openAnalysis();
+  fireEvent.click(engineToggle());
+  await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalled());
+}
+
+describe('Анализ: движок', () => {
+  beforeEach(() => {
+    engine.analyzePosition.mockReset();
+    engine.isEngineSupported.mockReturnValue(true);
+    
+    useAnalysisSettingsStore.setState({ settings: DEFAULT_ANALYSIS_SETTINGS });
+  });
+
+  it('выключенный движок не ищет, включённый считает показанную позицию', async () => {
+    
+    const search = manualSearch();
+    engine.analyzePosition.mockReturnValue(search.handle);
+
+    
+    await openAnalysis();
+
+    
+    expect(engine.analyzePosition).not.toHaveBeenCalled();
+    expect(engineToggle()).toHaveAttribute('aria-pressed', 'false');
+
+    
+    fireEvent.click(engineToggle());
+
+    
+    await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalledTimes(1));
+    expect(engineToggle()).toHaveAttribute('aria-pressed', 'true');
+    expect(fenKey(lastSearch().fen)).toBe(fenKey(ANALYSIS_START_FEN));
+    expect(lastSearch().limit).toEqual({ movetime: DEFAULT_ANALYSIS_SETTINGS.movetimeMs });
+    expect(lastSearch().multiPv).toBe(DEFAULT_ANALYSIS_SETTINGS.multiPv);
+    expect(lastSearch().options).toEqual({ Hash: DEFAULT_ANALYSIS_SETTINGS.hashMb });
+    expect(screen.getByText(STR.analysisEngine.statusSearching)).toBeInTheDocument();
+    expect(screen.getByText(STR.analysisEngine.linesWaiting)).toBeInTheDocument();
+
+    
+    act(() => lastSearch().onProgress?.(EVAL));
+
+    
+    expect(await screen.findByText('e4 e5')).toBeInTheDocument();
+    const barLabel = evalBarLabel(EVAL.score, 'w');
+    expect(screen.getAllByRole('img', { name: barLabel }).length).toBeGreaterThan(0);
+
+    
+    await act(async () => search.resolve(EVAL));
+
+    
+    expect(await screen.findByText(new RegExp(STR.analysisEngine.statusReady))).toBeInTheDocument();
+    expect(cachedEvaluation(ANALYSIS_START_FEN)).toEqual(EVAL);
+
+    
+    fireEvent.click(engineToggle());
+
+    
+    expect(search.handle.cancel).toHaveBeenCalled();
+    expect(engine.analyzePosition).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(STR.analysisEngine.statusSearching)).not.toBeInTheDocument();
+  });
+
+  it('«Стоп» морозит неполную оценку и не пишет её в кэш', async () => {
+    
+    const search = manualSearch();
+    await switchEngineOn(search);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.analysisEngine.stop }));
+
+    
+    expect(search.handle.cancel).toHaveBeenCalled();
+    expect(await screen.findByText(STR.analysisEngine.incompleteHint)).toBeInTheDocument();
+    expect(cachedEvaluation(ANALYSIS_START_FEN)).toBeNull();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.analysisEngine.searchAgain }));
+
+    
+    await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalledTimes(2));
+  });
+
+  it('сбой движка повторяем один раз, дальше — ошибка с «Повторить»', async () => {
+    
+    engine.analyzePosition.mockImplementation(() => ({
+      promise: Promise.reject(new Error('worker умер')),
+      cancel: vi.fn(),
+    }));
+    await openAnalysis();
+
+    
+    fireEvent.click(engineToggle());
+
+    
+    await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.analysis.error);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.analysisEngine.retry }));
+
+    
+    await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalledTimes(3));
+  });
+
+  it('без Web Worker движок честно говорит, что не поддерживается', async () => {
+    
+    engine.isEngineSupported.mockReturnValue(false);
+    await openAnalysis();
+
+    
+    fireEvent.click(engineToggle());
+
+    
+    expect(engine.analyzePosition).not.toHaveBeenCalled();
+    expect(screen.getByText(STR.analysis.unsupported)).toBeInTheDocument();
+    expect(screen.queryByText(STR.analysisEngine.linesWaiting)).not.toBeInTheDocument();
+  });
+
+  it('настройки движка сохраняются в браузере и уходят в новый поиск', async () => {
+    
+    const search = manualSearch();
+    await switchEngineOn(search);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.analysisEngine.settings }));
+    fireEvent.click(screen.getByRole('button', { name: `5 ${STR.analysisEngine.seconds}` }));
+    fireEvent.click(screen.getByRole('button', { name: '3' }));
+    fireEvent.click(screen.getByRole('button', { name: `64 ${STR.analysisEngine.mb}` }));
+
+    
+    await waitFor(() => expect(lastSearch().limit).toEqual({ movetime: 5000 }));
+    expect(lastSearch().multiPv).toBe(3);
+    expect(lastSearch().options).toEqual({ Hash: 64 });
+
+    
+    const stored = JSON.parse(localStorage.getItem(ANALYSIS_SETTINGS_KEY) ?? '{}') as {
+      state?: { settings?: unknown };
+    };
+    expect(stored.state?.settings).toMatchObject({
+      enabled: true,
+      movetimeMs: 5000,
+      multiPv: 3,
+      hashMb: 64,
+    });
+  });
+
+  it('мусор в localStorage до движка не доходит', async () => {
+    
+    localStorage.setItem(
+      ANALYSIS_SETTINGS_KEY,
+      JSON.stringify({ state: { settings: { movetimeMs: 999_999, multiPv: '3' } }, version: 0 }),
+    );
+
+    
+    vi.resetModules();
+    const fresh = await import('./analysis-settings');
+
+    
+    expect(fresh.useAnalysisSettingsStore.getState().settings).toEqual(DEFAULT_ANALYSIS_SETTINGS);
+  });
+});

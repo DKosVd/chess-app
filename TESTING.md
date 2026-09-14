@@ -44,6 +44,7 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/drills/guess-rating.ts` | потеря, ACPL, рейтинг, «ходы без потерь» |
 | `features/drills/guess-verdict.ts` | вердикт и тон по величине потери |
 | `features/analysis/constants.ts` | deep-link разбора: приоритет `?pgn=` над `?fen=`, откат мусора к стартовой позиции |
+| `features/analysis/analysis-settings.ts` | настройки движка: localStorage — недоверенный вход, мусор → значения по умолчанию |
 | `features/analysis/eval-cache.ts` | ключ кэша по FEN, лимит записей, только `complete` |
 | `features/engine/uci.ts` | парсер строк UCI, схлопывание многострочного ввода |
 
@@ -182,7 +183,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Настройки доски | `src/features/board-prefs/FEATURE.md` | `board-prefs.integration.test.tsx` |
 | Онбординг (подсказка на главной) | `PRODUCT.md` (Фаза 1) | `onboarding-pin.integration.test.tsx` |
 | Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `src/lib/move-tree.test.ts`, `src/lib/share-link.test.ts`, `src/lib/move-quality.test.ts`, `src/lib/format-eval.test.ts`, `src/lib/api.test.ts`, `src/features/engine/uci.test.ts`, `src/features/analysis/eval-cache.test.ts` |
-| Анализ позиции | `src/features/analysis/FEATURE.md` | `constants.test.ts` (ядра), интеграционные — итерация впереди |
+| Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка) |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
 итерации: описание → юниты ядер → интеграционные тесты → дописать «Тесты» и

@@ -82,7 +82,7 @@
 
 ## Тесты
 
-Критичных ядер у фичи шесть, они покрыты отдельно (см. `TESTING.md`), а правила
+Критичных ядер у фичи семь, они покрыты отдельно (см. `TESTING.md`), а правила
 экрана проверяем интеграционно — через `<App/>` с подменённым движком (в jsdom нет
 `Worker`, поэтому движок подменяется модулем `engine-client`).
 
@@ -95,6 +95,7 @@
 | Меню хода: «повысить до главной» только у вариации, «удалить ветку» с переходом к родителю | integration | `analysis-branch-menu.integration.test.tsx` |
 | Бейдж качества появляется, только когда есть обе оценки хода | integration | `analysis-quality.integration.test.tsx` |
 | Движок: выключен — запросов нет; включён — линии, стрелки, полоса и статус | integration | `analysis-engine.integration.test.tsx` |
+| Настройки движка: мусор в localStorage откатывается к значениям по умолчанию, выбор переживает перезагрузку | unit + integration | `analysis-settings.test.ts`, `analysis-engine.integration.test.tsx` |
 | «Скопировать ссылку» отдаёт сжатую ссылку, которая снова открывает разбор | integration | `analysis-share-link.integration.test.tsx` |
 
 ## Что не входит
