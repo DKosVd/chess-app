@@ -1,22 +1,26 @@
 import type { Tier } from '@/api/auth';
 
 
+const ALL_TIERS: ReadonlySet<Tier> = new Set<Tier>(['FREE', 'LITE', 'PRO']);
+const PAID_TIERS: ReadonlySet<Tier> = new Set<Tier>(['LITE', 'PRO']);
+
+
 export const ACCESS = {
   
-  training: ['FREE', 'LITE', 'PRO'],
-  drills: ['FREE', 'LITE', 'PRO'],
-  analysis: ['FREE', 'LITE', 'PRO'],
-  catalog: ['FREE', 'LITE', 'PRO'],
-  review: ['LITE', 'PRO'],
-  challenge: ['LITE', 'PRO'],
-  stats: ['FREE', 'LITE', 'PRO'],
-  settings: ['FREE', 'LITE', 'PRO'],
-  billing: ['FREE', 'LITE', 'PRO'],
+  training: ALL_TIERS,
+  drills: ALL_TIERS,
+  analysis: ALL_TIERS,
+  catalog: ALL_TIERS,
+  review: PAID_TIERS,
+  challenge: PAID_TIERS,
+  stats: ALL_TIERS,
+  settings: ALL_TIERS,
+  billing: ALL_TIERS,
   
-  plan: ['LITE', 'PRO'],
-  trainingCategories: ['LITE', 'PRO'],
-  premiumCourse: ['LITE', 'PRO'],
-} as const satisfies Record<string, readonly Tier[]>;
+  plan: PAID_TIERS,
+  trainingCategories: PAID_TIERS,
+  premiumCourse: PAID_TIERS,
+} as const satisfies Record<string, ReadonlySet<Tier>>;
 
 
 export type AccessFeature = keyof typeof ACCESS;

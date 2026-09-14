@@ -36,7 +36,7 @@ export interface AccessPlan {
 
 
 export function canAccess(tier: Tier | null, feature: AccessFeature): boolean {
-  return tier !== null && (ACCESS[feature] as readonly Tier[]).includes(tier);
+  return tier !== null && ACCESS[feature].has(tier);
 }
 
 

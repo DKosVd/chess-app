@@ -103,7 +103,7 @@ describe('Доступ: подписка', () => {
 describe('Доступ: карта прав покрывает тиры', () => {
   it('у каждой фичи перечислены только известные тиры и хотя бы один', () => {
     for (const [feature, tiers] of Object.entries(ACCESS)) {
-      expect(tiers.length, feature).toBeGreaterThan(0);
+      expect(tiers.size, feature).toBeGreaterThan(0);
       for (const tier of tiers) expect(TIERS).toContain(tier);
     }
   });
