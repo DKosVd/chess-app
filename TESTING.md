@@ -187,6 +187,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Авторизация и сессия | `src/features/auth/FEATURE.md` | `auth-store.ts` (ядро) + `login.integration.test.tsx`, `register.integration.test.tsx`, `guards.integration.test.tsx`, `session.integration.test.tsx` |
 | Доступ по тирам | `src/features/access/FEATURE.md` | `access-nav.integration.test.tsx` |
 | Сессия тренировки | `src/features/session/FEATURE.md` | `session-pick.integration.test.tsx`, `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
+| План на день | `src/features/plan/FEATURE.md` | `daily-plan.integration.test.tsx` |
 | Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка) |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
