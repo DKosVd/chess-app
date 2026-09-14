@@ -5,6 +5,7 @@ import { configDefaults, defineConfig } from 'vitest/config';
 
 
 const COVERED_CORES = [
+  'src/features/analysis/constants.ts',
   'src/features/analysis/eval-cache.ts',
   'src/features/drills/eval.ts',
   'src/features/drills/eval-label.ts',
