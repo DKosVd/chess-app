@@ -1,0 +1,131 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { ProfileResponse } from '@/api/profile';
+import { useProfileStore } from './profile-store';
+
+
+
+
+function profileWith(over: Partial<ProfileResponse> = {}): ProfileResponse {
+  return {
+    tier: 'LITE',
+    trainingRating: 1500,
+    ratingDeviation: 350,
+    ratingVolatility: 0.06,
+    ratedPositionsCount: 12,
+    ratingGroupId: null,
+    groupCode: 'B',
+    boardSettings: { boardTheme: 1, pieceSet: 1, flipBoard: false, showCoordinates: true },
+    categories: [],
+    themes: [],
+    trackedThemeIds: [],
+    drills: [{ kind: 'STORM', rating: 1250, deviation: 350, volatility: 0.06, games: 4 }],
+    puzzleRating: 1500,
+    puzzleRatingDeviation: 350,
+    puzzleGames: 0,
+    ...over,
+  } as ProfileResponse;
+}
+
+describe('Профиль: снимок сессии', () => {
+  beforeEach(() => {
+    useProfileStore.setState({ profile: null });
+  });
+
+  it('снимок приходит целиком и стирается при выходе', () => {
+    
+    useProfileStore.getState().setProfile(profileWith());
+
+    
+    expect(useProfileStore.getState().profile).toMatchObject({
+      tier: 'LITE',
+      trainingRating: 1500,
+    });
+
+    
+    useProfileStore.getState().clear();
+
+    
+    expect(useProfileStore.getState().profile).toBeNull();
+  });
+
+  it('без профиля мутации ничего не создают', () => {
+    
+    const empty = useProfileStore.getState();
+
+    
+    useProfileStore.getState().setTier('PRO');
+    useProfileStore.getState().patchBoardSettings({
+      boardTheme: 2,
+      pieceSet: 1,
+      flipBoard: true,
+      showCoordinates: false,
+    });
+    useProfileStore.getState().patchDrillRating('QUIET', 1400);
+
+    
+    expect(useProfileStore.getState().profile).toBeNull();
+    
+    expect(useProfileStore.getState().setTier).toBe(empty.setTier);
+  });
+
+  it('тир и настройки доски зеркалят ответ сервера', () => {
+    
+    useProfileStore.getState().setProfile(profileWith());
+
+    
+    useProfileStore.getState().setTier('PRO');
+    useProfileStore.getState().patchBoardSettings({
+      boardTheme: 3,
+      pieceSet: 2,
+      flipBoard: true,
+      showCoordinates: false,
+    });
+
+    
+    expect(useProfileStore.getState().profile).toMatchObject({
+      tier: 'PRO',
+      trainingRating: 1500,
+      boardSettings: { boardTheme: 3, pieceSet: 2, flipBoard: true, showCoordinates: false },
+    });
+  });
+
+  it('попытка дрилла обновляет свою ось и считает игру', () => {
+    
+    useProfileStore.getState().setProfile(profileWith());
+
+    
+    useProfileStore.getState().patchDrillRating('STORM', 1262);
+
+    
+    expect(useProfileStore.getState().profile?.drills).toEqual([
+      { kind: 'STORM', rating: 1262, deviation: 350, volatility: 0.06, games: 5 },
+    ]);
+  });
+
+  it('новая ось появляется со стартовыми параметрами Glicko', () => {
+    
+    useProfileStore.getState().setProfile(profileWith());
+
+    
+    useProfileStore.getState().patchDrillRating('GUESS', 1310);
+
+    
+    expect(useProfileStore.getState().profile?.drills).toEqual([
+      { kind: 'STORM', rating: 1250, deviation: 350, volatility: 0.06, games: 4 },
+      { kind: 'GUESS', rating: 1310, deviation: 350, volatility: 0.06, games: 1 },
+    ]);
+  });
+
+  it('если осей в снимке не было, они создаются с нуля', () => {
+    
+    useProfileStore.getState().setProfile(profileWith({ drills: undefined }));
+
+    
+    useProfileStore.getState().patchDrillRating('EVAL', 1400);
+
+    
+    expect(useProfileStore.getState().profile?.drills).toEqual([
+      { kind: 'EVAL', rating: 1400, deviation: 350, volatility: 0.06, games: 1 },
+    ]);
+  });
+});

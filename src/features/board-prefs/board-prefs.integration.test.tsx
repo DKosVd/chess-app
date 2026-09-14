@@ -119,6 +119,13 @@ describe('Настройки доски: сохранение', () => {
     expect(firstSquare()).toBe('h1');
     expect(notationLabels()).toHaveLength(0);
     expect(localStorage.length).toBe(0);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.settings.flipWhite }));
+
+    
+    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).flipBoard).toBe(false));
+    expect(firstSquare()).toBe('a8');
   });
 
   it('неудачное сохранение возвращает серверное значение', async () => {

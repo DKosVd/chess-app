@@ -50,6 +50,7 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/stats/stats-utils.ts` | локальные даты статистики: понедельник недели, короткая дата, дельта со знаком |
 | `features/stats/rating-chart.tsx` | геометрия графика рейтинга: точки из истории, масштаб без деления на ноль |
 | `features/engine/use-engine-analysis.ts` | анализ по смене FEN: статусы (idle/loading/ready/unsupported/error) и отмена прежнего поиска |
+| `features/profile/profile-store.ts` | снимок профиля: зеркала подтверждённых сервером изменений (тир, настройки, оси), без профиля — no-op |
 | `features/engine/uci.ts` | парсер строк UCI, схлопывание многострочного ввода |
 
 Порог: **100 % по ветвям и строкам на файл** внутри этого списка. Остальной код
@@ -193,6 +194,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | План на день | `src/features/plan/FEATURE.md` | `daily-plan.integration.test.tsx` |
 | Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
 | Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
+| Профиль сессии | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро) |
 | Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx` (ядро) + `engine-analysis-panel.test.tsx`, `engine-client.test.tsx` |
 | Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка) |
 

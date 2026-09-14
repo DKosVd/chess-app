@@ -228,4 +228,20 @@ describe('Статистика: неделя и режимы', () => {
     expect(screen.getByText(STR.drills.kinds.STORM)).toBeInTheDocument();
     expect(screen.getByText(STR.stats.puzzleTitle)).toBeInTheDocument();
   });
+
+  it('недоступный профиль не ломает страницу: режимы просто пустые', async () => {
+    
+    server.use(
+      http.get('/api/v1/profile', () =>
+        HttpResponse.json({ detail: 'Internal' }, { status: HTTP_STATUS.BAD_REQUEST }),
+      ),
+    );
+
+    
+    await openStats();
+
+    
+    expect(await screen.findByText(STR.stats.modesEmpty)).toBeInTheDocument();
+    expect(metric(STR.stats.labels.streak)).toBe('3');
+  });
 });
