@@ -43,6 +43,7 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/drills/eval-label.ts` | подписи/зеркало категорий для хода чёрных |
 | `features/drills/guess-rating.ts` | потеря, ACPL, рейтинг, «ходы без потерь» |
 | `features/drills/guess-verdict.ts` | вердикт и тон по величине потери |
+| `features/analysis/constants.ts` | deep-link разбора: приоритет `?pgn=` над `?fen=`, откат мусора к стартовой позиции |
 | `features/analysis/eval-cache.ts` | ключ кэша по FEN, лимит записей, только `complete` |
 | `features/engine/uci.ts` | парсер строк UCI, схлопывание многострочного ввода |
 
@@ -153,7 +154,7 @@ await renderApp(ROUTES.review, { as: null });     // гость
 | `npm run test:watch` | локальная разработка тестов |
 | `npm run test:coverage` | покрытие (порог — по критичным ядрам) |
 | `npm run check:fast` | lint + format + типы (без тестов: это быстрый гейт) |
-| `npm run check` | `check:fast` + тесты + сборка + audit |
+| `npm run check` | `check:fast` + тесты с покрытием (пороги по ядрам) + сборка + audit |
 
 husky на коммит запускает `check:fast` — тесты туда не входят (иначе мелкие
 коммиты встают на десятки секунд).
@@ -180,7 +181,8 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Тариф и статус | `src/features/billing/FEATURE.md` | `billing-flow.integration.test.tsx`, `subscription-store.test.ts` |
 | Настройки доски | `src/features/board-prefs/FEATURE.md` | `board-prefs.integration.test.tsx` |
 | Онбординг (подсказка на главной) | `PRODUCT.md` (Фаза 1) | `onboarding-pin.integration.test.tsx` |
-| Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `src/lib/move-tree.test.ts`, `src/lib/share-link.test.ts`, `src/lib/move-quality.test.ts`, `src/features/engine/uci.test.ts` |
+| Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `src/lib/move-tree.test.ts`, `src/lib/share-link.test.ts`, `src/lib/move-quality.test.ts`, `src/lib/format-eval.test.ts`, `src/lib/api.test.ts`, `src/features/engine/uci.test.ts`, `src/features/analysis/eval-cache.test.ts` |
+| Анализ позиции | `src/features/analysis/FEATURE.md` | `constants.test.ts` (ядра), интеграционные — итерация впереди |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
 итерации: описание → юниты ядер → интеграционные тесты → дописать «Тесты» и

@@ -16,7 +16,7 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "check:fast": "npm run lint && npm run format:check && npm run typecheck",
-    "check": "npm run check:fast && npm run test && npm run build && npm audit",
+    "check": "npm run check:fast && npm run test:coverage && npm run build && npm audit",
     "prepare": "husky"
   },
   "dependencies": {

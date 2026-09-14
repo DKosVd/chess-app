@@ -72,13 +72,15 @@ npm test           # тесты: unit (чистая логика) + integration 
 npm run dev           # dev-сервер (моки по умолчанию)
 npm run build         # typecheck (tsc -b) + сборка (vite build)
 npm run preview       # предпросмотр прод-сборки
+npm run test          # тесты (vitest run)
+npm run test:coverage # тесты с покрытием (пороги по критичным ядрам)
 npm run typecheck     # tsc -b --noEmit
 npm run lint          # oxlint (config: .oxlintrc.json)
 npm run lint:fix      # oxlint --fix
 npm run format        # oxfmt — форматирование в месте (config: .oxfmtrc.json)
 npm run format:check  # oxfmt --check (CI/локальная проверка)
 npm run check:fast    # lint + format:check + typecheck (гейт перед коммитом)
-npm run check         # check:fast + build + npm audit (полный локальный гейт)
+npm run check         # check:fast + тесты с покрытием + сборка + audit (полный гейт)
 ```
 
 Форматтер настроен на `singleQuote` + `trailingComma: all`; документы (`.md`) и
