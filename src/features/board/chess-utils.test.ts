@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest';
+import { Chess } from 'chess.js';
+import {
+  kingInCheckSquare,
+  legalMoveKinds,
+  legalTargets,
+  needsPromotion,
+  normalizeFen,
+  parseUci,
+  play,
+  playOn,
+  promotionFor,
+  sanToUci,
+  turnOf,
+  uciToSan,
+} from './chess-utils';
+
+
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+const PROMOTION_FEN = '8/6P1/8/8/8/8/8/k6K w - - 0 1';
+
+const MATE_FEN = '7k/6Q1/6K1/8/8/8/8/8 b - - 1 1';
+
+describe('Доска: разбор ходов', () => {
+  it('UCI разбирается на клетки и превращение', () => {
+    expect(parseUci('e2e4')).toEqual({ from: 'e2', to: 'e4', promotion: undefined });
+    expect(parseUci('e7e8q')).toEqual({ from: 'e7', to: 'e8', promotion: 'q' });
+    
+    expect(parseUci('zz')).toEqual({ from: 'zz', to: '', promotion: undefined });
+  });
+
+  it('сторона хода берётся из FEN, мусор читается как белые', () => {
+    expect(turnOf(START)).toBe('w');
+    expect(turnOf('8/8/8/8/8/8/8/K6k b - - 0 1')).toBe('b');
+    expect(turnOf('мусор')).toBe('w');
+  });
+});
+
+describe('Доска: применение хода', () => {
+  it('ход применяется и отдаёт SAN с новым FEN', () => {
+    const played = play(START, 'e2e4');
+    expect(played?.san).toBe('e4');
+    expect(played?.fen).toContain(' b ');
+    
+    expect(turnOf(played?.fen ?? '')).toBe('b');
+  });
+
+  it('нелегальный ход не применяется вовсе', () => {
+    expect(play(START, 'e2e5')).toBeNull();
+    expect(play('мусор', 'e2e4')).toBeNull();
+  });
+
+  it('playOn работает с живой игрой и отдаёт null на нелегальном ходе', () => {
+    
+    const game = new Chess(START);
+
+    
+    const move = playOn(game, 'e2e4');
+    expect(move?.san).toBe('e4');
+    expect(game.history()).toEqual(['e4']);
+
+    
+    expect(playOn(game, 'e2e5')).toBeNull();
+    expect(game.history()).toEqual(['e4']);
+  });
+
+  it('SAN хода и обратный перевод SAN → UCI', () => {
+    expect(uciToSan(START, 'g1f3')).toBe('Nf3');
+    expect(uciToSan(START, 'e2e5')).toBeNull();
+
+    expect(sanToUci(START, 'Nf3')).toBe('g1f3');
+    expect(sanToUci(PROMOTION_FEN, 'g8=Q+')).toBe('g7g8q');
+    expect(sanToUci(START, 'Qh5')).toBeNull();
+  });
+});
+
+describe('Доска: FEN и цели', () => {
+  it('FEN нормализуется, а мусор отвергается', () => {
+    
+    expect(normalizeFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1')).toBe(START);
+    expect(normalizeFen('не fen')).toBeNull();
+    expect(normalizeFen('')).toBeNull();
+  });
+
+  it('цели фигуры — только легальные, с типом хода', () => {
+    
+    expect(legalTargets(START, 'a1')).toEqual([]);
+    
+    expect(legalTargets(START, 'e2').sort()).toEqual(['e3', 'e4']);
+    
+    expect(legalTargets(START, 'zz')).toEqual([]);
+
+    
+    const after = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+    const kinds = legalMoveKinds(after, 'd1');
+    expect(kinds.e2).toBe('move');
+    expect(kinds.h5).toBe('move');
+  });
+
+  it('превращение распознаётся до применения хода', () => {
+    expect(needsPromotion(PROMOTION_FEN, 'g7', 'g8')).toBe(true);
+    expect(needsPromotion(PROMOTION_FEN, 'g7', 'g8') ? 'q' : null).toBe('q');
+    expect(needsPromotion(START, 'e2', 'e4')).toBe(false);
+    
+    expect(needsPromotion(PROMOTION_FEN, 'a1', 'a2')).toBe(false);
+  });
+
+  it('promotionFor отдаёт фигуру для уже сыгранного хода', () => {
+    const played = playOn(new Chess(PROMOTION_FEN), 'g7g8q');
+    expect(played?.san).toContain('=Q');
+    
+    expect(promotionFor(START, 'e2', 'e4')).toBeUndefined();
+    expect(promotionFor(PROMOTION_FEN, 'g7', 'g8')).toBe('q');
+  });
+
+  it('мусорный FEN не роняет доску: пустые ответы вместо исключений', () => {
+    
+    const broken = 'совсем не fen';
+
+    
+    expect(legalTargets(broken, 'e2')).toEqual([]);
+    expect(legalMoveKinds(broken, 'e2')).toEqual({});
+    expect(needsPromotion(broken, 'e2', 'e4')).toBe(false);
+    expect(play(broken, 'e2e4')).toBeNull();
+    expect(uciToSan(broken, 'e2e4')).toBeNull();
+    expect(promotionFor(broken, 'e2', 'e4')).toBeUndefined();
+    expect(sanToUci(broken, 'Nf3')).toBeNull();
+    
+    expect(playOn(new Chess(START), 'zzzz')).toBeNull();
+  });
+
+  it('превращение видно и у чёрных, и у пешки со взятием', () => {
+    
+    const blackPromotion = '8/8/8/8/8/8/1p6/K6k b - - 0 1';
+    const capturePromotion = '7r/6P1/8/8/8/8/8/K6k w - - 0 1';
+
+    
+    expect(promotionFor(blackPromotion, 'b2', 'b1')).toBe('q');
+    expect(sanToUci(blackPromotion, 'b1=Q')).toBe('b2b1q');
+
+    
+    expect(legalMoveKinds(capturePromotion, 'g7')).toEqual({
+      g8: 'move',
+      h8: 'capture',
+    });
+  });
+
+  it('шах виден по клетке короля', () => {
+    
+    expect(kingInCheckSquare('7k/8/8/8/8/8/4r3/4K3 w - - 0 1')).toBe('e1');
+    
+    expect(kingInCheckSquare(MATE_FEN)).toBe('h8');
+    
+    expect(kingInCheckSquare(START)).toBeNull();
+    
+    expect(kingInCheckSquare('мусор')).toBeNull();
+  });
+});

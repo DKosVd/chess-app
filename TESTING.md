@@ -195,6 +195,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
 | Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
 | Профиль сессии | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро) |
+| Доска (общий модуль) | `board-engine.md` | `chess-utils.test.ts` (хелперы) + режимы поверх неё: `session-solve.integration.test.tsx`, `drills-run.integration.test.tsx`, `review-flow.integration.test.tsx`, `challenge-run.integration.test.tsx`, `move-trainer.integration.test.tsx` |
 | Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx` (ядро) + `engine-analysis-panel.test.tsx`, `engine-client.test.tsx` |
 | Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка) |
 
@@ -211,6 +212,10 @@ husky на коммит запускает `check:fast` — тесты туда 
   которые кликами не ловятся.
 - Новые критичные ядра добавляем в `coverage.include` только вместе с тестами и
   сразу на 100 % — сейчас закрыты все ядра из списка выше.
+- `features/board/chess-utils.ts` — 100 % строк и функций, но 97 % ветвей: одна
+  защитная ветвь внутри `playOn` в jsdom не воспроизводится (chess.js там же
+  бросает, что и ловится). В порог 100 % файл поэтому не включён — тесты хелперов
+  лежат рядом (`chess-utils.test.ts`), а режимы гоняют их через доску.
 
 ## От чего отказались
 
