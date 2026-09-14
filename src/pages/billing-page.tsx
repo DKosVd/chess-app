@@ -46,14 +46,15 @@ function LiteFeatures() {
 
 function CurrentPlan({
   tier,
+  isPro,
   subscription,
   trialDaysLeft,
 }: {
   tier: Tier;
+  isPro: boolean;
   subscription: BillingViewStatus;
   trialDaysLeft: number;
 }) {
-  const isPro = tier === 'PRO';
   const isTrial = !isPro && subscription === 'TRIALING';
   const planName = isPro ? STR.billing.planNames.PRO : STR.billing.planNames[tier];
   const statusTitle = isPro ? STR.billing.proTitle : STR.billing.statusTitles[subscription];
@@ -86,9 +87,9 @@ function CurrentPlan({
 
 
 function BillingBody() {
-  const { tier, subscription, trialDaysLeft, busy, error, startTrial, confirmLite } = useBilling();
+  const { tier, isPro, subscription, trialDaysLeft, busy, error, startTrial, confirmLite } =
+    useBilling();
 
-  const isPro = tier === 'PRO';
   const showStart = !isPro && subscription === 'NONE';
   const showConfirm = !isPro && subscription === 'TRIALING';
 
@@ -96,7 +97,12 @@ function BillingBody() {
     <div className="flex max-w-3xl flex-col items-start gap-4">
       <div className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex w-full flex-col gap-3">
-          <CurrentPlan tier={tier} subscription={subscription} trialDaysLeft={trialDaysLeft} />
+          <CurrentPlan
+            tier={tier}
+            isPro={isPro}
+            subscription={subscription}
+            trialDaysLeft={trialDaysLeft}
+          />
 
           {error ? (
             <p

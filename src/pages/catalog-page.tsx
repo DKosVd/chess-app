@@ -3,7 +3,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useAccess } from '@/features/access/use-access';
 import { courseColorLabel, courseHref, courseKindLabel } from '@/features/catalog/constants';
 import { useCatalogCourses } from '@/features/catalog/use-catalog';
 import {
@@ -399,7 +399,9 @@ function GamesSection() {
 
 function CatalogBody() {
   const { tab, setTab } = useCatalogTab();
-  const tier = useProfileStore((s) => s.profile?.tier ?? null);
+  const { limit } = useAccess();
+  
+  const limited = limit('catalogIdeas') !== Number.POSITIVE_INFINITY;
 
   return (
     <div className="flex flex-col gap-6">
@@ -413,7 +415,7 @@ function CatalogBody() {
         <GamesSection />
       )}
 
-      {tier === 'FREE' ? (
+      {limited ? (
         <p className="max-w-2xl border-t border-border pt-4 text-sm text-ink-faint">
           {STR.catalog.liteHint}
           <Link

@@ -30,6 +30,8 @@ export interface AccessPlan {
   paidActive: boolean;
   
   subscriptionStatus: 'NONE' | BillingStatus;
+  
+  serverStatus: SubscriptionInfo | null;
 }
 
 
@@ -71,6 +73,7 @@ export function planOf(
     isPro,
     paidActive: subs.active,
     subscriptionStatus: isPro || isLite ? (serverStatus?.status ?? 'ACTIVE') : 'NONE',
+    serverStatus,
   };
 }
 

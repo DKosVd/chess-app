@@ -4,11 +4,9 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
-import { useTier } from '@/features/profile/use-profile';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
 import { useCourse } from '@/features/catalog/use-course';
-import { isPremiumVisible } from '@/features/catalog/use-catalog';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -228,9 +226,8 @@ function CourseVariations({
 function CourseBody() {
   const [match, params] = useRoute(ROUTES.course);
   const courseId = match ? params?.id : undefined;
-  const tier = useTier();
 
-  const { course, progressByVariation, isLoading, isError, notFound, refetch } =
+  const { course, progressByVariation, isLoading, isError, notFound, gated, refetch } =
     useCourse(courseId);
 
   const [activeVariationId, setActiveVariationId] = useState<string | null>(null);
@@ -259,7 +256,8 @@ function CourseBody() {
   if (notFound || !course) return <CourseNotFound />;
 
   
-  if (course.premium && !isPremiumVisible(tier, course.premium)) {
+  
+  if (gated) {
     return <CoursePremiumGate />;
   }
 

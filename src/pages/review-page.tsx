@@ -5,11 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { RouteLoading } from '@/components/route-loading';
 import type { PlayBucket, ReviewItem, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
-import { useTier } from '@/features/profile/use-profile';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { PLAY_BUCKET_TONE, REVIEW_FILTERS, reviewPositionHref } from '@/features/review/constants';
-import { ReviewLiteGate } from '@/features/review/review-lite-gate';
 import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
 import { useReviewSummary, type ReviewSummaryRow } from '@/features/review/use-review-summary';
 import { cn } from '@/lib/cn';
@@ -364,12 +362,8 @@ function ReviewSummaryPanel({
 
 function ReviewBody() {
   const { user } = useAuth();
-  const tier = useTier();
   const flow = useSessionFlow();
   const userId = user?.id;
-  const isFree = tier === 'FREE';
-
-  if (user && isFree) return <ReviewLiteGate />;
 
   if (flow.phase === 'picking') {
     return <ReviewListPanel userId={userId} onStart={() => void flow.startReview()} />;

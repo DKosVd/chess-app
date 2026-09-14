@@ -3,10 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { Idea } from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
+import { useAccess } from '@/features/access/use-access';
 import { useAuthStore } from '@/features/auth/auth-store';
-import { useProfileStore } from '@/features/profile/profile-store';
-import type { Tier } from '@/api/auth';
-import { FREE_IDEA_LIMIT } from './constants';
 import { catalogIdeaOfTodayQueryOptions, catalogIdeasQueryOptions } from './queries';
 
 
@@ -15,8 +13,7 @@ export function todayIso(): string {
 }
 
 
-export function limitIdeasByTier(tier: Tier | null | undefined, ideas: Idea[]): Idea[] {
-  const limit = tier === 'FREE' ? FREE_IDEA_LIMIT : Number.POSITIVE_INFINITY;
+export function limitIdeas(limit: number, ideas: Idea[]): Idea[] {
   return ideas.slice(0, limit);
 }
 
@@ -46,11 +43,12 @@ export function useIdeaOfToday() {
 
 export function useCatalogIdeas() {
   const userId = useAuthStore((s) => s.user?.id);
-  const tier = useProfileStore((s) => s.profile?.tier ?? null);
+  const { limit } = useAccess();
+  const maxIdeas = limit('catalogIdeas');
 
   const query = useQuery(catalogIdeasQueryOptions(userId));
 
-  const ideas = useMemo(() => limitIdeasByTier(tier, query.data ?? []), [tier, query.data]);
+  const ideas = useMemo(() => limitIdeas(maxIdeas, query.data ?? []), [maxIdeas, query.data]);
 
   return { ideas, isLoading: query.isLoading, isError: query.isError };
 }

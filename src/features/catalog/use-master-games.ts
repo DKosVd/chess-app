@@ -2,27 +2,26 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
+import { useAccess } from '@/features/access/use-access';
 import { useAuthStore } from '@/features/auth/auth-store';
-import { useProfileStore } from '@/features/profile/profile-store';
-import type { Tier } from '@/api/auth';
-import { FREE_MASTER_GAME_LIMIT } from './constants';
 import { catalogMasterGameQueryOptions, catalogMasterGamesQueryOptions } from './queries';
 
 
-export function isMasterGameVisible(tier: Tier | null | undefined, index: number): boolean {
-  return tier !== 'FREE' || index < FREE_MASTER_GAME_LIMIT;
+export function isWithinLimit(index: number, limit: number): boolean {
+  return index < limit;
 }
 
 
 export function useMasterGames() {
   const userId = useAuthStore((s) => s.user?.id);
-  const tier = useProfileStore((s) => s.profile?.tier ?? null);
+  const { limit } = useAccess();
+  const maxGames = limit('catalogGames');
 
   const query = useQuery(catalogMasterGamesQueryOptions(userId));
 
   const games = useMemo(
-    () => (query.data ?? []).filter((_, i) => isMasterGameVisible(tier, i)),
-    [tier, query.data],
+    () => (query.data ?? []).filter((_, i) => isWithinLimit(i, maxGames)),
+    [maxGames, query.data],
   );
 
   return { games, isLoading: query.isLoading, isError: query.isError };

@@ -2,7 +2,8 @@ import { Link, useSearch } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
-import { useTier } from '@/features/profile/use-profile';
+import { useAccess } from '@/features/access/use-access';
+
 import { PositionPlayer } from '@/features/session/position-player';
 import { usePickPanel } from '@/features/session/use-pick-panel';
 import { useSessionFlow } from '@/features/session/use-session-flow';
@@ -178,9 +179,12 @@ function TrainingRoomHeader({ isDaily }: { isDaily: boolean }) {
 
 function TrainingHubBody() {
   const flow = useSessionFlow();
-  const tier = useTier();
+  const access = useAccess();
 
-  const categories = tier === 'FREE' ? FREE_TRAINING_CATEGORIES : TRAINING_CATEGORIES;
+  
+  const categories = access.canAccess('trainingCategories')
+    ? TRAINING_CATEGORIES
+    : FREE_TRAINING_CATEGORIES;
 
   if (flow.phase === 'starting') return <RouteLoading />;
 

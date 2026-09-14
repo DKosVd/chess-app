@@ -1,6 +1,5 @@
 import { memo, useEffect, useRef, useState, type RefObject } from 'react';
-import { Link } from 'wouter';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RouteLoading } from '@/components/route-loading';
 import { InteractiveBoard } from '@/features/board/interactive-board';
@@ -8,7 +7,6 @@ import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import type { Position } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
-import { useTier } from '@/features/profile/use-profile';
 import { ChallengeReview } from '@/features/challenge/challenge-review';
 import {
   CHALLENGE_MAX_ERRORS,
@@ -26,7 +24,6 @@ import { useChallengePuzzle, type PuzzleResult } from '@/features/challenge/use-
 import type { LeaderboardEntry } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
-import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
@@ -41,23 +38,6 @@ function ChallengeHeader() {
       </h1>
       <p className="mt-2 text-sm text-ink-muted">{STR.challenge.lead}</p>
     </div>
-  );
-}
-
-
-function ChallengeLiteGate() {
-  return (
-    <Card className="max-w-xl border-dashed border-border-strong">
-      <CardHeader>
-        <CardTitle>{STR.challenge.liteGateTitle}</CardTitle>
-        <CardDescription>{STR.challenge.liteGateText}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Link href={ROUTES.billing} className={cn(buttonVariants({ size: 'sm' }))}>
-          {STR.challenge.liteGateCta}
-        </Link>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -430,16 +410,12 @@ function FinishedPanel({
 
 function ChallengeBody() {
   const { user } = useAuth();
-  const tier = useTier();
   const userId = user?.id;
-  const isFree = tier === 'FREE';
 
   
   const challenge = useChallenge(userId);
   const leaderboard = useLeaderboard(userId, challenge.setData?.date);
   const phaseRef = useChallengeFocus<HTMLDivElement>(challenge.phase);
-
-  if (user && isFree) return <ChallengeLiteGate />;
 
   if (challenge.isLoading) return <RouteLoading />;
 

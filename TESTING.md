@@ -189,7 +189,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Онбординг (подсказка на главной) | `src/features/onboarding/FEATURE.md` | `onboarding-pin.integration.test.tsx` |
 | Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `src/lib/move-tree.test.ts`, `src/lib/share-link.test.ts`, `src/lib/move-quality.test.ts`, `src/lib/format-eval.test.ts`, `src/lib/api.test.ts`, `src/features/engine/uci.test.ts`, `src/features/analysis/eval-cache.test.ts` |
 | Авторизация и сессия | `src/features/auth/FEATURE.md` | `auth-store.ts` (ядро) + `login.integration.test.tsx`, `register.integration.test.tsx`, `guards.integration.test.tsx`, `session.integration.test.tsx` |
-| Доступ по тирам | `src/features/access/FEATURE.md` | `access-nav.integration.test.tsx` |
+| Доступ по тирам | `src/features/access/FEATURE.md` | `access.test.ts`, `access-matrix.test.ts`, `use-access.test.tsx`, `access-discipline.test.ts` + `access-nav.integration.test.tsx` |
 | Сессия тренировки | `src/features/session/FEATURE.md` | `session-pick.integration.test.tsx`, `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
 | План на день | `src/features/plan/FEATURE.md` | `daily-plan.integration.test.tsx` |
 | Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |

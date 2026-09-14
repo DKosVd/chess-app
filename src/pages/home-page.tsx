@@ -8,7 +8,8 @@ import { useOnboardingDone } from '@/features/onboarding/onboarding-status';
 import { useProgress } from '@/features/progress/use-progress';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { useDailyPlan } from '@/features/plan/use-daily-plan';
-import { useTier } from '@/features/profile/use-profile';
+import { useAccess } from '@/features/access/use-access';
+
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -219,12 +220,13 @@ function HomeCardFrame({ children }: { children: ReactNode }) {
 
 export function HomePage() {
   const { user } = useAuth();
-  const tier = useTier();
-  const isLite = tier !== 'FREE';
+  const access = useAccess();
+  
+  const hasPlan = access.canAccess('plan');
   
   
   const onboardingDone = useOnboardingDone(user?.id ?? '');
-  const showOnboardingPin = tier === 'FREE' && !onboardingDone;
+  const showOnboardingPin = !hasPlan && !onboardingDone;
 
   return (
     <HomeCardFrame>
@@ -249,8 +251,8 @@ export function HomePage() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-6">
-          {isLite ? <PlanCard userId={user?.id} /> : <QuickTrainCard />}
-          {isLite && <ReviewCard userId={user?.id} />}
+          {hasPlan ? <PlanCard userId={user?.id} /> : <QuickTrainCard />}
+          {hasPlan && <ReviewCard userId={user?.id} />}
           <WeeklyCard userId={user?.id} />
         </div>
         <ProgressCard userId={user?.id} />

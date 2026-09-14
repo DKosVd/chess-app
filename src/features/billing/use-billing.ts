@@ -4,6 +4,7 @@ import type { SubscriptionInfo } from '@/api/billing';
 import type { Tier } from '@/api/auth';
 import { BILLING_TRIAL_TOKEN, HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
+import { useAccess } from '@/features/access/use-access';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { billingApi } from '@/api/billing';
@@ -17,26 +18,22 @@ export type BillingViewStatus = 'NONE' | 'TRIALING' | 'ACTIVE';
 export function useBilling() {
   const user = useAuthStore((s) => s.user);
   const userId = user?.id ?? null;
-  const subscriptionInfo = useSubscriptionStore((s) => s.subscription);
   const attachUser = useSubscriptionStore((s) => s.attachUser);
   const grant = useSubscriptionStore((s) => s.grant);
   const clearSub = useSubscriptionStore((s) => s.clear);
 
-  const tier: Tier = useProfileStore((s) => s.profile?.tier ?? 'FREE');
-  const isPro = tier === 'PRO';
+  
+  const { plan } = useAccess();
+  const tier: Tier = plan.tier ?? 'FREE';
+  const isPro = plan.isPro;
+  const serverStatus: SubscriptionInfo | null = plan.serverStatus;
+  const subscription: BillingViewStatus = plan.subscriptionStatus;
 
   
   useEffect(() => {
     if (userId) attachUser(userId);
     else clearSub();
   }, [userId, attachUser, clearSub]);
-
-  
-  const serverStatus: SubscriptionInfo | null = tier === 'FREE' ? null : subscriptionInfo;
-
-  
-  const subscription: BillingViewStatus =
-    isPro || tier === 'LITE' ? (serverStatus?.status ?? 'ACTIVE') : 'NONE';
 
   
   const trialDaysLeft = useMemo(() => {
@@ -81,6 +78,7 @@ export function useBilling() {
   return {
     user,
     tier,
+    isPro,
     subscription,
     trialDaysLeft,
     busy: startTrial.isPending || confirmLite.isPending,
