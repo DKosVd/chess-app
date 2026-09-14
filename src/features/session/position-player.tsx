@@ -200,9 +200,9 @@ export function PositionPlayer({
 }) {
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
-  if (isLoading || !position) return <RouteLoading />;
-
-  if (isError) {
+  
+  
+  if (isError && !position) {
     return (
       <div className="flex flex-col items-start gap-4">
         <p role="alert" className="text-sm text-danger">
@@ -214,6 +214,8 @@ export function PositionPlayer({
       </div>
     );
   }
+
+  if (isLoading || !position) return <RouteLoading />;
 
   return (
     <PositionBoard

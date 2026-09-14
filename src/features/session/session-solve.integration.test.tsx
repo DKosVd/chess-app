@@ -1,0 +1,180 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
+import { describe, expect, it } from 'vitest';
+import type { SessionAttempt } from '@/api/session';
+import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
+import { completeSession, createSession } from '@/mocks/state/sessions';
+import { ROUTES } from '@/routes';
+import { playMoveAndWait } from '@/test/board';
+import { PERSONAS } from '@/test/personas';
+import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
+import { STR } from '@/ui/strings';
+
+
+
+const SKIP = STR.session.skip;
+const NEXT = STR.session.next;
+const SOLVED = STR.session.solvedText;
+const SKIPPED = STR.session.skippedText;
+const FIRST_POSITION = 'Ферзевый мат';
+const SECOND_POSITION = 'Первый ход';
+
+
+async function startSession() {
+  const session = createSession(PERSONAS.lite.userId, 'TRAINING_ROOM', [
+    DEMO_POSITION_IDS[0] as string,
+    DEMO_POSITION_IDS[1] as string,
+  ]);
+  server.use(http.post('/api/v1/training-room', () => HttpResponse.json(session)));
+
+  const user = userEvent.setup();
+  await renderApp(ROUTES.trainingRoom);
+  await screen.findByText(STR.session.pickTitle);
+  await user.click(screen.getByRole('button', { name: STR.session.categoryLabels.TACTICS }));
+  await user.click(screen.getByRole('button', { name: STR.session.start }));
+  await waitFor(() => expect(screen.queryByText(STR.session.pickTitle)).not.toBeInTheDocument());
+  return user;
+}
+
+
+function captureAttempts(): { current: SessionAttempt[] } {
+  const captured = { current: [] as SessionAttempt[] };
+  server.use(
+    http.post('/api/v1/sessions/:sessionId/complete', async ({ request, params }) => {
+      const body = (await request.json()) as { attempts?: SessionAttempt[] };
+      captured.current = body.attempts ?? [];
+      return HttpResponse.json(completeSession(String(params.sessionId), captured.current));
+    }),
+  );
+  return captured;
+}
+
+
+async function solveMate() {
+  await screen.findByText(FIRST_POSITION);
+  await playMoveAndWait('f7', 'g7');
+  await screen.findByText(SOLVED);
+}
+
+describe('Сессия: решение позиций', () => {
+  it('верный ход решает позицию, но «Дальше» жмёт человек', async () => {
+    
+    const user = await startSession();
+
+    
+    await solveMate();
+
+    
+    expect(screen.getByText(SOLVED)).toBeInTheDocument();
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+    expect(screen.queryByText(SECOND_POSITION)).not.toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: NEXT }));
+
+    
+    expect(await screen.findByText(SECOND_POSITION)).toBeInTheDocument();
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    
+    expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
+  });
+
+  it('подсказки берутся один раз и помечают результат позиции', async () => {
+    
+    const attempts = captureAttempts();
+    const user = await startSession();
+
+    
+    await screen.findByText(FIRST_POSITION);
+    await user.click(screen.getByRole('button', { name: STR.session.hintPiece }));
+    await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
+    await playMoveAndWait('f7', 'g7');
+    await screen.findByText(SOLVED);
+    await user.click(screen.getByRole('button', { name: NEXT }));
+
+    
+    await user.click(await screen.findByRole('button', { name: SKIP }));
+
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(2));
+    expect(attempts.current[0]).toMatchObject({
+      positionId: DEMO_POSITION_IDS[0],
+      result: 'SOLVED_WITH_HELP',
+      hintPieceUsed: true,
+      hintMoveUsed: true,
+      attemptCount: 1,
+      hadError: false,
+    });
+  });
+
+  it('пропуск уходит сам, ничего не дожидаясь', async () => {
+    
+    const user = await startSession();
+    await screen.findByText(FIRST_POSITION);
+
+    
+    await user.click(screen.getByRole('button', { name: SKIP }));
+
+    
+    expect(await screen.findByText(SKIPPED)).toBeInTheDocument();
+
+    
+    expect(await screen.findByText(SECOND_POSITION, {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+  });
+
+  it('последняя позиция завершает сессию: попытки уходят на сервер, итоги сходятся', async () => {
+    
+    const attempts = captureAttempts();
+    const user = await startSession();
+
+    
+    await solveMate();
+    await user.click(screen.getByRole('button', { name: NEXT }));
+    await user.click(await screen.findByRole('button', { name: SKIP }));
+
+    
+    expect(await screen.findByText(STR.session.summaryTitle)).toBeInTheDocument();
+    const block = (label: string) => {
+      const element = screen.getByText(label).closest('div');
+      if (!element) throw new Error(`Блок итога «${label}» не найден`);
+      return within(element);
+    };
+    expect(block(STR.session.summarySolved).getByText('1')).toBeInTheDocument();
+    expect(block(STR.session.summarySkipped).getByText('1')).toBeInTheDocument();
+    expect(block(STR.session.summaryPositions).getByText('2')).toBeInTheDocument();
+
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(2));
+    expect(attempts.current.map((attempt) => attempt.positionId)).toEqual([
+      DEMO_POSITION_IDS[0],
+      DEMO_POSITION_IDS[1],
+    ]);
+    expect(attempts.current.map((attempt) => attempt.result)).toEqual(['SOLVED', 'SKIPPED']);
+    expect(attempts.current[0]).toMatchObject({
+      hadError: false,
+      hintPieceUsed: false,
+      hintMoveUsed: false,
+      wrongMoves: [],
+      pathNodeIds: ['p1n1'],
+    });
+  });
+
+  it('позиция не загрузилась — ошибка с «Повторить»', async () => {
+    
+    server.use(
+      http.get('/api/v1/positions/:positionId', () =>
+        HttpResponse.json({ detail: 'Internal' }, { status: 500 }),
+      ),
+    );
+
+    
+    await startSession();
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.session.loadError);
+    expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
+  });
+});
