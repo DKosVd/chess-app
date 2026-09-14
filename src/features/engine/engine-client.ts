@@ -246,8 +246,10 @@ export function analyzePosition({
     
     .catch((error: unknown) => {
       
-      if (!worker && !(error instanceof EngineUnsupportedError)) {
-        resetWorker(error instanceof EngineError ? error : new EngineError('Движок недоступен'));
+      
+      
+      if (!worker && error instanceof EngineError) {
+        resetWorker(error);
       }
       throw error;
     })

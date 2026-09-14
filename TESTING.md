@@ -193,7 +193,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | План на день | `src/features/plan/FEATURE.md` | `daily-plan.integration.test.tsx` |
 | Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
 | Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
-| Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx` (ядро) + `engine-analysis-panel.test.tsx` |
+| Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx` (ядро) + `engine-analysis-panel.test.tsx`, `engine-client.test.tsx` |
 | Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка) |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат

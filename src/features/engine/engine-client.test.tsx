@@ -1,0 +1,348 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { goCommand, positionCommand, setOptionCommand } from './uci';
+
+
+
+const FEN = '8/8/8/8/8/8/8/K6k w - - 0 1';
+
+
+class FakeWorker {
+  static instances: FakeWorker[] = [];
+  
+  static handshake = true;
+
+  readonly messages: string[] = [];
+  terminated = 0;
+  throwOnTerminate = false;
+  private listeners: Record<string, ((event: { data?: unknown }) => void)[]> = {};
+
+  constructor(readonly url: string) {
+    FakeWorker.instances.push(this);
+  }
+
+  addEventListener(type: string, listener: (event: { data?: unknown }) => void): void {
+    (this.listeners[type] ??= []).push(listener);
+  }
+
+  postMessage(message: string): void {
+    this.messages.push(message);
+    if (message === 'uci' && FakeWorker.handshake) {
+      queueMicrotask(() => this.emit('uciok'));
+    }
+  }
+
+  terminate(): void {
+    if (this.throwOnTerminate) throw new Error('воркер уже мёртв');
+    this.terminated += 1;
+  }
+
+  
+  emit(line: string): void {
+    for (const listener of this.listeners.message ?? []) listener({ data: line });
+  }
+
+  
+  fail(type: 'error' | 'messageerror' = 'error'): void {
+    for (const listener of this.listeners[type] ?? []) listener({});
+  }
+
+  
+  lastGo(): string | undefined {
+    return [...this.messages].reverse().find((message) => message.startsWith('go '));
+  }
+}
+
+
+async function loadClient() {
+  vi.resetModules();
+  return import('./engine-client');
+}
+
+
+async function waitForWorker(index = 0): Promise<FakeWorker> {
+  await vi.waitFor(() => expect(FakeWorker.instances.length).toBeGreaterThan(index));
+  return FakeWorker.instances[index] as FakeWorker;
+}
+
+
+async function waitForGo(worker: FakeWorker): Promise<string> {
+  await vi.waitFor(() => expect(worker.lastGo()).toBeDefined());
+  return worker.lastGo() as string;
+}
+
+beforeEach(() => {
+  FakeWorker.instances = [];
+  FakeWorker.handshake = true;
+  vi.stubGlobal('Worker', FakeWorker);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe('Движок: транспорт и очередь поисков', () => {
+  it('без Worker анализ сразу говорит, что движок не поддерживается', async () => {
+    
+    vi.stubGlobal('Worker', undefined);
+    const client = await loadClient();
+
+    
+    await expect(client.analyzePosition({ fen: FEN }).promise).rejects.toBeInstanceOf(
+      client.EngineUnsupportedError,
+    );
+  });
+
+  it('поднимает воркер один раз и ведёт поиск по протоколу UCI', async () => {
+    
+    const client = await loadClient();
+    const progress: string[] = [];
+
+    
+    const handle = client.analyzePosition({
+      fen: FEN,
+      limit: { movetime: 5000 },
+      multiPv: 3,
+      options: { Hash: 64 },
+      onProgress: (evaluation) => progress.push(`${evaluation.depth}/${evaluation.complete}`),
+    });
+
+    
+    const worker = await waitForWorker();
+    expect(FakeWorker.instances).toHaveLength(1);
+    expect(worker.url).toBe('/stockfish-worker/stockfish.wasm.js');
+    expect(await waitForGo(worker)).toBe(goCommand({ movetime: 5000 }));
+    expect(worker.messages).toEqual([
+      'uci',
+      setOptionCommand('MultiPV', 3),
+      setOptionCommand('Hash', 64),
+      positionCommand(FEN),
+      goCommand({ movetime: 5000 }),
+    ]);
+
+    
+    worker.emit('info depth 10 multipv 1 score cp 30 pv e2e4 e7e5');
+    expect(progress).toEqual(['10/false']);
+
+    
+    
+    worker.emit('readyok');
+    worker.emit('info depth 10 multipv 1 score cp 30 pv e2e4 e7e5');
+    expect(progress).toEqual(['10/false']);
+
+    worker.emit('bestmove e2e4');
+
+    
+    await expect(handle.promise).resolves.toEqual({
+      score: { kind: 'cp', value: 30 },
+      depth: 10,
+      pv: ['e2e4', 'e7e5'],
+      lines: [{ multipv: 1, score: { kind: 'cp', value: 30 }, pv: ['e2e4', 'e7e5'] }],
+      complete: true,
+    });
+    expect(worker.terminated).toBe(0);
+  });
+
+  it('повторный поиск переиспользует воркер: рукопожатие только один раз', async () => {
+    
+    const client = await loadClient();
+    const first = client.analyzePosition({ fen: FEN });
+    const worker = await waitForWorker();
+    await waitForGo(worker);
+    worker.emit('bestmove e2e4');
+    await first.promise;
+
+    
+    const second = client.analyzePosition({ fen: FEN, limit: { depth: 5 } });
+    await vi.waitFor(() => expect(worker.lastGo()).toBe(goCommand({ depth: 5 })));
+
+    
+    expect(FakeWorker.instances).toHaveLength(1);
+    expect(worker.messages.filter((m) => m === 'uci')).toHaveLength(1);
+
+    worker.emit('info depth 5 score mate 2 pv h1h2');
+    worker.emit('bestmove h1h2');
+    await expect(second.promise).resolves.toMatchObject({
+      score: { kind: 'mate', value: 2 },
+      complete: true,
+    });
+  });
+
+  it('отмена отдаёт неполную оценку, а не ошибку', async () => {
+    
+    const client = await loadClient();
+    const handle = client.analyzePosition({ fen: FEN });
+    const worker = await waitForWorker();
+    await waitForGo(worker);
+    worker.emit('info depth 8 score cp 12 pv e2e4');
+
+    
+    handle.cancel();
+
+    
+    expect(worker.messages).toContain('stop');
+    expect(worker.terminated).toBe(0);
+
+    
+    worker.emit('bestmove e2e4');
+
+    
+    await expect(handle.promise).resolves.toMatchObject({
+      score: { kind: 'cp', value: 12 },
+      complete: false,
+    });
+  });
+
+  it('если после stop движок молчит, воркер гасим и сообщаем об ошибке', async () => {
+    
+    vi.useFakeTimers();
+    const client = await loadClient();
+    const handle = client.analyzePosition({ fen: FEN });
+    const worker = await waitForWorker();
+    await vi.waitFor(() => expect(worker.lastGo()).toBeDefined());
+
+    
+    const settled = handle.promise.catch((error: unknown) => error);
+    handle.cancel();
+    await vi.advanceTimersByTimeAsync(2000);
+
+    
+    expect(await settled).toBeInstanceOf(client.EngineError);
+    expect(worker.terminated).toBe(1);
+  });
+
+  it('движок не ответил на старте — таймаут, а следующий поиск поднимает новый воркер', async () => {
+    
+    vi.useFakeTimers();
+    FakeWorker.handshake = false;
+    const client = await loadClient();
+    const handle = client.analyzePosition({ fen: FEN });
+    const broken = await waitForWorker();
+
+    
+    const settled = handle.promise.catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(8000);
+
+    
+    expect(await settled).toBeInstanceOf(client.EngineError);
+
+    
+    expect(broken.terminated).toBe(1);
+
+    
+    vi.useRealTimers();
+    FakeWorker.handshake = true;
+    const retry = client.analyzePosition({ fen: FEN });
+    const fresh = await waitForWorker(1);
+    await waitForGo(fresh);
+
+    
+    fresh.emit('bestmove e2e4');
+    await expect(retry.promise).resolves.toMatchObject({ complete: true });
+    expect(broken.messages.filter((m) => m.startsWith('go '))).toHaveLength(0);
+  });
+
+  it('сбой воркера во время поиска доводится до ошибки страховочным таймаутом', async () => {
+    
+    vi.useFakeTimers();
+    const client = await loadClient();
+    const handle = client.analyzePosition({ fen: FEN });
+    const worker = await waitForWorker();
+    await vi.waitFor(() => expect(worker.lastGo()).toBeDefined());
+
+    
+    const settled = handle.promise.catch((error: unknown) => error);
+    worker.fail('messageerror');
+    
+    await vi.advanceTimersByTimeAsync(8000);
+    await vi.advanceTimersByTimeAsync(2000);
+
+    
+    expect(await settled).toBeInstanceOf(client.EngineError);
+    expect(worker.terminated).toBeGreaterThan(0);
+  });
+
+  it('отменённый поиск в очереди не стартует вовсе', async () => {
+    
+    const client = await loadClient();
+    const first = client.analyzePosition({ fen: FEN });
+    const worker = await waitForWorker();
+    await waitForGo(worker);
+    const queued = client.analyzePosition({ fen: FEN, limit: { depth: 7 } });
+
+    
+    queued.cancel();
+    worker.emit('bestmove e2e4');
+    await first.promise;
+
+    
+    await expect(queued.promise).resolves.toEqual({
+      score: null,
+      depth: 0,
+      pv: [],
+      lines: [],
+      complete: false,
+    });
+    expect(worker.messages.filter((message) => message.startsWith('go '))).toHaveLength(1);
+  });
+
+  it('отмена во время подъёма воркера не запускает поиск', async () => {
+    
+    FakeWorker.handshake = false;
+    const client = await loadClient();
+    const handle = client.analyzePosition({ fen: FEN });
+    const worker = await waitForWorker();
+
+    
+    handle.cancel();
+    worker.emit('uciok');
+
+    
+    await expect(handle.promise).resolves.toMatchObject({ score: null, complete: false });
+    expect(worker.messages.filter((message) => message.startsWith('go '))).toHaveLength(0);
+  });
+
+  it('повторная отмена безвредна, а мёртвый воркер не мешает отчитаться об ошибке', async () => {
+    
+    vi.useFakeTimers();
+    const client = await loadClient();
+    const handle = client.analyzePosition({ fen: FEN });
+    const worker = await waitForWorker();
+    await vi.waitFor(() => expect(worker.lastGo()).toBeDefined());
+    worker.throwOnTerminate = true;
+
+    
+    const settled = handle.promise.catch((error: unknown) => error);
+    handle.cancel();
+    handle.cancel();
+    await vi.advanceTimersByTimeAsync(2000);
+
+    
+    expect(await settled).toBeInstanceOf(client.EngineError);
+  });
+
+  it('новый поиск перекрывает прежний и стартует только после его bestmove', async () => {
+    
+    const client = await loadClient();
+    const first = client.analyzePosition({ fen: FEN });
+    const worker = await waitForWorker();
+    await waitForGo(worker);
+
+    
+    const second = client.analyzePosition({ fen: FEN, limit: { depth: 3 } });
+
+    
+    await vi.waitFor(() => expect(worker.messages).toContain('stop'));
+    expect(worker.messages.filter((m) => m.startsWith('go '))).toHaveLength(1);
+
+    
+    worker.emit('bestmove e2e4');
+    await expect(first.promise).resolves.toMatchObject({ complete: false });
+    await vi.waitFor(() => expect(worker.lastGo()).toBe(goCommand({ depth: 3 })));
+
+    
+    expect(worker.terminated).toBe(0);
+    worker.emit('bestmove e2e4');
+    await expect(second.promise).resolves.toMatchObject({ complete: true });
+  });
+});
