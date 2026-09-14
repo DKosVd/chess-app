@@ -1,13 +1,21 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { DrillKind } from '@/api/drills';
+import { profileApi } from '@/api/profile';
 import type { BoardSettingsDto, ProfileResponse } from '@/api/profile';
 
 
+
+
+export type ProfileStatus = 'loading' | 'ready' | 'error';
+
 interface ProfileStoreState {
   profile: ProfileResponse | null;
+  status: ProfileStatus;
   
-  setProfile: (profile: ProfileResponse | null) => void;
+  loadProfile: () => Promise<void>;
+  
+  setProfile: (profile: ProfileResponse) => void;
   
   setTier: (tier: ProfileResponse['tier']) => void;
   
@@ -22,8 +30,19 @@ export const useProfileStore = create<ProfileStoreState>()(
   devtools(
     (set) => ({
       profile: null,
+      status: 'loading',
 
-      setProfile: (profile) => set({ profile }),
+      loadProfile: async () => {
+        set({ status: 'loading' });
+        try {
+          set({ profile: await profileApi.get(), status: 'ready' });
+        } catch {
+          
+          set({ profile: null, status: 'error' });
+        }
+      },
+
+      setProfile: (profile) => set({ profile, status: 'ready' }),
 
       setTier: (tier) =>
         set((state) => (state.profile ? { profile: { ...state.profile, tier } } : state)),
@@ -44,7 +63,7 @@ export const useProfileStore = create<ProfileStoreState>()(
           return { profile: { ...state.profile, drills } };
         }),
 
-      clear: () => set({ profile: null }),
+      clear: () => set({ profile: null, status: 'loading' }),
     }),
     { name: 'profile-store', enabled: import.meta.env.DEV },
   ),

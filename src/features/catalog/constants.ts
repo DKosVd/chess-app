@@ -1,3 +1,4 @@
+import { LIMITS } from '@/features/access/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
@@ -21,5 +22,5 @@ export function courseColorLabel(color: string): string {
 }
 
 
-export const FREE_IDEA_LIMIT = 3;
-export const FREE_MASTER_GAME_LIMIT = 5;
+export const FREE_IDEA_LIMIT = LIMITS.catalogIdeas;
+export const FREE_MASTER_GAME_LIMIT = LIMITS.catalogGames;

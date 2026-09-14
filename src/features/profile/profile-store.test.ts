@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import type { ProfileResponse } from '@/api/profile';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { profileApi, type ProfileResponse } from '@/api/profile';
 import { useProfileStore } from './profile-store';
 
 
@@ -28,7 +28,7 @@ function profileWith(over: Partial<ProfileResponse> = {}): ProfileResponse {
 
 describe('Профиль: снимок сессии', () => {
   beforeEach(() => {
-    useProfileStore.setState({ profile: null });
+    useProfileStore.setState({ profile: null, status: 'loading' });
   });
 
   it('снимок приходит целиком и стирается при выходе', () => {
@@ -100,6 +100,39 @@ describe('Профиль: снимок сессии', () => {
     expect(useProfileStore.getState().profile?.drills).toEqual([
       { kind: 'STORM', rating: 1262, deviation: 350, volatility: 0.06, games: 5 },
     ]);
+  });
+
+  it('статус различает «ещё не знаем», «готово» и «не смогли узнать»', () => {
+    
+    useProfileStore.getState().setProfile(profileWith());
+    expect(useProfileStore.getState().status).toBe('ready');
+
+    
+    useProfileStore.getState().clear();
+
+    
+    expect(useProfileStore.getState().status).toBe('loading');
+  });
+
+  it('ошибка загрузки профиля запоминается отдельно от пустого профиля', async () => {
+    
+    const get = vi.spyOn(profileApi, 'get').mockRejectedValue(new Error('500'));
+
+    
+    await useProfileStore.getState().loadProfile();
+
+    
+    expect(useProfileStore.getState().status).toBe('error');
+    expect(useProfileStore.getState().profile).toBeNull();
+
+    
+    get.mockResolvedValue(profileWith());
+    await useProfileStore.getState().loadProfile();
+
+    
+    expect(useProfileStore.getState().status).toBe('ready');
+    expect(useProfileStore.getState().profile?.tier).toBe('LITE');
+    get.mockRestore();
   });
 
   it('новая ось появляется со стартовыми параметрами Glicko', () => {

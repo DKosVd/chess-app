@@ -1,0 +1,55 @@
+import { useCallback } from 'react';
+import type { Tier } from '@/api/auth';
+import { useSubscriptionStore } from '@/features/billing/subscription-store';
+import { useProfileStore, type ProfileStatus } from '@/features/profile/profile-store';
+import {
+  canAccess as accessFor,
+  effectiveTier,
+  isPremiumVisible,
+  limitOf,
+  planOf,
+  type AccessPlan,
+} from './access';
+import type { AccessFeature, AccessLimit } from './constants';
+import { useSubs } from './use-subs';
+
+
+export type AccessStatus = ProfileStatus;
+
+export interface Access {
+  status: AccessStatus;
+  
+  tier: Tier | null;
+  plan: AccessPlan;
+  canAccess: (feature: AccessFeature) => boolean;
+  
+  limit: (limit: AccessLimit) => number;
+  canSeePremium: (premium: boolean) => boolean;
+}
+
+export function useAccess(): Access {
+  const status = useProfileStore((s) => s.status);
+  const tier = useProfileStore((s) => s.profile?.tier ?? null);
+  const subscription = useSubscriptionStore((s) => s.subscription);
+  const subs = useSubs();
+  const usable: Tier | null = effectiveTier(tier, subs);
+
+  const canAccess = useCallback(
+    (feature: AccessFeature): boolean => accessFor(usable, feature),
+    [usable],
+  );
+  const limit = useCallback((key: AccessLimit): number => limitOf(usable, key), [usable]);
+  const canSeePremium = useCallback(
+    (premium: boolean): boolean => isPremiumVisible(usable, premium),
+    [usable],
+  );
+
+  return {
+    status,
+    tier,
+    plan: planOf(tier, subs, subscription),
+    canAccess,
+    limit,
+    canSeePremium,
+  };
+}

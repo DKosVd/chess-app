@@ -1,26 +1,17 @@
 import { useProfileStore } from '@/features/profile/profile-store';
-import {
-  APP_NAV_ITEMS,
-  FEATURE_ACCESS,
-  type AccessFeature,
-  type AppNavItem,
-} from '@/features/access/constants';
-import type { Tier } from '@/api/auth';
+import { canAccess as accessFor } from '@/features/access/access';
+import { APP_NAV_ITEMS, type AccessFeature, type AppNavItem } from '@/features/access/constants';
 
 
 export function useFeatureAccess() {
   const tier = useProfileStore((s) => s.profile?.tier ?? null);
 
-  const canAccess = (feature: AccessFeature): boolean =>
-    tier !== null && (FEATURE_ACCESS[feature] as readonly Tier[]).includes(tier);
+  const canAccess = (feature: AccessFeature): boolean => accessFor(tier, feature);
 
   const navItems: AppNavItem[] =
     tier === null
       ? []
-      : APP_NAV_ITEMS.filter(
-          (item) =>
-            !item.feature || (FEATURE_ACCESS[item.feature] as readonly Tier[]).includes(tier),
-        );
+      : APP_NAV_ITEMS.filter((item) => !item.feature || accessFor(tier, item.feature));
 
   return { tier, canAccess, navItems };
 }

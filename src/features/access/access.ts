@@ -1,0 +1,68 @@
+import type { Tier } from '@/api/auth';
+import type { BillingStatus, SubscriptionInfo } from '@/api/billing';
+import { ACCESS, LIMITS, type AccessFeature, type AccessLimit } from './constants';
+
+
+
+
+export interface Subs {
+  
+  active: boolean;
+  
+  plan: Tier | null;
+}
+
+
+export interface AccessPlan {
+  
+  tier: Tier | null;
+  isFree: boolean;
+  isLite: boolean;
+  isPro: boolean;
+  
+  paidActive: boolean;
+  
+  subscriptionStatus: 'NONE' | BillingStatus;
+}
+
+
+export function canAccess(tier: Tier | null, feature: AccessFeature): boolean {
+  return tier !== null && (ACCESS[feature] as readonly Tier[]).includes(tier);
+}
+
+
+export function limitOf(tier: Tier | null, limit: AccessLimit): number {
+  const unlimited = tier === 'LITE' || tier === 'PRO';
+  return unlimited ? Number.POSITIVE_INFINITY : LIMITS[limit];
+}
+
+
+export function isPremiumVisible(tier: Tier | null, premium: boolean): boolean {
+  return !premium || canAccess(tier, 'premiumCourse');
+}
+
+
+export function effectiveTier(tier: Tier | null, subs: Subs): Tier | null {
+  return subs.active ? tier : 'FREE';
+}
+
+
+export function planOf(
+  tier: Tier | null,
+  subs: Subs,
+  subscription: SubscriptionInfo | null,
+): AccessPlan {
+  const isFree = tier === 'FREE';
+  const isLite = tier === 'LITE';
+  const isPro = tier === 'PRO';
+  
+  const serverStatus = isFree ? null : subscription;
+  return {
+    tier,
+    isFree,
+    isLite,
+    isPro,
+    paidActive: subs.active,
+    subscriptionStatus: isPro || isLite ? (serverStatus?.status ?? 'ACTIVE') : 'NONE',
+  };
+}

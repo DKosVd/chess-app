@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { authApi, type User } from '@/api/auth';
-import { profileApi } from '@/api/profile';
 import { useProfileStore } from '@/features/profile/profile-store';
 import type { LoginInput, RegisterInput } from '@/api/auth';
 
@@ -19,10 +18,9 @@ interface AuthStoreState {
 
 async function establishSession(): Promise<User> {
   const mePromise = authApi.me();
-  const profilePromise = profileApi.get().catch(() => null);
+  const profilePromise = useProfileStore.getState().loadProfile();
   const me = await mePromise;
-  const profile = await profilePromise;
-  useProfileStore.getState().setProfile(profile);
+  await profilePromise;
   return me;
 }
 
