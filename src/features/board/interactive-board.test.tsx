@@ -1,0 +1,75 @@
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE } from './constants';
+import { InteractiveBoard } from './interactive-board';
+
+
+
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+
+function square(squareId: string): HTMLElement {
+  const element = document.querySelector(`[data-square="${squareId}"]`);
+  if (!(element instanceof HTMLElement)) throw new Error(`Клетки ${squareId} нет на доске`);
+  return element;
+}
+
+
+function notation(squareId: string): HTMLElement {
+  const element = square(squareId).querySelector(':scope > span');
+  if (!(element instanceof HTMLElement)) throw new Error(`Координат нет на клетке ${squareId}`);
+  return element;
+}
+
+
+function glyphs(squareId: string): HTMLElement[] {
+  return Array.from(notation(squareId).querySelectorAll('span'));
+}
+
+
+function rgb(hex: string): string {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return `rgb(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255})`;
+}
+
+describe('Доска: координаты клеток', () => {
+  it('на светлой клетке координаты тёмные, на тёмной — светлые (по теме)', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    expect(notation('h1').style.color).toBe(rgb(BOARD_DARK_SQUARE));
+    expect(notation('a1').style.color).toBe(rgb(BOARD_LIGHT_SQUARE));
+  });
+
+  it('глиф меньше библиотечного и поднят над фигурой', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    const corner = glyphs('a1');
+    const fileOnly = glyphs('h1');
+
+    
+    expect(corner).toHaveLength(2);
+    expect(fileOnly).toHaveLength(1);
+    for (const glyph of [...corner, ...fileOnly]) {
+      expect(glyph.style.fontSize).toBe('11px');
+      expect(glyph.style.zIndex).toBe('1');
+    }
+  });
+
+  it('буква уходит в правый нижний угол, цифра — в левый верхний', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    const [alpha, numeric] = glyphs('a1');
+
+    
+    expect(alpha.textContent).toBe('a');
+    expect(numeric.textContent).toBe('1');
+    expect(Number.parseFloat(alpha.style.right)).toBeGreaterThan(0);
+    expect(Number.parseFloat(numeric.style.left)).toBeGreaterThan(0);
+  });
+});

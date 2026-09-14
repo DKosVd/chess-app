@@ -53,6 +53,10 @@
 9. **Новых тиров не изобретаем**: список тиров — из контракта (`FREE | LITE |
    PRO`); тир, которого нет в карте прав, не даёт доступа ни к чему (а не «всё,
    кроме явно запрещённого»).
+10. **На узком экране активный пункт виден**: полоса под шапкой шире вьюпорта,
+    поэтому её прокручиваем так, чтобы пункт текущего маршрута оказался в
+    видимой части (иначе на `/stats` непонятно, где ты: «Статистика» за краем).
+    Прокрутка идёт только по горизонтали — страница не дёргается по вертикали.
 
 ## Данные
 
@@ -60,7 +64,7 @@
 |---|---|
 | Карта прав и пункты меню | `features/access/constants.ts` (`FEATURE_ACCESS`, `APP_NAV_ITEMS`) |
 | Производная по тиру | `features/access/use-feature-access.ts` (`canAccess`, `navItems`) |
-| Меню | `features/access/app-nav.tsx` (сайдбар и полоса — в `components/app-shell.tsx`) |
+| Меню | `features/access/app-nav.tsx` (сайдбар и полоса — в `components/app-shell.tsx`), прокрутка к активному пункту — `features/access/nav-scroll.ts` |
 | Тир | `GET /profile` → `features/profile/profile-store` |
 | Мягкие гейты страниц | `features/review/review-lite-gate.tsx`, страница челленджа |
 | Строки | `STR.nav`, `STR.review.liteGate*`, `STR.challenge.liteGate*` |
@@ -75,6 +79,7 @@
 | Меню: FREE не видит платных пунктов, LITE видит, гость не видит меню вовсе | integration | `access-nav.integration.test.tsx` |
 | Мягкий гейт: у FREE страница платной фичи открывается с путём к тарифу | integration | `access-nav.integration.test.tsx` |
 | Пока тир неизвестен (профиль не ответил), меню пустое | integration | `access-nav.integration.test.tsx` |
+| Прокрутка полосы ставит активный пункт по центру и не уходит в минус | unit | `nav-scroll.test.ts` |
 
 Остальное держится типами: список тиров ограничен контрактом (`Tier`), а
 `FEATURE_ACCESS` покрывает все `AccessFeature` — тир без записи в карте не даёт

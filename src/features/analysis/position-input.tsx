@@ -77,6 +77,8 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
               placeholder={STR.analysisBoard.fenPlaceholder}
               spellCheck={false}
               autoComplete="off"
+              
+              title={text}
               className="font-mono text-xs"
             />
           ) : (

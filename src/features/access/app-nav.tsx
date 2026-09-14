@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'wouter';
+import { revealActiveNavItem } from '@/features/access/nav-scroll';
 import { useFeatureAccess } from '@/features/access/use-feature-access';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -8,9 +10,17 @@ import { STR } from '@/ui/strings';
 export function AppNav({ className }: { className?: string }) {
   const { navItems } = useFeatureAccess();
   const [location] = useLocation();
+  const navRef = useRef<HTMLElement>(null);
+  
+  
+  const itemsKey = navItems.map((item) => item.id).join(' ');
+
+  useEffect(() => {
+    revealActiveNavItem(navRef.current);
+  }, [location, itemsKey]);
 
   return (
-    <nav className={cn('flex', className)} aria-label={STR.nav.mainAria}>
+    <nav ref={navRef} className={cn('flex', className)} aria-label={STR.nav.mainAria}>
       {navItems.map((item) => {
         const isActive =
           item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);

@@ -25,7 +25,7 @@
 | `chess-utils.ts` | чистые функции, без React | `parseUci`, `playOn` (мутирует инстанс), `play(fen,uci)` → `{move,san,fen}\|null`, `uciToSan`, `promotionFor`, `turnOf`, `legalTargets`, типы `Side`/`ParsedUci`/`PlayedMove` |
 | `use-chess-game.ts` | **владелец позиции** | живой `Chess` в ref, реактивен только `fen`; `play`/`tryMove`/`setPosition`/`legalTargetsFrom`/`pieceAt`, `sanHistory`/`moveHistory` |
 | `use-board-input.ts` | интерактив | клик-ход (`selectSquare`), drag (`makeDrop`), выделение/точки/кольца в `squareStyles`; перехват превращения (`pendingPromotion` + `promote`/`cancelPromotion`); настраивается через `onMove` и `targetsFor` |
-| `constants.ts` | тема | цвета клеток (`BOARD_LIGHT_SQUARE`/`BOARD_DARK_SQUARE`), цвета подсветок `HIGHLIGHT` (выбор/кольцо взятия/точка/шах), цвета стрелок `ARROW_COLORS` |
+| `constants.ts` | тема | цвета клеток (`BOARD_LIGHT_SQUARE`/`BOARD_DARK_SQUARE`), цвета подсветок `HIGHLIGHT` (выбор/кольцо взятия/точка/шах), цвета стрелок `ARROW_COLORS`, координаты `NOTATION` (буквы/цифры: цвет — противоположной клетки, 11px, над фигурой — библиотечные коричневые под светлую доску на тёмной теме нечитаемы) |
 | `promotion-picker.tsx` | панель превращения пешки | выбор Q/R/B/N поверх доски (SVG `defaultPieces`, цвет стороны), «Отмена» |
 | `interactive-board.tsx` | единственная доска | `ChessboardProvider + Chessboard`, memo; пропсы `{fen, orientation?, squareStyles?, onPieceDrop?, onSquareClick?, promotion?, onPromotionPick?, onPromotionCancel?, arrows?, className?}`; сам добавляет кольцо шаха и палитру стрелок |
 
@@ -130,6 +130,7 @@ const input = useBoardInput({ fen: game.fen, onMove, targetsFor? });
 | Владелец позиции: `play`/`tryMove`, живой FEN и SAN, смена позиции и линии, обрезка линии | `use-chess-game.test.tsx` |
 | Ввод: выделение и цели, отклонённый ход держит выделение, превращение кликом и drag, подсветка взятия точкой/кольцом | `use-board-input.test.tsx` |
 | Панель превращения: четыре фигуры, отмена кнопкой и мимо, клик внутри не отменяет | `promotion-picker.test.tsx` |
+| Координаты клеток: цвет из темы (противоположная клетка), 11px, буква в правом нижнем углу, цифра — в левом верхнем, глиф над фигурой | `interactive-board.test.tsx` |
 | Доска в режиме: клик-ход, решение, превращение и пропуск | `session-solve.integration.test.tsx`, `drills-run.integration.test.tsx`, `review-flow.integration.test.tsx`, `challenge-run.integration.test.tsx`, `move-trainer.integration.test.tsx` |
 
 Границы, которые тестами не закрыть: drag требует настоящих координат указателя

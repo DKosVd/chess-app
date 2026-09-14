@@ -26,14 +26,14 @@ function SearchAction({
 }) {
   if (status === 'searching') {
     return (
-      <Button variant="ghost" size="sm" className="h-6 px-2 text-[10px]" onClick={onStop}>
+      <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px]" onClick={onStop}>
         {STR.analysisEngine.stop}
       </Button>
     );
   }
   if (status === 'stopped' || status === 'error') {
     return (
-      <Button variant="ghost" size="sm" className="h-6 px-2 text-[10px]" onClick={onAgain}>
+      <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px]" onClick={onAgain}>
         {status === 'stopped' ? STR.analysisEngine.searchAgain : STR.analysisEngine.retry}
       </Button>
     );

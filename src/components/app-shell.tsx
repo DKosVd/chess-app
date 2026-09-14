@@ -91,8 +91,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       
       {isAuthed && (
         <div className="border-b border-border md:hidden">
-          <div className="mx-auto w-full max-w-6xl overflow-x-auto px-4 sm:px-6">
-            <AppNav className="w-max gap-1 py-1.5" />
+          <div className="mx-auto w-full max-w-6xl">
+            <AppNav className="w-full gap-1 overflow-x-auto px-4 py-1.5 sm:px-6" />
           </div>
         </div>
       )}

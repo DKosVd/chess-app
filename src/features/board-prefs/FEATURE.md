@@ -42,7 +42,7 @@
 |---|---|
 | Настройки доски (чтение и запись) | `GET /profile` → `boardSettings`, `PUT /profile/board-settings` |
 | Точка чтения для UI | `features/board-prefs/use-board-prefs.ts` |
-| Список тем | `features/board-prefs/constants.ts` (`BOARD_THEMES`) |
+| Список тем | `features/board-prefs/constants.ts` (`BOARD_THEMES`); пресет «Сланец» — это цвета базовой темы доски (`features/board/constants`), а не своя копия |
 
 ## Тесты
 
