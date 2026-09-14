@@ -53,6 +53,13 @@ afterEach(() => {
   
   resetMockState();
   localStorage.clear();
+  
+  
+  
+  for (const cookie of document.cookie.split(';')) {
+    const name = cookie.split('=')[0]?.trim();
+    if (name) document.cookie = `${name}=; Path=/; Max-Age=0`;
+  }
   useAuthStore.setState({ status: 'loading', user: null });
   useProfileStore.setState({ profile: null });
   

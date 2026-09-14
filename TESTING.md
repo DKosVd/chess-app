@@ -46,6 +46,7 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/analysis/constants.ts` | deep-link разбора: приоритет `?pgn=` над `?fen=`, откат мусора к стартовой позиции |
 | `features/analysis/analysis-settings.ts` | настройки движка: localStorage — недоверенный вход, мусор → значения по умолчанию |
 | `features/analysis/eval-cache.ts` | ключ кэша по FEN, лимит записей, только `complete` |
+| `features/auth/auth-store.ts` | сессия: `bootstrapAuth` (401 → гость), выход срабатывает при сбое сервера, профиль — отдельный источник |
 | `features/engine/uci.ts` | парсер строк UCI, схлопывание многострочного ввода |
 
 Порог: **100 % по ветвям и строкам на файл** внутри этого списка. Остальной код
@@ -183,6 +184,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Настройки доски | `src/features/board-prefs/FEATURE.md` | `board-prefs.integration.test.tsx` |
 | Онбординг (подсказка на главной) | `PRODUCT.md` (Фаза 1) | `onboarding-pin.integration.test.tsx` |
 | Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `src/lib/move-tree.test.ts`, `src/lib/share-link.test.ts`, `src/lib/move-quality.test.ts`, `src/lib/format-eval.test.ts`, `src/lib/api.test.ts`, `src/features/engine/uci.test.ts`, `src/features/analysis/eval-cache.test.ts` |
+| Авторизация и сессия | `src/features/auth/FEATURE.md` | `auth-store.ts` (ядро) + `login.integration.test.tsx`, `register.integration.test.tsx`, `guards.integration.test.tsx`, `session.integration.test.tsx` |
 | Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка) |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат

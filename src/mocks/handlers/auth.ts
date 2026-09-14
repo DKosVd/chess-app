@@ -102,7 +102,9 @@ function userIdFromCookie(request: Request): string | null {
 
 export function userIdFromBearer(request: Request): string | null {
   const fromCookie = userIdFromCookie(request);
-  if (fromCookie) return fromCookie;
+  
+  
+  if (fromCookie && findById(fromCookie)) return fromCookie;
   if (activeUserId) return activeUserId;
   const auth = request.headers.get('authorization') ?? '';
   const match = /^Bearer access\.([0-9a-fA-F-]+)$/.exec(auth.trim());
