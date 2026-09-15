@@ -9,6 +9,7 @@ import {
   isEngineSupported,
   type EngineEval,
 } from '@/features/engine/engine-client';
+import { GUESS_DEPTH, GUESS_POLICY } from '@/features/engine/policy';
 import { pgnFromSans } from '@/lib/pgn';
 import {
   addPlayerGood,
@@ -23,7 +24,7 @@ import {
 } from './guess-moves';
 import { evalAfterMoveCp, scoreToCp } from '@/lib/eval-score';
 import { estimateGuessRating, type GuessRatingEstimate } from './guess-rating';
-import { GUESS_ANALYZE_BUDGET_MS, GUESS_BEAT_MS, GUESS_ENGINE_DEPTH } from './constants';
+import { GUESS_ANALYZE_BUDGET_MS, GUESS_BEAT_MS } from './constants';
 
 
 function beat(): Promise<void> {
@@ -114,7 +115,12 @@ export function useGuessRun(
     if (cached) return cached;
     const promise = queueRef.current
       .then(() => {
-        const handle = analyzePosition({ fen, limit: { depth: GUESS_ENGINE_DEPTH } });
+        const handle = analyzePosition({
+          fen,
+          limit: GUESS_POLICY.limit,
+          multiPv: GUESS_POLICY.multiPv,
+          options: { Hash: GUESS_POLICY.hashMb },
+        });
         
         const budget = window.setTimeout(() => handle.cancel(), GUESS_ANALYZE_BUDGET_MS);
         return handle.promise.finally(() => window.clearTimeout(budget));
@@ -177,8 +183,8 @@ export function useGuessRun(
         const partial =
           !root.complete ||
           !afterPlayer.complete ||
-          root.depth < GUESS_ENGINE_DEPTH ||
-          afterPlayer.depth < GUESS_ENGINE_DEPTH;
+          root.depth < GUESS_DEPTH ||
+          afterPlayer.depth < GUESS_DEPTH;
         const userCp = evalAfterMoveCp(afterPlayer);
         const result = {
           same,
@@ -244,7 +250,7 @@ export function useGuessRun(
             
             if (!afterGame) return;
             const playerCp = evalAfterMoveCp(afterGame);
-            const playerPartial = !afterGame.complete || afterGame.depth < GUESS_ENGINE_DEPTH;
+            const playerPartial = !afterGame.complete || afterGame.depth < GUESS_DEPTH;
             const playerGood = playerMatchesBest ? true : isGoodMove(rootCp, playerCp);
             setRecords((previous) =>
               previous.map((item) =>

@@ -1,9 +1,9 @@
 import {
-  ENGINE_DEPTH,
   ENGINE_STOP_GRACE_MS,
   ENGINE_TIMEOUT_MS,
   ENGINE_WORKER_URL,
 } from '@/features/engine/constants';
+import { VERDICT_POLICY } from '@/features/engine/policy';
 import {
   applyUciInfo,
   clampLimit,
@@ -125,7 +125,7 @@ export interface EngineHandle {
 
 export function analyzePosition({
   fen,
-  limit = { depth: ENGINE_DEPTH },
+  limit = VERDICT_POLICY.limit,
   multiPv = 1,
   options,
   onProgress,

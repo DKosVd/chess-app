@@ -4,8 +4,9 @@ import { sanToUci, turnOf, type Side } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 import { analyzePosition, isEngineSupported } from '@/features/engine/engine-client';
-import { ENGINE_DEPTH } from '@/features/engine/constants';
+import { VERDICT_POLICY } from '@/features/engine/policy';
 import { evalAfterMoveCp, lossVsRootCp } from '@/lib/eval-score';
+import { rememberEvaluation } from '@/features/analysis/eval-cache';
 import { CARD_REVIEW_BUDGET_MS, MOVE_DRILL_KINDS, type EvalCategoryId } from './constants';
 import { evalCategoryOf, evalCategoryOfWhitePa, evalScore } from './eval';
 
@@ -97,12 +98,21 @@ export function useDrillSolver(
       
       
       
+      
       if (item.kind === 'STORM' && item.evaluation != null && isEngineSupported()) {
-        const handle = analyzePosition({ fen: played.after, limit: { depth: ENGINE_DEPTH } });
+        const handle = analyzePosition({
+          fen: played.after,
+          limit: VERDICT_POLICY.limit,
+          multiPv: VERDICT_POLICY.multiPv,
+          options: { Hash: VERDICT_POLICY.hashMb },
+        });
         const budget = window.setTimeout(() => handle.cancel(), CARD_REVIEW_BUDGET_MS);
         void handle.promise
           .then((evaluation) => {
             if (!evaluation.complete) return;
+            
+            
+            rememberEvaluation(played.after, VERDICT_POLICY, evaluation);
             const loss = lossVsRootCp(item.evaluation ?? null, evalAfterMoveCp(evaluation));
             if (loss !== null) setPlayedLossCp(loss);
           })
@@ -146,11 +156,14 @@ export function useDrillSolver(
   useEffect(() => {
     if (item.kind !== 'STORM' || engineWarmed || !isEngineSupported()) return;
     engineWarmed = true;
-    void analyzePosition({ fen: item.fen ?? '', limit: { depth: ENGINE_DEPTH } }).promise.catch(
-      () => {
-        
-      },
-    );
+    void analyzePosition({
+      fen: item.fen ?? '',
+      limit: VERDICT_POLICY.limit,
+      multiPv: VERDICT_POLICY.multiPv,
+      options: { Hash: VERDICT_POLICY.hashMb },
+    }).promise.catch(() => {
+      
+    });
   }, [item.fen, item.kind]);
 
   return {

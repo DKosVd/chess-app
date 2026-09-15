@@ -1,5 +1,4 @@
 
-export const ENGINE_DEPTH = 12;
 
 
 export const ENGINE_WORKER_URL = '/stockfish-worker/stockfish.wasm.js';

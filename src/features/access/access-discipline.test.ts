@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const SOURCES = import.meta.glob(
   ['../../pages/**/*.{ts,tsx}', '../../components/**/*.{ts,tsx}', '../../features/**/*.{ts,tsx}'],
-  { as: 'raw', eager: true },
+  { query: '?raw', import: 'default', eager: true },
 );
 
 

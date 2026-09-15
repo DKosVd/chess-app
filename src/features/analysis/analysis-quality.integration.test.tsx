@@ -1,7 +1,9 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { EngineEval } from '@/features/engine/engine-client';
+import { analysisPolicy } from '@/features/engine/policy';
 import { play } from '@/features/board/chess-utils';
+import { DEFAULT_ANALYSIS_SETTINGS } from './analysis-settings';
 import { ANALYSIS_START_FEN } from './constants';
 import { rememberEvaluation } from './eval-cache';
 import { renderApp } from '@/test/render-app';
@@ -9,6 +11,9 @@ import { STR } from '@/ui/strings';
 import { pgnHref } from './constants';
 
 
+
+
+const ANALYSIS = analysisPolicy(DEFAULT_ANALYSIS_SETTINGS);
 
 
 function evaluation(value: number): EngineEval {
@@ -39,8 +44,8 @@ describe('Анализ: качество хода из кэша оценок', (
     
     
     
-    rememberEvaluation(ANALYSIS_START_FEN, evaluation(30));
-    rememberEvaluation(fenAfter('e2e4'), evaluation(-30));
+    rememberEvaluation(ANALYSIS_START_FEN, ANALYSIS, evaluation(30));
+    rememberEvaluation(fenAfter('e2e4'), ANALYSIS, evaluation(-30));
 
     
     await openLine();
@@ -61,8 +66,8 @@ describe('Анализ: качество хода из кэша оценок', (
 
   it('неполный поиск в качество не идёт', async () => {
     
-    rememberEvaluation(ANALYSIS_START_FEN, evaluation(30));
-    rememberEvaluation(fenAfter('e2e4'), { ...evaluation(-30), complete: false });
+    rememberEvaluation(ANALYSIS_START_FEN, ANALYSIS, evaluation(30));
+    rememberEvaluation(fenAfter('e2e4'), ANALYSIS, { ...evaluation(-30), complete: false });
 
     
     await openLine();

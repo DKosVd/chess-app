@@ -45,13 +45,14 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/drills/guess-verdict.ts` | вердикт и тон по величине потери |
 | `features/analysis/constants.ts` | deep-link разбора: приоритет `?pgn=` над `?fen=`, откат мусора к стартовой позиции |
 | `features/analysis/analysis-settings.ts` | настройки движка: localStorage — недоверенный вход, мусор → значения по умолчанию |
-| `features/analysis/eval-cache.ts` | ключ кэша по FEN, лимит записей, только `complete` |
+| `features/analysis/eval-cache.ts` | ключ кэша по FEN **и политике поиска**, лимит записей, только `complete` |
 | `features/auth/auth-store.ts` | сессия: `bootstrapAuth` (401 → гость), выход срабатывает при сбое сервера, профиль — отдельный источник |
 | `features/stats/stats-utils.ts` | локальные даты статистики: понедельник недели, короткая дата, дельта со знаком |
 | `features/stats/rating-chart.tsx` | геометрия графика рейтинга: точки из истории, масштаб без деления на ноль |
 | `features/engine/use-engine-analysis.ts` | анализ по смене FEN: статусы (idle/loading/ready/unsupported/error) и отмена прежнего поиска |
 | `features/profile/profile-store.ts` | снимок профиля: зеркала подтверждённых сервером изменений (тир, настройки, оси), без профиля — no-op |
 | `features/engine/uci.ts` | парсер строк UCI, схлопывание многострочного ввода |
+| `features/engine/policy.ts` | политика поиска: ключ кэша (глубина/время, MultiPV, Hash), единые судейские и GUESS-политики, политика анализатора из настроек |
 
 Порог: **100 % по ветвям и строкам на файл** внутри этого списка. Остальной код
 (`*.tsx`, хуки-обвязки) в покрытие не входит — по нему претензий нет. В

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { EngineEval } from '@/features/engine/engine-client';
+import { policyKey, type EnginePolicy } from '@/features/engine/policy';
 
 
 
@@ -41,12 +42,21 @@ export function fenKey(fen: string): string {
 }
 
 
-export function cachedEvaluation(fen: string): EngineEval | null {
-  return useEvalCacheStore.getState().evals.get(fenKey(fen)) ?? null;
+export function evalKey(fen: string, policy: EnginePolicy): string {
+  return `${fenKey(fen)}|${policyKey(policy)}`;
 }
 
 
-export function rememberEvaluation(fen: string, evaluation: EngineEval): void {
+export function cachedEvaluation(fen: string, policy: EnginePolicy): EngineEval | null {
+  return useEvalCacheStore.getState().evals.get(evalKey(fen, policy)) ?? null;
+}
+
+
+export function rememberEvaluation(
+  fen: string,
+  policy: EnginePolicy,
+  evaluation: EngineEval,
+): void {
   if (!evaluation.complete) return;
-  useEvalCacheStore.getState().remember(fenKey(fen), evaluation);
+  useEvalCacheStore.getState().remember(evalKey(fen, policy), evaluation);
 }

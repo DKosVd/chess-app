@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useEffect, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   analyzePosition,
   EngineUnsupportedError,
@@ -7,6 +7,7 @@ import {
   type EngineHandle,
   type EngineScore,
 } from '@/features/engine/engine-client';
+import { analysisPolicy, type EnginePolicy } from '@/features/engine/policy';
 import { useAnalysisSettings, type AnalysisSettings } from './analysis-settings';
 import { rememberEvaluation } from './eval-cache';
 
@@ -36,6 +37,8 @@ export interface AnalysisEngine {
   
   settingsOpen: boolean;
   
+  policy: EnginePolicy;
+  
   stop: () => void;
   
   searchAgain: () => void;
@@ -47,6 +50,11 @@ export interface AnalysisEngine {
 export function useAnalysisEngine(fen: string): AnalysisEngine {
   const { settings, set, toggle } = useAnalysisSettings();
   const { enabled, movetimeMs, multiPv, hashMb } = settings;
+  
+  const policy = useMemo(
+    () => analysisPolicy({ movetimeMs, multiPv, hashMb }),
+    [movetimeMs, multiPv, hashMb],
+  );
   const [status, setStatus] = useState<AnalysisEngineStatus>('off');
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -79,12 +87,14 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
     
     
     const searchKey = `${fen}|${movetimeMs}|${multiPv}|${hashMb}`;
+    
+    const searchPolicy = analysisPolicy({ movetimeMs, multiPv, hashMb });
 
     const handle = analyzePosition({
       fen,
-      limit: { movetime: movetimeMs },
-      multiPv,
-      options: { Hash: hashMb },
+      limit: searchPolicy.limit,
+      multiPv: searchPolicy.multiPv,
+      options: { Hash: searchPolicy.hashMb },
       onProgress: (next) => {
         if (!cancelled) setResult({ fen, evaluation: next });
       },
@@ -101,7 +111,8 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
         if (next.complete) retriedKey.current = null;
         
         
-        rememberEvaluation(fen, next);
+        
+        rememberEvaluation(fen, searchPolicy, next);
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -136,6 +147,7 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
     score: evaluation?.score ?? null,
     settings,
     settingsOpen,
+    policy,
     stop,
     searchAgain,
     toggleEngine: toggle,

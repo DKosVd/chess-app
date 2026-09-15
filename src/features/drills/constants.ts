@@ -145,7 +145,7 @@ export const GUESS_RATING_MAX = 3000;
 export const GUESS_ACPL_FALLBACK = 100;
 
 
-export const GUESS_ENGINE_DEPTH = 18;
+
 
 export const GUESS_ANALYZE_BUDGET_MS = 6000;
 

@@ -11,6 +11,7 @@ import {
 } from './analysis-settings';
 import { ANALYSIS_START_FEN } from './constants';
 import { cachedEvaluation, fenKey } from './eval-cache';
+import { analysisPolicy } from '@/features/engine/policy';
 
 
 
@@ -117,7 +118,9 @@ describe('Анализ: движок', () => {
 
     
     expect(await screen.findByText(new RegExp(STR.analysisEngine.statusReady))).toBeInTheDocument();
-    expect(cachedEvaluation(ANALYSIS_START_FEN)).toEqual(EVAL);
+    expect(cachedEvaluation(ANALYSIS_START_FEN, analysisPolicy(DEFAULT_ANALYSIS_SETTINGS))).toEqual(
+      EVAL,
+    );
 
     
     fireEvent.click(engineToggle());
@@ -139,7 +142,9 @@ describe('Анализ: движок', () => {
     
     expect(search.handle.cancel).toHaveBeenCalled();
     expect(await screen.findByText(STR.analysisEngine.incompleteHint)).toBeInTheDocument();
-    expect(cachedEvaluation(ANALYSIS_START_FEN)).toBeNull();
+    expect(
+      cachedEvaluation(ANALYSIS_START_FEN, analysisPolicy(DEFAULT_ANALYSIS_SETTINGS)),
+    ).toBeNull();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.analysisEngine.searchAgain }));

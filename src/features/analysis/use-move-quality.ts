@@ -1,12 +1,14 @@
 import { useMemo } from 'react';
+import type { EnginePolicy } from '@/features/engine/policy';
 import { moveQualityFromPair } from '@/lib/eval-score';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { MoveNode } from '@/lib/move-tree';
-import { fenKey, useEvalCacheStore } from './eval-cache';
+import { evalKey, useEvalCacheStore } from './eval-cache';
 
 
 export function useAnalysisMoveQuality(
   nodes: readonly MoveNode[],
+  policy: EnginePolicy,
 ): Map<string, MoveQualityBand | null> {
   const evals = useEvalCacheStore((state) => state.evals);
 
@@ -15,9 +17,12 @@ export function useAnalysisMoveQuality(
     for (const node of nodes) {
       quality.set(
         node.id,
-        moveQualityFromPair(evals.get(fenKey(node.before)), evals.get(fenKey(node.after))),
+        moveQualityFromPair(
+          evals.get(evalKey(node.before, policy)),
+          evals.get(evalKey(node.after, policy)),
+        ),
       );
     }
     return quality;
-  }, [nodes, evals]);
+  }, [nodes, evals, policy]);
 }

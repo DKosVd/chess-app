@@ -96,7 +96,7 @@ export function useAnalysisScreen(): AnalysisScreen {
   });
   const engine = useAnalysisEngine(game.fen);
   const arrows = useAnalysisArrows(engine.evaluation);
-  const quality = useAnalysisMoveQuality(nodes);
+  const quality = useAnalysisMoveQuality(nodes, engine.policy);
   useAnalysisKeyboard(game);
 
   return {
