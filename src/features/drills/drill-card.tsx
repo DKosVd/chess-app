@@ -78,7 +78,12 @@ export function DrillCard({
                 {STR.drills.revalidateText}
               </p>
             ) : null}
-            <DrillSolution item={item} answer={answer} playedLossCp={solver.playedLossCp} />
+            <DrillSolution
+              item={item}
+              answer={answer}
+              playedLossCp={solver.playedLossCp}
+              engineAssessment={solver.engineAssessment}
+            />
             
             {item.fen ? <AnalyzeButton fen={item.fen} /> : null}
             

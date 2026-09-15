@@ -20,16 +20,25 @@ export function DrillSolution({
   item,
   answer,
   playedLossCp = null,
+  engineAssessment = null,
 }: {
   item: DrillItem;
   answer: DrillAnswer;
   
   playedLossCp?: number | null;
+  
+  engineAssessment?: { bestUci: string | null; scoreCp: number | null } | null;
 }) {
   if (item.kind === 'STORM') {
     if (!item.topMove) return null;
-    const playedSan = answer.playedUci ? uciToSan(item.fen ?? '', answer.playedUci) : null;
-    const band = moveQualityOf(playedLossCp);
+    const fen = item.fen ?? '';
+    const playedSan = answer.playedUci ? uciToSan(fen, answer.playedUci) : null;
+    
+    const band = answer.correct ? null : moveQualityOf(playedLossCp);
+    const engineBestSan =
+      engineAssessment?.bestUci && engineAssessment.bestUci !== answer.playedUci
+        ? uciToSan(fen, engineAssessment.bestUci)
+        : null;
     return (
       <div className="flex flex-col gap-1.5">
         {playedSan ? (
@@ -48,6 +57,17 @@ export function DrillSolution({
             {playedLossCp !== null && playedLossCp > 0 ? (
               <span className="tabular text-xs text-ink-faint">
                 {STR.drills.moveLossLabel} −{(playedLossCp / 100).toFixed(2)}
+              </span>
+            ) : null}
+          </p>
+        ) : null}
+        {engineBestSan ? (
+          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+            {STR.drills.enginePreferred}:{' '}
+            <span className="font-mono text-ink">{engineBestSan}</span>
+            {engineAssessment?.scoreCp != null ? (
+              <span className="tabular text-xs text-ink-faint">
+                {formatEvaluation(engineAssessment.scoreCp)}
               </span>
             ) : null}
           </p>

@@ -40,6 +40,8 @@ export interface DrillSolver {
   
   verdictPending: boolean;
   
+  engineAssessment: { bestUci: string | null; scoreCp: number | null } | null;
+  
   isMoveKind: boolean;
   
   sideToMove: Side;
@@ -79,6 +81,10 @@ export function useDrillSolver(
   const [playedUci, setPlayedUci] = useState<string | null>(null);
   const [playedLossCp, setPlayedLossCp] = useState<number | null>(null);
   const [verdictPending, setVerdictPending] = useState(false);
+  const [engineAssessment, setEngineAssessment] = useState<{
+    bestUci: string | null;
+    scoreCp: number | null;
+  } | null>(null);
   
   const answeringRef = useRef(false);
 
@@ -126,6 +132,12 @@ export function useDrillSolver(
             ? null
             : lossVsRootCp(scoreToCp(root.score), evalAfterMoveCp(after));
         setPlayedLossCp(lossCp);
+        
+        
+        setEngineAssessment({
+          bestUci: root?.pv[0] ?? null,
+          scoreCp: scoreToCp(root?.score ?? null),
+        });
         if (matchesReference) return;
 
         const verdict = judgeMove({
@@ -216,6 +228,7 @@ export function useDrillSolver(
     playedUci,
     playedLossCp,
     verdictPending,
+    engineAssessment,
     isMoveKind,
     sideToMove,
     orientation,

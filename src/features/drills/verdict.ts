@@ -4,7 +4,7 @@ import { evalScore } from './eval';
 
 
 
-export const ACCEPT_LOSS_CP = 30;
+export const ACCEPT_LOSS_CP = 50;
 
 
 export type MoveVerdictSource = 'engine' | 'server' | 'tolerance' | 'stored';

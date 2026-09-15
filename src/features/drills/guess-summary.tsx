@@ -105,8 +105,10 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
         </span>
       ) : null}
       {record.bestSan !== null && record.bestUci !== record.userUci ? (
-        <span className="text-xs text-ink-faint">
+        <span className="tabular text-xs text-ink-faint">
           {STR.drills.guessMovesEngine}: {record.bestSan}
+          
+          {record.rootCp !== null ? ` ${formatEvaluation(record.rootCp)}` : ''}
         </span>
       ) : null}
       {evals !== null ? (
