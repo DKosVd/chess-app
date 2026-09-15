@@ -114,6 +114,19 @@ describe('Доска: рисование правой кнопкой', () => {
     expect(squareLayer('d5').style.boxShadow).toContain(ARROW_COLORS.primary);
   });
 
+  it('левый клик по доске снимает круги', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+    fireEvent.contextMenu(square('e4'));
+    expect(squareLayer('e4').style.boxShadow).toContain(ARROW_COLORS.primary);
+
+    
+    fireEvent.click(square('e2'));
+
+    
+    expect(squareLayer('e4').style.boxShadow).not.toContain(ARROW_COLORS.primary);
+  });
+
   it('после хода старые метки не переезжают на новую позицию', () => {
     
     const { rerender } = render(<InteractiveBoard fen={START_FEN} />);

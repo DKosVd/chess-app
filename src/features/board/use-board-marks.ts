@@ -18,6 +18,8 @@ export interface BoardMarksState {
   rememberModifiers: (modifiers: MarkModifiers) => void;
   
   toggleMark: (square: string) => void;
+  
+  clearMarks: () => void;
 }
 
 
@@ -46,9 +48,17 @@ export function useBoardMarks(fen: string): BoardMarksState {
     [fen],
   );
 
+  
+  const clearMarks = useCallback(() => {
+    setState((previous) =>
+      previous.fen === fen && previous.marks === NO_MARKS ? previous : { fen, marks: NO_MARKS },
+    );
+  }, [fen]);
+
   return {
     styles: Object.keys(marks).length === 0 ? {} : markSquareStyles(marks),
     rememberModifiers,
     toggleMark,
+    clearMarks,
   };
 }

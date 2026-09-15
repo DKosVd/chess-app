@@ -18,14 +18,18 @@ describe('Рисование: цвет по модификатору', () => {
     expect(markRoleOf({ shiftKey: true })).toBe('success');
     expect(markRoleOf({ ctrlKey: true })).toBe('danger');
     expect(markRoleOf({ altKey: true })).toBe('info');
-    expect(markRoleOf({ metaKey: true })).toBe('ink');
+  });
+
+  it('Meta не даёт белого круга — белый сливается со светлой клеткой', () => {
+    
+    expect(markRoleOf({ metaKey: true })).toBe('primary');
+    expect(markRoleOf({ metaKey: true, shiftKey: true })).toBe('success');
   });
 
   it('при нескольких зажатых клавишах роль выбирается по приоритету', () => {
     
     expect(markRoleOf({ shiftKey: true, ctrlKey: true })).toBe('danger');
     expect(markRoleOf({ shiftKey: true, altKey: true })).toBe('info');
-    expect(markRoleOf({ shiftKey: true, metaKey: true })).toBe('ink');
   });
 });
 

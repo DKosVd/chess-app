@@ -4,7 +4,7 @@ import { ARROW_COLORS, HIGHLIGHT } from './constants';
 
 
 
-export type BoardMarkRole = keyof typeof ARROW_COLORS;
+export type BoardMarkRole = Exclude<keyof typeof ARROW_COLORS, 'ink'>;
 
 
 export type BoardMarks = Readonly<Record<string, BoardMarkRole>>;
@@ -19,7 +19,6 @@ export interface MarkModifiers {
 
 
 export function markRoleOf(modifiers: MarkModifiers): BoardMarkRole {
-  if (modifiers.metaKey) return 'ink';
   if (modifiers.altKey) return 'info';
   if (modifiers.ctrlKey) return 'danger';
   if (modifiers.shiftKey) return 'success';
