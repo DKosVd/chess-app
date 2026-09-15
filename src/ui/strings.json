@@ -293,6 +293,7 @@
     "stormFinish": "Спринт завершён",
     "stormTimeLeft": "осталось",
     "stormTimeUp": "Время вышло — итог по решённым карточкам.",
+    "stormStopped": "Прогон завершён досрочно — итог по пройденным карточкам.",
     "stormCardsDone": "Карточки закончились.",
     "solutionYourMove": "Ваш ход",
     "moveLossLabel": "потеря",

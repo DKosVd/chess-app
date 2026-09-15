@@ -98,6 +98,10 @@ export function useGuessRun(
   
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
   const runIdRef = useRef(0);
+  
+  const finishRequestedRef = useRef(false);
+  
+  const pendingRef = useRef(0);
   const finishRef = useRef(onFinish);
   useEffect(() => {
     finishRef.current = onFinish;
@@ -106,7 +110,10 @@ export function useGuessRun(
   
   const sentRef = useRef(false);
   useEffect(() => {
-    if (status !== 'finished' || sentRef.current) return;
+    if (status !== 'finished') return;
+    
+    finishRequestedRef.current = false;
+    if (sentRef.current) return;
     sentRef.current = true;
     finishRef.current(counters);
   }, [counters, status]);
@@ -157,6 +164,7 @@ export function useGuessRun(
       const runId = runIdRef.current + 1;
       runIdRef.current = runId;
       setStatus('analyzing');
+      pendingRef.current += 1;
 
       try {
         
@@ -266,6 +274,13 @@ export function useGuessRun(
           });
 
         const nextIndex = moveIndex + 1;
+        
+        
+        if (finishRequestedRef.current) {
+          finishRequestedRef.current = false;
+          setStatus('finished');
+          return;
+        }
         if (nextIndex >= totalMoves) {
           
           setStatus('finished');
@@ -281,8 +296,24 @@ export function useGuessRun(
           setStatus('unsupported');
           return;
         }
+        
+        
+        if (finishRequestedRef.current) {
+          finishRequestedRef.current = false;
+          setStatus('finished');
+          return;
+        }
         setFailed(true);
         setStatus('ready');
+      } finally {
+        pendingRef.current -= 1;
+        
+        
+        
+        if (pendingRef.current === 0 && finishRequestedRef.current) {
+          finishRequestedRef.current = false;
+          setStatus('finished');
+        }
       }
     },
     [analyze, game, moveIndex, plies, totalMoves, userPlies],
@@ -291,6 +322,9 @@ export function useGuessRun(
   const handleMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
       if (status !== 'ready') return false;
+      
+      
+      if (finishRequestedRef.current) return false;
       const uci = `${from}${to}${promotion ?? ''}`;
       if (game.tryMove(uci) === null) return false;
 
@@ -322,11 +356,9 @@ export function useGuessRun(
 
   
   const finish = useCallback(() => {
-    if (status === 'ready' || status === 'analyzing') {
-      runIdRef.current += 1;
-      setStatus('finished');
-    }
-  }, [status]);
+    finishRequestedRef.current = true;
+    if (pendingRef.current === 0) setStatus('finished');
+  }, []);
   
   const estimate = useMemo(
     () => (status === 'finished' ? estimateGuessRating({ records, playerElo }) : null),

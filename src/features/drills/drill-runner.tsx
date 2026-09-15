@@ -10,6 +10,7 @@ import { DrillGuess } from './drill-guess';
 import { DrillNotice } from './drill-notice';
 import { DrillSingle } from './drill-single-runner';
 import { DrillStorm } from './drill-storm-runner';
+import { useDrillRound } from './use-drill-round';
 import { drillNextQueryOptions } from './queries';
 
 
@@ -39,6 +40,9 @@ function DrillRunnerHeader({ kind }: { kind: DrillKind }) {
 
 function DrillRunnerBody({ kind, mode }: { kind: DrillKind; mode: DrillMode }) {
   const query = useQuery(drillNextQueryOptions(kind, mode));
+  
+  
+  const { round, nextRound } = useDrillRound();
 
   if (query.isPending) return <RouteLoading />;
 
@@ -57,8 +61,16 @@ function DrillRunnerBody({ kind, mode }: { kind: DrillKind; mode: DrillMode }) {
 
   if (kind === GUESS_DRILL_KIND) {
     
-    
-    return <DrillGuess key={items[0].id} item={items[0]} onNext={() => void query.refetch()} />;
+    return (
+      <DrillGuess
+        key={`${items[0].id}:${round}`}
+        item={items[0]}
+        onNext={() => {
+          nextRound();
+          void query.refetch();
+        }}
+      />
+    );
   }
 
   if (mode === 'storm') {

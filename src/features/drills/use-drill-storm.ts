@@ -29,6 +29,8 @@ export interface DrillStormRun {
   
   timeUp: boolean;
   
+  stoppedByPlayer: boolean;
+  
   timeLimitSeconds: number | null;
   
   phase: DrillStormPhase;
@@ -59,6 +61,7 @@ export function useDrillStorm(
   const [entries, setEntries] = useState<DrillStormEntry[]>([]);
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
   const [timeUp, setTimeUp] = useState(false);
+  const [stoppedByPlayer, setStoppedByPlayer] = useState(false);
   
   const shownAtRef = useRef(Date.now());
   const answeredAtRef = useRef(0);
@@ -106,6 +109,7 @@ export function useDrillStorm(
       if (finishedAt !== null) return;
       if (phase === 'review') commit();
       setTimeUp(byTimeout);
+      setStoppedByPlayer(!byTimeout);
       setFinishedAt(Date.now());
       setPhase('finished');
     },
@@ -135,6 +139,7 @@ export function useDrillStorm(
     errors,
     done,
     timeUp,
+    stoppedByPlayer,
     timeLimitSeconds,
     phase,
     entries,

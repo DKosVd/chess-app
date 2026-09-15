@@ -136,17 +136,15 @@ export function DrillStorm({
             {STR.drills.errorsShort}: {storm.errors}
           </span>
           
-          {storm.timeLimitSeconds === null ? null : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="ml-auto"
-              onClick={storm.finish}
-            >
-              {STR.drills.finish}
-            </Button>
-          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-auto"
+            onClick={storm.finish}
+          >
+            {STR.drills.finish}
+          </Button>
         </div>
         <DrillCard
           key={storm.current.id}
@@ -175,7 +173,11 @@ export function DrillStorm({
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
           <p className="text-sm text-ink-muted">
-            {storm.timeUp ? STR.drills.stormTimeUp : STR.drills.stormCardsDone}
+            {storm.timeUp
+              ? STR.drills.stormTimeUp
+              : storm.stoppedByPlayer
+                ? STR.drills.stormStopped
+                : STR.drills.stormCardsDone}
           </p>
           <div className="flex flex-wrap gap-3">
             <StormStat value={storm.correct} label={STR.drills.correctShort} tone="success" />

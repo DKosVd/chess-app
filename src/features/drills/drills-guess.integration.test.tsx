@@ -105,7 +105,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(screen.getByText(STR.drills.guessMovesTitle)).toBeInTheDocument();
   });
 
-  it('«К следующей партии» под доской закрывает текущую и засчитывает её пройденной', async () => {
+  it('«К следующей партии» без ходов не показывает нулевой итог, а берёт следующую', async () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));
     await screen.findByText(STR.drills.guessHint);
@@ -114,8 +114,40 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
 
     
+    expect(await screen.findByText(/Карпов/)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.guessFinished)).not.toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.guessSummaryTitle)).not.toBeInTheDocument();
+  });
+
+  it('закрытие партии во время анализа не теряет сделанный ход', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await screen.findByText(STR.drills.guessHint);
+    const first = movesOf(guessPgn(), 'w')[0];
+
+    
+    vi.useFakeTimers();
+    playMove(first);
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS * 2);
+    });
+    vi.useRealTimers();
+
+    
     expect(await screen.findByText(STR.drills.guessFinished)).toBeInTheDocument();
-    expect(await screen.findByText(STR.drills.guessSubmitted)).toBeInTheDocument();
-    expect(screen.getByText(STR.drills.guessSummaryTitle)).toBeInTheDocument();
+    expect(counterText(STR.drills.guessMovesPlayed)).toContain('1');
+  });
+
+  it('«К следующей партии» после доигранной партии открывает следующую', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await screen.findByText(STR.drills.guessHint);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
+
+    
+    expect(await screen.findByText(/Каспаров/)).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
 import { InteractiveBoard } from '@/features/board/interactive-board';
@@ -38,6 +38,14 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
   }
 
   const finished = run.status === 'finished';
+  
+  const skipped = finished && run.counters.movesPlayed === 0;
+
+  useEffect(() => {
+    
+    if (!skipped || (!attempt.isSuccess && !attempt.isError)) return;
+    onNext();
+  }, [attempt.isError, attempt.isSuccess, onNext, skipped]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -64,11 +72,17 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
             </p>
           ) : null}
           
-          {run.status === 'ready' || run.status === 'analyzing' ? (
-            <Button type="button" variant="outline" size="sm" onClick={run.finish}>
+          {finished && !skipped ? null : (
+            <Button
+              type="button"
+              variant={finished ? 'default' : 'outline'}
+              size="sm"
+              disabled={attempt.isPending && skipped}
+              onClick={finished ? onNext : run.finish}
+            >
               {STR.drills.guessNextGame}
             </Button>
-          ) : null}
+          )}
         </div>
 
         <div className="flex w-full flex-col gap-3 lg:w-72">
@@ -85,7 +99,7 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
           {run.lastMove && !finished ? (
             <GuessLastMove record={run.lastMove} stale={run.status !== 'ready'} />
           ) : null}
-          {finished ? (
+          {finished && !skipped ? (
             <>
               <p
                 role="alert"
@@ -111,15 +125,12 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
                   {attempt.isPending ? STR.drills.guessSending : STR.drills.guessSubmitted}
                 </p>
               )}
-              <Button type="button" disabled={attempt.isPending} onClick={onNext}>
-                {STR.drills.guessNextGame}
-              </Button>
             </>
           ) : null}
         </div>
       </div>
 
-      {finished ? (
+      {finished && !skipped ? (
         <div className="max-w-3xl">
           <GuessSummary counters={run.counters} records={run.records} estimate={run.estimate} />
         </div>

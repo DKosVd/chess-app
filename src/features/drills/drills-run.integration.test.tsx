@@ -36,6 +36,13 @@ function evalChip(id: EvalCategoryId): HTMLElement {
   });
 }
 
+
+function historyNumbers(): string[] {
+  return screen
+    .getAllByText(new RegExp(`^${STR.drills.historyCard} \\d+$`))
+    .map((node) => node.textContent ?? '');
+}
+
 describe('Дриллы: STORM — один лучший ход', () => {
   it('засчитывает эталонный ход и показывает разбор', async () => {
     
@@ -158,8 +165,25 @@ describe('Дриллы: спринт', () => {
 
     
     expect(await screen.findByText(STR.drills.stormFinish)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.stormStopped)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.historyTitle)).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(historyNumbers()).toEqual([`${STR.drills.historyCard} 1`]);
+  });
+
+  it('спринт без лимита времени тоже можно завершить (QUIET/EVAL)', async () => {
+    
+    await renderApp(drillRunHref('QUIET', 'storm'));
+    await waitForBoard();
+    playMove('d2', 'd3');
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.correct);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.finish }));
+
+    
+    expect(await screen.findByText(STR.drills.stormFinish)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.stormStopped)).toBeInTheDocument();
+    expect(historyNumbers()).toEqual([`${STR.drills.historyCard} 1`]);
   });
 
   it('«Завершить» без пройденных карточек возвращает в список заданий', async () => {
