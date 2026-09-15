@@ -66,7 +66,18 @@ export function DrillCard({
                   {STR.drills.scoreLabel}: {score.toFixed(1)}
                 </span>
               ) : null}
+              {answer.verdictSource ? (
+                <span className="ml-2 text-xs font-normal text-ink-muted">
+                  {STR.drills.verdict[answer.verdictSource]}
+                </span>
+              ) : null}
             </p>
+            {answer.revalidate ? (
+              <p className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+                <span className="font-medium">{STR.drills.revalidateTitle}. </span>
+                {STR.drills.revalidateText}
+              </p>
+            ) : null}
             <DrillSolution item={item} answer={answer} playedLossCp={solver.playedLossCp} />
             
             {item.fen ? <AnalyzeButton fen={item.fen} /> : null}
@@ -82,7 +93,12 @@ export function DrillCard({
           </>
         ) : (
           <>
-            {solver.isMoveKind ? (
+            
+            {solver.verdictPending ? (
+              <p role="status" className="text-sm text-ink-muted">
+                {STR.drills.evaluating}
+              </p>
+            ) : solver.isMoveKind ? (
               <p className="text-sm text-ink-muted">{STR.drills.answerHint}</p>
             ) : (
               <EvalAnswer

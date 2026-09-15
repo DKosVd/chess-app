@@ -1,17 +1,20 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { DrillItem } from '@/api/drills';
+import { evaluatePosition } from '@/features/analysis/evaluate-position';
 import { sanToUci, turnOf, type Side } from '@/features/board/chess-utils';
-import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
-import { analyzePosition, isEngineSupported } from '@/features/engine/engine-client';
+import { useChessGame } from '@/features/board/use-chess-game';
+import { isEngineSupported } from '@/features/engine/engine-client';
 import { VERDICT_POLICY } from '@/features/engine/policy';
-import { evalAfterMoveCp, lossVsRootCp } from '@/lib/eval-score';
-import { rememberEvaluation } from '@/features/analysis/eval-cache';
-import { CARD_REVIEW_BUDGET_MS, MOVE_DRILL_KINDS, type EvalCategoryId } from './constants';
-import { evalCategoryOf, evalCategoryOfWhitePa, evalScore } from './eval';
-
-
-let engineWarmed = false;
+import { evalAfterMoveCp, lossVsRootCp, scoreToCp } from '@/lib/eval-score';
+import {
+  CARD_REVIEW_BUDGET_MS,
+  MOVE_DRILL_KINDS,
+  VERDICT_BUDGET_MS,
+  type EvalCategoryId,
+} from './constants';
+import { evalCategoryOf, evalCategoryOfWhitePa } from './eval';
+import { judgeEval, judgeMove, type MoveVerdictSource } from './verdict';
 
 
 export interface DrillAnswer {
@@ -22,6 +25,10 @@ export interface DrillAnswer {
   pickedPa?: number;
   
   playedUci?: string | null;
+  
+  verdictSource?: MoveVerdictSource;
+  
+  revalidate?: { stored: EvalCategoryId; engine: EvalCategoryId } | null;
 }
 
 export interface DrillSolver {
@@ -36,6 +43,8 @@ export interface DrillSolver {
   
   playedLossCp: number | null;
   
+  verdictPending: boolean;
+  
   isMoveKind: boolean;
   
   sideToMove: Side;
@@ -47,7 +56,8 @@ export interface DrillSolver {
   pickValue: (pa: number) => void;
 }
 
- function expectedUcis(item: DrillItem): Set<string> {
+
+function expectedUcis(item: DrillItem): Set<string> {
   const fen = item.fen ?? '';
   const ucis = new Set<string>();
   if (item.kind === 'STORM' && item.topMove) {
@@ -73,10 +83,14 @@ export function useDrillSolver(
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
   const [playedUci, setPlayedUci] = useState<string | null>(null);
   const [playedLossCp, setPlayedLossCp] = useState<number | null>(null);
+  const [verdictPending, setVerdictPending] = useState(false);
+  
+  const answeringRef = useRef(false);
 
   
   const sideToMove: Side = item.colorToMove ?? turnOf(item.fen ?? '');
   const orientation: 'white' | 'black' = sideToMove === 'b' ? 'black' : 'white';
+  const cardFen = item.fen ?? '';
 
   
   const expected = useMemo(() => expectedUcis(item), [item]);
@@ -84,59 +98,98 @@ export function useDrillSolver(
 
   const handleMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
-      if (answer || !isMoveKind) return false;
+      if (answeringRef.current || !isMoveKind) return false;
       const uci = `${from}${to}${promotion ?? ''}`;
       if (game.tryMove(uci) === null) return false;
       const played = game.play(uci);
       if (!played) return false;
 
-      const result: DrillAnswer = { correct: expected.has(uci), playedUci: uci };
+      answeringRef.current = true;
       setPlayedUci(uci);
-      setAnswer(result);
-      onAnswer(result);
+
+      
+      
+      const matchesReference = expected.has(uci);
+      if (matchesReference) {
+        const result: DrillAnswer = { correct: true, playedUci: uci, verdictSource: 'server' };
+        setAnswer(result);
+        onAnswer(result);
+      } else {
+        setVerdictPending(true);
+      }
 
       
       
       
-      
-      if (item.kind === 'STORM' && item.evaluation != null && isEngineSupported()) {
-        const handle = analyzePosition({
-          fen: played.after,
-          limit: VERDICT_POLICY.limit,
-          multiPv: VERDICT_POLICY.multiPv,
-          options: { Hash: VERDICT_POLICY.hashMb },
+      void (async () => {
+        const [root, after] = await Promise.all([
+          evaluatePosition(cardFen, VERDICT_POLICY, VERDICT_BUDGET_MS),
+          evaluatePosition(played.after, VERDICT_POLICY, VERDICT_BUDGET_MS),
+        ]);
+        const lossCp =
+          root === null || after === null
+            ? null
+            : lossVsRootCp(scoreToCp(root.score), evalAfterMoveCp(after));
+        setPlayedLossCp(lossCp);
+        if (matchesReference) return;
+
+        const verdict = judgeMove({
+          playedUci: uci,
+          expected,
+          engineBestUci: root?.pv[0] ?? null,
+          lossCp,
         });
-        const budget = window.setTimeout(() => handle.cancel(), CARD_REVIEW_BUDGET_MS);
-        void handle.promise
-          .then((evaluation) => {
-            if (!evaluation.complete) return;
-            
-            
-            rememberEvaluation(played.after, VERDICT_POLICY, evaluation);
-            const loss = lossVsRootCp(item.evaluation ?? null, evalAfterMoveCp(evaluation));
-            if (loss !== null) setPlayedLossCp(loss);
-          })
-          .catch(() => {
-            
-          })
-          .finally(() => window.clearTimeout(budget));
-      }
+        setVerdictPending(false);
+        const result: DrillAnswer = {
+          correct: verdict.correct,
+          playedUci: uci,
+          verdictSource: verdict.source,
+        };
+        setAnswer(result);
+        onAnswer(result);
+      })();
+
       return true;
     },
-    [answer, expected, game, isMoveKind, item.evaluation, item.kind, onAnswer],
+    [cardFen, expected, game, isMoveKind, onAnswer],
   );
 
   const pickEval = useCallback(
     (id: EvalCategoryId, pickedPa: number | null) => {
-      if (answer || isMoveKind) return;
-      const score = evalScore(id, expectedCategory.id);
-      const result: DrillAnswer = { correct: score === 1, score, picked: id };
+      if (answeringRef.current || isMoveKind) return;
+      answeringRef.current = true;
+      setVerdictPending(true);
+
       
-      if (pickedPa !== null) result.pickedPa = pickedPa;
-      setAnswer(result);
-      onAnswer(result);
+      
+      void (async () => {
+        const evaluation = await evaluatePosition(cardFen, VERDICT_POLICY, VERDICT_BUDGET_MS);
+        const engineCp = evaluation ? scoreToCp(evaluation.score) : null;
+        const engineCategory = engineCp === null ? null : evalCategoryOf(engineCp).id;
+        const verdict = judgeEval({
+          picked: id,
+          stored: expectedCategory.id,
+          engineCategory,
+        });
+
+        setVerdictPending(false);
+        const result: DrillAnswer = {
+          correct: verdict.correct,
+          score: verdict.score,
+          picked: id,
+          verdictSource: verdict.source,
+          revalidate:
+            verdict.revalidate && verdict.engineCategory
+              ? { stored: expectedCategory.id, engine: verdict.engineCategory }
+              : null,
+        };
+        
+        if (pickedPa !== null) result.pickedPa = pickedPa;
+        setAnswer(result);
+        onAnswer(result);
+      })();
     },
-    [answer, expectedCategory.id, isMoveKind, onAnswer],
+    [cardFen, expectedCategory.id, isMoveKind, onAnswer],
   );
 
   const pickCategory = useCallback((id: EvalCategoryId) => pickEval(id, null), [pickEval]);
@@ -154,17 +207,9 @@ export function useDrillSolver(
   
   
   useEffect(() => {
-    if (item.kind !== 'STORM' || engineWarmed || !isEngineSupported()) return;
-    engineWarmed = true;
-    void analyzePosition({
-      fen: item.fen ?? '',
-      limit: VERDICT_POLICY.limit,
-      multiPv: VERDICT_POLICY.multiPv,
-      options: { Hash: VERDICT_POLICY.hashMb },
-    }).promise.catch(() => {
-      
-    });
-  }, [item.fen, item.kind]);
+    if (!isEngineSupported() || !cardFen) return;
+    void evaluatePosition(cardFen, VERDICT_POLICY, CARD_REVIEW_BUDGET_MS);
+  }, [cardFen]);
 
   return {
     fen: game.fen,
@@ -175,6 +220,7 @@ export function useDrillSolver(
     answer,
     playedUci,
     playedLossCp,
+    verdictPending,
     isMoveKind,
     sideToMove,
     orientation,
