@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { FlipHorizontal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EnginePanel } from '@/features/analysis/engine-panel';
 import { EvalBarHorizontal, EvalBarVertical } from '@/features/analysis/eval-bar';
@@ -71,7 +73,19 @@ function AnalysisBody() {
             onPromotionCancel={game.input.cancelPromotion}
           />
         </div>
-        <p className="text-xs text-ink-faint">{STR.analysisBoard.arrowsHint}</p>
+        <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-pressed={board.isFlipped}
+            onClick={board.flip}
+          >
+            <FlipHorizontal aria-hidden />
+            {STR.analysisBoard.flipBoard}
+          </Button>
+          <p className="text-xs text-ink-faint">{STR.analysisBoard.arrowsHint}</p>
+        </div>
       </div>
 
       <div className="flex w-full min-w-0 flex-col gap-4 lg:w-80 lg:shrink-0">

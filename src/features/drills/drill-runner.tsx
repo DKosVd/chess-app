@@ -57,7 +57,8 @@ function DrillRunnerBody({ kind, mode }: { kind: DrillKind; mode: DrillMode }) {
 
   if (kind === GUESS_DRILL_KIND) {
     
-    return <DrillGuess key={items[0].id} item={items[0]} />;
+    
+    return <DrillGuess key={items[0].id} item={items[0]} onNext={() => void query.refetch()} />;
   }
 
   if (mode === 'storm') {

@@ -146,6 +146,35 @@ describe('Дриллы: EVAL — оценка позиции', () => {
 });
 
 describe('Дриллы: спринт', () => {
+  it('«Завершить» закрывает прогон и показывает итог по пройденному', async () => {
+    
+    await renderApp(drillRunHref('STORM', 'storm'));
+    await waitForBoard();
+    playMove('a1', 'a8');
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.correct);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.finish }));
+
+    
+    expect(await screen.findByText(STR.drills.stormFinish)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.historyTitle)).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('«Завершить» без пройденных карточек возвращает в список заданий', async () => {
+    
+    await renderApp(drillRunHref('STORM', 'storm'));
+    await waitForBoard();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.finish }));
+
+    
+    expect(await screen.findByText(STR.drills.setupTitle)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.stormFinish)).not.toBeInTheDocument();
+  });
+
   it('считает верные и ошибки и сдаёт результат дня', async () => {
     
     const user = userEvent.setup();

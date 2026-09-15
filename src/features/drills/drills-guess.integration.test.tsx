@@ -104,4 +104,18 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(screen.getByText(STR.drills.guessRatingTitle)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.guessMovesTitle)).toBeInTheDocument();
   });
+
+  it('«К следующей партии» под доской закрывает текущую и засчитывает её пройденной', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await screen.findByText(STR.drills.guessHint);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
+
+    
+    expect(await screen.findByText(STR.drills.guessFinished)).toBeInTheDocument();
+    expect(await screen.findByText(STR.drills.guessSubmitted)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.guessSummaryTitle)).toBeInTheDocument();
+  });
 });

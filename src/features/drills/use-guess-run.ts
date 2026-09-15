@@ -56,6 +56,8 @@ export interface GuessRun {
   status: GuessStatus;
   
   failed: boolean;
+  
+  finish: () => void;
 }
 
 
@@ -317,6 +319,14 @@ export function useGuessRun(
   
   const playerElo =
     playerColor === 'w' ? (item.game?.whiteElo ?? null) : (item.game?.blackElo ?? null);
+
+  
+  const finish = useCallback(() => {
+    if (status === 'ready' || status === 'analyzing') {
+      runIdRef.current += 1;
+      setStatus('finished');
+    }
+  }, [status]);
   
   const estimate = useMemo(
     () => (status === 'finished' ? estimateGuessRating({ records, playerElo }) : null),
@@ -338,5 +348,6 @@ export function useGuessRun(
     moveNumber: Math.min(moveIndex + 1, Math.max(totalMoves, 1)),
     status,
     failed,
+    finish,
   };
 }

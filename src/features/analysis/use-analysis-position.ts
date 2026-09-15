@@ -23,6 +23,8 @@ export interface AnalysisPosition {
   notices: string[];
   copied: PositionCopy | null;
   
+  copiedNotice: string | null;
+  
   isOpen: boolean;
   setText: (value: string) => void;
   toggle: () => void;
@@ -37,6 +39,13 @@ export interface AnalysisPosition {
 
 
 const COPIED_FEEDBACK_MS = 2000;
+
+
+const COPY_NOTICES: Record<PositionCopy, string> = {
+  fen: STR.analysisBoard.copiedFen,
+  pgn: STR.analysisBoard.copiedPgn,
+  link: STR.analysisBoard.copiedLink,
+};
 
 
 const PGN_ERRORS: Record<PgnErrorId, string> = {
@@ -170,6 +179,7 @@ export function useAnalysisPosition({
     error,
     notices,
     copied,
+    copiedNotice: copied === null ? null : COPY_NOTICES[copied],
     isOpen,
     setText,
     toggle,

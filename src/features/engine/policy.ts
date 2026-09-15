@@ -13,7 +13,7 @@ export interface EnginePolicy {
 
 
 export const VERDICT_POLICY: EnginePolicy = {
-  limit: { depth: 16 },
+  limit: { depth: 18 },
   multiPv: 1,
   hashMb: 16,
 };

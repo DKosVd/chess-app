@@ -43,6 +43,7 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/drills/eval-label.ts` | подписи/зеркало категорий для хода чёрных |
 | `features/drills/guess-rating.ts` | потеря, ACPL, рейтинг, «ходы без потерь» |
 | `features/drills/guess-verdict.ts` | вердикт и тон по величине потери |
+| `features/board/board-marks.ts` | рисование правой кнопкой: роль по модификатору, повторный клик снимает метку, слои колец одной клетки складываются |
 | `features/analysis/constants.ts` | deep-link разбора: приоритет `?pgn=` над `?fen=`, откат мусора к стартовой позиции |
 | `features/analysis/analysis-settings.ts` | настройки движка: localStorage — недоверенный вход, мусор → значения по умолчанию |
 | `features/analysis/eval-cache.ts` | ключ кэша по FEN **и политике поиска**, лимит записей, только `complete` |
@@ -184,6 +185,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Челлендж | `src/features/challenge/FEATURE.md` | `challenge-run.integration.test.tsx` |
 | Ревью | `src/features/review/FEATURE.md` | `review-flow.integration.test.tsx` |
 | Дриллы | `src/features/drills/FEATURE.md` | `eval.test.ts`, `eval-label.test.ts`, `guess-rating.test.ts`, `guess-verdict.test.ts` (ядра), `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `drills-guess-unsupported.integration.test.tsx` |
+| Доска | `board-engine.md` | `interactive-board.test.tsx` (координаты, круги правой кнопкой), `board-marks.test.ts` (ядро) |
 | Каталог | `src/features/catalog/FEATURE.md` | `catalog-gates.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `move-trainer.integration.test.tsx`, `course-progress.integration.test.tsx`, сиды — `src/mocks/data/catalog.test.ts` |
 | Тариф и статус | `src/features/billing/FEATURE.md` | `billing-flow.integration.test.tsx`, `subscription-store.test.ts` |
 | Настройки доски | `src/features/board-prefs/FEATURE.md` | `board-prefs.integration.test.tsx` |

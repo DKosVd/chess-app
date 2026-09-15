@@ -43,7 +43,7 @@ describe('Ключ позиции', () => {
     
     expect(evalKey(FEN, VERDICT_POLICY)).not.toBe(evalKey(FEN, ANALYSIS));
     expect(evalKey(FEN, VERDICT_POLICY)).toBe(evalKey(FEN, VERDICT_POLICY));
-    expect(evalKey(FEN, VERDICT_POLICY)).toContain('d16');
+    expect(evalKey(FEN, VERDICT_POLICY)).toContain('d18');
     expect(evalKey(FEN, ANALYSIS)).toContain('t30000');
   });
 });

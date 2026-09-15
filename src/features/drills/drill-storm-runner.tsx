@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HTTP_STATUS } from '@/constants';
@@ -8,7 +9,7 @@ import { useAuth } from '@/features/auth/use-auth';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
 import { STR } from '@/ui/strings';
-import { STORM_REVIEW_MS, stormTimeLimitSeconds } from './constants';
+import { drillKindHref, STORM_REVIEW_MS, stormTimeLimitSeconds } from './constants';
 import { DrillCard } from './drill-card';
 import { DrillHistory } from './drill-history';
 import { DrillLeaderboard } from './drill-leaderboard';
@@ -86,6 +87,7 @@ export function DrillStorm({
   const attempt = useDrillAttempt(kind);
   const submit = useDrillStormSubmit(kind);
   const { user } = useAuth();
+  const [, navigate] = useLocation();
   
   const reviewMs = useDrillSetting('stormReview') === 'instant' ? 0 : STORM_REVIEW_MS;
 
@@ -110,6 +112,12 @@ export function DrillStorm({
     return () => window.clearTimeout(timer);
   }, [reviewMs, storm.phase, storm.commit]);
 
+  
+  const nothingDone = storm.done && storm.entries.length === 0;
+  useEffect(() => {
+    if (nothingDone) navigate(drillKindHref(kind));
+  }, [nothingDone, navigate, kind]);
+
   if (!storm.done && storm.current) {
     return (
       <div className="flex flex-col gap-4">
@@ -127,6 +135,18 @@ export function DrillStorm({
           <span className="tabular text-xs text-danger">
             {STR.drills.errorsShort}: {storm.errors}
           </span>
+          
+          {storm.timeLimitSeconds === null ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="ml-auto"
+              onClick={storm.finish}
+            >
+              {STR.drills.finish}
+            </Button>
+          )}
         </div>
         <DrillCard
           key={storm.current.id}
@@ -143,6 +163,9 @@ export function DrillStorm({
       </div>
     );
   }
+
+  
+  if (nothingDone) return null;
 
   return (
     <div className="flex flex-col gap-6">

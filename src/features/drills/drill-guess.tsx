@@ -14,7 +14,7 @@ import { useDrillAttempt } from './use-drill-attempt';
 import { useGuessRun } from './use-guess-run';
 
 
-function DrillGuessBody({ item }: { item: DrillItem }) {
+function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void }) {
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
   const attempt = useDrillAttempt(item.kind);
@@ -63,6 +63,12 @@ function DrillGuessBody({ item }: { item: DrillItem }) {
               {STR.drills.guessAnalyzeError}
             </p>
           ) : null}
+          
+          {run.status === 'ready' || run.status === 'analyzing' ? (
+            <Button type="button" variant="outline" size="sm" onClick={run.finish}>
+              {STR.drills.guessNextGame}
+            </Button>
+          ) : null}
         </div>
 
         <div className="flex w-full flex-col gap-3 lg:w-72">
@@ -105,6 +111,9 @@ function DrillGuessBody({ item }: { item: DrillItem }) {
                   {attempt.isPending ? STR.drills.guessSending : STR.drills.guessSubmitted}
                 </p>
               )}
+              <Button type="button" disabled={attempt.isPending} onClick={onNext}>
+                {STR.drills.guessNextGame}
+              </Button>
             </>
           ) : null}
         </div>
@@ -120,6 +129,6 @@ function DrillGuessBody({ item }: { item: DrillItem }) {
 }
 
 
-export function DrillGuess({ item }: { item: DrillItem }) {
-  return <DrillGuessBody item={item} />;
+export function DrillGuess({ item, onNext }: { item: DrillItem; onNext: () => void }) {
+  return <DrillGuessBody item={item} onNext={onNext} />;
 }

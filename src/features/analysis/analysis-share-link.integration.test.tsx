@@ -61,7 +61,8 @@ describe('Анализ: ссылка на разбор', () => {
 
     
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole('button', { name: STR.analysisBoard.copied })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.analysisBoard.copyLink })).toBeInTheDocument();
+    expect(screen.getByText(STR.analysisBoard.copiedLink)).toBeInTheDocument();
     const shared = new URL(String(writeText.mock.calls[0]?.[0]));
     const encoded = shared.searchParams.get('pgn') ?? '';
     expect(shared.pathname).toBe('/analysis');
@@ -102,6 +103,21 @@ describe('Анализ: ссылка на разбор', () => {
     expect(result.current.error).toBe(STR.analysisBoard.linkTooLong);
     expect(writeText).not.toHaveBeenCalled();
     expect(result.current.copied).toBeNull();
+  });
+
+  it('копирование FEN подтверждается уведомлением', async () => {
+    
+    const writeText = stubClipboard();
+    await renderApp('/analysis');
+    await screen.findByText(STR.analysisBoard.movesTitle);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.copyFen }));
+
+    
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(String(writeText.mock.calls[0]?.[0])).toContain(ANALYSIS_START_FEN);
+    expect(screen.getByText(STR.analysisBoard.copiedFen)).toBeInTheDocument();
   });
 
   it('недоступный буфер обмена не молчит', async () => {

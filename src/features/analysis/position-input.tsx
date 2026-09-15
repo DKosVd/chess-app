@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import type { AnalysisPosition, PositionCopy, PositionTab } from './use-analysis-position';
+import type { AnalysisPosition, PositionTab } from './use-analysis-position';
 
 
 
@@ -18,9 +18,7 @@ const TABS: readonly { id: PositionTab; label: string }[] = [
 const FIELD_ID = 'analysis-position-field';
 
 export function PositionInput({ position }: { position: AnalysisPosition }) {
-  const { tab, text, error, notices, copied, isOpen } = position;
-  const labelOf = (what: PositionCopy, label: string) =>
-    copied === what ? STR.analysisBoard.copied : label;
+  const { tab, text, error, notices, copiedNotice, isOpen } = position;
 
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card">
@@ -116,15 +114,22 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
 
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="ghost" onClick={position.copyFen}>
-              {labelOf('fen', STR.analysisBoard.copyFen)}
+              {STR.analysisBoard.copyFen}
             </Button>
             <Button size="sm" variant="ghost" onClick={position.copyPgn}>
-              {labelOf('pgn', STR.analysisBoard.copyPgn)}
+              {STR.analysisBoard.copyPgn}
             </Button>
             <Button size="sm" variant="ghost" onClick={position.copyLink}>
-              {labelOf('link', STR.analysisBoard.copyLink)}
+              {STR.analysisBoard.copyLink}
             </Button>
           </div>
+
+          
+          {copiedNotice === null ? null : (
+            <p role="status" className="text-xs text-success">
+              {copiedNotice}
+            </p>
+          )}
         </div>
       ) : null}
     </section>

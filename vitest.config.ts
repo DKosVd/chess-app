@@ -9,6 +9,7 @@ const COVERED_CORES = [
   'src/features/analysis/constants.ts',
   'src/features/analysis/eval-cache.ts',
   'src/features/auth/auth-store.ts',
+  'src/features/board/board-marks.ts',
   'src/features/drills/eval.ts',
   'src/features/drills/eval-label.ts',
   'src/features/drills/guess-rating.ts',

@@ -2,13 +2,9 @@ import { memo, useMemo, type CSSProperties } from 'react';
 import { Chessboard, ChessboardProvider, defaultArrowOptions, type Arrow } from 'react-chessboard';
 import { PromotionPicker } from './promotion-picker';
 import { kingInCheckSquare, type PromotionPiece, type Side } from './chess-utils';
-import {
-  ARROW_COLORS,
-  BOARD_DARK_SQUARE,
-  BOARD_LIGHT_SQUARE,
-  HIGHLIGHT,
-  NOTATION,
-} from './constants';
+import { ARROW_COLORS, BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE, NOTATION } from './constants';
+import { checkSquareStyle, mergeSquareStyles } from './board-marks';
+import { useBoardMarks } from './use-board-marks';
 import { cn } from '@/lib/cn';
 
 
@@ -68,22 +64,19 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   className,
 }: InteractiveBoardProps) {
   
+  const marks = useBoardMarks(fen);
+
+  
   
   
   const mergedSquareStyles = useMemo(() => {
     const checked = kingInCheckSquare(fen);
-    if (!checked) return squareStyles;
-    const checkShadow = `inset 0 0 0 4px ${HIGHLIGHT.check}`;
-    const existing = squareStyles?.[checked];
-    const existingShadow = existing?.boxShadow;
-    return {
-      ...squareStyles,
-      [checked]: {
-        ...existing,
-        boxShadow: existingShadow ? `${existingShadow}, ${checkShadow}` : checkShadow,
-      },
-    };
-  }, [fen, squareStyles]);
+    return mergeSquareStyles(
+      squareStyles,
+      marks.styles,
+      checked ? { [checked]: checkSquareStyle() } : undefined,
+    );
+  }, [fen, marks.styles, squareStyles]);
 
   return (
     <div
@@ -119,6 +112,13 @@ export const InteractiveBoard = memo(function InteractiveBoard({
               ? onPieceDrop(sourceSquare, targetSquare, piece.pieceType)
               : false,
           onSquareClick: ({ square, piece }) => onSquareClick?.(square, piece?.pieceType ?? null),
+          
+          
+          onSquareMouseDown: (_args, event) => {
+            if (event.button !== 2) return;
+            marks.rememberModifiers(event);
+          },
+          onSquareRightClick: ({ square }) => marks.toggleMark(square),
         }}
       >
         <Chessboard />

@@ -29,14 +29,14 @@ describe('Политика поиска: ключ', () => {
 });
 
 describe('Политика поиска: значения', () => {
-  it('судейская политика задана глубиной, GUESS — глубже', () => {
+  it('судейская политика и GUESS считают одной глубиной', () => {
     const verdictDepth = depthOf(VERDICT_POLICY);
     const guessDepth = depthOf(GUESS_POLICY);
 
-    expect(verdictDepth).toBe(16);
+    expect(verdictDepth).toBe(18);
     expect(guessDepth).toBe(18);
     
-    expect(guessDepth).toBeGreaterThan(verdictDepth ?? 0);
+    expect(guessDepth).toBe(verdictDepth);
   });
 
   it('политика анализатора собирается из настроек панели', () => {

@@ -4,6 +4,14 @@ import { Chess, type Move, type Square } from 'chess.js';
 export type Side = 'w' | 'b';
 
 
+export type BoardOrientation = 'white' | 'black';
+
+
+export function oppositeOrientation(orientation: BoardOrientation): BoardOrientation {
+  return orientation === 'white' ? 'black' : 'white';
+}
+
+
 export interface ParsedUci {
   from: string;
   to: string;
