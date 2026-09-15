@@ -177,10 +177,13 @@ export function GuessSummary({
   counters,
   records,
   estimate,
+  completed = true,
 }: {
   counters: GuessCounters;
   records: GuessMoveRecord[];
   estimate: GuessRatingEstimate | null;
+  
+  completed?: boolean;
 }) {
   return (
     <section className="flex w-full flex-col gap-4">
@@ -225,6 +228,11 @@ export function GuessSummary({
       </dl>
 
       {estimate ? <RatingBlock estimate={estimate} /> : null}
+      {!completed && records.length > 0 ? (
+        <p className="rounded-md border border-border bg-surface-2/60 px-3 py-2 text-xs text-ink-muted">
+          {STR.drills.guessRatingSkipped}
+        </p>
+      ) : null}
 
       {records.length > 0 ? (
         <div className="flex flex-col gap-2">

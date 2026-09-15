@@ -139,6 +139,27 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(counterText(STR.drills.guessMovesPlayed)).toContain('1');
   });
 
+  it('у неполной партии не показывает оценку силы, а объясняет почему', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await screen.findByText(STR.drills.guessHint);
+
+    
+    vi.useFakeTimers();
+    playMove(movesOf(guessPgn(), 'w')[0]);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS * 2);
+    });
+    vi.useRealTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
+
+    
+    expect(await screen.findByText(STR.drills.guessFinished)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.guessSummaryTitle)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.guessRatingTitle)).not.toBeInTheDocument();
+    expect(screen.getByText(STR.drills.guessRatingSkipped)).toBeInTheDocument();
+  });
+
   it('«К следующей партии» после доигранной партии открывает следующую', async () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));

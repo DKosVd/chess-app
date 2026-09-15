@@ -60,9 +60,11 @@ describe('Анализ: ссылка на разбор', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.copyLink }));
 
     
+    
+    
+    expect(await screen.findByText(STR.analysisBoard.copiedLink)).toBeInTheDocument();
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(screen.getByRole('button', { name: STR.analysisBoard.copyLink })).toBeInTheDocument();
-    expect(screen.getByText(STR.analysisBoard.copiedLink)).toBeInTheDocument();
     const shared = new URL(String(writeText.mock.calls[0]?.[0]));
     const encoded = shared.searchParams.get('pgn') ?? '';
     expect(shared.pathname).toBe('/analysis');
@@ -115,9 +117,9 @@ describe('Анализ: ссылка на разбор', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.copyFen }));
 
     
+    expect(await screen.findByText(STR.analysisBoard.copiedFen)).toBeInTheDocument();
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(String(writeText.mock.calls[0]?.[0])).toContain(ANALYSIS_START_FEN);
-    expect(screen.getByText(STR.analysisBoard.copiedFen)).toBeInTheDocument();
   });
 
   it('недоступный буфер обмена не молчит', async () => {

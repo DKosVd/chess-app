@@ -50,6 +50,8 @@ export interface GuessRun {
   
   estimate: GuessRatingEstimate | null;
   
+  completed: boolean;
+  
   totalMoves: number;
   
   moveNumber: number;
@@ -90,6 +92,8 @@ export function useGuessRun(
     if (!isEngineSupported()) return 'unsupported';
     return totalMoves === 0 ? 'empty' : 'ready';
   });
+  
+  const [completed, setCompleted] = useState(false);
   const [failed, setFailed] = useState(false);
 
   
@@ -283,6 +287,8 @@ export function useGuessRun(
         }
         if (nextIndex >= totalMoves) {
           
+          
+          setCompleted(true);
           setStatus('finished');
         } else {
           setMoveIndex(nextIndex);
@@ -361,8 +367,8 @@ export function useGuessRun(
   }, []);
   
   const estimate = useMemo(
-    () => (status === 'finished' ? estimateGuessRating({ records, playerElo }) : null),
-    [playerElo, records, status],
+    () => (status === 'finished' && completed ? estimateGuessRating({ records, playerElo }) : null),
+    [completed, playerElo, records, status],
   );
 
   return {
@@ -376,6 +382,7 @@ export function useGuessRun(
     records,
     lastMove: records.length > 0 ? records[records.length - 1] : null,
     estimate,
+    completed,
     totalMoves,
     moveNumber: Math.min(moveIndex + 1, Math.max(totalMoves, 1)),
     status,
