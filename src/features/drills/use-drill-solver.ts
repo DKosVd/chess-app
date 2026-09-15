@@ -7,12 +7,7 @@ import { useChessGame } from '@/features/board/use-chess-game';
 import { isEngineSupported } from '@/features/engine/engine-client';
 import { VERDICT_POLICY } from '@/features/engine/policy';
 import { evalAfterMoveCp, lossVsRootCp, scoreToCp } from '@/lib/eval-score';
-import {
-  CARD_REVIEW_BUDGET_MS,
-  MOVE_DRILL_KINDS,
-  VERDICT_BUDGET_MS,
-  type EvalCategoryId,
-} from './constants';
+import { MOVE_DRILL_KINDS, VERDICT_BUDGET_MS, type EvalCategoryId } from './constants';
 import { evalCategoryOf, evalCategoryOfWhitePa } from './eval';
 import { judgeEval, judgeMove, type MoveVerdictSource } from './verdict';
 
@@ -208,7 +203,7 @@ export function useDrillSolver(
   
   useEffect(() => {
     if (!isEngineSupported() || !cardFen) return;
-    void evaluatePosition(cardFen, VERDICT_POLICY, CARD_REVIEW_BUDGET_MS);
+    void evaluatePosition(cardFen, VERDICT_POLICY, VERDICT_BUDGET_MS);
   }, [cardFen]);
 
   return {
