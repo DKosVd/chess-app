@@ -7,7 +7,13 @@ import { evalScore } from './eval';
 export const ACCEPT_LOSS_CP = 50;
 
 
-export type MoveVerdictSource = 'engine' | 'server' | 'tolerance' | 'stored';
+export type MoveVerdictSource = 'engine' | 'server' | 'tolerance' | 'unchecked';
+
+
+export type EvalVerdictSource = 'engine' | 'stored';
+
+
+export type VerdictSource = MoveVerdictSource | EvalVerdictSource;
 
 export interface MoveVerdict {
   correct: boolean;
@@ -45,7 +51,8 @@ export function judgeMove({
     return { correct: true, source: 'tolerance', lossCp };
   }
   
-  return { correct: false, source: engineBestUci === null ? 'stored' : 'engine', lossCp };
+  
+  return { correct: false, source: engineBestUci === null ? 'unchecked' : 'engine', lossCp };
 }
 
 export interface EvalVerdict {

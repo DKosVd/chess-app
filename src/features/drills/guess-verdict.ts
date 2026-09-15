@@ -1,7 +1,7 @@
 import { moveQualityOf, type MoveQualityTone } from '@/lib/move-quality';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityText } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
-import { GUESS_DECIDED_CP } from './constants';
+import { GUESS_DECIDED_CP, GUESS_SHARED_MISTAKE_IDS } from './constants';
 import { lossOf } from './guess-rating';
 import type { GuessMoveRecord } from './guess-moves';
 
@@ -34,6 +34,13 @@ export function guessMoveVerdict(record: GuessMoveRecord): string {
 
 export function guessMatchLabel(record: GuessMoveRecord): string | null {
   return record.same ? STR.drills.guessMatch : null;
+}
+
+
+export function guessSharedMistake(record: GuessMoveRecord): string | null {
+  if (!record.same) return null;
+  const band = moveQualityOf(moveLoss(record));
+  return band && GUESS_SHARED_MISTAKE_IDS.includes(band.id) ? STR.drills.guessMasterMistake : null;
 }
 
 

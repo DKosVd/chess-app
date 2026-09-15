@@ -8,6 +8,7 @@ import {
   guessMatchLabel,
   guessMoveTone,
   guessMoveVerdict,
+  guessSharedMistake,
   guessToneClass,
   isDecidedPosition,
   moveLoss,
@@ -77,6 +78,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
   const tone = guessMoveTone(record);
   const loss = lossLabel(record);
   const matched = guessMatchLabel(record);
+  const shared = guessSharedMistake(record);
   const evals = evalPair(record);
   return (
     <li className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-2/60 px-3 py-1.5">
@@ -99,6 +101,8 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
           {matched}
         </span>
       ) : null}
+      
+      {shared !== null ? <span className="text-xs text-ink-faint">{shared}</span> : null}
       {!record.same ? (
         <span className="text-xs text-ink-faint">
           {STR.drills.guessMovesGame}: {record.playerSan}

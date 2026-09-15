@@ -18,7 +18,7 @@ describe('Вердикт хода: эталон главный', () => {
     expect(verdict).toEqual({ correct: true, source: 'server', lossCp: 260 });
   });
 
-  it('эталон есть, движка нет: судим по эталону', () => {
+  it('эталон есть, движка нет: вердикт без слова «ошибка» — источник unchecked', () => {
     const verdict = judgeMove({
       playedUci: 'e2e4',
       expected: REFERENCE,
@@ -26,7 +26,9 @@ describe('Вердикт хода: эталон главный', () => {
       lossCp: null,
     });
 
-    expect(verdict).toEqual({ correct: false, source: 'stored', lossCp: null });
+    
+    
+    expect(verdict).toEqual({ correct: false, source: 'unchecked', lossCp: null });
   });
 });
 

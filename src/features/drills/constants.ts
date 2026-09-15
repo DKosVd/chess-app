@@ -1,5 +1,5 @@
 import { STORM_DRILL_KINDS, type DrillKind, type DrillMode } from '@/api/drills';
-import { MOVE_QUALITY_GOOD_MAX_CP } from '@/lib/move-quality';
+import { MOVE_QUALITY_GOOD_MAX_CP, type MoveQualityId } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
 
 
@@ -152,6 +152,8 @@ export const GUESS_ANALYZE_BUDGET_MS = 6000;
 export const GUESS_BEAT_MS = 500;
 
 export const GUESS_DECIDED_CP = 500;
+
+export const GUESS_SHARED_MISTAKE_IDS: readonly MoveQualityId[] = ['mistake', 'blunder'];
 
 
 export const GUESS_ACPL_ADVANTAGE_STEPS = [

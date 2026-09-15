@@ -9,7 +9,7 @@ import { VERDICT_POLICY } from '@/features/engine/policy';
 import { evalAfterMoveCp, lossVsRootCp, scoreToCp } from '@/lib/eval-score';
 import { MOVE_DRILL_KINDS, VERDICT_BUDGET_MS, type EvalCategoryId } from './constants';
 import { evalCategoryOf, evalCategoryOfWhitePa } from './eval';
-import { judgeEval, judgeMove, type MoveVerdictSource } from './verdict';
+import { judgeEval, judgeMove, type VerdictSource } from './verdict';
 
 
 export interface DrillAnswer {
@@ -21,7 +21,7 @@ export interface DrillAnswer {
   
   playedUci?: string | null;
   
-  verdictSource?: MoveVerdictSource;
+  verdictSource?: VerdictSource;
   
   revalidate?: { stored: EvalCategoryId; engine: EvalCategoryId } | null;
 }

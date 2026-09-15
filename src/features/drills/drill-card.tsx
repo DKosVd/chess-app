@@ -7,7 +7,7 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { GameMeta } from './game-meta';
-import { answerScore, drillVerdict } from './drill-verdict';
+import { answerScore, drillVerdict, verdictSourceLabel } from './drill-verdict';
 import { DrillSolution } from './drill-solution';
 import { EvalAnswer } from './eval-answer';
 import type { DrillAnswer } from './use-drill-solver';
@@ -32,7 +32,9 @@ export function DrillCard({
   const sideToMove = solver.sideToMove;
   const answer = solver.answer;
   const score = answer ? answerScore(answer) : 0;
-  const verdict = drillVerdict(score);
+  const verdict = drillVerdict(score, answer?.verdictSource);
+  
+  const sourceLabel = verdictSourceLabel(item.kind, answer?.verdictSource);
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
@@ -66,10 +68,8 @@ export function DrillCard({
                   {STR.drills.scoreLabel}: {score.toFixed(1)}
                 </span>
               ) : null}
-              {answer.verdictSource ? (
-                <span className="ml-2 text-xs font-normal text-ink-muted">
-                  {STR.drills.verdict[answer.verdictSource]}
-                </span>
+              {sourceLabel !== null ? (
+                <span className="ml-2 text-xs font-normal text-ink-muted">{sourceLabel}</span>
               ) : null}
             </p>
             {answer.revalidate ? (

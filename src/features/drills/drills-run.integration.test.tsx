@@ -50,7 +50,7 @@ describe('Дриллы: STORM — один лучший ход', () => {
     expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
   });
 
-  it('на неверный ход показывает ошибку и эталон', async () => {
+  it('на неверный ход без движка не пишет «ошибка», а показывает расхождение', async () => {
     
     await renderApp(drillRunHref('STORM', 'single'));
     await waitForBoard();
@@ -59,7 +59,10 @@ describe('Дриллы: STORM — один лучший ход', () => {
     playMove('a1', 'a2');
 
     
-    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.wrong);
+    const verdict = await screen.findByRole('alert');
+    expect(verdict).toHaveTextContent(STR.drills.wrongUnchecked);
+    expect(verdict).toHaveTextContent(STR.drills.verdict.unchecked);
+    expect(verdict).not.toHaveTextContent(STR.drills.wrong);
     expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
   });
 
@@ -106,7 +109,7 @@ describe('Дриллы: QUIET — любой кандидат верен', () =>
     playMove('b2', 'b3');
 
     
-    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.wrong);
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.wrongUnchecked);
   });
 });
 

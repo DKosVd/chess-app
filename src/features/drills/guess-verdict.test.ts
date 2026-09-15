@@ -7,6 +7,7 @@ import {
   guessMatchLabel,
   guessMoveTone,
   guessMoveVerdict,
+  guessSharedMistake,
   guessToneClass,
   isDecidedPosition,
   moveLoss,
@@ -41,6 +42,11 @@ function recordWithLoss(lossCp: number): GuessMoveRecord {
   return lossCp === 0
     ? record({ bestUci: 'e2e4', userUci: 'e2e4', rootCp: 0, userCp: 0 })
     : record({ rootCp: lossCp, userCp: 0 });
+}
+
+
+function recordSameAsMaster(lossCp: number): GuessMoveRecord {
+  return record({ same: true, rootCp: lossCp, userCp: 0 });
 }
 
 describe('GUESS: вердикт хода', () => {
@@ -94,6 +100,34 @@ describe('GUESS: совпадение с партией', () => {
     
     expect(guessMatchLabel(record({ same: true }))).toBe(STR.drills.guessMatch);
     expect(guessMatchLabel(record({ same: false }))).toBeNull();
+  });
+});
+
+describe('GUESS: ошибка мастера, разделённая со игроком', () => {
+  it('пишет про общую ошибку, когда мастер тоже сыграл плохо', () => {
+    
+    expect(guessSharedMistake(recordSameAsMaster(100))).toBe(STR.drills.guessMasterMistake);
+    expect(guessSharedMistake(recordSameAsMaster(200))).toBe(STR.drills.guessMasterMistake);
+  });
+
+  it('молчит, когда мастер сыграл нормально', () => {
+    
+    expect(guessSharedMistake(recordSameAsMaster(0))).toBeNull();
+    expect(guessSharedMistake(recordSameAsMaster(20))).toBeNull();
+    expect(guessSharedMistake(recordSameAsMaster(50))).toBeNull();
+  });
+
+  it('молчит, когда мой ход не совпал с ходом мастера', () => {
+    
+    const own = record({ same: false, rootCp: 200, userCp: 0 });
+
+    
+    expect(guessSharedMistake(own)).toBeNull();
+  });
+
+  it('молчит без оценки движка', () => {
+    
+    expect(guessSharedMistake(record({ same: true, partial: true }))).toBeNull();
   });
 });
 
