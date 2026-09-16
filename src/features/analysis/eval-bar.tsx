@@ -34,12 +34,13 @@ export function EvalBarVertical({
     <div
       role="img"
       aria-label={label}
-      style={{ backgroundSize: `100% ${percent}%` }}
       className={cn(
         'eval-bar eval-bar-v w-2.5 shrink-0 rounded-full border border-border-strong',
         className,
       )}
-    />
+    >
+      <div className="eval-bar-fill" style={{ transform: `scaleY(${percent / 100})` }} />
+    </div>
   );
 }
 
@@ -58,11 +59,12 @@ export function EvalBarHorizontal({
     <div
       role="img"
       aria-label={label}
-      style={{ backgroundSize: `${percent}% 100%` }}
       className={cn(
         'eval-bar eval-bar-h h-2 w-full rounded-full border border-border-strong',
         className,
       )}
-    />
+    >
+      <div className="eval-bar-fill" style={{ transform: `scaleX(${percent / 100})` }} />
+    </div>
   );
 }

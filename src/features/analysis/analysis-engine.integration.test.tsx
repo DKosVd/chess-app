@@ -118,10 +118,17 @@ describe('Анализ: движок', () => {
     
     
     
+    const share = whiteWinPercent(34) / 100;
+    const fills = bars.map((bar) => bar.firstElementChild as HTMLElement);
+    expect(fills.map((fill) => fill.style.transform)).toEqual([
+      `scaleY(${share})`,
+      `scaleX(${share})`,
+    ]);
     
-    const share = `${whiteWinPercent(34)}%`;
-    expect(bars.map((bar) => bar.style.backgroundSize)).toEqual([`100% ${share}`, `${share} 100%`]);
-    expect(bars.map((bar) => bar.childElementCount)).toEqual([0, 0]);
+    const inlineSizes = [...bars, ...fills].map(
+      (element) => `${element.style.width}${element.style.height}${element.style.backgroundSize}`,
+    );
+    expect(inlineSizes).toEqual(['', '', '', '']);
 
     
     await act(async () => search.resolve(EVAL));

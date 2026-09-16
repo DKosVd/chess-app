@@ -89,20 +89,28 @@
 
   
   .eval-bar {
+    position: relative;
+    overflow: hidden;
     background-color: var(--background);
-    background-image: linear-gradient(var(--primary), var(--primary));
-    background-repeat: no-repeat;
-    transition: background-size 1s ease;
   }
 
   
-  .eval-bar-v {
-    background-position: bottom;
+  .eval-bar-fill {
+    position: absolute;
+    inset: 0;
+    background-color: var(--primary);
+    transition: transform 1s ease;
+    will-change: transform;
   }
 
   
-  .eval-bar-h {
-    background-position: left;
+  .eval-bar-v .eval-bar-fill {
+    transform-origin: bottom;
+  }
+
+  
+  .eval-bar-h .eval-bar-fill {
+    transform-origin: left;
   }
 
   
