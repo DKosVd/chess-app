@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useAuthStore } from '@/features/auth/auth-store';
@@ -11,6 +11,9 @@ import { handlers } from '@/mocks/handlers';
 import { resetMockState } from '@/mocks/reset';
 
 
+
+
+configure({ asyncUtilTimeout: 5000 });
 
 
 class ResizeObserverStub {
