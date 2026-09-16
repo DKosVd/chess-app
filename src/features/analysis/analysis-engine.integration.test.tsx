@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnalyzeOptions, EngineEval, EngineHandle } from '@/features/engine/engine-client';
 import { evalBarLabel } from '@/features/engine/score-label';
+import { whiteWinPercent } from '@/lib/eval-score';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import {
@@ -113,6 +114,15 @@ describe('Анализ: движок', () => {
     expect(await screen.findByText('e4 e5')).toBeInTheDocument();
     const barLabel = evalBarLabel(EVAL.score, 'w');
     expect(screen.getAllByRole('img', { name: barLabel }).length).toBeGreaterThan(0);
+
+    
+    
+    
+    const expectedPercent = `${whiteWinPercent(34)}%`;
+    for (const bar of screen.getAllByRole('img', { name: barLabel })) {
+      expect(bar.style.getPropertyValue('--eval-percent')).toBe(expectedPercent);
+      expect(bar.childElementCount).toBe(0);
+    }
 
     
     await act(async () => search.resolve(EVAL));

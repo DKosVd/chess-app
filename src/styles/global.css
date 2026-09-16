@@ -3,6 +3,13 @@
 @import './tokens.css';
 
 
+@property --eval-percent {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -89,7 +96,23 @@
 
   
   .eval-bar {
-    background: var(--pv-gradient);
+    transition: --eval-percent 1s ease;
+  }
+
+  .eval-bar-v {
+    background-image: linear-gradient(
+      to top,
+      var(--primary) var(--eval-percent),
+      var(--background) var(--eval-percent)
+    );
+  }
+
+  .eval-bar-h {
+    background-image: linear-gradient(
+      to right,
+      var(--primary) var(--eval-percent),
+      var(--background) var(--eval-percent)
+    );
   }
 
   
