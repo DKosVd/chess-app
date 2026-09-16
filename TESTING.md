@@ -43,7 +43,7 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/drills/eval-label.ts` | подписи/зеркало категорий для хода чёрных |
 | `features/drills/guess-rating.ts` | потеря, ACPL, рейтинг, «ходы без потерь» |
 | `features/drills/guess-verdict.ts` | вердикт и тон по величине потери |
-| `features/board/board-marks.ts` | рисование правой кнопкой: роль по модификатору, повторный клик снимает метку, слои колец одной клетки складываются |
+| `features/board/board-marks.ts` | рисование правой кнопкой: роль по модификатору, повторный клик снимает метку, слои колец одной клетки складываются, пустой слой — общая ссылка (иначе ломается мемо доски) |
 | `features/analysis/constants.ts` | deep-link разбора: приоритет `?pgn=` над `?fen=`, откат мусора к стартовой позиции |
 | `features/analysis/analysis-settings.ts` | настройки движка: localStorage — недоверенный вход, мусор → значения по умолчанию |
 | `features/analysis/eval-cache.ts` | ключ кэша по FEN **и политике поиска**, лимит записей, только `complete` |
@@ -206,7 +206,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
 | Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
 | Профиль сессии | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро) |
-| Доска (общий модуль) | `board-engine.md` | `chess-utils.test.ts`, `use-chess-game.test.tsx`, `use-board-input.test.tsx`, `promotion-picker.test.tsx` + режимы поверх: `session-solve.integration.test.tsx`, `drills-run.integration.test.tsx`, `review-flow.integration.test.tsx`, `challenge-run.integration.test.tsx`, `move-trainer.integration.test.tsx` |
+| Доска (общий модуль) | `board-engine.md` | `chess-utils.test.ts`, `use-chess-game.test.tsx`, `use-board-input.test.tsx`, `use-board-marks.test.tsx`, `promotion-picker.test.tsx`, `board-props.integration.test.tsx` + режимы поверх: `session-solve.integration.test.tsx`, `drills-run.integration.test.tsx`, `review-flow.integration.test.tsx`, `challenge-run.integration.test.tsx`, `move-trainer.integration.test.tsx` |
 | Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx` (ядро) + `engine-analysis-panel.test.tsx`, `engine-client.test.tsx` |
 | Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка) |
 

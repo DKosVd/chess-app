@@ -113,22 +113,20 @@ describe('Анализ: движок', () => {
     
     expect(await screen.findByText('e4 e5')).toBeInTheDocument();
     const barLabel = evalBarLabel(EVAL.score, 'w');
-    const bars = screen.getAllByRole('img', { name: barLabel });
 
     
     
     
-    const share = whiteWinPercent(34) / 100;
-    const fills = bars.map((bar) => bar.firstElementChild as HTMLElement);
-    expect(fills.map((fill) => fill.style.transform)).toEqual([
-      `scaleY(${share})`,
-      `scaleX(${share})`,
-    ]);
     
-    const inlineSizes = [...bars, ...fills].map(
-      (element) => `${element.style.width}${element.style.height}${element.style.backgroundSize}`,
+    const share = whiteWinPercent(34) / 100;
+    const [bar] = screen.getAllByRole('img', { name: barLabel });
+    const fill = bar.firstElementChild as HTMLElement;
+    expect(fill).toHaveClass('eval-bar-fill');
+    expect(bar.style.getPropertyValue('--eval-percent')).toBe(String(share));
+    const inlineSize = [bar, fill].map(
+      (element) => `${element.style.width}${element.style.height}${element.style.transform}`,
     );
-    expect(inlineSizes).toEqual(['', '', '', '']);
+    expect(inlineSize).toEqual(['', '']);
 
     
     await act(async () => search.resolve(EVAL));

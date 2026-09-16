@@ -48,13 +48,17 @@ export function markSquareStyles(marks: BoardMarks): Record<string, CSSPropertie
 }
 
 
+export const EMPTY_SQUARE_STYLES: Record<string, CSSProperties> = {};
+
+
 export function mergeSquareStyles(
   ...layers: readonly (Record<string, CSSProperties> | undefined)[]
 ): Record<string, CSSProperties> {
-  const merged: Record<string, CSSProperties> = {};
+  let merged: Record<string, CSSProperties> | null = null;
   for (const layer of layers) {
     if (!layer) continue;
     for (const [square, style] of Object.entries(layer)) {
+      merged ??= {};
       const previous = merged[square];
       if (!previous) {
         merged[square] = { ...style };
@@ -70,7 +74,7 @@ export function mergeSquareStyles(
       };
     }
   }
-  return merged;
+  return merged ?? EMPTY_SQUARE_STYLES;
 }
 
 

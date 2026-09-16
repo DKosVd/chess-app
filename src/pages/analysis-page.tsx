@@ -3,7 +3,7 @@ import { FlipHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EnginePanel } from '@/features/analysis/engine-panel';
-import { EvalBarHorizontal, EvalBarVertical } from '@/features/analysis/eval-bar';
+import { EvalBarVertical } from '@/features/analysis/eval-bar';
 import { MoveList, type MoveListMenu } from '@/features/analysis/move-list';
 import { MoveNav } from '@/features/analysis/nav-controls';
 import { PositionInput } from '@/features/analysis/position-input';
@@ -52,12 +52,6 @@ function AnalysisBody() {
         </div>
 
         <div className="flex min-w-0 max-w-[560px] flex-col gap-3 lg:col-start-2 lg:row-start-1">
-          
-          <div className="h-2 w-full max-w-[560px] lg:hidden">
-            {engine.settings.enabled ? (
-              <EvalBarHorizontal score={engine.score} turn={game.turn} />
-            ) : null}
-          </div>
           <InteractiveBoard
             fen={game.fen}
             orientation={board.orientation}

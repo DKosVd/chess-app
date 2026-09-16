@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
+  EMPTY_SQUARE_STYLES,
   markRoleOf,
   markSquareStyles,
   withMark,
@@ -34,6 +35,12 @@ export function useBoardMarks(fen: string): BoardMarksState {
 
   const marks = state.fen === fen ? state.marks : NO_MARKS;
 
+  
+  const styles = useMemo(
+    () => (Object.keys(marks).length === 0 ? EMPTY_SQUARE_STYLES : markSquareStyles(marks)),
+    [marks],
+  );
+
   const rememberModifiers = useCallback((modifiers: MarkModifiers) => {
     roleRef.current = markRoleOf(modifiers);
   }, []);
@@ -56,7 +63,7 @@ export function useBoardMarks(fen: string): BoardMarksState {
   }, [fen]);
 
   return {
-    styles: Object.keys(marks).length === 0 ? {} : markSquareStyles(marks),
+    styles,
     rememberModifiers,
     toggleMark,
     clearMarks,

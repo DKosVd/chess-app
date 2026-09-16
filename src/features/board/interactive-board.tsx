@@ -1,5 +1,11 @@
 import { memo, useMemo, type CSSProperties } from 'react';
-import { Chessboard, ChessboardProvider, defaultArrowOptions, type Arrow } from 'react-chessboard';
+import {
+  Chessboard,
+  ChessboardProvider,
+  defaultArrowOptions,
+  type Arrow,
+  type ChessboardOptions,
+} from 'react-chessboard';
 import { PromotionPicker } from './promotion-picker';
 import { kingInCheckSquare, type PromotionPiece, type Side } from './chess-utils';
 import { ARROW_COLORS, BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE, NOTATION } from './constants';
@@ -48,6 +54,15 @@ export interface InteractiveBoardProps {
   className?: string;
 }
 
+
+const BoardSurface = memo(function BoardSurface({ options }: { options: ChessboardOptions }) {
+  return (
+    <ChessboardProvider options={options}>
+      <Chessboard />
+    </ChessboardProvider>
+  );
+});
+
 export const InteractiveBoard = memo(function InteractiveBoard({
   fen,
   orientation = 'white',
@@ -78,56 +93,82 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     );
   }, [fen, marks.styles, squareStyles]);
 
+  
+  
+  const squareColors = useMemo(
+    () => ({
+      darkSquareStyle: { backgroundColor: darkSquare },
+      lightSquareStyle: { backgroundColor: lightSquare },
+    }),
+    [darkSquare, lightSquare],
+  );
+
+  
+  const options = useMemo<ChessboardOptions>(
+    () => ({
+      position: fen,
+      boardOrientation: orientation,
+      showNotation,
+      
+      
+      showAnimations: true,
+      allowDragging: true,
+      squareStyles: mergedSquareStyles,
+      
+      
+      
+      
+      arrows,
+      arrowOptions: ARROW_OPTIONS,
+      ...squareColors,
+      
+      darkSquareNotationStyle: NOTATION.onDark,
+      lightSquareNotationStyle: NOTATION.onLight,
+      alphaNotationStyle: NOTATION.alpha,
+      numericNotationStyle: NOTATION.numeric,
+      onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
+        targetSquare && onPieceDrop
+          ? onPieceDrop(sourceSquare, targetSquare, piece.pieceType)
+          : false,
+      onSquareClick: ({ square, piece }) => {
+        
+        
+        marks.clearMarks();
+        onSquareClick?.(square, piece?.pieceType ?? null);
+      },
+      
+      
+      onSquareMouseDown: (_args, event) => {
+        if (event.button !== 2) return;
+        marks.rememberModifiers(event);
+      },
+      onSquareRightClick: ({ square }) => marks.toggleMark(square),
+    }),
+    [
+      fen,
+      orientation,
+      showNotation,
+      mergedSquareStyles,
+      arrows,
+      squareColors,
+      onPieceDrop,
+      onSquareClick,
+      marks.clearMarks,
+      marks.rememberModifiers,
+      marks.toggleMark,
+    ],
+  );
+
   return (
     <div
       className={cn(
-        'relative w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong',
+        
+        
+        'relative w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong [contain:paint]',
         className,
       )}
     >
-      <ChessboardProvider
-        options={{
-          position: fen,
-          boardOrientation: orientation,
-          showNotation,
-          
-          
-          showAnimations: true,
-          squareStyles: mergedSquareStyles,
-          
-          
-          
-          
-          arrows,
-          arrowOptions: ARROW_OPTIONS,
-          darkSquareStyle: { backgroundColor: darkSquare },
-          lightSquareStyle: { backgroundColor: lightSquare },
-          
-          darkSquareNotationStyle: NOTATION.onDark,
-          lightSquareNotationStyle: NOTATION.onLight,
-          alphaNotationStyle: NOTATION.alpha,
-          numericNotationStyle: NOTATION.numeric,
-          onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
-            targetSquare && onPieceDrop
-              ? onPieceDrop(sourceSquare, targetSquare, piece.pieceType)
-              : false,
-          onSquareClick: ({ square, piece }) => {
-            
-            
-            marks.clearMarks();
-            onSquareClick?.(square, piece?.pieceType ?? null);
-          },
-          
-          
-          onSquareMouseDown: (_args, event) => {
-            if (event.button !== 2) return;
-            marks.rememberModifiers(event);
-          },
-          onSquareRightClick: ({ square }) => marks.toggleMark(square),
-        }}
-      >
-        <Chessboard />
-      </ChessboardProvider>
+      <BoardSurface options={options} />
 
       
       {promotion && onPromotionPick ? (

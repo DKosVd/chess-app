@@ -152,10 +152,18 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
     return styles;
   }, [selectedFrom, targetKinds, targets]);
 
+  
+  
+  
+  const promotion = useMemo(
+    () => (pendingPromotion ? { ...pendingPromotion, color: turn } : null),
+    [pendingPromotion, turn],
+  );
+
   return {
     selectedFrom,
     targets,
-    pendingPromotion: pendingPromotion ? { ...pendingPromotion, color: turn } : null,
+    pendingPromotion: promotion,
     squareStyles,
     selectSquare,
     makeDrop,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ARROW_COLORS, HIGHLIGHT } from './constants';
 import {
   checkSquareStyle,
+  EMPTY_SQUARE_STYLES,
   markRoleOf,
   markSquareStyles,
   mergeSquareStyles,
@@ -85,5 +86,27 @@ describe('Рисование: слои стилей', () => {
 
     
     expect(merged.a1).toEqual({ backgroundImage: 'radial-gradient(...)', borderRadius: '50%' });
+  });
+
+  it('без записей отдаёт общую ссылку, а не новый объект', () => {
+    
+    
+    const empty = mergeSquareStyles(undefined, EMPTY_SQUARE_STYLES, {});
+
+    
+    expect(empty).toBe(EMPTY_SQUARE_STYLES);
+  });
+
+  it('с записями создаёт свою карту и не мутирует входные слои', () => {
+    
+    const layer = { e4: { boxShadow: 'inset 0 0 0 4px red' } };
+
+    
+    const merged = mergeSquareStyles(layer);
+
+    
+    expect(merged).not.toBe(layer);
+    expect(merged).not.toBe(EMPTY_SQUARE_STYLES);
+    expect(layer).toEqual({ e4: { boxShadow: 'inset 0 0 0 4px red' } });
   });
 });

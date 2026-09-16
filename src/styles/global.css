@@ -101,16 +101,12 @@
     background-color: var(--primary);
     transition: transform 1s ease;
     will-change: transform;
+    transform: scaleY(var(--eval-percent));
   }
 
   
   .eval-bar-v .eval-bar-fill {
     transform-origin: bottom;
-  }
-
-  
-  .eval-bar-h .eval-bar-fill {
-    transform-origin: left;
   }
 
   

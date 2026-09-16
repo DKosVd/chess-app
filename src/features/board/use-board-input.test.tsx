@@ -183,6 +183,22 @@ describe('Доска: превращение пешки', () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 
+  it('открытая панель превращения переживает перерисовку той же ссылкой', () => {
+    
+    const { result, rerender } = inputOf(PROMOTION_FEN);
+    act(() => result.current.selectSquare('g7', 'wP'));
+    act(() => result.current.selectSquare('g8', null));
+    const waiting = result.current.pendingPromotion;
+    const styles = result.current.squareStyles;
+
+    
+    rerender({ fen: PROMOTION_FEN });
+
+    
+    expect(result.current.pendingPromotion).toBe(waiting);
+    expect(result.current.squareStyles).toBe(styles);
+  });
+
   it('drag на последнюю горизонталь тоже просит выбор фигуры', () => {
     
     const { result, onMove } = inputOf(PROMOTION_FEN);

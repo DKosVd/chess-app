@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { EngineScore } from '@/features/engine/engine-client';
 import { evalBarLabel } from '@/features/engine/score-label';
 import { cn } from '@/lib/cn';
@@ -16,7 +17,7 @@ function barParts(score: EngineScore | null, turn: 'w' | 'b') {
       : cp === null
         ? 50
         : whiteWinPercent(cp);
-  return { percent, label: evalBarLabel(score, turn) };
+  return { share: percent / 100, label: evalBarLabel(score, turn) };
 }
 
 
@@ -29,7 +30,7 @@ export function EvalBarVertical({
   turn: 'w' | 'b';
   className?: string;
 }) {
-  const { percent, label } = barParts(score, turn);
+  const { share, label } = barParts(score, turn);
   return (
     <div
       role="img"
@@ -38,33 +39,9 @@ export function EvalBarVertical({
         'eval-bar eval-bar-v w-2.5 shrink-0 rounded-full border border-border-strong',
         className,
       )}
+      style={{ '--eval-percent': share } as CSSProperties}
     >
-      <div className="eval-bar-fill" style={{ transform: `scaleY(${percent / 100})` }} />
-    </div>
-  );
-}
-
-
-export function EvalBarHorizontal({
-  score,
-  turn,
-  className,
-}: {
-  score: EngineScore | null;
-  turn: 'w' | 'b';
-  className?: string;
-}) {
-  const { percent, label } = barParts(score, turn);
-  return (
-    <div
-      role="img"
-      aria-label={label}
-      className={cn(
-        'eval-bar eval-bar-h h-2 w-full rounded-full border border-border-strong',
-        className,
-      )}
-    >
-      <div className="eval-bar-fill" style={{ transform: `scaleX(${percent / 100})` }} />
+      <div className="eval-bar-fill" />
     </div>
   );
 }
