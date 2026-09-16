@@ -1,5 +1,7 @@
-import { Settings2 } from 'lucide-react';
+import { Cpu, RotateCcw, Settings2, Square, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { EngineLines } from './engine-lines';
@@ -15,6 +17,33 @@ function statusText(status: AnalysisEngineStatus): string {
 }
 
 
+function IconAction({
+  label,
+  icon: Icon,
+  filled = false,
+  onClick,
+}: {
+  label: string;
+  icon: LucideIcon;
+  
+  filled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-7"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <Icon aria-hidden className={cn('size-3.5', filled && 'fill-current')} />
+    </Button>
+  );
+}
+
+
 function SearchAction({
   status,
   onStop,
@@ -25,18 +54,13 @@ function SearchAction({
   onAgain: () => void;
 }) {
   if (status === 'searching') {
-    return (
-      <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px]" onClick={onStop}>
-        {STR.analysisEngine.stop}
-      </Button>
-    );
+    return <IconAction label={STR.analysisEngine.stop} icon={Square} filled onClick={onStop} />;
   }
-  if (status === 'stopped' || status === 'error') {
-    return (
-      <Button variant="ghost" size="sm" className="h-7 px-2 text-[11px]" onClick={onAgain}>
-        {status === 'stopped' ? STR.analysisEngine.searchAgain : STR.analysisEngine.retry}
-      </Button>
-    );
+  if (status === 'stopped') {
+    return <IconAction label={STR.analysisEngine.searchAgain} icon={RotateCcw} onClick={onAgain} />;
+  }
+  if (status === 'error') {
+    return <IconAction label={STR.analysisEngine.retry} icon={RotateCcw} onClick={onAgain} />;
   }
   return null;
 }
@@ -53,54 +77,54 @@ export function EnginePanel({
   turn: 'w' | 'b';
   onPlayLine: (uci: string) => void;
 }) {
-  const { status, evaluation, settings, settingsOpen } = engine;
+  const { status, evaluation, settings } = engine;
   const isBroken = status === 'unsupported' || status === 'error';
+  const state = statusText(status);
+  const depth = evaluation ? `${STR.analysisEngine.depthShort} ${evaluation.depth}` : '';
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card">
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={engine.toggleEngine}
-          aria-pressed={settings.enabled}
+    <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
+      
+      <div className="flex items-center gap-2">
+        <Cpu aria-hidden className="size-4 shrink-0 text-ink-muted" />
+        <Switch
+          checked={settings.enabled}
+          onCheckedChange={engine.setEnabled}
+          aria-label={STR.analysisEngine.title}
           title={STR.analysisEngine.toggleHint}
-          className={cn(
-            'flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm font-medium transition-colors',
-            settings.enabled
-              ? 'border-primary bg-primary text-ink-on-primary'
-              : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
-          )}
-        >
-          {STR.analysisEngine.title}
-          <span className="font-mono text-[10px] uppercase">
-            {settings.enabled ? STR.analysisEngine.on : STR.analysisEngine.off}
-          </span>
-        </button>
+        />
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8"
-          aria-label={STR.analysisEngine.settings}
-          aria-expanded={settingsOpen}
-          onClick={engine.toggleSettings}
-        >
-          <Settings2 aria-hidden />
-        </Button>
+        <div className="ml-auto flex items-center gap-1">
+          {state || depth ? (
+            <p className="font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase tabular">
+              {[state, depth].filter(Boolean).join(' · ')}
+            </p>
+          ) : null}
+          <SearchAction status={status} onStop={engine.stop} onAgain={engine.searchAgain} />
+          {settings.enabled ? (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7"
+                  aria-label={STR.analysisEngine.settings}
+                  title={STR.analysisEngine.settings}
+                >
+                  <Settings2 aria-hidden className="size-3.5" />
+                </Button>
+              </PopoverTrigger>
+              
+              <PopoverContent align="end" aria-label={STR.analysisEngine.settings}>
+                <EngineSettings settings={settings} onChange={engine.setSettings} />
+              </PopoverContent>
+            </Popover>
+          ) : null}
+        </div>
       </div>
-
-      {settingsOpen ? <EngineSettings settings={settings} onChange={engine.setSettings} /> : null}
 
       {settings.enabled ? (
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase">
-              {statusText(status)}
-              {evaluation ? ` · ${STR.analysisEngine.depthShort} ${evaluation.depth}` : ''}
-            </p>
-            <SearchAction status={status} onStop={engine.stop} onAgain={engine.searchAgain} />
-          </div>
-
           {status === 'unsupported' ? (
             <p className="text-xs text-ink-muted">{STR.analysis.unsupported}</p>
           ) : null}

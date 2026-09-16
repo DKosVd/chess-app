@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import {
@@ -10,43 +11,58 @@ import {
 
 
 
-function Chips({
+function Chip({
   label,
-  hint,
-  options,
-  value,
-  format,
-  onChange,
+  name,
+  active,
+  onClick,
 }: {
   label: string;
-  hint: string;
-  options: readonly number[];
-  value: number;
-  format: (value: number) => string;
-  onChange: (value: number) => void;
+  
+  name?: string;
+  active: boolean;
+  onClick: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-sm text-ink">{label}</p>
-      <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
-        {options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={option === value}
-            onClick={() => onChange(option)}
-            className={cn(
-              'rounded-md border px-2.5 py-1 font-mono text-xs tabular transition-colors',
-              option === value
-                ? 'border-primary bg-primary text-ink-on-primary'
-                : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
-            )}
-          >
-            {format(option)}
-          </button>
-        ))}
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={name ?? label}
+      onClick={onClick}
+      className={cn(
+        'rounded-md border px-2 py-1 font-mono text-[11px] tabular transition-colors',
+        active
+          ? 'border-primary bg-primary text-ink-on-primary'
+          : 'border-border-strong bg-surface-3 text-ink-muted hover:text-ink',
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
+
+function SettingRow({
+  label,
+  unit,
+  hint,
+  children,
+}: {
+  label: string;
+  unit?: string;
+  hint: string;
+  children: ReactNode;
+}) {
+  const name = unit ? `${label}, ${unit}` : label;
+
+  return (
+    <div className="flex items-center gap-2" title={hint}>
+      <p className="w-20 shrink-0 font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase">
+        {name}
+      </p>
+      <div role="group" aria-label={name} className="flex flex-wrap gap-1">
+        {children}
       </div>
-      <p className="text-xs text-ink-faint">{hint}</p>
     </div>
   );
 }
@@ -59,60 +75,57 @@ export function EngineSettings({
   onChange: (patch: Partial<AnalysisSettings>) => void;
 }) {
   return (
-    <div className="flex flex-col gap-4 border-t border-border pt-3">
-      
-      <div className="flex flex-col gap-1.5">
-        <p className="text-sm text-ink">{STR.analysisEngine.engine}</p>
-        <div className="flex items-center gap-2">
-          <select
-            aria-label={STR.analysisEngine.engine}
-            disabled
-            className="h-8 min-w-0 flex-1 rounded-md border border-border-strong bg-surface-2 px-2 text-xs text-ink-muted"
-          >
-            <option>{STR.analysisEngine.engineName}</option>
-          </select>
-          <span className="font-mono text-[10px] text-ink-faint">
-            {STR.analysisEngine.engineSize}
-          </span>
-        </div>
-        <p className="text-xs text-ink-faint">{STR.analysisEngine.engineHint}</p>
-      </div>
-
-      <Chips
+    <div className="flex flex-col gap-2">
+      <SettingRow
         label={STR.analysisEngine.searchTime}
+        unit={STR.analysisEngine.seconds}
         hint={STR.analysisEngine.searchTimeHint}
-        options={MOVETIME_OPTIONS_SECONDS}
-        value={Math.round(settings.movetimeMs / 1000)}
-        format={(seconds) => `${seconds} ${STR.analysisEngine.seconds}`}
-        onChange={(seconds) => onChange({ movetimeMs: seconds * 1000 })}
-      />
+      >
+        {MOVETIME_OPTIONS_SECONDS.map((seconds) => (
+          <Chip
+            key={seconds}
+            label={String(seconds)}
+            name={`${seconds} ${STR.analysisEngine.seconds}`}
+            active={Math.round(settings.movetimeMs / 1000) === seconds}
+            onClick={() => onChange({ movetimeMs: seconds * 1000 })}
+          />
+        ))}
+      </SettingRow>
 
-      <Chips
-        label={STR.analysisEngine.multiPv}
-        hint={STR.analysisEngine.multiPvHint}
-        options={MULTIPV_OPTIONS}
-        value={settings.multiPv}
-        format={(count) => String(count)}
-        onChange={(multiPv) => onChange({ multiPv })}
-      />
+      <SettingRow label={STR.analysisEngine.multiPv} hint={STR.analysisEngine.multiPvHint}>
+        {MULTIPV_OPTIONS.map((count) => (
+          <Chip
+            key={count}
+            label={String(count)}
+            active={settings.multiPv === count}
+            onClick={() => onChange({ multiPv: count })}
+          />
+        ))}
+      </SettingRow>
 
-      <Chips
+      <SettingRow
         label={STR.analysisEngine.hash}
+        unit={STR.analysisEngine.mb}
         hint={STR.analysisEngine.hashHint}
-        options={HASH_OPTIONS_MB}
-        value={settings.hashMb}
-        format={(mb) => `${mb} ${STR.analysisEngine.mb}`}
-        onChange={(hashMb) => onChange({ hashMb })}
-      />
+      >
+        {HASH_OPTIONS_MB.map((mb) => (
+          <Chip
+            key={mb}
+            label={String(mb)}
+            name={`${mb} ${STR.analysisEngine.mb}`}
+            active={settings.hashMb === mb}
+            onClick={() => onChange({ hashMb: mb })}
+          />
+        ))}
+      </SettingRow>
 
       
-      <div className="flex flex-col gap-1.5">
-        <p className="text-sm text-ink-muted">{STR.analysisEngine.threads}</p>
-        <p className="rounded-md border border-dashed border-border-strong px-2.5 py-1 text-xs text-ink-faint">
-          {STR.analysisEngine.threadsUnavailable}
-        </p>
-        <p className="text-xs text-ink-faint">{STR.analysisEngine.threadsHint}</p>
-      </div>
+      <p
+        className="border-t border-border pt-2 font-mono text-[10px] text-ink-faint"
+        title={STR.analysisEngine.engineHint}
+      >
+        {STR.analysisEngine.engineBuild}
+      </p>
     </div>
   );
 }

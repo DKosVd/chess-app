@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnalyzeOptions, EngineEval, EngineHandle } from '@/features/engine/engine-client';
 import { evalBarLabel } from '@/features/engine/score-label';
@@ -55,7 +56,7 @@ function lastSearch(): AnalyzeOptions {
 
 
 function engineToggle(): HTMLElement {
-  return screen.getByRole('button', { name: new RegExp(STR.analysisEngine.title) });
+  return screen.getByRole('switch', { name: STR.analysisEngine.title });
 }
 
 
@@ -90,14 +91,14 @@ describe('Анализ: движок', () => {
 
     
     expect(engine.analyzePosition).not.toHaveBeenCalled();
-    expect(engineToggle()).toHaveAttribute('aria-pressed', 'false');
+    expect(engineToggle()).toHaveAttribute('aria-checked', 'false');
 
     
     fireEvent.click(engineToggle());
 
     
     await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalledTimes(1));
-    expect(engineToggle()).toHaveAttribute('aria-pressed', 'true');
+    expect(engineToggle()).toHaveAttribute('aria-checked', 'true');
     expect(fenKey(lastSearch().fen)).toBe(fenKey(ANALYSIS_START_FEN));
     expect(lastSearch().limit).toEqual({ movetime: DEFAULT_ANALYSIS_SETTINGS.movetimeMs });
     expect(lastSearch().multiPv).toBe(DEFAULT_ANALYSIS_SETTINGS.multiPv);
@@ -195,10 +196,12 @@ describe('Анализ: движок', () => {
     await switchEngineOn(search);
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.analysisEngine.settings }));
-    fireEvent.click(screen.getByRole('button', { name: `5 ${STR.analysisEngine.seconds}` }));
-    fireEvent.click(screen.getByRole('button', { name: '3' }));
-    fireEvent.click(screen.getByRole('button', { name: `64 ${STR.analysisEngine.mb}` }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: STR.analysisEngine.settings }));
+    await screen.findByRole('dialog', { name: STR.analysisEngine.settings });
+    await user.click(screen.getByRole('button', { name: `5 ${STR.analysisEngine.seconds}` }));
+    await user.click(screen.getByRole('button', { name: '3' }));
+    await user.click(screen.getByRole('button', { name: `64 ${STR.analysisEngine.mb}` }));
 
     
     await waitFor(() => expect(lastSearch().limit).toEqual({ movetime: 5000 }));

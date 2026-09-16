@@ -57,8 +57,6 @@ export function sanitizeAnalysisSettings(raw: unknown): AnalysisSettings {
 interface AnalysisSettingsState {
   settings: AnalysisSettings;
   patch: (patch: Partial<AnalysisSettings>) => void;
-  
-  toggleEnabled: () => void;
 }
 
 export const useAnalysisSettingsStore = create<AnalysisSettingsState>()(
@@ -67,8 +65,6 @@ export const useAnalysisSettingsStore = create<AnalysisSettingsState>()(
       (set) => ({
         settings: DEFAULT_ANALYSIS_SETTINGS,
         patch: (patch) => set((state) => ({ settings: { ...state.settings, ...patch } })),
-        toggleEnabled: () =>
-          set((state) => ({ settings: { ...state.settings, enabled: !state.settings.enabled } })),
       }),
       { name: 'analysis-settings', enabled: import.meta.env.DEV },
     ),
@@ -88,7 +84,6 @@ export const useAnalysisSettingsStore = create<AnalysisSettingsState>()(
 export function useAnalysisSettings() {
   const settings = useAnalysisSettingsStore((state) => state.settings);
   const set = useAnalysisSettingsStore((state) => state.patch);
-  const toggle = useAnalysisSettingsStore((state) => state.toggleEnabled);
 
-  return { settings, set, toggle };
+  return { settings, set };
 }

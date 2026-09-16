@@ -35,20 +35,18 @@ export interface AnalysisEngine {
   score: EngineScore | null;
   settings: AnalysisSettings;
   
-  settingsOpen: boolean;
-  
   policy: EnginePolicy;
   
   stop: () => void;
   
   searchAgain: () => void;
-  toggleEngine: () => void;
-  toggleSettings: () => void;
+  
+  setEnabled: (enabled: boolean) => void;
   setSettings: (patch: Partial<AnalysisSettings>) => void;
 }
 
 export function useAnalysisEngine(fen: string): AnalysisEngine {
-  const { settings, set, toggle } = useAnalysisSettings();
+  const { settings, set } = useAnalysisSettings();
   const { enabled, movetimeMs, multiPv, hashMb } = settings;
   
   const policy = useMemo(
@@ -57,7 +55,6 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
   );
   const [status, setStatus] = useState<AnalysisEngineStatus>('off');
   const [result, setResult] = useState<AnalysisResult | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   
   const handleRef = useRef<EngineHandle | null>(null);
   
@@ -139,19 +136,17 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
 
   const stop = useCallback(() => handleRef.current?.cancel(), []);
   const searchAgain = useCallback(() => setRunId((prev) => prev + 1), []);
-  const toggleSettings = useCallback(() => setSettingsOpen((prev) => !prev), []);
+  const setEnabled = useCallback((enabled: boolean) => set({ enabled }), [set]);
 
   return {
     status,
     evaluation,
     score: evaluation?.score ?? null,
     settings,
-    settingsOpen,
     policy,
     stop,
     searchAgain,
-    toggleEngine: toggle,
-    toggleSettings,
+    setEnabled,
     setSettings: set,
   };
 }
