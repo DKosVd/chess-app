@@ -167,18 +167,41 @@ describe('Список ходов: одно меню и делегировани
       screen.getByRole('menu', { name: `${STR.analysisBoard.moveMenuTitle} · e4` }),
     ).toBeInTheDocument();
   });
+
+  it('клик по ходу делегирован контейнеру и ведёт в его узел', () => {
+    
+    const { onJump } = renderList(lineTokens());
+
+    
+    fireEvent.click(rowOf('Nf3'));
+
+    
+    expect(onJump).toHaveBeenCalledWith('n-nf3');
+  });
+
+  it('клик/контекст мимо хода (по номеру или пустому месту) ничего не делают', () => {
+    
+    const { onJump } = renderList(lineTokens());
+    const box = rowOf('e4').parentElement!;
+    const number = screen.getByText('1.');
+
+    
+    fireEvent.click(number);
+    fireEvent.click(box);
+
+    
+    expect(onJump).not.toHaveBeenCalled();
+  });
 });
 
 describe('Список ходов: сравнение строк', () => {
   const band: MoveQualityBand = { id: 'good', maxLossCp: 35, tone: 'success' };
   const token = { kind: 'move', nodeId: 'n-e4', san: 'e4', ply: 1, depth: 0 } as const;
   const register = () => undefined;
-  const onJump = () => undefined;
   const row = (over: Partial<Parameters<typeof isSameMoveRow>[0]> = {}) => ({
     token: { ...token },
     quality: null,
     isCurrent: false,
-    onJump,
     register,
     ...over,
   });

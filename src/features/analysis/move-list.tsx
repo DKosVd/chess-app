@@ -60,7 +60,6 @@ interface MoveRowProps {
   
   quality: MoveQualityBand | null;
   isCurrent: boolean;
-  onJump: (nodeId: string) => void;
   register: RegisterItem;
 }
 
@@ -74,13 +73,12 @@ export function isSameMoveRow(prev: MoveRowProps, next: MoveRowProps): boolean {
     prev.isCurrent === next.isCurrent &&
     prev.quality?.id === next.quality?.id &&
     prev.quality?.tone === next.quality?.tone &&
-    prev.onJump === next.onJump &&
     prev.register === next.register
   );
 }
 
 
-function MoveRow({ token, quality, isCurrent, onJump, register }: MoveRowProps) {
+function MoveRow({ token, quality, isCurrent, register }: MoveRowProps) {
   const setRef = useCallback(
     (element: HTMLButtonElement | null) => register(token.nodeId, element),
     [register, token.nodeId],
@@ -93,7 +91,6 @@ function MoveRow({ token, quality, isCurrent, onJump, register }: MoveRowProps) 
       
       data-node-id={token.nodeId}
       type="button"
-      onClick={() => onJump(token.nodeId)}
       aria-current={isCurrent ? 'step' : undefined}
       
       
@@ -178,6 +175,12 @@ export const MoveList = memo(function MoveList({
   };
 
   
+  const handleClick = (event: ReactMouseEvent<HTMLDivElement>): void => {
+    const nodeId = rowNodeId(event.target);
+    if (nodeId) onJump(nodeId);
+  };
+
+  
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
     if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
     const row =
@@ -234,6 +237,7 @@ export const MoveList = memo(function MoveList({
         <ContextMenu open={open} onOpenChange={handleOpenChange}>
           <ContextMenuTrigger asChild>
             <div
+              onClick={handleClick}
               onContextMenuCapture={handleContextMenu}
               onPointerDown={handlePointerDown}
               onKeyDown={handleKeyDown}
@@ -260,7 +264,6 @@ export const MoveList = memo(function MoveList({
                     token={token}
                     quality={qualities.get(token.nodeId) ?? null}
                     isCurrent={token.nodeId === currentId}
-                    onJump={onJump}
                     register={register}
                   />
                 );
