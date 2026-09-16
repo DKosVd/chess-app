@@ -1,4 +1,13 @@
-import { memo, useCallback, useEffect, useRef } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -43,97 +52,72 @@ function QualityBadge({ quality }: { quality: MoveQualityBand }) {
 }
 
 
-interface MoveButtonProps {
-  token: Extract<MoveListToken, { kind: 'move' }>;
+type MoveToken = Extract<MoveListToken, { kind: 'move' }>;
+
+
+interface MoveRowProps {
+  token: MoveToken;
   
   quality: MoveQualityBand | null;
   isCurrent: boolean;
   onJump: (nodeId: string) => void;
-  menu: MoveListMenu;
   register: RegisterItem;
 }
 
 
-const MoveButton = memo(function MoveButton({
-  token,
-  quality,
-  isCurrent,
-  onJump,
-  menu,
-  register,
-}: MoveButtonProps) {
-  const elementRef = useRef<HTMLButtonElement | null>(null);
-  const canPromote = menu.canPromote(token.nodeId);
+export function isSameMoveRow(prev: MoveRowProps, next: MoveRowProps): boolean {
+  return (
+    prev.token.nodeId === next.token.nodeId &&
+    prev.token.san === next.token.san &&
+    prev.token.ply === next.token.ply &&
+    prev.token.depth === next.token.depth &&
+    prev.isCurrent === next.isCurrent &&
+    prev.quality?.id === next.quality?.id &&
+    prev.quality?.tone === next.quality?.tone &&
+    prev.onJump === next.onJump &&
+    prev.register === next.register
+  );
+}
 
+
+function MoveRow({ token, quality, isCurrent, onJump, register }: MoveRowProps) {
   const setRef = useCallback(
-    (element: HTMLButtonElement | null) => {
-      elementRef.current = element;
-      register(token.nodeId, element);
-    },
+    (element: HTMLButtonElement | null) => register(token.nodeId, element),
     [register, token.nodeId],
   );
 
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <button
-          ref={setRef}
-          type="button"
-          onClick={() => onJump(token.nodeId)}
-          aria-current={isCurrent ? 'step' : undefined}
-          
-          
-          aria-haspopup="menu"
-          className={cn(
-            
-            'flex items-center gap-1 rounded px-1.5 py-1 text-left font-mono text-xs transition-colors',
-            
-            token.depth > 0 ? 'text-ink-faint' : 'text-ink-muted',
-            isCurrent ? 'bg-primary/15 text-ink' : 'hover:bg-surface-2 hover:text-ink',
-            
-            'select-none [-webkit-touch-callout:none]',
-          )}
-        >
-          <span className="truncate">{token.san}</span>
-          {quality ? <QualityBadge quality={quality} /> : null}
-        </button>
-      </ContextMenuTrigger>
-
-      <ContextMenuContent
+    <button
+      ref={setRef}
+      
+      
+      data-node-id={token.nodeId}
+      type="button"
+      onClick={() => onJump(token.nodeId)}
+      aria-current={isCurrent ? 'step' : undefined}
+      
+      
+      aria-haspopup="menu"
+      className={cn(
         
-        aria-label={`${STR.analysisBoard.moveMenuTitle} · ${token.san}`}
-        onCloseAutoFocus={(event) => {
-          
-          
-          event.preventDefault();
-          const element = elementRef.current;
-          if (element?.isConnected) element.focus();
-        }}
-      >
+        'flex items-center gap-1 rounded px-1.5 py-1 text-left font-mono text-xs transition-colors',
         
-        <ContextMenuLabel className="font-mono text-ink">{token.san}</ContextMenuLabel>
-        <ContextMenuSeparator />
-        {canPromote ? (
-          <ContextMenuItem onSelect={() => menu.onPromote(token.nodeId)}>
-            {STR.analysisBoard.movePromote}
-          </ContextMenuItem>
-        ) : null}
-        <ContextMenuItem variant="destructive" onSelect={() => menu.onRemove(token.nodeId)}>
-          {STR.analysisBoard.moveRemove}
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
+        token.depth > 0 ? 'text-ink-faint' : 'text-ink-muted',
+        isCurrent ? 'bg-primary/15 text-ink' : 'hover:bg-surface-2 hover:text-ink',
+        
+        'select-none [-webkit-touch-callout:none]',
+      )}
+    >
+      <span className="truncate">{token.san}</span>
+      {quality ? <QualityBadge quality={quality} /> : null}
+    </button>
   );
-});
+}
 
-export function MoveList({
-  tokens,
-  qualities,
-  currentId,
-  onJump,
-  menu,
-  focus,
-}: {
+const MoveRowItem = memo(MoveRow, isSameMoveRow);
+
+
+interface MoveListProps {
   tokens: MoveListToken[];
   
   qualities: Map<string, MoveQualityBand | null>;
@@ -144,9 +128,24 @@ export function MoveList({
   menu: MoveListMenu;
   
   focus: FocusRequest | null;
-}) {
+}
+
+
+export const MoveList = memo(function MoveList({
+  tokens,
+  qualities,
+  currentId,
+  onJump,
+  menu,
+  focus,
+}: MoveListProps) {
   const itemsRef = useRef(new Map<string, HTMLButtonElement>());
   const boxRef = useRef<HTMLDivElement>(null);
+  
+  const targetRef = useRef<string | null>(null);
+  const [open, setOpen] = useState(false);
+  
+  const [menuNodeId, setMenuNodeId] = useState<string | null>(null);
 
   const register = useCallback<RegisterItem>((nodeId, element) => {
     if (element) itemsRef.current.set(nodeId, element);
@@ -160,6 +159,58 @@ export function MoveList({
     const target = focus.nodeId ? itemsRef.current.get(focus.nodeId) : null;
     (target ?? boxRef.current)?.focus();
   }, [focus]);
+
+  
+  const rowNodeId = (target: EventTarget | null): string | null =>
+    target instanceof Element
+      ? (target.closest<HTMLElement>('[data-node-id]')?.dataset.nodeId ?? null)
+      : null;
+
+  
+  const handleContextMenu = (event: ReactMouseEvent<HTMLDivElement>): void => {
+    targetRef.current = rowNodeId(event.target);
+    if (!targetRef.current) event.preventDefault();
+  };
+
+  
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    targetRef.current = rowNodeId(event.target);
+  };
+
+  
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
+    const row =
+      event.target instanceof Element ? event.target.closest<HTMLElement>('[data-node-id]') : null;
+    if (!row) return;
+    event.preventDefault();
+    targetRef.current = row.dataset.nodeId ?? null;
+    
+    
+    const rect = row.getBoundingClientRect();
+    row.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      }),
+    );
+  };
+
+  const handleOpenChange = (next: boolean): void => {
+    
+    
+    if (next && !targetRef.current) return;
+    setOpen(next);
+    setMenuNodeId(next ? targetRef.current : null);
+  };
+
+  
+  const target = menuNodeId
+    ? tokens.find(
+        (token): token is MoveToken => token.kind === 'move' && token.nodeId === menuNodeId,
+      )
+    : undefined;
 
   return (
     
@@ -179,38 +230,71 @@ export function MoveList({
       {tokens.length === 0 ? (
         <p className="text-xs text-ink-faint">{STR.analysisBoard.movesEmpty}</p>
       ) : (
-        <>
-          <div className="flex max-h-[420px] flex-wrap items-center gap-x-0.5 gap-y-1 overflow-y-auto rounded-md border border-border bg-surface-2/40 p-1.5">
-            {tokens.map((token, index) => {
-              if (token.kind === 'number') {
+        
+        <ContextMenu open={open} onOpenChange={handleOpenChange}>
+          <ContextMenuTrigger asChild>
+            <div
+              onContextMenuCapture={handleContextMenu}
+              onPointerDown={handlePointerDown}
+              onKeyDown={handleKeyDown}
+              className="flex max-h-[420px] flex-wrap items-center gap-x-0.5 gap-y-1 overflow-y-auto rounded-md border border-border bg-surface-2/40 p-1.5"
+            >
+              {tokens.map((token, index) => {
+                if (token.kind === 'number') {
+                  return (
+                    <span key={`n-${index}`} className="font-mono text-xs text-ink-faint">
+                      {token.text}
+                    </span>
+                  );
+                }
+                if (token.kind === 'open' || token.kind === 'close') {
+                  return (
+                    <span key={`p-${index}`} className="font-mono text-xs text-ink-faint">
+                      {token.kind === 'open' ? '(' : ')'}
+                    </span>
+                  );
+                }
                 return (
-                  <span key={`n-${index}`} className="font-mono text-xs text-ink-faint">
-                    {token.text}
-                  </span>
+                  <MoveRowItem
+                    key={token.nodeId}
+                    token={token}
+                    quality={qualities.get(token.nodeId) ?? null}
+                    isCurrent={token.nodeId === currentId}
+                    onJump={onJump}
+                    register={register}
+                  />
                 );
-              }
-              if (token.kind === 'open' || token.kind === 'close') {
-                return (
-                  <span key={`p-${index}`} className="font-mono text-xs text-ink-faint">
-                    {token.kind === 'open' ? '(' : ')'}
-                  </span>
-                );
-              }
-              return (
-                <MoveButton
-                  key={token.nodeId}
-                  token={token}
-                  quality={qualities.get(token.nodeId) ?? null}
-                  isCurrent={token.nodeId === currentId}
-                  onJump={onJump}
-                  menu={menu}
-                  register={register}
-                />
-              );
-            })}
-          </div>
-        </>
+              })}
+            </div>
+          </ContextMenuTrigger>
+
+          {target ? (
+            <ContextMenuContent
+              
+              aria-label={`${STR.analysisBoard.moveMenuTitle} · ${target.san}`}
+              onCloseAutoFocus={(event) => {
+                
+                
+                event.preventDefault();
+                const element = targetRef.current ? itemsRef.current.get(targetRef.current) : null;
+                if (element?.isConnected) element.focus();
+              }}
+            >
+              
+              <ContextMenuLabel className="font-mono text-ink">{target.san}</ContextMenuLabel>
+              <ContextMenuSeparator />
+              {menu.canPromote(target.nodeId) ? (
+                <ContextMenuItem onSelect={() => menu.onPromote(target.nodeId)}>
+                  {STR.analysisBoard.movePromote}
+                </ContextMenuItem>
+              ) : null}
+              <ContextMenuItem variant="destructive" onSelect={() => menu.onRemove(target.nodeId)}>
+                {STR.analysisBoard.moveRemove}
+              </ContextMenuItem>
+            </ContextMenuContent>
+          ) : null}
+        </ContextMenu>
       )}
     </div>
   );
-}
+});
