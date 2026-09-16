@@ -102,9 +102,10 @@ describe('Анализ: ссылка на разбор', () => {
     act(() => result.current.copyLink());
 
     
+    
     expect(result.current.error).toBe(STR.analysisBoard.linkTooLong);
     expect(writeText).not.toHaveBeenCalled();
-    expect(result.current.copied).toBeNull();
+    expect(result.current.copiedNotice).toBeNull();
   });
 
   it('копирование FEN подтверждается уведомлением', async () => {

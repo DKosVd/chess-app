@@ -40,6 +40,7 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.toStart}
+        title={STR.analysisBoard.toStartHint}
         disabled={!canPrev}
         onClick={onStart}
       >
@@ -50,6 +51,7 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.prevMove}
+        title={STR.analysisBoard.prevMoveHint}
         disabled={!canPrev}
         onClick={onPrev}
       >
@@ -60,6 +62,7 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.nextMove}
+        title={STR.analysisBoard.nextMoveHint}
         disabled={!canNext}
         onClick={onNext}
       >
@@ -70,6 +73,7 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.toEnd}
+        title={STR.analysisBoard.toEndHint}
         disabled={!canNext}
         onClick={onEnd}
       >
@@ -80,6 +84,7 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.variationPrev}
+        title={STR.analysisBoard.variationPrevHint}
         disabled={!canVariation}
         onClick={() => onVariation(-1)}
       >
@@ -90,6 +95,7 @@ export function MoveNav({
         size="icon"
         className="h-8 w-8"
         aria-label={STR.analysisBoard.variationNext}
+        title={STR.analysisBoard.variationNextHint}
         disabled={!canVariation}
         onClick={() => onVariation(1)}
       >

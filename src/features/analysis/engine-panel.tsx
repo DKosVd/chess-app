@@ -1,8 +1,7 @@
-import { Cpu, RotateCcw, Settings2, Square, type LucideIcon } from 'lucide-react';
+import { CircleStop, Cpu, RotateCcw, Settings2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { EngineLines } from './engine-lines';
 import { EngineSettings } from './engine-settings';
@@ -17,28 +16,19 @@ function statusText(status: AnalysisEngineStatus): string {
 }
 
 
-function IconAction({
+function ActionButton({
   label,
   icon: Icon,
-  filled = false,
   onClick,
 }: {
   label: string;
   icon: LucideIcon;
-  
-  filled?: boolean;
   onClick: () => void;
 }) {
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="size-7"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-    >
-      <Icon aria-hidden className={cn('size-3.5', filled && 'fill-current')} />
+    <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 text-xs" onClick={onClick}>
+      <Icon aria-hidden className="size-3.5" />
+      {label}
     </Button>
   );
 }
@@ -54,13 +44,15 @@ function SearchAction({
   onAgain: () => void;
 }) {
   if (status === 'searching') {
-    return <IconAction label={STR.analysisEngine.stop} icon={Square} filled onClick={onStop} />;
+    return <ActionButton label={STR.analysisEngine.stop} icon={CircleStop} onClick={onStop} />;
   }
   if (status === 'stopped') {
-    return <IconAction label={STR.analysisEngine.searchAgain} icon={RotateCcw} onClick={onAgain} />;
+    return (
+      <ActionButton label={STR.analysisEngine.searchAgain} icon={RotateCcw} onClick={onAgain} />
+    );
   }
   if (status === 'error') {
-    return <IconAction label={STR.analysisEngine.retry} icon={RotateCcw} onClick={onAgain} />;
+    return <ActionButton label={STR.analysisEngine.retry} icon={RotateCcw} onClick={onAgain} />;
   }
   return null;
 }

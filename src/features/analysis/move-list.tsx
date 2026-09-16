@@ -82,6 +82,7 @@ const MoveButton = memo(function MoveButton({
           onClick={() => onJump(token.nodeId)}
           aria-current={isCurrent ? 'step' : undefined}
           
+          
           aria-haspopup="menu"
           className={cn(
             
@@ -163,7 +164,14 @@ export function MoveList({
   return (
     
     
-    <div ref={boxRef} tabIndex={-1} className="flex flex-col gap-2">
+    
+    
+    <div
+      ref={boxRef}
+      tabIndex={-1}
+      title={STR.analysisBoard.moveMenuHint}
+      className="flex flex-col gap-2"
+    >
       <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
         {STR.analysisBoard.movesTitle}
       </p>
@@ -201,7 +209,6 @@ export function MoveList({
               );
             })}
           </div>
-          <p className="text-xs text-ink-faint">{STR.analysisBoard.moveMenuHint}</p>
         </>
       )}
     </div>

@@ -44,18 +44,18 @@ function AnalysisBody() {
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-6">
       
-      <div className="flex w-full min-w-0 flex-col gap-2 lg:flex-1">
-        
-        <div className="h-2 w-full max-w-[560px] lg:hidden">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-3 lg:flex-1 lg:grid-cols-[auto_minmax(0,1fr)]">
+        <div className="hidden w-2.5 lg:col-start-1 lg:row-start-1 lg:block">
           {engine.settings.enabled ? (
-            <EvalBarHorizontal score={engine.score} turn={game.turn} />
+            <EvalBarVertical score={engine.score} turn={game.turn} className="h-full" />
           ) : null}
         </div>
-        <div className="flex min-w-0 gap-3">
+
+        <div className="flex min-w-0 max-w-[560px] flex-col gap-3 lg:col-start-2 lg:row-start-1">
           
-          <div className="hidden w-2.5 shrink-0 lg:flex">
+          <div className="h-2 w-full max-w-[560px] lg:hidden">
             {engine.settings.enabled ? (
-              <EvalBarVertical score={engine.score} turn={game.turn} className="flex-1" />
+              <EvalBarHorizontal score={engine.score} turn={game.turn} />
             ) : null}
           </div>
           <InteractiveBoard
@@ -72,27 +72,30 @@ function AnalysisBody() {
             onPromotionPick={game.input.promote}
             onPromotionCancel={game.input.cancelPromotion}
           />
+          <div className="flex items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-pressed={board.isFlipped}
+              onClick={board.flip}
+            >
+              <FlipHorizontal aria-hidden />
+              {STR.analysisBoard.flipBoard}
+            </Button>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-pressed={board.isFlipped}
-            onClick={board.flip}
-          >
-            <FlipHorizontal aria-hidden />
-            {STR.analysisBoard.flipBoard}
-          </Button>
-          <p className="text-xs text-ink-faint">{STR.analysisBoard.arrowsHint}</p>
+
+        
+        <div className="min-w-0 max-w-[560px] lg:col-start-2 lg:row-start-2">
+          <PositionInput position={position} />
         </div>
       </div>
 
       <div className="flex w-full min-w-0 flex-col gap-4 lg:w-80 lg:shrink-0">
-        <PositionInput position={position} />
-
         <EnginePanel engine={engine} fen={game.fen} turn={game.turn} onPlayLine={game.playUci} />
 
+        
         <div className="flex flex-col gap-2">
           <MoveNav
             ply={game.ply}
@@ -105,14 +108,10 @@ function AnalysisBody() {
             onEnd={game.toEnd}
             onVariation={game.toVariation}
           />
-          <p className="text-xs text-ink-faint">{STR.analysisBoard.keysHint}</p>
           
           {game.canNext ? (
             <p className="text-xs text-warning">{STR.analysisBoard.viewPast}</p>
           ) : null}
-        </div>
-
-        <div className="flex flex-col gap-2">
           <MoveList
             tokens={game.tokens}
             qualities={quality}

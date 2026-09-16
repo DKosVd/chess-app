@@ -8,28 +8,27 @@ import { ANALYSIS_START_FEN } from './constants';
 
 
 
-export type PositionTab = 'fen' | 'pgn';
-
-
-export type PositionCopy = PositionTab | 'link';
+export type PositionCopy = 'fen' | 'pgn' | 'link';
 
 export interface AnalysisPosition {
-  tab: PositionTab;
-  selectTab: (tab: PositionTab) => void;
   
-  text: string;
+  fenText: string;
+  
+  pgnText: string;
+  setFenText: (value: string) => void;
+  setPgnText: (value: string) => void;
   error: string | null;
   
   notices: string[];
-  copied: PositionCopy | null;
   
   copiedNotice: string | null;
   
   isOpen: boolean;
-  setText: (value: string) => void;
   toggle: () => void;
   
-  load: () => void;
+  loadFen: () => void;
+  
+  loadPgn: () => void;
   
   loadStart: () => void;
   copyFen: () => void;
@@ -71,8 +70,8 @@ export function useAnalysisPosition({
   
   onCopyLink: () => string;
 }): AnalysisPosition {
-  const [tab, setTab] = useState<PositionTab>('fen');
-  const [text, setTextValue] = useState('');
+  const [fenText, setFenTextValue] = useState('');
+  const [pgnText, setPgnTextValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notices, setNotices] = useState<string[]>([]);
   const [copied, setCopied] = useState<PositionCopy | null>(null);
@@ -87,39 +86,47 @@ export function useAnalysisPosition({
     [],
   );
 
-  const setText = useCallback((value: string) => {
-    setTextValue(value);
+  
+  const clearFeedback = useCallback(() => {
     setError(null);
     setNotices([]);
   }, []);
 
-  const selectTab = useCallback((next: PositionTab) => {
-    setTab(next);
-    setError(null);
-    setNotices([]);
-  }, []);
+  const setFenText = useCallback(
+    (value: string) => {
+      setFenTextValue(value);
+      clearFeedback();
+    },
+    [clearFeedback],
+  );
 
-  const load = useCallback(() => {
-    const value = text.trim();
+  const setPgnText = useCallback(
+    (value: string) => {
+      setPgnTextValue(value);
+      clearFeedback();
+    },
+    [clearFeedback],
+  );
 
-    if (tab === 'fen') {
-      if (!value) {
-        setError(STR.analysisBoard.emptyInput);
-        return;
-      }
-      const normalized = normalizeFen(value);
-      if (!normalized) {
-        setError(STR.analysisBoard.invalidFen);
-        return;
-      }
-      setError(null);
-      setNotices([]);
-      setTextValue(normalized);
-      onLoadFen(normalized);
+  const loadFen = useCallback(() => {
+    const value = fenText.trim();
+    if (!value) {
+      setError(STR.analysisBoard.emptyInput);
       return;
     }
+    const normalized = normalizeFen(value);
+    if (!normalized) {
+      setError(STR.analysisBoard.invalidFen);
+      return;
+    }
+    setError(null);
+    setNotices([]);
+    setFenTextValue(normalized);
+    onLoadFen(normalized);
+  }, [fenText, onLoadFen]);
 
-    const parsed = parsePgn(value);
+  const loadPgn = useCallback(() => {
+    const parsed = parsePgn(pgnText.trim());
     if (!parsed.ok) {
       setError(PGN_ERRORS[parsed.error]);
       setNotices([]);
@@ -133,14 +140,15 @@ export function useAnalysisPosition({
       ...(line.droppedVariations > 0 ? [STR.analysisBoard.pgnVariationsDropped] : []),
       ...(line.games > 1 ? [STR.analysisBoard.pgnMultipleGames] : []),
     ]);
-    setTextValue(value);
+    setPgnTextValue(pgnText.trim());
     onLoadLine(line);
-  }, [tab, text, onLoadFen, onLoadLine]);
+  }, [pgnText, onLoadLine]);
 
   const loadStart = useCallback(() => {
     setError(null);
     setNotices([]);
-    setTextValue('');
+    setFenTextValue('');
+    setPgnTextValue('');
     onLoadFen(ANALYSIS_START_FEN);
   }, [onLoadFen]);
 
@@ -173,17 +181,17 @@ export function useAnalysisPosition({
   const toggle = useCallback(() => setIsOpen((prev) => !prev), []);
 
   return {
-    tab,
-    selectTab,
-    text,
+    fenText,
+    pgnText,
+    setFenText,
+    setPgnText,
     error,
     notices,
-    copied,
     copiedNotice: copied === null ? null : COPY_NOTICES[copied],
     isOpen,
-    setText,
     toggle,
-    load,
+    loadFen,
+    loadPgn,
     loadStart,
     copyFen,
     copyPgn,

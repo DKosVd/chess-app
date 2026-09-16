@@ -5,23 +5,21 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import type { AnalysisPosition, PositionTab } from './use-analysis-position';
+import type { AnalysisPosition } from './use-analysis-position';
 
 
 
 
-const TABS: readonly { id: PositionTab; label: string }[] = [
-  { id: 'fen', label: STR.analysisBoard.tabFen },
-  { id: 'pgn', label: STR.analysisBoard.tabPgn },
-];
+const LABEL_CLASS = 'font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase';
 
-const FIELD_ID = 'analysis-position-field';
+const FEN_FIELD_ID = 'analysis-fen-field';
+const PGN_FIELD_ID = 'analysis-pgn-field';
 
 export function PositionInput({ position }: { position: AnalysisPosition }) {
-  const { tab, text, error, notices, copiedNotice, isOpen } = position;
+  const { fenText, pgnText, error, notices, copiedNotice, isOpen } = position;
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card">
+    <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
       <button
         type="button"
         onClick={position.toggle}
@@ -39,57 +37,61 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
       </button>
 
       {isOpen ? (
-        <div className="flex flex-col gap-2.5">
-          <div role="group" aria-label={STR.analysisBoard.positionTitle} className="flex gap-1.5">
-            {TABS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={tab === item.id}
-                onClick={() => position.selectTab(item.id)}
-                className={cn(
-                  'rounded-md border px-2.5 py-1 font-mono text-xs tracking-wide transition-colors',
-                  tab === item.id
-                    ? 'border-primary bg-primary text-ink-on-primary'
-                    : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
-                )}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
+        <div className="flex flex-col gap-3">
           
-          <Label htmlFor={FIELD_ID} className="sr-only">
-            {tab === 'fen' ? STR.analysisBoard.tabFen : STR.analysisBoard.tabPgn}
-          </Label>
-
-          {tab === 'fen' ? (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={FEN_FIELD_ID} className={LABEL_CLASS}>
+              {STR.analysisBoard.fieldFen}
+            </Label>
             <Input
-              id={FIELD_ID}
-              value={text}
-              onChange={(event) => position.setText(event.target.value)}
+              id={FEN_FIELD_ID}
+              value={fenText}
+              onChange={(event) => position.setFenText(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') position.load();
+                if (event.key === 'Enter') position.loadFen();
               }}
               placeholder={STR.analysisBoard.fenPlaceholder}
               spellCheck={false}
               autoComplete="off"
               
-              title={text}
+              title={fenText}
               className="font-mono text-xs"
             />
-          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              className="self-start"
+              aria-label={STR.analysisBoard.loadFen}
+              onClick={position.loadFen}
+            >
+              {STR.analysisBoard.load}
+            </Button>
+          </div>
+
+          
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor={PGN_FIELD_ID} className={LABEL_CLASS}>
+              {STR.analysisBoard.fieldPgn}
+            </Label>
             <Textarea
-              id={FIELD_ID}
-              value={text}
-              onChange={(event) => position.setText(event.target.value)}
-              rows={5}
+              id={PGN_FIELD_ID}
+              value={pgnText}
+              onChange={(event) => position.setPgnText(event.target.value)}
+              rows={4}
               placeholder={STR.analysisBoard.pgnPlaceholder}
               spellCheck={false}
               className="font-mono text-xs"
             />
-          )}
+            <Button
+              size="sm"
+              variant="outline"
+              className="self-start"
+              aria-label={STR.analysisBoard.loadPgn}
+              onClick={position.loadPgn}
+            >
+              {STR.analysisBoard.load}
+            </Button>
+          </div>
 
           {error ? (
             <p role="alert" className="text-xs text-danger">
@@ -103,16 +105,11 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
             </p>
           ))}
 
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={position.load}>
-              {STR.analysisBoard.load}
-            </Button>
+          
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
             <Button size="sm" variant="outline" onClick={position.loadStart}>
               {STR.analysisBoard.startPosition}
             </Button>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="ghost" onClick={position.copyFen}>
               {STR.analysisBoard.copyFen}
             </Button>
