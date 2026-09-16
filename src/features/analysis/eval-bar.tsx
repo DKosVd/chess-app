@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { EngineScore } from '@/features/engine/engine-client';
 import { evalBarLabel } from '@/features/engine/score-label';
 import { cn } from '@/lib/cn';
@@ -21,11 +20,6 @@ function barParts(score: EngineScore | null, turn: 'w' | 'b') {
 }
 
 
-function fillStyle(percent: number): CSSProperties & Record<'--eval-percent', string> {
-  return { '--eval-percent': `${percent}%` };
-}
-
-
 export function EvalBarVertical({
   score,
   turn,
@@ -40,9 +34,9 @@ export function EvalBarVertical({
     <div
       role="img"
       aria-label={label}
-      style={fillStyle(percent)}
+      style={{ backgroundSize: `100% ${percent}%` }}
       className={cn(
-        'eval-bar eval-bar-v w-2.5 shrink-0 rounded-full border border-border-strong bg-background',
+        'eval-bar eval-bar-v w-2.5 shrink-0 rounded-full border border-border-strong',
         className,
       )}
     />
@@ -64,9 +58,9 @@ export function EvalBarHorizontal({
     <div
       role="img"
       aria-label={label}
-      style={fillStyle(percent)}
+      style={{ backgroundSize: `${percent}% 100%` }}
       className={cn(
-        'eval-bar eval-bar-h h-2 w-full rounded-full border border-border-strong bg-background',
+        'eval-bar eval-bar-h h-2 w-full rounded-full border border-border-strong',
         className,
       )}
     />
