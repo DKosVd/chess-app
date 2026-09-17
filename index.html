@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#eae8e1" />
+    <meta name="theme-color" content="#0b0d10" />
     <meta
       name="description"
       content="Chess Training Platform — персональные ежедневные шахматные тренировки с обратной связью движка."
@@ -13,17 +13,17 @@
       /*
        * Тема применяется до первого кадра. Скрипт намеренно крошечный и
        * дублирует правило из `features/theme/theme-mode.ts`: если ждать бандл,
-       * при негативе пользователь получит вспышку бумаги на весь экран.
+       * при светлой теме пользователь получит вспышку тёмного на весь экран.
        */
       (function () {
         try {
           var choice = localStorage.getItem('ctp.theme');
-          var negative =
-            choice === 'negative' ||
-            (choice !== 'paper' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.setAttribute('data-theme', negative ? 'negative' : 'paper');
+          var dark =
+            choice === 'dark' ||
+            (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         } catch (error) {
-          document.documentElement.setAttribute('data-theme', 'paper');
+          document.documentElement.setAttribute('data-theme', 'dark');
         }
       })();
     </script>

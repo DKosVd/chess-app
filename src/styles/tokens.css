@@ -1,110 +1,125 @@
 
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   
-  --paper: #eae8e1; 
-  --paper-2: #dfdcd3; 
-  --paper-3: #d1cec3; 
+  --bg: #0b0d10; 
+  --surface: #121519; 
+  --surface-2: #181c22; 
+  --surface-3: #1f242b; 
 
   
-  --ink: #151614; 
-  --ink-2: #4a4a44; 
-  --ink-3: #5f5e57; 
+  --border: #23282f;
+  --border-strong: #333b45;
 
   
-  --rule: #c3c0b6; 
-  --rule-strong: #151614; 
+  --ink: #e9edf3; 
+  --ink-2: #98a2b0; 
+  --ink-3: #6d7785; 
 
   
-  --field: #20358f;
-  --field-2: #1a2c78; 
-  --on-field: #eae8e1;
+  --accent: #4f7cff;
+  --accent-hover: #6b91ff;
+  --accent-ink: #ffffff; 
+  --accent-soft: rgba(79, 124, 255, 0.14); 
 
   
-  --pencil: #c22a1e; 
-  --stamp: #166b41; 
+  --live: #e0a24a;
 
   
-  --focus: #20358f; 
-  --overlay: rgba(21, 22, 20, 0.62);
+  --good: #3ecf8e;
+  --miss: #f2555a;
+  --hint: #e0a24a;
+  --info: #4f7cff;
+  --on-good: #06231a;
+  --on-miss: #2a0509;
 
   
-  --font-plate:
-    'PT Sans Narrow', 'Segoe UI', system-ui, sans-serif; 
-  --font-text: 'PT Serif', 'Times New Roman', Georgia, serif; 
-  --font-figure:
-    'PT Mono', 'Cascadia Mono', Consolas, monospace; 
+  --focus: #7ea2ff;
+  --overlay: rgba(6, 8, 11, 0.72);
 
   
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-full: 0;
+  --font-ui:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Consolas, monospace;
 
   
-  --shadow-card: none;
-  --shadow-pop: none;
-  --pop-rule: 1px solid var(--rule-strong);
+  --radius-sm: 6px; 
+  --radius-md: 10px; 
+  --radius-lg: 14px; 
+  --radius-full: 999px; 
+
+  
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.24), 0 1px 3px rgba(0, 0, 0, 0.32);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.24);
+  --shadow-3: 0 16px 40px rgba(0, 0, 0, 0.48);
 }
 
 
 
-[data-theme='negative'] {
-  color-scheme: dark;
+[data-theme='light'] {
+  color-scheme: light;
 
-  --paper: #131313;
-  --paper-2: #1c1c1b;
-  --paper-3: #272726;
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #f2f4f7;
+  --surface-3: #e8ecf1;
 
-  --ink: #ebe9e2;
-  --ink-2: #b7b4a9;
-  --ink-3: #8f8c82;
+  --border: #e4e8ee;
+  --border-strong: #cfd6e0;
 
-  --rule: #3a3a37;
-  --rule-strong: #ebe9e2;
+  --ink: #0d1117;
+  --ink-2: #57616f;
+  --ink-3: #7b8695;
 
-  --field: #2b45ab;
-  --field-2: #223891;
-  --on-field: #f2f0ea;
+  --accent: #2f5fe0;
+  --accent-hover: #244fc7;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(47, 95, 224, 0.1);
 
-  --pencil: #e8574a;
-  --stamp: #4fae7a;
+  --live: #a86a09;
 
-  --focus: #8fa6ff;
-  --overlay: rgba(0, 0, 0, 0.72);
+  --good: #0f8a5f;
+  --miss: #cf3b32;
+  --hint: #a86a09;
+  --info: #2f5fe0;
+  --on-good: #ffffff;
+  --on-miss: #ffffff;
+
+  --focus: #2f5fe0;
+  --overlay: rgba(13, 17, 23, 0.48);
+
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
+  --shadow-2: 0 4px 12px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-3: 0 16px 40px rgba(16, 24, 40, 0.14);
 }
 
 
 
 :root,
-[data-theme='negative'] {
-  --background: var(--paper);
-  --surface: var(--paper);
-  --surface-2: var(--paper-2);
-  --surface-3: var(--paper-3);
-  --border: var(--rule);
-  --border-strong: var(--rule-strong);
-
+[data-theme='light'] {
+  --background: var(--bg);
   --ink-muted: var(--ink-2);
   --ink-faint: var(--ink-3);
-  --ink-on-primary: var(--on-field);
+  --ink-on-primary: var(--accent-ink);
 
-  --primary: var(--field);
-  --primary-hover: var(--field-2);
-  --primary-active: var(--field-2);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-active: var(--accent-hover);
 
-  --success: var(--stamp);
-  --danger: var(--pencil);
-  --warning: var(--pencil);
-  --info: var(--field);
-  --on-success: var(--on-field);
-  --on-danger: var(--on-field);
+  --success: var(--good);
+  --danger: var(--miss);
+  --warning: var(--hint);
+  --info: var(--info);
+  --on-success: var(--on-good);
+  --on-danger: var(--on-miss);
 
   --ring: var(--focus);
 
-  
-  --font-sans: var(--font-text);
-  --font-mono: var(--font-figure);
+  --shadow-card: var(--shadow-1);
+  --shadow-pop: var(--shadow-2);
+
+  --font-sans: var(--font-ui);
 }

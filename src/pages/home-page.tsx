@@ -1,11 +1,11 @@
+import { ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
 import { buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { Meter } from '@/components/ui/meter';
-import { Plate } from '@/components/ui/plate';
-import { SectionHead } from '@/components/ui/section-head';
-import { Ticks } from '@/components/ui/ticks';
+import { PageHeader } from '@/components/ui/page-header';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/onboarding-status';
@@ -20,121 +20,157 @@ import { STR } from '@/ui/strings';
 
 
 
-const TICK_LIMIT = 8;
-
-
-function DayPlate({ plan }: { plan: DailyPlan | undefined }) {
-  const budget = budgetLabel(plan?.timeBudget);
-
-  return (
-    <Plate
-      title={STR.home.title}
-      lead={STR.home.lead}
-      cipher={plan ? longDate(plan.date, STR.date.months) : undefined}
-      aside={budget ? <span className="figure text-[0.8125rem]">{budget}</span> : undefined}
-    />
-  );
+function blockPercent(block: DailyPlanBlock): number {
+  if (block.coreCount <= 0) return 0;
+  return Math.round((Math.min(block.done, block.coreCount) / block.coreCount) * 100);
 }
 
 
-function QueueRow({ block }: { block: DailyPlanBlock }) {
+function BlockRow({ block }: { block: DailyPlanBlock }) {
   return (
-    <li className="border-b border-rule last:border-b-0">
+    <li>
       <Link
         href={`${ROUTES.trainingRoom}?mode=daily&themeId=${encodeURIComponent(block.themeId)}`}
-        className="flex items-baseline gap-4 px-2 py-2 transition-colors hover:bg-paper-2"
+        className="group flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors hover:bg-surface-2"
       >
-        <span className="min-w-0 flex-1 truncate font-plate text-[0.9375rem] font-bold text-ink">
-          {block.topic}
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{block.topic}</span>
+        <span aria-hidden="true" className="hidden w-24 shrink-0 sm:block">
+          <Meter percent={blockPercent(block)} label={block.topic} showValue={false} />
         </span>
-        {block.coreCount <= TICK_LIMIT ? (
-          <Ticks total={block.coreCount} filled={block.done} />
-        ) : null}
         
-        <span
-          aria-hidden="true"
-          className="figure w-10 shrink-0 text-right text-[0.8125rem] text-ink-2"
-        >
+        <span aria-hidden="true" className="figure w-10 shrink-0 text-right text-[13px] text-ink-3">
           {block.done}/{block.coreCount}
         </span>
+        <ChevronRight
+          aria-hidden="true"
+          className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
+        />
       </Link>
     </li>
   );
 }
 
 
-function QueueSection({
+function PlanCard({
   plan,
+  budget,
 }: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
+  budget: string | undefined;
 }) {
-  if (plan.isLoading) {
-    return (
-      <section>
-        <SectionHead title={STR.home.planTitle} />
-        <p className="book pt-3 text-[0.9375rem] text-ink-2">{STR.common.loading}</p>
-      </section>
-    );
-  }
-
-  if (!plan.isError && !plan.data) {
-    return (
-      <section>
-        <SectionHead title={STR.home.planTitle} />
-        <p role="alert" className="book pt-3 text-[0.9375rem] text-pencil">
-          {STR.home.planEmpty}
-        </p>
-      </section>
-    );
-  }
-
-  if (plan.isError || !plan.data) {
-    return (
-      <section>
-        <SectionHead title={STR.home.planTitle} />
-        <p role="alert" className="book pt-3 text-[0.9375rem] text-pencil">
-          {STR.home.errorLoad}
-        </p>
-      </section>
-    );
-  }
+  const hasBlocks = plan.data !== undefined && plan.data.blocks.length > 0;
 
   return (
-    <section>
-      <SectionHead title={STR.home.planTitle} note={STR.home.planText} />
-      <ol>
-        {plan.data.blocks.map((block) => (
-          <QueueRow key={block.themeId} block={block} />
-        ))}
-      </ol>
-      <Meter className="mt-3" percent={plan.data.progressPercent} label={STR.home.queueProgress} />
-      <p className="book mt-2 text-[0.8125rem] text-ink-2">
-        {plan.data.done}/{plan.data.plannedCount} {STR.home.labels.planned}
-      </p>
-    </section>
+    <Card>
+      <CardHeader className="flex-row items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <CardTitle>{STR.home.planTitle}</CardTitle>
+          <CardDescription>{STR.home.planText}</CardDescription>
+        </div>
+        {hasBlocks ? (
+          <Link
+            href={`${ROUTES.trainingRoom}?mode=daily`}
+            className={cn(buttonVariants({ size: 'sm' }), 'shrink-0')}
+          >
+            {STR.home.planStart}
+          </Link>
+        ) : null}
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {plan.isLoading ? (
+          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+        ) : plan.isError ? (
+          <p role="alert" className="text-sm text-miss">
+            {STR.home.errorLoad}
+          </p>
+        ) : !plan.data ? (
+          <p role="alert" className="text-sm text-ink-2">
+            {STR.home.planEmpty}
+          </p>
+        ) : (
+          <>
+            <Meter
+              percent={plan.data.progressPercent}
+              label={STR.home.queueProgress}
+              className="px-2.5"
+            />
+            <ul className="flex flex-col gap-0.5">
+              {plan.data.blocks.map((block) => (
+                <BlockRow key={block.themeId} block={block} />
+              ))}
+            </ul>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px] text-ink-3">
+              <span className="figure text-ink-2">
+                {`${plan.data.done}/${plan.data.plannedCount} ${STR.home.labels.planned}`}
+              </span>
+              {budget ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{budget}</span>
+                </>
+              ) : null}
+            </p>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
 
-function QuickTrainSection() {
+function QuickTrainCard() {
   return (
-    <section>
-      <SectionHead title={STR.home.quickTrainTitle} note={STR.home.quickTrainText} />
-      <Link
-        href={ROUTES.trainingRoom}
-        className="flex items-baseline justify-between gap-4 border-b border-rule px-2 py-2 transition-colors hover:bg-paper-2"
-      >
-        <span className="font-plate text-[0.9375rem] font-bold text-ink">{STR.home.planStart}</span>
-        <span aria-hidden="true" className="figure text-ink-3">
-          →
-        </span>
-      </Link>
-    </section>
+    <Card>
+      <CardHeader>
+        <CardTitle>{STR.home.quickTrainTitle}</CardTitle>
+        <CardDescription>{STR.home.quickTrainText}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link href={ROUTES.trainingRoom} className={cn(buttonVariants({ size: 'sm' }))}>
+          {STR.home.planStart}
+        </Link>
+      </CardContent>
+    </Card>
   );
 }
 
 
-function FiguresSection({
+function ReviewCard({
+  progress,
+}: {
+  progress: { data: { dueReviewCount: number } | undefined; isLoading: boolean };
+}) {
+  const due = progress.data?.dueReviewCount ?? 0;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{STR.home.reviewTitle}</CardTitle>
+        <CardDescription>{STR.home.reviewText}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap items-center justify-between gap-4">
+        {progress.isLoading ? (
+          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+        ) : due === 0 ? (
+          <p className="text-sm text-ink-2">{STR.home.reviewEmpty}</p>
+        ) : (
+          <>
+            <Figure value={due} label={STR.home.labels.due} size="lg" tone="accent" />
+            <Link
+              href={ROUTES.review}
+              className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
+            >
+              {STR.home.reviewCta}
+            </Link>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+
+function ProgressCard({
   progress,
 }: {
   progress: {
@@ -151,101 +187,55 @@ function FiguresSection({
     isError: boolean;
   };
 }) {
-  if (progress.isLoading) {
-    return (
-      <section>
-        <SectionHead title={STR.home.progressTitle} />
-        <p className="book pt-3 text-[0.9375rem] text-ink-2">{STR.common.loading}</p>
-      </section>
-    );
-  }
-
-  if (progress.isError || !progress.data) {
-    return (
-      <section>
-        <SectionHead title={STR.home.progressTitle} />
-        <p role="alert" className="book pt-3 text-[0.9375rem] text-pencil">
-          {STR.home.errorLoad}
-        </p>
-      </section>
-    );
-  }
-
   return (
-    <section>
-      <SectionHead title={STR.home.progressTitle} />
-      <div className="flex flex-col gap-4 pt-3">
-        <Figure
-          value={Math.round(progress.data.trainingRating)}
-          label={STR.home.labels.trainingRating}
-        />
-        <Figure value={progress.data.streak} label={STR.home.labels.days} />
-        <Figure value={progress.data.positions30} label={STR.home.labels.positions30} />
-        <Figure value={progress.data.trainingDays30} label={STR.home.labels.trainingDays30} />
-        <Figure value={progress.data.masteredCount} label={STR.home.labels.mastered} />
-      </div>
-    </section>
-  );
-}
-
-
-function ReviewSection({
-  progress,
-}: {
-  progress: { data: { dueReviewCount: number } | undefined; isLoading: boolean };
-}) {
-  const due = progress.data?.dueReviewCount ?? 0;
-
-  return (
-    <section>
-      <SectionHead
-        title={STR.home.reviewTitle}
-        action={
-          !progress.isLoading && due > 0 ? (
-            <Link
-              href={ROUTES.review}
-              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-            >
-              {STR.home.reviewCta}
-            </Link>
-          ) : null
-        }
-      />
-      <div className="pt-3">
+    <Card>
+      <CardHeader>
+        <CardTitle>{STR.home.progressTitle}</CardTitle>
+      </CardHeader>
+      <CardContent>
         {progress.isLoading ? (
-          <p className="book text-[0.9375rem] text-ink-2">{STR.common.loading}</p>
-        ) : due === 0 ? (
-          <p className="book text-[0.9375rem] text-ink-2">{STR.home.reviewEmpty}</p>
+          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+        ) : progress.isError || !progress.data ? (
+          <p role="alert" className="text-sm text-miss">
+            {STR.home.errorLoad}
+          </p>
         ) : (
-          <>
-            <Figure value={due} label={STR.home.labels.due} tone="pencil" />
-            <p className="book mt-3 max-w-[64ch] text-[0.875rem] text-ink-2">
-              {STR.home.reviewText}
-            </p>
-          </>
+          <div className="flex flex-col gap-5">
+            <Figure
+              value={Math.round(progress.data.trainingRating)}
+              label={STR.home.labels.trainingRating}
+              size="lg"
+            />
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-border pt-5">
+              <Figure value={progress.data.streak} label={STR.home.labels.days} />
+              <Figure value={progress.data.positions30} label={STR.home.labels.positions30} />
+              <Figure value={progress.data.trainingDays30} label={STR.home.labels.trainingDays30} />
+              <Figure value={progress.data.masteredCount} label={STR.home.labels.mastered} />
+            </div>
+          </div>
         )}
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
 }
 
 
 function OnboardingPin() {
   return (
-    <section className="border border-dashed border-rule-strong px-4 py-3">
-      <h2 className="font-plate text-[1.0625rem] font-bold text-ink">
-        {STR.home.onboardingPinTitle}
-      </h2>
-      <p className="book mt-1 max-w-[64ch] text-[0.9375rem] text-ink-2">
-        {STR.home.onboardingPinText}
-      </p>
-      <Link
-        href={ROUTES.onboardingFree}
-        className={cn(buttonVariants({ size: 'sm' }), 'mt-3 inline-flex')}
-      >
-        {STR.home.onboardingPinCta}
-      </Link>
-    </section>
+    <Card className="border-dashed border-border-strong">
+      <CardHeader>
+        <CardTitle>{STR.home.onboardingPinTitle}</CardTitle>
+        <CardDescription>{STR.home.onboardingPinText}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link
+          href={ROUTES.onboardingFree}
+          className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
+        >
+          {STR.home.onboardingPinCta}
+        </Link>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -260,20 +250,34 @@ export function HomePage() {
   const showOnboardingPin = !hasPlan && !onboardingDone;
   const { plan, progress } = useDayIndex(user?.id);
 
+  const date = plan.data ? longDate(plan.data.date, STR.date.months) : undefined;
+  const budget = budgetLabel(plan.data?.timeBudget);
+  const meta = [date, budget].filter(Boolean).join(' · ');
+
   return (
-    <div className="flex flex-col gap-8">
-      <DayPlate plan={plan.data} />
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={STR.home.title}
+        description={STR.home.lead}
+        meta={meta || undefined}
+        actions={
+          hasPlan ? null : (
+            <Link href={ROUTES.trainingRoom} className={cn(buttonVariants())}>
+              {STR.home.planStart}
+            </Link>
+          )
+        }
+      />
 
       {showOnboardingPin ? <OnboardingPin /> : null}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_15rem]">
-        {hasPlan ? <QueueSection plan={plan} /> : <QuickTrainSection />}
-        <FiguresSection progress={progress} />
-      </div>
-
-      <div className={cn('grid grid-cols-1 gap-8', hasPlan && 'md:grid-cols-2')}>
-        {hasPlan ? <ReviewSection progress={progress} /> : null}
-        <WeeklyCard userId={user?.id} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {hasPlan ? <PlanCard plan={plan} budget={budget} /> : <QuickTrainCard />}
+          {hasPlan ? <ReviewCard progress={progress} /> : null}
+          <WeeklyCard userId={user?.id} />
+        </div>
+        <ProgressCard progress={progress} />
       </div>
     </div>
   );

@@ -24,27 +24,27 @@ describe('переключатель темы', () => {
     );
   });
 
-  it('выбор «негатив» доходит до документа и сохраняется', async () => {
+  it('выбор «светлая» доходит до документа и сохраняется', async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
-    await user.click(screen.getByRole('button', { name: STR.theme.short.negative }));
+    await user.click(screen.getByRole('button', { name: STR.theme.short.light }));
 
-    expect(document.documentElement.getAttribute(THEME_ATTR)).toBe('negative');
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('negative');
-    expect(screen.getByRole('button', { name: STR.theme.short.negative })).toHaveAttribute(
+    expect(document.documentElement.getAttribute(THEME_ATTR)).toBe('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+    expect(screen.getByRole('button', { name: STR.theme.short.light })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
   });
 
-  it('выбор «бумага» снимает негатив, даже если система его просит', async () => {
+  it('выбор «тёмная» снимает светлую, даже если система просит светлую', async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
-    await user.click(screen.getByRole('button', { name: STR.theme.short.paper }));
+    await user.click(screen.getByRole('button', { name: STR.theme.short.dark }));
 
-    expect(document.documentElement.getAttribute(THEME_ATTR)).toBe('paper');
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('paper');
+    expect(document.documentElement.getAttribute(THEME_ATTR)).toBe('dark');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 });

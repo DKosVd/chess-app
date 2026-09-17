@@ -53,8 +53,11 @@ describe('План дня: оглавление на главной', () => {
     
     
     expect(screen.getByRole('heading', { name: STR.home.title })).toBeInTheDocument();
-    expect(await screen.findByText(longDate(todayIso(), STR.date.months))).toBeInTheDocument();
-    expect(screen.getByText(STR.onboarding.budgetOptions.M30_45)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        `${longDate(todayIso(), STR.date.months)} · ${STR.onboarding.budgetOptions.M30_45}`,
+      ),
+    ).toBeInTheDocument();
 
     
     const themeLink = await screen.findByRole('link', { name: 'Тактика' });

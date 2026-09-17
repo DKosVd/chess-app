@@ -6,14 +6,14 @@ import { STR } from '@/ui/strings';
 
 const SHORT: Record<ThemeChoice, string> = {
   system: STR.theme.short.system,
-  paper: STR.theme.short.paper,
-  negative: STR.theme.short.negative,
+  light: STR.theme.short.light,
+  dark: STR.theme.short.dark,
 };
 
 const FULL: Record<ThemeChoice, string> = {
   system: STR.theme.system,
-  paper: STR.theme.paper,
-  negative: STR.theme.negative,
+  light: STR.theme.light,
+  dark: STR.theme.dark,
 };
 
 export function ThemeSwitch({ className }: { className?: string }) {
@@ -26,7 +26,10 @@ export function ThemeSwitch({ className }: { className?: string }) {
     <div
       role="group"
       aria-label={STR.theme.label}
-      className={cn('flex items-stretch border border-rule-strong', className)}
+      className={cn(
+        'flex items-center gap-0.5 rounded-full border border-border bg-surface-2 p-0.5',
+        className,
+      )}
     >
       {THEME_CHOICES.map((value) => {
         const isActive = value === choice;
@@ -38,9 +41,10 @@ export function ThemeSwitch({ className }: { className?: string }) {
             title={FULL[value]}
             onClick={() => setChoice(value)}
             className={cn(
-              'plate border-l border-rule-strong px-2 py-1 text-[0.6875rem] leading-none font-bold',
-              'transition-colors first:border-l-0',
-              isActive ? 'bg-ink text-paper' : 'text-ink-3 hover:bg-paper-2 hover:text-ink',
+              'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+              isActive
+                ? 'bg-surface text-ink shadow-[var(--shadow-1)]'
+                : 'text-ink-3 hover:text-ink',
             )}
           >
             {SHORT[value]}

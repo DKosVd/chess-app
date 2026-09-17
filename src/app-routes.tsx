@@ -1,6 +1,18 @@
 import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId } from '@/features/access/constants';
 import { ROUTES } from '@/routes';
+import {
+  Activity,
+  CreditCard,
+  Home,
+  Library,
+  RotateCcw,
+  Search,
+  Settings,
+  Target,
+  Trophy,
+  type LucideIcon,
+} from 'lucide-react';
 import { STR } from '@/ui/strings';
 
 
@@ -12,7 +24,7 @@ export interface AppRouteEntry {
   
   feature?: AccessFeature;
   
-  nav?: { id: AppNavId; label: string };
+  nav?: { id: AppNavId; label: string; icon: LucideIcon };
 }
 
 const HomePage = lazy(() => import('@/pages/home-page').then((m) => ({ default: m.HomePage })));
@@ -66,7 +78,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     path: ROUTES.home,
     Component: HomePage,
     layout: 'auth',
-    nav: { id: 'home', label: STR.nav.home },
+    nav: { id: 'home', label: STR.nav.home, icon: Home },
   },
   { path: ROUTES.onboardingFree, Component: OnboardingPage, layout: 'auth' },
   {
@@ -74,56 +86,56 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: TrainingRoomPage,
     layout: 'auth',
     feature: 'training',
-    nav: { id: 'training', label: STR.nav.trainingRoom },
+    nav: { id: 'training', label: STR.nav.trainingRoom, icon: Target },
   },
   {
     path: ROUTES.analysis,
     Component: AnalysisPage,
     layout: 'auth',
     feature: 'analysis',
-    nav: { id: 'analysis', label: STR.nav.analysis },
+    nav: { id: 'analysis', label: STR.nav.analysis, icon: Search },
   },
   {
     path: ROUTES.catalog,
     Component: CatalogPage,
     layout: 'auth',
     feature: 'catalog',
-    nav: { id: 'catalog', label: STR.nav.catalog },
+    nav: { id: 'catalog', label: STR.nav.catalog, icon: Library },
   },
   {
     path: ROUTES.review,
     Component: ReviewPage,
     layout: 'auth',
     feature: 'review',
-    nav: { id: 'review', label: STR.nav.review },
+    nav: { id: 'review', label: STR.nav.review, icon: RotateCcw },
   },
   {
     path: ROUTES.challenge,
     Component: ChallengePage,
     layout: 'auth',
     feature: 'challenge',
-    nav: { id: 'challenge', label: STR.nav.challenge },
+    nav: { id: 'challenge', label: STR.nav.challenge, icon: Trophy },
   },
   {
     path: ROUTES.billing,
     Component: BillingPage,
     layout: 'auth',
     feature: 'billing',
-    nav: { id: 'billing', label: STR.nav.billing },
+    nav: { id: 'billing', label: STR.nav.billing, icon: CreditCard },
   },
   {
     path: ROUTES.stats,
     Component: StatsPage,
     layout: 'auth',
     feature: 'stats',
-    nav: { id: 'stats', label: STR.nav.stats },
+    nav: { id: 'stats', label: STR.nav.stats, icon: Activity },
   },
   {
     path: ROUTES.settings,
     Component: SettingsPage,
     layout: 'auth',
     feature: 'settings',
-    nav: { id: 'settings', label: STR.nav.settings },
+    nav: { id: 'settings', label: STR.nav.settings, icon: Settings },
   },
   {
     path: ROUTES.reviewPosition,

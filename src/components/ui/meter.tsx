@@ -4,12 +4,15 @@ import { cn } from '@/lib/cn';
 export function Meter({
   percent,
   label,
+  showValue = true,
   className,
 }: {
   
   percent: number;
   
   label: string;
+  
+  showValue?: boolean;
   className?: string;
 }) {
   const safe = Number.isFinite(percent) ? Math.round(percent) : 0;
@@ -23,11 +26,13 @@ export function Meter({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={clamped}
-        className="h-[3px] flex-1 bg-rule"
+        className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3"
       >
-        <span className="block h-full bg-ink" style={{ width: `${clamped}%` }} />
+        <span className="block h-full rounded-full bg-accent" style={{ width: `${clamped}%` }} />
       </span>
-      <span className="figure text-[0.8125rem] text-ink-2">{clamped}%</span>
+      {showValue ? (
+        <span className="figure w-9 shrink-0 text-right text-[13px] text-ink-2">{clamped}%</span>
+      ) : null}
     </div>
   );
 }

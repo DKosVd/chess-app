@@ -1,4 +1,5 @@
 import type { Tier } from '@/api/auth';
+import type { LucideIcon } from 'lucide-react';
 
 
 const ALL_TIERS: ReadonlySet<Tier> = new Set<Tier>(['FREE', 'LITE', 'PRO']);
@@ -53,6 +54,8 @@ export interface NavItem {
   id: AppNavId;
   href: string;
   label: string;
+  
+  icon: LucideIcon;
 }
 
 

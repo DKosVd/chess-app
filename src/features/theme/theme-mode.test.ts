@@ -10,13 +10,13 @@ import {
 
 describe('тема: выбор → применённая тема', () => {
   it('«как в системе» следует за настройкой железа', () => {
-    expect(resolveTheme('system', true)).toBe('negative');
-    expect(resolveTheme('system', false)).toBe('paper');
+    expect(resolveTheme('system', true)).toBe('dark');
+    expect(resolveTheme('system', false)).toBe('light');
   });
 
   it('явный выбор пользователя перебивает системную настройку', () => {
-    expect(resolveTheme('paper', true)).toBe('paper');
-    expect(resolveTheme('negative', false)).toBe('negative');
+    expect(resolveTheme('light', true)).toBe('light');
+    expect(resolveTheme('dark', false)).toBe('dark');
   });
 });
 
@@ -28,8 +28,8 @@ describe('тема: чтение сохранённого выбора', () => {
   });
 
   it('свои положения читаются как есть', () => {
-    expect(readStoredChoice('paper')).toBe('paper');
-    expect(readStoredChoice('negative')).toBe('negative');
+    expect(readStoredChoice('light')).toBe('light');
+    expect(readStoredChoice('dark')).toBe('dark');
   });
 
   it('isThemeChoice отсекает всё постороннее', () => {
@@ -42,8 +42,8 @@ describe('тема: чтение сохранённого выбора', () => {
 
 describe('тема: обход положений', () => {
   it('идёт по кругу без пропусков', () => {
-    expect(nextThemeChoice('system')).toBe('paper');
-    expect(nextThemeChoice('paper')).toBe('negative');
-    expect(nextThemeChoice('negative')).toBe('system');
+    expect(nextThemeChoice('system')).toBe('light');
+    expect(nextThemeChoice('light')).toBe('dark');
+    expect(nextThemeChoice('dark')).toBe('system');
   });
 });

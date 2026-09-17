@@ -5,54 +5,50 @@
 
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-2: var(--paper-2);
-  --color-paper-3: var(--paper-3);
-
-  --color-ink-2: var(--ink-2);
-  --color-ink-3: var(--ink-3);
-
-  --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
-
-  --color-field: var(--field);
-  --color-field-2: var(--field-2);
-  --color-on-field: var(--on-field);
-
-  --color-pencil: var(--pencil);
-  --color-stamp: var(--stamp);
-
-  
-  --color-background: var(--background);
+  --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
 
   --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-live: var(--live);
+
+  --color-good: var(--good);
+  --color-miss: var(--miss);
+  --color-hint: var(--hint);
+  --color-info: var(--info);
+  --color-on-good: var(--on-good);
+  --color-on-miss: var(--on-miss);
+
+  
+  --color-background: var(--background);
   --color-ink-muted: var(--ink-muted);
   --color-ink-faint: var(--ink-faint);
   --color-ink-on-primary: var(--ink-on-primary);
-
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-active: var(--primary-active);
-
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
-  --color-info: var(--info);
   --color-on-success: var(--on-success);
   --color-on-danger: var(--on-danger);
-
   --color-ring: var(--ring);
 
-  --font-plate: var(--font-plate);
-  --font-text: var(--font-text);
-  --font-figure: var(--font-figure);
-  --font-sans: var(--font-sans);
+  --font-ui: var(--font-ui);
   --font-mono: var(--font-mono);
+  --font-sans: var(--font-sans);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
@@ -78,66 +74,62 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
   }
 
   body {
-    background-color: var(--paper);
+    background-color: var(--bg);
     color: var(--ink);
-    
-    font-family: var(--font-plate);
-    font-size: 0.9375rem;
-    line-height: 1.45;
+    font-family: var(--font-ui);
+    font-size: 0.9375rem; 
+    line-height: 1.5;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   
   ::selection {
-    background-color: var(--field);
-    color: var(--on-field);
+    background-color: var(--accent);
+    color: var(--accent-ink);
   }
 
   input,
   textarea,
   select {
-    caret-color: var(--field);
+    caret-color: var(--accent);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--rule-strong) transparent;
+    scrollbar-color: var(--border-strong) transparent;
   }
 
   
   :focus-visible {
     outline: 2px solid var(--focus);
-    outline-offset: 1px;
+    outline-offset: 2px;
   }
 
-  
-  .rounded-full {
-    border-radius: 0;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
 @layer utilities {
   
   .figure {
-    font-family: var(--font-figure);
     font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
     letter-spacing: -0.01em;
   }
 
   
-  .plate {
-    font-family: var(--font-plate);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  
-  .book {
-    font-family: var(--font-text);
+  .machine {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   
@@ -150,10 +142,9 @@
   .eval-bar {
     position: relative;
     overflow: hidden;
-    background-color: var(--paper-2);
+    background-color: var(--surface-2);
   }
 
-  
   .eval-bar-fill {
     position: absolute;
     inset: 0;
@@ -163,12 +154,10 @@
     transform: scaleY(var(--eval-percent));
   }
 
-  
   .eval-bar-v .eval-bar-fill {
     transform-origin: bottom;
   }
 
-  
   .no-scrollbar {
     scrollbar-width: none;
   }

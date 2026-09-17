@@ -4,9 +4,10 @@ import { cn } from '@/lib/cn';
 
 const TONES = {
   ink: 'text-ink',
-  field: 'text-field',
-  stamp: 'text-stamp',
-  pencil: 'text-pencil',
+  accent: 'text-accent',
+  good: 'text-good',
+  miss: 'text-miss',
+  live: 'text-live',
 } as const;
 
 export type FigureTone = keyof typeof TONES;
@@ -19,24 +20,30 @@ type FigureProps = {
   
   unit?: string;
   tone?: FigureTone;
+  
+  size?: 'md' | 'lg';
   className?: string;
 };
 
-export function Figure({ value, label, unit, tone = 'ink', className }: FigureProps) {
+const SIZES = {
+  md: 'text-[1.375rem]',
+  lg: 'text-[1.75rem]',
+} as const;
+
+export function Figure({ value, label, unit, tone = 'ink', size = 'md', className }: FigureProps) {
   return (
-    <div className={cn('flex flex-col gap-1 border-t border-rule-strong pt-1.5', className)}>
-      <span className={cn('figure text-[1.5rem] leading-none font-bold', TONES[tone])}>
+    <div className={cn('flex flex-col gap-1', className)}>
+      <span
+        className={cn(
+          'figure leading-none font-semibold tracking-[-0.02em]',
+          SIZES[size],
+          TONES[tone],
+        )}
+      >
         {value}
-        {unit ? <span className="ml-1 text-[0.75rem] font-normal">{unit}</span> : null}
+        {unit ? <span className="ml-1 text-[13px] font-medium text-ink-3">{unit}</span> : null}
       </span>
-      <span className="plate text-[0.6875rem] text-ink-3">{label}</span>
+      <span className="text-[13px] text-ink-3">{label}</span>
     </div>
-  );
-}
-
-
-export function FigureRow({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn('flex flex-wrap items-stretch gap-x-6 gap-y-3', className)}>{children}</div>
   );
 }

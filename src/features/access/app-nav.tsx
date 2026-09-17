@@ -6,19 +6,17 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-const METRIC_TONES = {
-  ink: 'text-ink-3',
-  pencil: 'text-pencil',
-} as const;
-
 
 export function AppNav({
   items,
   metrics,
+  compact = false,
   className,
 }: {
   items: readonly NavItem[];
   metrics?: NavMetrics;
+  
+  compact?: boolean;
   className?: string;
 }) {
   const [location] = useLocation();
@@ -37,6 +35,7 @@ export function AppNav({
         const isActive =
           item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);
         const metric = metrics?.[item.id];
+        const Icon = item.icon;
 
         return (
           <Link
@@ -45,19 +44,23 @@ export function AppNav({
             aria-current={isActive ? 'page' : undefined}
             title={metric ? `${item.label} — ${metric.title}: ${metric.value}` : undefined}
             className={cn(
-              'flex shrink-0 items-baseline justify-between gap-4 border-b border-rule px-2 py-1.5',
-              'font-plate text-[0.9375rem] leading-tight font-bold transition-colors',
-              isActive ? 'bg-ink text-paper' : 'text-ink hover:bg-paper-2',
+              'flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium',
+              'transition-colors',
+              isActive ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+              compact && 'px-2.5 py-1.5',
             )}
           >
-            <span>{item.label}</span>
+            <Icon aria-hidden="true" className="size-4 shrink-0" />
+            <span className={cn('min-w-0 flex-1 truncate', compact && 'flex-none')}>
+              {item.label}
+            </span>
             
             {metric ? (
               <span
                 aria-hidden="true"
                 className={cn(
-                  'figure text-[0.8125rem] font-normal',
-                  isActive ? 'text-paper' : METRIC_TONES[metric.tone ?? 'ink'],
+                  'figure rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold',
+                  isActive ? 'bg-surface text-ink' : 'bg-surface-3 text-ink-2',
                 )}
               >
                 {metric.value}

@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'wouter';
+import { LogOut } from 'lucide-react';
 import { APP_ROUTES } from '@/app-routes';
-import { BrandMark } from '@/components/brand-mark';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { navItemsOf } from '@/features/access/access';
@@ -20,12 +20,29 @@ import { STR } from '@/ui/strings';
 
 function ShellFooter() {
   return (
-    <footer className="mt-auto border-t-2 border-rule-strong">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3 sm:px-6">
-        <p className="plate text-[0.6875rem] font-bold text-ink-3">{STR.appNameShort}</p>
-        <p className="book text-[0.8125rem] text-ink-2">{STR.shell.footer}</p>
+    <footer className="border-t border-border">
+      <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-4 sm:px-6">
+        <p className="text-xs text-ink-3">{STR.appNameShort}</p>
+        <p className="text-xs text-ink-3">{STR.shell.footer}</p>
       </div>
     </footer>
+  );
+}
+
+
+function UserAvatar({ name, className }: { name: string; className?: string }) {
+  const initial = name.trim().charAt(0).toUpperCase();
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft',
+        'text-xs font-semibold text-accent',
+        className,
+      )}
+    >
+      {initial}
+    </span>
   );
 }
 
@@ -41,42 +58,50 @@ export function AppShell({ children }: { children: ReactNode }) {
   const showNav = isAuthed && access.status === 'ready';
   
   const navMetrics = useNavMetrics(showNav ? user?.id : undefined);
+  const displayName = user?.displayName ?? user?.email ?? '';
 
   return (
-    <div className="flex min-h-dvh flex-col bg-paper text-ink">
-      <header className="sticky top-0 z-40 border-b-2 border-rule-strong bg-paper">
-        <div className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <div className="flex min-h-dvh flex-col bg-bg text-ink">
+      <header className="sticky top-0 z-40 border-b border-border bg-bg/80 backdrop-blur-md">
+        <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href={ROUTES.home}
-            aria-label={STR.shell.mark}
-            className="flex items-center gap-2 text-ink"
+            className="rounded-md text-[15px] font-semibold tracking-[-0.01em] text-ink transition-colors hover:text-ink-2"
           >
-            <BrandMark />
-            <span className="plate text-[0.8125rem] font-bold">{STR.appNameShort}</span>
+            {STR.appNameShort}
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <ThemeSwitch />
+
             {isAuthed ? (
               <>
-                <span className="hidden max-w-40 truncate text-[0.9375rem] font-bold sm:inline">
-                  {user!.displayName ?? user!.email}
-                </span>
+                <div className="flex items-center gap-2">
+                  <UserAvatar name={displayName} />
+                  <span className="hidden max-w-[10rem] truncate text-sm font-medium sm:inline">
+                    {displayName}
+                  </span>
+                </div>
                 
                 {access.plan.tier ? (
                   <Link
                     href={ROUTES.billing}
                     aria-label={`${STR.auth.tierAria}: ${access.plan.tier}`}
-                    title={STR.nav.billing}
-                    className="plate bg-field px-1.5 py-0.5 text-[0.6875rem] font-bold text-on-field transition-colors hover:bg-field-2"
+                    className="rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-ink-2 uppercase transition-colors hover:border-border-strong hover:text-ink"
                   >
                     {access.plan.tier}
                   </Link>
                 ) : (
-                  <Skeleton className="h-4 w-9" />
+                  <Skeleton className="h-5 w-11 rounded-full" />
                 )}
-                <Button variant="ghost" size="sm" onClick={logout}>
-                  {STR.nav.logout}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={logout}
+                  aria-label={STR.nav.logout}
+                  title={STR.nav.logout}
+                >
+                  <LogOut aria-hidden="true" />
                 </Button>
               </>
             ) : (
@@ -100,28 +125,25 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       
-      {showNav && (
-        <div className="border-b border-rule md:hidden">
-          <div className="mx-auto w-full max-w-6xl">
+      {showNav ? (
+        <div className="border-b border-border md:hidden">
+          <div className="mx-auto w-full max-w-[1180px]">
             <AppNav
               items={navItems}
               metrics={navMetrics}
-              className="w-full gap-2 overflow-x-auto px-4 sm:px-6"
+              compact
+              className="w-full gap-1 overflow-x-auto px-4 py-1.5 sm:px-6"
             />
           </div>
         </div>
-      )}
+      ) : null}
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 items-start gap-8 px-4 py-6 sm:px-6 sm:py-8">
-        
-        {showNav && (
-          <aside className="sticky top-16 hidden w-52 shrink-0 md:block">
-            <p className="plate border-b-2 border-rule-strong pb-1 text-[0.6875rem] font-bold text-ink-3">
-              {STR.shell.contents}
-            </p>
-            <AppNav items={navItems} metrics={navMetrics} className="flex-col" />
+      <div className="mx-auto flex w-full max-w-[1180px] flex-1 items-start gap-8 px-4 py-6 sm:px-6 sm:py-8">
+        {showNav ? (
+          <aside className="sticky top-[4.5rem] hidden w-[13.5rem] shrink-0 md:block">
+            <AppNav items={navItems} metrics={navMetrics} className="flex-col gap-0.5" />
           </aside>
-        )}
+        ) : null}
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 

@@ -1,5 +1,6 @@
 import type { Tier } from '@/api/auth';
 import type { BillingStatus, SubscriptionInfo } from '@/api/billing';
+import type { LucideIcon } from 'lucide-react';
 import {
   ACCESS,
   LIMITS,
@@ -85,11 +86,10 @@ export function isRouteAllowed(
   return entry.feature === undefined || canAccess(entry.feature);
 }
 
-
-export interface NavEntry {
+ export interface NavEntry {
   path: string;
   feature?: AccessFeature;
-  nav?: { id: AppNavId; label: string };
+  nav?: { id: AppNavId; label: string; icon: LucideIcon };
 }
 
 
@@ -99,5 +99,10 @@ export function navItemsOf<T extends NavEntry>(
 ): NavItem[] {
   return entries
     .filter((entry) => entry.nav && (!entry.feature || canAccess(entry.feature)))
-    .map((entry) => ({ id: entry.nav!.id, href: entry.path, label: entry.nav!.label }));
+    .map((entry) => ({
+      id: entry.nav!.id,
+      href: entry.path,
+      label: entry.nav!.label,
+      icon: entry.nav!.icon,
+    }));
 }

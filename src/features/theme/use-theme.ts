@@ -1,16 +1,16 @@
 import { useEffect } from 'react';
 import { useThemeStore } from '@/features/theme/theme-store';
 import {
-  NEGATIVE_MEDIA_QUERY,
+  DARK_MEDIA_QUERY,
   resolveTheme,
   THEME_ATTR,
   type ThemeChoice,
 } from '@/features/theme/theme-mode';
 
 
-function prefersNegative(): boolean {
+function prefersDark(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia(NEGATIVE_MEDIA_QUERY).matches;
+  return window.matchMedia(DARK_MEDIA_QUERY).matches;
 }
 
 type Theme = {
@@ -25,7 +25,7 @@ export function useTheme(): Theme {
 
   useEffect(() => {
     const apply = () => {
-      document.documentElement.setAttribute(THEME_ATTR, resolveTheme(choice, prefersNegative()));
+      document.documentElement.setAttribute(THEME_ATTR, resolveTheme(choice, prefersDark()));
     };
     apply();
 
@@ -34,7 +34,7 @@ export function useTheme(): Theme {
     
     
     if (typeof window.matchMedia !== 'function') return;
-    const media = window.matchMedia(NEGATIVE_MEDIA_QUERY);
+    const media = window.matchMedia(DARK_MEDIA_QUERY);
     media.addEventListener('change', apply);
     return () => media.removeEventListener('change', apply);
   }, [choice]);

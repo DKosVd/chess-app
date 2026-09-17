@@ -1,18 +1,18 @@
 
 
 
-export const THEME_CHOICES = ['system', 'paper', 'negative'] as const;
+export const THEME_CHOICES = ['system', 'light', 'dark'] as const;
 
 export type ThemeChoice = (typeof THEME_CHOICES)[number];
 
 
-export type ResolvedTheme = 'paper' | 'negative';
+export type ResolvedTheme = 'light' | 'dark';
 
 
 export const THEME_ATTR = 'data-theme';
 
 
-export const NEGATIVE_MEDIA_QUERY = '(prefers-color-scheme: dark)';
+export const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
 export function isThemeChoice(value: unknown): value is ThemeChoice {
   return typeof value === 'string' && (THEME_CHOICES as readonly string[]).includes(value);
@@ -25,8 +25,8 @@ export function nextThemeChoice(choice: ThemeChoice): ThemeChoice {
 }
 
 
-export function resolveTheme(choice: ThemeChoice, prefersNegative: boolean): ResolvedTheme {
-  if (choice === 'system') return prefersNegative ? 'negative' : 'paper';
+export function resolveTheme(choice: ThemeChoice, prefersDark: boolean): ResolvedTheme {
+  if (choice === 'system') return prefersDark ? 'dark' : 'light';
   return choice;
 }
 

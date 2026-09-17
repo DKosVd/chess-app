@@ -175,22 +175,24 @@ describe('Доступ по тирам: профиль не ответил', () 
   });
 });
 
-describe('Оглавление: живые числа пунктов', () => {
+describe('Оглавление: бейджи ожидающего действия', () => {
   
   function navRow(label: string): HTMLElement {
     return screen.getAllByRole('link', { name: label })[0]!;
   }
 
-  it('число стоит там, где оно настоящее, и его нет там, где его неоткуда взять', async () => {
+  it('бейдж стоит только у пункта, где ждёт работа', async () => {
     
     await openHome('lite');
 
     
     await waitFor(() => expect(navRow(STR.nav.review)).toHaveTextContent('2'));
-    expect(navRow(STR.nav.stats).textContent).toContain('1500');
 
     
-    expect(navRow(STR.nav.settings).textContent).toBe(STR.nav.settings);
+    
+    
+    expect(navRow(STR.nav.stats).textContent).toBe(STR.nav.stats);
+    expect(navRow(STR.nav.home).textContent).toBe(STR.nav.home);
   });
 
   it('доступное имя пункта остаётся названием раздела', async () => {
