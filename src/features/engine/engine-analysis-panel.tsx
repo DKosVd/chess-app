@@ -22,9 +22,7 @@ export function EngineAnalysisPanel({
   return (
     <div className="flex flex-col gap-2 rounded-md border border-border bg-surface-2 px-3 py-2.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
-          {STR.analysis.title}
-        </p>
+        <p className="text-[13px] font-medium text-ink-3">{STR.analysis.title}</p>
         {status === 'loading' && <p className="text-xs text-ink-muted">{STR.analysis.searching}</p>}
       </div>
 

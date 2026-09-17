@@ -58,7 +58,9 @@ describe('Настройки доски: применение', () => {
     
     await openSettings();
     expect(themeButton(seeded.themeId)).toHaveAttribute('aria-pressed', 'true');
-    expect(squareColor('a1')).toBe(rgbOf(BOARD_THEMES[seeded.themeId].dark));
+    
+    
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(BOARD_THEMES[seeded.themeId].dark)));
 
     
     fireEvent.click(themeButton(otherTheme));
@@ -66,7 +68,7 @@ describe('Настройки доски: применение', () => {
     
     expect(themeButton(otherTheme)).toHaveAttribute('aria-pressed', 'true');
     expect(themeButton(seeded.themeId)).toHaveAttribute('aria-pressed', 'false');
-    expect(squareColor('a1')).toBe(rgbOf(BOARD_THEMES[otherTheme].dark));
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(BOARD_THEMES[otherTheme].dark)));
   });
 
   it('настройка с сервера действует на доске другой фичи', async () => {

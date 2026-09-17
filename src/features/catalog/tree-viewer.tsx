@@ -123,11 +123,9 @@ function TreeHistory({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
-        {STR.treeViewer.movesTitle}
-      </p>
+      <p className="text-[13px] font-medium text-ink-3">{STR.treeViewer.movesTitle}</p>
       {history.length === 0 ? (
-        <p className="text-xs text-ink-faint">{STR.treeViewer.atStart}</p>
+        <p className="text-[13px] text-ink-3">{STR.treeViewer.atStart}</p>
       ) : (
         <ol className="flex flex-wrap gap-1">
           {history.map((move) => {
@@ -187,9 +185,7 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
 
         <div className="flex flex-col gap-1.5 border-t border-border pt-3">
           {main ? (
-            <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
-              {STR.treeViewer.variantsTitle}
-            </p>
+            <p className="text-[13px] font-medium text-ink-3">{STR.treeViewer.variantsTitle}</p>
           ) : null}
 
           {!main ? (

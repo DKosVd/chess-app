@@ -23,7 +23,7 @@ function LoginFooter() {
     <p className="mt-5 text-center">
       <Link
         href={ROUTES.register}
-        className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+        className="text-sm text-accent underline-offset-4 hover:underline"
       >
         {STR.auth.toRegister}
       </Link>

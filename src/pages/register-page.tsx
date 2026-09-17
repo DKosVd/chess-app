@@ -21,10 +21,7 @@ function RegisterHeader() {
 function RegisterFooter() {
   return (
     <p className="mt-5 text-center">
-      <Link
-        href={ROUTES.login}
-        className="text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
-      >
+      <Link href={ROUTES.login} className="text-sm text-accent underline-offset-4 hover:underline">
         {STR.auth.toLogin}
       </Link>
     </p>

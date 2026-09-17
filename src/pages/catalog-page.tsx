@@ -159,10 +159,8 @@ function IdeaDayCard({
     return (
       <Card className="max-w-2xl">
         <CardHeader>
-          <p className="font-mono text-xs tracking-[0.18em] text-ink-faint uppercase">
-            {STR.catalog.ideaDay.kicker}
-          </p>
-          <CardTitle className="mt-1 text-lg">{idea.title}</CardTitle>
+          <p className="text-[13px] font-medium text-ink-3">{STR.catalog.ideaDay.kicker}</p>
+          <CardTitle className="mt-1">{idea.title}</CardTitle>
           <CardDescription className="line-clamp-3">{idea.body}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -178,10 +176,8 @@ function IdeaDayCard({
     return (
       <Card className="max-w-2xl border-dashed border-border-strong">
         <CardHeader>
-          <p className="font-mono text-xs tracking-[0.18em] text-ink-faint uppercase">
-            {STR.catalog.ideaDay.kicker}
-          </p>
-          <CardTitle className="mt-1 text-lg">{STR.catalog.ideaDay.emptyTitle}</CardTitle>
+          <p className="text-[13px] font-medium text-ink-3">{STR.catalog.ideaDay.kicker}</p>
+          <CardTitle className="mt-1">{STR.catalog.ideaDay.emptyTitle}</CardTitle>
           <CardDescription>{STR.catalog.ideaDay.emptyText}</CardDescription>
         </CardHeader>
         <CardContent>

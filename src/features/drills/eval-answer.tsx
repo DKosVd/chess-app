@@ -24,11 +24,7 @@ const MODES: readonly { id: EvalAnswerMode; label: string }[] = [
 
 
 function EvalAnswerHeader() {
-  return (
-    <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
-      {STR.drills.evalQuestion}
-    </p>
-  );
+  return <p className="text-[13px] font-medium text-ink-3">{STR.drills.evalQuestion}</p>;
 }
 
 
