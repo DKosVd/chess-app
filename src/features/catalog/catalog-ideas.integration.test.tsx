@@ -87,7 +87,7 @@ describe('Каталог: идея дня', () => {
     await screen.findAllByText(idea.title);
     fireEvent.click(screen.getAllByRole('button', { name: STR.catalog.ideaDay.open })[0]);
     
-    expect(screen.getByText(STR.treeViewer.kicker)).toBeInTheDocument();
+    expect(screen.getByText(STR.treeViewer.movesTitle)).toBeInTheDocument();
     expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
     expect(screen.getByText(STR.treeViewer.mainBadge)).toBeInTheDocument();
     expect(screen.getByText(sideMove.san ?? sideMove.uciMove)).toBeInTheDocument();

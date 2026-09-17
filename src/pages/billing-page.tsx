@@ -8,9 +8,6 @@ import { STR } from '@/ui/strings';
 function BillingHeader() {
   return (
     <div className="max-w-xl">
-      <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-        {STR.billing.kicker}
-      </p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
         {STR.billing.title}
       </h1>

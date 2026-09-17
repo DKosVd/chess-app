@@ -7,9 +7,6 @@ export function ProfileError({ title, onRetry }: { title: string; onRetry: () =>
   return (
     <div className="flex flex-col gap-6">
       <div className="max-w-xl">
-        <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-          {STR.access.kicker}
-        </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
       </div>
 

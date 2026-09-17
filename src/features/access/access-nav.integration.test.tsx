@@ -139,7 +139,7 @@ describe('Доступ по тирам: платные маршруты', () => 
     useProfileStore.getState().setTier('LITE');
 
     
-    expect(await screen.findByText(STR.review.kicker)).toBeInTheDocument();
+    expect(await screen.findByText(STR.review.filters.ALL)).toBeInTheDocument();
     expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
   });
 });

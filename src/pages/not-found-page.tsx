@@ -7,11 +7,11 @@ import { STR } from '@/ui/strings';
 export function NotFoundPage() {
   return (
     <div className="flex flex-col items-start gap-4 py-16">
-      <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
+      <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
         {STR.notFound.title}
-      </p>
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{STR.notFound.text}</h1>
-      <Link href={ROUTES.home} className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}>
+      </h1>
+      <p className="max-w-[68ch] text-sm text-ink-2">{STR.notFound.text}</p>
+      <Link href={ROUTES.home} className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}>
         {STR.notFound.backHome}
       </Link>
     </div>

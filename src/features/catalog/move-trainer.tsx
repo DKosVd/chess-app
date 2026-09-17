@@ -16,9 +16,6 @@ import { STR } from '@/ui/strings';
 function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
   return (
     <div className="flex max-w-xl flex-col gap-1">
-      <p className="font-mono text-xs tracking-[0.18em] text-ink-faint uppercase">
-        {STR.trainer.kicker}
-      </p>
       <h3 className="text-lg font-semibold tracking-tight text-ink">{variation.title}</h3>
       {variation.text ? <p className="text-sm text-ink-muted">{variation.text}</p> : null}
     </div>

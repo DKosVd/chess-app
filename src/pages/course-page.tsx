@@ -37,9 +37,6 @@ function CourseHeader() {
       >
         ← {STR.course.backToCatalog}
       </Link>
-      <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-        {STR.catalog.kicker}
-      </p>
     </div>
   );
 }

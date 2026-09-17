@@ -13,9 +13,6 @@ const PREVIEW_FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq 
 function SettingsHeader() {
   return (
     <div className="max-w-xl">
-      <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-        {STR.settings.kicker}
-      </p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
         {STR.settings.title}
       </h1>

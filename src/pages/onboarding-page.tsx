@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -41,10 +41,10 @@ function OptionChip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'rounded-md border px-3 py-2 text-sm transition-colors',
+        'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
         selected
-          ? 'border-primary bg-primary text-ink-on-primary'
-          : 'border-border-strong bg-surface-2 text-ink-muted hover:border-border-strong hover:text-ink',
+          ? 'border-accent bg-accent text-accent-ink'
+          : 'border-border-strong bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink',
       )}
     >
       {children}
@@ -236,17 +236,14 @@ export function OnboardingPage() {
     <div className="mx-auto flex max-w-2xl flex-col gap-6 py-6 sm:py-10">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <section className="max-w-xl">
-          <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-            {STR.onboarding.kicker}
-          </p>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
             {STR.onboarding.title}
           </h1>
-          <p className="mt-2 text-base text-ink-muted">{STR.onboarding.lead}</p>
+          <p className="mt-2 text-sm text-ink-2">{STR.onboarding.lead}</p>
         </section>
         <Link
           href={ROUTES.home}
-          className="shrink-0 text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'shrink-0')}
         >
           {STR.onboarding.skip}
         </Link>

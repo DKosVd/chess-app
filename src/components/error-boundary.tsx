@@ -15,9 +15,6 @@ interface ErrorBoundaryState {
 function ErrorFallback({ onReload }: { onReload: () => void }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
-      <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-        {STR.errorBoundary.kicker}
-      </p>
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
         {STR.errorBoundary.title}
       </h1>

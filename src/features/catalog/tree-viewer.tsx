@@ -105,9 +105,6 @@ export function useTreeViewer(tree: SolutionTree, startFen: string): TreeViewerS
 function TreeViewerHeader({ title, description }: { title: string; description?: string | null }) {
   return (
     <div className="flex max-w-xl flex-col gap-1">
-      <p className="font-mono text-xs tracking-[0.18em] text-ink-faint uppercase">
-        {STR.treeViewer.kicker}
-      </p>
       <h3 className="text-lg font-semibold tracking-tight text-ink">{title}</h3>
       {description ? <p className="text-sm text-ink-muted">{description}</p> : null}
     </div>

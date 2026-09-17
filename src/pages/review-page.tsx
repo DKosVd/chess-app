@@ -62,9 +62,6 @@ function FavouriteButton({
 function ReviewHeader() {
   return (
     <div className="max-w-xl">
-      <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-        {STR.review.kicker}
-      </p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{STR.review.title}</h1>
       <p className="mt-2 text-sm text-ink-muted">{STR.review.lead}</p>
     </div>
