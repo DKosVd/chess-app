@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Meter } from '@/components/ui/meter';
 import { RouteLoading } from '@/components/route-loading';
 import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
@@ -90,12 +91,12 @@ function CourseMeta({ course }: { course: CoursePage }) {
       ? `${course.ratingMin}–${course.ratingMax}`
       : null;
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-ink-faint">
-      <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-medium text-primary">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-ink-2">
+      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
         {kindLabel}
       </span>
       {course.premium ? (
-        <span className="rounded-md border border-amber-300/30 bg-amber-300/10 px-2 py-0.5 font-medium text-amber-300">
+        <span className="rounded-full bg-live/15 px-2 py-0.5 text-[11px] font-medium text-live">
           {STR.billing.planNames.LITE}
         </span>
       ) : null}
@@ -129,19 +130,14 @@ function CourseMeta({ course }: { course: CoursePage }) {
 function CourseProgressBar({ trained, total }: { trained: number; total: number }) {
   const percent = total === 0 ? 0 : Math.round((trained / total) * 100);
   return (
-    <div className="flex max-w-md flex-col gap-1">
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-ink-muted">{STR.course.progressTitle}</span>
-        <span className="tabular text-ink-faint">
+    <div className="flex max-w-md flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[13px] text-ink-2">{STR.course.progressTitle}</span>
+        <span className="figure text-[13px] text-ink-2">
           {trained} / {total}
         </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
-        <div
-          className="h-full rounded-full bg-primary transition-all"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
+      <Meter percent={percent} label={STR.course.progressTitle} showValue={false} />
     </div>
   );
 }
@@ -161,15 +157,13 @@ function VariationRowItem({
     <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="text-sm font-medium text-ink">{variation.title}</p>
-        {variation.text ? <p className="text-xs text-ink-faint">{variation.text}</p> : null}
+        {variation.text ? <p className="text-[13px] text-ink-2">{variation.text}</p> : null}
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <span
           className={cn(
-            'rounded-md border px-2 py-0.5 text-xs font-medium',
-            trained
-              ? 'border-success/30 bg-success/10 text-success'
-              : 'border-border-strong bg-surface-2 text-ink-muted',
+            'rounded-full px-2 py-0.5 text-[11px] font-medium',
+            trained ? 'bg-good/15 text-good' : 'bg-surface-3 text-ink-2',
           )}
         >
           {trained ? STR.course.statusTrained : STR.course.statusNew}
@@ -198,9 +192,9 @@ function CourseVariations({
       {course.chapters.map((chapter) => (
         <section key={chapter.id} className="flex flex-col gap-2">
           <div className="flex flex-col gap-0.5">
-            <h3 className="text-base font-semibold tracking-tight text-ink">{chapter.title}</h3>
+            <h3 className="text-[15px] font-semibold text-ink">{chapter.title}</h3>
             {chapter.description ? (
-              <p className="text-sm text-ink-muted">{chapter.description}</p>
+              <p className="text-sm text-ink-2">{chapter.description}</p>
             ) : null}
           </div>
           <ul className="flex flex-col gap-2">
@@ -244,7 +238,7 @@ function CourseBody() {
 
   if (isError) {
     return (
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="text-sm text-miss">
         {STR.course.errorLoad}
       </p>
     );
@@ -263,8 +257,10 @@ function CourseBody() {
       
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">{course.title}</h1>
-          <p className="text-sm text-ink-muted">{course.description}</p>
+          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+            {course.title}
+          </h1>
+          <p className="max-w-[68ch] text-sm text-ink-2">{course.description}</p>
         </div>
         <CourseMeta course={course} />
         <CourseProgressBar trained={course.progress.learned} total={course.progress.total} />

@@ -19,14 +19,14 @@ function DrillRunnerHeader({ kind }: { kind: DrillKind }) {
     <div className="flex flex-col gap-4">
       <div className="max-w-xl">
         
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {STR.drills.kinds[kind]}
-        </h2>
-        <p className="mt-2 text-sm text-ink-muted">{STR.drills.kindHints[kind]}</p>
+        </h1>
+        <p className="mt-1.5 max-w-[68ch] text-sm text-ink-2">{STR.drills.kindHints[kind]}</p>
       </div>
       <Link
         href={drillKindHref(kind)}
-        className="self-start text-xs text-ink-faint transition-colors hover:text-ink"
+        className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
       >
         {STR.drills.backToKind}
       </Link>

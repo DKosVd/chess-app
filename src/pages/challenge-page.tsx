@@ -250,7 +250,7 @@ function RunningTimer({ timeLimit, onExpire }: { timeLimit: number; onExpire: ()
   }, [seconds, onExpire]);
 
   return (
-    <span className={cn('tabular font-mono text-base', seconds <= 30 ? 'text-danger' : 'text-ink')}>
+    <span className={cn('figure font-mono text-base', seconds <= 30 ? 'text-miss' : 'text-ink')}>
       {formatTime(seconds)}
     </span>
   );

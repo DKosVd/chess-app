@@ -29,7 +29,7 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
   if (isError && !position) {
     return (
       <div className="flex flex-col items-start gap-4">
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {STR.review.errorTask}
         </p>
         <Button variant="outline" size="sm" onClick={() => void refetch()}>
@@ -43,14 +43,16 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <p className="font-mono text-xs tracking-[0.18em] text-ink-faint uppercase">
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+          {position.questionTitle}
+        </h1>
+        {position.questionDescription && (
+          <p className="max-w-[68ch] text-sm text-ink-2">{position.questionDescription}</p>
+        )}
+        <p className="figure text-[13px] text-ink-3">
           {position.topic} · {position.category}
         </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">{position.questionTitle}</h1>
-        {position.questionDescription && (
-          <p className="mt-1 text-sm text-ink-muted">{position.questionDescription}</p>
-        )}
       </div>
       <ReviewTaskPlayer key={position.id} position={position} />
     </div>

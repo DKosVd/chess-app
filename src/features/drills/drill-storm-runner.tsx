@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Figure } from '@/components/ui/figure';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import type { DrillItem, DrillKind } from '@/api/drills';
@@ -17,31 +18,6 @@ import { useDrillSetting } from './drill-settings';
 import { useDrillAttempt, drillAttemptBody } from './use-drill-attempt';
 import type { DrillAnswer } from './use-drill-solver';
 import { useDrillStorm, useDrillStormSubmit } from './use-drill-storm';
-
-
-function StormStat({
-  value,
-  label,
-  tone,
-}: {
-  value: number | string;
-  label: string;
-  tone?: 'success' | 'danger';
-}) {
-  return (
-    <div className="flex flex-wrap gap-x-8 gap-y-3 rounded-lg border border-border bg-surface px-4 py-3">
-      <p
-        className={cn(
-          'tabular text-2xl font-semibold',
-          tone === 'success' ? 'text-success' : tone === 'danger' ? 'text-danger' : 'text-ink',
-        )}
-      >
-        {value}
-      </p>
-      <p className="text-xs text-ink-faint">{label}</p>
-    </div>
-  );
-}
 
 
 function StormTimer({
@@ -179,14 +155,18 @@ export function DrillStorm({
                 ? STR.drills.stormStopped
                 : STR.drills.stormCardsDone}
           </p>
-          <div className="flex flex-wrap gap-3">
-            <StormStat value={storm.correct} label={STR.drills.correctShort} tone="success" />
-            <StormStat value={storm.errors} label={STR.drills.errorsShort} tone="danger" />
-            <StormStat value={formatTime(storm.timeSpentSeconds)} label={STR.drills.timeShort} />
+          <div className="flex flex-wrap gap-x-8 gap-y-4">
+            <Figure value={storm.correct} label={STR.drills.correctShort} size="lg" tone="good" />
+            <Figure value={storm.errors} label={STR.drills.errorsShort} size="lg" tone="miss" />
+            <Figure
+              value={formatTime(storm.timeSpentSeconds)}
+              label={STR.drills.timeShort}
+              size="lg"
+            />
           </div>
 
           {submitted ? (
-            <p className="rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm font-medium text-success">
+            <p className="rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good">
               {already ? STR.drills.stormAlreadyTitle : STR.drills.stormSubmitted}
             </p>
           ) : (

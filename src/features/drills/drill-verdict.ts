@@ -1,5 +1,6 @@
 import type { DrillKind } from '@/api/drills';
 import { STR } from '@/ui/strings';
+import { VERDICT_TONE_CLASS } from '@/ui/tone';
 import { EVAL_DRILL_KIND } from './constants';
 import type { VerdictSource } from './verdict';
 
@@ -13,11 +14,7 @@ export interface DrillVerdict {
   className: string;
 }
 
-const TONE_CLASS: Record<DrillVerdictTone, string> = {
-  success: 'border-success/30 bg-success/10 text-success',
-  warning: 'border-warning/30 bg-warning/10 text-warning',
-  danger: 'border-danger/30 bg-danger/10 text-danger',
-};
+const TONE_CLASS = VERDICT_TONE_CLASS;
 
 
 export function drillVerdict(score: number, source?: VerdictSource): DrillVerdict {

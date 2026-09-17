@@ -134,7 +134,9 @@ function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
     <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface-2 p-4">
       <p className="text-sm font-medium text-ink">{STR.drills.guessRatingTitle}</p>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="tabular text-3xl font-semibold text-ink">{estimate.rating}</span>
+        <span className="figure text-[28px] leading-tight font-semibold text-ink">
+          {estimate.rating}
+        </span>
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
           <div className="flex items-baseline gap-1">
             <dt>{STR.drills.guessCleanMoves}</dt>

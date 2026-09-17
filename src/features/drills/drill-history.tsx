@@ -5,6 +5,7 @@ import { formatTime } from '@/lib/format-time';
 import { cn } from '@/lib/cn';
 import { svgDataUrl } from '@/lib/svg';
 import { STR } from '@/ui/strings';
+import { VERDICT_TONE_CLASS } from '@/ui/tone';
 import { DrillSolution } from './drill-solution';
 import type { DrillStormEntry } from './use-drill-storm';
 
@@ -33,11 +34,7 @@ function verdictTone(score: number): 'success' | 'warning' | 'danger' {
   return score > 0 ? 'warning' : 'danger';
 }
 
-const VERDICT_CLASS: Record<'success' | 'warning' | 'danger', string> = {
-  success: 'border-success/30 bg-success/10 text-success',
-  warning: 'border-warning/30 bg-warning/10 text-warning',
-  danger: 'border-danger/30 bg-danger/10 text-danger',
-};
+const VERDICT_CLASS = VERDICT_TONE_CLASS;
 
 
 const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry }) {

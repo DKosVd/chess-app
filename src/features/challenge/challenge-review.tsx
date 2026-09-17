@@ -1,6 +1,7 @@
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import { VERDICT_TONE_CLASS } from '@/ui/tone';
 import type { ChallengePuzzleResult } from './constants';
 import { useChallengeReview } from './use-challenge-review';
 
@@ -19,8 +20,8 @@ export function ChallengeReviewHeader() {
 
 
 const VERDICT_CLASS = {
-  solved: 'border-success/30 bg-success/10 text-success',
-  wrong: 'border-danger/30 bg-danger/10 text-danger',
+  solved: VERDICT_TONE_CLASS.success,
+  wrong: VERDICT_TONE_CLASS.danger,
 } as const;
 
 

@@ -18,9 +18,9 @@ function DrillKindHeader({ kind }: { kind: DrillKind }) {
   const about = STR.drills.kindAbout[kind];
   return (
     <div className="max-w-2xl">
-      <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+      <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
         {STR.drills.kinds[kind]}
-      </h2>
+      </h1>
       <dl className="mt-4 flex flex-col gap-3 text-sm">
         <div className="flex flex-col gap-0.5">
           <dt className="font-medium text-ink">{STR.drills.aboutWhat}</dt>

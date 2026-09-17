@@ -1,14 +1,11 @@
 import type { MoveQualityBand, MoveQualityId, MoveQualityTone } from '@/lib/move-quality';
 import { STR } from '@/ui/strings';
+import { VERDICT_TONE_CLASS } from '@/ui/tone';
 
 
 
 
-export const MOVE_QUALITY_TONE_CLASS: Record<MoveQualityTone, string> = {
-  success: 'border-success/30 bg-success/10 text-success',
-  warning: 'border-warning/30 bg-warning/10 text-warning',
-  danger: 'border-danger/30 bg-danger/10 text-danger',
-};
+export const MOVE_QUALITY_TONE_CLASS: Record<MoveQualityTone, string> = VERDICT_TONE_CLASS;
 
 
 export function moveQualityLabel(id: MoveQualityId): string {
