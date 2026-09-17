@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { memo } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import type { PlayBucket, ReviewItem, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
@@ -61,22 +62,7 @@ function FavouriteButton({
 
 
 function ReviewHeader() {
-  return (
-    <div className="max-w-xl">
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{STR.review.title}</h1>
-      <p className="mt-2 text-sm text-ink-muted">{STR.review.lead}</p>
-    </div>
-  );
-}
-
-
-function ReviewPanelHeader() {
-  return (
-    <CardHeader>
-      <CardTitle>{STR.review.title}</CardTitle>
-      <CardDescription>{STR.review.lead}</CardDescription>
-    </CardHeader>
-  );
+  return <PageHeader title={STR.review.title} description={STR.review.lead} />;
 }
 
 
@@ -250,8 +236,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 function ReviewListPanel({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
   return (
     <Card className="max-w-3xl">
-      <ReviewPanelHeader />
-      <CardContent>
+      <CardContent className="pt-5">
         <ReviewPanelBody userId={userId} onStart={onStart} />
       </CardContent>
     </Card>
