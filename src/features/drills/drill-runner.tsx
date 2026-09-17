@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { RouteLoading } from '@/components/route-loading';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
-import type { DrillKind, DrillMode } from '@/api/drills';
+import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
 import { STR } from '@/ui/strings';
 import { drillKindHref, GUESS_DRILL_KIND } from './constants';
 import { DrillGuess } from './drill-guess';
@@ -35,8 +35,16 @@ function DrillRunnerHeader({ kind }: { kind: DrillKind }) {
 }
 
 
-function DrillRunnerBody({ kind, mode }: { kind: DrillKind; mode: DrillMode }) {
-  const query = useQuery(drillNextQueryOptions(kind, mode));
+function DrillRunnerBody({
+  kind,
+  mode,
+  filter,
+}: {
+  kind: DrillKind;
+  mode: DrillMode;
+  filter: DrillFilter;
+}) {
+  const query = useQuery(drillNextQueryOptions(kind, mode, filter));
   
   
   const { round, nextRound } = useDrillRound();
@@ -80,11 +88,20 @@ function DrillRunnerBody({ kind, mode }: { kind: DrillKind; mode: DrillMode }) {
 }
 
 
-export function DrillRunner({ kind, mode }: { kind: DrillKind; mode: DrillMode }) {
+export function DrillRunner({
+  kind,
+  mode,
+  filter = {},
+}: {
+  kind: DrillKind;
+  mode: DrillMode;
+  
+  filter?: DrillFilter;
+}) {
   return (
     <div className="flex flex-col gap-6">
       <DrillRunnerHeader kind={kind} />
-      <DrillRunnerBody kind={kind} mode={mode} />
+      <DrillRunnerBody kind={kind} mode={mode} filter={filter} />
     </div>
   );
 }

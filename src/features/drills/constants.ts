@@ -1,4 +1,12 @@
-import { STORM_DRILL_KINDS, drillKindPath, type DrillKind, type DrillMode } from '@/api/drills';
+import {
+  DRILL_OPENING_QUERY_PARAM,
+  DRILL_PLAYER_QUERY_PARAM,
+  STORM_DRILL_KINDS,
+  drillKindPath,
+  type DrillFilter,
+  type DrillKind,
+  type DrillMode,
+} from '@/api/drills';
 import { MOVE_QUALITY_GOOD_MAX_CP, type MoveQualityId } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
 
@@ -194,13 +202,35 @@ export function canStorm(kind: DrillKind): boolean {
 export const DRILL_MODE_QUERY_PARAM = 'drillMode';
 
 
+export function blankToUndefined(value: string | null | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+
+export function hasDrillFilter(filter: DrillFilter): boolean {
+  return Boolean(filter.opening || filter.player);
+}
+
+
+export function parseDrillFilter(search: string): DrillFilter {
+  const params = new URLSearchParams(search);
+  return {
+    opening: blankToUndefined(params.get(DRILL_OPENING_QUERY_PARAM)),
+    player: blankToUndefined(params.get(DRILL_PLAYER_QUERY_PARAM)),
+  };
+}
+
+
 export function drillKindHref(kind: DrillKind): string {
   return ROUTES.drillKind.replace(':kind', drillKindPath(kind));
 }
 
 
-export function drillRunHref(kind: DrillKind, mode: DrillMode): string {
+export function drillRunHref(kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}): string {
   const params = new URLSearchParams({ [DRILL_MODE_QUERY_PARAM]: mode });
+  if (filter.opening) params.set(DRILL_OPENING_QUERY_PARAM, filter.opening);
+  if (filter.player) params.set(DRILL_PLAYER_QUERY_PARAM, filter.player);
   return `${ROUTES.drillRun.replace(':kind', drillKindPath(kind))}?${params.toString()}`;
 }
 

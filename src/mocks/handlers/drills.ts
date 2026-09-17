@@ -2,6 +2,8 @@ import { http, HttpResponse } from 'msw';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import {
+  DRILL_OPENING_QUERY_PARAM,
+  DRILL_PLAYER_QUERY_PARAM,
   STORM_DRILL_KINDS,
   type DrillAttemptBody,
   type DrillKind,
@@ -31,6 +33,12 @@ function kindFromPath(value: string): DrillKind | null {
 }
 
 
+function filterValue(raw: string | null): string | undefined {
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+
 function isAttemptBody(body: Record<string, unknown>): boolean {
   if (typeof body.correct === 'boolean') return true;
   if (typeof body.score === 'number') return true;
@@ -50,7 +58,8 @@ export const drillHandlers = [
     const kind = kindFromPath(String(params.kind));
     if (!kind) return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown drill kind');
 
-    const modeParam = new URL(request.url).searchParams.get('mode') ?? 'single';
+    const searchParams = new URL(request.url).searchParams;
+    const modeParam = searchParams.get('mode') ?? 'single';
     if (modeParam !== 'single' && modeParam !== 'storm') {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown mode');
     }
@@ -60,7 +69,13 @@ export const drillHandlers = [
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'GUESS does not support storm');
     }
 
-    const data = nextDrills(userId, kind, mode);
+    
+    const filter = {
+      opening: filterValue(searchParams.get(DRILL_OPENING_QUERY_PARAM)),
+      player: filterValue(searchParams.get(DRILL_PLAYER_QUERY_PARAM)),
+    };
+
+    const data = nextDrills(userId, kind, mode, filter);
     if (!data) return jsonError(HTTP_STATUS.NOT_FOUND, 'Pool empty');
     return HttpResponse.json(data);
   }),

@@ -10,6 +10,18 @@ export type DrillKind = 'EVAL' | 'GUESS' | 'QUIET' | 'INTUITION';
 export type DrillMode = 'single' | 'storm';
 
 
+export interface DrillFilter {
+  
+  opening?: string;
+  
+  player?: string;
+}
+
+
+export const DRILL_OPENING_QUERY_PARAM = 'opening';
+export const DRILL_PLAYER_QUERY_PARAM = 'player';
+
+
 export function drillKindPath(kind: DrillKind): string {
   return kind.toLowerCase();
 }
@@ -136,8 +148,16 @@ export interface DrillStormAttempt {
 
 export const drillsApi = {
   
-  async next(kind: DrillKind, mode: DrillMode = 'single'): Promise<DrillNextResponse> {
-    return request<DrillNextResponse>(`/drills/${drillKindPath(kind)}/next?mode=${mode}`);
+  async next(
+    kind: DrillKind,
+    mode: DrillMode = 'single',
+    filter: DrillFilter = {},
+  ): Promise<DrillNextResponse> {
+    
+    const params = new URLSearchParams({ mode });
+    if (filter.opening) params.set(DRILL_OPENING_QUERY_PARAM, filter.opening);
+    if (filter.player) params.set(DRILL_PLAYER_QUERY_PARAM, filter.player);
+    return request<DrillNextResponse>(`/drills/${drillKindPath(kind)}/next?${params.toString()}`);
   },
 
   

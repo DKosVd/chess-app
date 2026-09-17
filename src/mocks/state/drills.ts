@@ -3,6 +3,8 @@ import { HTTP_STATUS } from '@/constants';
 import type {
   DrillAttemptBody,
   DrillAttemptResponse,
+  DrillFilter,
+  DrillItem,
   DrillKind,
   DrillKindRating,
   DrillMode,
@@ -131,9 +133,12 @@ export function nextDrills(
   userId: string,
   kind: DrillKind,
   mode: DrillMode,
+  filter: DrillFilter = {},
 ): DrillNextResponse | null {
   const seen = seenSet(userId);
-  const pool = DEMO_DRILLS.filter((d) => d.kind === kind && !seen.has(d.id));
+  const pool = DEMO_DRILLS.filter(
+    (d) => d.kind === kind && !seen.has(d.id) && matchesFilter(d, filter),
+  );
   if (pool.length === 0) return null;
   const items = mode === 'storm' ? pool.slice(0, 30) : pool.slice(0, 1);
   return {
@@ -141,6 +146,21 @@ export function nextDrills(
     mode,
     runId: mode === 'storm' ? uuid() : null,
   };
+}
+
+
+function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
+  const opening = filter.opening?.toLowerCase();
+  const player = filter.player?.toLowerCase();
+  if (opening) {
+    const haystack = `${item.game?.opening ?? ''} ${item.game?.eco ?? ''}`.toLowerCase();
+    if (!haystack.includes(opening)) return false;
+  }
+  if (player) {
+    const haystack = `${item.game?.white ?? ''} ${item.game?.black ?? ''}`.toLowerCase();
+    if (!haystack.includes(player)) return false;
+  }
+  return true;
 }
 
 

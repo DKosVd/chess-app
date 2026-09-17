@@ -4,6 +4,7 @@ import {
   canStorm,
   drillKindHref,
   drillRunHref,
+  parseDrillFilter,
   parseDrillKind,
   parseDrillMode,
   stormTimeLimitSeconds,
@@ -54,5 +55,32 @@ describe('Дриллы: режим из query', () => {
   it('без параметра и с мусором — одна карточка', () => {
     expect(parseDrillMode('INTUITION', '')).toBe('single');
     expect(parseDrillMode('INTUITION', '?drillMode=double')).toBe('single');
+  });
+});
+
+describe('Дриллы: фильтр пула в адресе', () => {
+  it('без фильтра в ссылке только режим', () => {
+    
+    expect(drillRunHref('INTUITION', 'single')).toBe('/drills/intuition/run?drillMode=single');
+  });
+
+  it('оба поля фильтра уносятся в ссылку и возвращаются из неё', () => {
+    
+    const filter = { opening: 'итальянская', player: 'Алехин' };
+
+    
+    const href = drillRunHref('GUESS', 'single', filter);
+    const parsed = parseDrillFilter(href.slice(href.indexOf('?')));
+
+    
+    expect(parsed).toEqual(filter);
+  });
+
+  it('пробелы и пустые значения — это «фильтра нет»', () => {
+    expect(parseDrillFilter('?opening=%20%20&player=')).toEqual({
+      opening: undefined,
+      player: undefined,
+    });
+    expect(parseDrillFilter('?player=+Карпов+')).toEqual({ opening: undefined, player: 'Карпов' });
   });
 });

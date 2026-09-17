@@ -1,6 +1,7 @@
 import { Link, useLocation, useRoute } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { RouteLoading } from '@/components/route-loading';
 import type { DrillKind } from '@/api/drills';
 import { cn } from '@/lib/cn';
@@ -42,7 +43,20 @@ function DrillKindHeader({ kind }: { kind: DrillKind }) {
 
 function DrillKindBody({ kind }: { kind: DrillKind }) {
   const [, navigate] = useLocation();
-  const { mode, setMode, axis, settings, showModes } = useDrillSetup(kind);
+  const {
+    mode,
+    setMode,
+    axis,
+    settings,
+    showModes,
+    opening,
+    setOpening,
+    player,
+    setPlayer,
+    filter,
+    hasFilter,
+    clearFilter,
+  } = useDrillSetup(kind);
 
   return (
     <Card className="max-w-2xl">
@@ -114,8 +128,43 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
           </div>
         ) : null}
 
+        
+        <div className="flex flex-col gap-2.5">
+          <p className="text-sm font-medium text-ink">{STR.drills.filterLabel}</p>
+          <div className="flex flex-wrap gap-3">
+            <label className="flex flex-col gap-1.5 text-xs text-ink-3">
+              {STR.drills.filterOpening}
+              <Input
+                value={opening}
+                onChange={(event) => setOpening(event.target.value)}
+                placeholder={STR.drills.filterOpeningPlaceholder}
+                className="w-56"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-xs text-ink-3">
+              {STR.drills.filterPlayer}
+              <Input
+                value={player}
+                onChange={(event) => setPlayer(event.target.value)}
+                placeholder={STR.drills.filterPlayerPlaceholder}
+                className="w-56"
+              />
+            </label>
+          </div>
+          <p className="text-xs text-ink-3">{STR.drills.filterHint}</p>
+          {hasFilter ? (
+            <button
+              type="button"
+              onClick={clearFilter}
+              className="self-start text-xs text-ink-3 transition-colors hover:text-ink"
+            >
+              {STR.drills.filterClear}
+            </button>
+          ) : null}
+        </div>
+
         <div className="flex items-center gap-3">
-          <Button type="button" onClick={() => navigate(drillRunHref(kind, mode))}>
+          <Button type="button" onClick={() => navigate(drillRunHref(kind, mode, filter))}>
             {STR.drills.start}
           </Button>
           <Link

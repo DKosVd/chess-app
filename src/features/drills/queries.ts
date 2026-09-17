@@ -1,18 +1,20 @@
 import { queryOptions } from '@tanstack/react-query';
-import { drillsApi, type DrillKind, type DrillMode } from '@/api/drills';
+import { drillsApi, type DrillFilter, type DrillKind, type DrillMode } from '@/api/drills';
 
 
 export const drillKeys = {
   all: ['drills'] as const,
-  next: (kind: DrillKind, mode: DrillMode) => ['drills', 'next', kind, mode] as const,
+  
+  next: (kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}) =>
+    ['drills', 'next', kind, mode, filter.opening ?? '', filter.player ?? ''] as const,
   stormLeaderboard: (kind: DrillKind) => ['drills', 'storm-leaderboard', kind] as const,
 };
 
 
-export function drillNextQueryOptions(kind: DrillKind, mode: DrillMode) {
+export function drillNextQueryOptions(kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}) {
   return queryOptions({
-    queryKey: drillKeys.next(kind, mode),
-    queryFn: () => drillsApi.next(kind, mode),
+    queryKey: drillKeys.next(kind, mode, filter),
+    queryFn: () => drillsApi.next(kind, mode, filter),
     staleTime: 0,
     retry: false,
     refetchOnWindowFocus: false,

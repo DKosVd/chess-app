@@ -6,7 +6,7 @@ import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import type { EvalCategoryId } from './constants';
 import { EVAL_CATEGORIES } from './constants';
-import { drillRunHref } from './constants';
+import { drillKindHref, drillRunHref } from './constants';
 
 
 
@@ -240,5 +240,44 @@ describe('Дриллы: хаб', () => {
     
     expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.kinds.GUESS)).toBeInTheDocument();
+  });
+});
+
+describe('Дриллы: фильтр пула', () => {
+  
+  
+  const KARPOV = /Карпов/;
+
+  it('фильтр игрока приводит карточку именно этой партии', async () => {
+    
+    await renderApp(drillRunHref('INTUITION', 'single', { player: 'Карпов' }));
+    await waitForBoard();
+
+    
+    expect(screen.getByText(KARPOV)).toBeInTheDocument();
+    expect(screen.queryByText(/Алехин/)).not.toBeInTheDocument();
+  });
+
+  it('экране типа оба поля фильтра доезжают до прогона', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillKindHref('INTUITION'));
+
+    
+    await user.type(await screen.findByLabelText(STR.drills.filterOpening), 'QGD');
+    await user.type(screen.getByLabelText(STR.drills.filterPlayer), 'Карпов');
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+    await waitForBoard();
+
+    
+    expect(screen.getByText(KARPOV)).toBeInTheDocument();
+  });
+
+  it('когда под фильтр ничего не подходит — «пул пройден», а не пустая доска', async () => {
+    
+    await renderApp(drillRunHref('INTUITION', 'single', { opening: 'такого дебюта нет' }));
+
+    
+    expect(await screen.findByText(STR.drills.empty)).toBeInTheDocument();
   });
 });
