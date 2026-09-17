@@ -36,12 +36,11 @@ function StormTimer({
 
   const elapsed = Math.round((now - startedAt) / 1000);
   if (timeLimitSeconds === null) {
-    return <span className="tabular text-xs text-ink-faint">{formatTime(elapsed)}</span>;
+    return <span className="tabular text-xs text-ink-3">{formatTime(elapsed)}</span>;
   }
 
   const remaining = Math.max(0, timeLimitSeconds - elapsed);
-  const tone =
-    remaining <= 30 ? 'text-danger' : remaining <= 60 ? 'text-warning' : 'text-ink-muted';
+  const tone = remaining <= 30 ? 'text-miss' : remaining <= 60 ? 'text-hint' : 'text-ink-2';
   return (
     <span className={cn('tabular text-xs', tone)}>
       {STR.drills.stormTimeLeft} {formatTime(remaining)}
@@ -100,15 +99,15 @@ export function DrillStorm({
         <div className="flex flex-wrap items-center gap-4 text-sm">
           
           {storm.timeLimitSeconds === null ? (
-            <span className="text-ink-muted">
+            <span className="text-ink-2">
               {STR.drills.progress} {storm.index + 1} / {storm.total}
             </span>
           ) : null}
           <StormTimer startedAt={storm.startedAt} timeLimitSeconds={storm.timeLimitSeconds} />
-          <span className="tabular text-xs text-success">
+          <span className="tabular text-xs text-good">
             {STR.drills.correctShort}: {storm.correct}
           </span>
-          <span className="tabular text-xs text-danger">
+          <span className="tabular text-xs text-miss">
             {STR.drills.errorsShort}: {storm.errors}
           </span>
           
@@ -148,7 +147,7 @@ export function DrillStorm({
           <CardTitle>{STR.drills.stormFinish}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          <p className="text-sm text-ink-muted">
+          <p className="text-sm text-ink-2">
             {storm.timeUp
               ? STR.drills.stormTimeUp
               : storm.stoppedByPlayer
@@ -172,7 +171,7 @@ export function DrillStorm({
           ) : (
             <>
               {submit.isError ? (
-                <p role="alert" className="text-sm text-danger">
+                <p role="alert" className="text-sm text-miss">
                   {STR.drills.stormSubmitError}
                 </p>
               ) : null}
@@ -193,7 +192,7 @@ export function DrillStorm({
             </>
           )}
 
-          {already ? <p className="text-xs text-ink-faint">{STR.drills.stormAlreadyText}</p> : null}
+          {already ? <p className="text-xs text-ink-3">{STR.drills.stormAlreadyText}</p> : null}
         </CardContent>
       </Card>
 

@@ -17,7 +17,7 @@ export function EngineLines({
   const rows = useEngineLines(fen, turn, lines);
 
   if (rows.length === 0) {
-    return <p className="text-xs text-ink-faint">{STR.analysisEngine.linesWaiting}</p>;
+    return <p className="text-xs text-ink-3">{STR.analysisEngine.linesWaiting}</p>;
   }
 
   return (
@@ -39,9 +39,7 @@ export function EngineLines({
               className="size-1.5 shrink-0 rounded-full"
               style={{ backgroundColor: row.color }}
             />
-            <span className="w-12 shrink-0 font-mono text-xs text-ink-muted tabular">
-              {row.score}
-            </span>
+            <span className="w-12 shrink-0 font-mono text-xs text-ink-2 tabular">{row.score}</span>
             
             <span className="min-w-0 truncate font-mono text-xs text-ink">{row.san}</span>
           </button>

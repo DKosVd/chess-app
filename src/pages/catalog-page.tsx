@@ -119,17 +119,17 @@ function CoursesSection() {
         <h2 className="text-lg font-semibold tracking-tight text-ink">
           {STR.catalog.coursesTitle}
         </h2>
-        <p className="mt-1 text-sm text-ink-muted">{STR.catalog.coursesHint}</p>
+        <p className="mt-1 text-sm text-ink-2">{STR.catalog.coursesHint}</p>
       </div>
 
       {isLoading ? (
         <RouteLoading />
       ) : isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {STR.catalog.errorLoad}
         </p>
       ) : courses.length === 0 ? (
-        <p className="text-sm text-ink-muted">{STR.catalog.empty}</p>
+        <p className="text-sm text-ink-2">{STR.catalog.empty}</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course) => (
@@ -197,7 +197,7 @@ function IdeaArchiveCard({ idea, onOpen }: { idea: Idea; onOpen: () => void }) {
   return (
     <Card className="flex flex-col">
       <CardHeader>
-        <p className="text-xs text-ink-faint">{formatIdeaDate(idea.date)}</p>
+        <p className="text-xs text-ink-3">{formatIdeaDate(idea.date)}</p>
         <CardTitle className="mt-1 text-base">{idea.title}</CardTitle>
         <CardDescription className="line-clamp-2">{idea.body}</CardDescription>
       </CardHeader>
@@ -247,13 +247,13 @@ function IdeasSection() {
     <div className="flex flex-col gap-6">
       <div className="max-w-2xl">
         <h2 className="text-lg font-semibold tracking-tight text-ink">{STR.catalog.ideasTitle}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{STR.catalog.ideasHint}</p>
+        <p className="mt-1 text-sm text-ink-2">{STR.catalog.ideasHint}</p>
       </div>
 
       {section.ideaLoading ? (
         <RouteLoading />
       ) : section.ideaError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {STR.treeViewer.errorLoad}
         </p>
       ) : (
@@ -273,11 +273,11 @@ function IdeasSection() {
         {section.archiveLoading ? (
           <RouteLoading />
         ) : section.archiveError ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-sm text-miss">
             {STR.catalog.errorLoad}
           </p>
         ) : section.archive.length === 0 ? (
-          <p className="text-sm text-ink-muted">{STR.catalog.empty}</p>
+          <p className="text-sm text-ink-2">{STR.catalog.empty}</p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {section.archive.map((idea) => (
@@ -297,13 +297,13 @@ function MasterGameCard({ game, onOpen }: { game: MasterGameSummary; onOpen: () 
   return (
     <Card className="flex flex-col">
       <CardHeader>
-        <span className="self-start rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+        <span className="self-start rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
           {game.theme}
         </span>
         <CardTitle className="mt-2 text-base">{game.title}</CardTitle>
       </CardHeader>
       <CardContent className="mt-auto flex items-center justify-between gap-3">
-        <p className="text-xs text-ink-faint">
+        <p className="text-xs text-ink-3">
           {game.durationMinutes} {STR.catalog.gamesSection.minutes}
         </p>
         <Button variant="outline" size="sm" type="button" onClick={onOpen}>
@@ -348,23 +348,23 @@ function GamesSection() {
         <h2 className="text-lg font-semibold tracking-tight text-ink">
           {STR.catalog.masterGamesTitle}
         </h2>
-        <p className="mt-1 text-sm text-ink-muted">{STR.catalog.masterGamesHint}</p>
+        <p className="mt-1 text-sm text-ink-2">{STR.catalog.masterGamesHint}</p>
       </div>
 
       {section.detailLoading ? (
         <RouteLoading />
       ) : section.detailError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {STR.treeViewer.errorLoad}
         </p>
       ) : section.gamesLoading ? (
         <RouteLoading />
       ) : section.gamesError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {STR.catalog.errorLoad}
         </p>
       ) : section.games.length === 0 ? (
-        <p className="text-sm text-ink-muted">{STR.catalog.empty}</p>
+        <p className="text-sm text-ink-2">{STR.catalog.empty}</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {section.games.map((game) => (
@@ -398,11 +398,11 @@ function CatalogBody() {
       )}
 
       {limited ? (
-        <p className="max-w-2xl border-t border-border pt-4 text-sm text-ink-faint">
+        <p className="max-w-2xl border-t border-border pt-4 text-sm text-ink-3">
           {STR.catalog.liteHint}
           <Link
             href={ROUTES.billing}
-            className="ml-1 font-medium text-primary underline-offset-2 hover:underline"
+            className="ml-1 font-medium text-accent underline-offset-2 hover:underline"
           >
             {STR.course.premiumGateCta}
           </Link>

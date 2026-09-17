@@ -78,7 +78,7 @@ export function EnginePanel({
     <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
       
       <div className="flex items-center gap-2">
-        <Cpu aria-hidden className="size-4 shrink-0 text-ink-muted" />
+        <Cpu aria-hidden className="size-4 shrink-0 text-ink-2" />
         <Switch
           checked={settings.enabled}
           onCheckedChange={engine.setEnabled}
@@ -118,16 +118,16 @@ export function EnginePanel({
       {settings.enabled ? (
         <div className="flex flex-col gap-2">
           {status === 'unsupported' ? (
-            <p className="text-xs text-ink-muted">{STR.analysis.unsupported}</p>
+            <p className="text-xs text-ink-2">{STR.analysis.unsupported}</p>
           ) : null}
           {status === 'error' ? (
-            <p role="alert" className="text-xs text-danger">
+            <p role="alert" className="text-xs text-miss">
               {STR.analysis.error}
             </p>
           ) : null}
           
           {status === 'stopped' ? (
-            <p className="text-xs text-ink-faint">{STR.analysisEngine.incompleteHint}</p>
+            <p className="text-xs text-ink-3">{STR.analysisEngine.incompleteHint}</p>
           ) : null}
 
           {!isBroken ? (

@@ -43,7 +43,7 @@ export function PromotionPicker({ color, onPick, onCancel }: PromotionPickerProp
                 onClick={() => onPick(piece)}
                 className={cn(
                   'grid h-11 w-11 place-items-center rounded-md bg-surface-2 text-ink',
-                  'transition-colors hover:bg-surface-2/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                  'transition-colors hover:bg-surface-3 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
                 )}
               >
                 <span className="block h-8 w-8 [&_svg]:h-full [&_svg]:w-full">
@@ -56,7 +56,7 @@ export function PromotionPicker({ color, onPick, onCancel }: PromotionPickerProp
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-3 py-1 text-[13px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="rounded-md px-3 py-1 text-[13px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
         >
           {STR.board.promotionCancel}
         </button>

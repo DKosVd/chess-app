@@ -43,7 +43,7 @@ function CounterCard({
         toneClass ?? 'border-border bg-surface-2',
       )}
     >
-      <dt className="text-xs text-ink-faint">{label}</dt>
+      <dt className="text-xs text-ink-3">{label}</dt>
       <dd className="tabular flex items-baseline gap-1.5 font-medium">
         <span className={cn(!toneClass && 'text-ink')}>{value}</span>
         {shareValue !== undefined ? (
@@ -90,7 +90,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
       >
         {guessMoveVerdict(record)}
       </span>
-      {loss !== null ? <span className="tabular text-xs text-ink-muted">{loss}</span> : null}
+      {loss !== null ? <span className="tabular text-xs text-ink-2">{loss}</span> : null}
       {matched !== null ? (
         <span
           className={cn(
@@ -102,22 +102,20 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
         </span>
       ) : null}
       
-      {shared !== null ? <span className="text-xs text-ink-faint">{shared}</span> : null}
+      {shared !== null ? <span className="text-xs text-ink-3">{shared}</span> : null}
       {!record.same ? (
-        <span className="text-xs text-ink-faint">
+        <span className="text-xs text-ink-3">
           {STR.drills.guessMovesGame}: {record.playerSan}
         </span>
       ) : null}
       {record.bestSan !== null && record.bestUci !== record.userUci ? (
-        <span className="tabular text-xs text-ink-faint">
+        <span className="tabular text-xs text-ink-3">
           {STR.drills.guessMovesEngine}: {record.bestSan}
           
           {record.rootCp !== null ? ` ${formatEvaluation(record.rootCp)}` : ''}
         </span>
       ) : null}
-      {evals !== null ? (
-        <span className="tabular ml-auto text-xs text-ink-faint">{evals}</span>
-      ) : null}
+      {evals !== null ? <span className="tabular ml-auto text-xs text-ink-3">{evals}</span> : null}
       
       <AnalyzeButton
         fen={record.beforeFen}
@@ -137,7 +135,7 @@ function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
         <span className="figure text-[28px] leading-tight font-semibold text-ink">
           {estimate.rating}
         </span>
-        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
           <div className="flex items-baseline gap-1">
             <dt>{STR.drills.guessCleanMoves}</dt>
             <dd className="tabular text-ink">
@@ -155,7 +153,7 @@ function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
             <dd className="tabular text-ink">
               ≈ {estimate.playerBase}
               {estimate.playerElo !== null ? (
-                <span className="text-ink-faint">
+                <span className="text-ink-3">
                   {' '}
                   ({STR.drills.guessRatingPlayerElo} {estimate.playerElo})
                 </span>
@@ -164,9 +162,9 @@ function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
           </div>
         </dl>
       </div>
-      <p className="text-xs text-ink-faint">{STR.drills.guessRatingHint}</p>
+      <p className="text-xs text-ink-3">{STR.drills.guessRatingHint}</p>
       {estimate.counted < estimate.total ? (
-        <p className="text-xs text-warning">
+        <p className="text-xs text-hint">
           {STR.drills.guessPartialNote} {estimate.total - estimate.counted} / {estimate.total}
         </p>
       ) : null}
@@ -240,7 +238,7 @@ export function GuessSummary({
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-ink">{STR.drills.guessMovesTitle}</p>
           {records.some((record) => isDecidedPosition(record.rootCp)) ? (
-            <p className="text-xs text-ink-faint">{STR.drills.guessDecidedHint}</p>
+            <p className="text-xs text-ink-3">{STR.drills.guessDecidedHint}</p>
           ) : null}
           <ul className="flex max-h-96 flex-col gap-1.5 overflow-y-auto pr-1">
             {records.map((record) => (

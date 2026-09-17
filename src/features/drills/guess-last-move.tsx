@@ -19,9 +19,7 @@ export function GuessLastMove({
         record.same ? MOVE_QUALITY_TONE_CLASS.success : 'border-border bg-surface-2',
       )}
     >
-      {stale ? (
-        <span className="text-xs text-ink-faint">{STR.drills.guessPreviousMove}</span>
-      ) : null}
+      {stale ? <span className="text-xs text-ink-3">{STR.drills.guessPreviousMove}</span> : null}
       <dl className="flex flex-col gap-0.5">
         <MoveLine label={STR.drills.guessLastMoveTitle} san={record.userSan} />
         <MoveLine label={STR.drills.guessMasterMove} san={record.playerSan} />
@@ -36,7 +34,7 @@ export function GuessLastMove({
           {STR.drills.guessMatch}
         </span>
       ) : null}
-      {stale ? <span className="text-xs text-ink-faint">{STR.drills.guessAnalyzing}</span> : null}
+      {stale ? <span className="text-xs text-ink-3">{STR.drills.guessAnalyzing}</span> : null}
     </div>
   );
 }
@@ -45,7 +43,7 @@ export function GuessLastMove({
 function MoveLine({ label, san }: { label: string; san: string }) {
   return (
     <div className="flex items-baseline gap-2">
-      <dt className="w-24 shrink-0 text-xs text-ink-faint">{label}</dt>
+      <dt className="w-24 shrink-0 text-xs text-ink-3">{label}</dt>
       <dd className="tabular text-base leading-tight font-semibold text-ink">{san}</dd>
     </div>
   );

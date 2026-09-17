@@ -99,8 +99,8 @@ function MoveRow({ token, quality, isCurrent, register }: MoveRowProps) {
         
         'flex items-center gap-1 rounded px-1.5 py-1 text-left font-mono text-xs transition-colors',
         
-        token.depth > 0 ? 'text-ink-faint' : 'text-ink-muted',
-        isCurrent ? 'bg-primary/15 text-ink' : 'hover:bg-surface-2 hover:text-ink',
+        token.depth > 0 ? 'text-ink-3' : 'text-ink-2',
+        isCurrent ? 'bg-accent/15 text-ink' : 'hover:bg-surface-2 hover:text-ink',
         
         'select-none [-webkit-touch-callout:none]',
       )}
@@ -226,12 +226,12 @@ export const MoveList = memo(function MoveList({
       title={STR.analysisBoard.moveMenuHint}
       className="flex flex-col gap-2"
     >
-      <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
+      <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
         {STR.analysisBoard.movesTitle}
       </p>
 
       {tokens.length === 0 ? (
-        <p className="text-xs text-ink-faint">{STR.analysisBoard.movesEmpty}</p>
+        <p className="text-xs text-ink-3">{STR.analysisBoard.movesEmpty}</p>
       ) : (
         
         <ContextMenu open={open} onOpenChange={handleOpenChange}>
@@ -246,14 +246,14 @@ export const MoveList = memo(function MoveList({
               {tokens.map((token, index) => {
                 if (token.kind === 'number') {
                   return (
-                    <span key={`n-${index}`} className="font-mono text-xs text-ink-faint">
+                    <span key={`n-${index}`} className="font-mono text-xs text-ink-3">
                       {token.text}
                     </span>
                   );
                 }
                 if (token.kind === 'open' || token.kind === 'close') {
                   return (
-                    <span key={`p-${index}`} className="font-mono text-xs text-ink-faint">
+                    <span key={`p-${index}`} className="font-mono text-xs text-ink-3">
                       {token.kind === 'open' ? '(' : ')'}
                     </span>
                   );

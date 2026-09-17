@@ -17,7 +17,7 @@ function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
   return (
     <div className="flex max-w-xl flex-col gap-1">
       <h3 className="text-lg font-semibold tracking-tight text-ink">{variation.title}</h3>
-      {variation.text ? <p className="text-sm text-ink-muted">{variation.text}</p> : null}
+      {variation.text ? <p className="text-sm text-ink-2">{variation.text}</p> : null}
     </div>
   );
 }
@@ -31,13 +31,13 @@ function LineMoveChip({ move }: { move: LineMovePreview }) {
       className={cn(
         'flex items-center gap-2 rounded-md border px-2 py-1 font-mono text-xs transition-colors',
         current
-          ? 'border-primary bg-primary/10 font-semibold text-ink'
+          ? 'border-accent bg-accent/10 font-semibold text-ink'
           : played
             ? 'border-border bg-surface-2 text-ink'
-            : 'border-transparent text-ink-faint',
+            : 'border-transparent text-ink-3',
       )}
     >
-      {move.key ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /> : null}
+      {move.key ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" /> : null}
       <span className="min-w-0 flex-1 truncate">{move.san}</span>
       {current ? (
         <span className="shrink-0 text-[11px] font-semibold text-accent">
@@ -54,7 +54,7 @@ function LineMoveChip({ move }: { move: LineMovePreview }) {
 function LinePreviewPanel({ line }: { line: LineMovePreview[] }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
+      <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
         {STR.trainer.movesLabel}
       </p>
       <ol className="flex flex-col gap-1">
@@ -108,7 +108,7 @@ function MoveTrainerBody({
         {running ? (
           <>
             {trainer.feedback === 'wrong' && (
-              <p role="alert" className="text-sm text-danger">
+              <p role="alert" className="text-sm text-miss">
                 {STR.trainer.wrongText}
               </p>
             )}
@@ -122,7 +122,7 @@ function MoveTrainerBody({
               <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>
               <p className="text-sm">
                 {result.perfect ? (
-                  <span className="text-success">{STR.trainer.donePerfect}</span>
+                  <span className="text-good">{STR.trainer.donePerfect}</span>
                 ) : (
                   <span className="text-ink">
                     {STR.trainer.doneMistakes}

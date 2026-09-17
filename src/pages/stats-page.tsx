@@ -53,13 +53,13 @@ function RatingCard({ userId }: { userId?: string }) {
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-ink-muted">{STR.common.loading}</p>
+          <p className="text-sm text-ink-2">{STR.common.loading}</p>
         ) : isError || !data ? (
           <p role="alert" className="text-sm text-miss">
             {STR.stats.errorLoad}
           </p>
         ) : points.length < 2 ? (
-          <p className="text-sm text-ink-muted">{STR.stats.ratingEmpty}</p>
+          <p className="text-sm text-ink-2">{STR.stats.ratingEmpty}</p>
         ) : (
           <RatingChart points={points} />
         )}
@@ -82,9 +82,9 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-ink-muted">{STR.common.loading}</p>
+          <p className="text-sm text-ink-2">{STR.common.loading}</p>
         ) : categories.length === 0 ? (
-          <p className="text-sm text-ink-muted">{STR.stats.categoriesEmpty}</p>
+          <p className="text-sm text-ink-2">{STR.stats.categoriesEmpty}</p>
         ) : (
           <div className="flex flex-col gap-5">
             {categories.map((c) => (

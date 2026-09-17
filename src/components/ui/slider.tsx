@@ -21,7 +21,7 @@ const Slider = ({
     {...props}
   >
     <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-surface-2">
-      <SliderPrimitive.Range className="absolute h-full bg-primary" />
+      <SliderPrimitive.Range className="absolute h-full bg-accent" />
     </SliderPrimitive.Track>
     <SliderPrimitive.Thumb
       aria-label={ariaLabel}
@@ -29,7 +29,7 @@ const Slider = ({
       className={cn(
         'relative block h-4 w-4 rounded-full border border-border-strong bg-ink',
         'before:absolute before:-inset-2 before:content-[""]',
-        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        'focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
         'disabled:pointer-events-none',
       )}
     />

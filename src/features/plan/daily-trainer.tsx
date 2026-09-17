@@ -79,7 +79,7 @@ function DailyTrainerBody({ themeId }: { themeId: string }) {
   if (phase === 'ended') {
     return (
       <div className="flex max-w-xl flex-col items-start gap-4">
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {error ?? STR.daily.errorText}
         </p>
         <div className="flex items-center gap-3">
@@ -111,12 +111,12 @@ function DailyTrainerBody({ themeId }: { themeId: string }) {
     <div className="flex max-w-xl flex-col items-start gap-4">
       <p
         role="status"
-        className="rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm font-medium text-success"
+        className="rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
       >
         {STR.daily.sentText}
       </p>
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {error}
         </p>
       ) : null}

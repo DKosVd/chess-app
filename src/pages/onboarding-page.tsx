@@ -54,7 +54,7 @@ function OptionChip({
 
 function FieldError({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="text-sm text-danger">
+    <p role="alert" className="text-sm text-miss">
       {children}
     </p>
   );
@@ -83,12 +83,12 @@ function OnboardingBody() {
       
       <section className="flex flex-col gap-3" aria-labelledby="ob-rating-title">
         <SectionTitle>{STR.onboarding.ratingTitle}</SectionTitle>
-        <p className="-mt-1 text-sm text-ink-muted">{STR.onboarding.ratingHint}</p>
+        <p className="-mt-1 text-sm text-ink-2">{STR.onboarding.ratingHint}</p>
 
-        <label className="flex w-fit items-center gap-2 text-sm text-ink-muted">
+        <label className="flex w-fit items-center gap-2 text-sm text-ink-2">
           <input
             type="checkbox"
-            className="size-4 accent-[var(--primary)]"
+            className="size-4 accent-[var(--accent)]"
             {...register('noRating')}
           />
           {STR.onboarding.noRating}

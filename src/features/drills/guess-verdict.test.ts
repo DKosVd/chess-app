@@ -84,7 +84,7 @@ describe('GUESS: тон хода', () => {
 
     
     expect(guessMoveTone(move)).toBe('muted');
-    expect(guessToneClass('muted')).toContain('text-ink-muted');
+    expect(guessToneClass('muted')).toContain('text-ink-2');
     expect(guessToneClass('muted')).not.toBe(MOVE_QUALITY_TONE_CLASS.success);
   });
 

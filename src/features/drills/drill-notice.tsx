@@ -13,7 +13,7 @@ export function DrillNotice({ text, onRetry }: { text: string; onRetry?: () => v
         <CardTitle>{STR.drills.title}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-4">
-        <p className="text-sm text-ink-muted">{text}</p>
+        <p className="text-sm text-ink-2">{text}</p>
         <div className="flex items-center gap-3">
           {onRetry ? (
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>

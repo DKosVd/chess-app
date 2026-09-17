@@ -31,7 +31,7 @@ export function DrillSingle({ item, onNext }: { item: DrillItem; onNext: () => v
         answer ? (
           <>
             {attempt.isError ? (
-              <p role="alert" className="text-sm text-danger">
+              <p role="alert" className="text-sm text-miss">
                 {STR.drills.attemptError}
               </p>
             ) : null}

@@ -48,7 +48,7 @@ const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry 
       <HistoryPreview fen={entry.item.fen} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="tabular text-xs text-ink-faint">
+          <span className="tabular text-xs text-ink-3">
             {STR.drills.historyCard} {entry.number}
           </span>
           <span
@@ -56,7 +56,7 @@ const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry 
           >
             {verdict}
           </span>
-          <span className="tabular text-xs text-ink-faint">{formatTime(entry.seconds)}</span>
+          <span className="tabular text-xs text-ink-3">{formatTime(entry.seconds)}</span>
           
           {entry.item.fen ? (
             <AnalyzeButton

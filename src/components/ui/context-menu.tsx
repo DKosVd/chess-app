@@ -19,7 +19,7 @@ const ContextMenuContent = React.forwardRef<
       className={cn(
         
         
-        'z-50 min-w-44 overflow-hidden rounded-md border border-border-strong bg-surface-2 p-1 text-ink shadow-pop',
+        'z-50 min-w-44 overflow-hidden rounded-md border border-border-strong bg-surface-2 p-1 text-ink shadow-[var(--shadow-2)]',
         'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
         'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
         className,
@@ -50,7 +50,7 @@ const ContextMenuItem = React.forwardRef<
       'transition-colors focus:bg-surface-3 focus:text-ink',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
-      variant === 'destructive' && 'text-danger focus:bg-danger/10 focus:text-danger',
+      variant === 'destructive' && 'text-miss focus:bg-miss/10 focus:text-miss',
       inset && 'pl-8',
       className,
     )}
@@ -66,7 +66,7 @@ const ContextMenuLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ContextMenuPrimitive.Label
     ref={ref}
-    className={cn('px-3 py-1.5 text-xs text-ink-faint', className)}
+    className={cn('px-3 py-1.5 text-xs text-ink-3', className)}
     {...props}
   />
 ));

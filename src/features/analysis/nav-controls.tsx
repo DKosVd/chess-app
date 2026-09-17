@@ -101,7 +101,7 @@ export function MoveNav({
       >
         <ChevronDown aria-hidden />
       </Button>
-      <span className="ml-auto font-mono text-xs text-ink-faint tabular" aria-hidden>
+      <span className="ml-auto font-mono text-xs text-ink-3 tabular" aria-hidden>
         {ply}
       </span>
     </div>

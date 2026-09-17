@@ -47,7 +47,7 @@ function RegisterBody() {
           {...register('email', emailRules)}
         />
         {errors.email?.message && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-sm text-miss">
             {errors.email.message}
           </p>
         )}
@@ -63,7 +63,7 @@ function RegisterBody() {
           {...register('password', passwordRules)}
         />
         {errors.password?.message && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-sm text-miss">
             {errors.password.message}
           </p>
         )}
@@ -75,7 +75,7 @@ function RegisterBody() {
       </div>
 
       {serverError && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {serverError}
         </p>
       )}

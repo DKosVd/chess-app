@@ -48,7 +48,7 @@ function LeaderboardPanel({
           <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-ink-muted">{STR.common.loading}</p>
+          <p className="text-sm text-ink-2">{STR.common.loading}</p>
         </CardContent>
       </Card>
     );
@@ -61,7 +61,7 @@ function LeaderboardPanel({
           <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-ink-muted">{STR.challenge.noResults}</p>
+          <p className="text-sm text-ink-2">{STR.challenge.noResults}</p>
         </CardContent>
       </Card>
     );
@@ -196,22 +196,22 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">
-        <p className="tabular text-sm text-ink-faint">
+        <p className="tabular text-sm text-ink-3">
           {STR.challenge.title} · {puzzleIndex + 1} {STR.challenge.puzzleOf} {total}
         </p>
         {solved && (
           
           <p
             role="status"
-            className="rounded-md border border-border-strong bg-success/10 px-3 py-2 text-sm font-medium text-success"
+            className="rounded-md border border-border-strong bg-good/10 px-3 py-2 text-sm font-medium text-good"
           >
             {STR.challenge.correctText}
           </p>
         )}
         {failed && (
-          <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-danger/10 px-3 py-2 text-sm">
+          <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-miss/10 px-3 py-2 text-sm">
             
-            <p role="alert" className="font-medium text-danger">
+            <p role="alert" className="font-medium text-miss">
               {STR.challenge.wrongText}
             </p>
             {expectedSan && (
@@ -284,7 +284,7 @@ function RunningPanel({
   return (
     <div ref={containerRef} tabIndex={-1} className="flex max-w-3xl flex-col gap-4 outline-none">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3">
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-ink-2">
           {STR.challenge.title} · {index + 1} {STR.challenge.puzzleOf} {total}
         </p>
         <div className="flex items-center gap-4">
@@ -292,22 +292,22 @@ function RunningPanel({
           <span
             role="status"
             aria-label={scoreLabel(correct, errors)}
-            className="tabular text-sm text-ink-muted"
+            className="tabular text-sm text-ink-2"
           >
-            {STR.challenge.runSolved} <span className="font-semibold text-success">{correct}</span>
-            <span className="mx-1 text-ink-faint">·</span>
+            {STR.challenge.runSolved} <span className="font-semibold text-good">{correct}</span>
+            <span className="mx-1 text-ink-3">·</span>
             {STR.challenge.runErrors}{' '}
-            <span className={cn('font-semibold', errors > 0 ? 'text-danger' : 'text-ink-faint')}>
+            <span className={cn('font-semibold', errors > 0 ? 'text-miss' : 'text-ink-3')}>
               {errors}
             </span>{' '}
-            <span className="text-ink-faint">/ {CHALLENGE_MAX_ERRORS}</span>
+            <span className="text-ink-3">/ {CHALLENGE_MAX_ERRORS}</span>
           </span>
           <RunningTimer timeLimit={timeLimit} onExpire={onExpire} />
         </div>
       </div>
 
       {errorsAreCritical(errors) && (
-        <p role="alert" className="text-sm text-warning">
+        <p role="alert" className="text-sm text-hint">
           {STR.challenge.errorsWarning}
         </p>
       )}
@@ -372,10 +372,10 @@ function FinishedPanel({
                   size="lg"
                 />
               </div>
-              <p className="text-sm text-ink-muted">{STR.challenge.alreadyText}</p>
+              <p className="text-sm text-ink-2">{STR.challenge.alreadyText}</p>
             </>
           ) : (
-            <p className="text-sm text-ink-muted">{STR.challenge.alreadyTitle}</p>
+            <p className="text-sm text-ink-2">{STR.challenge.alreadyTitle}</p>
           )}
           
           {results.length > 0 && <ChallengeReview results={results} />}
@@ -401,7 +401,7 @@ function ChallengeBody() {
   
   if (challenge.notFound) {
     return (
-      <p role="status" className="max-w-xl text-sm text-ink-muted">
+      <p role="status" className="max-w-xl text-sm text-ink-2">
         {STR.challenge.noneToday}
       </p>
     );
@@ -409,7 +409,7 @@ function ChallengeBody() {
 
   if (challenge.isError || !challenge.setData) {
     return (
-      <p role="alert" className="max-w-xl text-sm text-danger">
+      <p role="alert" className="max-w-xl text-sm text-miss">
         {STR.challenge.error}
       </p>
     );

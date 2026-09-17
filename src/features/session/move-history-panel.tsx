@@ -33,14 +33,14 @@ export function MoveHistoryPanel({ moves }: { moves: MoveRecord[] }) {
     <div className="flex flex-col gap-1.5 rounded-md border border-border bg-surface-2 px-3 py-2.5">
       <p className="text-[13px] font-medium text-ink-3">{STR.session.historyTitle}</p>
       {rows.length === 0 ? (
-        <p className="text-xs text-ink-muted">{STR.session.historyEmpty}</p>
+        <p className="text-xs text-ink-2">{STR.session.historyEmpty}</p>
       ) : (
         <ol className="flex flex-col gap-0.5 font-mono text-xs text-ink">
           {rows.map((row) => (
             <li key={row.n} className="grid grid-cols-[1.4rem_1fr_1fr] items-center gap-x-2">
-              <span className="text-ink-faint">{row.n}.</span>
+              <span className="text-ink-3">{row.n}.</span>
               <span>{row.white ?? ''}</span>
-              <span className="text-ink-muted">{row.black ?? ''}</span>
+              <span className="text-ink-2">{row.black ?? ''}</span>
             </li>
           ))}
         </ol>

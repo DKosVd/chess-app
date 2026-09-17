@@ -131,7 +131,7 @@ const ReviewRowItem = memo(function ReviewRowItem({
             </span>
           </span>
           <span className="truncate text-sm font-medium text-ink">{item.topic}</span>
-          <span className="truncate text-xs text-ink-faint">
+          <span className="truncate text-xs text-ink-3">
             {item.category}
             {waiting ? ` · ${STR.review.waitingUntil} ${date}` : date ? ` · ${date}` : ''}
           </span>
@@ -176,13 +176,13 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       </div>
 
       {panel.isLoading ? (
-        <p className="text-sm text-ink-muted">{STR.common.loading}</p>
+        <p className="text-sm text-ink-2">{STR.common.loading}</p>
       ) : panel.isError ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {STR.review.errorLoad}
         </p>
       ) : panel.rows.length === 0 ? (
-        <p className="text-sm text-ink-muted">{STR.review.empty}</p>
+        <p className="text-sm text-ink-2">{STR.review.empty}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {panel.rows.map((item) => (
@@ -208,7 +208,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
           >
             {STR.review.prevPage}
           </Button>
-          <span className="tabular text-xs text-ink-faint">
+          <span className="tabular text-xs text-ink-3">
             {panel.page} / {panel.totalPages}
           </span>
           <Button
@@ -227,7 +227,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
         <Button type="button" disabled={panel.dueLoading || panel.dueCount === 0} onClick={onStart}>
           {STR.review.startReview} ({panel.dueCount})
         </Button>
-        <p className="text-xs text-ink-faint">{STR.review.dueBadge}</p>
+        <p className="text-xs text-ink-3">{STR.review.dueBadge}</p>
       </div>
     </div>
   );
@@ -268,7 +268,7 @@ function ReviewSummaryRowItem({
     <li className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="truncate text-sm font-medium text-ink">{row.position.topic}</p>
-        <p className="text-xs text-ink-faint">{row.position.category}</p>
+        <p className="text-xs text-ink-3">{row.position.category}</p>
       </div>
       <FavouriteButton active={row.saved} pending={pending} onToggle={onToggleFavourite} />
     </li>
@@ -305,7 +305,7 @@ function ReviewSummaryPanel({
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-ink-muted">{STR.common.loading}</p>
+          <p className="text-sm text-ink-2">{STR.common.loading}</p>
         ) : rows.length === 0 ? null : (
           <ul className="flex flex-col gap-2">
             {rows.map((row) => (

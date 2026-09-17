@@ -51,7 +51,7 @@ export function DrillCard({
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-72">
-        <p className="tabular text-xs text-ink-faint">
+        <p className="tabular text-xs text-ink-3">
           {STR.drills.rating}: {item.rating}
         </p>
         {item.game ? <GameMeta game={item.game} /> : null}
@@ -69,11 +69,11 @@ export function DrillCard({
                 </span>
               ) : null}
               {sourceLabel !== null ? (
-                <span className="ml-2 text-xs font-normal text-ink-muted">{sourceLabel}</span>
+                <span className="ml-2 text-xs font-normal text-ink-2">{sourceLabel}</span>
               ) : null}
             </p>
             {answer.revalidate ? (
-              <p className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+              <p className="rounded-md border border-hint/30 bg-hint/10 px-3 py-2 text-xs text-hint">
                 <span className="font-medium">{STR.drills.revalidateTitle}. </span>
                 {STR.drills.revalidateText}
               </p>
@@ -100,11 +100,11 @@ export function DrillCard({
           <>
             
             {solver.verdictPending ? (
-              <p role="status" className="text-sm text-ink-muted">
+              <p role="status" className="text-sm text-ink-2">
                 {STR.drills.evaluating}
               </p>
             ) : solver.isMoveKind ? (
-              <p className="text-sm text-ink-muted">{STR.drills.answerHint}</p>
+              <p className="text-sm text-ink-2">{STR.drills.answerHint}</p>
             ) : (
               <EvalAnswer
                 sideToMove={sideToMove}

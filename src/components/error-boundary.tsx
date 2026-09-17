@@ -18,7 +18,7 @@ function ErrorFallback({ onReload }: { onReload: () => void }) {
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
         {STR.errorBoundary.title}
       </h1>
-      <p className="max-w-md text-sm text-ink-muted">{STR.errorBoundary.text}</p>
+      <p className="max-w-md text-sm text-ink-2">{STR.errorBoundary.text}</p>
       <button
         type="button"
         onClick={onReload}

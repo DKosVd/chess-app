@@ -20,9 +20,7 @@ export function guessMoveTone(record: GuessMoveRecord): MoveQualityTone | 'muted
 
 
 export function guessToneClass(tone: MoveQualityTone | 'muted'): string {
-  return tone === 'muted'
-    ? 'border-border bg-surface-2/60 text-ink-muted'
-    : MOVE_QUALITY_TONE_CLASS[tone];
+  return tone === 'muted' ? 'border-border bg-surface-2 text-ink-2' : MOVE_QUALITY_TONE_CLASS[tone];
 }
 
 

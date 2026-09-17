@@ -30,25 +30,10 @@
   --color-info: var(--info);
   --color-on-good: var(--on-good);
   --color-on-miss: var(--on-miss);
-
-  
-  --color-background: var(--background);
-  --color-ink-muted: var(--ink-muted);
-  --color-ink-faint: var(--ink-faint);
-  --color-ink-on-primary: var(--ink-on-primary);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-active: var(--primary-active);
-  --color-success: var(--success);
-  --color-danger: var(--danger);
-  --color-warning: var(--warning);
-  --color-on-success: var(--on-success);
-  --color-on-danger: var(--on-danger);
-  --color-ring: var(--ring);
+  --color-focus: var(--focus);
 
   --font-ui: var(--font-ui);
   --font-mono: var(--font-mono);
-  --font-sans: var(--font-sans);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);

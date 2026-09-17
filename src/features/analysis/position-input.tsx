@@ -29,10 +29,7 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
         <span className="text-sm font-semibold text-ink">{STR.analysisBoard.positionTitle}</span>
         <ChevronDown
           aria-hidden
-          className={cn(
-            'size-4 shrink-0 text-ink-muted transition-transform',
-            isOpen && 'rotate-180',
-          )}
+          className={cn('size-4 shrink-0 text-ink-2 transition-transform', isOpen && 'rotate-180')}
         />
       </button>
 
@@ -94,13 +91,13 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
           </div>
 
           {error ? (
-            <p role="alert" className="text-xs text-danger">
+            <p role="alert" className="text-xs text-miss">
               {error}
             </p>
           ) : null}
 
           {notices.map((notice) => (
-            <p key={notice} className="text-xs text-warning">
+            <p key={notice} className="text-xs text-hint">
               {notice}
             </p>
           ))}
@@ -123,7 +120,7 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
 
           
           {copiedNotice === null ? null : (
-            <p role="status" className="text-xs text-success">
+            <p role="status" className="text-xs text-good">
               {copiedNotice}
             </p>
           )}

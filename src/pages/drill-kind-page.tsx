@@ -24,15 +24,15 @@ function DrillKindHeader({ kind }: { kind: DrillKind }) {
       <dl className="mt-4 flex flex-col gap-3 text-sm">
         <div className="flex flex-col gap-0.5">
           <dt className="font-medium text-ink">{STR.drills.aboutWhat}</dt>
-          <dd className="text-ink-muted">{about.what}</dd>
+          <dd className="text-ink-2">{about.what}</dd>
         </div>
         <div className="flex flex-col gap-0.5">
           <dt className="font-medium text-ink">{STR.drills.aboutHow}</dt>
-          <dd className="text-ink-muted">{about.how}</dd>
+          <dd className="text-ink-2">{about.how}</dd>
         </div>
         <div className="flex flex-col gap-0.5">
           <dt className="font-medium text-ink">{STR.drills.aboutTrain}</dt>
-          <dd className="text-ink-muted">{about.train}</dd>
+          <dd className="text-ink-2">{about.train}</dd>
         </div>
       </dl>
     </div>
@@ -68,8 +68,8 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
                   className={cn(
                     'rounded-md border px-3 py-1.5 text-sm transition-colors',
                     mode === value
-                      ? 'border-primary bg-primary text-ink-on-primary'
-                      : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+                      ? 'border-accent bg-accent text-accent-ink'
+                      : 'border-border-strong bg-surface-2 text-ink-2 hover:text-ink',
                   )}
                 >
                   {STR.drills.modes[value]}
@@ -99,15 +99,15 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
                         className={cn(
                           'rounded-md border px-3 py-1.5 text-sm transition-colors',
                           value === option
-                            ? 'border-primary bg-primary text-ink-on-primary'
-                            : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+                            ? 'border-accent bg-accent text-accent-ink'
+                            : 'border-border-strong bg-surface-2 text-ink-2 hover:text-ink',
                         )}
                       >
                         {text.options[option as keyof typeof text.options]}
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs text-ink-faint">{text.hint}</p>
+                  <p className="text-xs text-ink-3">{text.hint}</p>
                 </div>
               );
             })}
@@ -120,7 +120,7 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
           </Button>
           <Link
             href={ROUTES.trainingRoom}
-            className="text-xs text-ink-faint transition-colors hover:text-ink"
+            className="text-xs text-ink-3 transition-colors hover:text-ink"
           >
             {STR.drills.backToHub}
           </Link>

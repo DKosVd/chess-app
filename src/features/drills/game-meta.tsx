@@ -27,7 +27,7 @@ function openingLine(game: DrillGame): string | null {
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
     <>
-      <dt className="text-ink-faint">{label}</dt>
+      <dt className="text-ink-3">{label}</dt>
       <dd className="text-ink">{value}</dd>
     </>
   );

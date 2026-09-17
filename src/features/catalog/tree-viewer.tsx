@@ -106,7 +106,7 @@ function TreeViewerHeader({ title, description }: { title: string; description?:
   return (
     <div className="flex max-w-xl flex-col gap-1">
       <h3 className="text-lg font-semibold tracking-tight text-ink">{title}</h3>
-      {description ? <p className="text-sm text-ink-muted">{description}</p> : null}
+      {description ? <p className="text-sm text-ink-2">{description}</p> : null}
     </div>
   );
 }
@@ -139,7 +139,7 @@ function TreeHistory({
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs transition-colors',
                     isLast
-                      ? 'border-primary/50 bg-primary/15 text-ink'
+                      ? 'border-accent/50 bg-accent/15 text-ink'
                       : 'border-border bg-surface-2 text-ink-2 hover:border-border-strong hover:text-ink',
                   )}
                 >
@@ -148,8 +148,8 @@ function TreeHistory({
                     className={cn(
                       'h-2 w-2 rounded-full border',
                       move.color === 'w'
-                        ? 'border-ink-muted bg-surface'
-                        : 'border-ink-muted bg-ink-muted',
+                        ? 'border-border-strong bg-surface'
+                        : 'border-border-strong bg-ink-2',
                     )}
                   />
                   {move.san}
@@ -189,7 +189,7 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
           ) : null}
 
           {!main ? (
-            <p className="text-xs text-ink-muted">{STR.treeViewer.atEnd}</p>
+            <p className="text-xs text-ink-2">{STR.treeViewer.atEnd}</p>
           ) : (
             <div className="flex flex-col gap-1.5">
               <button
@@ -197,7 +197,7 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
                 onClick={() => state.goTo(main)}
                 className={cn(
                   'flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm font-medium transition-colors',
-                  'border-primary/40 bg-primary/10 text-ink hover:bg-primary/15',
+                  'border-accent/40 bg-accent/10 text-ink hover:bg-accent/15',
                 )}
               >
                 <span>{main.san ?? main.uciMove}</span>

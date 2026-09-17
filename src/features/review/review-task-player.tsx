@@ -43,7 +43,7 @@ export function ReviewTaskPlayer({ position }: { position: Position }) {
         {!finished ? (
           <>
             {solver.feedback === 'wrong' && (
-              <p role="alert" className="text-sm text-danger">
+              <p role="alert" className="text-sm text-miss">
                 {STR.session.wrongText}
               </p>
             )}
@@ -60,7 +60,7 @@ export function ReviewTaskPlayer({ position }: { position: Position }) {
         ) : attempt.isSuccess ? (
           <p
             className={cn(
-              'rounded-md border border-success/30 px-3 py-2 text-sm font-medium bg-success/10 text-success',
+              'rounded-md border border-good/30 px-3 py-2 text-sm font-medium bg-good/10 text-good',
             )}
           >
             {STR.review.attemptSent}
@@ -70,13 +70,13 @@ export function ReviewTaskPlayer({ position }: { position: Position }) {
             <p
               className={cn(
                 'rounded-md border border-border-strong px-3 py-2 text-sm font-medium',
-                solved ? 'bg-success/10 text-success' : 'text-ink-muted',
+                solved ? 'bg-good/10 text-good' : 'text-ink-2',
               )}
             >
               {solved ? STR.session.solvedText : STR.session.skippedText}
             </p>
             {attempt.isError ? (
-              <p role="alert" className="text-sm text-danger">
+              <p role="alert" className="text-sm text-miss">
                 {STR.review.attemptError}
               </p>
             ) : null}
@@ -84,7 +84,7 @@ export function ReviewTaskPlayer({ position }: { position: Position }) {
               <Button size="sm" type="button" disabled={attempt.isPending} onClick={handleDone}>
                 {attempt.isPending ? STR.common.loading : STR.review.done}
               </Button>
-              <p className="text-xs text-ink-faint">{STR.review.doneHint}</p>
+              <p className="text-xs text-ink-3">{STR.review.doneHint}</p>
             </div>
           </>
         )}

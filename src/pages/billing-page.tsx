@@ -23,7 +23,7 @@ function LiteFeatures() {
             <li key={feature} className="flex items-start gap-2">
               <span
                 aria-hidden="true"
-                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
               />
               {feature}
             </li>
@@ -63,11 +63,11 @@ function CurrentPlan({
       </CardHeader>
       <CardContent className="flex flex-col gap-1.5">
         <p className="text-xl font-semibold text-ink">{planName}</p>
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-ink-2">
           <span className="font-medium text-ink">{statusTitle}</span> — {statusText}
         </p>
         {isTrial && (
-          <p className="tabular mt-0.5 text-xs text-ink-faint">
+          <p className="tabular mt-0.5 text-xs text-ink-3">
             {trialDaysLeft} {STR.billing.trialDaysLeft}
           </p>
         )}
@@ -98,7 +98,7 @@ function BillingBody() {
           {error ? (
             <p
               role="alert"
-              className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"
+              className="rounded-md border border-miss/30 bg-miss/10 px-3 py-2 text-sm text-miss"
             >
               {error}
             </p>
@@ -117,16 +117,16 @@ function BillingBody() {
                     ? STR.billing.confirm
                     : STR.billing.startTrial}
               </Button>
-              <p className="text-xs text-ink-faint">
+              <p className="text-xs text-ink-3">
                 {showConfirm ? STR.billing.confirmLead : STR.billing.startTrialHint}
               </p>
             </div>
           ) : null}
 
           {isPro ? (
-            <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-success/10 px-3 py-2.5">
-              <p className="text-sm font-medium text-success">{STR.billing.proTitle}</p>
-              <p className="text-xs text-ink-muted">{STR.billing.proLead}</p>
+            <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-good/10 px-3 py-2.5">
+              <p className="text-sm font-medium text-good">{STR.billing.proTitle}</p>
+              <p className="text-xs text-ink-2">{STR.billing.proLead}</p>
             </div>
           ) : null}
         </div>

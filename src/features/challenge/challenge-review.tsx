@@ -13,7 +13,7 @@ export function ChallengeReviewHeader() {
     <div className="flex flex-col gap-1">
       
       <h2 className="text-lg font-semibold tracking-tight text-ink">{STR.challenge.reviewTitle}</h2>
-      <p className="text-sm text-ink-muted">{STR.challenge.reviewHint}</p>
+      <p className="text-sm text-ink-2">{STR.challenge.reviewHint}</p>
     </div>
   );
 }
@@ -35,7 +35,7 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
           key={row.key}
           className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm"
         >
-          <span className="tabular text-xs text-ink-faint">
+          <span className="tabular text-xs text-ink-3">
             {STR.challenge.puzzle} {row.number}
           </span>
           <span
@@ -47,7 +47,7 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
             {row.wrong ? STR.challenge.wrongLabel : STR.challenge.solvedLabel}
           </span>
           {row.wrong && (
-            <span className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+            <span className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
               {row.playedSan && (
                 <span>
                   {STR.challenge.reviewYourMove}:{' '}
@@ -57,7 +57,7 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
               {row.expectedSan && (
                 <span>
                   {STR.challenge.reviewCorrect}:{' '}
-                  <span className="font-mono text-success">{row.expectedSan}</span>
+                  <span className="font-mono text-good">{row.expectedSan}</span>
                 </span>
               )}
             </span>

@@ -12,19 +12,19 @@ export function AccessGate({ title }: { title: string }) {
     <div className="flex flex-col gap-6">
       <div className="max-w-xl">
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-        <p className="mt-2 text-sm text-ink-muted">{STR.access.lockText}</p>
+        <p className="mt-2 text-sm text-ink-2">{STR.access.lockText}</p>
       </div>
 
       <Card className="max-w-xl border-dashed border-border-strong">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Lock aria-hidden className="size-4 text-ink-muted" />
+            <Lock aria-hidden className="size-4 text-ink-2" />
             {STR.access.lockTitle}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm font-medium text-ink">{STR.access.plansTitle}</p>
-          <ul className="flex flex-col gap-1.5 text-sm text-ink-muted">
+          <ul className="flex flex-col gap-1.5 text-sm text-ink-2">
             {STR.billing.liteFeatures.map((feature) => (
               <li key={feature} className="flex gap-2">
                 <span aria-hidden="true">·</span>

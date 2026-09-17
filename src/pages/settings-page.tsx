@@ -37,8 +37,8 @@ function ThemePicker({
             className={cn(
               'flex items-center gap-3 rounded-md border bg-surface-2 px-3 py-2 text-left text-sm transition-colors',
               selected
-                ? 'border-primary/60 text-ink'
-                : 'border-border text-ink-muted hover:border-border-strong hover:text-ink',
+                ? 'border-accent/60 text-ink'
+                : 'border-border text-ink-2 hover:border-border-strong hover:text-ink',
             )}
           >
             <span className="grid h-7 w-12 shrink-0 grid-cols-2 overflow-hidden rounded-[4px] ring-1 ring-border-strong">
@@ -69,13 +69,13 @@ function ToggleRow({
     <label className="flex cursor-pointer items-start justify-between gap-3 select-none">
       <span className="flex flex-col gap-0.5">
         <span className="text-sm font-medium text-ink">{title}</span>
-        <span className="text-xs text-ink-muted">{text}</span>
+        <span className="text-xs text-ink-2">{text}</span>
       </span>
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-primary"
+        className="mt-0.5 h-4 w-4 accent-accent"
       />
     </label>
   );
@@ -109,7 +109,7 @@ function SettingsBody() {
             <CardTitle className="text-base">{STR.settings.themeTitle}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="mb-2 text-xs text-ink-faint">{STR.settings.themeHint}</p>
+            <p className="mb-2 text-xs text-ink-3">{STR.settings.themeHint}</p>
             <ThemePicker active={prefs.themeId} onChange={(themeId) => setPrefs({ themeId })} />
           </CardContent>
         </Card>
@@ -154,7 +154,7 @@ function SettingsBody() {
           </CardContent>
         </Card>
 
-        <p className="px-1 text-xs text-ink-faint">{STR.settings.savedNote}</p>
+        <p className="px-1 text-xs text-ink-3">{STR.settings.savedNote}</p>
       </div>
     </div>
   );

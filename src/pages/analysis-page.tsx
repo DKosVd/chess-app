@@ -94,9 +94,7 @@ function AnalysisBody() {
             onVariation={game.toVariation}
           />
           
-          {game.canNext ? (
-            <p className="text-xs text-warning">{STR.analysisBoard.viewPast}</p>
-          ) : null}
+          {game.canNext ? <p className="text-xs text-hint">{STR.analysisBoard.viewPast}</p> : null}
           <MoveList
             tokens={game.tokens}
             qualities={quality}
@@ -107,7 +105,7 @@ function AnalysisBody() {
           />
           
           {engine.settings.enabled && game.nodes.length > 0 ? (
-            <p className="text-xs text-ink-faint">{STR.analysisBoard.qualityHint}</p>
+            <p className="text-xs text-ink-3">{STR.analysisBoard.qualityHint}</p>
           ) : null}
         </div>
       </div>

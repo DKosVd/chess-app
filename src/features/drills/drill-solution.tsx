@@ -42,7 +42,7 @@ export function DrillSolution({
     return (
       <div className="flex flex-col gap-1.5">
         {playedSan ? (
-          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
             {STR.drills.solutionYourMove}:<span className="font-mono text-ink">{playedSan}</span>
             {band ? (
               <span
@@ -55,30 +55,27 @@ export function DrillSolution({
               </span>
             ) : null}
             {playedLossCp !== null && playedLossCp > 0 ? (
-              <span className="tabular text-xs text-ink-faint">
+              <span className="tabular text-xs text-ink-3">
                 {STR.drills.moveLossLabel} −{(playedLossCp / 100).toFixed(2)}
               </span>
             ) : null}
           </p>
         ) : null}
         {engineBestSan ? (
-          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
             {STR.drills.enginePreferred}:{' '}
             <span className="font-mono text-ink">{engineBestSan}</span>
             {engineAssessment?.scoreCp != null ? (
-              <span className="tabular text-xs text-ink-faint">
+              <span className="tabular text-xs text-ink-3">
                 {formatEvaluation(engineAssessment.scoreCp)}
               </span>
             ) : null}
           </p>
         ) : null}
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-ink-2">
           {STR.drills.expected}: <span className="font-mono text-ink">{item.topMove}</span>
           {item.evaluation != null ? (
-            <span className="tabular text-xs text-ink-faint">
-              {' '}
-              {formatEvaluation(item.evaluation)}
-            </span>
+            <span className="tabular text-xs text-ink-3"> {formatEvaluation(item.evaluation)}</span>
           ) : null}
         </p>
       </div>
@@ -90,7 +87,7 @@ export function DrillSolution({
     const playedUci = answer.playedUci ?? null;
     return (
       <div className="flex flex-col gap-1.5">
-        <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
+        <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
           {STR.drills.candidates}
         </p>
         <ul className="flex flex-col gap-1">
@@ -105,12 +102,12 @@ export function DrillSolution({
                 <span className="font-mono text-ink">
                   {move.san}
                   {isPlayed ? (
-                    <span className="ml-2 font-sans text-xs text-primary">
+                    <span className="ml-2 font-ui text-xs text-accent">
                       · {STR.drills.playedMark}
                     </span>
                   ) : null}
                 </span>
-                <span className="tabular text-xs text-ink-muted">
+                <span className="tabular text-xs text-ink-2">
                   {formatEvaluation(move.evaluation)}
                 </span>
               </li>
@@ -130,14 +127,14 @@ export function DrillSolution({
     const shownPicked = picked ? evalCategoryDisplay(picked, sideToMove) : null;
     return (
       <div className="flex flex-col gap-1.5">
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-ink-2">
           {STR.drills.evalCorrect}: <span className="font-mono text-ink">{shown.symbol}</span>{' '}
           <span className="text-xs">
             {capitalizeFirst(evalCategoryLabel(category, sideToMove))}
           </span>
         </p>
         {picked && picked.id !== category.id ? (
-          <p className="text-sm text-ink-muted">
+          <p className="text-sm text-ink-2">
             {STR.drills.evalPicked}:{' '}
             
             {answer.pickedPa != null ? (
@@ -149,7 +146,7 @@ export function DrillSolution({
             </span>
           </p>
         ) : null}
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-ink-2">
           {STR.drills.evalValue}:{' '}
           <span className="tabular text-ink">
             {evalValueLabel(item.evaluation ?? 0, sideToMove)}

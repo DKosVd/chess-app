@@ -46,8 +46,8 @@ function EvalAnswerModeSwitch({
           className={cn(
             'rounded-md border px-3 py-1 text-xs font-medium transition-colors',
             mode === item.id
-              ? 'border-primary bg-primary/10 text-ink'
-              : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+              ? 'border-accent bg-accent/10 text-ink'
+              : 'border-border-strong bg-surface-2 text-ink-2 hover:text-ink',
           )}
         >
           {item.label}
@@ -88,15 +88,15 @@ function EvalChoices({
             className={cn(
               'flex flex-col items-start gap-0.5 rounded-md border px-3 py-1.5 text-left transition-colors',
               isPicked
-                ? 'border-primary bg-primary/10 text-ink'
-                : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+                ? 'border-accent bg-accent/10 text-ink'
+                : 'border-border-strong bg-surface-2 text-ink-2 hover:text-ink',
               disabled && !isPicked ? 'opacity-50' : null,
             )}
           >
             <span className="text-sm">
               <span className="font-mono">{shown.symbol}</span> {label}
             </span>
-            <span className="tabular font-mono text-[11px] text-ink-faint">{shown.rangeLabel}</span>
+            <span className="tabular font-mono text-[11px] text-ink-3">{shown.rangeLabel}</span>
           </button>
         );
       })}
@@ -132,10 +132,10 @@ function EvalSliderControl({ control }: { control: EvalAnswerControl }) {
         aria-valuetext={control.valueLabel}
         onValueChange={([next]) => control.setPa(next)}
       />
-      <p className="text-[11px] text-ink-faint">{STR.drills.evalSliderHint}</p>
+      <p className="text-[11px] text-ink-3">{STR.drills.evalSliderHint}</p>
       <div className="flex items-end gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <label htmlFor={inputId} className="text-xs text-ink-faint">
+          <label htmlFor={inputId} className="text-xs text-ink-3">
             {STR.drills.evalInputLabel}
           </label>
           <Input
@@ -157,7 +157,7 @@ function EvalSliderControl({ control }: { control: EvalAnswerControl }) {
         </Button>
       </div>
       {control.inputError ? (
-        <p id={errorId} role="alert" className="text-xs text-danger">
+        <p id={errorId} role="alert" className="text-xs text-miss">
           {control.inputError}
         </p>
       ) : null}

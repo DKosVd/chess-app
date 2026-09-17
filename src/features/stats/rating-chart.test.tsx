@@ -43,7 +43,7 @@ describe('Статистика: график рейтинга', () => {
 
     
     const chart = screen.getByRole('img', { name: STR.stats.chartAria });
-    expect(chart.querySelector('path.text-primary')).not.toBeNull();
+    expect(chart.querySelector('path.text-accent')).not.toBeNull();
     expect(within(chart).getAllByText('1500').length).toBeGreaterThan(0);
   });
 
