@@ -11,6 +11,7 @@ import { usePickPanel } from '@/features/session/use-pick-panel';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { DailyTrainer } from '@/features/plan/daily-trainer';
 import { DrillPanel } from '@/features/drills/drill-panel';
+import { PuzzlesBlock } from '@/features/puzzles/puzzles-block';
 import {
   FREE_TRAINING_CATEGORIES,
   SESSION_VOLUMES,
@@ -201,12 +202,13 @@ function TrainingHubBody() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+    <div className="flex flex-col gap-6">
+      <DrillPanel />
+      <PuzzlesBlock />
       <PickPanel
         categories={categories}
         onStart={(category, volume) => void flow.startTraining(category, volume)}
       />
-      <DrillPanel />
     </div>
   );
 }

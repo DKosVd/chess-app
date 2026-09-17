@@ -4,6 +4,7 @@ import type { BoardSettingsDto } from '@/api/profile';
 import { HTTP_STATUS } from '@/constants';
 import { SEED_USERS, type MockUser } from '@/mocks/data/users';
 import { drillAxes } from '@/mocks/state/drills';
+import { puzzleProfile } from '@/mocks/state/puzzles';
 import { uuid } from '@/mocks/uuid';
 
 
@@ -208,9 +209,7 @@ export const authHandlers = [
       trackedThemeIds: [],
       
       drills: drillAxes(user.id),
-      puzzleRating: 1500,
-      puzzleRatingDeviation: 350,
-      puzzleGames: 0,
+      ...puzzleProfile(user.id),
     });
   }),
 ];

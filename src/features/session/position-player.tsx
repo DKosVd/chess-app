@@ -44,7 +44,7 @@ function PositionHeader({
 }
 
 
-function PositionBoardBody({
+export function PositionBoardBody({
   position,
   onAttempt,
   allowEngine = true,

@@ -23,6 +23,8 @@ interface ProfileStoreState {
   
   patchDrillRating: (kind: DrillKind, rating: number) => void;
   
+  patchPuzzleRating: (rating: number) => void;
+  
   clear: () => void;
 }
 
@@ -62,6 +64,19 @@ export const useProfileStore = create<ProfileStoreState>()(
             : [...axes, { kind, rating, deviation: 350, volatility: 0.06, games: 1 }];
           return { profile: { ...state.profile, drills } };
         }),
+
+      patchPuzzleRating: (rating) =>
+        set((state) =>
+          state.profile
+            ? {
+                profile: {
+                  ...state.profile,
+                  puzzleRating: rating,
+                  puzzleGames: state.profile.puzzleGames + 1,
+                },
+              }
+            : state,
+        ),
 
       clear: () => set({ profile: null, status: 'loading' }),
     }),

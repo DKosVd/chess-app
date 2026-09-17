@@ -4,6 +4,7 @@ import { resetChallengeState } from './state/challenge';
 import { resetDrillState } from './state/drills';
 import { resetPlanState } from './state/plan';
 import { resetProgressState } from './state/progress';
+import { resetPuzzleState } from './state/puzzles';
 import { resetRatingState } from './state/rating';
 import { resetReviewState } from './state/review';
 import { resetSessionState } from './state/sessions';
@@ -16,6 +17,7 @@ export function resetMockState(): void {
   resetDrillState();
   resetPlanState();
   resetProgressState();
+  resetPuzzleState();
   resetRatingState();
   resetReviewState();
   resetSessionState();
