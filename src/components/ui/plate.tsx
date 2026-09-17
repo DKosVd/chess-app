@@ -26,7 +26,7 @@ export function Plate({ title, cipher, lead, tone = 'field', aside, className }:
   return (
     <section
       className={cn(
-        'flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b-2 px-4 py-3',
+        'flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b-2 px-4 py-4 sm:px-5',
         TONES[tone],
         className,
       )}
@@ -36,9 +36,7 @@ export function Plate({ title, cipher, lead, tone = 'field', aside, className }:
           {title}
         </h1>
         {lead ? (
-          <p className="book mt-1.5 max-w-[64ch] text-[0.9375rem] leading-snug opacity-90">
-            {lead}
-          </p>
+          <p className="book mt-2 max-w-[52ch] text-[0.9375rem] leading-snug opacity-90">{lead}</p>
         ) : null}
       </div>
 

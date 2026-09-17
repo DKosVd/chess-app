@@ -1,0 +1,10 @@
+import { useDailyPlan } from '@/features/plan/use-daily-plan';
+import { useProgress } from '@/features/progress/use-progress';
+
+
+export function useDayIndex(userId: string | undefined) {
+  return {
+    plan: useDailyPlan(userId),
+    progress: useProgress(userId),
+  };
+}

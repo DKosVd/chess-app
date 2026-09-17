@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { SessionAttempt } from '@/api/session';
 import { HTTP_STATUS } from '@/constants';
 import { DEMO_POSITIONS } from '@/mocks/data/positions';
+import { longDate } from '@/lib/format-date';
 import { ROUTES } from '@/routes';
 import { playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
@@ -15,6 +16,14 @@ import { STR } from '@/ui/strings';
 
 const DAILY = STR.daily;
 const TASK = DEMO_POSITIONS[0] as { id: string; questionTitle: string };
+
+
+function todayIso(): string {
+  const d = new Date();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+}
 
 
 async function openTrainer() {
@@ -35,16 +44,22 @@ function captureAttempt(): { current: SessionAttempt | null } {
   return captured;
 }
 
-describe('План дня: карточка на главной', () => {
-  it('показывает темы с квотами, итог дня и ведёт в тренер темы', async () => {
+describe('План дня: оглавление на главной', () => {
+  it('показывает день, темы с квотами, итог дня и ведёт в тренер темы', async () => {
     
     await renderApp(ROUTES.home);
     await screen.findByText(STR.home.planTitle);
 
     
+    
+    expect(screen.getByRole('heading', { name: STR.home.title })).toBeInTheDocument();
+    expect(await screen.findByText(longDate(todayIso(), STR.date.months))).toBeInTheDocument();
+    expect(screen.getByText(STR.onboarding.budgetOptions.M30_45)).toBeInTheDocument();
+
+    
     const themeLink = await screen.findByRole('link', { name: 'Тактика' });
     expect(themeLink).toHaveTextContent('0/1');
-    expect(screen.getByText(/^0\/\d+ позиций · \d{4}-\d{2}-\d{2}$/)).toBeInTheDocument();
+    expect(screen.getByText(/^0\/\d+ позиций$/)).toBeInTheDocument();
 
     
     await userEvent.setup().click(themeLink);
