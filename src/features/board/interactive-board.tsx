@@ -164,7 +164,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       className={cn(
         
         
-        'relative w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong [contain:paint]',
+        'relative w-full max-w-[560px] overflow-hidden rounded-lg ring-1 ring-border-strong shadow-[var(--shadow-1)] [contain:paint]',
         className,
       )}
     >

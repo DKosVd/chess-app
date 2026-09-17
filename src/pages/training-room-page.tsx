@@ -1,6 +1,8 @@
 import { Link, useSearch } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Figure } from '@/components/ui/figure';
+import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import { useAccess } from '@/features/access/use-access';
 
@@ -30,6 +32,16 @@ function PickHeader() {
 }
 
 
+function pickChipClass(isActive: boolean): string {
+  return cn(
+    'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
+    isActive
+      ? 'border-accent bg-accent text-accent-ink'
+      : 'border-border-strong bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink',
+  );
+}
+
+
 function PickBody({
   categories,
   onStart,
@@ -41,8 +53,10 @@ function PickBody({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2.5">
-        <p className="text-sm font-medium text-ink">{STR.training.title}</p>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-[13px] font-medium text-ink-2">
+          {STR.session.categoryLabel}
+        </legend>
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
             <button
@@ -50,21 +64,18 @@ function PickBody({
               type="button"
               aria-pressed={category === c}
               onClick={() => pickCategory(c)}
-              className={cn(
-                'rounded-md border px-3 py-2 text-sm transition-colors',
-                category === c
-                  ? 'border-primary bg-primary text-ink-on-primary'
-                  : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
-              )}
+              className={pickChipClass(category === c)}
             >
               {STR.session.categoryLabels[c]}
             </button>
           ))}
         </div>
-      </div>
+      </fieldset>
 
-      <div className="flex flex-col gap-2.5">
-        <p className="text-sm font-medium text-ink">{STR.session.volumeLabel}</p>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-[13px] font-medium text-ink-2">
+          {STR.session.volumeLabel}
+        </legend>
         <div className="flex flex-wrap gap-2">
           {SESSION_VOLUMES.map((v) => (
             <button
@@ -72,21 +83,17 @@ function PickBody({
               type="button"
               aria-pressed={volume === v}
               onClick={() => pickVolume(v)}
-              className={cn(
-                'rounded-md border px-3 py-2 text-sm transition-colors',
-                volume === v
-                  ? 'border-primary bg-primary text-ink-on-primary'
-                  : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
-              )}
+              className={pickChipClass(volume === v)}
             >
               {v}
             </button>
           ))}
         </div>
-      </div>
+      </fieldset>
 
       <Button
         type="button"
+        className="self-start"
         disabled={!category}
         onClick={() => category && onStart(category, volume)}
       >
@@ -105,7 +112,7 @@ function PickPanel({
   onStart: (category: TrainingCategory, volume: number) => void;
 }) {
   return (
-    <Card className="max-w-lg">
+    <Card>
       <PickHeader />
       <CardContent>
         <PickBody categories={categories} onStart={onStart} />
@@ -130,19 +137,10 @@ function SummaryPanel({
         <CardTitle>{STR.session.summaryTitle}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        <div className="flex flex-wrap gap-3">
-          <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-            <p className="tabular text-2xl font-semibold text-ink">{solved}</p>
-            <p className="text-xs text-ink-faint">{STR.session.summarySolved}</p>
-          </div>
-          <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-            <p className="tabular text-2xl font-semibold text-ink">{skipped}</p>
-            <p className="text-xs text-ink-faint">{STR.session.summarySkipped}</p>
-          </div>
-          <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-            <p className="tabular text-2xl font-semibold text-ink">{total}</p>
-            <p className="text-xs text-ink-faint">{STR.session.summaryPositions}</p>
-          </div>
+        <div className="flex flex-wrap gap-x-8 gap-y-4">
+          <Figure value={solved} label={STR.session.summarySolved} size="lg" tone="good" />
+          <Figure value={skipped} label={STR.session.summarySkipped} size="lg" />
+          <Figure value={total} label={STR.session.summaryPositions} size="lg" />
         </div>
         <div className="flex items-center gap-3">
           <Link href={ROUTES.home} className={cn(buttonVariants({ size: 'sm' }))}>
@@ -157,22 +155,14 @@ function SummaryPanel({
 
 function TrainingRoomHeader({ isDaily }: { isDaily: boolean }) {
   return (
-    <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-xl">
-        <p className="font-mono text-xs tracking-[0.22em] text-ink-faint uppercase">
-          {STR.training.title}
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-          {isDaily ? STR.session.dailyTitle : STR.training.title}
-        </h1>
-      </div>
-      <Link
-        href={ROUTES.home}
-        className="shrink-0 text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
-      >
-        {STR.session.backHome}
-      </Link>
-    </div>
+    <PageHeader
+      title={isDaily ? STR.session.dailyTitle : STR.training.title}
+      actions={
+        <Link href={ROUTES.home} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
+          {STR.session.backHome}
+        </Link>
+      }
+    />
   );
 }
 
@@ -224,7 +214,7 @@ function TrainingHubBody() {
 
 function DailySessionBody({ themeId }: { themeId: string | null }) {
   if (!themeId) {
-    return <p className="max-w-xl text-sm text-ink-muted">{STR.daily.missing}</p>;
+    return <p className="max-w-xl text-sm text-ink-2">{STR.daily.missing}</p>;
   }
   return <DailyTrainer themeId={themeId} />;
 }
@@ -243,7 +233,7 @@ export function TrainingRoomPage() {
   const themeId = params.get('themeId');
 
   return (
-    <div className="flex flex-col gap-6 py-4 sm:py-6">
+    <div className="flex flex-col gap-6">
       <TrainingRoomHeader isDaily={isDaily} />
       <TrainingRoomBody isDaily={isDaily} themeId={themeId} />
     </div>

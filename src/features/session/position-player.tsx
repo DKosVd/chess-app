@@ -25,15 +25,19 @@ function PositionHeader({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="font-mono text-xs tracking-[0.18em] text-ink-faint uppercase">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+          {position.questionTitle}
+        </h2>
+        <span className="figure text-[13px] text-ink-3">
+          {index + 1} / {total}
+        </span>
+      </div>
+      <p className="text-[13px] text-ink-3">
         {position.topic} · {position.category}
       </p>
-      <h2 className="text-lg font-semibold tracking-tight text-ink">{position.questionTitle}</h2>
-      <p className="tabular text-xs text-ink-faint">
-        {index + 1} / {total}
-      </p>
       {position.questionDescription && (
-        <p className="mt-1 text-sm text-ink-muted">{position.questionDescription}</p>
+        <p className="mt-1 max-w-[68ch] text-sm text-ink-2">{position.questionDescription}</p>
       )}
     </div>
   );
@@ -97,7 +101,7 @@ function PositionBoardBody({
         {!pending ? (
           <>
             {feedback === 'wrong' && (
-              <p role="alert" className="text-sm text-danger">
+              <p role="alert" className="text-sm text-miss">
                 {STR.session.wrongText}
               </p>
             )}
@@ -115,19 +119,19 @@ function PositionBoardBody({
           <>
             <p
               className={cn(
-                'rounded-md border border-border-strong px-3 py-2 text-sm font-medium bg-success/10 text-success',
+                'rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good',
               )}
             >
               {STR.session.solvedText}
             </p>
             
             {allowEngine ? (
-              <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-muted select-none">
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
                 <input
                   type="checkbox"
                   checked={engineOn}
                   onChange={toggleEngine}
-                  className="h-4 w-4 accent-primary"
+                  className="size-4 accent-accent"
                 />
                 {STR.session.engineToggle}
               </label>
@@ -150,7 +154,7 @@ function PositionBoardBody({
         ) : (
           <p
             className={cn(
-              'rounded-md border border-border-strong px-3 py-2 text-sm font-medium text-ink-muted',
+              'rounded-md border border-border bg-surface-2 px-3 py-2 text-sm font-medium text-ink-2',
             )}
           >
             {STR.session.skippedText}
@@ -205,7 +209,7 @@ export function PositionPlayer({
   if (isError && !position) {
     return (
       <div className="flex flex-col items-start gap-4">
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-miss">
           {STR.session.loadError}
         </p>
         <Button variant="outline" size="sm" onClick={() => void refetch()}>

@@ -1,6 +1,6 @@
+import { ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { drillKindHref, IMPLEMENTED_DRILL_KINDS } from './constants';
 import { resetDrillSettings } from './drill-settings';
@@ -21,7 +21,7 @@ function DrillPanelBody() {
   const ratings = useDrillRatings();
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-0.5">
       {IMPLEMENTED_DRILL_KINDS.map((kind) => (
         <li key={kind}>
           <Link
@@ -29,24 +29,21 @@ function DrillPanelBody() {
             
             
             onClick={resetDrillSettings}
-            className={cn(
-              'group flex items-center gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2 transition-colors',
-              'hover:border-border-strong hover:bg-surface-2',
-            )}
+            className="group flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors hover:bg-surface-2"
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-sm font-medium text-ink">{STR.drills.kinds[kind]}</span>
-              <span className="truncate text-xs text-ink-faint">{STR.drills.kindHints[kind]}</span>
+              <span className="truncate text-[13px] text-ink-3">{STR.drills.kindHints[kind]}</span>
             </span>
             {ratings[kind] !== undefined ? (
-              <span className="tabular shrink-0 text-xs text-ink-muted">{ratings[kind]}</span>
+              <span className="figure shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">
+                {ratings[kind]}
+              </span>
             ) : null}
-            <span
-              aria-hidden
-              className="shrink-0 text-sm text-ink-faint transition-transform group-hover:translate-x-0.5"
-            >
-              →
-            </span>
+            <ChevronRight
+              aria-hidden="true"
+              className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
+            />
           </Link>
         </li>
       ))}
@@ -57,7 +54,7 @@ function DrillPanelBody() {
 
 export function DrillPanel() {
   return (
-    <Card className="max-w-lg">
+    <Card>
       <DrillPanelHeader />
       <CardContent>
         <DrillPanelBody />

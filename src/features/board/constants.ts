@@ -3,9 +3,9 @@ import type { CSSProperties } from 'react';
 
 
 
-export const BOARD_LIGHT_SQUARE = '#dde3ea';
+export const BOARD_LIGHT_SQUARE = '#e3e7ec';
 
-export const BOARD_DARK_SQUARE = '#3a4452';
+export const BOARD_DARK_SQUARE = '#7b8794';
 
 
 const NOTATION_BASE: CSSProperties = {
@@ -42,23 +42,23 @@ export const NOTATION: {
 
 export const HIGHLIGHT = {
   
-  selected: 'rgba(127, 167, 220, 0.9)',
+  selected: 'rgba(79, 124, 255, 0.38)',
   
-  target: 'rgba(83, 179, 131, 0.45)',
+  target: 'rgba(15, 138, 95, 0.45)',
   
-  dot: 'rgba(83, 179, 131, 0.55)',
+  dot: 'rgba(15, 138, 95, 0.55)',
   
-  check: 'rgba(224, 96, 90, 0.85)',
+  check: 'rgba(207, 59, 50, 0.85)',
 } as const;
 
 
 export const ARROW_COLORS = {
   
-  primary: '#d9a441',
+  primary: '#e0a24a',
   
-  success: '#53b383',
+  success: '#3ecf8e',
   
-  danger: '#e0605a',
+  danger: '#f2555a',
   
   info: '#7fa7dc',
   

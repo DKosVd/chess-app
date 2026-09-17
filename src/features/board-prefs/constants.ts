@@ -9,7 +9,10 @@ export { DEFAULT_BOARD_PREFS };
 
 
 export const BOARD_THEMES: Record<BoardThemeId, { light: string; dark: string }> = {
+  
   slate: { light: BOARD_LIGHT_SQUARE, dark: BOARD_DARK_SQUARE },
-  emerald: { light: '#eaecd9', dark: '#6b8f4e' },
-  amber: { light: '#f0d9b5', dark: '#b58863' },
+  
+  emerald: { light: '#ebecd0', dark: '#739552' },
+  
+  amber: { light: '#eef1f5', dark: '#2f3a46' },
 };
