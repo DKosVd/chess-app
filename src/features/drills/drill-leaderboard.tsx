@@ -23,7 +23,7 @@ function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: 
   if (query.isError) {
     return (
       <p role="alert" className="text-sm text-miss">
-        {STR.drills.errorLoad}
+        {STR.drills.leaderboardError}
       </p>
     );
   }
