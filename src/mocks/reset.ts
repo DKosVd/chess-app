@@ -2,6 +2,7 @@ import { resetAuthState } from './handlers/auth';
 import { resetBillingState } from './state/billing';
 import { resetChallengeState } from './state/challenge';
 import { resetDrillState } from './state/drills';
+import { resetPlanState } from './state/plan';
 import { resetProgressState } from './state/progress';
 import { resetRatingState } from './state/rating';
 import { resetReviewState } from './state/review';
@@ -13,6 +14,7 @@ export function resetMockState(): void {
   resetBillingState();
   resetChallengeState();
   resetDrillState();
+  resetPlanState();
   resetProgressState();
   resetRatingState();
   resetReviewState();

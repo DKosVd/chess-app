@@ -4,7 +4,7 @@ import { challengeApi, type ChallengeAttempt } from '@/api/challenge';
 import { ApiError } from '@/lib/api';
 import {
   CHALLENGE_MAX_ERRORS,
-  CHALLENGE_TIME_LIMIT_SECONDS,
+  CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS,
   type ChallengeFinishReason,
   type ChallengePuzzleDetail,
   type ChallengePuzzleResult,
@@ -66,9 +66,7 @@ export function useChallenge(userId: string | undefined) {
   
   
   
-  const timeLimit = setData?.timeLimitSeconds
-    ? Math.max(setData.timeLimitSeconds, CHALLENGE_TIME_LIMIT_SECONDS)
-    : CHALLENGE_TIME_LIMIT_SECONDS;
+  const timeLimit = setData?.timeLimitSeconds ?? CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS;
   const setDate = setData?.date ?? null;
   const errorStatus = setQuery.error instanceof ApiError ? setQuery.error.status : undefined;
 

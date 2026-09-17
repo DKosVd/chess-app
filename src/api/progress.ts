@@ -32,7 +32,16 @@ export interface ProgressSnapshot {
   trainingRating: number;
   ratedPositionsCount: number;
   masteredCount: number;
+  
   dueReviewCount: number;
+  
+  duePlayNowCount: number;
+  
+  learningPlayNowCount: number;
+  
+  dueCount: number;
+  
+  learningCount: number;
   
   history: DailyRatingChange[];
   

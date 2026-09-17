@@ -1,4 +1,5 @@
 import type { DailyRatingChange, ProgressSnapshot } from '@/api/progress';
+import type { ReviewCounts } from '@/api/review';
 import type { SessionAttempt } from '@/api/session';
 
 
@@ -50,6 +51,10 @@ function snapshot(over: Partial<Snapshot> & Pick<Snapshot, 'trainingRating'>): S
     streak: 0,
     masteredCount: 0,
     dueReviewCount: 0,
+    duePlayNowCount: 0,
+    learningPlayNowCount: 0,
+    dueCount: 0,
+    learningCount: 0,
     ratedPositionsCount: history.length,
     history,
     ...over,
@@ -65,6 +70,10 @@ const INITIAL: Record<string, Snapshot> = {
     trainingDays30: 18,
     masteredCount: 12,
     dueReviewCount: 2,
+    duePlayNowCount: 2,
+    learningPlayNowCount: 0,
+    dueCount: 2,
+    learningCount: 1,
   }),
   
   '33333333-3333-4333-8333-333333333333': snapshot({
@@ -83,6 +92,10 @@ const INITIAL: Record<string, Snapshot> = {
     trainingDays30: 16,
     masteredCount: 9,
     dueReviewCount: 1,
+    duePlayNowCount: 1,
+    learningPlayNowCount: 0,
+    dueCount: 1,
+    learningCount: 1,
   }),
 };
 
@@ -107,6 +120,10 @@ function fallback(): Snapshot {
     trainingDays30: 0,
     masteredCount: 0,
     dueReviewCount: 0,
+    duePlayNowCount: 0,
+    learningPlayNowCount: 0,
+    dueCount: 0,
+    learningCount: 0,
     ratedPositionsCount: 0,
     history: [],
   };
@@ -117,9 +134,13 @@ export function getProgressSnapshot(userId: string | null): Snapshot {
 }
 
 
-export function setDueReviewCount(userId: string, count: number): void {
+export function setReviewCounts(userId: string, counts: ReviewCounts): void {
   const current = state[userId] ? structuredClone(state[userId]) : fallback();
-  current.dueReviewCount = count;
+  current.duePlayNowCount = counts.duePlayNowCount;
+  current.learningPlayNowCount = counts.learningPlayNowCount;
+  current.dueCount = counts.dueCount;
+  current.learningCount = counts.learningCount;
+  current.dueReviewCount = counts.duePlayNowCount + counts.learningPlayNowCount;
   state[userId] = current;
 }
 

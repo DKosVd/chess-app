@@ -81,7 +81,7 @@ export function todayChallengeSet(): ChallengeSet {
   return {
     date: localDate(),
     puzzles: PUZZLES,
-    timeLimitSeconds: 600,
+    timeLimitSeconds: 180,
   };
 }
 

@@ -1,100 +1,115 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
-import { sessionApi } from '@/api/session';
-import { dailyPlanApi } from '@/api/daily-plan';
-import { HTTP_STATUS } from '@/constants';
-import { ApiError } from '@/lib/api';
+import { dailyPlanApi, type DailyPlanBlock } from '@/api/daily-plan';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { PositionPlayer } from '@/features/session/position-player';
 import type { SolvedAttempt } from '@/features/session/position-solver';
 import { dailyPlanKeys } from './queries';
+import { useDailyPlan } from './use-daily-plan';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-type DailyPhase = 'dealing' | 'playing' | 'submitted' | 'ended';
+
+type DailyPhase = 'idle' | 'sending' | 'sent';
+
+
+function openCardId(block: DailyPlanBlock | null): string | null {
+  if (!block) return null;
+  const done = new Set(block.completedPositionIds);
+  return block.positions.find((position) => !done.has(position.id))?.id ?? null;
+}
+
+
+function DailyNotice({
+  text,
+  onRetry,
+  onBack,
+}: {
+  text: string;
+  onRetry: () => void;
+  onBack: () => void;
+}) {
+  return (
+    <div className="flex max-w-xl flex-col items-start gap-4">
+      <p role="alert" className="text-sm text-miss">
+        {text}
+      </p>
+      <div className="flex items-center gap-3">
+        <Button variant="outline" size="sm" type="button" onClick={onRetry}>
+          {STR.common.retry}
+        </Button>
+        <Button size="sm" type="button" onClick={onBack}>
+          {STR.daily.backToPlan}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 
 function DailyTrainerBody({ themeId }: { themeId: string }) {
   const userId = useAuthStore((s) => s.user?.id);
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
+  const plan = useDailyPlan(userId);
 
-  const [phase, setPhase] = useState<DailyPhase>('dealing');
-  const [positionId, setPositionId] = useState<string | null>(null);
+  const [phase, setPhase] = useState<DailyPhase>('idle');
   const [error, setError] = useState<string | null>(null);
-  const frozenRef = useRef(false);
 
-  const deal = useCallback(async () => {
-    setError(null);
-    setPhase('dealing');
-    try {
-      
-      if (!frozenRef.current) {
-        frozenRef.current = true;
-        await sessionApi.startDailySession().catch(() => {
-          
-        });
-      }
-      const task = await dailyPlanApi.next(themeId);
-      setPositionId(task.position.id);
-      setPhase('playing');
-    } catch (err) {
-      const quotaDone = err instanceof ApiError && err.status === HTTP_STATUS.BAD_REQUEST;
-      setError(quotaDone ? STR.daily.themeDone : STR.daily.errorText);
-      setPhase('ended');
-    }
-  }, [themeId]);
-
-  useEffect(() => {
-    void deal();
-  }, [deal]);
+  const block = plan.data?.blocks.find((candidate) => candidate.themeId === themeId) ?? null;
+  const positionId = openCardId(block);
 
   const submit = useCallback(
     async (attempt: SolvedAttempt) => {
-      const id = positionId;
-      if (!id) return;
+      if (!positionId) return;
       setError(null);
-      setPhase('dealing'); 
+      setPhase('sending');
       try {
-        await dailyPlanApi.recordAttempt({ positionId: id, ...attempt });
+        await dailyPlanApi.recordAttempt({ positionId, ...attempt });
+        
         if (userId) {
           await queryClient.invalidateQueries({
             queryKey: dailyPlanKeys.detail(userId),
           });
         }
-        setPhase('submitted');
       } catch {
         setError(STR.daily.attemptError);
-        setPhase('submitted');
       }
+      setPhase('sent');
     },
     [positionId, userId, queryClient],
   );
 
-  if (phase === 'dealing') return <RouteLoading />;
+  if (plan.isLoading) return <RouteLoading />;
 
-  if (phase === 'ended') {
+  
+  if (plan.isError || !block) {
     return (
-      <div className="flex max-w-xl flex-col items-start gap-4">
-        <p role="alert" className="text-sm text-miss">
-          {error ?? STR.daily.errorText}
-        </p>
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" type="button" onClick={() => void deal()}>
-            {STR.common.retry}
-          </Button>
-          <Button size="sm" type="button" onClick={() => navigate(ROUTES.home)}>
-            {STR.daily.backToPlan}
-          </Button>
-        </div>
-      </div>
+      <DailyNotice
+        text={plan.isError ? STR.daily.errorText : STR.daily.missing}
+        onRetry={() => void plan.refetch()}
+        onBack={() => navigate(ROUTES.home)}
+      />
     );
   }
 
-  if (phase === 'playing' && positionId) {
+  if (phase === 'sending') return <RouteLoading />;
+
+  
+  if (!positionId) {
+    return (
+      <DailyNotice
+        text={error ?? STR.daily.themeDone}
+        onRetry={() => void plan.refetch()}
+        onBack={() => navigate(ROUTES.home)}
+      />
+    );
+  }
+
+  if (phase !== 'sent') {
     return (
       <PositionPlayer
         key={positionId}
@@ -121,7 +136,7 @@ function DailyTrainerBody({ themeId }: { themeId: string }) {
         </p>
       ) : null}
       <div className="flex items-center gap-3">
-        <Button size="sm" type="button" onClick={() => void deal()}>
+        <Button size="sm" type="button" onClick={() => setPhase('idle')}>
           {STR.daily.nextTask}
         </Button>
         <Button variant="outline" size="sm" type="button" onClick={() => navigate(ROUTES.home)}>

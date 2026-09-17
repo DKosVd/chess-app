@@ -4,7 +4,7 @@ import { STR } from '@/ui/strings';
 
 
 
-export const CHALLENGE_TIME_LIMIT_SECONDS = 600;
+export const CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS = 180;
 
 
 export const CHALLENGE_MAX_ERRORS = 3;

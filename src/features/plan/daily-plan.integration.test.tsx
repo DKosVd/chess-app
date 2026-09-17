@@ -2,12 +2,15 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import type { DailyPlan } from '@/api/daily-plan';
 import type { SessionAttempt } from '@/api/session';
 import { HTTP_STATUS } from '@/constants';
 import { DEMO_POSITIONS } from '@/mocks/data/positions';
+import { getDailyPlan, recordPlanAttempt } from '@/mocks/state/plan';
 import { longDate } from '@/lib/format-date';
 import { ROUTES } from '@/routes';
 import { playMoveAndWait } from '@/test/board';
+import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
@@ -15,7 +18,10 @@ import { STR } from '@/ui/strings';
 
 
 const DAILY = STR.daily;
+
+const THEME_ID = 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2cd';
 const TASK = DEMO_POSITIONS[0] as { id: string; questionTitle: string };
+const NEXT_TASK = DEMO_POSITIONS[1] as { id: string; questionTitle: string };
 
 
 function todayIso(): string {
@@ -27,8 +33,7 @@ function todayIso(): string {
 
 
 async function openTrainer() {
-  const themeId = 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2cd';
-  await renderApp(`${ROUTES.trainingRoom}?mode=daily&themeId=${themeId}`);
+  await renderApp(`${ROUTES.trainingRoom}?mode=daily&themeId=${THEME_ID}`);
   await screen.findByText(TASK.questionTitle);
 }
 
@@ -37,11 +42,25 @@ function captureAttempt(): { current: SessionAttempt | null } {
   const captured = { current: null as SessionAttempt | null };
   server.use(
     http.post('/api/v1/attempts', async ({ request }) => {
-      captured.current = (await request.json()) as SessionAttempt;
-      return HttpResponse.json({});
+      const body = (await request.json()) as SessionAttempt;
+      captured.current = body;
+      return HttpResponse.json(recordPlanAttempt(PERSONAS.lite.userId, body));
     }),
   );
   return captured;
+}
+
+
+function planWithClosedTheme(): DailyPlan {
+  const plan = getDailyPlan(PERSONAS.lite.userId);
+  return {
+    ...plan,
+    blocks: plan.blocks.map((block) => ({
+      ...block,
+      done: block.coreCount,
+      completedPositionIds: block.positionIds,
+    })),
+  };
 }
 
 describe('План дня: оглавление на главной', () => {
@@ -61,7 +80,7 @@ describe('План дня: оглавление на главной', () => {
 
     
     const themeLink = await screen.findByRole('link', { name: 'Тактика' });
-    expect(themeLink).toHaveTextContent('0/1');
+    expect(themeLink).toHaveTextContent('0/2');
     expect(screen.getByText(/^0\/\d+ позиций$/)).toBeInTheDocument();
 
     
@@ -95,19 +114,15 @@ describe('План дня: тренер темы', () => {
     
     expect(await screen.findByText(DAILY.sentText)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: DAILY.nextTask }));
-    expect(await screen.findByText(TASK.questionTitle)).toBeInTheDocument();
+    expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
   });
 
-  it('исчерпанная квота объясняется, а не выглядит ошибкой', async () => {
+  it('выбранная квота темы объясняется, а не выглядит ошибкой', async () => {
     
-    server.use(
-      http.get('/api/v1/tasks/next', () =>
-        HttpResponse.json({ detail: 'Quota done' }, { status: HTTP_STATUS.BAD_REQUEST }),
-      ),
-    );
+    server.use(http.get('/api/v1/plans/daily', () => HttpResponse.json(planWithClosedTheme())));
 
     
-    await renderApp(`${ROUTES.trainingRoom}?mode=daily&themeId=tactics`);
+    await renderApp(`${ROUTES.trainingRoom}?mode=daily&themeId=${THEME_ID}`);
 
     
     expect(await screen.findByRole('alert')).toHaveTextContent(DAILY.themeDone);

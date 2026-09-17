@@ -9,6 +9,8 @@ export interface DailyPlanBlock {
   
   themeCode: string;
   positionIds: string[];
+  
+  positions: Position[];
   coreCount: number;
   
   done: number;
@@ -33,23 +35,10 @@ export interface DailyPlan {
   completedPositionIds: string[];
 }
 
-
-export interface NextTaskResponse {
-  themeId: string;
-  themeCode: string;
-  themeName: string;
-  position: Position;
-}
-
 export const dailyPlanApi = {
   
   async get(): Promise<DailyPlan> {
     return request<DailyPlan>('/plans/daily');
-  },
-
-  
-  async next(themeId: string): Promise<NextTaskResponse> {
-    return request<NextTaskResponse>(`/tasks/next?themeId=${encodeURIComponent(themeId)}`);
   },
 
   

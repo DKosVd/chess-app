@@ -4,7 +4,11 @@ import { ROUTES } from '@/routes';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
-import { CHALLENGE_MAX_ERRORS, CHALLENGE_TIME_LIMIT_SECONDS, scoreLabel } from './constants';
+import {
+  CHALLENGE_MAX_ERRORS,
+  CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS,
+  scoreLabel,
+} from './constants';
 
 
 
@@ -127,7 +131,7 @@ describe('Челлендж: прохождение', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
 
     
-    await advanceTimers(CHALLENGE_TIME_LIMIT_SECONDS * 1000);
+    await advanceTimers(CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS * 1000);
     vi.useRealTimers();
 
     

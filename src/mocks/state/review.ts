@@ -7,7 +7,7 @@ import type { Session, SessionAttempt } from '@/api/session';
 import { DEMO_DRILLS } from '@/mocks/data/drills';
 import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { registerSessionEffect, createSession } from './sessions';
-import { setDueReviewCount } from './progress';
+import { setReviewCounts } from './progress';
 
 
 
@@ -242,8 +242,9 @@ function duePositionIds(records: UserReviews): string[] {
     .map(([id]) => id);
 }
 
-function syncDueCount(userId: string, records: UserReviews): void {
-  setDueReviewCount(userId, duePositionIds(records).length);
+
+function syncReviewCounts(userId: string): void {
+  setReviewCounts(userId, reviewCounts(userId));
 }
 
 
@@ -291,7 +292,7 @@ function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]):
       rec.nextReviewAt = isoDaysFromNow(1);
     }
   }
-  syncDueCount(userId, records);
+  syncReviewCounts(userId);
 }
 
 
@@ -341,6 +342,6 @@ export function toggleFavorite(userId: string, positionId: string): ReviewItem {
   }
   const rec = records[positionId];
   rec.savedByUser = !rec.savedByUser;
-  syncDueCount(userId, records);
+  syncReviewCounts(userId);
   return toItem(positionId, rec);
 }
