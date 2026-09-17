@@ -57,8 +57,8 @@ export interface DrillSolver {
 function expectedUcis(item: DrillItem): Set<string> {
   const fen = item.fen ?? '';
   const ucis = new Set<string>();
-  if (item.kind === 'STORM' && item.topMove) {
-    const uci = sanToUci(fen, item.topMove);
+  if (item.kind === 'INTUITION' && item.topMove) {
+    const uci = item.topMove.uci ?? sanToUci(fen, item.topMove.san);
     if (uci) ucis.add(uci);
   }
   if (item.kind === 'QUIET') {

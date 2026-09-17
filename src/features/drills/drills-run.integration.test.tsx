@@ -43,10 +43,10 @@ function historyNumbers(): string[] {
     .map((node) => node.textContent ?? '');
 }
 
-describe('Дриллы: STORM — один лучший ход', () => {
+describe('Дриллы: INTUITION — один лучший ход', () => {
   it('засчитывает эталонный ход и показывает разбор', async () => {
     
-    await renderApp(drillRunHref('STORM', 'single'));
+    await renderApp(drillRunHref('INTUITION', 'single'));
     await waitForBoard();
 
     
@@ -59,7 +59,7 @@ describe('Дриллы: STORM — один лучший ход', () => {
 
   it('на неверный ход без движка не пишет «ошибка», а показывает расхождение', async () => {
     
-    await renderApp(drillRunHref('STORM', 'single'));
+    await renderApp(drillRunHref('INTUITION', 'single'));
     await waitForBoard();
 
     
@@ -76,7 +76,7 @@ describe('Дриллы: STORM — один лучший ход', () => {
   it('ведёт к следующей карточке кнопкой «Дальше»', async () => {
     
     const user = userEvent.setup();
-    await renderApp(drillRunHref('STORM', 'single'));
+    await renderApp(drillRunHref('INTUITION', 'single'));
     await waitForBoard();
     playMove('a1', 'a8');
 
@@ -155,7 +155,7 @@ describe('Дриллы: EVAL — оценка позиции', () => {
 describe('Дриллы: спринт', () => {
   it('«Завершить» закрывает прогон и показывает итог по пройденному', async () => {
     
-    await renderApp(drillRunHref('STORM', 'storm'));
+    await renderApp(drillRunHref('INTUITION', 'storm'));
     await waitForBoard();
     playMove('a1', 'a8');
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.correct);
@@ -188,7 +188,7 @@ describe('Дриллы: спринт', () => {
 
   it('«Завершить» без пройденных карточек возвращает в список заданий', async () => {
     
-    await renderApp(drillRunHref('STORM', 'storm'));
+    await renderApp(drillRunHref('INTUITION', 'storm'));
     await waitForBoard();
 
     
@@ -202,7 +202,7 @@ describe('Дриллы: спринт', () => {
   it('считает верные и ошибки и сдаёт результат дня', async () => {
     
     const user = userEvent.setup();
-    await renderApp(drillRunHref('STORM', 'storm'));
+    await renderApp(drillRunHref('INTUITION', 'storm'));
     await waitForBoard();
 
     
@@ -238,7 +238,7 @@ describe('Дриллы: хаб', () => {
     await renderApp(ROUTES.trainingRoom);
 
     
-    expect(await screen.findByText(STR.drills.kinds.STORM)).toBeInTheDocument();
+    expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.kinds.GUESS)).toBeInTheDocument();
   });
 });

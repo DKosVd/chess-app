@@ -32,7 +32,7 @@ auth-store тира нет и не должно быть. Смена тира в
 |---|---|---|---|---|
 | Главная | быстрый тренинг + прогресс/стрик + недельный отчёт + pin онбординга | daily plan (хаб) + карточка «Ревью» | то же | `pages/home-page.tsx` (`isLite ? <PlanCard/> : <QuickTrainCard/>`) |
 | Тренинг-рум: категории | только `TACTICS`, `ENDGAME` | все: `TACTICS`, `CALCULATION`, `STRATEGY`, `DEFENSE`, `ENDGAME` | все | `pages/training-room-page.tsx` (`FREE_TRAINING_CATEGORIES`) |
-| Дриллы (STORM / QUIET / EVAL / GUESS) | доступны | доступны | доступны | ограничения по тиру нет — проверок в коде нет |
+| Дриллы (INTUITION / QUIET / EVAL / GUESS) | доступны | доступны | доступны | ограничения по тиру нет — проверок в коде нет |
 | Ревью (due-позиции, фильтры, избранное) | **нет пункта в меню**, по прямой ссылке — мягкий гейт «Полный разбор — на LITE» | полный доступ | полный доступ | `features/access/constants.ts` (`FEATURE_ACCESS.review`), `features/review/review-lite-gate.tsx` |
 | Челлендж дня + лидерборд | **нет пункта в меню**, по прямой ссылке — мягкий гейт | полный доступ | полный доступ | `FEATURE_ACCESS.challenge`, `pages/challenge-page.tsx` |
 | Каталог: курсы | только без флага `premium` | все курсы | все | `features/catalog/use-catalog.ts` (`isPremiumVisible`), `pages/course-page.tsx` |

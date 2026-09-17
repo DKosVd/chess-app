@@ -226,7 +226,7 @@ describe('Статистика: неделя и режимы', () => {
 
     
     expect(await screen.findByText(STR.stats.modesTitle)).toBeInTheDocument();
-    expect(screen.getByText(STR.drills.kinds.STORM)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
     expect(screen.getByText(STR.stats.puzzleTitle)).toBeInTheDocument();
   });
 

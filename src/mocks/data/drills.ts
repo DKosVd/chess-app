@@ -33,34 +33,34 @@ const GAME_QGD: DrillGame = {
 };
 
 
-const STORM_ITEMS: DrillItem[] = [
+const INTUITION_ITEMS: DrillItem[] = [
   {
     id: 'd1000000-0000-4000-8000-000000000001',
-    kind: 'STORM',
+    kind: 'INTUITION',
     rating: 1500,
     fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',
     colorToMove: 'w',
-    topMove: 'Ra8#',
+    topMove: { san: 'Ra8#', evaluation: 100, uci: 'a1a8' },
     evaluation: 10000,
     game: GAME_RUY,
   },
   {
     id: 'd1000000-0000-4000-8000-000000000002',
-    kind: 'STORM',
+    kind: 'INTUITION',
     rating: 1500,
     fen: 'r3k2r/pp3ppp/8/8/8/8/PP3PPP/R3K2R w KQkq - 0 1',
     colorToMove: 'w',
-    topMove: 'O-O',
+    topMove: { san: 'O-O', evaluation: 0.2, uci: 'e1g1' },
     evaluation: 20,
     game: GAME_QGD,
   },
   {
     id: 'd1000000-0000-4000-8000-000000000003',
-    kind: 'STORM',
+    kind: 'INTUITION',
     rating: 1500,
     fen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1',
     colorToMove: 'w',
-    topMove: 'e4',
+    topMove: { san: 'e4', evaluation: 0, uci: 'e2e4' },
     evaluation: 0,
   },
 ];
@@ -173,7 +173,7 @@ const GUESS_ITEMS: DrillItem[] = [
 ];
 
 export const DEMO_DRILLS: DrillItem[] = [
-  ...STORM_ITEMS,
+  ...INTUITION_ITEMS,
   ...QUIET_ITEMS,
   ...EVAL_ITEMS,
   ...GUESS_ITEMS,

@@ -29,7 +29,7 @@ export function DrillSolution({
   
   engineAssessment?: { bestUci: string | null; scoreCp: number | null } | null;
 }) {
-  if (item.kind === 'STORM') {
+  if (item.kind === 'INTUITION') {
     if (!item.topMove) return null;
     const fen = item.fen ?? '';
     const playedSan = answer.playedUci ? uciToSan(fen, answer.playedUci) : null;
@@ -73,7 +73,7 @@ export function DrillSolution({
           </p>
         ) : null}
         <p className="text-sm text-ink-2">
-          {STR.drills.expected}: <span className="font-mono text-ink">{item.topMove}</span>
+          {STR.drills.expected}: <span className="font-mono text-ink">{item.topMove.san}</span>
           {item.evaluation != null ? (
             <span className="figure text-xs text-ink-3"> {formatEvaluation(item.evaluation)}</span>
           ) : null}
