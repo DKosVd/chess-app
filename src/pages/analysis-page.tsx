@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { FlipHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EnginePanel } from '@/features/analysis/engine-panel';
 import { EvalBarVertical } from '@/features/analysis/eval-bar';
@@ -14,14 +15,7 @@ import { STR } from '@/ui/strings';
 
 
 function AnalysisHeader() {
-  return (
-    <div className="max-w-2xl">
-      <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-        {STR.analysisBoard.title}
-      </h2>
-      <p className="mt-2 text-sm text-ink-muted">{STR.analysisBoard.lead}</p>
-    </div>
-  );
+  return <PageHeader title={STR.analysisBoard.title} description={STR.analysisBoard.lead} />;
 }
 
 

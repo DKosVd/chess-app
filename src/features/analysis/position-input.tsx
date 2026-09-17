@@ -10,7 +10,7 @@ import type { AnalysisPosition } from './use-analysis-position';
 
 
 
-const LABEL_CLASS = 'font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase';
+const LABEL_CLASS = 'font-mono text-[11px] font-medium tracking-[0.06em] text-ink-3 uppercase';
 
 const FEN_FIELD_ID = 'analysis-fen-field';
 const PGN_FIELD_ID = 'analysis-pgn-field';

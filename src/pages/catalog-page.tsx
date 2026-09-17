@@ -1,6 +1,8 @@
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Meter } from '@/components/ui/meter';
+import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useAccess } from '@/features/access/use-access';
@@ -20,14 +22,7 @@ import { STR } from '@/ui/strings';
 
 
 function CatalogHeader() {
-  return (
-    <div className="max-w-2xl">
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-        {STR.catalog.title}
-      </h1>
-      <p className="mt-2 text-sm text-ink-muted">{STR.catalog.lead}</p>
-    </div>
-  );
+  return <PageHeader title={STR.catalog.title} description={STR.catalog.lead} />;
 }
 
 
@@ -49,7 +44,7 @@ function CatalogTabBar({
     <div
       role="tablist"
       aria-label={STR.catalog.tabsAria}
-      className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface-2/40 p-1"
+      className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface-2 p-1"
     >
       {CATALOG_TABS.map((tab) => (
         <button
@@ -60,7 +55,9 @@ function CatalogTabBar({
           onClick={() => onChange(tab.id)}
           className={cn(
             'rounded-md px-4 py-1.5 text-sm font-medium transition-colors',
-            active === tab.id ? 'bg-primary text-ink-on-primary' : 'text-ink-muted hover:text-ink',
+            active === tab.id
+              ? 'bg-surface text-ink shadow-[var(--shadow-1)]'
+              : 'text-ink-2 hover:text-ink',
           )}
         >
           {tab.label}
@@ -81,32 +78,24 @@ function CourseCardItem({ course }: { course: CourseCard }) {
     <Card className="flex flex-col">
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+          <span className="rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[12px] font-medium text-accent">
             {kindLabel}
           </span>
-          <span className="text-xs text-ink-faint">{colorLabel}</span>
+          <span className="text-[13px] text-ink-3">{colorLabel}</span>
         </div>
-        <CardTitle className="mt-2 text-lg">{course.title}</CardTitle>
+        <CardTitle className="mt-2">{course.title}</CardTitle>
         <CardDescription className="line-clamp-2">{course.description}</CardDescription>
       </CardHeader>
       <CardContent className="mt-auto flex flex-col gap-3">
-        <p className="text-xs text-ink-faint">
+        <p className="text-[13px] text-ink-3">
           {course.authorName} · {course.estimatedMinutes} {STR.catalog.card.minutes} ·{' '}
           {course.variationCount} {STR.catalog.card.variations}
         </p>
 
         
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-ink-muted">{STR.catalog.card.trained}</span>
-            <span className="tabular text-ink-faint">{percent}%</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
-            <div
-              className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[13px] text-ink-2">{STR.catalog.card.trained}</span>
+          <Meter percent={percent} label={STR.catalog.card.trained} />
         </div>
 
         <Link

@@ -1,19 +1,13 @@
 import type { Tier } from '@/api/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { useBilling, type BillingViewStatus } from '@/features/billing/use-billing';
 import { STR } from '@/ui/strings';
 
 
 function BillingHeader() {
-  return (
-    <div className="max-w-xl">
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-        {STR.billing.title}
-      </h1>
-      <p className="mt-2 text-sm text-ink-muted">{STR.billing.lead}</p>
-    </div>
-  );
+  return <PageHeader title={STR.billing.title} description={STR.billing.lead} />;
 }
 
 
@@ -24,7 +18,7 @@ function LiteFeatures() {
         <CardTitle className="text-base">{STR.billing.liteTitle}</CardTitle>
       </CardHeader>
       <CardContent>
-        <ul className="flex flex-col gap-2.5 text-sm text-ink-muted">
+        <ul className="flex flex-col gap-2.5 text-sm text-ink-2">
           {STR.billing.liteFeatures.map((feature) => (
             <li key={feature} className="flex items-start gap-2">
               <span

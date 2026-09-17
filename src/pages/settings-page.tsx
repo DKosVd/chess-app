@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES, type BoardThemeId } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { PageHeader } from '@/components/ui/page-header';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -11,14 +12,7 @@ const PREVIEW_FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq 
 
 
 function SettingsHeader() {
-  return (
-    <div className="max-w-xl">
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-        {STR.settings.title}
-      </h1>
-      <p className="mt-2 text-sm text-ink-muted">{STR.settings.lead}</p>
-    </div>
-  );
+  return <PageHeader title={STR.settings.title} description={STR.settings.lead} />;
 }
 
 
