@@ -55,7 +55,7 @@ export function DrillSolution({
               </span>
             ) : null}
             {playedLossCp !== null && playedLossCp > 0 ? (
-              <span className="tabular text-xs text-ink-3">
+              <span className="figure text-xs text-ink-3">
                 {STR.drills.moveLossLabel} −{(playedLossCp / 100).toFixed(2)}
               </span>
             ) : null}
@@ -66,7 +66,7 @@ export function DrillSolution({
             {STR.drills.enginePreferred}:{' '}
             <span className="font-mono text-ink">{engineBestSan}</span>
             {engineAssessment?.scoreCp != null ? (
-              <span className="tabular text-xs text-ink-3">
+              <span className="figure text-xs text-ink-3">
                 {formatEvaluation(engineAssessment.scoreCp)}
               </span>
             ) : null}
@@ -75,7 +75,7 @@ export function DrillSolution({
         <p className="text-sm text-ink-2">
           {STR.drills.expected}: <span className="font-mono text-ink">{item.topMove}</span>
           {item.evaluation != null ? (
-            <span className="tabular text-xs text-ink-3"> {formatEvaluation(item.evaluation)}</span>
+            <span className="figure text-xs text-ink-3"> {formatEvaluation(item.evaluation)}</span>
           ) : null}
         </p>
       </div>
@@ -107,7 +107,7 @@ export function DrillSolution({
                     </span>
                   ) : null}
                 </span>
-                <span className="tabular text-xs text-ink-2">
+                <span className="figure text-xs text-ink-2">
                   {formatEvaluation(move.evaluation)}
                 </span>
               </li>
@@ -138,7 +138,7 @@ export function DrillSolution({
             {STR.drills.evalPicked}:{' '}
             
             {answer.pickedPa != null ? (
-              <span className="tabular text-ink">{formatEvalPa(answer.pickedPa)} · </span>
+              <span className="figure text-ink">{formatEvalPa(answer.pickedPa)} · </span>
             ) : null}
             <span className="font-mono text-ink">{shownPicked?.symbol}</span>{' '}
             <span className="text-xs">
@@ -148,7 +148,7 @@ export function DrillSolution({
         ) : null}
         <p className="text-sm text-ink-2">
           {STR.drills.evalValue}:{' '}
-          <span className="tabular text-ink">
+          <span className="figure text-ink">
             {evalValueLabel(item.evaluation ?? 0, sideToMove)}
           </span>
           {item.bestMove ? (

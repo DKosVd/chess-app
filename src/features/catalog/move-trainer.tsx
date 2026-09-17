@@ -16,7 +16,7 @@ import { STR } from '@/ui/strings';
 function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
   return (
     <div className="flex max-w-xl flex-col gap-1">
-      <h3 className="text-lg font-semibold tracking-tight text-ink">{variation.title}</h3>
+      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{variation.title}</h3>
       {variation.text ? <p className="text-sm text-ink-2">{variation.text}</p> : null}
     </div>
   );

@@ -116,7 +116,7 @@ function CoursesSection() {
   return (
     <div className="flex flex-col gap-4">
       <div className="max-w-2xl">
-        <h2 className="text-lg font-semibold tracking-tight text-ink">
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
           {STR.catalog.coursesTitle}
         </h2>
         <p className="mt-1 text-sm text-ink-2">{STR.catalog.coursesHint}</p>
@@ -198,7 +198,7 @@ function IdeaArchiveCard({ idea, onOpen }: { idea: Idea; onOpen: () => void }) {
     <Card className="flex flex-col">
       <CardHeader>
         <p className="text-xs text-ink-3">{formatIdeaDate(idea.date)}</p>
-        <CardTitle className="mt-1 text-base">{idea.title}</CardTitle>
+        <CardTitle className="mt-1">{idea.title}</CardTitle>
         <CardDescription className="line-clamp-2">{idea.body}</CardDescription>
       </CardHeader>
       <CardContent className="mt-auto">
@@ -246,7 +246,9 @@ function IdeasSection() {
   return (
     <div className="flex flex-col gap-6">
       <div className="max-w-2xl">
-        <h2 className="text-lg font-semibold tracking-tight text-ink">{STR.catalog.ideasTitle}</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+          {STR.catalog.ideasTitle}
+        </h2>
         <p className="mt-1 text-sm text-ink-2">{STR.catalog.ideasHint}</p>
       </div>
 
@@ -300,7 +302,7 @@ function MasterGameCard({ game, onOpen }: { game: MasterGameSummary; onOpen: () 
         <span className="self-start rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
           {game.theme}
         </span>
-        <CardTitle className="mt-2 text-base">{game.title}</CardTitle>
+        <CardTitle className="mt-2">{game.title}</CardTitle>
       </CardHeader>
       <CardContent className="mt-auto flex items-center justify-between gap-3">
         <p className="text-xs text-ink-3">
@@ -345,7 +347,7 @@ function GamesSection() {
   return (
     <div className="flex flex-col gap-4">
       <div className="max-w-2xl">
-        <h2 className="text-lg font-semibold tracking-tight text-ink">
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
           {STR.catalog.masterGamesTitle}
         </h2>
         <p className="mt-1 text-sm text-ink-2">{STR.catalog.masterGamesHint}</p>

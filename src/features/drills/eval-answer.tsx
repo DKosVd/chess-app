@@ -96,7 +96,7 @@ function EvalChoices({
             <span className="text-sm">
               <span className="font-mono">{shown.symbol}</span> {label}
             </span>
-            <span className="tabular font-mono text-[11px] text-ink-3">{shown.rangeLabel}</span>
+            <span className="figure font-mono text-[11px] text-ink-3">{shown.rangeLabel}</span>
           </button>
         );
       })}
@@ -119,7 +119,7 @@ function EvalSliderControl({ control }: { control: EvalAnswerControl }) {
   return (
     <div className="flex flex-col gap-3">
       
-      <p className="tabular min-h-10 text-sm text-ink" aria-live="polite">
+      <p className="figure min-h-10 text-sm text-ink" aria-live="polite">
         {control.valueLabel}
       </p>
       <Slider
@@ -149,7 +149,7 @@ function EvalSliderControl({ control }: { control: EvalAnswerControl }) {
             aria-describedby={control.inputError ? errorId : undefined}
             onChange={(event) => control.setText(event.target.value)}
             onKeyDown={onKeyDown}
-            className="tabular h-9"
+            className="figure h-9"
           />
         </div>
         <Button size="sm" onClick={control.submit} disabled={!control.canSubmit}>

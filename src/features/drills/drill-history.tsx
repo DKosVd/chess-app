@@ -48,7 +48,7 @@ const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry 
       <HistoryPreview fen={entry.item.fen} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="tabular text-xs text-ink-3">
+          <span className="figure text-xs text-ink-3">
             {STR.drills.historyCard} {entry.number}
           </span>
           <span
@@ -56,7 +56,7 @@ const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry 
           >
             {verdict}
           </span>
-          <span className="tabular text-xs text-ink-3">{formatTime(entry.seconds)}</span>
+          <span className="figure text-xs text-ink-3">{formatTime(entry.seconds)}</span>
           
           {entry.item.fen ? (
             <AnalyzeButton
@@ -78,7 +78,9 @@ export function DrillHistory({ entries }: { entries: DrillStormEntry[] }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-lg font-semibold tracking-tight text-ink">{STR.drills.historyTitle}</h3>
+      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        {STR.drills.historyTitle}
+      </h3>
       <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto pr-1">
         {entries.map((entry) => (
           <HistoryRow key={`${entry.number}-${entry.item.id}`} entry={entry} />

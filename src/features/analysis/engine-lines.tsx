@@ -39,7 +39,7 @@ export function EngineLines({
               className="size-1.5 shrink-0 rounded-full"
               style={{ backgroundColor: row.color }}
             />
-            <span className="w-12 shrink-0 font-mono text-xs text-ink-2 tabular">{row.score}</span>
+            <span className="w-12 shrink-0 font-mono text-xs text-ink-2 figure">{row.score}</span>
             
             <span className="min-w-0 truncate font-mono text-xs text-ink">{row.san}</span>
           </button>

@@ -107,7 +107,7 @@ function OnboardingBody() {
                 step={1}
                 placeholder={STR.onboarding.ratingPlaceholder}
                 aria-invalid={ratingError ? true : undefined}
-                className="tabular"
+                className="figure"
                 {...register('reportedRating')}
               />
               {ratingError && <FieldError>{ratingError}</FieldError>}
@@ -139,7 +139,7 @@ function OnboardingBody() {
                 max={RATING_MAX}
                 step={1}
                 placeholder={STR.onboarding.ratingPlaceholder}
-                className="tabular max-w-44"
+                className="figure max-w-44"
                 {...register('targetRating')}
               />
             </div>

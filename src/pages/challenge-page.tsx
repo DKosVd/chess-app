@@ -196,7 +196,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">
-        <p className="tabular text-sm text-ink-3">
+        <p className="figure text-sm text-ink-3">
           {STR.challenge.title} · {puzzleIndex + 1} {STR.challenge.puzzleOf} {total}
         </p>
         {solved && (
@@ -292,7 +292,7 @@ function RunningPanel({
           <span
             role="status"
             aria-label={scoreLabel(correct, errors)}
-            className="tabular text-sm text-ink-2"
+            className="figure text-sm text-ink-2"
           >
             {STR.challenge.runSolved} <span className="font-semibold text-good">{correct}</span>
             <span className="mx-1 text-ink-3">·</span>

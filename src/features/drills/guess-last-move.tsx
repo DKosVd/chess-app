@@ -44,7 +44,7 @@ function MoveLine({ label, san }: { label: string; san: string }) {
   return (
     <div className="flex items-baseline gap-2">
       <dt className="w-24 shrink-0 text-xs text-ink-3">{label}</dt>
-      <dd className="tabular text-base leading-tight font-semibold text-ink">{san}</dd>
+      <dd className="figure text-base leading-tight font-semibold text-ink">{san}</dd>
     </div>
   );
 }

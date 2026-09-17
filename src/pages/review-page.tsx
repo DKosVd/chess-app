@@ -208,7 +208,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
           >
             {STR.review.prevPage}
           </Button>
-          <span className="tabular text-xs text-ink-3">
+          <span className="figure text-xs text-ink-3">
             {panel.page} / {panel.totalPages}
           </span>
           <Button

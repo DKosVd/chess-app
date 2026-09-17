@@ -92,7 +92,7 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
           </p>
           {item.game ? <GameMeta game={item.game} /> : null}
           
-          <p className="tabular text-xs text-ink-3">
+          <p className="figure text-xs text-ink-3">
             {STR.drills.guessProgress}: {run.moveNumber} / {run.totalMoves}
           </p>
           

@@ -11,13 +11,13 @@ export function AccessGate({ title }: { title: string }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="max-w-xl">
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>
         <p className="mt-2 text-sm text-ink-2">{STR.access.lockText}</p>
       </div>
 
       <Card className="max-w-xl border-dashed border-border-strong">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+          <CardTitle className="flex items-center gap-2">
             <Lock aria-hidden className="size-4 text-ink-2" />
             {STR.access.lockTitle}
           </CardTitle>

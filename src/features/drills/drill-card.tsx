@@ -51,7 +51,7 @@ export function DrillCard({
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-72">
-        <p className="tabular text-xs text-ink-3">
+        <p className="figure text-xs text-ink-3">
           {STR.drills.rating}: {item.rating}
         </p>
         {item.game ? <GameMeta game={item.game} /> : null}
@@ -64,7 +64,7 @@ export function DrillCard({
             >
               {verdict.text}
               {answer.score !== undefined && score !== 1 ? (
-                <span className="tabular ml-2 text-xs">
+                <span className="figure ml-2 text-xs">
                   {STR.drills.scoreLabel}: {score.toFixed(1)}
                 </span>
               ) : null}

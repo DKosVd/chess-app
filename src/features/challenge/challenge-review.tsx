@@ -12,7 +12,9 @@ export function ChallengeReviewHeader() {
   return (
     <div className="flex flex-col gap-1">
       
-      <h2 className="text-lg font-semibold tracking-tight text-ink">{STR.challenge.reviewTitle}</h2>
+      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        {STR.challenge.reviewTitle}
+      </h2>
       <p className="text-sm text-ink-2">{STR.challenge.reviewHint}</p>
     </div>
   );
@@ -35,7 +37,7 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
           key={row.key}
           className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm"
         >
-          <span className="tabular text-xs text-ink-3">
+          <span className="figure text-xs text-ink-3">
             {STR.challenge.puzzle} {row.number}
           </span>
           <span

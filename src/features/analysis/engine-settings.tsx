@@ -30,7 +30,7 @@ function Chip({
       aria-label={name ?? label}
       onClick={onClick}
       className={cn(
-        'rounded-md border px-2 py-1 font-mono text-[11px] tabular transition-colors',
+        'rounded-md border px-2 py-1 font-mono text-[11px] figure transition-colors',
         active
           ? 'border-accent bg-accent text-accent-ink'
           : 'border-border-strong bg-surface-3 text-ink-2 hover:text-ink',

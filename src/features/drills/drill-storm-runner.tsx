@@ -36,13 +36,13 @@ function StormTimer({
 
   const elapsed = Math.round((now - startedAt) / 1000);
   if (timeLimitSeconds === null) {
-    return <span className="tabular text-xs text-ink-3">{formatTime(elapsed)}</span>;
+    return <span className="figure text-xs text-ink-3">{formatTime(elapsed)}</span>;
   }
 
   const remaining = Math.max(0, timeLimitSeconds - elapsed);
   const tone = remaining <= 30 ? 'text-miss' : remaining <= 60 ? 'text-hint' : 'text-ink-2';
   return (
-    <span className={cn('tabular text-xs', tone)}>
+    <span className={cn('figure text-xs', tone)}>
       {STR.drills.stormTimeLeft} {formatTime(remaining)}
     </span>
   );
@@ -104,10 +104,10 @@ export function DrillStorm({
             </span>
           ) : null}
           <StormTimer startedAt={storm.startedAt} timeLimitSeconds={storm.timeLimitSeconds} />
-          <span className="tabular text-xs text-good">
+          <span className="figure text-xs text-good">
             {STR.drills.correctShort}: {storm.correct}
           </span>
-          <span className="tabular text-xs text-miss">
+          <span className="figure text-xs text-miss">
             {STR.drills.errorsShort}: {storm.errors}
           </span>
           

@@ -90,7 +90,7 @@ function SettingsBody() {
     <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{STR.settings.previewTitle}</CardTitle>
+          <CardTitle>{STR.settings.previewTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <InteractiveBoard
@@ -106,7 +106,7 @@ function SettingsBody() {
       <div className="flex flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{STR.settings.themeTitle}</CardTitle>
+            <CardTitle>{STR.settings.themeTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="mb-2 text-xs text-ink-3">{STR.settings.themeHint}</p>
@@ -116,7 +116,7 @@ function SettingsBody() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{STR.settings.notationTitle}</CardTitle>
+            <CardTitle>{STR.settings.notationTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <ToggleRow
@@ -130,7 +130,7 @@ function SettingsBody() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{STR.settings.flipTitle}</CardTitle>
+            <CardTitle>{STR.settings.flipTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex gap-2">

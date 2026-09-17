@@ -15,7 +15,7 @@ function LiteFeatures() {
   return (
     <Card className="border-dashed border-border-strong">
       <CardHeader>
-        <CardTitle className="text-base">{STR.billing.liteTitle}</CardTitle>
+        <CardTitle>{STR.billing.liteTitle}</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className="flex flex-col gap-2.5 text-sm text-ink-2">
@@ -54,7 +54,7 @@ function CurrentPlan({
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between gap-2">
-        <CardTitle className="text-base">{STR.billing.currentPlan}</CardTitle>
+        <CardTitle>{STR.billing.currentPlan}</CardTitle>
         {isTrial && (
           <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[11px] font-semibold text-accent">
             {STR.billing.trialBadge}
@@ -67,7 +67,7 @@ function CurrentPlan({
           <span className="font-medium text-ink">{statusTitle}</span> — {statusText}
         </p>
         {isTrial && (
-          <p className="tabular mt-0.5 text-xs text-ink-3">
+          <p className="figure mt-0.5 text-xs text-ink-3">
             {trialDaysLeft} {STR.billing.trialDaysLeft}
           </p>
         )}

@@ -44,7 +44,7 @@ function CounterCard({
       )}
     >
       <dt className="text-xs text-ink-3">{label}</dt>
-      <dd className="tabular flex items-baseline gap-1.5 font-medium">
+      <dd className="figure flex items-baseline gap-1.5 font-medium">
         <span className={cn(!toneClass && 'text-ink')}>{value}</span>
         {shareValue !== undefined ? (
           <span className="text-xs opacity-80">{shareValue} %</span>
@@ -82,7 +82,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
   const evals = evalPair(record);
   return (
     <li className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-2 px-3 py-1.5">
-      <span className="tabular w-20 shrink-0 text-sm text-ink">
+      <span className="figure w-20 shrink-0 text-sm text-ink">
         {record.moveNumber}. {record.userSan}
       </span>
       <span
@@ -90,7 +90,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
       >
         {guessMoveVerdict(record)}
       </span>
-      {loss !== null ? <span className="tabular text-xs text-ink-2">{loss}</span> : null}
+      {loss !== null ? <span className="figure text-xs text-ink-2">{loss}</span> : null}
       {matched !== null ? (
         <span
           className={cn(
@@ -109,13 +109,13 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
         </span>
       ) : null}
       {record.bestSan !== null && record.bestUci !== record.userUci ? (
-        <span className="tabular text-xs text-ink-3">
+        <span className="figure text-xs text-ink-3">
           {STR.drills.guessMovesEngine}: {record.bestSan}
           
           {record.rootCp !== null ? ` ${formatEvaluation(record.rootCp)}` : ''}
         </span>
       ) : null}
-      {evals !== null ? <span className="tabular ml-auto text-xs text-ink-3">{evals}</span> : null}
+      {evals !== null ? <span className="figure ml-auto text-xs text-ink-3">{evals}</span> : null}
       
       <AnalyzeButton
         fen={record.beforeFen}
@@ -138,19 +138,19 @@ function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
           <div className="flex items-baseline gap-1">
             <dt>{STR.drills.guessCleanMoves}</dt>
-            <dd className="tabular text-ink">
+            <dd className="figure text-ink">
               {estimate.cleanMoves} ({estimate.cleanShare} %)
             </dd>
           </div>
           <div className="flex items-baseline gap-1">
             <dt>{STR.drills.guessRatingLoss}</dt>
-            <dd className="tabular text-ink">
+            <dd className="figure text-ink">
               {(estimate.acpl / 100).toFixed(2)} {STR.drills.guessRatingPawns}
             </dd>
           </div>
           <div className="flex items-baseline gap-1">
             <dt>{STR.drills.guessRatingPlayer}</dt>
-            <dd className="tabular text-ink">
+            <dd className="figure text-ink">
               ≈ {estimate.playerBase}
               {estimate.playerElo !== null ? (
                 <span className="text-ink-3">
@@ -187,7 +187,7 @@ export function GuessSummary({
 }) {
   return (
     <section className="flex w-full flex-col gap-4">
-      <h3 className="text-lg font-semibold tracking-tight text-ink">
+      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
         {STR.drills.guessSummaryTitle}
       </h3>
 
