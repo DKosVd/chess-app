@@ -61,6 +61,7 @@ describe('Профиль: снимок сессии', () => {
       showCoordinates: false,
     });
     useProfileStore.getState().patchDrillRating('QUIET', 1400);
+    useProfileStore.getState().patchPuzzleRating(1520);
 
     
     expect(useProfileStore.getState().profile).toBeNull();
@@ -100,6 +101,21 @@ describe('Профиль: снимок сессии', () => {
     expect(useProfileStore.getState().profile?.drills).toEqual([
       { kind: 'INTUITION', rating: 1262, deviation: 350, volatility: 0.06, games: 5 },
     ]);
+  });
+
+  it('попытка пазла обновляет puzzle-рейтинг и считает партию', () => {
+    
+    useProfileStore.getState().setProfile(profileWith({ puzzleRating: 1500, puzzleGames: 3 }));
+
+    
+    useProfileStore.getState().patchPuzzleRating(1512);
+
+    
+    expect(useProfileStore.getState().profile).toMatchObject({
+      puzzleRating: 1512,
+      puzzleGames: 4,
+      trainingRating: 1500,
+    });
   });
 
   it('статус различает «ещё не знаем», «готово» и «не смогли узнать»', () => {
