@@ -1,9 +1,28 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './fonts.css';
 @import './tokens.css';
 
 
 @theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+
+  --color-field: var(--field);
+  --color-field-2: var(--field-2);
+  --color-on-field: var(--on-field);
+
+  --color-pencil: var(--pencil);
+  --color-stamp: var(--stamp);
+
+  
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -29,6 +48,9 @@
 
   --color-ring: var(--ring);
 
+  --font-plate: var(--font-plate);
+  --font-text: var(--font-text);
+  --font-figure: var(--font-figure);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 
@@ -55,32 +77,69 @@
   }
 
   html {
-    color-scheme: dark;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--background);
+    background-color: var(--paper);
     color: var(--ink);
-    font-family: var(--font-sans);
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    
+    font-family: var(--font-plate);
+    font-size: 0.9375rem;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
+  
   ::selection {
-    background-color: rgba(238, 242, 246, 0.25);
-    color: var(--ink);
+    background-color: var(--field);
+    color: var(--on-field);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--field);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
   }
 
   
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  
+  .rounded-full {
+    border-radius: 0;
   }
 }
 
 @layer utilities {
+  
+  .figure {
+    font-family: var(--font-figure);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  
+  .plate {
+    font-family: var(--font-plate);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  
+  .book {
+    font-family: var(--font-text);
+  }
+
   
   .tabular {
     font-variant-numeric: tabular-nums;
@@ -91,14 +150,14 @@
   .eval-bar {
     position: relative;
     overflow: hidden;
-    background-color: var(--background);
+    background-color: var(--paper-2);
   }
 
   
   .eval-bar-fill {
     position: absolute;
     inset: 0;
-    background-color: var(--primary);
+    background-color: var(--ink);
     transition: transform 1s ease;
     will-change: transform;
     transform: scaleY(var(--eval-percent));

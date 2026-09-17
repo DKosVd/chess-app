@@ -7,6 +7,8 @@ import { useEvalCacheStore } from '@/features/analysis/eval-cache';
 import { useSubscriptionStore } from '@/features/billing/subscription-store';
 import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
 import { useProfileStore } from '@/features/profile/profile-store';
+import { THEME_ATTR } from '@/features/theme/theme-mode';
+import { useThemeStore } from '@/features/theme/theme-store';
 import { handlers } from '@/mocks/handlers';
 import { resetMockState } from '@/mocks/reset';
 
@@ -69,6 +71,10 @@ afterEach(() => {
   useSubscriptionStore.setState({ userId: null, subscription: null });
   useOnboardingStatusStore.setState({ completedUserIds: [] });
   useEvalCacheStore.setState({ evals: new Map() });
+  
+  
+  useThemeStore.setState({ choice: 'system' });
+  document.documentElement.removeAttribute(THEME_ATTR);
 });
 
 afterAll(() => {

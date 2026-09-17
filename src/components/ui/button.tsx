@@ -4,24 +4,27 @@ import { cn } from '@/lib/cn';
 
 const buttonVariants = cva(
   [
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md',
-    'text-sm font-medium transition-colors',
-    'focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap',
+    
+    
+    'font-plate text-[0.875rem] font-bold tracking-[0.01em]',
+    'transition-colors',
+    'disabled:pointer-events-none disabled:opacity-45',
     '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   ].join(' '),
   {
     variants: {
       variant: {
-        default: 'bg-primary text-ink-on-primary hover:bg-primary-hover active:bg-primary-active',
-        outline: 'border border-border-strong bg-transparent text-ink hover:bg-surface-2',
-        ghost: 'text-ink-muted hover:bg-surface-2 hover:text-ink',
-        destructive: 'bg-danger text-on-danger hover:opacity-90',
-        success: 'bg-success text-on-success hover:opacity-90',
+        default: 'bg-field text-on-field hover:bg-field-2',
+        outline: 'border border-rule-strong bg-transparent text-ink hover:bg-paper-2',
+        ghost: 'text-ink-2 hover:bg-paper-2 hover:text-ink',
+        destructive: 'bg-pencil text-on-field hover:opacity-90',
+        success: 'bg-stamp text-on-field hover:opacity-90',
       },
       size: {
         default: 'h-10 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-11 rounded-md px-6 text-base',
+        sm: 'h-8 px-3 text-[0.8125rem]',
+        lg: 'h-11 px-6 text-[1rem]',
         icon: 'h-10 w-10',
       },
     },

@@ -21,6 +21,7 @@ const COVERED_CORES = [
   'src/features/profile/profile-store.ts',
   'src/features/stats/rating-chart.tsx',
   'src/features/stats/stats-utils.ts',
+  'src/features/theme/theme-mode.ts',
   'src/lib/api.ts',
   'src/lib/eval-score.ts',
   'src/lib/format-eval.ts',
