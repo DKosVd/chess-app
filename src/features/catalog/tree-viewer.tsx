@@ -142,7 +142,7 @@ function TreeHistory({
                     'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs transition-colors',
                     isLast
                       ? 'border-primary/50 bg-primary/15 text-ink'
-                      : 'border-border bg-surface-2/40 text-ink-muted hover:border-border-strong hover:text-ink',
+                      : 'border-border bg-surface-2 text-ink-2 hover:border-border-strong hover:text-ink',
                   )}
                 >
                   <span
@@ -214,7 +214,7 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
                   key={alt.id}
                   type="button"
                   onClick={() => state.goTo(alt)}
-                  className="rounded-md border border-border-strong bg-surface-2/60 px-3 py-1.5 text-left text-sm text-ink-muted transition-colors hover:border-border hover:text-ink"
+                  className="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-left text-sm text-ink-2 transition-colors hover:border-border-strong hover:text-ink"
                 >
                   {alt.san ?? alt.uciMove}
                 </button>

@@ -16,7 +16,7 @@ export function GuessLastMove({
     <div
       className={cn(
         'flex flex-col gap-1.5 rounded-md border px-3 py-2',
-        record.same ? MOVE_QUALITY_TONE_CLASS.success : 'border-border bg-surface-2/60',
+        record.same ? MOVE_QUALITY_TONE_CLASS.success : 'border-border bg-surface-2',
       )}
     >
       {stale ? (

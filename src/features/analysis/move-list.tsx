@@ -241,7 +241,7 @@ export const MoveList = memo(function MoveList({
               onContextMenuCapture={handleContextMenu}
               onPointerDown={handlePointerDown}
               onKeyDown={handleKeyDown}
-              className="flex max-h-[420px] flex-wrap items-center gap-x-0.5 gap-y-1 overflow-y-auto rounded-md border border-border bg-surface-2/40 p-1.5"
+              className="flex max-h-[420px] flex-wrap items-center gap-x-0.5 gap-y-1 overflow-y-auto rounded-md border border-border bg-surface-2 p-1.5"
             >
               {tokens.map((token, index) => {
                 if (token.kind === 'number') {

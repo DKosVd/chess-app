@@ -35,7 +35,7 @@ function ThemePicker({
             onClick={() => onChange(themeId)}
             aria-pressed={selected}
             className={cn(
-              'flex items-center gap-3 rounded-md border bg-surface-2/50 px-3 py-2 text-left text-sm transition-colors',
+              'flex items-center gap-3 rounded-md border bg-surface-2 px-3 py-2 text-left text-sm transition-colors',
               selected
                 ? 'border-primary/60 text-ink'
                 : 'border-border text-ink-muted hover:border-border-strong hover:text-ink',

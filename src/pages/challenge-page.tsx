@@ -283,7 +283,7 @@ function RunningPanel({
 
   return (
     <div ref={containerRef} tabIndex={-1} className="flex max-w-3xl flex-col gap-4 outline-none">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3">
         <p className="text-sm text-ink-muted">
           {STR.challenge.title} · {index + 1} {STR.challenge.puzzleOf} {total}
         </p>
@@ -363,21 +363,14 @@ function FinishedPanel({
             <>
               
               {reason && <p className="text-sm font-medium text-ink">{finishReasonText(reason)}</p>}
-              <div className="flex flex-wrap gap-3">
-                <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-                  <p className="tabular text-2xl font-semibold text-success">{correct}</p>
-                  <p className="text-xs text-ink-faint">{STR.session.summarySolved}</p>
-                </div>
-                <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-                  <p className="tabular text-2xl font-semibold text-danger">{errors}</p>
-                  <p className="text-xs text-ink-faint">{STR.challenge.errorsText}</p>
-                </div>
-                <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-                  <p className="tabular text-2xl font-semibold text-ink">
-                    {formatTime(timeSpentSeconds)}
-                  </p>
-                  <p className="text-xs text-ink-faint">{STR.challenge.timeText}</p>
-                </div>
+              <div className="flex flex-wrap gap-x-8 gap-y-4">
+                <Figure value={correct} label={STR.session.summarySolved} size="lg" tone="good" />
+                <Figure value={errors} label={STR.challenge.errorsText} size="lg" tone="miss" />
+                <Figure
+                  value={formatTime(timeSpentSeconds)}
+                  label={STR.challenge.timeText}
+                  size="lg"
+                />
               </div>
               <p className="text-sm text-ink-muted">{STR.challenge.alreadyText}</p>
             </>

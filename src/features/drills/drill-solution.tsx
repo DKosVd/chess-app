@@ -100,7 +100,7 @@ export function DrillSolution({
             return (
               <li
                 key={move.uci ?? move.san}
-                className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface-2/60 px-2 py-1 text-sm"
+                className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-2 py-1 text-sm"
               >
                 <span className="font-mono text-ink">
                   {move.san}

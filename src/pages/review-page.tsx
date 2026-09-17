@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { memo } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import type { PlayBucket, ReviewItem, ReviewStatus } from '@/api/review';
@@ -264,7 +265,7 @@ function ReviewSummaryRowItem({
   onToggleFavourite: () => void;
 }) {
   return (
-    <li className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2">
+    <li className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="truncate text-sm font-medium text-ink">{row.position.topic}</p>
         <p className="text-xs text-ink-faint">{row.position.category}</p>
@@ -297,19 +298,10 @@ function ReviewSummaryPanel({
     <Card className="max-w-3xl">
       <ReviewSummaryHeader />
       <CardContent className="flex flex-col gap-5">
-        <div className="flex flex-wrap gap-3">
-          <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-            <p className="tabular text-2xl font-semibold text-success">{solved}</p>
-            <p className="text-xs text-ink-faint">{STR.session.summarySolved}</p>
-          </div>
-          <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-            <p className="tabular text-2xl font-semibold text-ink">{skipped}</p>
-            <p className="text-xs text-ink-faint">{STR.session.summarySkipped}</p>
-          </div>
-          <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-            <p className="tabular text-2xl font-semibold text-ink">{total}</p>
-            <p className="text-xs text-ink-faint">{STR.session.summaryPositions}</p>
-          </div>
+        <div className="flex flex-wrap gap-x-8 gap-y-4">
+          <Figure value={solved} label={STR.session.summarySolved} size="lg" tone="good" />
+          <Figure value={skipped} label={STR.session.summarySkipped} size="lg" />
+          <Figure value={total} label={STR.session.summaryPositions} size="lg" />
         </div>
 
         {isLoading ? (

@@ -158,7 +158,7 @@ function VariationRowItem({
 }) {
   const trained = (progress?.trainedCount ?? 0) > 0;
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2.5">
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="text-sm font-medium text-ink">{variation.title}</p>
         {variation.text ? <p className="text-xs text-ink-faint">{variation.text}</p> : null}

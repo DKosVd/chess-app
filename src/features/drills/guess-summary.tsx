@@ -40,7 +40,7 @@ function CounterCard({
     <div
       className={cn(
         'flex flex-col gap-1 rounded-md border px-2 py-1.5',
-        toneClass ?? 'border-border bg-surface-2/60',
+        toneClass ?? 'border-border bg-surface-2',
       )}
     >
       <dt className="text-xs text-ink-faint">{label}</dt>
@@ -81,7 +81,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
   const shared = guessSharedMistake(record);
   const evals = evalPair(record);
   return (
-    <li className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-2/60 px-3 py-1.5">
+    <li className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-2 px-3 py-1.5">
       <span className="tabular w-20 shrink-0 text-sm text-ink">
         {record.moveNumber}. {record.userSan}
       </span>
@@ -131,7 +131,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
 
 function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border-strong bg-surface-2/60 p-4">
+    <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface-2 p-4">
       <p className="text-sm font-medium text-ink">{STR.drills.guessRatingTitle}</p>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="tabular text-3xl font-semibold text-ink">{estimate.rating}</span>
@@ -229,7 +229,7 @@ export function GuessSummary({
 
       {estimate ? <RatingBlock estimate={estimate} /> : null}
       {!completed && records.length > 0 ? (
-        <p className="rounded-md border border-border bg-surface-2/60 px-3 py-2 text-xs text-ink-muted">
+        <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
           {STR.drills.guessRatingSkipped}
         </p>
       ) : null}

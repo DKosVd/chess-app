@@ -31,7 +31,7 @@ export function EngineLines({
             onClick={() => {
               if (row.uci) onPlay(row.uci);
             }}
-            className="flex w-full items-baseline gap-2 rounded-md border border-border bg-surface-2/40 px-2.5 py-1.5 text-left transition-colors hover:border-border-strong disabled:opacity-60"
+            className="flex w-full items-baseline gap-2 rounded-md border border-border bg-surface-2 px-2.5 py-1.5 text-left transition-colors hover:border-border-strong disabled:opacity-60"
           >
             
             <span

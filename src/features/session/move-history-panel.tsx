@@ -30,7 +30,7 @@ function groupMoves(moves: MoveRecord[]): MoveRow[] {
 export function MoveHistoryPanel({ moves }: { moves: MoveRecord[] }) {
   const rows = groupMoves(moves);
   return (
-    <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-surface-2/40 px-3 py-2.5">
+    <div className="flex flex-col gap-1.5 rounded-md border border-border bg-surface-2 px-3 py-2.5">
       <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
         {STR.session.historyTitle}
       </p>

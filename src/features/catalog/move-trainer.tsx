@@ -33,7 +33,7 @@ function LineMoveChip({ move }: { move: LineMovePreview }) {
         current
           ? 'border-primary bg-primary/10 font-semibold text-ink'
           : played
-            ? 'border-border bg-surface-2/50 text-ink'
+            ? 'border-border bg-surface-2 text-ink'
             : 'border-transparent text-ink-faint',
       )}
     >
@@ -116,7 +116,7 @@ function MoveTrainerBody({
           </>
         ) : (
           <>
-            <div className="flex flex-col gap-1 rounded-md border border-border-strong bg-surface-2/60 px-3 py-2">
+            <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
               <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>
               <p className="text-sm">
                 {result.perfect ? (

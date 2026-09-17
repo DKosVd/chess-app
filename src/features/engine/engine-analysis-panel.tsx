@@ -20,7 +20,7 @@ export function EngineAnalysisPanel({
   const turn = turnOf(fen);
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-border-strong bg-surface-2/40 px-3 py-2.5">
+    <div className="flex flex-col gap-2 rounded-md border border-border bg-surface-2 px-3 py-2.5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold tracking-wide text-ink-faint uppercase">
           {STR.analysis.title}

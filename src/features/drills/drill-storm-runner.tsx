@@ -29,7 +29,7 @@ function StormStat({
   tone?: 'success' | 'danger';
 }) {
   return (
-    <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
+    <div className="flex flex-wrap gap-x-8 gap-y-3 rounded-lg border border-border bg-surface px-4 py-3">
       <p
         className={cn(
           'tabular text-2xl font-semibold',

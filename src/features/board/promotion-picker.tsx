@@ -56,7 +56,7 @@ export function PromotionPicker({ color, onPick, onCancel }: PromotionPickerProp
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-3 py-1 text-xs text-ink-muted transition-colors hover:bg-surface-2/60 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="rounded-md px-3 py-1 text-[13px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {STR.board.promotionCancel}
         </button>

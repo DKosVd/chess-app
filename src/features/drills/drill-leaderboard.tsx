@@ -42,7 +42,7 @@ function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: 
               'grid grid-cols-[1.75rem_1fr_auto] items-center gap-2 rounded-md border px-3 py-2 text-sm',
               isMe
                 ? 'border-primary/50 bg-primary/10 text-ink'
-                : 'border-border bg-surface-2/60 text-ink',
+                : 'border-border bg-surface text-ink',
             )}
           >
             <span className="tabular text-ink-faint">{entry.rank}</span>
