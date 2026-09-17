@@ -5,11 +5,11 @@ import { useDrillAndPuzzleRatings } from './use-drill-ratings';
 
 function ModeRow({ label, rating, games }: { label: string; rating: number; games: number }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2/60 px-3 py-2">
+    <div className="flex items-center justify-between gap-3 border-b border-border px-0.5 py-2 last:border-b-0">
       <span className="text-sm text-ink">{label}</span>
       <span className="flex items-baseline gap-2">
-        <span className="tabular text-lg font-semibold text-ink">{rating}</span>
-        <span className="tabular text-xs text-ink-faint">
+        <span className="figure text-[15px] font-semibold text-ink">{rating}</span>
+        <span className="figure text-[12px] text-ink-3">
           {games} {STR.stats.modesGames}
         </span>
       </span>
@@ -34,7 +34,7 @@ function DrillRatingsBody() {
   return (
     <CardContent className="flex flex-col gap-2">
       {modes.length === 0 ? (
-        <p className="text-sm text-ink-muted">{STR.stats.modesEmpty}</p>
+        <p className="text-sm text-ink-2">{STR.stats.modesEmpty}</p>
       ) : (
         modes.map((mode) => (
           <ModeRow
@@ -48,7 +48,7 @@ function DrillRatingsBody() {
 
       {puzzle ? (
         <>
-          <p className="mt-1 text-xs text-ink-faint">{STR.stats.puzzleHint}</p>
+          <p className="mt-1 text-[13px] text-ink-3">{STR.stats.puzzleHint}</p>
           <ModeRow label={STR.stats.puzzleTitle} rating={puzzle.rating} games={puzzle.games} />
         </>
       ) : null}

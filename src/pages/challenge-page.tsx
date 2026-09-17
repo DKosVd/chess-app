@@ -1,6 +1,8 @@
 import { memo, useEffect, useRef, useState, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Figure } from '@/components/ui/figure';
+import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
@@ -28,14 +30,7 @@ import { STR } from '@/ui/strings';
 
 
 function ChallengeHeader() {
-  return (
-    <div className="max-w-xl">
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-        {STR.challenge.title}
-      </h1>
-      <p className="mt-2 text-sm text-ink-muted">{STR.challenge.lead}</p>
-    </div>
-  );
+  return <PageHeader title={STR.challenge.title} description={STR.challenge.lead} />;
 }
 
 
@@ -85,20 +80,20 @@ function LeaderboardPanel({
               <li
                 key={entry.userId}
                 className={cn(
-                  'grid grid-cols-[1.75rem_1fr_auto] items-center gap-2 rounded-md border px-3 py-2 text-sm',
+                  'grid grid-cols-[1.75rem_1fr_auto] items-center gap-3 rounded-md border px-3 py-2 text-sm',
                   isMe
-                    ? 'border-primary/50 bg-primary/10 text-ink'
-                    : 'border-border bg-surface-2/60 text-ink',
+                    ? 'border-accent/50 bg-accent-soft text-ink'
+                    : 'border-border bg-surface text-ink',
                 )}
               >
-                <span className="tabular text-ink-faint">{entry.rank}</span>
+                <span className="figure text-ink-3">{entry.rank}</span>
                 <span className="truncate">
                   {entry.displayName}
                   {isMe && (
-                    <span className="ml-2 text-xs text-primary">· {STR.challenge.myRow}</span>
+                    <span className="ml-2 text-[13px] text-accent">· {STR.challenge.myRow}</span>
                   )}
                 </span>
-                <span className="tabular text-xs text-ink-muted">
+                <span className="figure text-[13px] text-ink-2">
                   {entry.correct}/{entry.correct + entry.errors} ·{' '}
                   {formatTime(entry.timeSpentSeconds)}
                 </span>
@@ -129,19 +124,13 @@ function ReadyPanel({
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Card className="max-w-lg">
         <CardHeader>
-          <CardTitle>{STR.challenge.kicker}</CardTitle>
+          <CardTitle>{STR.challenge.title}</CardTitle>
           <CardDescription>{STR.challenge.lead}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          <div className="flex gap-3">
-            <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-              <p className="tabular text-2xl font-semibold text-ink">{count}</p>
-              <p className="text-xs text-ink-faint">{STR.challenge.count}</p>
-            </div>
-            <div className="rounded-md border border-border bg-surface-2/60 px-4 py-3">
-              <p className="tabular text-2xl font-semibold text-ink">{formatTime(timeLimit)}</p>
-              <p className="text-xs text-ink-faint">{STR.challenge.limit}</p>
-            </div>
+          <div className="flex flex-wrap gap-x-8 gap-y-4">
+            <Figure value={count} label={STR.challenge.count} size="lg" />
+            <Figure value={formatTime(timeLimit)} label={STR.challenge.limit} size="lg" />
           </div>
           <Button type="button" onClick={onStart} className="self-start">
             {STR.challenge.start}

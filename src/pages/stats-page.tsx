@@ -1,4 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Figure } from '@/components/ui/figure';
+import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import { useAuth } from '@/features/auth/use-auth';
 import { useProgress } from '@/features/progress/use-progress';
@@ -9,22 +11,7 @@ import { STR } from '@/ui/strings';
 
 
 function StatsHeader() {
-  return (
-    <div className="max-w-2xl">
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{STR.stats.title}</h1>
-      <p className="mt-2 text-sm text-ink-muted">{STR.stats.lead}</p>
-    </div>
-  );
-}
-
-
-function Metric({ value, label }: { value: number | string; label: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2/60 px-3 py-2">
-      <span className="tabular text-lg font-semibold text-ink">{value}</span>
-      <span className="text-xs text-ink-faint">{label}</span>
-    </div>
-  );
+  return <PageHeader title={STR.stats.title} description={STR.stats.lead} />;
 }
 
 
@@ -35,19 +22,19 @@ function OverviewCards({ userId }: { userId?: string }) {
 
   if (isError || !data) {
     return (
-      <p role="alert" className="text-sm text-danger">
+      <p role="alert" className="text-sm text-miss">
         {STR.stats.errorLoad}
       </p>
     );
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-      <Metric value={Math.round(data.trainingRating)} label={STR.stats.labels.trainingRating} />
-      <Metric value={data.streak} label={STR.stats.labels.streak} />
-      <Metric value={data.trainingDays30} label={STR.stats.labels.days30} />
-      <Metric value={data.positions30} label={STR.stats.labels.positions30} />
-      <Metric value={data.masteredCount} label={STR.stats.labels.mastered} />
+    <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+      <Figure value={Math.round(data.trainingRating)} label={STR.stats.labels.trainingRating} />
+      <Figure value={data.streak} label={STR.stats.labels.streak} />
+      <Figure value={data.trainingDays30} label={STR.stats.labels.days30} />
+      <Figure value={data.positions30} label={STR.stats.labels.positions30} />
+      <Figure value={data.masteredCount} label={STR.stats.labels.mastered} />
     </div>
   );
 }
@@ -68,7 +55,7 @@ function RatingCard({ userId }: { userId?: string }) {
         {isLoading ? (
           <p className="text-sm text-ink-muted">{STR.common.loading}</p>
         ) : isError || !data ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-sm text-miss">
             {STR.stats.errorLoad}
           </p>
         ) : points.length < 2 ? (
