@@ -201,7 +201,7 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
                 )}
               >
                 <span>{main.san ?? main.uciMove}</span>
-                <span className="text-[10px] font-normal tracking-wide text-primary uppercase">
+                <span className="text-[11px] font-semibold text-accent">
                   {STR.treeViewer.mainBadge}
                 </span>
               </button>

@@ -88,7 +88,7 @@ export function EnginePanel({
 
         <div className="ml-auto flex items-center gap-1">
           {state || depth ? (
-            <p className="font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase tabular">
+            <p className="figure text-[11px] text-ink-3">
               {[state, depth].filter(Boolean).join(' · ')}
             </p>
           ) : null}

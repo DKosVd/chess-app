@@ -40,9 +40,11 @@ function LineMoveChip({ move }: { move: LineMovePreview }) {
       {move.key ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /> : null}
       <span className="min-w-0 flex-1 truncate">{move.san}</span>
       {current ? (
-        <span className="shrink-0 text-[10px] text-primary">{STR.trainer.yourMove}</span>
+        <span className="shrink-0 text-[11px] font-semibold text-accent">
+          {STR.trainer.yourMove}
+        </span>
       ) : played && !move.key ? (
-        <span className="shrink-0 text-[10px] text-ink-faint">{STR.trainer.autoMove}</span>
+        <span className="shrink-0 text-[11px] text-ink-3">{STR.trainer.autoMove}</span>
       ) : null}
     </li>
   );

@@ -42,7 +42,7 @@ function QualityBadge({ quality }: { quality: MoveQualityBand }) {
     <span
       title={moveQualityLabel(quality.id)}
       className={cn(
-        'shrink-0 rounded border px-1 text-[10px] leading-4',
+        'shrink-0 rounded border px-1 text-[11px] leading-4',
         MOVE_QUALITY_TONE_CLASS[quality.tone],
       )}
     >

@@ -57,9 +57,7 @@ function SettingRow({
 
   return (
     <div className="flex items-center gap-2" title={hint}>
-      <p className="w-20 shrink-0 font-mono text-[10px] tracking-[0.08em] text-ink-faint uppercase">
-        {name}
-      </p>
+      <p className="w-20 shrink-0 text-[11px] font-medium text-ink-3">{name}</p>
       <div role="group" aria-label={name} className="flex flex-wrap gap-1">
         {children}
       </div>
@@ -121,7 +119,7 @@ export function EngineSettings({
 
       
       <p
-        className="border-t border-border pt-2 font-mono text-[10px] text-ink-faint"
+        className="border-t border-border pt-2 text-[11px] text-ink-3"
         title={STR.analysisEngine.engineHint}
       >
         {STR.analysisEngine.engineBuild}
