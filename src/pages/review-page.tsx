@@ -1,3 +1,4 @@
+import { ChevronRight, Heart } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -17,10 +18,10 @@ import { STR } from '@/ui/strings';
 
 
 const STATUS_TONE: Record<ReviewStatus, string> = {
-  NONE: 'border-border bg-surface-2 text-ink-muted',
-  DUE: 'border-warning/30 bg-warning/10 text-warning',
+  NONE: 'border-border bg-surface-2 text-ink-2',
+  DUE: 'border-hint/40 bg-hint/10 text-hint',
   LEARNING: 'border-info/30 bg-info/10 text-info',
-  MASTERED: 'border-success/30 bg-success/10 text-success',
+  MASTERED: 'border-good/40 bg-good/10 text-good',
 };
 
 
@@ -46,14 +47,14 @@ function FavouriteButton({
       disabled={pending}
       onClick={onToggle}
       className={cn(
-        'grid h-8 w-8 place-items-center rounded-md border text-base transition-colors',
+        'grid size-8 place-items-center rounded-md border transition-colors',
         active
-          ? 'border-rose-300/30 bg-rose-300/10 text-rose-300'
-          : 'border-border-strong bg-surface-2 text-ink-faint hover:text-ink',
+          ? 'border-live/40 bg-live/10 text-live'
+          : 'border-border bg-surface text-ink-3 hover:bg-surface-2 hover:text-ink',
         pending && 'cursor-wait opacity-60',
       )}
     >
-      {active ? '♥' : '♡'}
+      <Heart aria-hidden="true" className={cn('size-4', active && 'fill-current')} />
     </button>
   );
 }
@@ -126,7 +127,7 @@ const ReviewRowItem = memo(function ReviewRowItem({
       <Link
         href={reviewPositionHref(item.positionId)}
         aria-label={STR.review.openTask}
-        className="group flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-surface-2/60 py-2 pr-3 pl-2 transition-colors hover:border-border-strong hover:bg-surface-2"
+        className="group flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-surface py-2 pr-3 pl-2 transition-colors hover:bg-surface-2"
       >
         <ReviewBoardThumb svg={item.boardSvg} topic={item.topic} />
         
@@ -148,12 +149,10 @@ const ReviewRowItem = memo(function ReviewRowItem({
             {waiting ? ` · ${STR.review.waitingUntil} ${date}` : date ? ` · ${date}` : ''}
           </span>
         </span>
-        <span
-          aria-hidden
-          className="hidden shrink-0 text-sm text-ink-faint transition-transform group-hover:translate-x-0.5 sm:block"
-        >
-          →
-        </span>
+        <ChevronRight
+          aria-hidden="true"
+          className="hidden size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2 sm:block"
+        />
       </Link>
       <FavouriteButton
         active={item.savedByUser}
@@ -178,10 +177,10 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
             aria-pressed={panel.filter === filter}
             onClick={() => panel.setFilter(filter)}
             className={cn(
-              'rounded-md border px-3 py-1.5 text-sm transition-colors',
+              'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
               panel.filter === filter
-                ? 'border-primary bg-primary text-ink-on-primary'
-                : 'border-border-strong bg-surface-2 text-ink-muted hover:text-ink',
+                ? 'border-accent bg-accent text-accent-ink'
+                : 'border-border-strong bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink',
             )}
           >
             {STR.review.filters[filter]}
