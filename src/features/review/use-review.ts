@@ -1,9 +1,16 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { reviewApi, type ReviewFilter } from '@/api/review';
-import { useProgress } from '@/features/progress/use-progress';
+import { reviewApi, type ReviewCounts, type ReviewFilter } from '@/api/review';
 import { reviewKeys, reviewListQueryOptions, REVIEW_PAGE_SIZE } from './queries';
 
+
+
+const EMPTY_COUNTS: ReviewCounts = {
+  duePlayNowCount: 0,
+  learningPlayNowCount: 0,
+  dueCount: 0,
+  learningCount: 0,
+};
 
 export function useReviewList(filter: ReviewFilter, userId: string | undefined, page = 1) {
   const itemsQuery = useQuery(reviewListQueryOptions(userId, filter, page));
@@ -11,6 +18,8 @@ export function useReviewList(filter: ReviewFilter, userId: string | undefined, 
   return {
     items: itemsQuery.data?.items ?? [],
     total: itemsQuery.data?.total ?? 0,
+    
+    counts: itemsQuery.data ?? EMPTY_COUNTS,
     isLoading: itemsQuery.isLoading,
     isError: itemsQuery.isError,
     refetch: itemsQuery.refetch,
@@ -51,7 +60,6 @@ export function useReviewPanel(userId: string | undefined) {
   const [page, setPage] = useState(1);
   const list = useReviewList(filter, userId, page);
   const favourite = useReviewFavorite(userId);
-  const progress = useProgress(userId);
 
   const totalPages = Math.max(1, Math.ceil(list.total / REVIEW_PAGE_SIZE));
 
@@ -72,7 +80,8 @@ export function useReviewPanel(userId: string | undefined) {
     refetch: list.refetch,
     toggleFavourite: favourite.toggle,
     favouritePendingId: favourite.pendingId,
-    dueCount: progress.data?.dueReviewCount ?? 0,
-    dueLoading: progress.isLoading,
+    counts: list.counts,
+    
+    playNowCount: list.counts.duePlayNowCount + list.counts.learningPlayNowCount,
   };
 }

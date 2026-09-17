@@ -1,4 +1,5 @@
 import { request } from '@/lib/api';
+import type { DrillKind } from '@/api/drills';
 import type { Session, SessionAttempt } from '@/api/session';
 
 
@@ -7,26 +8,33 @@ import type { Session, SessionAttempt } from '@/api/session';
 export type ReviewStatus = 'NONE' | 'DUE' | 'LEARNING' | 'MASTERED';
 
 
-export type PlayBucket = 'DUE_PLAY_NOW' | 'LEARNING_PLAY_NOW' | 'WAITING' | 'MASTERED' | 'NONE';
+export type ReviewFilter = 'ALL' | 'DUE' | 'LEARNING' | 'WITH_HELP' | 'MASTERED' | 'FAVORITES';
 
 
-export type ReviewFilter =
-  | 'ALL'
-  | 'DUE'
-  | 'DUE_PLAY_NOW'
-  | 'LEARNING_PLAY_NOW'
-  | 'WAITING'
-  | 'ERRORS'
-  | 'WITH_HELP'
-  | 'MASTERED'
-  | 'FAVORITES';
+export type ReviewSourceType = 'POSITION' | 'DRILL';
+
+
+export type ReviewSessionType = 'DAILY_PLAN' | 'TRAINING_ROOM' | 'CHALLENGE' | 'REVIEW' | 'DRILL';
+
+
+export interface ReviewCounts {
+  
+  duePlayNowCount: number;
+  
+  learningPlayNowCount: number;
+  
+  dueCount: number;
+  
+  learningCount: number;
+}
 
 
 export interface ReviewItem {
-  positionId: string;
+  
+  positionId: string | null;
   reviewStatus: ReviewStatus;
   
-  playBucket: PlayBucket;
+  playNow: boolean;
   
   boardSvg?: string;
   nextReviewAt: string | null;
@@ -45,10 +53,19 @@ export interface ReviewItem {
   themeId: string | null;
   difficulty: number;
   tags: string[];
+  
+  sourceType?: ReviewSourceType | null;
+  sessionType?: ReviewSessionType | null;
+  
+  drillKind?: DrillKind | null;
+  drillItemId?: string | null;
+  result?: string | null;
+  playedAt?: string | null;
+  score?: number | null;
 }
 
 
-export interface ReviewPage {
+export interface ReviewPage extends ReviewCounts {
   items: ReviewItem[];
   page: number;
   pageSize: number;

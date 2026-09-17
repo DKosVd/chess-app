@@ -4,6 +4,7 @@ import type { SessionAttempt } from '@/api/session';
 import { ApiError } from '@/lib/api';
 import {
   listReviews,
+  reviewCounts,
   startReviewSession,
   submitReviewAttempt,
   toggleFavorite,
@@ -27,6 +28,7 @@ export const reviewHandlers = [
       page,
       pageSize,
       total: all.length,
+      ...reviewCounts(userId),
     });
   }),
 
