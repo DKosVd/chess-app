@@ -44,7 +44,7 @@ function CatalogTabBar({
     <div
       role="tablist"
       aria-label={STR.catalog.tabsAria}
-      className="flex flex-wrap gap-1 rounded-lg border border-border bg-surface-2 p-1"
+      className="flex w-fit flex-wrap gap-1 rounded-lg border border-border bg-surface-2 p-1"
     >
       {CATALOG_TABS.map((tab) => (
         <button
