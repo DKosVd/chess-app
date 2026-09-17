@@ -1,13 +1,26 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'wouter';
-import type { NavItem } from '@/features/access/constants';
+import type { NavItem, NavMetrics } from '@/features/access/constants';
 import { revealActiveNavItem } from '@/features/access/nav-scroll';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
+const METRIC_TONES = {
+  ink: 'text-ink-3',
+  pencil: 'text-pencil',
+} as const;
 
-export function AppNav({ items, className }: { items: readonly NavItem[]; className?: string }) {
+
+export function AppNav({
+  items,
+  metrics,
+  className,
+}: {
+  items: readonly NavItem[];
+  metrics?: NavMetrics;
+  className?: string;
+}) {
   const [location] = useLocation();
   const navRef = useRef<HTMLElement>(null);
   
@@ -23,19 +36,33 @@ export function AppNav({ items, className }: { items: readonly NavItem[]; classN
       {items.map((item) => {
         const isActive =
           item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);
+        const metric = metrics?.[item.id];
+
         return (
           <Link
             key={item.id}
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
+            title={metric ? `${item.label} — ${metric.title}: ${metric.value}` : undefined}
             className={cn(
-              'shrink-0 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-              isActive
-                ? 'bg-surface-2 text-ink'
-                : 'text-ink-muted hover:bg-surface-2/60 hover:text-ink',
+              'flex shrink-0 items-baseline justify-between gap-4 border-b border-rule px-2 py-1.5',
+              'font-plate text-[0.9375rem] leading-tight font-bold transition-colors',
+              isActive ? 'bg-ink text-paper' : 'text-ink hover:bg-paper-2',
             )}
           >
-            {item.label}
+            <span>{item.label}</span>
+            
+            {metric ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'figure text-[0.8125rem] font-normal',
+                  isActive ? 'text-paper' : METRIC_TONES[metric.tone ?? 'ink'],
+                )}
+              >
+                {metric.value}
+              </span>
+            ) : null}
           </Link>
         );
       })}

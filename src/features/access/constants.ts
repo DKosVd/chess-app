@@ -54,3 +54,16 @@ export interface NavItem {
   href: string;
   label: string;
 }
+
+
+export interface NavMetric {
+  
+  value: string;
+  
+  title: string;
+  
+  tone?: 'ink' | 'pencil';
+}
+
+
+export type NavMetrics = Partial<Record<AppNavId, NavMetric>>;

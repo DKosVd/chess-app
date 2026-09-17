@@ -174,3 +174,36 @@ describe('Доступ по тирам: профиль не ответил', () 
     expect(linkCount(STR.nav.review)).toBeGreaterThan(0);
   });
 });
+
+describe('Оглавление: живые числа пунктов', () => {
+  
+  function navRow(label: string): HTMLElement {
+    return screen.getAllByRole('link', { name: label })[0]!;
+  }
+
+  it('число стоит там, где оно настоящее, и его нет там, где его неоткуда взять', async () => {
+    
+    await openHome('lite');
+
+    
+    await waitFor(() => expect(navRow(STR.nav.review)).toHaveTextContent('2'));
+    expect(navRow(STR.nav.stats).textContent).toContain('1500');
+
+    
+    expect(navRow(STR.nav.settings).textContent).toBe(STR.nav.settings);
+  });
+
+  it('доступное имя пункта остаётся названием раздела', async () => {
+    
+    await openHome('lite');
+
+    
+    
+    await waitFor(() =>
+      expect(navRow(STR.nav.review)).toHaveAttribute(
+        'title',
+        `${STR.nav.review} — ${STR.navMetrics.due}: 2`,
+      ),
+    );
+  });
+});
