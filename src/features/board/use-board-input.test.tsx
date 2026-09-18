@@ -117,6 +117,22 @@ describe('Доска: клик-ход', () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 
+  it('чужую фигуру нельзя даже бросить: политику не беспокоим', () => {
+    
+    const { result, onMove } = inputOf();
+
+    
+    let accepted = true;
+    act(() => {
+      accepted = result.current.makeDrop('e7', 'e5', 'bP');
+    });
+
+    
+    expect(accepted).toBe(false);
+    expect(onMove).not.toHaveBeenCalled();
+    expect(result.current.selectedFrom).toBeNull();
+  });
+
   it('clearSelection снимает выбор без хода (нужен режимам при пропуске)', () => {
     
     const { result, onMove } = inputOf();

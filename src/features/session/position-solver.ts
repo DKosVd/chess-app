@@ -36,20 +36,6 @@ function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined
 }
 
 
-function candidatesByFrom(nodes: SolutionNode[]): Map<string, string[]> {
-  const map = new Map<string, string[]>();
-  for (const node of nodes) {
-    for (const uci of [node.uciMove, ...(node.acceptedAlternatives ?? [])]) {
-      const { from, to } = parseUci(uci);
-      const targets = map.get(from) ?? [];
-      targets.push(to);
-      map.set(from, targets);
-    }
-  }
-  return map;
-}
-
-
 export function usePositionSolver(position: Position, onFinish: (attempt: SolvedAttempt) => void) {
   const game = useChessGame(position.fen);
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
@@ -129,16 +115,9 @@ export function usePositionSolver(position: Position, onFinish: (attempt: Solved
     [game, finish],
   );
 
-  
-  const targetsFor = useCallback(
-    (from: string): string[] => candidatesByFrom(childrenRef.current).get(from) ?? [],
-    [],
-  );
-
   const input = useBoardInput({
     fen: game.fen,
     onMove: makeMove,
-    targetsFor,
   });
 
   const hintPiece = useCallback(() => {
@@ -192,7 +171,6 @@ export function usePositionSolver(position: Position, onFinish: (attempt: Solved
     moveHistory,
     selectedFrom: input.selectedFrom,
     squareStyles,
-    targetsFor,
     makeDrop: input.makeDrop,
     makeMove,
     selectSquare: input.selectSquare,

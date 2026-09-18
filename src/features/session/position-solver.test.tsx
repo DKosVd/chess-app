@@ -40,14 +40,24 @@ function solverOf(position: Position = TWO_STEP) {
 }
 
 describe('Сессия: решение по дереву', () => {
-  it('клик-ход ведёт только по ходам дерева, альтернатива — верный ход', () => {
+  it('легальный, но чужой ход дереву — ошибка: позиция не двигается', () => {
     
     const { result } = solverOf();
 
     
-    expect(result.current.targetsFor('e2')).toEqual(['e4']);
-    expect(result.current.targetsFor('d2')).toEqual(['d4']);
-    expect(result.current.targetsFor('e2')).not.toContain('e3');
+    act(() => {
+      result.current.makeMove('e2', 'e3');
+    });
+
+    
+    expect(result.current.feedback).toBe('wrong');
+    expect(result.current.fen).toBe(START_FEN);
+    expect(result.current.moveHistory).toHaveLength(0);
+  });
+
+  it('альтернатива из дерева — верный ход, соперник отвечает сам', () => {
+    
+    const { result } = solverOf();
 
     
     act(() => {

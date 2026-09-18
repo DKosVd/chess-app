@@ -63,6 +63,10 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
     выключен (считаем CPU только когда попросили), а «Анализировать» открывает
     `/analysis` с показанной позицией и сыгранной линией — итог сессии в текущей
     вкладке не теряется.
+11. **Ходить можно любой своей фигурой и на любую легальную цель** — доска не
+    подсвечивает и не ограничивает ходы решения: подсвеченные цели выдавали бы
+    ответ за игрока. Чужую сторону не даёт взять и drag. Ходы дерева показывают
+    только кнопки «Подсказка: фигура» и «Показать ход» — по явному запросу.
 
 ## Данные
 
@@ -90,6 +94,7 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
 |---|---|---|
 | Выбор: категории по тиру (FREE — две), объём, старт только с категорией | integration | `session-pick.integration.test.tsx` |
 | Верный ход, альтернатива и ошибка: позиция не двигается, ход в попытке | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
+| Свободный ход: любая своя фигура и цель, чужая сторона не берётся | integration + unit | `session-solve.integration.test.tsx`, `use-board-input.test.tsx` |
 | Подсказки берутся один раз и помечают результат (`SOLVED_WITH_HELP`) | unit + integration | `position-solver.test.tsx`, `session-solve.integration.test.tsx` |
 | Пропуск уходит сам, решение ждёт «Дальше», дублей попыток нет | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
 | Чей ход: полоса над доской видна, пока задача открыта, и гаснет после решения | integration + unit | `session-solve.integration.test.tsx`, `turn-hint.test.tsx` |

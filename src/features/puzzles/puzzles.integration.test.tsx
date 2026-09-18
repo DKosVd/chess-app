@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
-import { playMoveAndWait } from '@/test/board';
+import { clickSquare, hasPiece, pieceCount, playMoveAndWait } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -91,6 +91,31 @@ describe('Пазлы: хаб тренинг-рума', () => {
 });
 
 describe('Пазлы: страница прогона', () => {
+  it('ходит только сторона хода: чужую фигуру не взять, мимо решения — ошибка', async () => {
+    
+    await renderApp(puzzleRunHref('mix'));
+    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+    const before = pieceCount();
+
+    
+    clickSquare('h8');
+    clickSquare('g8');
+
+    
+    expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
+    expect(hasPiece('h8')).toBe(true);
+
+    
+    clickSquare('g6');
+    clickSquare('h6');
+
+    
+    expect(await screen.findByText(STR.session.wrongText)).toBeInTheDocument();
+    expect(hasPiece('g6')).toBe(true);
+    expect(hasPiece('h6')).toBe(false);
+    expect(pieceCount()).toBe(before);
+  });
+
   it('решённый пазл уходит как win, рейтинг растёт, «Следующий» берёт другой пазл', async () => {
     
     const completes = captureCompletes();

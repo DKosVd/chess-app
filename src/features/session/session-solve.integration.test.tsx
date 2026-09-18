@@ -6,7 +6,7 @@ import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { completeSession, createSession } from '@/mocks/state/sessions';
 import { ROUTES } from '@/routes';
-import { clickSquare, playMoveAndWait } from '@/test/board';
+import { clickSquare, hasPiece, playMoveAndWait } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -98,6 +98,22 @@ describe('Сессия: решение позиций', () => {
 
     
     expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
+  });
+
+  it('ходить можно любой своей фигурой: мимо дерева — ошибка, позиция стоит', async () => {
+    
+    await startSession();
+    await screen.findByText(FIRST_POSITION);
+
+    
+    clickSquare('g6');
+    clickSquare('h6');
+
+    
+    expect(await screen.findByText(STR.session.wrongText)).toBeInTheDocument();
+    expect(hasPiece('g6')).toBe(true);
+    expect(hasPiece('h6')).toBe(false);
+    expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
   });
 
   it('подсказки берутся один раз и помечают результат позиции', async () => {

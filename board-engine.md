@@ -24,7 +24,7 @@
 |---|---|---|
 | `chess-utils.ts` | чистые функции, без React | `parseUci`, `playOn` (мутирует инстанс), `play(fen,uci)` → `{move,san,fen}\|null`, `uciToSan`, `promotionFor`, `turnOf`, `legalTargets`, типы `Side`/`ParsedUci`/`PlayedMove` |
 | `use-chess-game.ts` | **владелец позиции** | живой `Chess` в ref, реактивен только `fen`; `play`/`tryMove`/`setPosition`/`legalTargetsFrom`/`pieceAt`, `sanHistory`/`moveHistory` |
-| `use-board-input.ts` | интерактив | клик-ход (`selectSquare`), drag (`makeDrop`), выделение/точки/кольца в `squareStyles`; перехват превращения (`pendingPromotion` + `promote`/`cancelPromotion`); настраивается через `onMove` и `targetsFor` |
+| `use-board-input.ts` | интерактив | клик-ход (`selectSquare`), drag (`makeDrop`), выделение/точки/кольца в `squareStyles`; перехват превращения (`pendingPromotion` + `promote`/`cancelPromotion`); ходит только сторона хода (чужая фигура не выделяется и не перетаскивается); настраивается через `onMove` и (опционально) `targetsFor` |
 | `constants.ts` | тема | цвета клеток (`BOARD_LIGHT_SQUARE`/`BOARD_DARK_SQUARE`), цвета подсветок `HIGHLIGHT` (выбор/кольцо взятия/точка/шах), цвета стрелок `ARROW_COLORS`, координаты `NOTATION` (буквы/цифры: цвет — противоположной клетки, 11px, над фигурой — библиотечные коричневые под светлую доску на тёмной теме нечитаемы) |
 | `promotion-picker.tsx` | панель превращения пешки | выбор Q/R/B/N поверх доски (SVG `defaultPieces`, цвет стороны), «Отмена» |
 | `turn-hint.tsx` | подсказка «чей ход» | чистая статика: полоса над доской (на `lg` — первым блоком правой панели): точка цвета стороны + `STR.board.turnWhite/turnBlack`; сторону даёт режим из живого FEN (`turnOf`) |
@@ -179,9 +179,10 @@ const input = useBoardInput({ fen: game.fen, onMove, targetsFor? });
      авто-хода соперника или сыграй его через `play`);
    - реализуй `onMove(from,to,promotion?): boolean` — проверка хода по правилам
      режима, коммит через `game.play`, авто-ответы, завершение и колбэк итога;
-   - `useBoardInput({fen: game.fen, onMove, targetsFor?})` — `targetsFor` передавай,
-     если кликабельны не все легальные ходы, а только ходы режима (пример:
-     дерево в `position-solver`);
+   - `useBoardInput({fen: game.fen, onMove, targetsFor?})` — `targetsFor` передавай
+     только если кликабельны не все легальные ходы (например, режим спрашивает
+     один конкретный ход). Решению по дереву он не нужен: цели, подсвеченные по
+     решению, выдают ответ, поэтому игрок ходит свободно, а дерево только судит;
    - верни наружу `{fen, ...состояния, ...input}`.
 3. **Собери UI**: `InteractiveBoard` + свои панели/статусы. Разделяй статику и
    реактив (см. AGENTS.md); доску держи в `memo`-компоненте, таймеры — отдельно.

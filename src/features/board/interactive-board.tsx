@@ -7,7 +7,7 @@ import {
   type ChessboardOptions,
 } from 'react-chessboard';
 import { PromotionPicker } from './promotion-picker';
-import { kingInCheckSquare, type PromotionPiece, type Side } from './chess-utils';
+import { kingInCheckSquare, turnOf, type PromotionPiece, type Side } from './chess-utils';
 import { ARROW_COLORS, BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE, NOTATION } from './constants';
 import { checkSquareStyle, mergeSquareStyles } from './board-marks';
 import { useBoardMarks } from './use-board-marks';
@@ -80,6 +80,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
 }: InteractiveBoardProps) {
   
   const marks = useBoardMarks(fen);
+  
+  const turn = turnOf(fen);
 
   
   
@@ -112,7 +114,12 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       
       showAnimations: true,
-      allowDragging: true,
+      
+      
+      allowDragging: onPieceDrop !== undefined,
+      
+      
+      canDragPiece: ({ piece }) => piece.pieceType[0] === turn,
       squareStyles: mergedSquareStyles,
       
       
@@ -146,6 +153,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     }),
     [
       fen,
+      turn,
       orientation,
       showNotation,
       mergedSquareStyles,

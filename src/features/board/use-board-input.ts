@@ -101,8 +101,11 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
   );
 
   const makeDrop = useCallback(
-    (from: string, to: string, _pieceType: string): boolean => {
+    (from: string, to: string, pieceType: string): boolean => {
       if (!to) return false;
+      
+      
+      if (pieceType !== '' && pieceType[0] !== turn) return false;
       
       
       if (needsPromotion(fen, from, to)) {
