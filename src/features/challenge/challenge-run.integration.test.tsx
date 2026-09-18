@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/routes';
@@ -132,6 +132,18 @@ describe('Челлендж: прохождение', () => {
     expect(screen.getByRole('heading', { name: STR.challenge.reviewTitle })).toBeInTheDocument();
     expect(screen.getAllByText(STR.challenge.wrongLabel)).toHaveLength(CHALLENGE_MAX_ERRORS);
     expect(screen.getByText(`${STR.challenge.puzzle} 1`)).toBeInTheDocument();
+
+    
+    
+    
+    const analyzeLinks = screen.getAllByRole('link', {
+      name: new RegExp(STR.analysisBoard.openInAnalysis),
+    });
+    expect(analyzeLinks).toHaveLength(CHALLENGE_MAX_ERRORS);
+    const target = new URL(String(analyzeLinks[0]?.getAttribute('href')), window.location.origin);
+    expect(target.pathname).toBe(ROUTES.analysis);
+    expect(target.searchParams.has('pgn')).toBe(false);
+    expect(target.searchParams.get('fen')).not.toBe('');
   });
 
   it('завершает прогон по истечении лимита времени', async () => {
@@ -155,7 +167,30 @@ describe('Челлендж: прохождение', () => {
 });
 
 describe('Челлендж: доступ и повтор', () => {
-  it('не предлагает повтор, когда сегодняшняя попытка уже есть на сервере', async () => {
+  it('повтор закрывает сервер: 409 на сдаче даёт «Сегодня уже пройден»', async () => {
+    
+    submitChallengeAttempt(PERSONAS.lite.userId, {
+      correct: 7,
+      errors: 2,
+      timeSpentSeconds: 120,
+    });
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+
+    
+    await playThreeWrongMoves();
+    vi.useRealTimers();
+
+    
+    
+    expect(await screen.findByText(STR.challenge.alreadyTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.alreadyText)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('сам признак «уже сдано» клиент не выводит — про запрет скажет сервер', async () => {
     
     submitChallengeAttempt(PERSONAS.lite.userId, {
       correct: 7,
@@ -167,14 +202,9 @@ describe('Челлендж: доступ и повтор', () => {
     await renderApp(ROUTES.challenge);
 
     
-    expect(await screen.findByText(STR.challenge.finishTitle)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: STR.challenge.start })).not.toBeInTheDocument();
-    expect(screen.getByText(STR.challenge.alreadyText)).toBeInTheDocument();
     
-    const board = screen
-      .getByText(STR.challenge.leaderboardTitle)
-      .closest('div.rounded-lg') as HTMLElement;
-    expect(within(board).getByText(STR.challenge.myRow, { exact: false })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: STR.challenge.start })).toBeInTheDocument();
+    expect(screen.queryByText(STR.challenge.alreadyTitle)).not.toBeInTheDocument();
   });
 
   it('при сбое отправки говорит об этом и повторяет сдачу по кнопке', async () => {

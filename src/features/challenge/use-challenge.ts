@@ -93,6 +93,7 @@ export function useChallenge(userId: string | undefined) {
       } catch (error) {
         
         
+        
         if (error instanceof ApiError && error.status === HTTP_STATUS.CONFLICT) {
           if (userId) {
             await queryClient.invalidateQueries({

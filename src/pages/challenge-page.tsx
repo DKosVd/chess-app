@@ -409,8 +409,8 @@ function ChallengeBody() {
   
   
   
-  const myEntry = leaderboard.data?.find((entry) => entry.userId === userId) ?? null;
-  const result = challenge.attempt ?? myEntry;
+  
+  const result = challenge.attempt;
 
   if (challenge.isLoading) return <RouteLoading />;
 
@@ -432,24 +432,6 @@ function ChallengeBody() {
   }
 
   if (challenge.phase === 'ready') {
-    
-    if (myEntry) {
-      return (
-        <FinishedPanel
-          containerRef={phaseRef}
-          correct={myEntry.correct}
-          errors={myEntry.errors}
-          timeSpentSeconds={myEntry.timeSpentSeconds}
-          reason={null}
-          results={[]}
-          notSent={false}
-          onRetry={challenge.retrySubmit}
-          leaderboard={leaderboard.data}
-          myUserId={userId}
-        />
-      );
-    }
-
     return (
       <ReadyPanel
         count={challenge.total}
