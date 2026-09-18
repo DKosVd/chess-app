@@ -15,6 +15,7 @@ const COVERED_CORES = [
   'src/features/drills/guess-rating.ts',
   'src/features/drills/guess-verdict.ts',
   'src/features/drills/verdict.ts',
+  'src/features/engine/engine-build.ts',
   'src/features/engine/policy.ts',
   'src/features/engine/uci.ts',
   'src/features/engine/use-engine-analysis.ts',

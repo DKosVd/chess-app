@@ -110,7 +110,9 @@ describe('Движок: транспорт и очередь поисков', ()
     
     const worker = await waitForWorker();
     expect(FakeWorker.instances).toHaveLength(1);
-    expect(worker.url).toBe('/stockfish-worker/stockfish.wasm.js');
+    
+    
+    expect(worker.url).toBe('/stockfish-worker/stockfish-19-lite-single.js');
     expect(await waitForGo(worker)).toBe(goCommand({ movetime: 5000 }));
     expect(worker.messages).toEqual([
       'uci',
