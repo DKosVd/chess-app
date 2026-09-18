@@ -3,6 +3,8 @@ node_modules/
 dist/
 build/
 
+public/engines/
+
 coverage/
 
 .env
