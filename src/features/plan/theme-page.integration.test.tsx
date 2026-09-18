@@ -1,0 +1,375 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
+import { describe, expect, it } from 'vitest';
+import type { DailyPlan } from '@/api/daily-plan';
+import type { SessionAttempt } from '@/api/session';
+import { DEMO_POSITIONS } from '@/mocks/data/positions';
+import { getDailyPlan, recordPlanAttempt } from '@/mocks/state/plan';
+import { longDate } from '@/lib/format-date';
+import { ROUTES } from '@/routes';
+import { playMoveAndWait } from '@/test/board';
+import { PERSONAS } from '@/test/personas';
+import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
+import { STR } from '@/ui/strings';
+import { themeHref } from './constants';
+
+
+
+const DAILY = STR.daily;
+
+const THEME_ID = 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2cd';
+const TASK = DEMO_POSITIONS[0] as { id: string; questionTitle: string };
+const NEXT_TASK = DEMO_POSITIONS[1] as { id: string; questionTitle: string };
+
+
+function todayIso(): string {
+  const d = new Date();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
+
+async function openTheme() {
+  await renderApp(themeHref(THEME_ID));
+  await screen.findByText(TASK.questionTitle);
+}
+
+
+function captureAttempt(): { current: SessionAttempt[] } {
+  const captured = { current: [] as SessionAttempt[] };
+  server.use(
+    http.post('/api/v1/attempts', async ({ request }) => {
+      const body = (await request.json()) as SessionAttempt;
+      captured.current.push(body);
+      return HttpResponse.json(recordPlanAttempt(PERSONAS.lite.userId, body));
+    }),
+  );
+  return captured;
+}
+
+
+function planWithClosedTheme(): DailyPlan {
+  const plan = getDailyPlan(PERSONAS.lite.userId);
+  return {
+    ...plan,
+    blocks: plan.blocks.map((block) => ({
+      ...block,
+      done: block.coreCount,
+      completedPositionIds: block.positionIds,
+    })),
+  };
+}
+
+
+function expectDayCounter(done: number, total: number) {
+  expect(screen.getByText(`${done} ${DAILY.ofTotal} ${total}`)).toBeInTheDocument();
+}
+
+
+async function solveTask(from: string, to: string) {
+  const user = userEvent.setup();
+  await playMoveAndWait(from, to);
+  await screen.findByText(STR.session.solvedText);
+  await user.click(screen.getByRole('button', { name: STR.session.next }));
+}
+
+describe('План дня: оглавление на главной', () => {
+  it('ведёт в тему дня: там все её задачи со статусами и «Начать»', async () => {
+    
+    await renderApp(ROUTES.home);
+    await screen.findByText(STR.home.planTitle);
+
+    
+    
+    expect(screen.getByRole('heading', { name: STR.home.title })).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        `${longDate(todayIso(), STR.date.months)} · ${STR.onboarding.budgetOptions.M30_45}`,
+      ),
+    ).toBeInTheDocument();
+
+    
+    const themeLink = await screen.findByRole('link', { name: 'Тактика' });
+    expect(themeLink).toHaveTextContent('0/2');
+    expect(themeLink).toHaveAttribute('href', themeHref(THEME_ID));
+    expect(screen.getByText(/^0\/\d+ позиций$/)).toBeInTheDocument();
+
+    
+    await userEvent.setup().click(themeLink);
+
+    
+    expect(await screen.findByText(TASK.questionTitle)).toBeInTheDocument();
+    expect(screen.getByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
+    expect(screen.getAllByText(DAILY.notSolved)).toHaveLength(2);
+    expect(screen.queryByText(DAILY.solvedToday)).not.toBeInTheDocument();
+    expectDayCounter(0, 2);
+    expect(screen.getByRole('button', { name: DAILY.startTasks })).toBeInTheDocument();
+  });
+
+  it('«Начать» в карточке плана ведёт в первую категорию с нерешёнными', async () => {
+    
+    await renderApp(ROUTES.home);
+    await screen.findByText(STR.home.planTitle);
+
+    
+    const start = await screen.findByRole('link', { name: STR.home.planOpen });
+    expect(start).toHaveAttribute('href', themeHref(THEME_ID));
+  });
+});
+
+describe('Тема дня: список задач', () => {
+  it('решённую задачу повторно не играем, но путь в разбор остаётся', async () => {
+    
+    const plan = getDailyPlan(PERSONAS.lite.userId);
+    server.use(
+      http.get('/api/v1/plans/daily', () =>
+        HttpResponse.json({
+          ...plan,
+          blocks: plan.blocks.map((block) => ({
+            ...block,
+            done: 1,
+            completedPositionIds: [TASK.id],
+          })),
+        }),
+      ),
+    );
+
+    
+    await openTheme();
+
+    
+    expect(screen.getByText(DAILY.playedToday)).toBeInTheDocument();
+    expect(screen.getByText(DAILY.notSolved)).toBeInTheDocument();
+    expectDayCounter(1, 2);
+
+    
+    const analyze = screen.getAllByRole('link', {
+      name: new RegExp(STR.analysisBoard.openInAnalysis),
+    });
+    expect(analyze).toHaveLength(1);
+    expect(analyze[0]).toHaveAttribute('href', expect.stringContaining('fen='));
+  });
+
+  it('когда тема закрыта, «Начать» не предлагаем, а объясняем словами', async () => {
+    
+    server.use(http.get('/api/v1/plans/daily', () => HttpResponse.json(planWithClosedTheme())));
+
+    
+    await openTheme();
+
+    
+    expect(screen.queryByRole('button', { name: DAILY.startTasks })).not.toBeInTheDocument();
+    expect(screen.getByText(DAILY.themeDone)).toBeInTheDocument();
+    expect(screen.getAllByText(DAILY.playedToday)).toHaveLength(2);
+    expectDayCounter(2, 2);
+  });
+
+  it('тема без задач — спокойный пустой экран, а не ошибка', async () => {
+    
+    const plan = getDailyPlan(PERSONAS.lite.userId);
+    server.use(
+      http.get('/api/v1/plans/daily', () =>
+        HttpResponse.json({
+          ...plan,
+          blocks: plan.blocks.map((block) => ({
+            ...block,
+            positionIds: [],
+            positions: [],
+            coreCount: 0,
+            done: 0,
+            completedPositionIds: [],
+          })),
+        }),
+      ),
+    );
+
+    
+    await renderApp(themeHref(THEME_ID));
+
+    
+    expect(await screen.findByText(DAILY.themeEmpty)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: DAILY.startTasks })).not.toBeInTheDocument();
+  });
+
+  it('чужой темы нет в плане — тупик с двумя выходами', async () => {
+    
+    await renderApp(themeHref('88888888-8888-4888-8888-888888888888'));
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(DAILY.themeNotFound);
+    expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: DAILY.backToPlan })).toBeInTheDocument();
+  });
+
+  it('сбой загрузки плана объясняется словами', async () => {
+    
+    server.use(
+      http.get('/api/v1/plans/daily', () =>
+        HttpResponse.json({ detail: 'Internal' }, { status: 500 }),
+      ),
+    );
+
+    
+    await renderApp(themeHref(THEME_ID));
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(DAILY.errorText);
+    expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
+  });
+});
+
+describe('Тема дня: прогон нерешённых', () => {
+  it('«Начать» идёт по задачам подряд: попытка уходит, статус обновляется', async () => {
+    
+    const attempts = captureAttempt();
+    const user = userEvent.setup();
+    await openTheme();
+
+    
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    expect(await screen.findByText('1 / 2')).toBeInTheDocument();
+
+    
+    await solveTask('f7', 'g7');
+
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({
+      positionId: TASK.id,
+      result: 'SOLVED',
+      hadError: false,
+    });
+    expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+
+    
+    await solveTask('e2', 'e4');
+
+    
+    expect(await screen.findByText(DAILY.runTitle)).toBeInTheDocument();
+    await waitFor(() => expect(attempts.current).toHaveLength(2));
+    expect(attempts.current[1]).toMatchObject({ positionId: NEXT_TASK.id, result: 'SOLVED' });
+
+    
+    await user.click(screen.getByRole('button', { name: DAILY.backToTasks }));
+
+    
+    expect(await screen.findByText(DAILY.themeDone)).toBeInTheDocument();
+    expect(screen.getAllByText(DAILY.solvedToday)).toHaveLength(2);
+    expectDayCounter(2, 2);
+    expect(screen.queryByRole('button', { name: DAILY.startTasks })).not.toBeInTheDocument();
+  });
+
+  it('сбой отправки не теряет попытку: ошибка и «Повторить» рядом', async () => {
+    
+    const attempts = { current: [] as SessionAttempt[] };
+    const state = { fail: true };
+    server.use(
+      http.post('/api/v1/attempts', async ({ request }) => {
+        if (state.fail) {
+          return HttpResponse.json({ detail: 'Internal' }, { status: 500 });
+        }
+        const body = (await request.json()) as SessionAttempt;
+        attempts.current.push(body);
+        return HttpResponse.json(recordPlanAttempt(PERSONAS.lite.userId, body));
+      }),
+    );
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    await screen.findByText('1 / 2');
+
+    
+    await solveTask('f7', 'g7');
+
+    
+    
+    expect(await screen.findByText(DAILY.attemptError)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.session.next })).not.toBeInTheDocument();
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+
+    
+    state.fail = false;
+    await user.click(screen.getByRole('button', { name: STR.common.retry }));
+
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id });
+    expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
+  });
+
+  it('пропущенная задача в списке — «пропущено сегодня», а не «решено»', async () => {
+    
+    const attempts = captureAttempt();
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    await screen.findByText('1 / 2');
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.skip }));
+
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'SKIPPED' });
+    expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: DAILY.backToTasks }));
+
+    
+    
+    expect(await screen.findByText(DAILY.skippedToday)).toBeInTheDocument();
+    expect(screen.queryByText(DAILY.solvedToday)).not.toBeInTheDocument();
+  });
+
+  it('выход из прогона возвращает к списку задач', async () => {
+    
+    captureAttempt();
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    await screen.findByText('1 / 2');
+
+    
+    await user.click(screen.getByRole('button', { name: DAILY.backToTasks }));
+
+    
+    expect(await screen.findByRole('button', { name: DAILY.startTasks })).toBeInTheDocument();
+    expect(screen.getAllByText(DAILY.notSolved)).toHaveLength(2);
+  });
+});
+
+describe('Тема дня: адрес и доступ', () => {
+  it('старый адрес тренера темы ведёт на страницу темы', async () => {
+    
+    await renderApp(`${ROUTES.trainingRoom}?mode=daily&themeId=${THEME_ID}`);
+
+    
+    await screen.findByText(TASK.questionTitle);
+    expect(window.location.pathname).toBe(themeHref(THEME_ID));
+  });
+
+  it('адрес без темы возвращает в хаб тренинг-рума', async () => {
+    
+    await renderApp(`${ROUTES.trainingRoom}?mode=daily`);
+
+    
+    expect(await screen.findByRole('heading', { name: STR.training.title })).toBeInTheDocument();
+    expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
+  });
+
+  it('на FREE прямой путь в тему упирается в мягкий замок', async () => {
+    
+    await renderApp(themeHref(THEME_ID), { as: 'free' });
+
+    
+    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.access.plansCta })).toBeInTheDocument();
+    expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
+  });
+});

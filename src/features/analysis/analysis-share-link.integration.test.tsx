@@ -19,7 +19,15 @@ function stubClipboard() {
 
 afterEach(() => {
   Reflect.deleteProperty(navigator, 'clipboard');
+  Reflect.deleteProperty(document, 'execCommand');
 });
+
+
+function stubExecCommand(result = true) {
+  const execCommand = vi.fn(() => result);
+  Object.defineProperty(document, 'execCommand', { value: execCommand, configurable: true });
+  return execCommand;
+}
 
 
 async function openLine(line: string) {
@@ -134,5 +142,39 @@ describe('Анализ: ссылка на разбор', () => {
     
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.analysisBoard.copyFailed);
     expect(screen.getByRole('button', { name: STR.analysisBoard.copyFen })).toBeInTheDocument();
+  });
+
+  it('Clipboard API нет — копируем запасным путём', async () => {
+    
+    const execCommand = stubExecCommand();
+    await renderApp('/analysis');
+    await screen.findByText(STR.analysisBoard.movesTitle);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.copyFen }));
+
+    
+    expect(await screen.findByText(STR.analysisBoard.copiedFen)).toBeInTheDocument();
+    expect(execCommand).toHaveBeenCalledWith('copy');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('Clipboard API отказал (нет разрешения) — тоже уходим на запасной путь', async () => {
+    
+    const writeText = vi.fn(async (_text: string) => {
+      throw new Error('denied');
+    });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const execCommand = stubExecCommand();
+    await renderApp('/analysis');
+    await screen.findByText(STR.analysisBoard.movesTitle);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.copyFen }));
+
+    
+    expect(await screen.findByText(STR.analysisBoard.copiedFen)).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(execCommand).toHaveBeenCalledWith('copy');
   });
 });

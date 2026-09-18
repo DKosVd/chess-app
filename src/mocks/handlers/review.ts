@@ -4,12 +4,14 @@ import type { SessionAttempt } from '@/api/session';
 import { ApiError } from '@/lib/api';
 import {
   listReviews,
+  reviewCounts,
   startReviewSession,
   submitReviewAttempt,
   toggleFavorite,
 } from '@/mocks/state/review';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
+import { recordPlanAttempt } from '@/mocks/state/plan';
 
 
 export const reviewHandlers = [
@@ -27,6 +29,7 @@ export const reviewHandlers = [
       page,
       pageSize,
       total: all.length,
+      ...reviewCounts(userId),
     });
   }),
 
@@ -53,6 +56,6 @@ export const reviewHandlers = [
     const body = (await request.json().catch(() => ({}))) as SessionAttempt;
     submitReviewAttempt(userId, body);
     
-    return HttpResponse.json({});
+    return HttpResponse.json(recordPlanAttempt(userId, body));
   }),
 ];

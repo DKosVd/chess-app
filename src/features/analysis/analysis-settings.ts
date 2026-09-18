@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
+import { ENGINE_THREAD_OPTIONS } from '@/features/engine/constants';
 
 
 
@@ -12,6 +13,8 @@ export interface AnalysisSettings {
   multiPv: number;
   
   hashMb: number;
+  
+  threads?: number;
 }
 
 
@@ -46,11 +49,15 @@ export function sanitizeAnalysisSettings(raw: unknown): AnalysisSettings {
     typeof value.movetimeMs === 'number'
       ? value.movetimeMs / 1000
       : DEFAULT_ANALYSIS_SETTINGS.movetimeMs / 1000;
+  const threads = ENGINE_THREAD_OPTIONS.find((option) => option === value.threads);
   return {
     enabled: value.enabled === true,
     movetimeMs: pickOption(MOVETIME_OPTIONS_SECONDS, seconds, 30) * 1000,
     multiPv: pickOption(MULTIPV_OPTIONS, value.multiPv, DEFAULT_ANALYSIS_SETTINGS.multiPv),
     hashMb: pickOption(HASH_OPTIONS_MB, value.hashMb, DEFAULT_ANALYSIS_SETTINGS.hashMb),
+    
+    
+    ...(threads === undefined ? {} : { threads }),
   };
 }
 

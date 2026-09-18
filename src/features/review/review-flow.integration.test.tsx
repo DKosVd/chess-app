@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { drillKindHref } from '@/features/drills/constants';
 import { reviewPositionHref } from '@/features/review/constants';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
@@ -39,7 +40,7 @@ describe('Ревью: очередь повторений', () => {
     await renderApp(ROUTES.review);
 
     
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.WAITING }));
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.LEARNING }));
 
     
     let row: HTMLElement | undefined;
@@ -48,25 +49,25 @@ describe('Ревью: очередь повторений', () => {
       expect(rows).toHaveLength(1);
       row = rowOf(rows[0]);
     });
-    expect(within(row as HTMLElement).getByText(STR.review.playBucket.WAITING)).toBeInTheDocument();
+    expect(within(row as HTMLElement).getByText(STR.review.badge.WAITING)).toBeInTheDocument();
     expect(within(row as HTMLElement).getByRole('img')).toHaveAccessibleName(
       new RegExp(STR.review.boardPreview),
     );
   });
 
-  it('сокращает список по фильтру и показывает пустое состояние', async () => {
+  it('сокращает список по фильтру очереди и SRS', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
     await screen.findAllByRole('link', { name: STR.review.openTask });
 
     
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.ERRORS }));
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.WITH_HELP }));
     await waitFor(() => expect(listRows()).toHaveLength(1));
 
     
-    await user.click(screen.getByRole('button', { name: STR.review.filters.LEARNING_PLAY_NOW }));
-    expect(await screen.findByText(STR.review.empty)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: STR.review.filters.MASTERED }));
+    await waitFor(() => expect(listRows()).toHaveLength(2));
   });
 
   it('снимает позицию с избранного и убирает её из фильтра «Избранное»', async () => {
@@ -81,7 +82,7 @@ describe('Ревью: очередь повторений', () => {
       
       waitingRow = rows
         .map(rowOf)
-        .find((row) => within(row).queryByText(STR.review.playBucket.WAITING) !== null);
+        .find((row) => within(row).queryByText(STR.review.badge.WAITING) !== null);
       expect(waitingRow).toBeDefined();
     });
 
@@ -92,6 +93,29 @@ describe('Ревью: очередь повторений', () => {
 
     
     await waitFor(() => expect(listRows()).toHaveLength(1));
+
+    
+    await user.click(screen.getAllByRole('button', { name: STR.review.favouriteOn })[0]);
+
+    
+    expect(await screen.findByText(STR.review.empty)).toBeInTheDocument();
+  });
+
+  it('в общем логе ведёт drill-строку в дриллы, а не в позицию', async () => {
+    
+    await renderApp(ROUTES.review);
+
+    
+    const drillRows = await screen.findAllByRole('link', { name: STR.review.openDrill });
+
+    
+    expect(drillRows[0]).toHaveAttribute('href', drillKindHref('INTUITION'));
+    const row = rowOf(drillRows[0]);
+    expect(within(row).getByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
+    expect(within(row).getByText(STR.review.badge.NONE)).toBeInTheDocument();
+    expect(
+      within(row).queryByRole('button', { name: STR.review.favouriteOff }),
+    ).not.toBeInTheDocument();
   });
 });
 

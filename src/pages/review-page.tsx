@@ -6,11 +6,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
-import type { PlayBucket, ReviewItem, ReviewStatus } from '@/api/review';
+import type { ReviewItem, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
-import { PLAY_BUCKET_TONE, REVIEW_FILTERS, reviewPositionHref } from '@/features/review/constants';
+import { drillKindHref } from '@/features/drills/constants';
+import { REVIEW_BADGE_TONE, REVIEW_FILTERS, reviewPositionHref } from '@/features/review/constants';
+import { reviewBadge, type ReviewBadge } from '@/features/review/review-badge';
 import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
 import { useReviewSummary, type ReviewSummaryRow } from '@/features/review/use-review-summary';
 import { cn } from '@/lib/cn';
@@ -83,17 +85,35 @@ function ReviewBoardThumb({ svg, topic }: { svg?: string; topic: string }) {
 }
 
 
-function PlayBucketBadge({ bucket }: { bucket: PlayBucket }) {
+function ReviewBadgeChip({ badge }: { badge: ReviewBadge }) {
   return (
     <span
       className={cn(
         'self-start rounded-md border px-2 py-0.5 text-xs font-medium',
-        PLAY_BUCKET_TONE[bucket],
+        REVIEW_BADGE_TONE[badge],
       )}
     >
-      {STR.review.playBucket[bucket]}
+      {STR.review.badge[badge]}
     </span>
   );
+}
+
+
+const ROW_CHIP_CLASS = 'self-start rounded-md border px-2 py-0.5 text-xs font-medium';
+
+
+const ROW_CLASS =
+  'group flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-surface py-2 pr-3 pl-2 transition-colors hover:bg-surface-2';
+
+
+function rowHref(item: ReviewItem): string | null {
+  if (item.positionId) return reviewPositionHref(item.positionId);
+  return item.drillKind ? drillKindHref(item.drillKind) : null;
+}
+
+
+function rowKey(item: ReviewItem): string {
+  return item.positionId ?? item.drillItemId ?? item.questionTitle;
 }
 
 
@@ -108,44 +128,62 @@ const ReviewRowItem = memo(function ReviewRowItem({
   onToggleFavourite: (positionId: string) => void;
 }) {
   const date = reviewDate(item);
-  const waiting = item.playBucket === 'WAITING' && date !== null;
-  return (
-    <li className="flex items-center gap-2">
-      <Link
-        href={reviewPositionHref(item.positionId)}
-        aria-label={STR.review.openTask}
-        className="group flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-surface py-2 pr-3 pl-2 transition-colors hover:bg-surface-2"
-      >
-        <ReviewBoardThumb svg={item.boardSvg} topic={item.topic} />
-        
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex flex-wrap items-center gap-1.5">
-            <PlayBucketBadge bucket={item.playBucket} />
-            <span
-              className={cn(
-                'self-start rounded-md border px-2 py-0.5 text-xs font-medium',
-                STATUS_TONE[item.reviewStatus],
-              )}
-            >
-              {STR.review.status[item.reviewStatus]}
+  const badge = reviewBadge(item);
+  const waiting = badge === 'WAITING' && date !== null;
+  const href = rowHref(item);
+  const positionId = item.positionId;
+
+  const body = (
+    <>
+      <ReviewBoardThumb svg={item.boardSvg} topic={item.topic} />
+      
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex flex-wrap items-center gap-1.5">
+          <ReviewBadgeChip badge={badge} />
+          <span className={cn(ROW_CHIP_CLASS, STATUS_TONE[item.reviewStatus])}>
+            {STR.review.status[item.reviewStatus]}
+          </span>
+          {item.drillKind ? (
+            <span className={cn(ROW_CHIP_CLASS, 'border-border bg-surface-2 text-ink-2')}>
+              {STR.drills.kinds[item.drillKind]}
             </span>
-          </span>
-          <span className="truncate text-sm font-medium text-ink">{item.topic}</span>
-          <span className="truncate text-xs text-ink-3">
-            {item.category}
-            {waiting ? ` · ${STR.review.waitingUntil} ${date}` : date ? ` · ${date}` : ''}
-          </span>
+          ) : null}
         </span>
+        <span className="truncate text-sm font-medium text-ink">{item.topic}</span>
+        <span className="truncate text-xs text-ink-3">
+          {item.category}
+          {waiting ? ` · ${STR.review.waitingUntil} ${date}` : date ? ` · ${date}` : ''}
+        </span>
+      </span>
+      {href ? (
         <ChevronRight
           aria-hidden="true"
           className="hidden size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2 sm:block"
         />
-      </Link>
-      <FavouriteButton
-        active={item.savedByUser}
-        pending={pending}
-        onToggle={() => onToggleFavourite(item.positionId)}
-      />
+      ) : null}
+    </>
+  );
+
+  return (
+    <li className="flex items-center gap-2">
+      {href ? (
+        <Link
+          href={href}
+          aria-label={positionId ? STR.review.openTask : STR.review.openDrill}
+          className={ROW_CLASS}
+        >
+          {body}
+        </Link>
+      ) : (
+        <div className={ROW_CLASS}>{body}</div>
+      )}
+      {positionId ? (
+        <FavouriteButton
+          active={item.savedByUser}
+          pending={pending}
+          onToggle={() => onToggleFavourite(positionId)}
+        />
+      ) : null}
     </li>
   );
 });
@@ -187,9 +225,9 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
         <ul className="flex flex-col gap-2">
           {panel.rows.map((item) => (
             <ReviewRowItem
-              key={item.positionId}
+              key={rowKey(item)}
               item={item}
-              pending={panel.favouritePendingId === item.positionId}
+              pending={item.positionId !== null && panel.favouritePendingId === item.positionId}
               onToggleFavourite={panel.toggleFavourite}
             />
           ))}
@@ -224,8 +262,12 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       ) : null}
 
       <div className="flex items-center gap-3 border-t border-border pt-4">
-        <Button type="button" disabled={panel.dueLoading || panel.dueCount === 0} onClick={onStart}>
-          {STR.review.startReview} ({panel.dueCount})
+        <Button
+          type="button"
+          disabled={panel.isLoading || panel.playNowCount === 0}
+          onClick={onStart}
+        >
+          {STR.review.startReview} ({panel.playNowCount})
         </Button>
         <p className="text-xs text-ink-3">{STR.review.dueBadge}</p>
       </div>

@@ -14,7 +14,7 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
-function PositionHeader({
+export function PositionHeader({
   position,
   index,
   total,
@@ -44,14 +44,28 @@ function PositionHeader({
 }
 
 
-function PositionBoardBody({
+export interface BoardSendState {
+  
+  status: 'idle' | 'sending' | 'failed';
+  
+  sending: string;
+  
+  error: string | null;
+  onRetry: () => void;
+}
+
+
+export function PositionBoardBody({
   position,
   onAttempt,
   allowEngine = true,
+  send,
 }: {
   position: Position;
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
+  
+  send?: BoardSendState;
 }) {
   const {
     fen,
@@ -125,28 +139,47 @@ function PositionBoardBody({
               {STR.session.solvedText}
             </p>
             
-            {allowEngine ? (
-              <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
-                <input
-                  type="checkbox"
-                  checked={engineOn}
-                  onChange={toggleEngine}
-                  className="size-4 accent-accent"
-                />
-                {STR.session.engineToggle}
-              </label>
-            ) : null}
-            {allowEngine && engineOn ? (
-              <EngineAnalysisPanel
-                fen={position.fen}
-                status={analysisStatus}
-                evaluation={analysisEval}
-                onNext={advanceNow}
-              />
+            {send && send.status !== 'idle' ? (
+              send.status === 'sending' ? (
+                <p role="status" className="text-sm text-ink-2">
+                  {send.sending}
+                </p>
+              ) : (
+                <div className="flex flex-col items-start gap-3">
+                  <p role="alert" className="text-sm text-miss">
+                    {send.error}
+                  </p>
+                  <Button variant="outline" size="sm" onClick={send.onRetry}>
+                    {STR.common.retry}
+                  </Button>
+                </div>
+              )
             ) : (
-              <Button variant="outline" size="sm" onClick={advanceNow} className="self-start">
-                {STR.session.next}
-              </Button>
+              <>
+                {allowEngine ? (
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
+                    <input
+                      type="checkbox"
+                      checked={engineOn}
+                      onChange={toggleEngine}
+                      className="size-4 accent-accent"
+                    />
+                    {STR.session.engineToggle}
+                  </label>
+                ) : null}
+                {allowEngine && engineOn ? (
+                  <EngineAnalysisPanel
+                    fen={position.fen}
+                    status={analysisStatus}
+                    evaluation={analysisEval}
+                    onNext={advanceNow}
+                  />
+                ) : (
+                  <Button variant="outline" size="sm" onClick={advanceNow} className="self-start">
+                    {STR.session.next}
+                  </Button>
+                )}
+              </>
             )}
             
             {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}

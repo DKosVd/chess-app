@@ -1,0 +1,177 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { ROUTES } from '@/routes';
+import { playMoveAndWait } from '@/test/board';
+import { PERSONAS } from '@/test/personas';
+import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
+import { STR } from '@/ui/strings';
+import { completePuzzle } from '@/mocks/state/puzzles';
+import { puzzleRunHref } from './constants';
+
+
+
+const START_RATING = 1500;
+const MIX = STR.puzzles.startLabels.mix;
+const ENDGAME = STR.puzzles.startLabels.endgame;
+const NEXT = STR.puzzles.next;
+const PICK = STR.puzzles.toPick;
+const SKIP = STR.session.skip;
+const ADVANCE = STR.session.next;
+const SOLVED = STR.session.solvedText;
+const SKIPPED = STR.session.skippedText;
+
+
+function captureCompletes() {
+  const captured = { current: [] as { puzzleId: string; win: boolean }[] };
+  server.use(
+    http.post('/api/v1/puzzles/:puzzleId/complete', async ({ request, params }) => {
+      const body = (await request.json()) as { win: boolean };
+      const puzzleId = String(params.puzzleId);
+      captured.current.push({ puzzleId, win: body.win });
+      return HttpResponse.json(completePuzzle(PERSONAS.lite.userId, puzzleId, body.win));
+    }),
+  );
+  return captured;
+}
+
+
+async function pickRating(expected: number) {
+  await waitFor(() => {
+    const figure = screen.getByText(STR.puzzles.ratingLabel).closest('div');
+    expect(within(figure as HTMLElement).getByText(String(expected))).toBeInTheDocument();
+  });
+}
+
+
+function angleLink(name: string): HTMLElement {
+  const group = screen.getByRole('navigation', { name: STR.puzzles.angleLabel });
+  return within(group).getByRole('link', { name });
+}
+
+
+function runHeaderRating(expected: number): void {
+  
+  const line = screen.getByText(STR.puzzles.puzzleRatingLabel, { exact: false });
+  expect(within(line.closest('p') as HTMLElement).getByText(String(expected))).toBeInTheDocument();
+}
+
+describe('Пазлы: хаб тренинг-рума', () => {
+  it('в выборе показывает рейтинг пазлов из профиля и ссылки на оба угла', async () => {
+    
+    await renderApp(ROUTES.trainingRoom);
+
+    
+    expect(await screen.findByText(STR.puzzles.title)).toBeInTheDocument();
+    await pickRating(START_RATING);
+    expect(angleLink(MIX)).toHaveAttribute('href', puzzleRunHref('mix'));
+    expect(angleLink(ENDGAME)).toHaveAttribute('href', puzzleRunHref('endgame'));
+  });
+
+  it('старт угла уводит на отдельную страницу прогона', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.trainingRoom);
+    await screen.findByText(STR.puzzles.title);
+
+    
+    await user.click(angleLink(MIX));
+
+    
+    expect(window.location.pathname).toBe(puzzleRunHref('mix'));
+    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: STR.puzzles.angleLabel }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('Пазлы: страница прогона', () => {
+  it('решённый пазл уходит как win, рейтинг растёт, «Следующий» берёт другой пазл', async () => {
+    
+    const completes = captureCompletes();
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref('mix'));
+
+    
+    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+    runHeaderRating(1520);
+
+    
+    await playMoveAndWait('f7', 'g7');
+    await screen.findByText(SOLVED);
+    await user.click(screen.getByRole('button', { name: ADVANCE }));
+
+    
+    await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: true }]));
+    expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
+    expect(screen.getByText('1512')).toBeInTheDocument();
+    expect(screen.getByText('+12')).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: NEXT }));
+
+    
+    expect(await screen.findByText('Ладейный мат')).toBeInTheDocument();
+    expect(screen.queryByText(STR.puzzles.winText)).not.toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('link', { name: PICK }));
+    expect(window.location.pathname).toBe(ROUTES.trainingRoom);
+    await pickRating(1512);
+  });
+
+  it('берёт пазл того угла, что стоит в адресе', async () => {
+    
+    await renderApp(puzzleRunHref('endgame'));
+
+    
+    expect(await screen.findByText('Превращение')).toBeInTheDocument();
+  });
+
+  it('неизвестный угол в адресе играем как «Микс»', async () => {
+    
+    await renderApp(ROUTES.puzzlesRun.replace(':angle', 'blitz'));
+
+    
+    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+  });
+
+  it('сдача (пропуск) уходит как win: false, рейтинг пазлов падает', async () => {
+    
+    const completes = captureCompletes();
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref('endgame'));
+
+    
+    expect(await screen.findByText('Превращение')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: SKIP }));
+    expect(await screen.findByText(SKIPPED)).toBeInTheDocument();
+
+    
+    await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'Zx9Kp', win: false }]));
+    expect(await screen.findByText(STR.puzzles.lossText)).toBeInTheDocument();
+    expect(screen.getByText('1488')).toBeInTheDocument();
+  });
+
+  it('когда пул угла исчерпан, показывает путь назад, а не пустую доску', async () => {
+    
+    captureCompletes();
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref('endgame'));
+
+    
+    await screen.findByText('Превращение');
+    await user.click(screen.getByRole('button', { name: SKIP }));
+    await screen.findByText(STR.puzzles.lossText);
+    await user.click(screen.getByRole('button', { name: NEXT }));
+
+    
+    expect(await screen.findByText(STR.puzzles.emptyPool)).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: PICK }));
+    expect(window.location.pathname).toBe(ROUTES.trainingRoom);
+    await pickRating(1488);
+  });
+});

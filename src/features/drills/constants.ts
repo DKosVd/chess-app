@@ -1,17 +1,25 @@
-import { STORM_DRILL_KINDS, type DrillKind, type DrillMode } from '@/api/drills';
+import {
+  DRILL_OPENING_QUERY_PARAM,
+  DRILL_PLAYER_QUERY_PARAM,
+  STORM_DRILL_KINDS,
+  drillKindPath,
+  type DrillFilter,
+  type DrillKind,
+  type DrillMode,
+} from '@/api/drills';
 import { MOVE_QUALITY_GOOD_MAX_CP, type MoveQualityId } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
 
 
 
 
-export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET', 'EVAL', 'GUESS'];
+export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL', 'GUESS'];
 
 
-export const DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET', 'EVAL', 'GUESS'];
+export const DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL', 'GUESS'];
 
 
-export const MOVE_DRILL_KINDS: DrillKind[] = ['STORM', 'QUIET'];
+export const MOVE_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET'];
 
 
 export const EVAL_DRILL_KIND: DrillKind = 'EVAL';
@@ -168,7 +176,7 @@ export const STORM_REVIEW_MS = 1500;
 
 
 export const STORM_TIME_LIMIT_SECONDS: Partial<Record<DrillKind, number>> = {
-  STORM: 180,
+  INTUITION: 180,
 };
 
 
@@ -194,20 +202,43 @@ export function canStorm(kind: DrillKind): boolean {
 export const DRILL_MODE_QUERY_PARAM = 'drillMode';
 
 
-export function drillKindHref(kind: DrillKind): string {
-  return ROUTES.drillKind.replace(':kind', kind);
+export function blankToUndefined(value: string | null | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
 }
 
 
-export function drillRunHref(kind: DrillKind, mode: DrillMode): string {
+export function hasDrillFilter(filter: DrillFilter): boolean {
+  return Boolean(filter.opening || filter.player);
+}
+
+
+export function parseDrillFilter(search: string): DrillFilter {
+  const params = new URLSearchParams(search);
+  return {
+    opening: blankToUndefined(params.get(DRILL_OPENING_QUERY_PARAM)),
+    player: blankToUndefined(params.get(DRILL_PLAYER_QUERY_PARAM)),
+  };
+}
+
+
+export function drillKindHref(kind: DrillKind): string {
+  return ROUTES.drillKind.replace(':kind', drillKindPath(kind));
+}
+
+
+export function drillRunHref(kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}): string {
   const params = new URLSearchParams({ [DRILL_MODE_QUERY_PARAM]: mode });
-  return `${ROUTES.drillRun.replace(':kind', kind)}?${params.toString()}`;
+  if (filter.opening) params.set(DRILL_OPENING_QUERY_PARAM, filter.opening);
+  if (filter.player) params.set(DRILL_PLAYER_QUERY_PARAM, filter.player);
+  return `${ROUTES.drillRun.replace(':kind', drillKindPath(kind))}?${params.toString()}`;
 }
 
 
 export function parseDrillKind(value: string | undefined): DrillKind | null {
   if (!value) return null;
-  return (DRILL_KINDS as readonly string[]).includes(value) ? (value as DrillKind) : null;
+  const upper = value.toUpperCase();
+  return (DRILL_KINDS as readonly string[]).includes(upper) ? (upper as DrillKind) : null;
 }
 
 

@@ -2,14 +2,20 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import {
   analyzePosition,
   EngineUnsupportedError,
+  engineThreadChips,
+  engineThreads,
   isEngineSupported,
   type EngineEval,
   type EngineHandle,
   type EngineScore,
 } from '@/features/engine/engine-client';
+import type { EngineBuild, EngineNet } from '@/features/engine/constants';
 import { analysisPolicy, type EnginePolicy } from '@/features/engine/policy';
+import { useEngineChoiceStore } from '@/features/engine/engine-choice';
+import { selectEngineNet } from '@/features/engine/engine-client';
 import { useAnalysisSettings, type AnalysisSettings } from './analysis-settings';
 import { rememberEvaluation } from './eval-cache';
+import { useEngineBuild } from './use-engine-build';
 
 
 
@@ -28,12 +34,30 @@ interface AnalysisResult {
   evaluation: EngineEval;
 }
 
+
+export interface EngineThreads {
+  
+  chips: number[];
+  
+  value: number;
+  
+  available: boolean;
+}
+
 export interface AnalysisEngine {
   status: AnalysisEngineStatus;
   evaluation: EngineEval | null;
   
   score: EngineScore | null;
   settings: AnalysisSettings;
+  
+  build: EngineBuild;
+  
+  engineNet: EngineNet;
+  
+  setEngineNet: (net: EngineNet) => void;
+  
+  threads: EngineThreads;
   
   policy: EnginePolicy;
   
@@ -47,11 +71,17 @@ export interface AnalysisEngine {
 
 export function useAnalysisEngine(fen: string): AnalysisEngine {
   const { settings, set } = useAnalysisSettings();
-  const { enabled, movetimeMs, multiPv, hashMb } = settings;
+  const { enabled, movetimeMs, multiPv, hashMb, threads: requestedThreads } = settings;
+  
+  const build = useEngineBuild();
+  
+  const engineNet = useEngineChoiceStore((state) => state.net);
+  
+  const effectiveThreads = engineThreads(requestedThreads, build);
   
   const policy = useMemo(
-    () => analysisPolicy({ movetimeMs, multiPv, hashMb }),
-    [movetimeMs, multiPv, hashMb],
+    () => analysisPolicy({ movetimeMs, multiPv, hashMb, threads: effectiveThreads }),
+    [movetimeMs, multiPv, hashMb, effectiveThreads],
   );
   const [status, setStatus] = useState<AnalysisEngineStatus>('off');
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -83,14 +113,22 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
     setStatus('searching');
     
     
-    const searchKey = `${fen}|${movetimeMs}|${multiPv}|${hashMb}`;
     
-    const searchPolicy = analysisPolicy({ movetimeMs, multiPv, hashMb });
+    
+    const searchKey = `${fen}|${movetimeMs}|${multiPv}|${hashMb}|${effectiveThreads}|${build.id}`;
+    
+    const searchPolicy = analysisPolicy({
+      movetimeMs,
+      multiPv,
+      hashMb,
+      threads: effectiveThreads,
+    });
 
     const handle = analyzePosition({
       fen,
       limit: searchPolicy.limit,
       multiPv: searchPolicy.multiPv,
+      threads: searchPolicy.threads,
       options: { Hash: searchPolicy.hashMb },
       onProgress: (next) => {
         if (!cancelled) setResult({ fen, evaluation: next });
@@ -132,7 +170,7 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
       if (handleRef.current === handle) handleRef.current = null;
       handle.cancel();
     };
-  }, [enabled, fen, movetimeMs, multiPv, hashMb, runId]);
+  }, [enabled, fen, movetimeMs, multiPv, hashMb, effectiveThreads, build.id, runId]);
 
   const stop = useCallback(() => handleRef.current?.cancel(), []);
   const searchAgain = useCallback(() => setRunId((prev) => prev + 1), []);
@@ -143,6 +181,14 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
     evaluation,
     score: evaluation?.score ?? null,
     settings,
+    build,
+    engineNet,
+    setEngineNet: selectEngineNet,
+    threads: {
+      chips: engineThreadChips(),
+      value: effectiveThreads,
+      available: build.threads,
+    },
     policy,
     stop,
     searchAgain,

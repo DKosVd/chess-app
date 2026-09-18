@@ -2,6 +2,8 @@ import { http, HttpResponse } from 'msw';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import {
+  DRILL_OPENING_QUERY_PARAM,
+  DRILL_PLAYER_QUERY_PARAM,
   STORM_DRILL_KINDS,
   type DrillAttemptBody,
   type DrillKind,
@@ -18,10 +20,22 @@ import { userIdFromBearer } from './auth';
 
 
 
-const KINDS: readonly DrillKind[] = ['EVAL', 'GUESS', 'QUIET', 'STORM'];
+const KINDS: readonly DrillKind[] = ['EVAL', 'GUESS', 'QUIET', 'INTUITION'];
 
 function isKind(value: string): value is DrillKind {
   return (KINDS as readonly string[]).includes(value);
+}
+
+
+function kindFromPath(value: string): DrillKind | null {
+  const upper = value.toUpperCase();
+  return isKind(upper) ? upper : null;
+}
+
+
+function filterValue(raw: string | null): string | undefined {
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : undefined;
 }
 
 
@@ -41,10 +55,11 @@ export const drillHandlers = [
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
 
-    const kind = String(params.kind);
-    if (!isKind(kind)) return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown drill kind');
+    const kind = kindFromPath(String(params.kind));
+    if (!kind) return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown drill kind');
 
-    const modeParam = new URL(request.url).searchParams.get('mode') ?? 'single';
+    const searchParams = new URL(request.url).searchParams;
+    const modeParam = searchParams.get('mode') ?? 'single';
     if (modeParam !== 'single' && modeParam !== 'storm') {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown mode');
     }
@@ -54,7 +69,13 @@ export const drillHandlers = [
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'GUESS does not support storm');
     }
 
-    const data = nextDrills(userId, kind, mode);
+    
+    const filter = {
+      opening: filterValue(searchParams.get(DRILL_OPENING_QUERY_PARAM)),
+      player: filterValue(searchParams.get(DRILL_PLAYER_QUERY_PARAM)),
+    };
+
+    const data = nextDrills(userId, kind, mode, filter);
     if (!data) return jsonError(HTTP_STATUS.NOT_FOUND, 'Pool empty');
     return HttpResponse.json(data);
   }),
@@ -63,8 +84,8 @@ export const drillHandlers = [
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
 
-    const kind = String(params.kind);
-    if (!isKind(kind) || !STORM_DRILL_KINDS.includes(kind)) {
+    const kind = kindFromPath(String(params.kind));
+    if (!kind || !STORM_DRILL_KINDS.includes(kind)) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Invalid kind for storm');
     }
 
@@ -96,8 +117,8 @@ export const drillHandlers = [
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
 
-    const kind = String(params.kind);
-    if (!isKind(kind) || !STORM_DRILL_KINDS.includes(kind)) {
+    const kind = kindFromPath(String(params.kind));
+    if (!kind || !STORM_DRILL_KINDS.includes(kind)) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Invalid kind for storm');
     }
     return HttpResponse.json(drillStormLeaderboard(userId, kind));

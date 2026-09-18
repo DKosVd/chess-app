@@ -97,7 +97,9 @@ export function useAnalysisScreen(): AnalysisScreen {
   }, [nodes.length, pgn, rootFen]);
 
   const position = useAnalysisPosition({
-    fen: rootFen,
+    
+    
+    fen: game.fen,
     pgn,
     onLoadFen: loadFen,
     onLoadLine: loadPgn,

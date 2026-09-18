@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { challengeApi, type ChallengeAttempt } from '@/api/challenge';
+import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import {
   CHALLENGE_MAX_ERRORS,
-  CHALLENGE_TIME_LIMIT_SECONDS,
+  CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS,
   type ChallengeFinishReason,
   type ChallengePuzzleDetail,
   type ChallengePuzzleResult,
@@ -18,26 +19,11 @@ export type ChallengePhase = 'loading' | 'ready' | 'running' | 'finished';
 const BETWEEN_PUZZLES_MS = 900;
 
 
-function readCachedAttempt(raw: string): ChallengeAttempt | null {
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-    const a = parsed as Record<string, unknown>;
-    const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-    if (!isNum(a.correct) || !isNum(a.errors) || !isNum(a.timeSpentSeconds)) return null;
-    return a as unknown as ChallengeAttempt;
-  } catch {
-    return null;
-  }
-}
-
-
 export function useChallenge(userId: string | undefined) {
   const queryClient = useQueryClient();
-  const doneKey = userId ? `challenge.done.${userId}` : null;
-  const attemptKey = userId ? `challenge.attempt.${userId}` : null;
 
-  const [phase, setPhase] = useState<ChallengePhase>('loading');
+  
+  const [runPhase, setRunPhase] = useState<'running' | 'finished' | null>(null);
   const [index, setIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [errors, setErrors] = useState(0);
@@ -47,15 +33,10 @@ export function useChallenge(userId: string | undefined) {
   const startedAtRef = useRef<number | null>(null);
   
   const errorsRef = useRef(0);
-  const [attempt, setAttempt] = useState<ChallengeAttempt | null>(() => {
-    if (!attemptKey) return null;
-    try {
-      const raw = localStorage.getItem(attemptKey);
-      return raw ? readCachedAttempt(raw) : null;
-    } catch {
-      return null;
-    }
-  });
+  
+  const [attempt, setAttempt] = useState<ChallengeAttempt | null>(null);
+  
+  const [submitFailed, setSubmitFailed] = useState(false);
 
   const setQuery = useQuery(challengeTodayQueryOptions(userId));
 
@@ -66,25 +47,14 @@ export function useChallenge(userId: string | undefined) {
   
   
   
-  const timeLimit = setData?.timeLimitSeconds
-    ? Math.max(setData.timeLimitSeconds, CHALLENGE_TIME_LIMIT_SECONDS)
-    : CHALLENGE_TIME_LIMIT_SECONDS;
+  const timeLimit = setData?.timeLimitSeconds ?? CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS;
   const setDate = setData?.date ?? null;
   const errorStatus = setQuery.error instanceof ApiError ? setQuery.error.status : undefined;
 
   
-  useEffect(() => {
-    if (phase !== 'loading' || !setDate) return;
-    let done = false;
-    if (doneKey) {
-      try {
-        done = localStorage.getItem(doneKey) === setDate;
-      } catch {
-        done = false;
-      }
-    }
-    setPhase(done ? 'finished' : 'ready');
-  }, [phase, setDate, doneKey]);
+  
+  
+  const phase: ChallengePhase = runPhase ?? (setDate ? 'ready' : 'loading');
 
   
   const finishStartedRef = useRef(false);
@@ -100,6 +70,7 @@ export function useChallenge(userId: string | undefined) {
       finishStartedRef.current = true;
       setReason(reason);
       setSubmitting(true);
+      setSubmitFailed(false);
       const elapsed = startedAtRef.current
         ? Math.round((Date.now() - startedAtRef.current) / 1000)
         : timeLimit;
@@ -112,41 +83,42 @@ export function useChallenge(userId: string | undefined) {
           timeSpentSeconds: spent,
         });
         setAttempt(result);
-        const doneDate = result.date || setData.date;
-        if (doneKey) {
-          try {
-            localStorage.setItem(doneKey, doneDate);
-          } catch {
-            
-          }
-        }
-        if (attemptKey) {
-          try {
-            localStorage.setItem(
-              attemptKey,
-              JSON.stringify({ date: doneDate, correct, errors, timeSpentSeconds: spent }),
-            );
-          } catch {
-            
-          }
-        }
-        setPhase('finished');
+        setRunPhase('finished');
         
         if (userId) {
           await queryClient.invalidateQueries({
-            queryKey: challengeKeys.leaderboard(userId, doneDate),
+            queryKey: challengeKeys.leaderboard(userId, result.date || setData.date),
           });
         }
-      } catch {
+      } catch (error) {
         
-        setPhase('finished');
+        
+        
+        if (error instanceof ApiError && error.status === HTTP_STATUS.CONFLICT) {
+          if (userId) {
+            await queryClient.invalidateQueries({
+              queryKey: challengeKeys.leaderboard(userId, setData.date),
+            });
+          }
+        } else {
+          
+          
+          setSubmitFailed(true);
+        }
+        setRunPhase('finished');
       } finally {
         setSubmitting(false);
       }
     },
-    [setData, timeLimit, correct, errors, doneKey, attemptKey, queryClient, userId],
+    [setData, timeLimit, correct, errors, queryClient, userId],
   );
   finishRef.current = finishRun;
+
+  
+  const retrySubmit = useCallback(() => {
+    finishStartedRef.current = false;
+    void finishRef.current?.(reason ?? 'end');
+  }, [reason]);
 
   const start = useCallback(() => {
     if (!setData) return;
@@ -158,7 +130,7 @@ export function useChallenge(userId: string | undefined) {
     setReason(null);
     finishStartedRef.current = false;
     startedAtRef.current = Date.now();
-    setPhase('running');
+    setRunPhase('running');
   }, [setData]);
 
   
@@ -232,11 +204,14 @@ export function useChallenge(userId: string | undefined) {
     submitting,
     attempt,
     
+    submitFailed,
+    
     results,
     
     reason,
     start,
     expire,
     onPuzzleDone,
+    retrySubmit,
   };
 }

@@ -8,6 +8,7 @@ import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
+import { themeHref } from '@/features/plan/constants';
 import { useOnboardingDone } from '@/features/onboarding/onboarding-status';
 import { budgetLabel } from '@/features/plan/budget-label';
 import { useDayIndex } from '@/features/plan/use-day-index';
@@ -30,7 +31,7 @@ function BlockRow({ block }: { block: DailyPlanBlock }) {
   return (
     <li>
       <Link
-        href={`${ROUTES.trainingRoom}?mode=daily&themeId=${encodeURIComponent(block.themeId)}`}
+        href={themeHref(block.themeId)}
         className="group flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors hover:bg-surface-2"
       >
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{block.topic}</span>
@@ -58,7 +59,10 @@ function PlanCard({
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
   budget: string | undefined;
 }) {
-  const hasBlocks = plan.data !== undefined && plan.data.blocks.length > 0;
+  
+  
+  const blocks = plan.data?.blocks ?? [];
+  const firstOpen = blocks.find((block) => block.done < block.coreCount) ?? blocks[0];
 
   return (
     <Card>
@@ -67,12 +71,12 @@ function PlanCard({
           <CardTitle>{STR.home.planTitle}</CardTitle>
           <CardDescription>{STR.home.planText}</CardDescription>
         </div>
-        {hasBlocks ? (
+        {firstOpen ? (
           <Link
-            href={`${ROUTES.trainingRoom}?mode=daily`}
+            href={themeHref(firstOpen.themeId)}
             className={cn(buttonVariants({ size: 'sm' }), 'shrink-0')}
           >
-            {STR.home.planStart}
+            {STR.home.planOpen}
           </Link>
         ) : null}
       </CardHeader>

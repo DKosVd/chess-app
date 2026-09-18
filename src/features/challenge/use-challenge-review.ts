@@ -17,20 +17,24 @@ export interface ChallengeReviewRow {
 }
 
 
+export function challengeReviewRows(results: ChallengePuzzleResult[]): ChallengeReviewRow[] {
+  return results.map((entry) => {
+    
+    
+    const sans = entry.sans.slice(0, -1);
+    const line = sans.length > 0 ? pgnFromSans(entry.puzzle.fen, sans) : '';
+    return {
+      key: `${entry.number}-${entry.puzzle.id}`,
+      number: entry.number,
+      wrong: entry.result === 'wrong',
+      playedSan: entry.playedSan,
+      expectedSan: entry.expectedSan,
+      target: line ? { fen: entry.puzzle.fen, pgn: line } : { fen: entry.puzzle.fen },
+    };
+  });
+}
+
+
 export function useChallengeReview(results: ChallengePuzzleResult[]): ChallengeReviewRow[] {
-  return useMemo(
-    () =>
-      results.map((entry) => {
-        const line = pgnFromSans(entry.puzzle.fen, entry.sans);
-        return {
-          key: `${entry.number}-${entry.puzzle.id}`,
-          number: entry.number,
-          wrong: entry.result === 'wrong',
-          playedSan: entry.playedSan,
-          expectedSan: entry.expectedSan,
-          target: line ? { fen: entry.puzzle.fen, pgn: line } : { fen: entry.puzzle.fen },
-        };
-      }),
-    [results],
-  );
+  return useMemo(() => challengeReviewRows(results), [results]);
 }

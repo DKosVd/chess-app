@@ -1,14 +1,23 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { currentMove, moveNames } from '@/test/analysis';
-import { pieceCount } from '@/test/board';
+import { pieceCount, playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
+import { ANALYSIS_START_FEN } from './constants';
 
 
 
 
 const SIMPLE_FEN = '4k3/8/8/8/8/8/8/4K2R w K - 0 1';
+
+
+function fenAfter(moves: readonly string[]): string {
+  const chess = new Chess();
+  for (const san of moves) chess.move(san);
+  return chess.fen();
+}
 
 async function openAnalysis() {
   await renderApp('/analysis');
@@ -47,6 +56,7 @@ describe('Анализ: ввод FEN', () => {
   it('пустое поле объясняется, а не молчит', async () => {
     
     await openAnalysis();
+    typeFen('');
 
     
     loadFen();
@@ -82,7 +92,7 @@ describe('Анализ: ввод FEN', () => {
     expect((field as HTMLInputElement).value).toBe(SIMPLE_FEN);
   });
 
-  it('«Стартовая позиция» возвращает доску и очищает оба поля', async () => {
+  it('«Стартовая позиция» возвращает доску, а поля — к зеркалу разбора', async () => {
     
     await openAnalysis();
     typePgn('1. e4 e5');
@@ -96,8 +106,64 @@ describe('Анализ: ввод FEN', () => {
     expect(await screen.findByText(STR.analysisBoard.movesEmpty)).toBeInTheDocument();
     expect(pieceCount()).toBe(32);
     expect(errorText()).toBeNull();
-    expect(screen.getByPlaceholderText(STR.analysisBoard.fenPlaceholder)).toHaveValue('');
+    expect(screen.getByPlaceholderText(STR.analysisBoard.fenPlaceholder)).toHaveValue(
+      ANALYSIS_START_FEN,
+    );
     expect(screen.getByPlaceholderText(STR.analysisBoard.pgnPlaceholder)).toHaveValue('');
+  });
+});
+
+describe('Анализ: поля — зеркало разбора', () => {
+  it('ход на доске обновляет и FEN, и PGN', async () => {
+    
+    await openAnalysis();
+    const fenField = screen.getByPlaceholderText(STR.analysisBoard.fenPlaceholder);
+    expect(fenField).toHaveValue(ANALYSIS_START_FEN);
+    expect(screen.getByPlaceholderText(STR.analysisBoard.pgnPlaceholder)).toHaveValue('');
+
+    
+    await playMoveAndWait('e2', 'e4');
+
+    
+    expect(fenField).toHaveValue(fenAfter(['e4']));
+    expect(screen.getByPlaceholderText(STR.analysisBoard.pgnPlaceholder)).toHaveValue('1. e4');
+  });
+
+  it('перемотка обновляет FEN показанной позиции', async () => {
+    
+    await openAnalysis();
+    typePgn('1. e4 e5');
+    loadPgn();
+    await screen.findByRole('button', { name: 'e4' });
+    const fenField = screen.getByPlaceholderText(STR.analysisBoard.fenPlaceholder);
+    expect(fenField).toHaveValue(fenAfter(['e4', 'e5']));
+
+    
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+
+    
+    expect(currentMove()).toBe('e4');
+    await waitFor(() => expect(fenField).toHaveValue(fenAfter(['e4'])));
+  });
+
+  it('неотправленный черновик не затирается ходом и уходит после загрузки', async () => {
+    
+    await openAnalysis();
+    const fenField = typeFen(SIMPLE_FEN);
+    expect(fenField).toHaveValue(SIMPLE_FEN);
+
+    
+    await playMoveAndWait('e2', 'e4');
+
+    
+    expect(fenField).toHaveValue(SIMPLE_FEN);
+
+    
+    loadFen();
+
+    
+    await waitFor(() => expect(pieceCount()).toBe(3));
+    expect(fenField).toHaveValue(SIMPLE_FEN);
   });
 });
 

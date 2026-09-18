@@ -1,11 +1,13 @@
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { fenToBoardSvg } from '@/lib/fen-svg';
-import type { PlayBucket, ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
+import type { DrillItem, DrillKind } from '@/api/drills';
+import type { ReviewCounts, ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
+import { DEMO_DRILLS } from '@/mocks/data/drills';
 import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { registerSessionEffect, createSession } from './sessions';
-import { setDueReviewCount } from './progress';
+import { setReviewCounts } from './progress';
 
 
 
@@ -94,6 +96,15 @@ const LITE_ID = 'dd6146ad-4344-4893-b123-a5051e15102b';
 const PRO_ID = '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a';
 
 
+const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
+
+
+const DRILL_LOG_TOPIC: Partial<Record<DrillKind, string>> = {
+  INTUITION: 'мат в один ход',
+  QUIET: 'улучшение позиции',
+};
+
+
 function seedReviewStore(): void {
   reviewStore[LITE_ID] = liteProfile();
   reviewStore[PRO_ID] = proProfile();
@@ -117,21 +128,23 @@ function ensureUserRecords(userId: string): UserReviews {
 }
 
 
-function playBucketFor(r: ReviewRecord): PlayBucket {
-  const ready = r.nextReviewAt !== null && new Date(r.nextReviewAt).getTime() <= Date.now();
-  if (r.reviewStatus === 'DUE') return ready ? 'DUE_PLAY_NOW' : 'WAITING';
-  if (r.reviewStatus === 'LEARNING') return ready ? 'LEARNING_PLAY_NOW' : 'WAITING';
-  if (r.reviewStatus === 'MASTERED') return 'MASTERED';
-  return 'NONE';
+function isDue(r: ReviewRecord): boolean {
+  return r.nextReviewAt !== null && new Date(r.nextReviewAt).getTime() <= Date.now();
+}
+
+
+function playNowFor(r: ReviewRecord): boolean {
+  const inQueue = r.reviewStatus === 'DUE' || r.reviewStatus === 'LEARNING';
+  return inQueue && isDue(r);
 }
 
 function toItem(positionId: string, r: ReviewRecord): ReviewItem {
   const pos = DEMO_POSITIONS.find((p) => p.id === positionId);
-  const fen = pos?.fen ?? '8/8/8/8/8/8/8/8 w - - 0 1';
+  const fen = pos?.fen ?? EMPTY_FEN;
   return {
     positionId,
     reviewStatus: r.reviewStatus,
-    playBucket: playBucketFor(r),
+    playNow: playNowFor(r),
     
     boardSvg: fenToBoardSvg(fen) ?? '',
     nextReviewAt: r.nextReviewAt,
@@ -151,24 +164,69 @@ function toItem(positionId: string, r: ReviewRecord): ReviewItem {
     themeId: null,
     difficulty: 1,
     tags: [],
+    
+    sourceType: null,
+    sessionType: null,
+    drillKind: null,
+    drillItemId: null,
+    result: null,
+    playedAt: null,
+    score: null,
   };
 }
 
+
+function drillLogRow(card: DrillItem): ReviewItem {
+  const fen = card.fen ?? EMPTY_FEN;
+  const topic = DRILL_LOG_TOPIC[card.kind] ?? card.kind;
+  return {
+    positionId: null,
+    reviewStatus: 'NONE',
+    playNow: false,
+    boardSvg: fenToBoardSvg(fen) ?? '',
+    nextReviewAt: null,
+    masteredAt: null,
+    savedByUser: false,
+    timesSeen: 1,
+    independentSolves: 0,
+    failures: 0,
+    hintsUsed: 0,
+    fen,
+    sideToMove: card.colorToMove ?? 'w',
+    category: 'TACTICS',
+    topic,
+    questionTitle: topic,
+    editorialRating: card.rating,
+    themeId: null,
+    difficulty: 1,
+    tags: [],
+    sourceType: 'DRILL',
+    sessionType: 'DRILL',
+    drillKind: card.kind,
+    drillItemId: card.id,
+    result: 'SOLVED',
+    playedAt: isoDaysFromNow(0),
+    score: null,
+  };
+}
+
+
+function drillLogRows(): ReviewItem[] {
+  const kinds: DrillKind[] = ['INTUITION', 'QUIET'];
+  return kinds.flatMap((kind) => {
+    const card = DEMO_DRILLS.find((item) => item.kind === kind);
+    return card ? [drillLogRow(card)] : [];
+  });
+}
+
 function matches(r: ReviewRecord, filter: ReviewFilter): boolean {
-  const bucket = playBucketFor(r);
   switch (filter) {
     case 'ALL':
       return true;
     case 'DUE':
       return r.reviewStatus === 'DUE';
-    case 'DUE_PLAY_NOW':
-      return bucket === 'DUE_PLAY_NOW';
-    case 'LEARNING_PLAY_NOW':
-      return bucket === 'LEARNING_PLAY_NOW';
-    case 'WAITING':
-      return bucket === 'WAITING';
-    case 'ERRORS':
-      return r.failures > 0;
+    case 'LEARNING':
+      return r.reviewStatus === 'LEARNING';
     case 'WITH_HELP':
       return r.hintsUsed > 0;
     case 'MASTERED':
@@ -184,8 +242,9 @@ function duePositionIds(records: UserReviews): string[] {
     .map(([id]) => id);
 }
 
-function syncDueCount(userId: string, records: UserReviews): void {
-  setDueReviewCount(userId, duePositionIds(records).length);
+
+function syncReviewCounts(userId: string): void {
+  setReviewCounts(userId, reviewCounts(userId));
 }
 
 
@@ -233,7 +292,7 @@ function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]):
       rec.nextReviewAt = isoDaysFromNow(1);
     }
   }
-  syncDueCount(userId, records);
+  syncReviewCounts(userId);
 }
 
 
@@ -243,9 +302,23 @@ registerSessionEffect(({ userId, type, attempts }) => {
 
 export function listReviews(userId: string, filter: ReviewFilter = 'ALL'): ReviewItem[] {
   const records = recordsFor(userId);
-  return DEMO_POSITION_IDS.filter((id) => id in records && matches(records[id], filter)).map((id) =>
-    toItem(id, records[id]),
-  );
+  const positions = DEMO_POSITION_IDS.filter(
+    (id) => id in records && matches(records[id], filter),
+  ).map((id) => toItem(id, records[id]));
+  
+  
+  return filter === 'ALL' ? [...positions, ...drillLogRows()] : positions;
+}
+
+
+export function reviewCounts(userId: string): ReviewCounts {
+  const rows = Object.values(recordsFor(userId));
+  return {
+    duePlayNowCount: rows.filter((r) => r.reviewStatus === 'DUE' && isDue(r)).length,
+    learningPlayNowCount: rows.filter((r) => r.reviewStatus === 'LEARNING' && isDue(r)).length,
+    dueCount: rows.filter((r) => r.reviewStatus === 'DUE').length,
+    learningCount: rows.filter((r) => r.reviewStatus === 'LEARNING').length,
+  };
 }
 
 
@@ -269,6 +342,6 @@ export function toggleFavorite(userId: string, positionId: string): ReviewItem {
   }
   const rec = records[positionId];
   rec.savedByUser = !rec.savedByUser;
-  syncDueCount(userId, records);
+  syncReviewCounts(userId);
   return toItem(positionId, rec);
 }

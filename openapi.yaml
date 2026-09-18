@@ -111,7 +111,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProfileResponse' }
               example:
-                {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "STORM", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzleRating": 1500, "puzzleRatingDeviation": 350, "puzzleGames": 0}
+                {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzleRating": 1500, "puzzleRatingDeviation": 350, "puzzleGames": 0}
   /onboarding/free:
     post:
       tags: [Me]
@@ -180,8 +180,9 @@ paths:
         COURSE / REVIEW: send positionIds, play, then POST /sessions/{id}/complete.
 
         DAILY_PLAN: omit positionIds. Server freezes the player's rating band for this
-        training day and returns `plan` — theme quotas only, no puzzles. Play via
-        GET /tasks/next then POST /attempts.
+        training day, deals the full day into `plan.blocks[].positions` / `positionIds`,
+        and mirrors those ids on `session.positionIds`. Play from the board; optional
+        GET /tasks/next for the first open card of a theme, then POST /attempts.
       operationId: startSession
       security: [{ cookieAuth: [] }]
       requestBody:
@@ -528,14 +529,14 @@ paths:
       responses:
         '200':
           description: >
-            Daily outline for the locked rating band. Does not pre-deal the day's puzzles.
-            blocks[].coreCount is the quota; positionIds / visiblePositionIds are only tasks
-            already returned by GET /tasks/next. Progress is done / plannedCount.
+            Daily session for the locked rating band. On first open the server deals the
+            full day: blocks[].positionIds / positions match each theme quota;
+            visiblePositionIds lists every dealt card. Progress is done / plannedCount.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DailyPlanView' }
               example:
-                {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": [], "blocks": [{"topic": "Тактика", "themeCode": "tactics", "coreCount": 2, "done": 0, "positionIds": []}]}
+                {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "blocks": [{"topic": "Тактика", "themeCode": "tactics", "coreCount": 2, "done": 0, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "positions": [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "8/8/8/8/8/8/8/8 w - - 0 1"}]}]}
   /training-room:
     post:
       tags: [TrainingRoom]
@@ -568,10 +569,20 @@ paths:
             type: string
             default: ALL
             enum:
-              [ALL, DUE, DUE_PLAY_NOW, LEARNING_PLAY_NOW, WAITING, ERRORS, WITH_HELP, MASTERED, FAVORITES]
+              [ALL, DUE, LEARNING, PLAY_NOW, ERRORS, WITH_HELP, MASTERED, FAVORITES, HISTORY]
             description: >
-              DUE = queue (DUE|LEARNING statuses). DUE_PLAY_NOW / LEARNING_PLAY_NOW = time-due split by status.
-              WAITING = scheduled for later.
+              ALL (default) = general play log (daily, room, challenge, drills), newest first.
+              HISTORY = same as ALL.
+              DUE / LEARNING / ERRORS / PLAY_NOW / MASTERED = repetition queues (daily plan only).
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [EVAL, GUESS, QUIET, INTUITION, DAILY, CHALLENGE, TRAINING_ROOM, REVIEW]
+          description: >
+            With filter=ALL or HISTORY. Drill theme, or session source
+            (DAILY=DAILY_PLAN). Omit for the full log. Legacy STORM → INTUITION.
         - name: page
           in: query
           schema: { type: integer, default: 1, minimum: 1 }
@@ -632,12 +643,15 @@ paths:
       security: [{ cookieAuth: [] }]
       responses:
         '200':
-          description: Lichess puzzles from admin rating groups (`challengePuzzleCount` each), ordered easy → hard, same shape as GET /positions/{id}
+          description: >
+            30 Lichess puzzles: first 20 from admin rating groups (`challengePuzzleCount` each),
+            easy → hard; slots 21–30 are a hard tail (~1950–2700, with #28≈2500 / #29≈2600 / #30≈2700).
+            Same shape as GET /positions/{id}.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChallengeSet' }
               example:
-                {"date": "2026-09-05", "timeLimitSeconds": 600, "puzzles": [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29", "sideToMove": "w", "category": "TACTICS", "topic": "skewer", "subtopic": "lichess", "tags": ["lichess", "ciPYw", "skewer"], "editorialRating": 1161, "difficulty": 1, "questionTitle": "Lichess ciPYw", "status": "PUBLISHED", "solution": {"rootChildren": [{"id": "p0", "uciMove": "e6e8", "isDecisionPoint": true, "acceptedAlternatives": [], "replyUci": "c8d7", "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": [{"id": "p2", "uciMove": "e8d8", "isDecisionPoint": true, "acceptedAlternatives": [], "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": []}]}]}}]}
+                {"date": "2026-09-05", "timeLimitSeconds": 180, "puzzles": [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29", "sideToMove": "w", "category": "TACTICS", "topic": "skewer", "subtopic": "lichess", "tags": ["lichess", "ciPYw", "skewer"], "editorialRating": 1161, "difficulty": 1, "questionTitle": "Lichess ciPYw", "status": "PUBLISHED", "solution": {"rootChildren": [{"id": "p0", "uciMove": "e6e8", "isDecisionPoint": true, "acceptedAlternatives": [], "replyUci": "c8d7", "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": [{"id": "p2", "uciMove": "e8d8", "isDecisionPoint": true, "acceptedAlternatives": [], "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": []}]}]}}]}
   /challenge/submit:
     post:
       tags: [Challenge]
@@ -1038,12 +1052,23 @@ paths:
         - name: kind
           in: path
           required: true
-          schema: { type: string, enum: [EVAL, GUESS, QUIET, STORM] }
+          schema: { type: string, enum: [eval, guess, quiet, intuition] }
+          description: Lowercase in URL; response JSON kind stays UPPER (EVAL/…).
         - name: mode
           in: query
           required: false
           description: single (default) = one card. storm = bundle of up to 30. GUESS rejects storm.
           schema: { type: string, enum: [single, storm], default: single }
+        - name: opening
+          in: query
+          required: false
+          description: Fuzzy match on opening (and eco prefix). AND with player if both set.
+          schema: { type: string }
+        - name: player
+          in: query
+          required: false
+          description: Fuzzy match on white or black name. AND with opening if both set.
+          schema: { type: string }
       responses:
         '200':
           description: items (+ runId when mode=storm)
@@ -1055,14 +1080,14 @@ paths:
   /drills/{kind}/storm/submit:
     post:
       tags: [Drills]
-      summary: Submit today's storm-bundle score for this kind (EVAL/QUIET/STORM). One per user per kind per day.
+      summary: Submit today's storm-bundle score for this kind (EVAL/QUIET/INTUITION). One per user per kind per day.
       operationId: submitDrillStorm
       security: [{ cookieAuth: [] }]
       parameters:
         - name: kind
           in: path
           required: true
-          schema: { type: string, enum: [EVAL, QUIET, STORM] }
+          schema: { type: string, enum: [eval, quiet, intuition] }
       requestBody:
         required: true
         content:
@@ -1088,7 +1113,7 @@ paths:
         - name: kind
           in: path
           required: true
-          schema: { type: string, enum: [EVAL, QUIET, STORM] }
+          schema: { type: string, enum: [eval, quiet, intuition] }
         - name: date
           in: query
           required: false
@@ -1701,18 +1726,18 @@ components:
           items: { type: string, format: uuid }
         drills:
           type: array
-          description: Per-drill-kind Glicko (EVAL/GUESS/QUIET/STORM); missing kind → 1500 / RD 350 / games 0
+          description: Per-drill-kind Glicko (EVAL/GUESS/QUIET/INTUITION); missing kind → 1500 / RD 350 / games 0
           items: { $ref: '#/components/schemas/DrillKindRating' }
         puzzleRating: { type: number, description: Lichess-style puzzle Glicko (shared by mix + endgame) }
         puzzleRatingDeviation: { type: number }
         puzzleGames: { type: integer }
       example:
-        {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "STORM", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzleRating": 1500, "puzzleRatingDeviation": 350, "puzzleGames": 0}
+        {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzleRating": 1500, "puzzleRatingDeviation": 350, "puzzleGames": 0}
     DrillKindRating:
       type: object
       required: [kind, rating, deviation, volatility, games]
       properties:
-        kind: { type: string, enum: [EVAL, GUESS, QUIET, STORM] }
+        kind: { type: string, enum: [EVAL, GUESS, QUIET, INTUITION] }
         rating: { type: number }
         deviation: { type: number }
         volatility: { type: number }
@@ -1788,7 +1813,7 @@ components:
         positionIds:
           type: array
           items: { type: string, format: uuid }
-          description: Required except DAILY_PLAN. Daily start is quotas for the frozen band, not a puzzle list.
+          description: Required except DAILY_PLAN (daily deals its own ids).
         metadata:
           type: object
           additionalProperties: { type: string }
@@ -1815,8 +1840,8 @@ components:
         plan:
           $ref: '#/components/schemas/DailyPlanView'
           description: >
-            DAILY_PLAN only. Theme counts for the rating band frozen at the start of
-            this training day. visiblePositionIds empty until GET /tasks/next.
+            DAILY_PLAN only. Full day for the rating band frozen at start: theme quotas
+            plus dealt cards in blocks[].positions / positionIds (and session.positionIds).
       example:
         {"id": "12121212-1212-4121-8121-121212121212", "type": "COURSE", "currentIndex": 0, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
     CompleteSessionRequest:
@@ -1942,7 +1967,7 @@ components:
         visiblePositionIds:
           type: array
           items: { type: string, format: uuid }
-          description: Dealt so far today. Empty on first open; grows with GET /tasks/next.
+          description: All dealt tasks for the day (filled on first daily open).
         version: { type: integer }
         source: { type: string, description: "ADMIN if the band has a published editorial plan today, otherwise BUDGET / ADMIN_THEMES / POOL" }
         timeBudget: { type: string, nullable: true }
@@ -1954,7 +1979,7 @@ components:
           type: array
           items: { type: string, format: uuid }
       example:
-        {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": []}
+        {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
     TrainingRoomRequest:
       type: object
       required: [category]
@@ -2103,7 +2128,11 @@ components:
         positionIds:
           type: array
           items: { type: string, format: uuid }
-          description: Tasks already dealt today for this theme. Empty until GET /tasks/next.
+          description: Dealt tasks for this theme (filled on first daily open)
+        positions:
+          type: array
+          items: { $ref: '#/components/schemas/PositionResponse' }
+          description: Full cards for this theme (same order as positionIds)
         coreCount: { type: integer, description: Quota for the theme today }
         done: { type: integer, description: Completed in this theme today }
         completedPositionIds:
@@ -2111,19 +2140,21 @@ components:
           items: { type: string, format: uuid }
     ReviewItem:
       type: object
-      required: [positionId, reviewStatus, playBucket]
-      description: Review card. Has fen, a static boardSvg, and titles for the list; no solution tree.
+      required: [reviewStatus, playNow]
+      description: >
+        Review card. SRS filters always have positionId. HISTORY drill rows have
+        drillItemId instead. Status = reviewStatus (DUE/LEARNING/MASTERED/NONE) + playNow
+        (ready when nextReviewAt ≤ now for daily-plan DUE/LEARNING). Has fen + boardSvg; no solution tree.
       properties:
-        positionId: { type: string, format: uuid }
+        positionId: { type: string, format: uuid, nullable: true }
         timesSeen: { type: integer }
         independentSolves: { type: integer }
         failures: { type: integer }
         hintsUsed: { type: integer }
         reviewStatus: { type: string, enum: [NONE, DUE, LEARNING, MASTERED] }
-        playBucket:
-          type: string
-          enum: [DUE_PLAY_NOW, LEARNING_PLAY_NOW, WAITING, MASTERED, NONE]
-          description: Front CTA bucket from status + nextReviewAt vs now
+        playNow:
+          type: boolean
+          description: True when daily-plan DUE/LEARNING and nextReviewAt ≤ now. False for drills and other non-SRS history rows.
         nextReviewAt: { type: string, format: date-time, nullable: true }
         masteredAt: { type: string, format: date-time, nullable: true }
         savedByUser: { type: boolean }
@@ -2134,6 +2165,7 @@ components:
           description: >
             96px SVG of the position, generated when the puzzle is saved (create/update).
             GET /review only returns the stored field — it does not render.
+            HISTORY drills render a thumb from fen when the drill has one.
         category: { type: string }
         topic: { type: string }
         questionTitle: { type: string }
@@ -2143,21 +2175,37 @@ components:
         tags:
           type: array
           items: { type: string }
+        sourceType:
+          type: string
+          enum: [POSITION, DRILL]
+          description: Present on filter=HISTORY
+        sessionType:
+          type: string
+          description: DAILY_PLAN, TRAINING_ROOM, CHALLENGE, REVIEW, DRILL
+        drillKind:
+          type: string
+          enum: [EVAL, GUESS, QUIET, INTUITION]
+          description: Drill theme on HISTORY rows with sourceType=DRILL
+        drillItemId: { type: string, format: uuid, nullable: true }
+        result: { type: string, nullable: true }
+        playedAt: { type: string, format: date-time, nullable: true }
+        score: { type: number, format: double, nullable: true }
     LearningQueueItem:
       type: object
-      required: [positionId, reviewStatus, playBucket]
+      required: [positionId, reviewStatus, playNow]
       description: Cached snapshot of a position still in the review queue (DUE or LEARNING)
       properties:
         positionId: { type: string, format: uuid }
         reviewStatus: { type: string, enum: [DUE, LEARNING] }
-        playBucket: { type: string, enum: [DUE_PLAY_NOW, LEARNING_PLAY_NOW, WAITING] }
+        playNow: { type: boolean }
         nextReviewAt: { type: string, format: date-time, nullable: true }
         failures: { type: integer }
         independentSolves: { type: integer }
         hintsUsed: { type: integer }
     ReviewPage:
       type: object
-      required: [items, page, pageSize, total]
+      required:
+        [items, page, pageSize, total, duePlayNowCount, learningPlayNowCount, dueCount, learningCount]
       properties:
         items:
           type: array
@@ -2165,6 +2213,10 @@ components:
         page: { type: integer }
         pageSize: { type: integer }
         total: { type: integer }
+        duePlayNowCount: { type: integer, description: DUE + playNow }
+        learningPlayNowCount: { type: integer, description: LEARNING + playNow }
+        dueCount: { type: integer, description: All DUE (play now + waiting) }
+        learningCount: { type: integer, description: All LEARNING (play now + waiting) }
     ChallengeSet:
       type: object
       required: [puzzles, date]
@@ -2174,9 +2226,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/PositionResponse' }
           description: Ordered easy → hard. Same SolutionTree as catalog positions; markup and acceptedAlternatives are empty.
-        timeLimitSeconds:
-          type: integer
-          description: Time limit for the whole set, seconds. The client keeps a 600 s floor and falls back to 600 when the field is missing.
+        timeLimitSeconds: { type: integer }
     ChallengeAttempt:
       type: object
       required: [id, date, correct, errors, timeSpentSeconds]
@@ -2604,7 +2654,8 @@ components:
           dueReviewCount,
           duePlayNowCount,
           learningPlayNowCount,
-          waitingCount,
+          dueCount,
+          learningCount,
         ]
       properties:
         trainingDays30: { type: integer }
@@ -2615,10 +2666,11 @@ components:
         masteredCount: { type: integer }
         dueReviewCount:
           type: integer
-          description: duePlayNowCount + learningPlayNowCount (backward compatible)
+          description: duePlayNowCount + learningPlayNowCount
         duePlayNowCount: { type: integer, description: Status DUE and nextReviewAt ≤ now }
         learningPlayNowCount: { type: integer, description: Status LEARNING and nextReviewAt ≤ now }
-        waitingCount: { type: integer, description: In queue but nextReviewAt still in the future }
+        dueCount: { type: integer, description: All DUE (play now + waiting) }
+        learningCount: { type: integer, description: All LEARNING (play now + waiting) }
         learningQueue:
           type: array
           description: Cached queue of what the user is still learning (DUE + LEARNING)
@@ -2709,7 +2761,7 @@ components:
           description: Stable job id. Liquibase seeds elite-games (HF tournament PGN). Default elite-games.
         mode:
           type: string
-          enum: [ALL, EVAL, GUESS, QUIET, STORM]
+          enum: [ALL, EVAL, GUESS, QUIET, INTUITION]
           description: Ignored. A job always extracts Guess, Eval, Quiet and Storm from each game.
         sourceType:
           type: string
@@ -2743,7 +2795,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         code: { type: string, nullable: true }
-        mode: { type: string, enum: [ALL, EVAL, GUESS, QUIET, STORM] }
+        mode: { type: string, enum: [ALL, EVAL, GUESS, QUIET, INTUITION] }
         sourceType: { type: string, enum: [HF, HTTP, CSV, PGN], nullable: true }
         status: { type: string, enum: [IDLE, PENDING, RUNNING, DONE, FAILED] }
         targetCount: { type: integer }
@@ -2788,7 +2840,7 @@ components:
       required: [id, kind, date, correct, errors, timeSpentSeconds]
       properties:
         id: { type: string, format: uuid }
-        kind: { type: string, enum: [EVAL, QUIET, STORM] }
+        kind: { type: string, enum: [EVAL, QUIET, INTUITION] }
         date: { type: string, format: date }
         userId: { type: string, format: uuid }
         correct: { type: integer }
@@ -2824,7 +2876,7 @@ components:
       required: [id, kind, rating]
       properties:
         id: { type: string, format: uuid }
-        kind: { type: string, enum: [EVAL, GUESS, QUIET, STORM] }
+        kind: { type: string, enum: [EVAL, GUESS, QUIET, INTUITION] }
         rating:
           type: integer
           description: Live Glicko of this item (editorial seed 1500 until calibrated)
@@ -2832,7 +2884,7 @@ components:
         evaluation:
           type: integer
           nullable: true
-          description: Centipawns from the side to move (EVAL, STORM)
+          description: Centipawns from the side to move (EVAL, INTUITION)
         bestMove:
           type: string
           nullable: true
@@ -2851,11 +2903,11 @@ components:
           type: string
           nullable: true
           enum: [w, b]
-          description: STORM
+          description: INTUITION
         topMove:
-          type: string
+          $ref: '#/components/schemas/DrillScoredMove'
           nullable: true
-          description: SAN engine best (STORM)
+          description: INTUITION — engine best move (pawns)
         game:
           $ref: '#/components/schemas/DrillGame'
     DrillGame:
@@ -2877,9 +2929,18 @@ components:
         result: { type: string, nullable: true }
         playedOn: { type: string, format: date, nullable: true }
         url: { type: string, nullable: true }
+    DrillScoredMove:
+      type: object
+      required: [san, evaluation]
+      description: INTUITION move; evaluation in pawns (1.65 = +165cp)
+      properties:
+        san: { type: string }
+        evaluation: { type: number, format: double, description: Pawns from the side to move after this move }
+        uci: { type: string, nullable: true }
     DrillTopMove:
       type: object
       required: [san, evaluation]
+      description: QUIET MultiPV candidate; evaluation in centipawns
       properties:
         san: { type: string }
         uci: { type: string }

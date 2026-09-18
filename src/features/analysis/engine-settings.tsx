@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import type { EngineBuild, EngineNet } from '@/features/engine/constants';
 import { STR } from '@/ui/strings';
 import {
   HASH_OPTIONS_MB,
@@ -7,6 +8,7 @@ import {
   MULTIPV_OPTIONS,
   type AnalysisSettings,
 } from './analysis-settings';
+import type { EngineThreads } from './use-analysis-engine';
 
 
 
@@ -15,12 +17,15 @@ function Chip({
   label,
   name,
   active,
+  disabled = false,
   onClick,
 }: {
   label: string;
   
   name?: string;
   active: boolean;
+  
+  disabled?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -28,12 +33,21 @@ function Chip({
       type="button"
       aria-pressed={active}
       aria-label={name ?? label}
+      disabled={disabled}
       onClick={onClick}
       className={cn(
         'rounded-md border px-2 py-1 font-mono text-[11px] figure transition-colors',
-        active
-          ? 'border-accent bg-accent text-accent-ink'
-          : 'border-border-strong bg-surface-3 text-ink-2 hover:text-ink',
+        
+        
+        
+        
+        disabled
+          ? active
+            ? 'border-border-strong bg-surface-3 text-ink-2'
+            : 'border-border bg-surface-2 text-ink-3 disabled:cursor-not-allowed'
+          : active
+            ? 'border-accent bg-accent text-accent-ink'
+            : 'border-border-strong bg-surface-3 text-ink-2 hover:text-ink',
       )}
     >
       {label}
@@ -67,13 +81,52 @@ function SettingRow({
 
 export function EngineSettings({
   settings,
+  threads,
+  build,
+  engineNet,
+  onSelectNet,
   onChange,
 }: {
   settings: AnalysisSettings;
+  
+  threads: EngineThreads;
+  
+  build: EngineBuild;
+  
+  engineNet: EngineNet;
+  
+  onSelectNet: (net: EngineNet) => void;
   onChange: (patch: Partial<AnalysisSettings>) => void;
 }) {
+  const buildName =
+    build.net === 'lite' ? STR.analysisEngine.engineNameLite : STR.analysisEngine.engineNameFull;
+
   return (
     <div className="flex flex-col gap-2">
+      <SettingRow label={STR.analysisEngine.engine} hint={STR.analysisEngine.engineChoiceHint}>
+        <Chip
+          label={STR.analysisEngine.engineLite}
+          name={`${STR.analysisEngine.engine}: ${STR.analysisEngine.engineLite}`}
+          active={engineNet === 'lite'}
+          onClick={() => onSelectNet('lite')}
+        />
+        <Chip
+          label={STR.analysisEngine.engineFull}
+          name={`${STR.analysisEngine.engine}: ${STR.analysisEngine.engineFull}`}
+          active={engineNet === 'full'}
+          onClick={() => onSelectNet('full')}
+        />
+      </SettingRow>
+
+      
+      {engineNet === 'full' ? (
+        <p className="text-[11px] text-ink-2">{STR.analysisEngine.engineFullWarning}</p>
+      ) : null}
+
+      
+      {engineNet === build.net ? null : (
+        <p className="text-[11px] text-ink-2">{STR.analysisEngine.engineSwitched}</p>
+      )}
       <SettingRow
         label={STR.analysisEngine.searchTime}
         unit={STR.analysisEngine.seconds}
@@ -95,6 +148,8 @@ export function EngineSettings({
           <Chip
             key={count}
             label={String(count)}
+            
+            name={`${STR.analysisEngine.multiPv}: ${count}`}
             active={settings.multiPv === count}
             onClick={() => onChange({ multiPv: count })}
           />
@@ -117,12 +172,35 @@ export function EngineSettings({
         ))}
       </SettingRow>
 
+      <SettingRow
+        label={STR.analysisEngine.threads}
+        hint={
+          threads.available ? STR.analysisEngine.threadsHint : STR.analysisEngine.threadsUnavailable
+        }
+      >
+        {threads.chips.map((count) => (
+          <Chip
+            key={count}
+            label={String(count)}
+            name={`${STR.analysisEngine.threads}: ${count}`}
+            active={threads.value === count}
+            disabled={!threads.available}
+            onClick={() => onChange({ threads: count })}
+          />
+        ))}
+      </SettingRow>
+
+      
+      {threads.available ? null : (
+        <p className="text-[11px] text-ink-2">{STR.analysisEngine.threadsUnavailable}</p>
+      )}
+
       
       <p
-        className="border-t border-border pt-2 text-[11px] text-ink-3"
+        className="figure border-t border-border pt-2 text-[11px] text-ink-3"
         title={STR.analysisEngine.engineHint}
       >
-        {STR.analysisEngine.engineBuild}
+        {`${buildName} · ${build.sizeMb} ${STR.analysisEngine.mb}`}
       </p>
     </div>
   );

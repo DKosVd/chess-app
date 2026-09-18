@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnalyzeOptions, EngineEval, EngineHandle } from '@/features/engine/engine-client';
@@ -20,11 +20,35 @@ import { analysisPolicy } from '@/features/engine/policy';
 const engine = vi.hoisted(() => ({
   analyzePosition: vi.fn(),
   isEngineSupported: vi.fn(() => true),
+  
+  engineThreads: vi.fn(() => 1),
+  
+  engineThreadChips: vi.fn(() => [1, 2, 4, 8]),
+  
+  subscribeEngineBuild: vi.fn(() => () => undefined),
+  
+  engineBuildSnapshot: vi.fn(() => 'lite-single'),
+  
+  selectEngineNet: vi.fn(),
+  
+  activeEngineBuild: vi.fn(() => ({
+    id: 'lite-single',
+    net: 'lite',
+    url: '/stockfish-worker/stockfish-19-lite-single.js',
+    sizeMb: 1.7,
+    threads: false,
+  })),
 }));
 
 vi.mock('@/features/engine/engine-client', () => ({
   analyzePosition: engine.analyzePosition,
   isEngineSupported: engine.isEngineSupported,
+  engineThreads: engine.engineThreads,
+  engineThreadChips: engine.engineThreadChips,
+  subscribeEngineBuild: engine.subscribeEngineBuild,
+  engineBuildSnapshot: engine.engineBuildSnapshot,
+  selectEngineNet: engine.selectEngineNet,
+  activeEngineBuild: engine.activeEngineBuild,
   EngineUnsupportedError: class EngineUnsupportedError extends Error {},
 }));
 
@@ -78,8 +102,21 @@ describe('Анализ: движок', () => {
   beforeEach(() => {
     engine.analyzePosition.mockReset();
     engine.isEngineSupported.mockReturnValue(true);
+    engine.engineThreads.mockReturnValue(1);
     
     useAnalysisSettingsStore.setState({ settings: DEFAULT_ANALYSIS_SETTINGS });
+  });
+
+  it('потоки в поиск уходят такие, какие разрешила сборка', async () => {
+    
+    engine.engineThreads.mockReturnValue(4);
+    const search = manualSearch();
+
+    
+    await switchEngineOn(search);
+
+    
+    expect(lastSearch().threads).toBe(4);
   });
 
   it('выключенный движок не ищет, включённый считает показанную позицию', async () => {
@@ -204,6 +241,37 @@ describe('Анализ: движок', () => {
     expect(screen.queryByText(STR.analysisEngine.linesWaiting)).not.toBeInTheDocument();
   });
 
+  it('потоки: чипы приходят от железа, а сборка без pthreads их не даёт', async () => {
+    
+    const search = manualSearch();
+    await switchEngineOn(search);
+
+    
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: STR.analysisEngine.settings }));
+    await screen.findByRole('dialog', { name: STR.analysisEngine.settings });
+
+    
+    const chips = within(
+      screen.getByRole('group', { name: STR.analysisEngine.threads }),
+    ).getAllByRole('button');
+    expect(chips.map((chip) => chip.textContent)).toEqual(['1', '2', '4', '8']);
+    for (const chip of chips) expect(chip).toBeDisabled();
+
+    
+    expect(screen.getByText(STR.analysisEngine.threadsUnavailable)).toBeInTheDocument();
+
+    
+    expect(screen.getByText(`${STR.analysisEngine.engineNameLite} · 1.7 МБ`)).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: `5 ${STR.analysisEngine.seconds}` }));
+
+    
+    await waitFor(() => expect(lastSearch().limit).toEqual({ movetime: 5000 }));
+    expect(lastSearch().threads).toBe(1);
+  });
+
   it('настройки движка сохраняются в браузере и уходят в новый поиск', async () => {
     
     const search = manualSearch();
@@ -214,7 +282,7 @@ describe('Анализ: движок', () => {
     await user.click(screen.getByRole('button', { name: STR.analysisEngine.settings }));
     await screen.findByRole('dialog', { name: STR.analysisEngine.settings });
     await user.click(screen.getByRole('button', { name: `5 ${STR.analysisEngine.seconds}` }));
-    await user.click(screen.getByRole('button', { name: '3' }));
+    await user.click(screen.getByRole('button', { name: `${STR.analysisEngine.multiPv}: 3` }));
     await user.click(screen.getByRole('button', { name: `64 ${STR.analysisEngine.mb}` }));
 
     

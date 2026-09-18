@@ -18,7 +18,7 @@ function profileWith(over: Partial<ProfileResponse> = {}): ProfileResponse {
     categories: [],
     themes: [],
     trackedThemeIds: [],
-    drills: [{ kind: 'STORM', rating: 1250, deviation: 350, volatility: 0.06, games: 4 }],
+    drills: [{ kind: 'INTUITION', rating: 1250, deviation: 350, volatility: 0.06, games: 4 }],
     puzzleRating: 1500,
     puzzleRatingDeviation: 350,
     puzzleGames: 0,
@@ -61,6 +61,7 @@ describe('Профиль: снимок сессии', () => {
       showCoordinates: false,
     });
     useProfileStore.getState().patchDrillRating('QUIET', 1400);
+    useProfileStore.getState().patchPuzzleRating(1520);
 
     
     expect(useProfileStore.getState().profile).toBeNull();
@@ -94,12 +95,27 @@ describe('Профиль: снимок сессии', () => {
     useProfileStore.getState().setProfile(profileWith());
 
     
-    useProfileStore.getState().patchDrillRating('STORM', 1262);
+    useProfileStore.getState().patchDrillRating('INTUITION', 1262);
 
     
     expect(useProfileStore.getState().profile?.drills).toEqual([
-      { kind: 'STORM', rating: 1262, deviation: 350, volatility: 0.06, games: 5 },
+      { kind: 'INTUITION', rating: 1262, deviation: 350, volatility: 0.06, games: 5 },
     ]);
+  });
+
+  it('попытка пазла обновляет puzzle-рейтинг и считает партию', () => {
+    
+    useProfileStore.getState().setProfile(profileWith({ puzzleRating: 1500, puzzleGames: 3 }));
+
+    
+    useProfileStore.getState().patchPuzzleRating(1512);
+
+    
+    expect(useProfileStore.getState().profile).toMatchObject({
+      puzzleRating: 1512,
+      puzzleGames: 4,
+      trainingRating: 1500,
+    });
   });
 
   it('статус различает «ещё не знаем», «готово» и «не смогли узнать»', () => {
@@ -144,7 +160,7 @@ describe('Профиль: снимок сессии', () => {
 
     
     expect(useProfileStore.getState().profile?.drills).toEqual([
-      { kind: 'STORM', rating: 1250, deviation: 350, volatility: 0.06, games: 4 },
+      { kind: 'INTUITION', rating: 1250, deviation: 350, volatility: 0.06, games: 4 },
       { kind: 'GUESS', rating: 1310, deviation: 350, volatility: 0.06, games: 1 },
     ]);
   });

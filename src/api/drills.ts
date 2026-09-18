@@ -4,13 +4,30 @@ import type { LeaderboardEntry } from '@/api/challenge';
 
 
 
-export type DrillKind = 'EVAL' | 'GUESS' | 'QUIET' | 'STORM';
+export type DrillKind = 'EVAL' | 'GUESS' | 'QUIET' | 'INTUITION';
 
 
 export type DrillMode = 'single' | 'storm';
 
 
-export const STORM_DRILL_KINDS: readonly DrillKind[] = ['EVAL', 'QUIET', 'STORM'];
+export interface DrillFilter {
+  
+  opening?: string;
+  
+  player?: string;
+}
+
+
+export const DRILL_OPENING_QUERY_PARAM = 'opening';
+export const DRILL_PLAYER_QUERY_PARAM = 'player';
+
+
+export function drillKindPath(kind: DrillKind): string {
+  return kind.toLowerCase();
+}
+
+
+export const STORM_DRILL_KINDS: readonly DrillKind[] = ['EVAL', 'QUIET', 'INTUITION'];
 
 
 export interface DrillKindRating {
@@ -66,8 +83,16 @@ export interface DrillItem {
   
   colorToMove?: 'w' | 'b' | null;
   
-  topMove?: string | null;
+  topMove?: DrillScoredMove | null;
   game?: DrillGame | null;
+}
+
+
+export interface DrillScoredMove {
+  san: string;
+  
+  evaluation: number;
+  uci?: string | null;
 }
 
 
@@ -123,8 +148,16 @@ export interface DrillStormAttempt {
 
 export const drillsApi = {
   
-  async next(kind: DrillKind, mode: DrillMode = 'single'): Promise<DrillNextResponse> {
-    return request<DrillNextResponse>(`/drills/${kind}/next?mode=${mode}`);
+  async next(
+    kind: DrillKind,
+    mode: DrillMode = 'single',
+    filter: DrillFilter = {},
+  ): Promise<DrillNextResponse> {
+    
+    const params = new URLSearchParams({ mode });
+    if (filter.opening) params.set(DRILL_OPENING_QUERY_PARAM, filter.opening);
+    if (filter.player) params.set(DRILL_PLAYER_QUERY_PARAM, filter.player);
+    return request<DrillNextResponse>(`/drills/${drillKindPath(kind)}/next?${params.toString()}`);
   },
 
   
@@ -137,7 +170,7 @@ export const drillsApi = {
 
   
   async submitStorm(kind: DrillKind, body: DrillStormSubmitBody): Promise<DrillStormAttempt> {
-    return request<DrillStormAttempt>(`/drills/${kind}/storm/submit`, {
+    return request<DrillStormAttempt>(`/drills/${drillKindPath(kind)}/storm/submit`, {
       method: 'POST',
       body,
     });
@@ -146,6 +179,6 @@ export const drillsApi = {
   
   async stormLeaderboard(kind: DrillKind, date?: string): Promise<LeaderboardEntry[]> {
     const qs = date ? `?date=${encodeURIComponent(date)}` : '';
-    return request<LeaderboardEntry[]>(`/drills/${kind}/storm/leaderboard${qs}`);
+    return request<LeaderboardEntry[]>(`/drills/${drillKindPath(kind)}/storm/leaderboard${qs}`);
   },
 };

@@ -74,14 +74,6 @@ export const sessionApi = {
   },
 
   
-  async startDailySession(): Promise<Session> {
-    return request<Session>('/sessions', {
-      method: 'POST',
-      body: { type: 'DAILY_PLAN' },
-    });
-  },
-
-  
   async getPosition(id: string): Promise<Position> {
     return request<Position>(`/positions/${id}`);
   },

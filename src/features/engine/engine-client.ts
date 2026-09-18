@@ -1,8 +1,20 @@
 import {
+  ENGINE_DEFAULT_THREADS,
   ENGINE_STOP_GRACE_MS,
-  ENGINE_TIMEOUT_MS,
-  ENGINE_WORKER_URL,
+  type EngineBuild,
+  type EngineBuildId,
+  type EngineNet,
 } from '@/features/engine/constants';
+import {
+  clampThreads,
+  detectEngineEnvironment,
+  engineOverrideFromLocation,
+  fallbackBuild,
+  resolveEngineBuild,
+  threadChips,
+  type EngineEnvironment,
+} from '@/features/engine/engine-build';
+import { engineNetChoice, rememberEngineNet } from '@/features/engine/engine-choice';
 import { VERDICT_POLICY } from '@/features/engine/policy';
 import {
   applyUciInfo,
@@ -28,6 +40,27 @@ export class EngineUnsupportedError extends EngineError {}
 let worker: Worker | null = null;
 let workerReady: Promise<Worker> | null = null;
 
+let workerBuildId: EngineBuildId | null = null;
+
+let buildMemo: EngineBuild | null = null;
+let environmentMemo: EngineEnvironment | null = null;
+
+const buildListeners = new Set<() => void>();
+
+
+export function subscribeEngineBuild(listener: () => void): () => void {
+  buildListeners.add(listener);
+  return () => {
+    buildListeners.delete(listener);
+  };
+}
+
+
+function setActiveBuild(build: EngineBuild): void {
+  buildMemo = build;
+  for (const listener of buildListeners) listener();
+}
+
 let active: { onLine: (line: string) => void; onFail: (error: EngineError) => void } | null = null;
 
 let searchTail: Promise<void> = Promise.resolve();
@@ -35,9 +68,59 @@ let searchTail: Promise<void> = Promise.resolve();
 let activeCancel: (() => void) | null = null;
 
 
-function resetWorker(error: EngineError): void {
-  const current = active;
-  active = null;
+function environment(): EngineEnvironment {
+  environmentMemo ??= detectEngineEnvironment();
+  return environmentMemo;
+}
+
+
+export function activeEngineBuild(): EngineBuild {
+  if (buildMemo === null) {
+    
+    const search = typeof location === 'undefined' ? '' : location.search;
+    const override = engineOverrideFromLocation(search);
+    buildMemo = resolveEngineBuild(environment(), override ?? engineNetChoice());
+    
+    
+    if (override !== null) rememberEngineNet(buildMemo.net);
+  }
+  return buildMemo;
+}
+
+
+export function selectEngineNet(net: EngineNet): void {
+  rememberEngineNet(net);
+  setActiveBuild(resolveEngineBuild(environment(), net));
+}
+
+
+export function engineBuildSnapshot(): EngineBuildId {
+  return activeEngineBuild().id;
+}
+
+
+export function engineThreads(
+  requested?: number,
+  build: EngineBuild = activeEngineBuild(),
+): number {
+  return clampThreads(requested, environment(), build);
+}
+
+
+export function engineThreadChips(): number[] {
+  return threadChips(environment());
+}
+
+
+function fallbackToWorkingBuild(build: EngineBuild): boolean {
+  const next = fallbackBuild(environment(), build);
+  if (next === null) return false;
+  setActiveBuild(next);
+  return true;
+}
+
+
+function teardownWorker(): void {
   try {
     worker?.terminate();
   } catch {
@@ -45,6 +128,14 @@ function resetWorker(error: EngineError): void {
   }
   worker = null;
   workerReady = null;
+  workerBuildId = null;
+}
+
+
+function resetWorker(error: EngineError): void {
+  const current = active;
+  active = null;
+  teardownWorker();
   current?.onFail(error);
 }
 
@@ -54,54 +145,71 @@ export function isEngineSupported(): boolean {
 }
 
 
-function ensureWorker(): Promise<Worker> {
-  if (worker) return Promise.resolve(worker);
-  if (!isEngineSupported()) return Promise.reject(new EngineUnsupportedError());
-  if (!workerReady) {
-    workerReady = (async () => {
-      const w = new Worker(ENGINE_WORKER_URL);
-      let gotUciOk = false;
-      
-      let rejectStart: (error: EngineError) => void = () => undefined;
-      const timer = window.setTimeout(() => {
-        try {
-          w.terminate();
-        } catch {
-          
-        }
-        rejectStart(new EngineError('Движок не ответил на старте'));
-      }, ENGINE_TIMEOUT_MS);
+function spawnWorker(build: EngineBuild): Promise<Worker> {
+  return (async () => {
+    const w = new Worker(build.url);
+    let gotUciOk = false;
+    
+    let rejectStart: (error: EngineError) => void = () => undefined;
+    const timer = window.setTimeout(() => {
+      try {
+        w.terminate();
+      } catch {
+        
+      }
+      rejectStart(new EngineError('Движок не ответил на старте'));
+    }, build.startTimeoutMs);
 
-      await new Promise<void>((resolve, reject) => {
-        rejectStart = (error) => {
+    await new Promise<void>((resolve, reject) => {
+      rejectStart = (error) => {
+        window.clearTimeout(timer);
+        reject(error);
+      };
+      const fail = () => {
+        window.clearTimeout(timer);
+        reject(new EngineError('Ошибка worker движка'));
+      };
+      w.addEventListener('message', (e) => {
+        const line = String(e.data);
+        if (!gotUciOk && line === 'uciok') {
+          gotUciOk = true;
           window.clearTimeout(timer);
-          reject(error);
-        };
-        const fail = () => {
-          window.clearTimeout(timer);
-          reject(new EngineError('Ошибка worker движка'));
-        };
-        w.addEventListener('message', (e) => {
-          const line = String(e.data);
-          if (!gotUciOk && line === 'uciok') {
-            gotUciOk = true;
-            window.clearTimeout(timer);
-            resolve();
-          }
-          active?.onLine(line);
-        });
-        w.addEventListener('error', fail);
-        w.addEventListener('messageerror', fail);
-        w.postMessage('uci');
+          resolve();
+        }
+        active?.onLine(line);
       });
-      worker = w;
-      return w;
-    })().catch((err) => {
-      workerReady = null;
-      throw err;
+      w.addEventListener('error', fail);
+      w.addEventListener('messageerror', fail);
+      w.postMessage('uci');
     });
+    return w;
+  })();
+}
+
+
+async function ensureWorker(): Promise<Worker> {
+  if (!isEngineSupported()) throw new EngineUnsupportedError();
+  const build = activeEngineBuild();
+  if (worker && workerBuildId === build.id) return worker;
+  if (workerReady && workerBuildId === build.id) return workerReady;
+
+  teardownWorker();
+  workerBuildId = build.id;
+  const started = spawnWorker(build);
+  workerReady = started;
+
+  try {
+    worker = await started;
+    return worker;
+  } catch (error) {
+    if (workerReady === started) workerReady = null;
+    
+    if (workerBuildId !== build.id) return ensureWorker();
+    
+    
+    if (!fallbackToWorkingBuild(build)) throw error;
+    return ensureWorker();
   }
-  return workerReady;
 }
 
 export interface AnalyzeOptions {
@@ -110,6 +218,8 @@ export interface AnalyzeOptions {
   limit?: EngineLimit;
   
   multiPv?: number;
+  
+  threads?: number;
   
   options?: Record<string, string | number>;
   
@@ -127,6 +237,7 @@ export function analyzePosition({
   fen,
   limit = VERDICT_POLICY.limit,
   multiPv = 1,
+  threads,
   options,
   onProgress,
 }: AnalyzeOptions): EngineHandle {
@@ -235,8 +346,15 @@ export function analyzePosition({
       active = { onLine: onMessage, onFail };
       
       
+      const build = activeEngineBuild();
+      const safeThreads = clampThreads(threads ?? ENGINE_DEFAULT_THREADS, environment(), build);
+      
+      
       w.postMessage(setOptionCommand('MultiPV', safeMultiPv));
       for (const [name, value] of extraOptions) w.postMessage(setOptionCommand(name, value));
+      
+      
+      if (build.threads) w.postMessage(setOptionCommand('Threads', safeThreads));
       w.postMessage(positionCommand(fen));
       w.postMessage(goCommand(safeLimit));
     });

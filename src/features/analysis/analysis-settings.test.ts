@@ -28,4 +28,19 @@ describe('Настройки анализа: фильтр хранилища', (
     });
     expect(sanitizeAnalysisSettings('мусор')).toEqual(DEFAULT_ANALYSIS_SETTINGS);
   });
+
+  it('потоки хранятся только как чип шкалы, иначе поля нет вовсе', () => {
+    
+    expect(sanitizeAnalysisSettings({ threads: 3 })).toEqual(DEFAULT_ANALYSIS_SETTINGS);
+    expect(sanitizeAnalysisSettings({ threads: '4' })).toEqual(DEFAULT_ANALYSIS_SETTINGS);
+    expect(sanitizeAnalysisSettings({ threads: 99 })).toEqual(DEFAULT_ANALYSIS_SETTINGS);
+
+    
+    
+    expect(sanitizeAnalysisSettings({ hashMb: 32, threads: 4 })).toEqual({
+      ...DEFAULT_ANALYSIS_SETTINGS,
+      hashMb: 32,
+      threads: 4,
+    });
+  });
 });

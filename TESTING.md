@@ -57,6 +57,8 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/plan/budget-label.ts` | бюджет времени: код контракта → человеческая строка, незнакомый код как есть |
 | `features/engine/uci.ts` | парсер строк UCI, схлопывание многострочного ввода |
 | `features/engine/policy.ts` | политика поиска: ключ кэша (глубина/время, MultiPV, Hash), единые судейские и GUESS-политики, политика анализатора из настроек |
+| `features/engine/engine-build.ts` | реестр сборок и выбор: авто по изоляции, оверрайд из ссылки, деградация multi → single, шкала и дефолт потоков |
+| `features/engine/engine-choice.ts` | выбор движка из хранилища: только известные сети (lite/full), мусор → дефолт, версионированный ключ |
 
 Порог: **100 % по ветвям и строкам на файл** внутри этого списка. Остальной код
 (`*.tsx`, хуки-обвязки) в покрытие не входит — по нему претензий нет. В
@@ -196,6 +198,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Челлендж | `src/features/challenge/FEATURE.md` | `challenge-run.integration.test.tsx` |
 | Ревью | `src/features/review/FEATURE.md` | `review-flow.integration.test.tsx` |
 | Дриллы | `src/features/drills/FEATURE.md` | `eval.test.ts`, `eval-label.test.ts`, `guess-rating.test.ts`, `guess-verdict.test.ts` (ядра), `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `drills-guess-unsupported.integration.test.tsx` |
+| Пазлы (хаб и прогон) | `src/features/puzzles/FEATURE.md` | `constants.test.ts` (ядра: углы, адрес прогона, дельта) + `puzzles.integration.test.tsx`, сиды — `src/mocks/state/puzzles.test.ts` |
 | Доска | `board-engine.md` | `interactive-board.test.tsx` (координаты, круги правой кнопкой), `board-marks.test.ts` (ядро) |
 | Каталог | `src/features/catalog/FEATURE.md` | `catalog-gates.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `move-trainer.integration.test.tsx`, `course-progress.integration.test.tsx`, сиды — `src/mocks/data/catalog.test.ts` |
 | Тариф и статус | `src/features/billing/FEATURE.md` | `billing-flow.integration.test.tsx`, `subscription-store.test.ts` |
@@ -205,13 +208,13 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Авторизация и сессия | `src/features/auth/FEATURE.md` | `auth-store.ts` (ядро) + `login.integration.test.tsx`, `register.integration.test.tsx`, `guards.integration.test.tsx`, `session.integration.test.tsx` |
 | Доступ по тирам | `src/features/access/FEATURE.md` | `access.test.ts`, `access-matrix.test.ts`, `use-access.test.tsx`, `access-discipline.test.ts` + `access-nav.integration.test.tsx` |
 | Сессия тренировки | `src/features/session/FEATURE.md` | `session-pick.integration.test.tsx`, `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
-| План на день | `src/features/plan/FEATURE.md` | `daily-plan.integration.test.tsx` |
+| План на день и тема дня | `src/features/plan/FEATURE.md` | `use-theme-tasks.test.ts` (ядро) + `theme-page.integration.test.tsx` |
 | Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
 | Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
 | Профиль сессии | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро) |
 | Доска (общий модуль) | `board-engine.md` | `chess-utils.test.ts`, `use-chess-game.test.tsx`, `use-board-input.test.tsx`, `use-board-marks.test.tsx`, `promotion-picker.test.tsx`, `board-props.integration.test.tsx` + режимы поверх: `session-solve.integration.test.tsx`, `drills-run.integration.test.tsx`, `review-flow.integration.test.tsx`, `challenge-run.integration.test.tsx`, `move-trainer.integration.test.tsx` |
-| Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx` (ядро) + `engine-analysis-panel.test.tsx`, `engine-client.test.tsx` |
-| Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка) и `move-list.test.tsx` (одно меню на список) |
+| Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx`, `engine-build.test.ts` (ядра) + `engine-analysis-panel.test.tsx`, `engine-client.test.tsx` (сборка, потоки, фолбэк) |
+| Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка), `engine-settings.test.tsx` (ряд «Потоки») и `move-list.test.tsx` (одно меню на список) |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
 итерации: описание → юниты ядер → интеграционные тесты → дописать «Тесты» и

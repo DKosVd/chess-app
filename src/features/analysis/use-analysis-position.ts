@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizeFen } from '@/features/board/chess-utils';
+import { copyToClipboard } from '@/lib/clipboard';
 import { parsePgn, type PgnErrorId, type ParsedPgn } from '@/lib/pgn';
 import { linkFits } from '@/lib/share-link';
 import { STR } from '@/ui/strings';
@@ -70,13 +71,17 @@ export function useAnalysisPosition({
   
   onCopyLink: () => string;
 }): AnalysisPosition {
-  const [fenText, setFenTextValue] = useState('');
-  const [pgnText, setPgnTextValue] = useState('');
+  
+  const [fenDraft, setFenDraft] = useState<string | null>(null);
+  const [pgnDraft, setPgnDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notices, setNotices] = useState<string[]>([]);
   const [copied, setCopied] = useState<PositionCopy | null>(null);
   const [isOpen, setIsOpen] = useState(true);
   const copiedTimer = useRef(0);
+
+  const fenText = fenDraft ?? fen;
+  const pgnText = pgnDraft ?? pgn;
 
   
   useEffect(
@@ -94,7 +99,7 @@ export function useAnalysisPosition({
 
   const setFenText = useCallback(
     (value: string) => {
-      setFenTextValue(value);
+      setFenDraft(value);
       clearFeedback();
     },
     [clearFeedback],
@@ -102,7 +107,7 @@ export function useAnalysisPosition({
 
   const setPgnText = useCallback(
     (value: string) => {
-      setPgnTextValue(value);
+      setPgnDraft(value);
       clearFeedback();
     },
     [clearFeedback],
@@ -121,7 +126,8 @@ export function useAnalysisPosition({
     }
     setError(null);
     setNotices([]);
-    setFenTextValue(normalized);
+    
+    setFenDraft(null);
     onLoadFen(normalized);
   }, [fenText, onLoadFen]);
 
@@ -140,23 +146,27 @@ export function useAnalysisPosition({
       ...(line.droppedVariations > 0 ? [STR.analysisBoard.pgnVariationsDropped] : []),
       ...(line.games > 1 ? [STR.analysisBoard.pgnMultipleGames] : []),
     ]);
-    setPgnTextValue(pgnText.trim());
+    
+    setPgnDraft(null);
     onLoadLine(line);
   }, [pgnText, onLoadLine]);
 
   const loadStart = useCallback(() => {
     setError(null);
     setNotices([]);
-    setFenTextValue('');
-    setPgnTextValue('');
+    
+    
+    setFenDraft(null);
+    setPgnDraft(null);
     onLoadFen(ANALYSIS_START_FEN);
   }, [onLoadFen]);
 
   const copy = useCallback((what: PositionCopy, value: string) => {
     void (async () => {
       try {
-        if (!navigator.clipboard) throw new Error('clipboard unavailable');
-        await navigator.clipboard.writeText(value);
+        
+        
+        await copyToClipboard(value);
         setCopied(what);
         window.clearTimeout(copiedTimer.current);
         copiedTimer.current = window.setTimeout(() => setCopied(null), COPIED_FEEDBACK_MS);

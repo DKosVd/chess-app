@@ -46,6 +46,17 @@ describe('Ключ позиции', () => {
     expect(evalKey(FEN, VERDICT_POLICY)).toContain('d18');
     expect(evalKey(FEN, ANALYSIS)).toContain('t30000');
   });
+
+  it('сборка входит в ключ: числа разных движков не смешиваются', () => {
+    
+    const single = evalKey(FEN, ANALYSIS, 'lite-single');
+    const multi = evalKey(FEN, ANALYSIS, 'lite-multi');
+
+    
+    expect(single).not.toBe(multi);
+    expect(single).toContain('lite-single');
+    expect(multi).toContain('lite-multi');
+  });
 });
 
 describe('Память оценок', () => {

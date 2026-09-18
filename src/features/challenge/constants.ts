@@ -4,7 +4,7 @@ import { STR } from '@/ui/strings';
 
 
 
-export const CHALLENGE_TIME_LIMIT_SECONDS = 600;
+export const CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS = 180;
 
 
 export const CHALLENGE_MAX_ERRORS = 3;
@@ -43,6 +43,11 @@ export function finishReasonText(reason: ChallengeFinishReason): string {
 
 export function errorsAreCritical(errors: number): boolean {
   return errors === CHALLENGE_MAX_ERRORS - 1;
+}
+
+
+export function challengeRules(): string {
+  return `${STR.challenge.rulesAttempts} ${CHALLENGE_MAX_ERRORS} ${STR.challenge.rulesErrors}`;
 }
 
 

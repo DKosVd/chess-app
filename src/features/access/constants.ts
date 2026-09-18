@@ -21,6 +21,8 @@ export const ACCESS = {
   plan: PAID_TIERS,
   trainingCategories: PAID_TIERS,
   premiumCourse: PAID_TIERS,
+  
+  puzzles: ALL_TIERS,
 } as const satisfies Record<string, ReadonlySet<Tier>>;
 
 

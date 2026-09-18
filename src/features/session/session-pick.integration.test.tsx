@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
@@ -19,8 +19,24 @@ async function openTraining(as: 'free' | 'lite') {
 }
 
 
+function categoryGroup(): HTMLElement {
+  return screen.getByRole('group', { name: STR.session.categoryLabel });
+}
+
+
+function pickChip(label: string): HTMLElement {
+  return within(categoryGroup()).getByRole('button', { name: label });
+}
+
+
 function hasCategory(label: string): boolean {
-  return screen.queryByRole('button', { name: label }) !== null;
+  return within(categoryGroup()).queryByRole('button', { name: label }) !== null;
+}
+
+
+function volumeButton(value: number): HTMLElement {
+  const group = screen.getByRole('group', { name: VOLUME });
+  return within(group).getByRole('button', { name: String(value) });
 }
 
 describe('Сессия: выбор тренировки', () => {
@@ -53,16 +69,16 @@ describe('Сессия: выбор тренировки', () => {
 
     
     expect(screen.getByRole('button', { name: START })).toBeDisabled();
-    expect(screen.getByRole('button', { name: '10' })).toHaveAttribute('aria-pressed', 'true');
+    expect(volumeButton(10)).toHaveAttribute('aria-pressed', 'true');
 
     
-    await user.click(screen.getByRole('button', { name: CAT.TACTICS }));
-    await user.click(screen.getByRole('button', { name: '5' }));
+    await user.click(pickChip(CAT.TACTICS));
+    await user.click(volumeButton(5));
 
     
     expect(screen.getByRole('button', { name: START })).toBeEnabled();
-    expect(screen.getByRole('button', { name: '5' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: '10' })).toHaveAttribute('aria-pressed', 'false');
+    expect(volumeButton(5)).toHaveAttribute('aria-pressed', 'true');
+    expect(volumeButton(10)).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByText(VOLUME)).toBeInTheDocument();
   });
 
@@ -70,7 +86,7 @@ describe('Сессия: выбор тренировки', () => {
     
     const user = userEvent.setup();
     await openTraining('lite');
-    await user.click(screen.getByRole('button', { name: CAT.TACTICS }));
+    await user.click(pickChip(CAT.TACTICS));
 
     
     await user.click(screen.getByRole('button', { name: START }));

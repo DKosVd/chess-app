@@ -29,11 +29,35 @@ vi.mock('@/features/board/interactive-board', async (importOriginal) => {
 const engine = vi.hoisted(() => ({
   analyzePosition: vi.fn(),
   isEngineSupported: vi.fn(() => true),
+  
+  engineThreads: vi.fn(() => 1),
+  
+  engineThreadChips: vi.fn(() => [1, 2, 4, 8]),
+  
+  subscribeEngineBuild: vi.fn(() => () => undefined),
+  
+  engineBuildSnapshot: vi.fn(() => 'lite-single'),
+  
+  selectEngineNet: vi.fn(),
+  
+  activeEngineBuild: vi.fn(() => ({
+    id: 'lite-single',
+    net: 'lite',
+    url: '/stockfish-worker/stockfish-19-lite-single.js',
+    sizeMb: 1.7,
+    threads: false,
+  })),
 }));
 
 vi.mock('@/features/engine/engine-client', () => ({
   analyzePosition: engine.analyzePosition,
   isEngineSupported: engine.isEngineSupported,
+  engineThreads: engine.engineThreads,
+  engineThreadChips: engine.engineThreadChips,
+  subscribeEngineBuild: engine.subscribeEngineBuild,
+  engineBuildSnapshot: engine.engineBuildSnapshot,
+  selectEngineNet: engine.selectEngineNet,
+  activeEngineBuild: engine.activeEngineBuild,
   EngineUnsupportedError: class EngineUnsupportedError extends Error {},
 }));
 
