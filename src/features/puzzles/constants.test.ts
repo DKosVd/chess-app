@@ -1,11 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { PUZZLE_ANGLES, formatRatingDelta } from './constants';
+import { PUZZLE_ANGLES, formatRatingDelta, parsePuzzleAngle, puzzleRunHref } from './constants';
 
 
 describe('Константы блока пазлов', () => {
   it('порядок углов: mix первым (акцентная кнопка), endgame вторым', () => {
     
     expect(PUZZLE_ANGLES).toEqual(['mix', 'endgame']);
+  });
+
+  it('угол из пути читается в любом регистре', () => {
+    expect(parsePuzzleAngle('endgame')).toBe('endgame');
+    expect(parsePuzzleAngle('ENDGAME')).toBe('endgame');
+  });
+
+  it('чужой угол и пустой параметр — не угол (страница возьмёт угол по умолчанию)', () => {
+    expect(parsePuzzleAngle('blitz')).toBeNull();
+    expect(parsePuzzleAngle('')).toBeNull();
+    expect(parsePuzzleAngle(undefined)).toBeNull();
+  });
+
+  it('ссылка прогона подставляет угол в путь', () => {
+    expect(puzzleRunHref('mix')).toBe('/puzzles/mix');
+    expect(puzzleRunHref('endgame')).toBe('/puzzles/endgame');
   });
 
   it('рост рейтинга показывается со знаком плюс', () => {

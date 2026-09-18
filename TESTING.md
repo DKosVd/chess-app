@@ -198,6 +198,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Челлендж | `src/features/challenge/FEATURE.md` | `challenge-run.integration.test.tsx` |
 | Ревью | `src/features/review/FEATURE.md` | `review-flow.integration.test.tsx` |
 | Дриллы | `src/features/drills/FEATURE.md` | `eval.test.ts`, `eval-label.test.ts`, `guess-rating.test.ts`, `guess-verdict.test.ts` (ядра), `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `drills-guess-unsupported.integration.test.tsx` |
+| Пазлы (хаб и прогон) | `src/features/puzzles/FEATURE.md` | `constants.test.ts` (ядра: углы, адрес прогона, дельта) + `puzzles.integration.test.tsx`, сиды — `src/mocks/state/puzzles.test.ts` |
 | Доска | `board-engine.md` | `interactive-board.test.tsx` (координаты, круги правой кнопкой), `board-marks.test.ts` (ядро) |
 | Каталог | `src/features/catalog/FEATURE.md` | `catalog-gates.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `move-trainer.integration.test.tsx`, `course-progress.integration.test.tsx`, сиды — `src/mocks/data/catalog.test.ts` |
 | Тариф и статус | `src/features/billing/FEATURE.md` | `billing-flow.integration.test.tsx`, `subscription-store.test.ts` |

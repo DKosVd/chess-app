@@ -8,28 +8,17 @@ import type { SolvedAttempt } from '@/features/session/position-solver';
 import { nextPuzzleQueryOptions } from './queries';
 
 
-export type PuzzlePhase = 'pick' | 'playing' | 'result';
-
-
 export function isPuzzleWin(attempt: SolvedAttempt): boolean {
   return attempt.result !== 'SKIPPED';
 }
 
 
-export function usePuzzleRun() {
-  
-  const [angle, setAngle] = useState<PuzzleAngle | null>(null);
+export function usePuzzleRun(angle: PuzzleAngle) {
   const [round, setRound] = useState(0);
   const [outcome, setOutcome] = useState<PuzzleCompleteResponse | null>(null);
   const [lastWin, setLastWin] = useState<boolean | null>(null);
 
-  const rating = useProfileStore((state) => state.profile?.puzzleRating ?? null);
-  const games = useProfileStore((state) => state.profile?.puzzleGames ?? 0);
-
-  const next = useQuery({
-    ...nextPuzzleQueryOptions(angle ?? 'mix', round),
-    enabled: angle !== null,
-  });
+  const next = useQuery(nextPuzzleQueryOptions(angle, round));
 
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({ puzzleId, win }: { puzzleId: string; win: boolean }) =>
@@ -58,35 +47,17 @@ export function usePuzzleRun() {
     if (lastWin !== null) send(lastWin);
   }, [lastWin, send]);
 
-  const start = useCallback((picked: PuzzleAngle) => {
-    setAngle(picked);
-    setRound(0);
-    setOutcome(null);
-    setLastWin(null);
-  }, []);
-
   const nextPuzzle = useCallback(() => {
     setRound((value) => value + 1);
     setOutcome(null);
     setLastWin(null);
   }, []);
 
-  const pick = useCallback(() => {
-    setAngle(null);
-    setOutcome(null);
-    setLastWin(null);
-  }, []);
-
-  const phase: PuzzlePhase = angle === null ? 'pick' : outcome ? 'result' : 'playing';
-
   return {
-    phase,
-    rating,
-    games,
     
-    loading: angle !== null && next.isPending,
+    loading: next.isPending,
     
-    error: angle !== null && next.isError ? next.error : null,
+    error: next.isError ? next.error : null,
     
     emptyPool: next.error instanceof ApiError && next.error.status === HTTP_STATUS.NOT_FOUND,
     card: next.data ?? null,
@@ -94,8 +65,6 @@ export function usePuzzleRun() {
     outcome,
     sending: isPending,
     sendError: isError,
-    start,
-    pick,
     submit,
     retry,
     nextPuzzle,

@@ -12,6 +12,8 @@ export const ROUTES = {
   review: '/review',
   reviewPosition: '/review/:positionId',
   challenge: '/challenge',
+  
+  puzzlesRun: '/puzzles/:angle',
   billing: '/billing',
   settings: '/settings',
   

@@ -9,12 +9,13 @@ import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { completePuzzle } from '@/mocks/state/puzzles';
+import { puzzleRunHref } from './constants';
 
 
 
 const START_RATING = 1500;
-const MIX = STR.puzzles.angleLabels.mix;
-const ENDGAME = STR.puzzles.angleLabels.endgame;
+const MIX = STR.puzzles.startLabels.mix;
+const ENDGAME = STR.puzzles.startLabels.endgame;
 const NEXT = STR.puzzles.next;
 const PICK = STR.puzzles.toPick;
 const SKIP = STR.session.skip;
@@ -45,9 +46,9 @@ async function pickRating(expected: number) {
 }
 
 
-function angleButton(name: string): HTMLElement {
-  const group = screen.getByRole('group', { name: STR.puzzles.angleLabel });
-  return within(group).getByRole('button', { name });
+function angleLink(name: string): HTMLElement {
+  const group = screen.getByRole('navigation', { name: STR.puzzles.angleLabel });
+  return within(group).getByRole('link', { name });
 }
 
 
@@ -57,26 +58,42 @@ function runHeaderRating(expected: number): void {
   expect(within(line.closest('p') as HTMLElement).getByText(String(expected))).toBeInTheDocument();
 }
 
-describe('Пазлы в тренинг-руме', () => {
-  it('в выборе показывает рейтинг пазлов из профиля и два угла', async () => {
+describe('Пазлы: хаб тренинг-рума', () => {
+  it('в выборе показывает рейтинг пазлов из профиля и ссылки на оба угла', async () => {
     
     await renderApp(ROUTES.trainingRoom);
 
     
     expect(await screen.findByText(STR.puzzles.title)).toBeInTheDocument();
     await pickRating(START_RATING);
-    expect(angleButton(MIX)).toBeInTheDocument();
-    expect(angleButton(ENDGAME)).toBeInTheDocument();
+    expect(angleLink(MIX)).toHaveAttribute('href', puzzleRunHref('mix'));
+    expect(angleLink(ENDGAME)).toHaveAttribute('href', puzzleRunHref('endgame'));
   });
 
+  it('старт угла уводит на отдельную страницу прогона', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.trainingRoom);
+    await screen.findByText(STR.puzzles.title);
+
+    
+    await user.click(angleLink(MIX));
+
+    
+    expect(window.location.pathname).toBe(puzzleRunHref('mix'));
+    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: STR.puzzles.angleLabel }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('Пазлы: страница прогона', () => {
   it('решённый пазл уходит как win, рейтинг растёт, «Следующий» берёт другой пазл', async () => {
     
     const completes = captureCompletes();
     const user = userEvent.setup();
-    await renderApp(ROUTES.trainingRoom);
-
-    
-    await user.click(angleButton(MIX));
+    await renderApp(puzzleRunHref('mix'));
 
     
     expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
@@ -101,18 +118,34 @@ describe('Пазлы в тренинг-руме', () => {
     expect(screen.queryByText(STR.puzzles.winText)).not.toBeInTheDocument();
 
     
-    await user.click(screen.getByRole('button', { name: PICK }));
+    await user.click(screen.getByRole('link', { name: PICK }));
+    expect(window.location.pathname).toBe(ROUTES.trainingRoom);
     await pickRating(1512);
+  });
+
+  it('берёт пазл того угла, что стоит в адресе', async () => {
+    
+    await renderApp(puzzleRunHref('endgame'));
+
+    
+    expect(await screen.findByText('Превращение')).toBeInTheDocument();
+  });
+
+  it('неизвестный угол в адресе играем как «Микс»', async () => {
+    
+    await renderApp(ROUTES.puzzlesRun.replace(':angle', 'blitz'));
+
+    
+    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
   });
 
   it('сдача (пропуск) уходит как win: false, рейтинг пазлов падает', async () => {
     
     const completes = captureCompletes();
     const user = userEvent.setup();
-    await renderApp(ROUTES.trainingRoom);
+    await renderApp(puzzleRunHref('endgame'));
 
     
-    await user.click(angleButton(ENDGAME));
     expect(await screen.findByText('Превращение')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: SKIP }));
     expect(await screen.findByText(SKIPPED)).toBeInTheDocument();
@@ -127,10 +160,9 @@ describe('Пазлы в тренинг-руме', () => {
     
     captureCompletes();
     const user = userEvent.setup();
-    await renderApp(ROUTES.trainingRoom);
+    await renderApp(puzzleRunHref('endgame'));
 
     
-    await user.click(angleButton(ENDGAME));
     await screen.findByText('Превращение');
     await user.click(screen.getByRole('button', { name: SKIP }));
     await screen.findByText(STR.puzzles.lossText);
@@ -138,7 +170,8 @@ describe('Пазлы в тренинг-руме', () => {
 
     
     expect(await screen.findByText(STR.puzzles.emptyPool)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: PICK }));
+    await user.click(screen.getByRole('link', { name: PICK }));
+    expect(window.location.pathname).toBe(ROUTES.trainingRoom);
     await pickRating(1488);
   });
 });
