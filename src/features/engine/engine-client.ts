@@ -11,6 +11,7 @@ import {
   engineOverrideFromLocation,
   resolveEngineBuild,
   singleVariantOf,
+  threadChips,
   type EngineEnvironment,
 } from '@/features/engine/engine-build';
 import { VERDICT_POLICY } from '@/features/engine/policy';
@@ -43,6 +44,22 @@ let workerBuildId: EngineBuildId | null = null;
 let buildMemo: EngineBuild | null = null;
 let environmentMemo: EngineEnvironment | null = null;
 
+const buildListeners = new Set<() => void>();
+
+
+export function subscribeEngineBuild(listener: () => void): () => void {
+  buildListeners.add(listener);
+  return () => {
+    buildListeners.delete(listener);
+  };
+}
+
+
+function setActiveBuild(build: EngineBuild): void {
+  buildMemo = build;
+  for (const listener of buildListeners) listener();
+}
+
 let active: { onLine: (line: string) => void; onFail: (error: EngineError) => void } | null = null;
 
 let searchTail: Promise<void> = Promise.resolve();
@@ -66,13 +83,26 @@ export function activeEngineBuild(): EngineBuild {
 }
 
 
-export function engineThreads(requested?: number): number {
-  return clampThreads(requested, environment(), activeEngineBuild());
+export function engineBuildSnapshot(): EngineBuildId {
+  return activeEngineBuild().id;
+}
+
+
+export function engineThreads(
+  requested?: number,
+  build: EngineBuild = activeEngineBuild(),
+): number {
+  return clampThreads(requested, environment(), build);
+}
+
+
+export function engineThreadChips(): number[] {
+  return threadChips(environment());
 }
 
 
 function downgradeToSingleVariant(): void {
-  buildMemo = singleVariantOf(activeEngineBuild());
+  setActiveBuild(singleVariantOf(activeEngineBuild()));
 }
 
 

@@ -13,6 +13,7 @@ import {
   engineOverrideFromLocation,
   maxThreads,
   resolveEngineBuild,
+  threadChips,
   threadsScale,
   usableCores,
   type EngineEnvironment,
@@ -135,19 +136,19 @@ describe('engineOverrideFromLocation', () => {
 describe('потоки', () => {
   it('однопоточная сборка не предлагает больше одного потока', () => {
     const single = build('lite-single');
-    expect(maxThreads(env(), single)).toBe(1);
     expect(threadsScale(env(), single)).toEqual([1]);
     expect(defaultThreads(env(), single)).toBe(1);
     expect(clampThreads(4, env(), single)).toBe(1);
   });
 
-  it('шкала чипов обрезана по железу, потолок — 8', () => {
-    const multi = build('lite-multi');
-    expect(threadsScale(env(8), multi)).toEqual([1, 2, 4, 8]);
-    expect(threadsScale(env(2), multi)).toEqual([1, 2]);
-    expect(threadsScale(env(1), multi)).toEqual([1]);
-    expect(maxThreads(env(16), multi)).toBe(8);
-    expect(maxThreads(env(4), multi)).toBe(4);
+  it('чипы для UI обрезаны по железу, потолок — 8, но не по сборке', () => {
+    
+    expect(threadChips(env(8))).toEqual([1, 2, 4, 8]);
+    expect(threadChips(env(2))).toEqual([1, 2]);
+    expect(threadChips(env(1))).toEqual([1]);
+    expect(maxThreads(env(16))).toBe(8);
+    expect(maxThreads(env(4))).toBe(4);
+    expect(threadsScale(env(8), build('lite-multi'))).toEqual(threadChips(env(8)));
   });
 
   it('дефолт не отнимает у интерфейса последнее ядро', () => {

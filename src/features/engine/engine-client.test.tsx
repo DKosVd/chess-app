@@ -216,6 +216,10 @@ describe('Движок: транспорт и очередь поисков', ()
     stubEnvironment({ isolated: true, cores: 8 });
     FakeWorker.handshake = (url) => !url.includes('/stockfish-19-lite.js');
     const client = await loadClient();
+    
+    const notified = vi.fn();
+    const unsubscribe = client.subscribeEngineBuild(notified);
+    expect(client.engineBuildSnapshot()).toBe('lite-multi');
     const handle = client.analyzePosition({ fen: FEN, threads: 4 });
 
     
@@ -232,6 +236,10 @@ describe('Движок: транспорт и очередь поисков', ()
     expect(FakeWorker.instances[0]?.terminated).toBe(1);
     expect(worker.messages).not.toContain(setOptionCommand('Threads', 4));
     expect(client.activeEngineBuild().id).toBe('lite-single');
+    
+    expect(client.engineBuildSnapshot()).toBe('lite-single');
+    expect(notified).toHaveBeenCalled();
+    unsubscribe();
 
     
     worker.emit('bestmove e2e4');

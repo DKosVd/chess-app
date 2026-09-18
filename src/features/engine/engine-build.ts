@@ -1,5 +1,6 @@
 import {
   ENGINE_BUILDS,
+  ENGINE_DEFAULT_THREADS,
   ENGINE_SINGLE_BUILDS,
   ENGINE_THREAD_OPTIONS,
   ENGINE_THREADS_MAX,
@@ -27,7 +28,7 @@ const ENGINE_OVERRIDE_ALIASES: ReadonlyMap<string, EngineBuildId> = new Map([
 ]);
 
 
-function engineBuildOf(id: EngineBuildId): EngineBuild {
+export function engineBuildOf(id: EngineBuildId): EngineBuild {
   return ENGINE_BUILDS.get(id)!;
 }
 
@@ -79,15 +80,19 @@ export function usableCores(environment: EngineEnvironment): number {
 }
 
 
-export function maxThreads(environment: EngineEnvironment, build: EngineBuild): number {
-  if (!build.threads) return 1;
+export function maxThreads(environment: EngineEnvironment): number {
   return Math.min(ENGINE_THREADS_MAX, usableCores(environment));
 }
 
 
-export function threadsScale(environment: EngineEnvironment, build: EngineBuild): number[] {
-  const limit = maxThreads(environment, build);
+export function threadChips(environment: EngineEnvironment): number[] {
+  const limit = maxThreads(environment);
   return ENGINE_THREAD_OPTIONS.filter((option) => option <= limit);
+}
+
+
+export function threadsScale(environment: EngineEnvironment, build: EngineBuild): number[] {
+  return build.threads ? threadChips(environment) : [ENGINE_DEFAULT_THREADS];
 }
 
 

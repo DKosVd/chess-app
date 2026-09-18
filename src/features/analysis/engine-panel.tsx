@@ -108,7 +108,12 @@ export function EnginePanel({
               </PopoverTrigger>
               
               <PopoverContent align="end" aria-label={STR.analysisEngine.settings}>
-                <EngineSettings settings={settings} onChange={engine.setSettings} />
+                <EngineSettings
+                  settings={settings}
+                  threads={engine.threads}
+                  build={engine.build}
+                  onChange={engine.setSettings}
+                />
               </PopoverContent>
             </Popover>
           ) : null}

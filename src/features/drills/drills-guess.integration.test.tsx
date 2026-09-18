@@ -11,6 +11,9 @@ vi.mock('@/features/engine/engine-client', () => ({
   isEngineSupported: () => true,
   
   engineThreads: () => 1,
+  engineThreadChips: () => [1, 2, 4, 8],
+  subscribeEngineBuild: () => () => undefined,
+  engineBuildSnapshot: () => 'lite-single',
   activeEngineBuild: () => ({
     id: 'lite-single',
     net: 'lite',
