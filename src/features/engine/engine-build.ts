@@ -1,6 +1,6 @@
 import {
   ENGINE_BUILDS,
-  ENGINE_SINGLE_VARIANT,
+  ENGINE_SINGLE_BUILDS,
   ENGINE_THREAD_OPTIONS,
   ENGINE_THREADS_MAX,
   type EngineBuild,
@@ -21,25 +21,19 @@ export interface EngineEnvironment {
 export const ENGINE_OVERRIDE_PARAM = 'engine';
 
 
-const ENGINE_OVERRIDE_ALIASES = {
-  full: 'full-multi',
-  lite: 'lite-multi',
-} as const satisfies Record<string, EngineBuildId>;
+const ENGINE_OVERRIDE_ALIASES: ReadonlyMap<string, EngineBuildId> = new Map([
+  ['full', 'full-multi'],
+  ['lite', 'lite-multi'],
+]);
 
 
-export type EngineOverride = EngineBuildId | keyof typeof ENGINE_OVERRIDE_ALIASES;
-
-
-function hasOwn(object: object, key: string): boolean {
-  return Object.prototype.hasOwnProperty.call(object, key);
+function engineBuildOf(id: EngineBuildId): EngineBuild {
+  return ENGINE_BUILDS.get(id)!;
 }
 
-function isEngineBuildId(value: string): value is EngineBuildId {
-  return hasOwn(ENGINE_BUILDS, value);
-}
 
-function isOverrideAlias(value: string): value is keyof typeof ENGINE_OVERRIDE_ALIASES {
-  return hasOwn(ENGINE_OVERRIDE_ALIASES, value);
+export function engineBuildById(id: string): EngineBuild | null {
+  return ENGINE_BUILDS.get(id as EngineBuildId) ?? null;
 }
 
 
@@ -48,27 +42,29 @@ export function isMultiUsable(environment: EngineEnvironment): boolean {
 }
 
 
-function asUsableBuild(build: EngineBuild, environment: EngineEnvironment): EngineBuild {
-  if (isMultiUsable(environment)) return build;
-  return ENGINE_BUILDS[ENGINE_SINGLE_VARIANT[build.id]];
+function asUsableBuild(candidate: EngineBuild, environment: EngineEnvironment): EngineBuild {
+  if (isMultiUsable(environment) || ENGINE_SINGLE_BUILDS.has(candidate.id)) return candidate;
+  return engineBuildOf(`${candidate.net}-single`);
 }
 
 
 function autoBuild(environment: EngineEnvironment): EngineBuild {
-  return ENGINE_BUILDS[isMultiUsable(environment) ? 'lite-multi' : 'lite-single'];
+  return engineBuildOf(isMultiUsable(environment) ? 'lite-multi' : 'lite-single');
+}
+
+
+function overrideBuild(override: string | null | undefined): EngineBuild | null {
+  const value = override?.trim().toLowerCase() ?? '';
+  const alias = ENGINE_OVERRIDE_ALIASES.get(value);
+  return engineBuildById(alias ?? value);
 }
 
 
 export function resolveEngineBuild(
   environment: EngineEnvironment,
-  override: EngineOverride | null = null,
+  override?: string | null,
 ): EngineBuild {
-  if (override === null) return asUsableBuild(autoBuild(environment), environment);
-  if (isOverrideAlias(override)) {
-    return asUsableBuild(ENGINE_BUILDS[ENGINE_OVERRIDE_ALIASES[override]], environment);
-  }
-  if (!isEngineBuildId(override)) return asUsableBuild(autoBuild(environment), environment);
-  return asUsableBuild(ENGINE_BUILDS[override], environment);
+  return asUsableBuild(overrideBuild(override) ?? autoBuild(environment), environment);
 }
 
 
@@ -120,9 +116,9 @@ export function detectEngineEnvironment(): EngineEnvironment {
 }
 
 
-export function engineOverrideFromLocation(search: string): EngineOverride | null {
+export function engineOverrideFromLocation(search: string): string | null {
   const raw = new URLSearchParams(search).get(ENGINE_OVERRIDE_PARAM);
   const value = raw?.trim().toLowerCase() ?? '';
-  if (isOverrideAlias(value)) return value;
-  return isEngineBuildId(value) ? value : null;
+  if (ENGINE_OVERRIDE_ALIASES.has(value) || engineBuildById(value) !== null) return value;
+  return null;
 }

@@ -1,16 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ENGINE_BUILDS, type EngineBuildId } from './constants';
+import {
+  ENGINE_BUILDS,
+  ENGINE_SINGLE_BUILDS,
+  type EngineBuild,
+  type EngineBuildId,
+} from './constants';
 import {
   clampThreads,
   defaultThreads,
   detectEngineEnvironment,
+  engineBuildById,
   engineOverrideFromLocation,
   maxThreads,
   resolveEngineBuild,
   threadsScale,
   usableCores,
   type EngineEnvironment,
-  type EngineOverride,
 } from './engine-build';
 
 
@@ -18,6 +23,11 @@ import {
 
 function env(cores = 8, isolated = true): EngineEnvironment {
   return { crossOriginIsolated: isolated, hardwareConcurrency: cores };
+}
+
+
+function build(id: EngineBuildId): EngineBuild {
+  return ENGINE_BUILDS.get(id)!;
 }
 
 describe('resolveEngineBuild', () => {
@@ -44,20 +54,26 @@ describe('resolveEngineBuild', () => {
   });
 
   it('на неизолированной странице потоки не выбираются никогда', () => {
-    const ids = Object.keys(ENGINE_BUILDS) as EngineBuildId[];
-    expect(ids.filter((id) => ENGINE_BUILDS[id].threads).length).toBeGreaterThan(0);
+    const ids = [...ENGINE_BUILDS.keys()];
+    expect(ids.filter((id) => build(id).threads).length).toBeGreaterThan(0);
     for (const id of ids) {
       expect(resolveEngineBuild(env(8, false), id).threads).toBe(false);
     }
   });
 
   it('неизвестный оверрайд не выбирает ничего — работает авто-выбор', () => {
-    expect(resolveEngineBuild(env(), 'bogus' as EngineOverride).id).toBe('lite-multi');
-    expect(resolveEngineBuild(env(8, false), '' as EngineOverride).id).toBe('lite-single');
+    expect(resolveEngineBuild(env(), 'bogus').id).toBe('lite-multi');
+    expect(resolveEngineBuild(env(8, false), '').id).toBe('lite-single');
+  });
+
+  it('унаследованные ключи объекта сборкой не становятся', () => {
+    expect(engineBuildById('toString')).toBeNull();
+    expect(engineBuildById('__proto__')).toBeNull();
+    expect(engineBuildById('lite-multi')).toEqual(build('lite-multi'));
   });
 
   it('URL воркера всегда берётся из реестра, а не из ссылки', () => {
-    const registryUrls = new Set(Object.values(ENGINE_BUILDS).map((build) => build.url));
+    const registryUrls = new Set([...ENGINE_BUILDS.values()].map((entry) => entry.url));
     const attacks = [
       'full',
       'lite',
@@ -77,10 +93,18 @@ describe('resolveEngineBuild', () => {
   });
 
   it('в реестре только локальные пути (никаких протоколов и protocol-relative URL)', () => {
-    for (const build of Object.values(ENGINE_BUILDS)) {
-      expect(build.url.startsWith('/stockfish-worker/') || build.url.startsWith('/engines/')).toBe(
+    for (const entry of ENGINE_BUILDS.values()) {
+      expect(entry.url.startsWith('/stockfish-worker/') || entry.url.startsWith('/engines/')).toBe(
         true,
       );
+    }
+  });
+
+  it('у каждой сети есть обе сборки, и набор однопоточных выведен из реестра', () => {
+    for (const entry of ENGINE_BUILDS.values()) {
+      expect(ENGINE_SINGLE_BUILDS.has(entry.id)).toBe(!entry.threads);
+      expect(build(`${entry.net}-single`).threads).toBe(false);
+      expect(resolveEngineBuild(env(8, false), entry.id).net).toBe(entry.net);
     }
   });
 });
@@ -110,7 +134,7 @@ describe('engineOverrideFromLocation', () => {
 
 describe('потоки', () => {
   it('однопоточная сборка не предлагает больше одного потока', () => {
-    const single = ENGINE_BUILDS['lite-single'];
+    const single = build('lite-single');
     expect(maxThreads(env(), single)).toBe(1);
     expect(threadsScale(env(), single)).toEqual([1]);
     expect(defaultThreads(env(), single)).toBe(1);
@@ -118,7 +142,7 @@ describe('потоки', () => {
   });
 
   it('шкала чипов обрезана по железу, потолок — 8', () => {
-    const multi = ENGINE_BUILDS['lite-multi'];
+    const multi = build('lite-multi');
     expect(threadsScale(env(8), multi)).toEqual([1, 2, 4, 8]);
     expect(threadsScale(env(2), multi)).toEqual([1, 2]);
     expect(threadsScale(env(1), multi)).toEqual([1]);
@@ -127,7 +151,7 @@ describe('потоки', () => {
   });
 
   it('дефолт не отнимает у интерфейса последнее ядро', () => {
-    const multi = ENGINE_BUILDS['lite-multi'];
+    const multi = build('lite-multi');
     expect(defaultThreads(env(8), multi)).toBe(4);
     expect(defaultThreads(env(4), multi)).toBe(2);
     expect(defaultThreads(env(2), multi)).toBe(1);
@@ -136,7 +160,7 @@ describe('потоки', () => {
   });
 
   it('значение из хранилища принимается только как чип шкалы', () => {
-    const multi = ENGINE_BUILDS['lite-multi'];
+    const multi = build('lite-multi');
     expect(clampThreads(4, env(8), multi)).toBe(4);
     expect(clampThreads(8, env(8), multi)).toBe(8);
     
