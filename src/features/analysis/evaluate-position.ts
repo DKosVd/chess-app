@@ -20,6 +20,7 @@ export async function evaluatePosition(
     fen,
     limit: policy.limit,
     multiPv: policy.multiPv,
+    threads: policy.threads,
     options: { Hash: policy.hashMb },
   });
   const timer = window.setTimeout(() => handle.cancel(), budgetMs);

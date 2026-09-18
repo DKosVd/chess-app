@@ -7,6 +7,14 @@ import { drillRunHref } from './constants';
 
 vi.mock('@/features/engine/engine-client', () => ({
   isEngineSupported: () => false,
+  engineThreads: () => 1,
+  activeEngineBuild: () => ({
+    id: 'lite-single',
+    net: 'lite',
+    url: '/stockfish-worker/stockfish-19-lite-single.js',
+    sizeMb: 1.7,
+    threads: false,
+  }),
   analyzePosition: () => {
     throw new Error('Движок недоступен в тестовой среде');
   },

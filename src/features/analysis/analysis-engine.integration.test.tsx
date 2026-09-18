@@ -20,11 +20,23 @@ import { analysisPolicy } from '@/features/engine/policy';
 const engine = vi.hoisted(() => ({
   analyzePosition: vi.fn(),
   isEngineSupported: vi.fn(() => true),
+  
+  engineThreads: vi.fn(() => 1),
+  
+  activeEngineBuild: vi.fn(() => ({
+    id: 'lite-single',
+    net: 'lite',
+    url: '/stockfish-worker/stockfish-19-lite-single.js',
+    sizeMb: 1.7,
+    threads: false,
+  })),
 }));
 
 vi.mock('@/features/engine/engine-client', () => ({
   analyzePosition: engine.analyzePosition,
   isEngineSupported: engine.isEngineSupported,
+  engineThreads: engine.engineThreads,
+  activeEngineBuild: engine.activeEngineBuild,
   EngineUnsupportedError: class EngineUnsupportedError extends Error {},
 }));
 
@@ -78,8 +90,21 @@ describe('Анализ: движок', () => {
   beforeEach(() => {
     engine.analyzePosition.mockReset();
     engine.isEngineSupported.mockReturnValue(true);
+    engine.engineThreads.mockReturnValue(1);
     
     useAnalysisSettingsStore.setState({ settings: DEFAULT_ANALYSIS_SETTINGS });
+  });
+
+  it('потоки в поиск уходят такие, какие разрешила сборка', async () => {
+    
+    engine.engineThreads.mockReturnValue(4);
+    const search = manualSearch();
+
+    
+    await switchEngineOn(search);
+
+    
+    expect(lastSearch().threads).toBe(4);
   });
 
   it('выключенный движок не ищет, включённый считает показанную позицию', async () => {

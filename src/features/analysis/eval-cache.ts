@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import type { EngineEval } from '@/features/engine/engine-client';
+import type { EngineBuildId } from '@/features/engine/constants';
+import { activeEngineBuild, type EngineEval } from '@/features/engine/engine-client';
 import { policyKey, type EnginePolicy } from '@/features/engine/policy';
 
 
@@ -42,8 +43,12 @@ export function fenKey(fen: string): string {
 }
 
 
-export function evalKey(fen: string, policy: EnginePolicy): string {
-  return `${fenKey(fen)}|${policyKey(policy)}`;
+export function evalKey(
+  fen: string,
+  policy: EnginePolicy,
+  buildId: EngineBuildId = activeEngineBuild().id,
+): string {
+  return `${fenKey(fen)}|${policyKey(policy)}|${buildId}`;
 }
 
 

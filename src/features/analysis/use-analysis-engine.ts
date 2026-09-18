@@ -2,6 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import {
   analyzePosition,
   EngineUnsupportedError,
+  engineThreads,
   isEngineSupported,
   type EngineEval,
   type EngineHandle,
@@ -47,11 +48,13 @@ export interface AnalysisEngine {
 
 export function useAnalysisEngine(fen: string): AnalysisEngine {
   const { settings, set } = useAnalysisSettings();
-  const { enabled, movetimeMs, multiPv, hashMb } = settings;
+  const { enabled, movetimeMs, multiPv, hashMb, threads: requestedThreads } = settings;
+  
+  const threads = engineThreads(requestedThreads);
   
   const policy = useMemo(
-    () => analysisPolicy({ movetimeMs, multiPv, hashMb }),
-    [movetimeMs, multiPv, hashMb],
+    () => analysisPolicy({ movetimeMs, multiPv, hashMb, threads }),
+    [movetimeMs, multiPv, hashMb, threads],
   );
   const [status, setStatus] = useState<AnalysisEngineStatus>('off');
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -83,14 +86,15 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
     setStatus('searching');
     
     
-    const searchKey = `${fen}|${movetimeMs}|${multiPv}|${hashMb}`;
+    const searchKey = `${fen}|${movetimeMs}|${multiPv}|${hashMb}|${threads}`;
     
-    const searchPolicy = analysisPolicy({ movetimeMs, multiPv, hashMb });
+    const searchPolicy = analysisPolicy({ movetimeMs, multiPv, hashMb, threads });
 
     const handle = analyzePosition({
       fen,
       limit: searchPolicy.limit,
       multiPv: searchPolicy.multiPv,
+      threads: searchPolicy.threads,
       options: { Hash: searchPolicy.hashMb },
       onProgress: (next) => {
         if (!cancelled) setResult({ fen, evaluation: next });
@@ -132,7 +136,7 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
       if (handleRef.current === handle) handleRef.current = null;
       handle.cancel();
     };
-  }, [enabled, fen, movetimeMs, multiPv, hashMb, runId]);
+  }, [enabled, fen, movetimeMs, multiPv, hashMb, threads, runId]);
 
   const stop = useCallback(() => handleRef.current?.cancel(), []);
   const searchAgain = useCallback(() => setRunId((prev) => prev + 1), []);

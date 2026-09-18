@@ -36,6 +36,7 @@ export function useEngineAnalysis(fen: string | null) {
       
       limit: VERDICT_POLICY.limit,
       multiPv: VERDICT_POLICY.multiPv,
+      threads: VERDICT_POLICY.threads,
       options: { Hash: VERDICT_POLICY.hashMb },
       onProgress: (ev) => {
         if (!cancelled) setEvaluation(ev);

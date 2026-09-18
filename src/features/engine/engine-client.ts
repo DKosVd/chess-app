@@ -57,8 +57,17 @@ function environment(): EngineEnvironment {
 
 
 export function activeEngineBuild(): EngineBuild {
-  buildMemo ??= resolveEngineBuild(environment(), engineOverrideFromLocation(location.search));
+  if (buildMemo === null) {
+    
+    const search = typeof location === 'undefined' ? '' : location.search;
+    buildMemo = resolveEngineBuild(environment(), engineOverrideFromLocation(search));
+  }
   return buildMemo;
+}
+
+
+export function engineThreads(requested?: number): number {
+  return clampThreads(requested, environment(), activeEngineBuild());
 }
 
 
