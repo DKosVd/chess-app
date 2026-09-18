@@ -22,4 +22,6 @@ export const ROUTES = {
   catalog: '/catalog',
   course: '/catalog/courses/:id',
   stats: '/stats',
+  
+  forbidden: '/403',
 } as const;

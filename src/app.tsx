@@ -9,6 +9,8 @@ import { isRouteAllowed } from '@/features/access/access';
 import { ProfileError } from '@/features/access/profile-error';
 import { useAccess } from '@/features/access/use-access';
 import { GuestOnly, RequireAuth } from '@/features/auth/route-guards';
+import { ROUTES } from '@/routes';
+import { ForbiddenPage } from '@/pages/forbidden-page';
 import { NotFoundPage } from '@/pages/not-found-page';
 import { STR } from '@/ui/strings';
 
@@ -23,6 +25,8 @@ export function App() {
               {() => <RouteAccess entry={entry} />}
             </Route>
           ))}
+          
+          <Route path={ROUTES.forbidden}>{() => <ForbiddenPage />}</Route>
           <Route component={NotFoundPage} />
         </Switch>
       </Suspense>
