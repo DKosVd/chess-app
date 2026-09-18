@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
@@ -51,6 +52,10 @@ export function DrillCard({
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-72">
+        
+        {solver.isMoveKind && !answer && !solver.verdictPending ? (
+          <TurnHint turn={sideToMove} />
+        ) : null}
         <p className="figure text-xs text-ink-3">
           {STR.drills.rating}: {item.rating}
         </p>

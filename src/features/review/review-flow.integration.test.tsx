@@ -127,8 +127,12 @@ describe('Ревью: задача пересмотра', () => {
 
     
     await screen.findByRole('button', { name: STR.session.hintMove });
+    
+    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
     solveFirstPosition();
     expect(await screen.findByText(STR.session.solvedText)).toBeInTheDocument();
+    
+    expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: STR.review.done }));
 
     

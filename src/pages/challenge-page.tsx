@@ -4,7 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
+import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import type { Position } from '@/api/session';
@@ -195,6 +197,8 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">
+        
+        {phase === 'solving' ? <TurnHint turn={turnOf(fen)} /> : null}
         {solved && (
           
           <p

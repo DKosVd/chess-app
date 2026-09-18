@@ -50,6 +50,9 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     await waitForBoard();
 
     
+    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
+
+    
     playMove('a1', 'a8');
 
     
@@ -126,6 +129,10 @@ describe('Дриллы: EVAL — оценка позиции', () => {
     const user = userEvent.setup();
     await renderApp(drillRunHref('EVAL', 'single'));
     await screen.findByText(STR.drills.evalQuestion);
+
+    
+    expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
+    expect(screen.queryByText(STR.board.turnBlack)).not.toBeInTheDocument();
 
     
     await user.click(evalChip('equal'));

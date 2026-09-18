@@ -5,6 +5,7 @@ import type { SolutionNode, SolutionTree } from '@/api/session';
 import type { Side } from '@/features/board/chess-utils';
 import { play, turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
@@ -181,6 +182,8 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-80">
+        
+        <TurnHint turn={turnOf(state.fen)} />
         <TreeHistory history={state.history} lastIndex={state.lastIndex} onJump={state.jumpTo} />
 
         <div className="flex flex-col gap-1.5 border-t border-border pt-3">

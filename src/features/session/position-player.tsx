@@ -2,7 +2,9 @@ import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
@@ -110,6 +112,8 @@ export function PositionBoardBody({
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">
+        
+        {!pending ? <TurnHint turn={turnOf(fen)} /> : null}
         <MoveHistoryPanel moves={moveHistory} />
 
         {!pending ? (

@@ -71,6 +71,7 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
 | Оркестрация сессии (старт, индекс, попытки, complete, итоги) | `features/session/use-session-flow.ts` |
 | Правила решения по дереву | `features/session/position-solver.ts` |
 | Плеер позиции (доска + панель результата) | `features/session/position-player.tsx` |
+| Подсказка «чей ход» у доски | `features/board/turn-hint.tsx` |
 | Выбор категории/объёма | `features/session/use-pick-panel.ts`, `constants.ts` |
 | Запрос позиции | `features/session/queries.ts` (`usePosition`) |
 | Движок «после» | `features/engine/use-engine-analysis.ts` |
@@ -89,6 +90,7 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
 | Верный ход, альтернатива и ошибка: позиция не двигается, ход в попытке | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
 | Подсказки берутся один раз и помечают результат (`SOLVED_WITH_HELP`) | unit + integration | `position-solver.test.tsx`, `session-solve.integration.test.tsx` |
 | Пропуск уходит сам, решение ждёт «Дальше», дублей попыток нет | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
+| Чей ход: подсказка видна, пока задача открыта, и гаснет после решения | integration + unit | `session-solve.integration.test.tsx`, `turn-hint.test.tsx` |
 | Последняя позиция: попытки уходят на сервер, итоги и сброс прогресса | integration | `session-solve.integration.test.tsx` |
 | Позиция не загрузилась — ошибка с «Повторить» | integration | `session-solve.integration.test.tsx` |
 

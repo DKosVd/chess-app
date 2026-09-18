@@ -80,6 +80,22 @@ describe('Сессия: решение позиций', () => {
     expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
   });
 
+  it('подсказывает, чей ход, и убирает подсказку, когда позиция закрыта', async () => {
+    
+    await startSession();
+    await screen.findByText(FIRST_POSITION);
+
+    
+    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
+
+    
+    await playMoveAndWait('f7', 'g7');
+    await screen.findByText(SOLVED);
+
+    
+    expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
+  });
+
   it('подсказки берутся один раз и помечают результат позиции', async () => {
     
     const attempts = captureAttempts();

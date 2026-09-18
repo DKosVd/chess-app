@@ -1,6 +1,8 @@
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
+import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useAuthStore } from '@/features/auth/auth-store';
@@ -38,6 +40,8 @@ export function ReviewTaskPlayer({ position }: { position: Position }) {
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">
+        
+        {!finished ? <TurnHint turn={turnOf(solver.fen)} /> : null}
         <MoveHistoryPanel moves={solver.moveHistory} />
 
         {!finished ? (

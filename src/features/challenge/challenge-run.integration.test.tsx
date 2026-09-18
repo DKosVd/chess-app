@@ -79,6 +79,9 @@ describe('Челлендж: прохождение', () => {
     await startRun();
 
     
+    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
+
+    
     playMove('f7', 'g7');
 
     

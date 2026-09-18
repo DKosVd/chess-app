@@ -57,6 +57,8 @@
     "blunder": "??"
   },
   "board": {
+    "turnWhite": "Ход белых",
+    "turnBlack": "Ход чёрных",
     "promotion": "Превращение пешки",
     "promotionQueen": "Ферзь",
     "promotionRook": "Ладья",

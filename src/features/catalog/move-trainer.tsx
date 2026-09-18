@@ -1,7 +1,9 @@
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import {
@@ -103,6 +105,8 @@ function MoveTrainerBody({
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-80">
+        
+        {running ? <TurnHint turn={turnOf(trainer.fen)} /> : null}
         <LinePreviewPanel line={trainer.line} />
 
         {running ? (

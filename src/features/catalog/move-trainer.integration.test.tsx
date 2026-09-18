@@ -82,6 +82,9 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     await startTrainer();
 
     
+    expect(screen.getByText(/^Ход (белых|чёрных)$/)).toBeInTheDocument();
+
+    
     expect(lineMove(FIXTURE.keyMove.san).getByText(STR.trainer.yourMove)).toBeInTheDocument();
     expect(lineMove(FIXTURE.replyMove.san).queryByText(STR.trainer.autoMove)).toBeNull();
 
