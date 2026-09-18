@@ -211,8 +211,8 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
 | Профиль сессии | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро) |
 | Доска (общий модуль) | `board-engine.md` | `chess-utils.test.ts`, `use-chess-game.test.tsx`, `use-board-input.test.tsx`, `use-board-marks.test.tsx`, `promotion-picker.test.tsx`, `board-props.integration.test.tsx` + режимы поверх: `session-solve.integration.test.tsx`, `drills-run.integration.test.tsx`, `review-flow.integration.test.tsx`, `challenge-run.integration.test.tsx`, `move-trainer.integration.test.tsx` |
-| Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx` (ядро) + `engine-analysis-panel.test.tsx`, `engine-client.test.tsx` |
-| Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка) и `move-list.test.tsx` (одно меню на список) |
+| Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx`, `engine-build.test.ts` (ядра) + `engine-analysis-panel.test.tsx`, `engine-client.test.tsx` (сборка, потоки, фолбэк) |
+| Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка), `engine-settings.test.tsx` (ряд «Потоки») и `move-list.test.tsx` (одно меню на список) |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
 итерации: описание → юниты ядер → интеграционные тесты → дописать «Тесты» и
