@@ -4,8 +4,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import type { Side } from '@/features/board/chess-utils';
 import { play, turnOf } from '@/features/board/chess-utils';
+import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
@@ -172,10 +172,9 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
   const alternatives = state.options.slice(1);
 
   return (
-    <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <div className="flex w-full max-w-[560px] flex-col gap-3">
-        
-        <TurnHint turn={turnOf(state.fen)} />
+    <BoardLayout
+      turn={turnOf(state.fen)}
+      board={
         <InteractiveBoard
           fen={state.fen}
           orientation={prefs.boardOrientation}
@@ -183,72 +182,73 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
           darkSquare={theme.dark}
           showNotation={prefs.showNotation}
         />
-      </div>
+      }
+      panel={
+        <>
+          <TreeHistory history={state.history} lastIndex={state.lastIndex} onJump={state.jumpTo} />
 
-      <div className="flex w-full flex-col gap-3 lg:w-80">
-        <TreeHistory history={state.history} lastIndex={state.lastIndex} onJump={state.jumpTo} />
+          <div className="flex flex-col gap-1.5 border-t border-border pt-3">
+            {main ? (
+              <p className="text-[13px] font-medium text-ink-3">{STR.treeViewer.variantsTitle}</p>
+            ) : null}
 
-        <div className="flex flex-col gap-1.5 border-t border-border pt-3">
-          {main ? (
-            <p className="text-[13px] font-medium text-ink-3">{STR.treeViewer.variantsTitle}</p>
-          ) : null}
-
-          {!main ? (
-            <p className="text-xs text-ink-2">{STR.treeViewer.atEnd}</p>
-          ) : (
-            <div className="flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={() => state.goTo(main)}
-                className={cn(
-                  'flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm font-medium transition-colors',
-                  'border-accent/40 bg-accent/10 text-ink hover:bg-accent/15',
-                )}
-              >
-                <span>{main.san ?? main.uciMove}</span>
-                <span className="text-[11px] font-semibold text-accent">
-                  {STR.treeViewer.mainBadge}
-                </span>
-              </button>
-              {alternatives.map((alt) => (
+            {!main ? (
+              <p className="text-xs text-ink-2">{STR.treeViewer.atEnd}</p>
+            ) : (
+              <div className="flex flex-col gap-1.5">
                 <button
-                  key={alt.id}
                   type="button"
-                  onClick={() => state.goTo(alt)}
-                  className="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-left text-sm text-ink-2 transition-colors hover:border-border-strong hover:text-ink"
+                  onClick={() => state.goTo(main)}
+                  className={cn(
+                    'flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm font-medium transition-colors',
+                    'border-accent/40 bg-accent/10 text-ink hover:bg-accent/15',
+                  )}
                 >
-                  {alt.san ?? alt.uciMove}
+                  <span>{main.san ?? main.uciMove}</span>
+                  <span className="text-[11px] font-semibold text-accent">
+                    {STR.treeViewer.mainBadge}
+                  </span>
                 </button>
-              ))}
-            </div>
-          )}
-        </div>
+                {alternatives.map((alt) => (
+                  <button
+                    key={alt.id}
+                    type="button"
+                    onClick={() => state.goTo(alt)}
+                    className="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-left text-sm text-ink-2 transition-colors hover:border-border-strong hover:text-ink"
+                  >
+                    {alt.san ?? alt.uciMove}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
-        <div className="flex items-center gap-2 border-t border-border pt-3">
-          <Button
-            variant="outline"
-            size="sm"
-            type="button"
-            disabled={!state.canGoBack}
-            onClick={state.goBack}
-          >
-            ← {STR.treeViewer.back}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            type="button"
-            onClick={state.reset}
-            disabled={!state.canGoBack}
-          >
-            {STR.treeViewer.atStart}
-          </Button>
-          <Button variant="ghost" size="sm" type="button" onClick={onExit} className="ml-auto">
-            {STR.treeViewer.toList}
-          </Button>
-        </div>
-      </div>
-    </div>
+          <div className="flex items-center gap-2 border-t border-border pt-3">
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              disabled={!state.canGoBack}
+              onClick={state.goBack}
+            >
+              ← {STR.treeViewer.back}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              type="button"
+              onClick={state.reset}
+              disabled={!state.canGoBack}
+            >
+              {STR.treeViewer.atStart}
+            </Button>
+            <Button variant="ghost" size="sm" type="button" onClick={onExit} className="ml-auto">
+              {STR.treeViewer.toList}
+            </Button>
+          </div>
+        </>
+      }
+    />
   );
 }
 

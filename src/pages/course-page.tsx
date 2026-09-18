@@ -187,8 +187,9 @@ function CourseVariations({
   courseProgress: Record<string, VariationProgress>;
   onTrain: (variationId: string) => void;
 }) {
+  
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex max-w-4xl flex-col gap-5">
       {course.chapters.map((chapter) => (
         <section key={chapter.id} className="flex flex-col gap-2">
           <div className="flex flex-col gap-0.5">
@@ -253,9 +254,9 @@ function CourseBody() {
   }
 
   return (
-    <div className="flex max-w-4xl flex-col gap-5">
+    <div className="flex flex-col gap-5">
       
-      <div className="flex flex-col gap-3">
+      <div className="flex max-w-4xl flex-col gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
             {course.title}

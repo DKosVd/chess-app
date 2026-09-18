@@ -40,7 +40,7 @@ export function PuzzlesRunPage() {
   const angle = parsePuzzleAngle(params?.angle) ?? PUZZLE_ANGLES[0];
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6 py-4 sm:py-6">
+    <div className="flex flex-col gap-6 py-4 sm:py-6">
       <PuzzlesRunBody key={angle} angle={angle} />
     </div>
   );

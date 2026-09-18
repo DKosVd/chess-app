@@ -153,8 +153,9 @@ export function ThemeTaskList({
 }) {
   const unsolved = tasks.filter((task) => !task.closed).length;
 
+  
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex max-w-3xl flex-col gap-5">
       <ThemeTasksHeader
         topic={topic}
         done={done}

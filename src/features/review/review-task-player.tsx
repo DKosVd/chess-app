@@ -1,8 +1,8 @@
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
+import { BoardLayout } from '@/features/board/board-layout';
 import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useAuthStore } from '@/features/auth/auth-store';
@@ -27,10 +27,9 @@ export function ReviewTaskPlayer({ position }: { position: Position }) {
   };
 
   return (
-    <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <div className="flex w-full max-w-[560px] flex-col gap-3">
-        
-        {!finished ? <TurnHint turn={turnOf(solver.fen)} /> : null}
+    <BoardLayout
+      turn={finished ? null : turnOf(solver.fen)}
+      board={
         <InteractiveBoard
           fen={solver.fen}
           orientation={prefs.boardOrientation}
@@ -41,60 +40,61 @@ export function ReviewTaskPlayer({ position }: { position: Position }) {
           onPieceDrop={solver.makeDrop}
           onSquareClick={solver.selectSquare}
         />
-      </div>
+      }
+      panel={
+        <>
+          <MoveHistoryPanel moves={solver.moveHistory} />
 
-      <div className="flex w-full flex-col gap-3 lg:w-64">
-        <MoveHistoryPanel moves={solver.moveHistory} />
-
-        {!finished ? (
-          <>
-            {solver.feedback === 'wrong' && (
-              <p role="alert" className="text-sm text-miss">
-                {STR.session.wrongText}
-              </p>
-            )}
-            <Button variant="outline" size="sm" onClick={solver.hintPiece}>
-              {STR.session.hintPiece}
-            </Button>
-            <Button variant="outline" size="sm" onClick={solver.hintMove}>
-              {STR.session.hintMove}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={solver.skip}>
-              {STR.session.skip}
-            </Button>
-          </>
-        ) : attempt.isSuccess ? (
-          <p
-            className={cn(
-              'rounded-md border border-good/30 px-3 py-2 text-sm font-medium bg-good/10 text-good',
-            )}
-          >
-            {STR.review.attemptSent}
-          </p>
-        ) : (
-          <>
+          {!finished ? (
+            <>
+              {solver.feedback === 'wrong' && (
+                <p role="alert" className="text-sm text-miss">
+                  {STR.session.wrongText}
+                </p>
+              )}
+              <Button variant="outline" size="sm" onClick={solver.hintPiece}>
+                {STR.session.hintPiece}
+              </Button>
+              <Button variant="outline" size="sm" onClick={solver.hintMove}>
+                {STR.session.hintMove}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={solver.skip}>
+                {STR.session.skip}
+              </Button>
+            </>
+          ) : attempt.isSuccess ? (
             <p
               className={cn(
-                'rounded-md border border-border-strong px-3 py-2 text-sm font-medium',
-                solved ? 'bg-good/10 text-good' : 'text-ink-2',
+                'rounded-md border border-good/30 px-3 py-2 text-sm font-medium bg-good/10 text-good',
               )}
             >
-              {solved ? STR.session.solvedText : STR.session.skippedText}
+              {STR.review.attemptSent}
             </p>
-            {attempt.isError ? (
-              <p role="alert" className="text-sm text-miss">
-                {STR.review.attemptError}
+          ) : (
+            <>
+              <p
+                className={cn(
+                  'rounded-md border border-border-strong px-3 py-2 text-sm font-medium',
+                  solved ? 'bg-good/10 text-good' : 'text-ink-2',
+                )}
+              >
+                {solved ? STR.session.solvedText : STR.session.skippedText}
               </p>
-            ) : null}
-            <div className="flex flex-col items-start gap-2">
-              <Button size="sm" type="button" disabled={attempt.isPending} onClick={handleDone}>
-                {attempt.isPending ? STR.common.loading : STR.review.done}
-              </Button>
-              <p className="text-xs text-ink-3">{STR.review.doneHint}</p>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+              {attempt.isError ? (
+                <p role="alert" className="text-sm text-miss">
+                  {STR.review.attemptError}
+                </p>
+              ) : null}
+              <div className="flex flex-col items-start gap-2">
+                <Button size="sm" type="button" disabled={attempt.isPending} onClick={handleDone}>
+                  {attempt.isPending ? STR.common.loading : STR.review.done}
+                </Button>
+                <p className="text-xs text-ink-3">{STR.review.doneHint}</p>
+              </div>
+            </>
+          )}
+        </>
+      }
+    />
   );
 }

@@ -87,9 +87,10 @@ describe('Сессия: решение позиций', () => {
 
     
     const hint = screen.getByText(STR.board.turnWhite);
-    const board = document.querySelector<HTMLElement>('[data-square="e4"]');
-    expect(board).not.toBeNull();
-    expect(hint.parentElement).toContainElement(board);
+    const layout = hint.closest('[data-play-layout]');
+    expect(layout).not.toBeNull();
+    expect(layout).toContainElement(document.querySelector<HTMLElement>('[data-square="e4"]'));
+    expect(layout).toContainElement(screen.getByText(STR.session.historyTitle));
 
     
     await playMoveAndWait('f7', 'g7');

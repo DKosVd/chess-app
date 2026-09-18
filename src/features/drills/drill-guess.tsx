@@ -1,9 +1,9 @@
 import { useCallback, useEffect } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
+import { BoardLayout } from '@/features/board/board-layout';
 import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { STR } from '@/ui/strings';
@@ -51,88 +51,90 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-start gap-4 lg:flex-row">
-        <div className="flex w-full max-w-[560px] flex-col gap-3">
-          
-          {finished ? null : <TurnHint turn={turnOf(run.fen)} />}
-          <InteractiveBoard
-            fen={run.fen}
-            orientation={run.orientation}
-            squareStyles={run.squareStyles}
-            lightSquare={theme.light}
-            darkSquare={theme.dark}
-            showNotation={prefs.showNotation}
-            onPieceDrop={run.makeDrop}
-            onSquareClick={run.selectSquare}
-          />
-          {run.status === 'analyzing' ? (
-            <p role="status" className="text-sm text-ink-2">
-              {STR.drills.guessAnalyzing}
-            </p>
-          ) : null}
-          {run.failed ? (
-            <p role="alert" className="text-sm text-miss">
-              {STR.drills.guessAnalyzeError}
-            </p>
-          ) : null}
-          
-          {finished && !skipped ? null : (
-            <Button
-              type="button"
-              variant={finished ? 'default' : 'outline'}
-              size="sm"
-              disabled={attempt.isPending && skipped}
-              onClick={finished ? onNext : run.finish}
-            >
-              {STR.drills.guessNextGame}
-            </Button>
-          )}
-        </div>
-
-        <div className="flex w-full flex-col gap-3 lg:w-72">
-          <p className="text-sm text-ink-2">{STR.drills.guessHint}</p>
-          <p className="text-xs text-ink-3">
-            {run.playerColor === 'w' ? STR.drills.guessPlayWhite : STR.drills.guessPlayBlack}
-          </p>
-          {item.game ? <GameMeta game={item.game} /> : null}
-          
-          <p className="figure text-xs text-ink-3">
-            {STR.drills.guessProgress}: {run.moveNumber} / {run.totalMoves}
-          </p>
-          
-          {run.lastMove && !finished ? (
-            <GuessLastMove record={run.lastMove} stale={run.status !== 'ready'} />
-          ) : null}
-          {finished && !skipped ? (
-            <>
-              <p
-                role="alert"
-                className="rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
-              >
-                {STR.drills.guessFinished}
+      <BoardLayout
+        turn={finished ? null : turnOf(run.fen)}
+        board={
+          <>
+            <InteractiveBoard
+              fen={run.fen}
+              orientation={run.orientation}
+              squareStyles={run.squareStyles}
+              lightSquare={theme.light}
+              darkSquare={theme.dark}
+              showNotation={prefs.showNotation}
+              onPieceDrop={run.makeDrop}
+              onSquareClick={run.selectSquare}
+            />
+            {run.status === 'analyzing' ? (
+              <p role="status" className="text-sm text-ink-2">
+                {STR.drills.guessAnalyzing}
               </p>
-              {attempt.isError ? (
-                <>
-                  <p role="alert" className="text-sm text-miss">
-                    {STR.drills.attemptError}
-                  </p>
-                  <Button
-                    type="button"
-                    disabled={attempt.isPending}
-                    onClick={() => attempt.mutate({ id: item.id, body: run.counters })}
-                  >
-                    {STR.common.retry}
-                  </Button>
-                </>
-              ) : (
-                <p className="text-sm text-ink-2">
-                  {attempt.isPending ? STR.drills.guessSending : STR.drills.guessSubmitted}
+            ) : null}
+            {run.failed ? (
+              <p role="alert" className="text-sm text-miss">
+                {STR.drills.guessAnalyzeError}
+              </p>
+            ) : null}
+            
+            {finished && !skipped ? null : (
+              <Button
+                type="button"
+                variant={finished ? 'default' : 'outline'}
+                size="sm"
+                disabled={attempt.isPending && skipped}
+                onClick={finished ? onNext : run.finish}
+              >
+                {STR.drills.guessNextGame}
+              </Button>
+            )}
+          </>
+        }
+        panel={
+          <>
+            <p className="text-sm text-ink-2">{STR.drills.guessHint}</p>
+            <p className="text-xs text-ink-3">
+              {run.playerColor === 'w' ? STR.drills.guessPlayWhite : STR.drills.guessPlayBlack}
+            </p>
+            {item.game ? <GameMeta game={item.game} /> : null}
+            
+            <p className="figure text-xs text-ink-3">
+              {STR.drills.guessProgress}: {run.moveNumber} / {run.totalMoves}
+            </p>
+            
+            {run.lastMove && !finished ? (
+              <GuessLastMove record={run.lastMove} stale={run.status !== 'ready'} />
+            ) : null}
+            {finished && !skipped ? (
+              <>
+                <p
+                  role="alert"
+                  className="rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+                >
+                  {STR.drills.guessFinished}
                 </p>
-              )}
-            </>
-          ) : null}
-        </div>
-      </div>
+                {attempt.isError ? (
+                  <>
+                    <p role="alert" className="text-sm text-miss">
+                      {STR.drills.attemptError}
+                    </p>
+                    <Button
+                      type="button"
+                      disabled={attempt.isPending}
+                      onClick={() => attempt.mutate({ id: item.id, body: run.counters })}
+                    >
+                      {STR.common.retry}
+                    </Button>
+                  </>
+                ) : (
+                  <p className="text-sm text-ink-2">
+                    {attempt.isPending ? STR.drills.guessSending : STR.drills.guessSubmitted}
+                  </p>
+                )}
+              </>
+            ) : null}
+          </>
+        }
+      />
 
       {finished && !skipped ? (
         <div className="max-w-3xl">

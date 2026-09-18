@@ -1,9 +1,9 @@
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { BoardLayout } from '@/features/board/board-layout';
 import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import {
@@ -89,10 +89,9 @@ function MoveTrainerBody({
   const result = trainer.result ?? NO_MISTAKES;
 
   return (
-    <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <div className="flex w-full max-w-[560px] flex-col gap-3">
-        
-        {running ? <TurnHint turn={turnOf(trainer.fen)} /> : null}
+    <BoardLayout
+      turn={running ? turnOf(trainer.fen) : null}
+      board={
         <InteractiveBoard
           fen={trainer.fen}
           orientation={trainer.userColor === 'b' ? 'black' : 'white'}
@@ -106,49 +105,50 @@ function MoveTrainerBody({
           onPromotionPick={trainer.pickPromotion}
           onPromotionCancel={trainer.cancelPromotion}
         />
-      </div>
+      }
+      panel={
+        <>
+          <LinePreviewPanel line={trainer.line} />
 
-      <div className="flex w-full flex-col gap-3 lg:w-80">
-        <LinePreviewPanel line={trainer.line} />
-
-        {running ? (
-          <>
-            {trainer.feedback === 'wrong' && (
-              <p role="alert" className="text-sm text-miss">
-                {STR.trainer.wrongText}
-              </p>
-            )}
-            <Button variant="outline" size="sm" type="button" onClick={trainer.revealMove}>
-              {STR.trainer.showMove}
-            </Button>
-          </>
-        ) : (
-          <>
-            <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
-              <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>
-              <p className="text-sm">
-                {result.perfect ? (
-                  <span className="text-good">{STR.trainer.donePerfect}</span>
-                ) : (
-                  <span className="text-ink">
-                    {STR.trainer.doneMistakes}
-                    {result.mistakes > 0 ? `: ${result.mistakes}` : ''}
-                  </span>
-                )}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
-                {STR.trainer.repeat}
+          {running ? (
+            <>
+              {trainer.feedback === 'wrong' && (
+                <p role="alert" className="text-sm text-miss">
+                  {STR.trainer.wrongText}
+                </p>
+              )}
+              <Button variant="outline" size="sm" type="button" onClick={trainer.revealMove}>
+                {STR.trainer.showMove}
               </Button>
-              <Button size="sm" type="button" onClick={onExit}>
-                {STR.trainer.backToVariations}
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
+                <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>
+                <p className="text-sm">
+                  {result.perfect ? (
+                    <span className="text-good">{STR.trainer.donePerfect}</span>
+                  ) : (
+                    <span className="text-ink">
+                      {STR.trainer.doneMistakes}
+                      {result.mistakes > 0 ? `: ${result.mistakes}` : ''}
+                    </span>
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
+                  {STR.trainer.repeat}
+                </Button>
+                <Button size="sm" type="button" onClick={onExit}>
+                  {STR.trainer.backToVariations}
+                </Button>
+              </div>
+            </>
+          )}
+        </>
+      }
+    />
   );
 }
 

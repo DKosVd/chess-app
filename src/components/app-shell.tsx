@@ -21,7 +21,7 @@ import { STR } from '@/ui/strings';
 function ShellFooter() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-4 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-4 sm:px-6">
         <p className="text-xs text-ink-3">{STR.appNameShort}</p>
         <p className="text-xs text-ink-3">{STR.shell.footer}</p>
       </div>
@@ -63,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-ink">
       <header className="sticky top-0 z-40 border-b border-border bg-bg/80 backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href={ROUTES.home}
             className="rounded-md text-[15px] font-semibold tracking-[-0.01em] text-ink transition-colors hover:text-ink-2"
@@ -127,7 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       
       {showNav ? (
         <div className="border-b border-border md:hidden">
-          <div className="mx-auto w-full max-w-[1180px]">
+          <div className="mx-auto w-full max-w-[1400px]">
             <AppNav
               items={navItems}
               metrics={navMetrics}
@@ -138,7 +138,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
-      <div className="mx-auto flex w-full max-w-[1180px] flex-1 items-start gap-8 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-1 items-start gap-8 px-4 py-6 sm:px-6 sm:py-8">
         {showNav ? (
           <aside className="sticky top-[4.5rem] hidden w-[13.5rem] shrink-0 md:block">
             <AppNav items={navItems} metrics={navMetrics} className="flex-col gap-0.5" />

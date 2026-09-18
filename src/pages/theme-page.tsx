@@ -92,7 +92,7 @@ export function ThemePage() {
 
   
   return (
-    <div className="flex max-w-3xl flex-col gap-5 py-1">
+    <div className="flex flex-col gap-5 py-1">
       <ThemeBody key={params?.themeId} themeId={params?.themeId ?? ''} />
     </div>
   );

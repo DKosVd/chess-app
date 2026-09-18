@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { FlipHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
+import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { TurnHint } from '@/features/board/turn-hint';
 import { EnginePanel } from '@/features/analysis/engine-panel';
 import { EvalBarVertical } from '@/features/analysis/eval-bar';
 import { MoveList, type MoveListMenu } from '@/features/analysis/move-list';
@@ -34,85 +34,89 @@ function AnalysisBody() {
   );
 
   return (
-    <div className="flex flex-col items-start gap-4 lg:flex-row lg:gap-6">
-      
-      <div className="grid w-full min-w-0 grid-cols-1 gap-3 lg:flex-1 lg:grid-cols-[auto_minmax(0,1fr)]">
-        <div className="hidden w-2.5 lg:col-start-1 lg:row-start-1 lg:block">
-          {engine.settings.enabled ? (
-            <EvalBarVertical score={engine.score} turn={game.turn} className="h-full" />
-          ) : null}
-        </div>
+    <BoardLayout
+      turn={game.turn}
+      board={
+        
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
+          <div className="hidden w-2.5 lg:col-start-1 lg:row-start-1 lg:block">
+            {engine.settings.enabled ? (
+              <EvalBarVertical score={engine.score} turn={game.turn} className="h-full" />
+            ) : null}
+          </div>
 
-        <div className="flex min-w-0 max-w-[560px] flex-col gap-3 lg:col-start-2 lg:row-start-1">
+          <div className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1">
+            <InteractiveBoard
+              fen={game.fen}
+              orientation={board.orientation}
+              lightSquare={board.lightSquare}
+              darkSquare={board.darkSquare}
+              showNotation={board.showNotation}
+              arrows={board.arrows}
+              squareStyles={game.input.squareStyles}
+              onPieceDrop={game.input.makeDrop}
+              onSquareClick={game.input.selectSquare}
+              promotion={game.input.pendingPromotion}
+              onPromotionPick={game.input.promote}
+              onPromotionCancel={game.input.cancelPromotion}
+            />
+            <div className="flex items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-pressed={board.isFlipped}
+                onClick={board.flip}
+              >
+                <FlipHorizontal aria-hidden />
+                {STR.analysisBoard.flipBoard}
+              </Button>
+            </div>
+          </div>
+
           
-          <TurnHint turn={game.turn} />
-          <InteractiveBoard
-            fen={game.fen}
-            orientation={board.orientation}
-            lightSquare={board.lightSquare}
-            darkSquare={board.darkSquare}
-            showNotation={board.showNotation}
-            arrows={board.arrows}
-            squareStyles={game.input.squareStyles}
-            onPieceDrop={game.input.makeDrop}
-            onSquareClick={game.input.selectSquare}
-            promotion={game.input.pendingPromotion}
-            onPromotionPick={game.input.promote}
-            onPromotionCancel={game.input.cancelPromotion}
-          />
-          <div className="flex items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              aria-pressed={board.isFlipped}
-              onClick={board.flip}
-            >
-              <FlipHorizontal aria-hidden />
-              {STR.analysisBoard.flipBoard}
-            </Button>
+          <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+            <PositionInput position={position} />
           </div>
         </div>
+      }
+      panel={
+        <>
+          <EnginePanel engine={engine} fen={game.fen} turn={game.turn} onPlayLine={game.playUci} />
 
-        
-        <div className="min-w-0 max-w-[560px] lg:col-start-2 lg:row-start-2">
-          <PositionInput position={position} />
-        </div>
-      </div>
-
-      <div className="flex w-full min-w-0 flex-col gap-4 lg:w-80 lg:shrink-0">
-        <EnginePanel engine={engine} fen={game.fen} turn={game.turn} onPlayLine={game.playUci} />
-
-        
-        <div className="flex flex-col gap-2">
-          <MoveNav
-            ply={game.ply}
-            canPrev={game.canPrev}
-            canNext={game.canNext}
-            canVariation={game.canVariation}
-            onStart={game.toStart}
-            onPrev={game.toPrev}
-            onNext={game.toNext}
-            onEnd={game.toEnd}
-            onVariation={game.toVariation}
-          />
           
-          {game.canNext ? <p className="text-xs text-hint">{STR.analysisBoard.viewPast}</p> : null}
-          <MoveList
-            tokens={game.tokens}
-            qualities={quality}
-            currentId={game.currentId}
-            onJump={game.jumpTo}
-            menu={menu}
-            focus={game.focus}
-          />
-          
-          {engine.settings.enabled && game.nodes.length > 0 ? (
-            <p className="text-xs text-ink-3">{STR.analysisBoard.qualityHint}</p>
-          ) : null}
-        </div>
-      </div>
-    </div>
+          <div className="flex flex-col gap-2">
+            <MoveNav
+              ply={game.ply}
+              canPrev={game.canPrev}
+              canNext={game.canNext}
+              canVariation={game.canVariation}
+              onStart={game.toStart}
+              onPrev={game.toPrev}
+              onNext={game.toNext}
+              onEnd={game.toEnd}
+              onVariation={game.toVariation}
+            />
+            
+            {game.canNext ? (
+              <p className="text-xs text-hint">{STR.analysisBoard.viewPast}</p>
+            ) : null}
+            <MoveList
+              tokens={game.tokens}
+              qualities={quality}
+              currentId={game.currentId}
+              onJump={game.jumpTo}
+              menu={menu}
+              focus={game.focus}
+            />
+            
+            {engine.settings.enabled && game.nodes.length > 0 ? (
+              <p className="text-xs text-ink-3">{STR.analysisBoard.qualityHint}</p>
+            ) : null}
+          </div>
+        </>
+      }
+    />
   );
 }
 

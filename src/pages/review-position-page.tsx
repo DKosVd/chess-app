@@ -42,7 +42,7 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
   if (isLoading || !position) return <RouteLoading />;
 
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {position.questionTitle}

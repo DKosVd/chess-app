@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
@@ -38,12 +38,10 @@ export function DrillCard({
   const sourceLabel = verdictSourceLabel(item.kind, answer?.verdictSource);
 
   return (
-    <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <div className="flex w-full max-w-[560px] flex-col gap-3">
-        
-        {solver.isMoveKind && !answer && !solver.verdictPending ? (
-          <TurnHint turn={sideToMove} />
-        ) : null}
+    <BoardLayout
+      
+      turn={solver.isMoveKind && !answer && !solver.verdictPending ? sideToMove : null}
+      board={
         <InteractiveBoard
           fen={solver.fen}
           orientation={solver.orientation}
@@ -55,76 +53,77 @@ export function DrillCard({
           onPieceDrop={solver.isMoveKind ? solver.makeDrop : undefined}
           onSquareClick={solver.isMoveKind ? solver.selectSquare : undefined}
         />
-      </div>
+      }
+      panel={
+        <>
+          <p className="figure text-xs text-ink-3">
+            {STR.drills.rating}: {item.rating}
+          </p>
+          {item.game ? <GameMeta game={item.game} /> : null}
 
-      <div className="flex w-full flex-col gap-3 lg:w-72">
-        <p className="figure text-xs text-ink-3">
-          {STR.drills.rating}: {item.rating}
-        </p>
-        {item.game ? <GameMeta game={item.game} /> : null}
-
-        {answer ? (
-          <>
-            <p
-              role="alert"
-              className={cn('rounded-md border px-3 py-2 text-sm font-medium', verdict.className)}
-            >
-              {verdict.text}
-              {answer.score !== undefined && score !== 1 ? (
-                <span className="figure ml-2 text-xs">
-                  {STR.drills.scoreLabel}: {score.toFixed(1)}
-                </span>
-              ) : null}
-              {sourceLabel !== null ? (
-                <span className="ml-2 text-xs font-normal text-ink-2">{sourceLabel}</span>
-              ) : null}
-            </p>
-            {answer.revalidate ? (
-              <p className="rounded-md border border-hint/30 bg-hint/10 px-3 py-2 text-xs text-hint">
-                <span className="font-medium">{STR.drills.revalidateTitle}. </span>
-                {STR.drills.revalidateText}
+          {answer ? (
+            <>
+              <p
+                role="alert"
+                className={cn('rounded-md border px-3 py-2 text-sm font-medium', verdict.className)}
+              >
+                {verdict.text}
+                {answer.score !== undefined && score !== 1 ? (
+                  <span className="figure ml-2 text-xs">
+                    {STR.drills.scoreLabel}: {score.toFixed(1)}
+                  </span>
+                ) : null}
+                {sourceLabel !== null ? (
+                  <span className="ml-2 text-xs font-normal text-ink-2">{sourceLabel}</span>
+                ) : null}
               </p>
-            ) : null}
-            <DrillSolution
-              item={item}
-              answer={answer}
-              playedLossCp={solver.playedLossCp}
-              engineAssessment={solver.engineAssessment}
-            />
-            
-            {item.fen ? <AnalyzeButton fen={item.fen} /> : null}
-            
-            {solver.isMoveKind ? null : (
-              <EvalAnswer
-                sideToMove={sideToMove}
-                answered={answer}
-                onPickCategory={solver.pickCategory}
-                onPickValue={solver.pickValue}
+              {answer.revalidate ? (
+                <p className="rounded-md border border-hint/30 bg-hint/10 px-3 py-2 text-xs text-hint">
+                  <span className="font-medium">{STR.drills.revalidateTitle}. </span>
+                  {STR.drills.revalidateText}
+                </p>
+              ) : null}
+              <DrillSolution
+                item={item}
+                answer={answer}
+                playedLossCp={solver.playedLossCp}
+                engineAssessment={solver.engineAssessment}
               />
-            )}
-          </>
-        ) : (
-          <>
-            
-            {solver.verdictPending ? (
-              <p role="status" className="text-sm text-ink-2">
-                {STR.drills.evaluating}
-              </p>
-            ) : solver.isMoveKind ? (
-              <p className="text-sm text-ink-2">{STR.drills.answerHint}</p>
-            ) : (
-              <EvalAnswer
-                sideToMove={sideToMove}
-                answered={null}
-                onPickCategory={solver.pickCategory}
-                onPickValue={solver.pickValue}
-              />
-            )}
-          </>
-        )}
+              
+              {item.fen ? <AnalyzeButton fen={item.fen} /> : null}
+              
+              {solver.isMoveKind ? null : (
+                <EvalAnswer
+                  sideToMove={sideToMove}
+                  answered={answer}
+                  onPickCategory={solver.pickCategory}
+                  onPickValue={solver.pickValue}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              
+              {solver.verdictPending ? (
+                <p role="status" className="text-sm text-ink-2">
+                  {STR.drills.evaluating}
+                </p>
+              ) : solver.isMoveKind ? (
+                <p className="text-sm text-ink-2">{STR.drills.answerHint}</p>
+              ) : (
+                <EvalAnswer
+                  sideToMove={sideToMove}
+                  answered={null}
+                  onPickCategory={solver.pickCategory}
+                  onPickValue={solver.pickValue}
+                />
+              )}
+            </>
+          )}
 
-        {actions}
-      </div>
-    </div>
+          {actions}
+        </>
+      }
+    />
   );
 }

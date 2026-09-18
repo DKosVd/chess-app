@@ -4,9 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
+import { BoardLayout } from '@/features/board/board-layout';
 import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import type { Position } from '@/api/session';
@@ -181,10 +181,9 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   const failed = phase === 'failed';
 
   return (
-    <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <div className="flex w-full max-w-[560px] flex-col gap-3">
-        
-        {phase === 'solving' ? <TurnHint turn={turnOf(fen)} /> : null}
+    <BoardLayout
+      turn={phase === 'solving' ? turnOf(fen) : null}
+      board={
         <InteractiveBoard
           fen={fen}
           orientation={orientation}
@@ -198,33 +197,34 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
           onPromotionPick={pickPromotion}
           onPromotionCancel={cancelPromotion}
         />
-      </div>
-
-      <div className="flex w-full flex-col gap-3 lg:w-64">
-        {solved && (
-          
-          <p
-            role="status"
-            className="rounded-md border border-border-strong bg-good/10 px-3 py-2 text-sm font-medium text-good"
-          >
-            {STR.challenge.correctText}
-          </p>
-        )}
-        {failed && (
-          <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-miss/10 px-3 py-2 text-sm">
+      }
+      panel={
+        <>
+          {solved && (
             
-            <p role="alert" className="font-medium text-miss">
-              {STR.challenge.wrongText}
+            <p
+              role="status"
+              className="rounded-md border border-border-strong bg-good/10 px-3 py-2 text-sm font-medium text-good"
+            >
+              {STR.challenge.correctText}
             </p>
-            {expectedSan && (
-              <p className="text-ink">
-                {STR.challenge.correctMove}: <span className="font-mono">{expectedSan}</span>
+          )}
+          {failed && (
+            <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-miss/10 px-3 py-2 text-sm">
+              
+              <p role="alert" className="font-medium text-miss">
+                {STR.challenge.wrongText}
               </p>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+              {expectedSan && (
+                <p className="text-ink">
+                  {STR.challenge.correctMove}: <span className="font-mono">{expectedSan}</span>
+                </p>
+              )}
+            </div>
+          )}
+        </>
+      }
+    />
   );
 });
 
@@ -284,7 +284,7 @@ function RunningPanel({
   if (!puzzle) return <RouteLoading />;
 
   return (
-    <div ref={containerRef} tabIndex={-1} className="flex max-w-3xl flex-col gap-4 outline-none">
+    <div ref={containerRef} tabIndex={-1} className="flex flex-col gap-4 outline-none">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3">
         <p className="text-sm text-ink-2">
           {STR.challenge.title} · {index + 1} {STR.challenge.puzzleOf} {total}
