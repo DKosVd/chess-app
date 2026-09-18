@@ -91,6 +91,10 @@
     кнопками появляется уведомление с предметом копирования («FEN скопирован»,
     «PGN скопирован», «Ссылка скопирована») на 2 с (`role="status"`); буфер
     недоступен — честная ошибка вместо ложного подтверждения.
+13. **Буфер обмена — с запасным путём** (`lib/clipboard.ts`): сначала Clipboard
+    API, а если его нет или он отказал (http-контекст, старый webview, нет
+    разрешения) — скрытая `textarea` и `document.execCommand('copy')`. Оба пути
+    не сработали — только тогда ошибка: «не скопировалось» вместо молчания.
 13. **Доска переворачивается на экране, а не в профиле**: кнопка «Перевернуть
     доску» под доской меняет сторону снизу только для текущего разбора
     (`use-analysis-screen`), не трогая `boardPrefs.boardOrientation` — тот задаёт
@@ -157,6 +161,8 @@
 | Полоса оценки: доля белых — переменная `--eval-percent`, `transform` собирается в CSS, инлайновых размеров и трансформации нет | integration | `analysis-engine.integration.test.tsx` |
 | Настройки движка: мусор в localStorage откатывается к значениям по умолчанию, выбор в поповере уходит в новый поиск и переживает перезагрузку | unit + integration | `analysis-settings.test.ts`, `analysis-engine.integration.test.tsx` |
 | «Скопировать ссылку» отдаёт сжатую ссылку, которая снова открывает разбор | integration | `analysis-share-link.integration.test.tsx` |
+| Копирование работает без Clipboard API и после его отказа (запасной путь) | integration | `analysis-share-link.integration.test.tsx` |
+| Ни Clipboard API, ни запасного пути — честная ошибка вместо «Скопировано» | integration | `analysis-share-link.integration.test.tsx` |
 | Копирование FEN/PGN/ссылки подтверждается уведомлением о предмете копирования | integration | `analysis-share-link.integration.test.tsx` |
 | «Перевернуть доску» меняет сторону снизу и возвращает обратно | integration | `analysis-flip.integration.test.tsx` |
 

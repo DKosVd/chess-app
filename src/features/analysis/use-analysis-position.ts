@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizeFen } from '@/features/board/chess-utils';
+import { copyToClipboard } from '@/lib/clipboard';
 import { parsePgn, type PgnErrorId, type ParsedPgn } from '@/lib/pgn';
 import { linkFits } from '@/lib/share-link';
 import { STR } from '@/ui/strings';
@@ -155,8 +156,9 @@ export function useAnalysisPosition({
   const copy = useCallback((what: PositionCopy, value: string) => {
     void (async () => {
       try {
-        if (!navigator.clipboard) throw new Error('clipboard unavailable');
-        await navigator.clipboard.writeText(value);
+        
+        
+        await copyToClipboard(value);
         setCopied(what);
         window.clearTimeout(copiedTimer.current);
         copiedTimer.current = window.setTimeout(() => setCopied(null), COPIED_FEEDBACK_MS);
