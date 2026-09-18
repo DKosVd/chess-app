@@ -42,7 +42,7 @@ export const dailyPlanApi = {
   },
 
   
-  async recordAttempt(attempt: SessionAttempt): Promise<void> {
-    await request<void>('/attempts', { method: 'POST', body: attempt });
+  async recordAttempt(attempt: SessionAttempt): Promise<DailyPlan> {
+    return request<DailyPlan>('/attempts', { method: 'POST', body: attempt });
   },
 };

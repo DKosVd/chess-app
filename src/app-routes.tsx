@@ -72,6 +72,7 @@ const DrillRunPage = lazy(() =>
 const PuzzlesRunPage = lazy(() =>
   import('@/pages/puzzles-run-page').then((m) => ({ default: m.PuzzlesRunPage })),
 );
+const ThemePage = lazy(() => import('@/pages/theme-page').then((m) => ({ default: m.ThemePage })));
 
 
 export const APP_ROUTES: readonly AppRouteEntry[] = [
@@ -150,4 +151,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   { path: ROUTES.drillKind, Component: DrillKindPage, layout: 'auth', feature: 'drills' },
   { path: ROUTES.drillRun, Component: DrillRunPage, layout: 'auth', feature: 'drills' },
   { path: ROUTES.puzzlesRun, Component: PuzzlesRunPage, layout: 'auth', feature: 'puzzles' },
+  
+  
+  { path: ROUTES.theme, Component: ThemePage, layout: 'auth', feature: 'plan' },
 ];

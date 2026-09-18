@@ -1,15 +1,15 @@
-import { Link, useSearch } from 'wouter';
+import { Link, Redirect, useSearch } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import { useAccess } from '@/features/access/use-access';
+import { themeHref } from '@/features/plan/constants';
 
 import { PositionPlayer } from '@/features/session/position-player';
 import { usePickPanel } from '@/features/session/use-pick-panel';
 import { useSessionFlow } from '@/features/session/use-session-flow';
-import { DailyTrainer } from '@/features/plan/daily-trainer';
 import { DrillPanel } from '@/features/drills/drill-panel';
 import { PuzzlesBlock } from '@/features/puzzles/puzzles-block';
 import {
@@ -154,10 +154,10 @@ function SummaryPanel({
 }
 
 
-function TrainingRoomHeader({ isDaily }: { isDaily: boolean }) {
+function TrainingRoomHeader() {
   return (
     <PageHeader
-      title={isDaily ? STR.session.dailyTitle : STR.training.title}
+      title={STR.training.title}
       actions={
         <Link href={ROUTES.home} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
           {STR.session.backHome}
@@ -214,30 +214,18 @@ function TrainingHubBody() {
 }
 
 
-function DailySessionBody({ themeId }: { themeId: string | null }) {
-  if (!themeId) {
-    return <p className="max-w-xl text-sm text-ink-2">{STR.daily.missing}</p>;
-  }
-  return <DailyTrainer themeId={themeId} />;
-}
-
-
-function TrainingRoomBody({ isDaily, themeId }: { isDaily: boolean; themeId: string | null }) {
-  if (isDaily) return <DailySessionBody themeId={themeId} />;
-  return <TrainingHubBody />;
-}
-
-
 export function TrainingRoomPage() {
   const search = useSearch();
   const params = new URLSearchParams(search);
-  const isDaily = params.get('mode') === 'daily';
-  const themeId = params.get('themeId');
+  if (params.get('mode') === 'daily') {
+    const themeId = params.get('themeId');
+    return <Redirect to={themeId ? themeHref(themeId) : ROUTES.trainingRoom} replace />;
+  }
 
   return (
     <div className="flex flex-col gap-6">
-      <TrainingRoomHeader isDaily={isDaily} />
-      <TrainingRoomBody isDaily={isDaily} themeId={themeId} />
+      <TrainingRoomHeader />
+      <TrainingHubBody />
     </div>
   );
 }

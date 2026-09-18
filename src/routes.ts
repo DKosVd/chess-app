@@ -14,6 +14,8 @@ export const ROUTES = {
   challenge: '/challenge',
   
   puzzlesRun: '/puzzles/:angle',
+  
+  theme: '/training-room/theme/:themeId',
   billing: '/billing',
   settings: '/settings',
   
