@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Position, PositionResult, SolutionNode } from '@/api/session';
 import { parseUci } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
@@ -31,6 +31,9 @@ const HINT_STYLES = {
   moveTo: 'rgba(83, 179, 131, 0.8)',
 } as const;
 
+
+const WRONG_REVERT_MS = 900;
+
 function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
   return nodes.find((n) => n.uciMove === uci || (n.acceptedAlternatives ?? []).includes(uci));
 }
@@ -51,6 +54,18 @@ export function usePositionSolver(position: Position, onFinish: (attempt: Solved
   const attemptsRef = useRef(0);
   const startedAtRef = useRef(Date.now());
   const finishedRef = useRef(false);
+  
+  const revertRef = useRef<number | null>(null);
+
+  const clearRevert = useCallback(() => {
+    if (revertRef.current !== null) {
+      window.clearTimeout(revertRef.current);
+      revertRef.current = null;
+    }
+  }, []);
+
+  
+  useEffect(() => clearRevert, [clearRevert]);
 
   const candidates = (): SolutionNode[] => childrenRef.current;
   const hintCandidateUci = (): string | undefined => candidates()[0]?.uciMove;
@@ -59,6 +74,7 @@ export function usePositionSolver(position: Position, onFinish: (attempt: Solved
     (result: PositionResult) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
+      clearRevert();
       onFinish({
         result,
         hadError: errorRef.current,
@@ -70,13 +86,13 @@ export function usePositionSolver(position: Position, onFinish: (attempt: Solved
         timeSpentSeconds: Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000)),
       });
     },
-    [onFinish],
+    [clearRevert, onFinish],
   );
 
   
   const makeMove = useCallback(
     (source: string, target: string, promotion?: string): boolean => {
-      if (finishedRef.current) return false;
+      if (finishedRef.current || revertRef.current !== null) return false;
       const uci = `${source}${target}${promotion ?? ''}`;
       const node = matchNode(candidates(), uci);
       attemptsRef.current += 1;
@@ -85,8 +101,16 @@ export function usePositionSolver(position: Position, onFinish: (attempt: Solved
         errorRef.current = true;
         wrongRef.current = [...wrongRef.current, uci];
         setFeedback('wrong');
-        window.setTimeout(() => setFeedback('idle'), 900);
-        return false;
+        
+        
+        const pliesBefore = game.moveHistory.length;
+        const played = game.play(uci);
+        revertRef.current = window.setTimeout(() => {
+          revertRef.current = null;
+          if (played) game.truncateTo(pliesBefore);
+          setFeedback('idle');
+        }, WRONG_REVERT_MS);
+        return played !== null;
       }
 
       

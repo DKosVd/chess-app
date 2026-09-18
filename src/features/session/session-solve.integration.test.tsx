@@ -100,7 +100,7 @@ describe('Сессия: решение позиций', () => {
     expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
   });
 
-  it('ходить можно любой своей фигурой: мимо дерева — ошибка, позиция стоит', async () => {
+  it('ходить можно любой своей фигурой: неверный ход играется и откатывается', async () => {
     
     await startSession();
     await screen.findByText(FIRST_POSITION);
@@ -111,8 +111,16 @@ describe('Сессия: решение позиций', () => {
 
     
     expect(await screen.findByText(STR.session.wrongText)).toBeInTheDocument();
-    expect(hasPiece('g6')).toBe(true);
-    expect(hasPiece('h6')).toBe(false);
+    await waitFor(() => {
+      expect(hasPiece('h6')).toBe(true);
+      expect(hasPiece('g6')).toBe(false);
+    });
+
+    
+    await waitFor(() => {
+      expect(hasPiece('g6')).toBe(true);
+      expect(hasPiece('h6')).toBe(false);
+    });
     expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
   });
 

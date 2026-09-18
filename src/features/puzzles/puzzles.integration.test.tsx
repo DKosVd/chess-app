@@ -91,7 +91,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
 });
 
 describe('Пазлы: страница прогона', () => {
-  it('ходит только сторона хода: чужую фигуру не взять, мимо решения — ошибка', async () => {
+  it('ходит только сторона хода: чужую фигуру не взять, а неверный ход откатывается', async () => {
     
     await renderApp(puzzleRunHref('mix'));
     expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
@@ -111,8 +111,16 @@ describe('Пазлы: страница прогона', () => {
 
     
     expect(await screen.findByText(STR.session.wrongText)).toBeInTheDocument();
-    expect(hasPiece('g6')).toBe(true);
-    expect(hasPiece('h6')).toBe(false);
+    await waitFor(() => {
+      expect(hasPiece('h6')).toBe(true);
+      expect(hasPiece('g6')).toBe(false);
+    });
+
+    
+    await waitFor(() => {
+      expect(hasPiece('g6')).toBe(true);
+      expect(hasPiece('h6')).toBe(false);
+    });
     expect(pieceCount()).toBe(before);
   });
 

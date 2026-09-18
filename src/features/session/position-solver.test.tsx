@@ -40,8 +40,9 @@ function solverOf(position: Position = TWO_STEP) {
 }
 
 describe('Сессия: решение по дереву', () => {
-  it('легальный, но чужой ход дереву — ошибка: позиция не двигается', () => {
+  it('неверный ход играется на доске, а потом доска откатывается назад', () => {
     
+    vi.useFakeTimers();
     const { result } = solverOf();
 
     
@@ -51,8 +52,19 @@ describe('Сессия: решение по дереву', () => {
 
     
     expect(result.current.feedback).toBe('wrong');
+    expect(result.current.fen).not.toBe(START_FEN);
+    expect(result.current.moveHistory.map((move) => move.san)).toEqual(['e3']);
+
+    
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    
     expect(result.current.fen).toBe(START_FEN);
     expect(result.current.moveHistory).toHaveLength(0);
+    expect(result.current.feedback).toBe('idle');
+    vi.useRealTimers();
   });
 
   it('альтернатива из дерева — верный ход, соперник отвечает сам', () => {
@@ -69,17 +81,21 @@ describe('Сессия: решение по дереву', () => {
     expect(result.current.moveHistory.map((move) => move.san)).toEqual(['d4', 'e5']);
   });
 
-  it('неверный ход не двигает позицию, но попадает в попытку', () => {
+  it('неверный ход попадает в попытку, а решение продолжается после отката', () => {
     
+    vi.useFakeTimers();
     const { result, onFinish } = solverOf();
 
     
     act(() => {
       result.current.makeDrop('e2', 'e3', 'wP');
     });
+    expect(result.current.feedback).toBe('wrong');
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
 
     
-    expect(result.current.feedback).toBe('wrong');
     expect(result.current.fen).toBe(START_FEN);
     expect(result.current.moveHistory).toHaveLength(0);
 
@@ -102,6 +118,7 @@ describe('Сессия: решение по дереву', () => {
       hintPieceUsed: false,
       hintMoveUsed: false,
     });
+    vi.useRealTimers();
   });
 
   it('подсказка берётся один раз и помечает итог', () => {
