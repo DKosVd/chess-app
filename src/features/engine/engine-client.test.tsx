@@ -9,7 +9,8 @@ const FEN = '8/8/8/8/8/8/8/K6k w - - 0 1';
 class FakeWorker {
   static instances: FakeWorker[] = [];
   
-  static handshake = true;
+  
+  static handshake: boolean | ((url: string) => boolean) = true;
 
   readonly messages: string[] = [];
   terminated = 0;
@@ -26,7 +27,11 @@ class FakeWorker {
 
   postMessage(message: string): void {
     this.messages.push(message);
-    if (message === 'uci' && FakeWorker.handshake) {
+    const answers =
+      typeof FakeWorker.handshake === 'function'
+        ? FakeWorker.handshake(this.url)
+        : FakeWorker.handshake;
+    if (message === 'uci' && answers) {
       queueMicrotask(() => this.emit('uciok'));
     }
   }
@@ -70,6 +75,12 @@ async function waitForGo(worker: FakeWorker): Promise<string> {
   return worker.lastGo() as string;
 }
 
+
+function stubEnvironment({ isolated, cores }: { isolated: boolean; cores: number }): void {
+  vi.stubGlobal('crossOriginIsolated', isolated);
+  Object.defineProperty(navigator, 'hardwareConcurrency', { value: cores, configurable: true });
+}
+
 beforeEach(() => {
   FakeWorker.instances = [];
   FakeWorker.handshake = true;
@@ -79,6 +90,9 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  
+  Reflect.deleteProperty(navigator, 'hardwareConcurrency');
+  window.history.replaceState(null, '', '/');
 });
 
 describe('Движок: транспорт и очередь поисков', () => {
@@ -143,6 +157,108 @@ describe('Движок: транспорт и очередь поисков', ()
       complete: true,
     });
     expect(worker.terminated).toBe(0);
+  });
+
+  it('на изолированной странице берёт многопоточную сборку и передаёт потоки', async () => {
+    
+    stubEnvironment({ isolated: true, cores: 8 });
+    const client = await loadClient();
+
+    
+    const handle = client.analyzePosition({ fen: FEN, limit: { movetime: 1000 }, threads: 2 });
+    const worker = await waitForWorker();
+    await waitForGo(worker);
+
+    
+    expect(worker.url).toBe('/stockfish-worker/stockfish-19-lite.js');
+    expect(worker.messages).toEqual([
+      'uci',
+      setOptionCommand('MultiPV', 1),
+      setOptionCommand('Threads', 2),
+      positionCommand(FEN),
+      goCommand({ movetime: 1000 }),
+    ]);
+
+    
+    worker.emit('bestmove e2e4');
+    await handle.promise;
+    
+    const verdict = client.analyzePosition({ fen: FEN, limit: { movetime: 500 } });
+    await vi.waitFor(() => expect(worker.lastGo()).toBe(goCommand({ movetime: 500 })));
+
+    
+    expect(worker.messages).toContain(setOptionCommand('Threads', 1));
+    worker.emit('bestmove e2e4');
+    await verdict.promise;
+  });
+
+  it('в однопоточную сборку потоки не уходят', async () => {
+    
+    const client = await loadClient();
+
+    
+    const handle = client.analyzePosition({ fen: FEN, threads: 4 });
+    const worker = await waitForWorker();
+    await waitForGo(worker);
+
+    
+    expect(worker.url).toBe('/stockfish-worker/stockfish-19-lite-single.js');
+    expect(
+      worker.messages.filter((message) => message.startsWith('setoption name Threads')),
+    ).toEqual([]);
+    worker.emit('bestmove e2e4');
+    await handle.promise;
+  });
+
+  it('многопоточная сборка не встала — поиск доигрывается на однопоточной', async () => {
+    
+    vi.useFakeTimers();
+    stubEnvironment({ isolated: true, cores: 8 });
+    FakeWorker.handshake = (url) => !url.includes('/stockfish-19-lite.js');
+    const client = await loadClient();
+    const handle = client.analyzePosition({ fen: FEN, threads: 4 });
+
+    
+    await vi.advanceTimersByTimeAsync(8000);
+    vi.useRealTimers();
+    const worker = await waitForWorker(1);
+    await waitForGo(worker);
+
+    
+    expect(FakeWorker.instances.map((instance) => instance.url)).toEqual([
+      '/stockfish-worker/stockfish-19-lite.js',
+      '/stockfish-worker/stockfish-19-lite-single.js',
+    ]);
+    expect(FakeWorker.instances[0]?.terminated).toBe(1);
+    expect(worker.messages).not.toContain(setOptionCommand('Threads', 4));
+    expect(client.activeEngineBuild().id).toBe('lite-single');
+
+    
+    worker.emit('bestmove e2e4');
+    await expect(handle.promise).resolves.toMatchObject({ complete: true });
+    const second = client.analyzePosition({ fen: FEN });
+    await waitForGo(worker);
+    worker.emit('bestmove e2e4');
+    await second.promise;
+    expect(FakeWorker.instances).toHaveLength(2);
+  });
+
+  it('оверрайд из адреса выбирает полную сборку, а не авто-выбор', async () => {
+    
+    stubEnvironment({ isolated: true, cores: 8 });
+    window.history.replaceState(null, '', '/?engine=full');
+    const client = await loadClient();
+
+    
+    const handle = client.analyzePosition({ fen: FEN });
+    const worker = await waitForWorker();
+    await waitForGo(worker);
+
+    
+    expect(worker.url).toBe('/engines/stockfish-19.js');
+    expect(client.activeEngineBuild().id).toBe('full-multi');
+    worker.emit('bestmove e2e4');
+    await handle.promise;
   });
 
   it('повторный поиск переиспользует воркер: рукопожатие только один раз', async () => {

@@ -44,7 +44,12 @@ export function isMultiUsable(environment: EngineEnvironment): boolean {
 
 function asUsableBuild(candidate: EngineBuild, environment: EngineEnvironment): EngineBuild {
   if (isMultiUsable(environment) || ENGINE_SINGLE_BUILDS.has(candidate.id)) return candidate;
-  return engineBuildOf(`${candidate.net}-single`);
+  return singleVariantOf(candidate);
+}
+
+
+export function singleVariantOf(build: EngineBuild): EngineBuild {
+  return engineBuildOf(`${build.net}-single`);
 }
 
 

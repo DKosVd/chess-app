@@ -80,7 +80,7 @@ export const ENGINE_THREAD_OPTIONS = [1, 2, 4, 8] as const;
 export const ENGINE_THREADS_MAX = 8;
 
 
-export const ENGINE_WORKER_URL = ENGINE_BUILDS.get('lite-single')!.url;
+export const ENGINE_DEFAULT_THREADS = 1;
 
 
 export const ENGINE_TIMEOUT_MS = 8000;
