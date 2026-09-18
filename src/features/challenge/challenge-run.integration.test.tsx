@@ -1,12 +1,16 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/routes';
+import { submitChallengeAttempt } from '@/mocks/state/challenge';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import {
   CHALLENGE_MAX_ERRORS,
   CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS,
+  challengeRules,
   scoreLabel,
 } from './constants';
 
@@ -46,15 +50,22 @@ function expectScore(correct: number, errors: number) {
 
 
 async function startRun() {
-  fireEvent.click(await screen.findByRole('button', { name: STR.challenge.start }));
+  const startButton = await screen.findByRole('button', { name: STR.challenge.start });
+  
+  expect(screen.getByText(challengeRules())).toBeInTheDocument();
+  fireEvent.click(startButton);
 }
 
 
-function todayIso(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-    now.getDate(),
-  ).padStart(2, '0')}`;
+async function playThreeWrongMoves() {
+  playMove(...WRONG_MOVES[0]);
+  await advanceTimers(RESULT_PAUSE_MS);
+
+  playMove(...WRONG_MOVES[1]);
+  await advanceTimers(RESULT_PAUSE_MS);
+
+  playMove(...WRONG_MOVES[2]);
+  await advanceTimers(RESULT_PAUSE_MS);
 }
 
 afterEach(() => {
@@ -144,16 +155,58 @@ describe('Челлендж: прохождение', () => {
 });
 
 describe('Челлендж: доступ и повтор', () => {
-  it('не пускает в повтор: сегодня уже пройден', async () => {
+  it('не предлагает повтор, когда сегодняшняя попытка уже есть на сервере', async () => {
     
-    localStorage.setItem(`challenge.done.${PERSONAS.lite.userId}`, todayIso());
+    submitChallengeAttempt(PERSONAS.lite.userId, {
+      correct: 7,
+      errors: 2,
+      timeSpentSeconds: 120,
+    });
 
     
     await renderApp(ROUTES.challenge);
 
     
-    expect(await screen.findByText(STR.challenge.alreadyTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.challenge.finishTitle)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: STR.challenge.start })).not.toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.alreadyText)).toBeInTheDocument();
+    
+    const board = screen
+      .getByText(STR.challenge.leaderboardTitle)
+      .closest('div.rounded-lg') as HTMLElement;
+    expect(within(board).getByText(STR.challenge.myRow, { exact: false })).toBeInTheDocument();
+  });
+
+  it('при сбое отправки говорит об этом и повторяет сдачу по кнопке', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    server.use(
+      http.post('/api/v1/challenge/submit', () =>
+        HttpResponse.json({ message: 'server is down' }, { status: 500 }),
+      ),
+    );
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+
+    
+    await playThreeWrongMoves();
+    vi.useRealTimers();
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.challenge.sendError);
+    expect(screen.getByText(STR.challenge.reasonErrors)).toBeInTheDocument();
+    expect(screen.getByText(STR.common.retry)).toBeInTheDocument();
+
+    
+    server.resetHandlers();
+    fireEvent.click(screen.getByRole('button', { name: STR.common.retry }));
+
+    
+    await waitFor(() =>
+      expect(screen.queryByText(STR.challenge.sendError)).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText(STR.challenge.alreadyText)).toBeInTheDocument();
   });
 
   it('показывает замок на тарифе FREE и не тянет сет', async () => {

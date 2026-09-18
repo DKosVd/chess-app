@@ -46,6 +46,11 @@ export function errorsAreCritical(errors: number): boolean {
 }
 
 
+export function challengeRules(): string {
+  return `${STR.challenge.rulesAttempts} ${CHALLENGE_MAX_ERRORS} ${STR.challenge.rulesErrors}`;
+}
+
+
 export function scoreLabel(correct: number, errors: number): string {
   return `${STR.challenge.runSolved} ${correct}, ${STR.challenge.runErrors} ${errors} ${STR.challenge.outOf} ${CHALLENGE_MAX_ERRORS}`;
 }

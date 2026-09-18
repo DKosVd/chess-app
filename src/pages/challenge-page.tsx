@@ -12,6 +12,7 @@ import { useAuth } from '@/features/auth/use-auth';
 import { ChallengeReview } from '@/features/challenge/challenge-review';
 import {
   CHALLENGE_MAX_ERRORS,
+  challengeRules,
   errorsAreCritical,
   finishReasonText,
   scoreLabel,
@@ -132,6 +133,8 @@ function ReadyPanel({
             <Figure value={count} label={STR.challenge.count} size="lg" />
             <Figure value={formatTime(timeLimit)} label={STR.challenge.limit} size="lg" />
           </div>
+          
+          <p className="max-w-[68ch] text-sm text-ink-2">{challengeRules()}</p>
           <Button type="button" onClick={onStart} className="self-start">
             {STR.challenge.start}
           </Button>
@@ -145,13 +148,9 @@ function ReadyPanel({
 
 const ChallengePuzzle = memo(function ChallengePuzzle({
   puzzle,
-  puzzleIndex,
-  total,
   onDone,
 }: {
   puzzle: Position;
-  puzzleIndex: number;
-  total: number;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
 }) {
   const {
@@ -196,9 +195,6 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
       />
 
       <div className="flex w-full flex-col gap-3 lg:w-64">
-        <p className="figure text-sm text-ink-3">
-          {STR.challenge.title} · {puzzleIndex + 1} {STR.challenge.puzzleOf} {total}
-        </p>
         {solved && (
           
           <p
@@ -312,13 +308,7 @@ function RunningPanel({
         </p>
       )}
 
-      <ChallengePuzzle
-        key={puzzles[index].id}
-        puzzle={puzzle}
-        puzzleIndex={index}
-        total={total}
-        onDone={onPuzzleDone}
-      />
+      <ChallengePuzzle key={puzzles[index].id} puzzle={puzzle} onDone={onPuzzleDone} />
     </div>
   );
 }
@@ -330,7 +320,8 @@ function FinishedPanel({
   timeSpentSeconds,
   reason,
   results,
-  alreadyDone,
+  notSent,
+  onRetry,
   leaderboard,
   myUserId,
   containerRef,
@@ -340,7 +331,9 @@ function FinishedPanel({
   timeSpentSeconds: number | undefined;
   reason: ChallengeFinishReason | null;
   results: ChallengePuzzleResult[];
-  alreadyDone: boolean;
+  
+  notSent: boolean;
+  onRetry: () => void;
   leaderboard: LeaderboardEntry[] | undefined;
   myUserId: string | undefined;
   containerRef: RefObject<HTMLDivElement | null>;
@@ -354,12 +347,25 @@ function FinishedPanel({
       <Card className="max-w-lg">
         <CardHeader>
           <CardTitle>{STR.challenge.finishTitle}</CardTitle>
-          {alreadyDone && !timeSpentSeconds && (
-            <CardDescription>{STR.challenge.alreadyText}</CardDescription>
-          )}
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          {typeof timeSpentSeconds === 'number' ? (
+          {notSent ? (
+            
+            <div className="flex flex-col items-start gap-4">
+              
+              {reason && <p className="text-sm font-medium text-ink">{finishReasonText(reason)}</p>}
+              <p role="alert" className="text-sm text-miss">
+                {STR.challenge.sendError}
+              </p>
+              <div className="flex flex-wrap gap-x-8 gap-y-4">
+                <Figure value={correct} label={STR.session.summarySolved} size="lg" tone="good" />
+                <Figure value={errors} label={STR.challenge.errorsText} size="lg" tone="miss" />
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+                {STR.common.retry}
+              </Button>
+            </div>
+          ) : typeof timeSpentSeconds === 'number' ? (
             <>
               
               {reason && <p className="text-sm font-medium text-ink">{finishReasonText(reason)}</p>}
@@ -375,7 +381,11 @@ function FinishedPanel({
               <p className="text-sm text-ink-2">{STR.challenge.alreadyText}</p>
             </>
           ) : (
-            <p className="text-sm text-ink-2">{STR.challenge.alreadyTitle}</p>
+            
+            <div className="flex flex-col gap-1.5">
+              <p className="text-sm font-medium text-ink">{STR.challenge.alreadyTitle}</p>
+              <p className="text-sm text-ink-2">{STR.challenge.alreadyText}</p>
+            </div>
           )}
           
           {results.length > 0 && <ChallengeReview results={results} />}
@@ -395,6 +405,12 @@ function ChallengeBody() {
   const challenge = useChallenge(userId);
   const leaderboard = useLeaderboard(userId, challenge.setData?.date);
   const phaseRef = useChallengeFocus<HTMLDivElement>(challenge.phase);
+
+  
+  
+  
+  const myEntry = leaderboard.data?.find((entry) => entry.userId === userId) ?? null;
+  const result = challenge.attempt ?? myEntry;
 
   if (challenge.isLoading) return <RouteLoading />;
 
@@ -416,6 +432,24 @@ function ChallengeBody() {
   }
 
   if (challenge.phase === 'ready') {
+    
+    if (myEntry) {
+      return (
+        <FinishedPanel
+          containerRef={phaseRef}
+          correct={myEntry.correct}
+          errors={myEntry.errors}
+          timeSpentSeconds={myEntry.timeSpentSeconds}
+          reason={null}
+          results={[]}
+          notSent={false}
+          onRetry={challenge.retrySubmit}
+          leaderboard={leaderboard.data}
+          myUserId={userId}
+        />
+      );
+    }
+
     return (
       <ReadyPanel
         count={challenge.total}
@@ -447,12 +481,13 @@ function ChallengeBody() {
     return (
       <FinishedPanel
         containerRef={phaseRef}
-        correct={challenge.attempt?.correct ?? challenge.correct}
-        errors={challenge.attempt?.errors ?? challenge.errors}
-        timeSpentSeconds={challenge.attempt?.timeSpentSeconds}
+        correct={result?.correct ?? challenge.correct}
+        errors={result?.errors ?? challenge.errors}
+        timeSpentSeconds={result?.timeSpentSeconds}
         reason={challenge.reason}
         results={challenge.results}
-        alreadyDone
+        notSent={challenge.submitFailed}
+        onRetry={challenge.retrySubmit}
         leaderboard={leaderboard.data}
         myUserId={userId}
       />
