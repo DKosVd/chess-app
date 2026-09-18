@@ -34,4 +34,25 @@ describe('Страницы ошибок', () => {
     expect(screen.getByRole('img', { name: STR.forbidden.artAlt })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.common.backHome })).toBeInTheDocument();
   });
+
+  it('404: сцена анимирована на вложенных группах, а не на самой картинке', async () => {
+    
+    await renderApp('/no-such-page');
+    const art = await screen.findByRole('img', { name: STR.notFound.artAlt });
+
+    
+    
+    expect(art.querySelectorAll('[class*="error-art-"]').length).toBeGreaterThan(0);
+    expect(art.getAttribute('class') ?? '').not.toContain('error-art-');
+  });
+
+  it('403: сцена анимирована на вложенных группах, а не на самой картинке', async () => {
+    
+    await renderApp(ROUTES.forbidden, { as: null });
+    const art = await screen.findByRole('img', { name: STR.forbidden.artAlt });
+
+    
+    expect(art.querySelectorAll('[class*="error-art-"]').length).toBeGreaterThan(0);
+    expect(art.getAttribute('class') ?? '').not.toContain('error-art-');
+  });
 });

@@ -44,7 +44,7 @@ export function BlockedPawnIllustration({ className }: { className?: string }) {
         y1="208"
         x2="420"
         y2="208"
-        className="stroke-miss"
+        className="stroke-miss error-art-stop"
         strokeWidth="7"
         strokeLinecap="round"
         opacity="0.5"
@@ -52,20 +52,26 @@ export function BlockedPawnIllustration({ className }: { className?: string }) {
 
       
       <g transform="translate(214 196) scale(0.85)">
-        <QueenShape />
+        <g className="error-art-loom">
+          <QueenShape />
+        </g>
       </g>
       <g transform="translate(346 196) scale(0.85)">
-        <QueenShape />
+        <g className="error-art-loom error-art-loom-late">
+          <QueenShape />
+        </g>
       </g>
 
       
       <ellipse cx="280" cy="250" rx="34" ry="7" className="fill-ink-3" opacity="0.3" />
       <g transform="translate(280 246) scale(0.66)">
-        <PawnShape />
+        <g className="error-art-walk">
+          <PawnShape />
+        </g>
       </g>
 
       
-      <g className="stroke-ink-3" strokeWidth="6" strokeLinecap="round">
+      <g className="stroke-ink-3 error-art-dust" strokeWidth="6" strokeLinecap="round">
         <line x1="222" y1="242" x2="246" y2="246" />
         <line x1="338" y1="242" x2="314" y2="246" />
       </g>

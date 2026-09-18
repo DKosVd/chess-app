@@ -20,6 +20,7 @@ export function App() {
     <AppShell>
       <Suspense fallback={<RouteLoading />}>
         <Switch>
+          
           {APP_ROUTES.map((entry) => (
             <Route key={entry.path} path={entry.path}>
               {() => <RouteAccess entry={entry} />}

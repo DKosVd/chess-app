@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import './fonts.css';
 @import './tokens.css';
+@import './error-art.css';
 
 
 @theme inline {
