@@ -9,8 +9,10 @@ import {
   type EngineHandle,
   type EngineScore,
 } from '@/features/engine/engine-client';
-import type { EngineBuild } from '@/features/engine/constants';
+import type { EngineBuild, EngineNet } from '@/features/engine/constants';
 import { analysisPolicy, type EnginePolicy } from '@/features/engine/policy';
+import { useEngineChoiceStore } from '@/features/engine/engine-choice';
+import { selectEngineNet } from '@/features/engine/engine-client';
 import { useAnalysisSettings, type AnalysisSettings } from './analysis-settings';
 import { rememberEvaluation } from './eval-cache';
 import { useEngineBuild } from './use-engine-build';
@@ -51,6 +53,10 @@ export interface AnalysisEngine {
   
   build: EngineBuild;
   
+  engineNet: EngineNet;
+  
+  setEngineNet: (net: EngineNet) => void;
+  
   threads: EngineThreads;
   
   policy: EnginePolicy;
@@ -68,6 +74,8 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
   const { enabled, movetimeMs, multiPv, hashMb, threads: requestedThreads } = settings;
   
   const build = useEngineBuild();
+  
+  const engineNet = useEngineChoiceStore((state) => state.net);
   
   const effectiveThreads = engineThreads(requestedThreads, build);
   
@@ -105,7 +113,9 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
     setStatus('searching');
     
     
-    const searchKey = `${fen}|${movetimeMs}|${multiPv}|${hashMb}|${effectiveThreads}`;
+    
+    
+    const searchKey = `${fen}|${movetimeMs}|${multiPv}|${hashMb}|${effectiveThreads}|${build.id}`;
     
     const searchPolicy = analysisPolicy({
       movetimeMs,
@@ -160,7 +170,7 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
       if (handleRef.current === handle) handleRef.current = null;
       handle.cancel();
     };
-  }, [enabled, fen, movetimeMs, multiPv, hashMb, effectiveThreads, runId]);
+  }, [enabled, fen, movetimeMs, multiPv, hashMb, effectiveThreads, build.id, runId]);
 
   const stop = useCallback(() => handleRef.current?.cancel(), []);
   const searchAgain = useCallback(() => setRunId((prev) => prev + 1), []);
@@ -172,6 +182,8 @@ export function useAnalysisEngine(fen: string): AnalysisEngine {
     score: evaluation?.score ?? null,
     settings,
     build,
+    engineNet,
+    setEngineNet: selectEngineNet,
     threads: {
       chips: engineThreadChips(),
       value: effectiveThreads,

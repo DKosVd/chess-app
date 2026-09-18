@@ -29,6 +29,8 @@ const engine = vi.hoisted(() => ({
   
   engineBuildSnapshot: vi.fn(() => 'lite-single'),
   
+  selectEngineNet: vi.fn(),
+  
   activeEngineBuild: vi.fn(() => ({
     id: 'lite-single',
     net: 'lite',
@@ -45,6 +47,7 @@ vi.mock('@/features/engine/engine-client', () => ({
   engineThreadChips: engine.engineThreadChips,
   subscribeEngineBuild: engine.subscribeEngineBuild,
   engineBuildSnapshot: engine.engineBuildSnapshot,
+  selectEngineNet: engine.selectEngineNet,
   activeEngineBuild: engine.activeEngineBuild,
   EngineUnsupportedError: class EngineUnsupportedError extends Error {},
 }));

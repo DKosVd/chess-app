@@ -112,6 +112,8 @@ export function EnginePanel({
                   settings={settings}
                   threads={engine.threads}
                   build={engine.build}
+                  engineNet={engine.engineNet}
+                  onSelectNet={engine.setEngineNet}
                   onChange={engine.setSettings}
                 />
               </PopoverContent>

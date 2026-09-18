@@ -59,6 +59,15 @@ function autoBuild(environment: EngineEnvironment): EngineBuild {
 }
 
 
+export function fallbackBuild(
+  environment: EngineEnvironment,
+  build: EngineBuild,
+): EngineBuild | null {
+  if (build.net === 'full') return autoBuild(environment);
+  return build.threads ? singleVariantOf(build) : null;
+}
+
+
 function overrideBuild(override: string | null | undefined): EngineBuild | null {
   const value = override?.trim().toLowerCase() ?? '';
   const alias = ENGINE_OVERRIDE_ALIASES.get(value);

@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { ENGINE_BUILDS, type EngineBuild } from '@/features/engine/constants';
+import { ENGINE_BUILDS, type EngineBuild, type EngineNet } from '@/features/engine/constants';
 import { STR } from '@/ui/strings';
 import { DEFAULT_ANALYSIS_SETTINGS, type AnalysisSettings } from './analysis-settings';
 import { EngineSettings } from './engine-settings';
@@ -23,19 +23,91 @@ function threadsGroup(): HTMLElement {
 }
 
 function renderSettings(
-  overrides: { threads?: EngineThreads; build?: EngineBuild; settings?: AnalysisSettings } = {},
+  overrides: {
+    threads?: EngineThreads;
+    build?: EngineBuild;
+    settings?: AnalysisSettings;
+    engineNet?: EngineNet;
+  } = {},
 ) {
+  const shownBuild = overrides.build ?? build('lite-multi');
   const onChange = vi.fn();
+  const onSelectNet = vi.fn();
   render(
     <EngineSettings
       settings={overrides.settings ?? DEFAULT_ANALYSIS_SETTINGS}
       threads={overrides.threads ?? THREADS}
-      build={overrides.build ?? build('lite-multi')}
+      build={shownBuild}
+      engineNet={overrides.engineNet ?? shownBuild.net}
+      onSelectNet={onSelectNet}
       onChange={onChange}
     />,
   );
-  return { onChange };
+  return { onChange, onSelectNet };
 }
+
+
+function engineGroup(): HTMLElement {
+  return screen.getByRole('group', { name: STR.analysisEngine.engine });
+}
+
+describe('Настройки движка: выбор движка', () => {
+  it('показывает обе сети и отмечает выбранную', () => {
+    
+    renderSettings({ engineNet: 'lite' });
+
+    
+    const chips = within(engineGroup()).getAllByRole('button');
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      STR.analysisEngine.engineLite,
+      STR.analysisEngine.engineFull,
+    ]);
+    expect(chips[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(chips[1]).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('выбор полной сборки доходит до хранилища', async () => {
+    
+    const user = userEvent.setup();
+    const { onSelectNet } = renderSettings({ engineNet: 'lite' });
+
+    
+    await user.click(
+      within(engineGroup()).getByRole('button', {
+        name: `${STR.analysisEngine.engine}: ${STR.analysisEngine.engineFull}`,
+      }),
+    );
+
+    
+    expect(onSelectNet).toHaveBeenCalledWith('full');
+  });
+
+  it('полная сборка предупреждает о размере до загрузки', () => {
+    
+    renderSettings({ engineNet: 'full' });
+
+    
+    expect(screen.getByText(STR.analysisEngine.engineFullWarning)).toBeInTheDocument();
+  });
+
+  it('подмена сборки видна: выбрана полная, а считаем на lite', () => {
+    
+    renderSettings({ engineNet: 'full', build: build('lite-single') });
+
+    
+    expect(screen.getByText(STR.analysisEngine.engineSwitched)).toBeInTheDocument();
+    expect(within(engineGroup()).getAllByRole('button')[1]).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(`${STR.analysisEngine.engineNameLite} · 1.7 МБ`)).toBeInTheDocument();
+  });
+
+  it('когда выбор и факт совпадают, о подмене не говорим', () => {
+    
+    renderSettings({ engineNet: 'lite', build: build('lite-multi') });
+
+    
+    expect(screen.queryByText(STR.analysisEngine.engineSwitched)).toBeNull();
+  });
+});
 
 
 function threadChip(count: number): HTMLElement {

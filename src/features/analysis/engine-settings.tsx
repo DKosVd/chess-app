@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import type { EngineBuild } from '@/features/engine/constants';
+import type { EngineBuild, EngineNet } from '@/features/engine/constants';
 import { STR } from '@/ui/strings';
 import {
   HASH_OPTIONS_MB,
@@ -83,6 +83,8 @@ export function EngineSettings({
   settings,
   threads,
   build,
+  engineNet,
+  onSelectNet,
   onChange,
 }: {
   settings: AnalysisSettings;
@@ -90,6 +92,10 @@ export function EngineSettings({
   threads: EngineThreads;
   
   build: EngineBuild;
+  
+  engineNet: EngineNet;
+  
+  onSelectNet: (net: EngineNet) => void;
   onChange: (patch: Partial<AnalysisSettings>) => void;
 }) {
   const buildName =
@@ -97,6 +103,30 @@ export function EngineSettings({
 
   return (
     <div className="flex flex-col gap-2">
+      <SettingRow label={STR.analysisEngine.engine} hint={STR.analysisEngine.engineChoiceHint}>
+        <Chip
+          label={STR.analysisEngine.engineLite}
+          name={`${STR.analysisEngine.engine}: ${STR.analysisEngine.engineLite}`}
+          active={engineNet === 'lite'}
+          onClick={() => onSelectNet('lite')}
+        />
+        <Chip
+          label={STR.analysisEngine.engineFull}
+          name={`${STR.analysisEngine.engine}: ${STR.analysisEngine.engineFull}`}
+          active={engineNet === 'full'}
+          onClick={() => onSelectNet('full')}
+        />
+      </SettingRow>
+
+      
+      {engineNet === 'full' ? (
+        <p className="text-[11px] text-ink-2">{STR.analysisEngine.engineFullWarning}</p>
+      ) : null}
+
+      
+      {engineNet === build.net ? null : (
+        <p className="text-[11px] text-ink-2">{STR.analysisEngine.engineSwitched}</p>
+      )}
       <SettingRow
         label={STR.analysisEngine.searchTime}
         unit={STR.analysisEngine.seconds}

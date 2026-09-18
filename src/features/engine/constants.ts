@@ -16,7 +16,13 @@ export interface EngineBuild {
   sizeMb: number;
   
   threads: boolean;
+  
+  startTimeoutMs: number;
 }
+
+
+const LITE_START_TIMEOUT_MS = 8000;
+const FULL_START_TIMEOUT_MS = 60_000;
 
 
 export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
@@ -31,6 +37,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
       url: '/stockfish-worker/stockfish-19-lite-single.js',
       sizeMb: 1.7,
       threads: false,
+      startTimeoutMs: LITE_START_TIMEOUT_MS,
     },
   ],
   
@@ -42,6 +49,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
       url: '/stockfish-worker/stockfish-19-lite.js',
       sizeMb: 1.6,
       threads: true,
+      startTimeoutMs: LITE_START_TIMEOUT_MS,
     },
   ],
   
@@ -53,6 +61,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
       url: '/engines/stockfish-19-single.js',
       sizeMb: 94.5,
       threads: false,
+      startTimeoutMs: FULL_START_TIMEOUT_MS,
     },
   ],
   
@@ -64,6 +73,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
       url: '/engines/stockfish-19.js',
       sizeMb: 94.5,
       threads: true,
+      startTimeoutMs: FULL_START_TIMEOUT_MS,
     },
   ],
 ]);
@@ -81,9 +91,6 @@ export const ENGINE_THREADS_MAX = 8;
 
 
 export const ENGINE_DEFAULT_THREADS = 1;
-
-
-export const ENGINE_TIMEOUT_MS = 8000;
 
 
 export const ENGINE_STOP_GRACE_MS = 2000;

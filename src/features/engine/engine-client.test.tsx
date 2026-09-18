@@ -269,6 +269,58 @@ describe('Движок: транспорт и очередь поисков', ()
     await handle.promise;
   });
 
+  it('выбранная полная сборка стартует со своим таймаутом и подменяется на lite', async () => {
+    
+    vi.useFakeTimers();
+    stubEnvironment({ isolated: true, cores: 8 });
+    FakeWorker.handshake = (url) => !url.includes('/engines/');
+    const client = await loadClient();
+    client.selectEngineNet('full');
+    expect(client.activeEngineBuild().id).toBe('full-multi');
+    const handle = client.analyzePosition({ fen: FEN });
+    expect((await waitForWorker()).url).toBe('/engines/stockfish-19.js');
+
+    
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(FakeWorker.instances).toHaveLength(1);
+
+    
+    await vi.advanceTimersByTimeAsync(52_000);
+    vi.useRealTimers();
+    const worker = await waitForWorker(1);
+
+    
+    expect(worker.url).toBe('/stockfish-worker/stockfish-19-lite.js');
+    expect(client.activeEngineBuild().net).toBe('lite');
+    expect(client.engineBuildSnapshot()).toBe('lite-multi');
+    worker.emit('bestmove e2e4');
+    await expect(handle.promise).resolves.toMatchObject({ complete: true });
+  });
+
+  it('переключение сети поднимает воркер другой сборки', async () => {
+    
+    stubEnvironment({ isolated: false, cores: 4 });
+    const client = await loadClient();
+    const first = client.analyzePosition({ fen: FEN });
+    const lite = await waitForWorker();
+    expect(lite.url).toBe('/stockfish-worker/stockfish-19-lite-single.js');
+    await waitForGo(lite);
+    lite.emit('bestmove e2e4');
+    await first.promise;
+
+    
+    client.selectEngineNet('full');
+    const second = client.analyzePosition({ fen: FEN, limit: { movetime: 500 } });
+    const full = await waitForWorker(1);
+    await waitForGo(full);
+
+    
+    expect(full.url).toBe('/engines/stockfish-19-single.js');
+    expect(lite.terminated).toBe(1);
+    full.emit('bestmove e2e4');
+    await second.promise;
+  });
+
   it('повторный поиск переиспользует воркер: рукопожатие только один раз', async () => {
     
     const client = await loadClient();

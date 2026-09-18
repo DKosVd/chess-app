@@ -1,19 +1,20 @@
 import {
   ENGINE_DEFAULT_THREADS,
   ENGINE_STOP_GRACE_MS,
-  ENGINE_TIMEOUT_MS,
   type EngineBuild,
   type EngineBuildId,
+  type EngineNet,
 } from '@/features/engine/constants';
 import {
   clampThreads,
   detectEngineEnvironment,
   engineOverrideFromLocation,
+  fallbackBuild,
   resolveEngineBuild,
-  singleVariantOf,
   threadChips,
   type EngineEnvironment,
 } from '@/features/engine/engine-build';
+import { engineNetChoice, rememberEngineNet } from '@/features/engine/engine-choice';
 import { VERDICT_POLICY } from '@/features/engine/policy';
 import {
   applyUciInfo,
@@ -77,9 +78,19 @@ export function activeEngineBuild(): EngineBuild {
   if (buildMemo === null) {
     
     const search = typeof location === 'undefined' ? '' : location.search;
-    buildMemo = resolveEngineBuild(environment(), engineOverrideFromLocation(search));
+    const override = engineOverrideFromLocation(search);
+    buildMemo = resolveEngineBuild(environment(), override ?? engineNetChoice());
+    
+    
+    if (override !== null) rememberEngineNet(buildMemo.net);
   }
   return buildMemo;
+}
+
+
+export function selectEngineNet(net: EngineNet): void {
+  rememberEngineNet(net);
+  setActiveBuild(resolveEngineBuild(environment(), net));
 }
 
 
@@ -101,8 +112,11 @@ export function engineThreadChips(): number[] {
 }
 
 
-function downgradeToSingleVariant(): void {
-  setActiveBuild(singleVariantOf(activeEngineBuild()));
+function fallbackToWorkingBuild(build: EngineBuild): boolean {
+  const next = fallbackBuild(environment(), build);
+  if (next === null) return false;
+  setActiveBuild(next);
+  return true;
 }
 
 
@@ -144,7 +158,7 @@ function spawnWorker(build: EngineBuild): Promise<Worker> {
         
       }
       rejectStart(new EngineError('Движок не ответил на старте'));
-    }, ENGINE_TIMEOUT_MS);
+    }, build.startTimeoutMs);
 
     await new Promise<void>((resolve, reject) => {
       rejectStart = (error) => {
@@ -193,8 +207,7 @@ async function ensureWorker(): Promise<Worker> {
     if (workerBuildId !== build.id) return ensureWorker();
     
     
-    if (!build.threads) throw error;
-    downgradeToSingleVariant();
+    if (!fallbackToWorkingBuild(build)) throw error;
     return ensureWorker();
   }
 }

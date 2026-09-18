@@ -11,6 +11,7 @@ import {
   detectEngineEnvironment,
   engineBuildById,
   engineOverrideFromLocation,
+  fallbackBuild,
   maxThreads,
   resolveEngineBuild,
   threadChips,
@@ -107,6 +108,28 @@ describe('resolveEngineBuild', () => {
       expect(build(`${entry.net}-single`).threads).toBe(false);
       expect(resolveEngineBuild(env(8, false), entry.id).net).toBe(entry.net);
     }
+  });
+
+  it('полной сборке дают больше времени на старт, чем lite', () => {
+    
+    expect(build('full-multi').startTimeoutMs).toBeGreaterThan(build('lite-multi').startTimeoutMs);
+    expect(build('full-single').startTimeoutMs).toBe(build('full-multi').startTimeoutMs);
+    expect(build('lite-single').startTimeoutMs).toBe(build('lite-multi').startTimeoutMs);
+  });
+});
+
+describe('фолбэк сборки', () => {
+  it('полную сборку понижаем до lite: повтор 94.5 МБ почти наверняка даст то же', () => {
+    expect(fallbackBuild(env(8, true), build('full-multi'))?.id).toBe('lite-multi');
+    expect(fallbackBuild(env(8, false), build('full-single'))?.id).toBe('lite-single');
+  });
+
+  it('многопоточную lite понижаем до однопоточной той же сети', () => {
+    expect(fallbackBuild(env(), build('lite-multi'))?.id).toBe('lite-single');
+  });
+
+  it('однопоточной lite понижаться некуда — это честная ошибка движка', () => {
+    expect(fallbackBuild(env(8, false), build('lite-single'))).toBeNull();
   });
 });
 
