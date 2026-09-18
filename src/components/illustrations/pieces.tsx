@@ -18,8 +18,13 @@ export function QueenShape() {
     <g fill="currentColor">
       <rect x="-46" y="-14" width="92" height="14" rx="7" />
       <path d="M -36 -14 C -45 -52 -51 -72 -51 -86 H 51 C 51 -72 45 -52 36 -14 Z" />
-      <rect x="-40" y="-94" width="80" height="10" rx="5" />
-      <path d="M -40 -94 L -35 -126 L -21 -102 L -10 -136 L 0 -106 L 10 -136 L 21 -102 L 35 -126 L 40 -94 Z" />
+      <rect x="-44" y="-104" width="88" height="18" rx="4" />
+      <path d="M -44 -102 L -34 -134 L -20 -102 Z" />
+      <path d="M -20 -102 L 0 -144 L 20 -102 Z" />
+      <path d="M 20 -102 L 34 -134 L 44 -102 Z" />
+      <circle cx="-34" cy="-138" r="6" />
+      <circle cx="0" cy="-148" r="6" />
+      <circle cx="34" cy="-138" r="6" />
     </g>
   );
 }
