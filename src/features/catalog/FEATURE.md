@@ -92,7 +92,7 @@
 | MoveTrainer: ключевые ходы спрашиваются, чужие играются, ошибка не двигает позицию | integration | `move-trainer.integration.test.tsx` |
 | MoveTrainer: «Показать ход» продолжает линию, но линия не «без ошибок» | integration | `move-trainer.integration.test.tsx` |
 | MoveTrainer: конец линии → «Линия пройдена» + возврат к вариациям | integration | `move-trainer.integration.test.tsx` |
-| Чей ход в тренажёре и в просмотре дерева (пока линия/просмотр активны) | integration + unit | `move-trainer.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `turn-hint.test.tsx` |
+| Чей ход: полоса над доской в тренажёре и в просмотре дерева (пока линия/просмотр активны) | integration + unit | `move-trainer.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `turn-hint.test.tsx` |
 | Прогресс курса приходит с сервера и одинаков на карточке хаба и на странице курса | integration | `course-progress.integration.test.tsx` |
 
 ## Что не входит

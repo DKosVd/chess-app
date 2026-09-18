@@ -3,6 +3,7 @@ import { FlipHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { TurnHint } from '@/features/board/turn-hint';
 import { EnginePanel } from '@/features/analysis/engine-panel';
 import { EvalBarVertical } from '@/features/analysis/eval-bar';
 import { MoveList, type MoveListMenu } from '@/features/analysis/move-list';
@@ -43,6 +44,8 @@ function AnalysisBody() {
         </div>
 
         <div className="flex min-w-0 max-w-[560px] flex-col gap-3 lg:col-start-2 lg:row-start-1">
+          
+          <TurnHint turn={game.turn} />
           <InteractiveBoard
             fen={game.fen}
             orientation={board.orientation}

@@ -105,7 +105,7 @@
 | Правило | Уровень | Файл |
 |---|---|---|
 | Верный и неверный ход, показ верного хода, рост счёта | integration | `challenge-run.integration.test.tsx` |
-| Чей ход: подсказка видна, пока пазл решается | integration + unit | `challenge-run.integration.test.tsx`, `turn-hint.test.tsx` |
+| Чей ход: полоса над доской видна, пока пазл решается | integration + unit | `challenge-run.integration.test.tsx`, `turn-hint.test.tsx` |
 | Правила режима (одна попытка, порог ошибок из константы) видны до старта | integration | `challenge-run.integration.test.tsx` |
 | Третья ошибка завершает прогон и открывает разбор сыгранных пазлов | integration | `challenge-run.integration.test.tsx` |
 | Лимит времени: истечение завершает прогон с текущим счётом | integration | `challenge-run.integration.test.tsx` |

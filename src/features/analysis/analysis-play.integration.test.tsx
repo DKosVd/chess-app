@@ -26,9 +26,13 @@ describe('Анализ: свободная игра', () => {
     await screen.findByText(STR.analysisBoard.movesEmpty);
 
     
+    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
+
+    
     await playMoveAndWait('e2', 'e4');
 
     
+    expect(screen.getByText(STR.board.turnBlack)).toBeInTheDocument();
     expect(moveNames()).toEqual(['e4']);
     expect(currentMove()).toBe('e4');
     expect(hasPiece('e4')).toBe(true);

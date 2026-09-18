@@ -138,7 +138,7 @@
 | Вердикт хода: эталон первый, движок оценивает расхождение, порог, `unchecked` без движка | unit | `verdict.test.ts` |
 | STORM/QUIET: верный и неверный ответ, разбор (эталон / кандидаты), подпись «движок не проверил» без движка | integration | `drills-run.integration.test.tsx` |
 | EVAL: ответ кнопками и шкалой, вердикт и разбор | integration | `drills-run.integration.test.tsx` |
-| Чей ход: ходовые виды показывают сторону, EVAL — нет | integration + unit | `drills-run.integration.test.tsx`, `turn-hint.test.tsx` |
+| Чей ход: ходовые виды и GUESS показывают сторону над доской, EVAL — нет | integration + unit | `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `turn-hint.test.tsx` |
 | Спринт: счётчики, такт разбора, итог со сдачей дня и лидерборд | integration | `drills-run.integration.test.tsx` |
 | Спринт: «Завершить» (итог по пройденному, возврат в список без пройденных) | integration | `drills-run.integration.test.tsx` |
 | Спринт без лимита времени (QUIET/EVAL): кнопка «Завершить» и подпись досрочного выхода | integration | `drills-run.integration.test.tsx` |

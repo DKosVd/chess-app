@@ -92,7 +92,7 @@
 | Drill-строка лога ведёт в свой вид дриллов и без избранного | integration | `review-flow.integration.test.tsx` |
 | Избранное переключается в списке и после решения | integration | `review-flow.integration.test.tsx` |
 | Задача: верное решение → «Готово» → результат отправлен, статус и счётчик обновились | integration | `review-flow.integration.test.tsx` |
-| Чей ход: подсказка видна, пока задача открыта, и гаснет после решения | integration + unit | `review-flow.integration.test.tsx`, `turn-hint.test.tsx` |
+| Чей ход: полоса над доской видна, пока задача открыта, и гаснет после решения | integration + unit | `review-flow.integration.test.tsx`, `turn-hint.test.tsx` |
 | «Начать пересмотр» собирает созревшие позиции и открывает плеер | integration | `review-flow.integration.test.tsx` |
 | FREE видит мягкий гейт вместо списка | integration | `review-flow.integration.test.tsx` |
 

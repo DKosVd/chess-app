@@ -28,20 +28,22 @@ export function ReviewTaskPlayer({ position }: { position: Position }) {
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <InteractiveBoard
-        fen={solver.fen}
-        orientation={prefs.boardOrientation}
-        squareStyles={solver.squareStyles}
-        lightSquare={theme.light}
-        darkSquare={theme.dark}
-        showNotation={prefs.showNotation}
-        onPieceDrop={solver.makeDrop}
-        onSquareClick={solver.selectSquare}
-      />
-
-      <div className="flex w-full flex-col gap-3 lg:w-64">
+      <div className="flex w-full max-w-[560px] flex-col gap-3">
         
         {!finished ? <TurnHint turn={turnOf(solver.fen)} /> : null}
+        <InteractiveBoard
+          fen={solver.fen}
+          orientation={prefs.boardOrientation}
+          squareStyles={solver.squareStyles}
+          lightSquare={theme.light}
+          darkSquare={theme.dark}
+          showNotation={prefs.showNotation}
+          onPieceDrop={solver.makeDrop}
+          onSquareClick={solver.selectSquare}
+        />
+      </div>
+
+      <div className="flex w-full flex-col gap-3 lg:w-64">
         <MoveHistoryPanel moves={solver.moveHistory} />
 
         {!finished ? (

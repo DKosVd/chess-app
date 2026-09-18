@@ -82,6 +82,8 @@ describe('Пазлы: хаб тренинг-рума', () => {
     
     expect(window.location.pathname).toBe(puzzleRunHref('mix'));
     expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+    
+    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
     expect(
       screen.queryByRole('navigation', { name: STR.puzzles.angleLabel }),
     ).not.toBeInTheDocument();

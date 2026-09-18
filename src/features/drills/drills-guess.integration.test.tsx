@@ -121,6 +121,8 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));
     await screen.findByText(STR.drills.guessHint);
+    
+    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));

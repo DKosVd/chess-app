@@ -173,17 +173,19 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <InteractiveBoard
-        fen={state.fen}
-        orientation={prefs.boardOrientation}
-        lightSquare={theme.light}
-        darkSquare={theme.dark}
-        showNotation={prefs.showNotation}
-      />
-
-      <div className="flex w-full flex-col gap-3 lg:w-80">
+      <div className="flex w-full max-w-[560px] flex-col gap-3">
         
         <TurnHint turn={turnOf(state.fen)} />
+        <InteractiveBoard
+          fen={state.fen}
+          orientation={prefs.boardOrientation}
+          lightSquare={theme.light}
+          darkSquare={theme.dark}
+          showNotation={prefs.showNotation}
+        />
+      </div>
+
+      <div className="flex w-full flex-col gap-3 lg:w-80">
         <TreeHistory history={state.history} lastIndex={state.lastIndex} onJump={state.jumpTo} />
 
         <div className="flex flex-col gap-1.5 border-t border-border pt-3">

@@ -90,23 +90,25 @@ function MoveTrainerBody({
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <InteractiveBoard
-        fen={trainer.fen}
-        orientation={trainer.userColor === 'b' ? 'black' : 'white'}
-        squareStyles={trainer.squareStyles}
-        lightSquare={theme.light}
-        darkSquare={theme.dark}
-        showNotation={prefs.showNotation}
-        onPieceDrop={trainer.makeDrop}
-        onSquareClick={trainer.selectSquare}
-        promotion={trainer.promotion}
-        onPromotionPick={trainer.pickPromotion}
-        onPromotionCancel={trainer.cancelPromotion}
-      />
-
-      <div className="flex w-full flex-col gap-3 lg:w-80">
+      <div className="flex w-full max-w-[560px] flex-col gap-3">
         
         {running ? <TurnHint turn={turnOf(trainer.fen)} /> : null}
+        <InteractiveBoard
+          fen={trainer.fen}
+          orientation={trainer.userColor === 'b' ? 'black' : 'white'}
+          squareStyles={trainer.squareStyles}
+          lightSquare={theme.light}
+          darkSquare={theme.dark}
+          showNotation={prefs.showNotation}
+          onPieceDrop={trainer.makeDrop}
+          onSquareClick={trainer.selectSquare}
+          promotion={trainer.promotion}
+          onPromotionPick={trainer.pickPromotion}
+          onPromotionCancel={trainer.cancelPromotion}
+        />
+      </div>
+
+      <div className="flex w-full flex-col gap-3 lg:w-80">
         <LinePreviewPanel line={trainer.line} />
 
         {running ? (

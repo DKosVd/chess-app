@@ -97,23 +97,25 @@ export function PositionBoardBody({
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <InteractiveBoard
-        fen={fen}
-        orientation={prefs.boardOrientation}
-        squareStyles={squareStyles}
-        lightSquare={theme.light}
-        darkSquare={theme.dark}
-        showNotation={prefs.showNotation}
-        onPieceDrop={makeDrop}
-        onSquareClick={selectSquare}
-        promotion={promotion}
-        onPromotionPick={pickPromotion}
-        onPromotionCancel={cancelPromotion}
-      />
-
-      <div className="flex w-full flex-col gap-3 lg:w-64">
+      <div className="flex w-full max-w-[560px] flex-col gap-3">
         
         {!pending ? <TurnHint turn={turnOf(fen)} /> : null}
+        <InteractiveBoard
+          fen={fen}
+          orientation={prefs.boardOrientation}
+          squareStyles={squareStyles}
+          lightSquare={theme.light}
+          darkSquare={theme.dark}
+          showNotation={prefs.showNotation}
+          onPieceDrop={makeDrop}
+          onSquareClick={selectSquare}
+          promotion={promotion}
+          onPromotionPick={pickPromotion}
+          onPromotionCancel={cancelPromotion}
+        />
+      </div>
+
+      <div className="flex w-full flex-col gap-3 lg:w-64">
         <MoveHistoryPanel moves={moveHistory} />
 
         {!pending ? (

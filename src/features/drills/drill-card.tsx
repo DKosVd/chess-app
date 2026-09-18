@@ -39,23 +39,25 @@ export function DrillCard({
 
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <InteractiveBoard
-        fen={solver.fen}
-        orientation={solver.orientation}
-        squareStyles={solver.squareStyles}
-        lightSquare={theme.light}
-        darkSquare={theme.dark}
-        showNotation={prefs.showNotation}
-        
-        onPieceDrop={solver.isMoveKind ? solver.makeDrop : undefined}
-        onSquareClick={solver.isMoveKind ? solver.selectSquare : undefined}
-      />
-
-      <div className="flex w-full flex-col gap-3 lg:w-72">
+      <div className="flex w-full max-w-[560px] flex-col gap-3">
         
         {solver.isMoveKind && !answer && !solver.verdictPending ? (
           <TurnHint turn={sideToMove} />
         ) : null}
+        <InteractiveBoard
+          fen={solver.fen}
+          orientation={solver.orientation}
+          squareStyles={solver.squareStyles}
+          lightSquare={theme.light}
+          darkSquare={theme.dark}
+          showNotation={prefs.showNotation}
+          
+          onPieceDrop={solver.isMoveKind ? solver.makeDrop : undefined}
+          onSquareClick={solver.isMoveKind ? solver.selectSquare : undefined}
+        />
+      </div>
+
+      <div className="flex w-full flex-col gap-3 lg:w-72">
         <p className="figure text-xs text-ink-3">
           {STR.drills.rating}: {item.rating}
         </p>

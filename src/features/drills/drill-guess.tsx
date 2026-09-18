@@ -1,7 +1,9 @@
 import { useCallback, useEffect } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
+import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { TurnHint } from '@/features/board/turn-hint';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { STR } from '@/ui/strings';
@@ -51,6 +53,8 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-4 lg:flex-row">
         <div className="flex w-full max-w-[560px] flex-col gap-3">
+          
+          {finished ? null : <TurnHint turn={turnOf(run.fen)} />}
           <InteractiveBoard
             fen={run.fen}
             orientation={run.orientation}

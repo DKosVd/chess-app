@@ -3,19 +3,20 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
+
 export function TurnHint({ turn, className }: { turn: Side; className?: string }) {
   const white = turn === 'w';
   return (
     <p
       className={cn(
-        'inline-flex items-center gap-2 self-start rounded-md border border-border bg-surface-2 px-3 py-2 text-[13px] font-medium text-ink',
+        'flex items-center gap-2.5 rounded-md border border-border-strong bg-surface-2 px-3 py-2.5 text-sm font-semibold text-ink',
         className,
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          'size-3 shrink-0 rounded-full border border-border-strong',
+          'size-4 shrink-0 rounded-full border-2 border-ink-3',
           white ? 'bg-white' : 'bg-black',
         )}
       />

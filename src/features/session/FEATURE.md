@@ -90,7 +90,7 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
 | Верный ход, альтернатива и ошибка: позиция не двигается, ход в попытке | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
 | Подсказки берутся один раз и помечают результат (`SOLVED_WITH_HELP`) | unit + integration | `position-solver.test.tsx`, `session-solve.integration.test.tsx` |
 | Пропуск уходит сам, решение ждёт «Дальше», дублей попыток нет | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
-| Чей ход: подсказка видна, пока задача открыта, и гаснет после решения | integration + unit | `session-solve.integration.test.tsx`, `turn-hint.test.tsx` |
+| Чей ход: полоса над доской видна, пока задача открыта, и гаснет после решения | integration + unit | `session-solve.integration.test.tsx`, `turn-hint.test.tsx` |
 | Последняя позиция: попытки уходят на сервер, итоги и сброс прогресса | integration | `session-solve.integration.test.tsx` |
 | Позиция не загрузилась — ошибка с «Повторить» | integration | `session-solve.integration.test.tsx` |
 

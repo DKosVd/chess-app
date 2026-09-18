@@ -71,7 +71,7 @@ FREE, LITE и PRO. Точка входа — **хаб тренинг-рума**,
 | Исчерпанный пул и неизвестный пазл — `null` (сервер отвечает 404) | unit (мок-сервер) | `src/mocks/state/puzzles.test.ts` |
 | Хаб: рейтинг пазлов из профиля и углы ссылками на страницу прогона; старт угла уводит с хаба | integration | `puzzles.integration.test.tsx` |
 | Пазл берётся тем углом, что стоит в адресе; чужой угол играем как микс | integration | `puzzles.integration.test.tsx` |
-| Чей ход — общая с сессией доска показывает сторону пазла (правило 6) | unit | `src/features/board/turn-hint.test.tsx` |
+| Чей ход — общая с сессией доска показывает сторону пазла над доской (правило 6) | integration + unit | `puzzles.integration.test.tsx`, `src/features/board/turn-hint.test.tsx` |
 | Решённый пазл уходит `win: true`, рейтинг растёт и зеркалится в хаб, «Следующий» берёт другой пазл | integration | `puzzles.integration.test.tsx` |
 | Сдача («Пропустить») уходит `win: false`, рейтинг падает | integration | `puzzles.integration.test.tsx` |
 | Пул угла исчерпан → сообщение и путь назад в хаб, а не пустая доска | integration | `puzzles.integration.test.tsx` |

@@ -86,7 +86,10 @@ describe('Сессия: решение позиций', () => {
     await screen.findByText(FIRST_POSITION);
 
     
-    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
+    const hint = screen.getByText(STR.board.turnWhite);
+    const board = document.querySelector<HTMLElement>('[data-square="e4"]');
+    expect(board).not.toBeNull();
+    expect(hint.parentElement).toContainElement(board);
 
     
     await playMoveAndWait('f7', 'g7');

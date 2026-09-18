@@ -158,6 +158,7 @@
 |---|---|---|
 | Deep-link: `?pgn=` приоритетнее `?fen=`, мусор откатывается к стартовой позиции, адрес чистится | unit + integration | `constants.test.ts`, `analysis-deeplink.integration.test.tsx` |
 | Ход из прошлого создаёт вариацию, повтор ведёт в существующий узел | integration | `analysis-play.integration.test.tsx` |
+| Чей ход — полоса над доской и она следует за позицией после хода | integration + unit | `analysis-play.integration.test.tsx`, `src/features/board/turn-hint.test.tsx` |
 | Перемотка по дереву и переключение вариантов, блокировка без альтернатив | integration | `analysis-nav.integration.test.tsx` |
 | Ввод позиции: невалидный FEN/PGN объясняется ошибкой, валидный ставится на доску, поля независимы | integration | `analysis-position-input.integration.test.tsx` |
 | Меню хода: «повысить до главной» только у вариации, «удалить ветку» с переходом к родителю | integration | `analysis-branch-menu.integration.test.tsx` |

@@ -38,6 +38,9 @@ function trainerFixture(): TrainerFixture {
 
 const FIXTURE = trainerFixture();
 
+
+const TURN_HINT = new RegExp(`^(${STR.board.turnWhite}|${STR.board.turnBlack})$`);
+
 function clickSquare(square: string) {
   const element = document.querySelector(`[data-square="${square}"]`);
   if (!element) throw new Error(`Клетка ${square} не найдена на доске`);
@@ -87,12 +90,15 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     expect(lineMove(FIXTURE.keyMove.san).getByText(STR.trainer.yourMove)).toBeInTheDocument();
     expect(lineMove(FIXTURE.replyMove.san).queryByText(STR.trainer.autoMove)).toBeNull();
+    
+    expect(screen.getByText(TURN_HINT)).toBeInTheDocument();
 
     
     playUci(FIXTURE.keyMove.uci);
 
     
     expect(screen.getByText(STR.trainer.doneTitle)).toBeInTheDocument();
+    expect(screen.queryByText(TURN_HINT)).not.toBeInTheDocument();
     expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
     expect(lineMove(FIXTURE.replyMove.san).getByText(STR.trainer.autoMove)).toBeInTheDocument();
   });

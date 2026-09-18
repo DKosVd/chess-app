@@ -16,6 +16,9 @@ const publishedIdeas = IDEA_ARCHIVE.filter((idea) => idea.status === 'PUBLISHED'
 const publishedGames = MASTER_GAMES.filter((game) => game.status === 'PUBLISHED');
 
 
+const TURN_HINT = new RegExp(`^(${STR.board.turnWhite}|${STR.board.turnBlack})$`);
+
+
 function publishNoIdeaToday() {
   server.use(
     http.get('/api/v1/catalog/ideas/today', () => new HttpResponse(null, { status: 404 })),
@@ -90,6 +93,8 @@ describe('Каталог: идея дня', () => {
     expect(screen.getByText(/^Ход (белых|чёрных)$/)).toBeInTheDocument();
     
     expect(screen.getByText(STR.treeViewer.movesTitle)).toBeInTheDocument();
+    
+    expect(screen.getByText(TURN_HINT)).toBeInTheDocument();
     expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
     expect(screen.getByText(STR.treeViewer.mainBadge)).toBeInTheDocument();
     expect(screen.getByText(sideMove.san ?? sideMove.uciMove)).toBeInTheDocument();
