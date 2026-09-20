@@ -5,8 +5,8 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { GameMeta } from './game-meta';
@@ -30,7 +30,7 @@ export function DrillCard({
   header?: ReactNode;
 }) {
   const { prefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
+  const look = useBoardLook();
   const solver = useDrillSolver(item, onAnswer);
   
   const flip = useBoardFlip();
@@ -56,8 +56,7 @@ export function DrillCard({
           
           orientation={orientationForSide(solver.sideToMove, flip.flipped)}
           squareStyles={solver.squareStyles}
-          lightSquare={theme.light}
-          darkSquare={theme.dark}
+          look={look}
           showNotation={prefs.showNotation}
           
           onPieceDrop={solver.isMoveKind ? solver.makeDrop : undefined}

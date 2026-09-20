@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import {
   boardPrefsToDto,
@@ -24,7 +24,10 @@ export function useBoardPrefs(): {
   const patchBoardSettings = useProfileStore((s) => s.patchBoardSettings);
   const setProfile = useProfileStore((s) => s.setProfile);
 
-  const prefs = profile ? boardSettingsToPrefs(profile.boardSettings) : DEFAULT_BOARD_PREFS;
+  const prefs = useMemo(
+    () => (profile ? boardSettingsToPrefs(profile.boardSettings) : DEFAULT_BOARD_PREFS),
+    [profile],
+  );
 
   const { mutate } = useMutation({
     mutationFn: (settings: BoardSettingsDto) => profileApi.updateBoardSettings(settings),

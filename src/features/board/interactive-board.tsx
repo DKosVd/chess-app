@@ -8,15 +8,14 @@ import {
 } from 'react-chessboard';
 import { PromotionPicker } from './promotion-picker';
 import { kingInCheckSquare, turnOf, type PromotionPiece, type Side } from './chess-utils';
-import {
-  ARROW_COLORS,
-  BOARD_DARK_SQUARE,
-  BOARD_LIGHT_SQUARE,
-  DROP_SQUARE_STYLE,
-  NOTATION,
-} from './constants';
+import { ARROW_COLORS, DROP_SQUARE_STYLE, NOTATION } from './constants';
 import { checkSquareStyle, mergeSquareStyles } from './board-marks';
 import { useBoardMarks } from './use-board-marks';
+import {
+  DEFAULT_BOARD_LOOK,
+  boardLookVars,
+  type BoardLook,
+} from '@/features/board-prefs/appearance';
 import { cn } from '@/lib/cn';
 
 
@@ -40,8 +39,7 @@ export interface InteractiveBoardProps {
   orientation?: 'white' | 'black';
   squareStyles?: Record<string, CSSProperties>;
   
-  lightSquare?: string;
-  darkSquare?: string;
+  look?: BoardLook;
   
   showNotation?: boolean;
   
@@ -73,8 +71,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   fen,
   orientation = 'white',
   squareStyles,
-  lightSquare = BOARD_LIGHT_SQUARE,
-  darkSquare = BOARD_DARK_SQUARE,
+  look = DEFAULT_BOARD_LOOK,
   showNotation = true,
   arrows,
   onPieceDrop,
@@ -105,11 +102,14 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   
   const squareColors = useMemo(
     () => ({
-      darkSquareStyle: { backgroundColor: darkSquare },
-      lightSquareStyle: { backgroundColor: lightSquare },
+      darkSquareStyle: { backgroundColor: look.dark },
+      lightSquareStyle: { backgroundColor: look.light },
     }),
-    [darkSquare, lightSquare],
+    [look.dark, look.light],
   );
+
+  
+  const lookVars = useMemo(() => boardLookVars(look) as CSSProperties, [look]);
 
   
   const options = useMemo<ChessboardOptions>(
@@ -177,6 +177,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
 
   return (
     <div
+      data-board=""
+      style={lookVars}
       className={cn(
         
         

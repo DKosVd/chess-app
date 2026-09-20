@@ -112,7 +112,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProfileResponse' }
               example:
-                {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
+                {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true, "cellPalette": 1, "activeColor": 1, "dotColor": 2, "pieceShadow": 0, "pieceScale": 100}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
   /onboarding/free:
     post:
       tags: [Me]
@@ -1994,7 +1994,7 @@ components:
         puzzles:
           $ref: '#/components/schemas/PuzzleRatings'
       example:
-        {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
+        {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true, "cellPalette": 1, "activeColor": 1, "dotColor": 2, "pieceShadow": 0, "pieceScale": 100}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
     DrillKindRating:
       type: object
       required: [kind, rating, deviation, volatility, games]
@@ -2065,8 +2065,16 @@ components:
         pieceSet: { type: integer }
         flipBoard: { type: boolean }
         showCoordinates: { type: boolean }
+
+
+
+        cellPalette: { type: integer }
+        activeColor: { type: integer }
+        dotColor: { type: integer }
+        pieceShadow: { type: integer }
+        pieceScale: { type: integer }
       example:
-        {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}
+        {"boardTheme": 3, "pieceSet": 1, "flipBoard": false, "showCoordinates": true, "cellPalette": 3, "activeColor": 3, "dotColor": 2, "pieceShadow": 1, "pieceScale": 100}
     StartSessionRequest:
       type: object
       required: [type]

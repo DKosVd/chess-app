@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState, type CSSProperties } from 'react';
-import { HIGHLIGHT } from './constants';
 import {
   legalMoveKinds,
   legalTargets,
@@ -144,23 +143,27 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
 
   
   
+  
+  
+  
+  
   const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
     const styles: Record<string, CSSProperties> = {};
     if (selectedFrom) {
       
       
       
-      styles[selectedFrom] = { backgroundColor: HIGHLIGHT.selected };
+      styles[selectedFrom] = { backgroundColor: 'var(--board-active)' };
     }
     for (const target of targets) {
       if (target === selectedFrom) continue;
       
       
       if (targetKinds[target] === 'capture') {
-        styles[target] = { backgroundColor: HIGHLIGHT.target };
+        styles[target] = { backgroundColor: 'var(--board-active)' };
       } else {
         styles[target] = {
-          backgroundImage: `radial-gradient(circle, ${HIGHLIGHT.dot} 0 18%, transparent 22%)`,
+          backgroundImage: 'radial-gradient(circle, var(--board-dot) 0 18%, transparent 22%)',
         };
       }
     }

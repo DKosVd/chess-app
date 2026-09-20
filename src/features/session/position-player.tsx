@@ -8,8 +8,8 @@ import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import type { SolutionLine } from '@/features/board/solution';
-import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
 import { positionLine } from '@/features/session/position-line';
 import { usePosition } from '@/features/session/use-position';
@@ -141,7 +141,7 @@ export function SolutionBoardBody({
     advanceNow,
   } = usePositionSolve(line, onAttempt, allowEngine);
   const { prefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
+  const look = useBoardLook();
   
   const flip = useBoardFlip();
 
@@ -159,8 +159,7 @@ export function SolutionBoardBody({
           
           orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
           squareStyles={squareStyles}
-          lightSquare={theme.light}
-          darkSquare={theme.dark}
+          look={look}
           showNotation={prefs.showNotation}
           onPieceDrop={makeDrop}
           onSquareClick={selectSquare}

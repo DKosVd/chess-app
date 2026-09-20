@@ -1,12 +1,27 @@
+import type { ReactNode } from 'react';
+import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/profile';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardFlip } from '@/features/board/use-board-flip';
-import { BOARD_THEMES, type BoardThemeId } from '@/features/board-prefs/constants';
+import { useBoardInput } from '@/features/board/use-board-input';
+import {
+  ACCENTS,
+  ACCENT_ORDER,
+  CELL_ORDER,
+  CELL_PALETTES,
+  PIECE_SIZES,
+  SHADOW_ORDER,
+  SIZE_ORDER,
+  sameAppearance,
+} from '@/features/board-prefs/appearance';
+import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { PageHeader } from '@/components/ui/page-header';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+
+
 
 
 const PREVIEW_FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
@@ -17,36 +32,108 @@ function SettingsHeader() {
 }
 
 
-function ThemePicker({
-  active,
-  onChange,
+function SettingCard({
+  title,
+  hint,
+  children,
 }: {
-  active: BoardThemeId;
-  onChange: (id: BoardThemeId) => void;
+  title: string;
+  hint: string;
+  children: ReactNode;
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="mb-2 text-xs text-ink-3">{hint}</p>
+        {children}
+      </CardContent>
+    </Card>
+  );
+}
+
+
+function OptionRow<T extends string>({
+  label,
+  options,
+  active,
+  labelOf,
+  onPick,
+}: {
+  label: string;
+  options: readonly T[];
+  active: T;
+  labelOf: (option: T) => string;
+  onPick: (option: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+      {options.map((option) => {
+        const selected = option === active;
+        return (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={selected}
+            aria-label={`${label}: ${labelOf(option)}`}
+            onClick={() => onPick(option)}
+            className={cn(
+              'rounded-md border px-2 py-1 text-[13px] transition-colors',
+              selected
+                ? 'border-accent bg-accent text-accent-ink'
+                : 'border-border-strong bg-surface-3 text-ink-2 hover:text-ink',
+            )}
+          >
+            {labelOf(option)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+
+function PresetPicker({
+  active,
+  onPick,
+}: {
+  active: BoardAppearance;
+  onPick: (preset: BoardAppearance) => void;
 }) {
   return (
     <div className="flex flex-col gap-2">
-      {Object.entries(BOARD_THEMES).map(([id, colors]) => {
-        const themeId = id as BoardThemeId;
-        const selected = themeId === active;
+      {BOARD_PRESETS.map((preset) => {
+        
+        
+        const selected = sameAppearance(preset, active);
+        const cells = CELL_PALETTES[preset.themeId];
+        const accent = ACCENTS[preset.active];
         return (
           <button
-            key={themeId}
+            key={preset.themeId}
             type="button"
-            onClick={() => onChange(themeId)}
             aria-pressed={selected}
+            onClick={() => onPick(preset)}
             className={cn(
-              'flex items-center gap-3 rounded-md border bg-surface-2 px-3 py-2 text-left text-sm transition-colors',
+              'flex items-center gap-3 rounded-md border bg-surface-2 px-2 py-1.5 text-left text-sm transition-colors',
               selected
                 ? 'border-accent/60 text-ink'
                 : 'border-border text-ink-2 hover:border-border-strong hover:text-ink',
             )}
           >
-            <span className="grid h-7 w-12 shrink-0 grid-cols-2 overflow-hidden rounded-[4px] ring-1 ring-border-strong">
-              <span style={{ backgroundColor: colors.light }} />
-              <span style={{ backgroundColor: colors.dark }} />
+            
+            <span className="grid h-6 w-10 shrink-0 grid-cols-2 overflow-hidden rounded-[4px] ring-1 ring-border-strong">
+              <span style={{ backgroundColor: cells.light }} />
+              <span style={{ backgroundColor: cells.dark }} />
             </span>
-            {STR.settings.themes[themeId]}
+            <span
+              aria-hidden="true"
+              className="size-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: `rgb(${accent})` }}
+            />
+            {STR.settings.presets[preset.themeId]}
           </button>
         );
       })}
@@ -85,8 +172,93 @@ function ToggleRow({
 
 function SettingsBody() {
   const { prefs, setPrefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
   const flip = useBoardFlip();
+  const look = useBoardLook();
+  
+  const input = useBoardInput({ fen: PREVIEW_FEN, onMove: () => false });
+
+  const patchAppearance = (patch: Partial<BoardAppearance>) =>
+    setPrefs({ appearance: { ...prefs.appearance, ...patch } });
+
+  const panel: ReactNode = (
+    <>
+      
+      <p className="px-1 text-xs text-ink-3">{STR.settings.previewHint}</p>
+
+      <SettingCard title={STR.settings.themeTitle} hint={STR.settings.themeHint}>
+        <PresetPicker
+          active={prefs.appearance}
+          onPick={(preset) => setPrefs({ appearance: preset })}
+        />
+      </SettingCard>
+
+      <SettingCard title={STR.settings.cellsTitle} hint={STR.settings.cellsHint}>
+        <OptionRow
+          label={STR.settings.cellsTitle}
+          options={CELL_ORDER}
+          active={prefs.appearance.themeId}
+          labelOf={(id) => STR.settings.cells[id]}
+          onPick={(id) => patchAppearance({ themeId: id })}
+        />
+      </SettingCard>
+
+      <SettingCard title={STR.settings.activeTitle} hint={STR.settings.activeHint}>
+        <OptionRow
+          label={STR.settings.activeTitle}
+          options={ACCENT_ORDER}
+          active={prefs.appearance.active}
+          labelOf={(id) => STR.settings.accents[id]}
+          onPick={(id) => patchAppearance({ active: id })}
+        />
+      </SettingCard>
+
+      <SettingCard title={STR.settings.dotsTitle} hint={STR.settings.dotsHint}>
+        <OptionRow
+          label={STR.settings.dotsTitle}
+          options={ACCENT_ORDER}
+          active={prefs.appearance.dots}
+          labelOf={(id) => STR.settings.accents[id]}
+          onPick={(id) => patchAppearance({ dots: id })}
+        />
+      </SettingCard>
+
+      <SettingCard title={STR.settings.shadowTitle} hint={STR.settings.shadowHint}>
+        <OptionRow
+          label={STR.settings.shadowTitle}
+          options={SHADOW_ORDER}
+          active={prefs.appearance.shadow}
+          labelOf={(id) => STR.settings.shadows[id]}
+          onPick={(id) => patchAppearance({ shadow: id })}
+        />
+      </SettingCard>
+
+      <SettingCard title={STR.settings.sizeTitle} hint={STR.settings.sizeHint}>
+        <OptionRow
+          label={STR.settings.sizeTitle}
+          options={SIZE_ORDER}
+          active={prefs.appearance.size}
+          labelOf={(id) => `${STR.settings.sizes[id]} · ${Math.round(PIECE_SIZES[id] * 100)}%`}
+          onPick={(id) => patchAppearance({ size: id })}
+        />
+      </SettingCard>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{STR.settings.notationTitle}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ToggleRow
+            title={STR.settings.notationTitle}
+            text={STR.settings.notationText}
+            checked={prefs.showNotation}
+            onChange={(showNotation) => setPrefs({ showNotation })}
+          />
+        </CardContent>
+      </Card>
+
+      <p className="px-1 text-xs text-ink-3">{STR.settings.savedNote}</p>
+    </>
+  );
 
   return (
     <BoardLayout
@@ -97,40 +269,14 @@ function SettingsBody() {
         <InteractiveBoard
           fen={PREVIEW_FEN}
           orientation={flip.flipped ? 'black' : 'white'}
-          lightSquare={theme.light}
-          darkSquare={theme.dark}
+          look={look}
           showNotation={prefs.showNotation}
+          squareStyles={input.squareStyles}
+          onSquareClick={input.selectSquare}
+          onPieceDrop={input.makeDrop}
         />
       }
-      panel={
-        <>
-          <Card>
-            <CardHeader>
-              <CardTitle>{STR.settings.themeTitle}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="mb-2 text-xs text-ink-3">{STR.settings.themeHint}</p>
-              <ThemePicker active={prefs.themeId} onChange={(themeId) => setPrefs({ themeId })} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>{STR.settings.notationTitle}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ToggleRow
-                title={STR.settings.notationTitle}
-                text={STR.settings.notationText}
-                checked={prefs.showNotation}
-                onChange={(showNotation) => setPrefs({ showNotation })}
-              />
-            </CardContent>
-          </Card>
-
-          <p className="px-1 text-xs text-ink-3">{STR.settings.savedNote}</p>
-        </>
-      }
+      panel={panel}
     />
   );
 }
@@ -139,3 +285,6 @@ function SettingsBody() {
 export function SettingsPage() {
   return <SettingsBody />;
 }
+
+
+export type { BoardPrefs };

@@ -7,8 +7,8 @@ import { play, turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -177,7 +177,7 @@ function TreeViewerBody({
   onExit: () => void;
 }) {
   const { prefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
+  const look = useBoardLook();
   
   const flip = useBoardFlip();
   const main = state.options[0];
@@ -192,8 +192,7 @@ function TreeViewerBody({
         <InteractiveBoard
           fen={state.fen}
           orientation={flip.flipped ? 'black' : 'white'}
-          lightSquare={theme.light}
-          darkSquare={theme.dark}
+          look={look}
           showNotation={prefs.showNotation}
         />
       }

@@ -4,17 +4,90 @@ import type { DrillKindRating } from '@/api/drills';
 
 
 
-export type BoardThemeId = 'slate' | 'emerald' | 'amber';
+export type CellPaletteId = 'slate' | 'brown' | 'green' | 'contrast' | 'night';
+
+
+export type AccentId = 'blue' | 'green' | 'amber' | 'violet' | 'rose';
+
+
+export type ShadowId = 'none' | 'soft' | 'strong';
+
+
+export type PieceSizeId = 's' | 'm' | 'l';
+
+
+export interface BoardAppearance {
+  
+  themeId: CellPaletteId;
+  
+  active: AccentId;
+  
+  dots: AccentId;
+  shadow: ShadowId;
+  size: PieceSizeId;
+}
+
+
+export const BOARD_PRESETS: readonly BoardAppearance[] = [
+  {
+    themeId: 'brown',
+    active: 'green',
+    dots: 'green',
+    shadow: 'soft',
+    size: 'm',
+  },
+  {
+    themeId: 'green',
+    active: 'amber',
+    dots: 'green',
+    shadow: 'soft',
+    size: 'm',
+  },
+  {
+    themeId: 'slate',
+    active: 'blue',
+    dots: 'green',
+    shadow: 'none',
+    size: 'm',
+  },
+  {
+    themeId: 'contrast',
+    active: 'amber',
+    dots: 'blue',
+    shadow: 'strong',
+    size: 'l',
+  },
+  {
+    themeId: 'night',
+    active: 'blue',
+    dots: 'violet',
+    shadow: 'soft',
+    size: 'm',
+  },
+];
+
+
+export const DEFAULT_BOARD_APPEARANCE: BoardAppearance = BOARD_PRESETS[2]!;
+
+
+export function presetOfAppearance(themeId: CellPaletteId): BoardAppearance {
+  return BOARD_PRESETS.find((preset) => preset.themeId === themeId) ?? DEFAULT_BOARD_APPEARANCE;
+}
 
 
 export interface BoardPrefs {
-  themeId: BoardThemeId;
+  
+  themeId: CellPaletteId;
+  
+  appearance: BoardAppearance;
   showNotation: boolean;
+  
   boardOrientation: 'white' | 'black';
 }
 
 export const DEFAULT_BOARD_PREFS: BoardPrefs = {
-  themeId: 'slate',
+  themeId: DEFAULT_BOARD_APPEARANCE.themeId,
+  appearance: DEFAULT_BOARD_APPEARANCE,
   showNotation: true,
   boardOrientation: 'white',
 };
@@ -29,35 +102,80 @@ export interface BoardSettingsDto {
   flipBoard: boolean;
   
   showCoordinates: boolean;
+  
+  cellPalette?: number;
+  
+  activeColor?: number;
+  
+  dotColor?: number;
+  
+  pieceShadow?: number;
+  
+  pieceScale?: number;
 }
 
 
-export const BOARD_THEME_NUMBER: Record<BoardThemeId, number> = {
+const PALETTE_NUMBER: Record<CellPaletteId, number> = {
   slate: 1,
-  emerald: 2,
-  amber: 3,
+  brown: 2,
+  green: 3,
+  contrast: 4,
+  night: 5,
 };
 
-const THEME_ID_BY_NUMBER: Record<number, BoardThemeId> = {
-  1: 'slate',
-  2: 'emerald',
-  3: 'amber',
+const ACCENT_NUMBER: Record<AccentId, number> = {
+  blue: 1,
+  green: 2,
+  amber: 3,
+  violet: 4,
+  rose: 5,
 };
+
+const SHADOW_NUMBER: Record<ShadowId, number> = { none: 0, soft: 1, strong: 2 };
+
+const SIZE_NUMBER: Record<PieceSizeId, number> = { s: 86, m: 100, l: 112 };
+
+
+export const BOARD_THEME_NUMBER: Record<CellPaletteId, number> = PALETTE_NUMBER;
+
+
+function valueOfNumber<T extends string>(table: Record<T, number>, raw: unknown, fallback: T): T {
+  if (typeof raw !== 'number') return fallback;
+  const found = (Object.keys(table) as T[]).find((key) => table[key] === raw);
+  return found ?? fallback;
+}
 
 
 export function boardPrefsToDto(prefs: BoardPrefs): BoardSettingsDto {
+  const { appearance } = prefs;
   return {
-    boardTheme: BOARD_THEME_NUMBER[prefs.themeId],
+    boardTheme: PALETTE_NUMBER[appearance.themeId],
     pieceSet: 1,
     flipBoard: prefs.boardOrientation === 'black',
     showCoordinates: prefs.showNotation,
+    cellPalette: PALETTE_NUMBER[appearance.themeId],
+    activeColor: ACCENT_NUMBER[appearance.active],
+    dotColor: ACCENT_NUMBER[appearance.dots],
+    pieceShadow: SHADOW_NUMBER[appearance.shadow],
+    pieceScale: SIZE_NUMBER[appearance.size],
   };
 }
 
 
 export function boardSettingsToPrefs(dto: BoardSettingsDto): BoardPrefs {
+  
+  
+  const preset = presetOfAppearance(valueOfNumber(PALETTE_NUMBER, dto.boardTheme, 'slate'));
+  const appearance: BoardAppearance = {
+    themeId: valueOfNumber(PALETTE_NUMBER, dto.cellPalette, preset.themeId),
+    active: valueOfNumber(ACCENT_NUMBER, dto.activeColor, preset.active),
+    dots: valueOfNumber(ACCENT_NUMBER, dto.dotColor, preset.dots),
+    shadow: valueOfNumber(SHADOW_NUMBER, dto.pieceShadow, preset.shadow),
+    size: valueOfNumber(SIZE_NUMBER, dto.pieceScale, preset.size),
+  };
   return {
-    themeId: THEME_ID_BY_NUMBER[dto.boardTheme] ?? 'slate',
+    themeId: appearance.themeId,
+    appearance,
     showNotation: dto.showCoordinates,
     boardOrientation: dto.flipBoard ? 'black' : 'white',
   };

@@ -52,8 +52,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
             <InteractiveBoard
               fen={game.fen}
               orientation={board.orientation}
-              lightSquare={board.lightSquare}
-              darkSquare={board.darkSquare}
+              look={board.look}
               showNotation={board.showNotation}
               arrows={board.arrows}
               squareStyles={game.input.squareStyles}

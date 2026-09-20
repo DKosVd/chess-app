@@ -5,8 +5,8 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { STR } from '@/ui/strings';
 import { DrillNotice } from './drill-notice';
 import { GameMeta } from './game-meta';
@@ -28,7 +28,7 @@ function DrillGuessBody({
   header?: ReactNode;
 }) {
   const { prefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
+  const look = useBoardLook();
   const attempt = useDrillAttempt(item.kind);
 
   const handleFinish = useCallback(
@@ -83,8 +83,7 @@ function DrillGuessBody({
               
               orientation={orientationForSide(run.playerColor, flip.flipped)}
               squareStyles={run.squareStyles}
-              lightSquare={theme.light}
-              darkSquare={theme.dark}
+              look={look}
               showNotation={prefs.showNotation}
               onPieceDrop={run.makeDrop}
               onSquareClick={run.selectSquare}

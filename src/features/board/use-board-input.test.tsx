@@ -1,6 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { HIGHLIGHT } from './constants';
 import { useBoardInput } from './use-board-input';
 
 
@@ -212,9 +211,10 @@ describe('Доска: клик-ход', () => {
 
     
     
-    expect(result.current.squareStyles.e4?.backgroundColor).toBe(HIGHLIGHT.selected);
-    expect(result.current.squareStyles.d5?.backgroundColor).toBe(HIGHLIGHT.target);
-    expect(result.current.squareStyles.e5?.backgroundImage).toContain('radial-gradient');
+    
+    expect(result.current.squareStyles.e4?.backgroundColor).toBe('var(--board-active)');
+    expect(result.current.squareStyles.d5?.backgroundColor).toBe('var(--board-active)');
+    expect(result.current.squareStyles.e5?.backgroundImage).toContain('var(--board-dot)');
     expect(result.current.squareStyles.e5?.backgroundColor).toBeUndefined();
   });
 });

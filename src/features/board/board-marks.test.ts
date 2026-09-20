@@ -66,13 +66,13 @@ describe('Рисование: слои стилей', () => {
   it('складывает кольца одной клетки, а не затирает их', () => {
     
     const merged = mergeSquareStyles(
-      { e4: { boxShadow: `inset 0 0 0 4px ${HIGHLIGHT.selected}` } },
+      { e4: { backgroundColor: 'var(--board-active)' } },
       markSquareStyles({ e4: 'danger' }),
       { e4: checkSquareStyle() },
     );
 
     
-    expect(merged.e4?.boxShadow).toContain(HIGHLIGHT.selected);
+    expect(merged.e4?.backgroundColor).toBe('var(--board-active)');
     expect(merged.e4?.boxShadow).toContain(ARROW_COLORS.danger);
     expect(merged.e4?.boxShadow).toContain(HIGHLIGHT.check);
   });

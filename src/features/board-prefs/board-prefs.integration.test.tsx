@@ -1,7 +1,12 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { BOARD_THEME_NUMBER, boardSettingsToPrefs, type BoardThemeId } from '@/api/profile';
+import {
+  BOARD_PRESETS,
+  BOARD_THEME_NUMBER,
+  boardSettingsToPrefs,
+  type CellPaletteId,
+} from '@/api/profile';
 import { boardSettingsOf, setBoardSettings } from '@/mocks/handlers/auth';
 import { ROUTES } from '@/routes';
 import { PERSONAS } from '@/test/personas';
@@ -9,7 +14,7 @@ import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { useProfileStore } from '@/features/profile/profile-store';
-import { BOARD_THEMES } from './constants';
+import { ACCENTS, CELL_PALETTES } from './appearance';
 
 
 
@@ -30,6 +35,13 @@ function squareColor(square: string): string {
 }
 
 
+function boardVars(): CSSStyleDeclaration {
+  const board = document.querySelector<HTMLElement>('[data-board]');
+  if (!board) throw new Error('Доска не найдена');
+  return board.style;
+}
+
+
 function firstSquare(): string | null {
   return document.querySelector('[data-square]')?.getAttribute('data-square') ?? null;
 }
@@ -41,12 +53,14 @@ function notationLabels(): string[] {
     .filter((text) => /^[a-h1-8]$/.test(text));
 }
 
-function themeButton(themeId: BoardThemeId) {
-  return screen.getByRole('button', { name: STR.settings.themes[themeId] });
+
+function option(group: string, title: string) {
+  return screen.getByRole('button', { name: `${group}: ${title}` });
 }
 
 
-const otherTheme: BoardThemeId = seeded.themeId === 'amber' ? 'emerald' : 'amber';
+const otherPreset = BOARD_PRESETS.find((preset) => preset.themeId !== seeded.themeId)!;
+const otherCells: CellPaletteId = otherPreset.themeId;
 
 async function openSettings() {
   await renderApp(ROUTES.settings);
@@ -55,27 +69,50 @@ async function openSettings() {
 }
 
 describe('Настройки доски: применение', () => {
-  it('смена темы сразу перекрашивает доску', async () => {
+  it('пресет сразу перекрашивает доску и ставит акценты', async () => {
     
     await openSettings();
-    expect(themeButton(seeded.themeId)).toHaveAttribute('aria-pressed', 'true');
-    
-    
-    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(BOARD_THEMES[seeded.themeId].dark)));
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[seeded.themeId].dark)));
 
     
-    fireEvent.click(themeButton(otherTheme));
+    fireEvent.click(
+      screen.getByRole('button', { name: STR.settings.presets[otherPreset.themeId] }),
+    );
 
     
-    expect(themeButton(otherTheme)).toHaveAttribute('aria-pressed', 'true');
-    expect(themeButton(seeded.themeId)).toHaveAttribute('aria-pressed', 'false');
-    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(BOARD_THEMES[otherTheme].dark)));
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[otherCells].dark)));
+    expect(boardVars().getPropertyValue('--board-active')).toBe(
+      `rgba(${ACCENTS[otherPreset.active]}, 0.45)`,
+    );
+  });
+
+  it('тонкая настройка меняет только своё: цвет клеток, акценты, тени, размер', async () => {
+    
+    await openSettings();
+
+    
+    fireEvent.click(option(STR.settings.cellsTitle, STR.settings.cells.night));
+    fireEvent.click(option(STR.settings.activeTitle, STR.settings.accents.violet));
+    fireEvent.click(option(STR.settings.dotsTitle, STR.settings.accents.rose));
+    fireEvent.click(option(STR.settings.shadowTitle, STR.settings.shadows.strong));
+
+    
+    expect(boardVars().getPropertyValue('--board-active')).toBe(`rgba(${ACCENTS.violet}, 0.45)`);
+    expect(boardVars().getPropertyValue('--board-dot')).toBe(`rgba(${ACCENTS.rose}, 0.7)`);
+    expect(boardVars().getPropertyValue('--board-piece-shadow')).toContain('drop-shadow');
+    expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES.night.dark));
+
+    
+    fireEvent.click(option(STR.settings.sizeTitle, `${STR.settings.sizes.l} · 112%`));
+
+    
+    expect(boardVars().getPropertyValue('--board-piece-scale')).toBe('1.12');
   });
 
   it('настройка с сервера действует на доске другой фичи', async () => {
     
     setBoardSettings(PERSONAS.lite.userId, {
-      boardTheme: BOARD_THEME_NUMBER[otherTheme],
+      boardTheme: BOARD_THEME_NUMBER[otherCells],
       pieceSet: 1,
       flipBoard: false,
       showCoordinates: false,
@@ -86,7 +123,7 @@ describe('Настройки доски: применение', () => {
     fireEvent.click(await screen.findByRole('button', { name: STR.challenge.start }));
 
     
-    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(BOARD_THEMES[otherTheme].dark)));
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[otherCells].dark)));
     expect(notationLabels()).toHaveLength(0);
   });
 });
@@ -97,16 +134,19 @@ describe('Настройки доски: сохранение', () => {
     await openSettings();
 
     
-    fireEvent.click(themeButton(otherTheme));
+    fireEvent.click(
+      screen.getByRole('button', { name: STR.settings.presets[otherPreset.themeId] }),
+    );
     
     fireEvent.click(screen.getByRole('checkbox', { name: new RegExp(STR.settings.notationTitle) }));
 
     
     await waitFor(() =>
       expect(boardSettingsToPrefs(boardSettingsOf(PERSONAS.lite.userId))).toEqual({
-        themeId: otherTheme,
+        ...seeded,
+        themeId: otherCells,
+        appearance: otherPreset,
         showNotation: false,
-        boardOrientation: seeded.boardOrientation,
       }),
     );
 
@@ -116,7 +156,7 @@ describe('Настройки доски: сохранение', () => {
     await openSettings();
 
     
-    expect(themeButton(otherTheme)).toHaveAttribute('aria-pressed', 'true');
+    expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[otherCells].dark));
     expect(notationLabels()).toHaveLength(0);
     expect(localStorage.length).toBe(0);
   });
@@ -148,16 +188,14 @@ describe('Настройки доски: сохранение', () => {
     await openSettings();
 
     
-    fireEvent.click(themeButton(otherTheme));
-
-    
-    expect(themeButton(otherTheme)).toHaveAttribute('aria-pressed', 'true');
-
-    
-    await waitFor(() =>
-      expect(themeButton(seeded.themeId)).toHaveAttribute('aria-pressed', 'true'),
+    fireEvent.click(
+      screen.getByRole('button', { name: STR.settings.presets[otherPreset.themeId] }),
     );
-    expect(themeButton(otherTheme)).toHaveAttribute('aria-pressed', 'false');
-    expect(squareColor('a1')).toBe(rgbOf(BOARD_THEMES[seeded.themeId].dark));
+
+    
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[otherCells].dark)));
+
+    
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[seeded.themeId].dark)));
   });
 });

@@ -8,8 +8,8 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useAuth } from '@/features/auth/use-auth';
 import { ChallengeReview } from '@/features/challenge/challenge-review';
 import {
@@ -311,7 +311,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
     cancelPromotion,
   } = useChallengePuzzle(line, onDone);
   const { prefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
+  const look = useBoardLook();
   
   const flip = useBoardFlip();
   
@@ -331,8 +331,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
           fen={fen}
           orientation={orientation}
           squareStyles={squareStyles}
-          lightSquare={theme.light}
-          darkSquare={theme.dark}
+          look={look}
           showNotation={prefs.showNotation}
           onPieceDrop={makeDrop}
           onSquareClick={selectSquare}

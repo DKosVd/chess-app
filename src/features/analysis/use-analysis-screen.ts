@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { oppositeOrientation } from '@/features/board/chess-utils';
 import type { BoardArrow } from '@/features/board/interactive-board';
-import { BOARD_THEMES } from '@/features/board-prefs/constants';
+import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { treeFromPgnNodes, treeToPgn, type ParsedPgn } from '@/lib/pgn';
 import type { MoveQualityBand } from '@/lib/move-quality';
@@ -27,8 +27,8 @@ const NO_ARROWS: BoardArrow[] = [];
 
 export interface AnalysisBoardView {
   orientation: 'white' | 'black';
-  lightSquare: string;
-  darkSquare: string;
+  
+  look: ReturnType<typeof useBoardLook>;
   showNotation: boolean;
   
   arrows: BoardArrow[];
@@ -55,7 +55,7 @@ export function useAnalysisScreen(): AnalysisScreen {
   const search = useSearch();
   const [, navigate] = useLocation();
   const { prefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
+  const look = useBoardLook();
 
   
   
@@ -122,8 +122,7 @@ export function useAnalysisScreen(): AnalysisScreen {
   return {
     board: {
       orientation: flipped ? oppositeOrientation(prefs.boardOrientation) : prefs.boardOrientation,
-      lightSquare: theme.light,
-      darkSquare: theme.dark,
+      look,
       showNotation: prefs.showNotation,
       arrows,
       arrowsOn: engine.settings.showArrows,

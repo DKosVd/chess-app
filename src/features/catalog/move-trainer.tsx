@@ -5,7 +5,7 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { BOARD_THEMES } from '@/features/board-prefs/constants';
+import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { PositionNotice } from '@/features/session/position-player';
 import type { CourseLine } from '@/features/catalog/course-line';
@@ -109,7 +109,7 @@ function MoveTrainerBody({
 }) {
   const trainer = useMoveTrainer(line, onComplete);
   const { prefs } = useBoardPrefs();
-  const theme = BOARD_THEMES[prefs.themeId];
+  const look = useBoardLook();
   
   const flip = useBoardFlip();
 
@@ -127,8 +127,7 @@ function MoveTrainerBody({
           
           orientation={orientationForSide(trainer.userColor, flip.flipped)}
           squareStyles={trainer.squareStyles}
-          lightSquare={theme.light}
-          darkSquare={theme.dark}
+          look={look}
           showNotation={prefs.showNotation}
           onPieceDrop={trainer.makeDrop}
           onSquareClick={trainer.selectSquare}

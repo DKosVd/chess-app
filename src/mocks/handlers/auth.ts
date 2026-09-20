@@ -45,7 +45,17 @@ export function resetAuthState(): void {
 }
 
 function defaultBoardSettings(): BoardSettingsDto {
-  return { boardTheme: 1, pieceSet: 1, flipBoard: false, showCoordinates: true };
+  return {
+    boardTheme: 1,
+    pieceSet: 1,
+    flipBoard: false,
+    showCoordinates: true,
+    cellPalette: 1,
+    activeColor: 1,
+    dotColor: 2,
+    pieceShadow: 0,
+    pieceScale: 100,
+  };
 }
 
 function userStore(): MockUser[] {

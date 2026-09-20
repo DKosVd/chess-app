@@ -144,4 +144,11 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  
+  [data-board] [data-piece] > svg {
+    transform: scale(var(--board-piece-scale, 1));
+    transform-origin: center;
+    filter: var(--board-piece-shadow, none);
+  }
 }
