@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
-import { turnOf } from '@/features/board/chess-utils';
+import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import type { SolutionLine } from '@/features/board/solution';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
@@ -151,7 +151,9 @@ export function SolutionBoardBody({
       board={
         <InteractiveBoard
           fen={fen}
-          orientation={prefs.boardOrientation}
+          
+          
+          orientation={orientationForSide(turnOf(line.fen), prefs.boardOrientation)}
           squareStyles={squareStyles}
           lightSquare={theme.light}
           darkSquare={theme.dark}

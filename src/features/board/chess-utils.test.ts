@@ -7,6 +7,8 @@ import {
   legalTargets,
   needsPromotion,
   normalizeFen,
+  oppositeOrientation,
+  orientationForSide,
   parseUci,
   play,
   playOn,
@@ -173,5 +175,23 @@ describe('Доска: FEN и цели', () => {
     expect(kingInCheckSquare(START)).toBeNull();
     
     expect(kingInCheckSquare('мусор')).toBeNull();
+  });
+});
+
+describe('Доска: ориентация', () => {
+  it('сторона задачи внизу, настройка «перевёрнутая» — наоборот', () => {
+    
+    expect(orientationForSide('w', 'white')).toBe('white');
+    expect(orientationForSide('b', 'white')).toBe('black');
+
+    
+    expect(orientationForSide('w', 'black')).toBe('black');
+    expect(orientationForSide('b', 'black')).toBe('white');
+  });
+
+  it('переворот — это всегда противоположная сторона', () => {
+    
+    expect(oppositeOrientation('white')).toBe('black');
+    expect(oppositeOrientation('black')).toBe('white');
   });
 });

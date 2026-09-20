@@ -42,13 +42,28 @@ export const NOTATION: {
 
 export const HIGHLIGHT = {
   
-  selected: 'rgba(79, 124, 255, 0.38)',
+  selected: 'rgba(79, 124, 255, 0.45)',
   
-  target: 'rgba(15, 138, 95, 0.45)',
+  target: 'rgba(15, 138, 95, 0.5)',
   
-  dot: 'rgba(15, 138, 95, 0.55)',
+  dot: 'rgba(15, 138, 95, 0.7)',
+  
+  dragging: 'rgba(79, 124, 255, 0.35)',
   
   check: 'rgba(207, 59, 50, 0.85)',
+} as const;
+
+
+export const DROP_SQUARE_STYLE: CSSProperties = { backgroundColor: HIGHLIGHT.dragging };
+
+
+export const HINT = {
+  
+  piece: 'rgba(238, 242, 246, 0.55)',
+  
+  moveFrom: 'rgba(127, 167, 220, 0.7)',
+  
+  moveTo: 'rgba(83, 179, 131, 0.8)',
 } as const;
 
 

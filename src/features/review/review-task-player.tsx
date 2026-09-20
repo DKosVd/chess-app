@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
-import { turnOf } from '@/features/board/chess-utils';
+import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import type { SolutionLine } from '@/features/board/solution';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
@@ -60,7 +60,8 @@ function ReviewTaskBoard({
       board={
         <InteractiveBoard
           fen={solver.fen}
-          orientation={prefs.boardOrientation}
+          
+          orientation={orientationForSide(turnOf(line.fen), prefs.boardOrientation)}
           squareStyles={solver.squareStyles}
           lightSquare={theme.light}
           darkSquare={theme.dark}

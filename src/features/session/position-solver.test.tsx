@@ -128,8 +128,8 @@ describe('Сессия: решение по дереву', () => {
     });
 
     
-    expect(firstHint).toBe('e2');
-    expect(result.current.pieceHint).toBe('e2');
+    expect(firstHint).toEqual(['d2', 'e2']);
+    expect(result.current.pieceHint).toEqual(['d2', 'e2']);
 
     
     act(() => {
@@ -147,6 +147,50 @@ describe('Сессия: решение по дереву', () => {
       attemptCount: 2,
       hadError: false,
     });
+  });
+
+  it('подсказка «фигура» показывает все фигуры с верным ходом', () => {
+    
+    const { result } = solverOf();
+
+    
+    act(() => {
+      result.current.hintPiece();
+    });
+
+    
+    expect(result.current.pieceHint).toEqual(['d2', 'e2']);
+  });
+
+  it('после хода подсказки сбрасываются — и их можно спросить снова', () => {
+    
+    const { result, onFinish } = solverOf();
+    act(() => {
+      result.current.hintPiece();
+    });
+    act(() => {
+      result.current.hintMove();
+    });
+    expect(result.current.pieceHint).toEqual(['d2', 'e2']);
+    expect(result.current.moveHint).toBe('e2e4');
+
+    
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+
+    
+    expect(result.current.pieceHint).toEqual([]);
+    expect(result.current.moveHint).toBeNull();
+
+    
+    act(() => {
+      result.current.hintPiece();
+    });
+
+    
+    expect(result.current.pieceHint).toEqual(['g1']);
+    expect(onFinish).not.toHaveBeenCalled();
   });
 
   it('пропуск завершает позицию ровно один раз', () => {

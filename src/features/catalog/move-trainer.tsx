@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
-import { turnOf } from '@/features/board/chess-utils';
+import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -120,7 +120,8 @@ function MoveTrainerBody({
       board={
         <InteractiveBoard
           fen={trainer.fen}
-          orientation={trainer.userColor === 'b' ? 'black' : 'white'}
+          
+          orientation={orientationForSide(trainer.userColor, prefs.boardOrientation)}
           squareStyles={trainer.squareStyles}
           lightSquare={theme.light}
           darkSquare={theme.dark}

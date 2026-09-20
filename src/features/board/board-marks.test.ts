@@ -13,18 +13,19 @@ import {
 
 
 describe('Рисование: цвет по модификатору', () => {
-  it('без модификатора — базовая роль, с клавишей — своя', () => {
+  it('без модификатора — зелёная метка, с клавишей — своя роль', () => {
     
-    expect(markRoleOf({})).toBe('primary');
-    expect(markRoleOf({ shiftKey: true })).toBe('success');
+    
+    expect(markRoleOf({})).toBe('success');
+    expect(markRoleOf({ shiftKey: true })).toBe('primary');
     expect(markRoleOf({ ctrlKey: true })).toBe('danger');
     expect(markRoleOf({ altKey: true })).toBe('info');
   });
 
   it('Meta не даёт белого круга — белый сливается со светлой клеткой', () => {
     
-    expect(markRoleOf({ metaKey: true })).toBe('primary');
-    expect(markRoleOf({ metaKey: true, shiftKey: true })).toBe('success');
+    expect(markRoleOf({ metaKey: true })).toBe('success');
+    expect(markRoleOf({ metaKey: true, shiftKey: true })).toBe('primary');
   });
 
   it('при нескольких зажатых клавишах роль выбирается по приоритету', () => {

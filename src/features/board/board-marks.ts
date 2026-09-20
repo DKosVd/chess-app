@@ -21,8 +21,8 @@ export interface MarkModifiers {
 export function markRoleOf(modifiers: MarkModifiers): BoardMarkRole {
   if (modifiers.altKey) return 'info';
   if (modifiers.ctrlKey) return 'danger';
-  if (modifiers.shiftKey) return 'success';
-  return 'primary';
+  if (modifiers.shiftKey) return 'primary';
+  return 'success';
 }
 
 

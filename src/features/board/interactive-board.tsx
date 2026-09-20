@@ -8,7 +8,13 @@ import {
 } from 'react-chessboard';
 import { PromotionPicker } from './promotion-picker';
 import { kingInCheckSquare, turnOf, type PromotionPiece, type Side } from './chess-utils';
-import { ARROW_COLORS, BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE, NOTATION } from './constants';
+import {
+  ARROW_COLORS,
+  BOARD_DARK_SQUARE,
+  BOARD_LIGHT_SQUARE,
+  DROP_SQUARE_STYLE,
+  NOTATION,
+} from './constants';
 import { checkSquareStyle, mergeSquareStyles } from './board-marks';
 import { useBoardMarks } from './use-board-marks';
 import { cn } from '@/lib/cn';
@@ -127,6 +133,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       arrows,
       arrowOptions: ARROW_OPTIONS,
+      
+      dropSquareStyle: DROP_SQUARE_STYLE,
       ...squareColors,
       
       darkSquareNotationStyle: NOTATION.onDark,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { PositionResult } from '@/api/session';
 import { parseUci } from '@/features/board/chess-utils';
+import { HINT } from '@/features/board/constants';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 import type { SolutionLine, SolutionNode } from '@/features/board/solution';
@@ -26,14 +27,10 @@ export interface MoveRecord {
 }
 
 
-const HINT_STYLES = {
-  piece: 'rgba(238, 242, 246, 0.55)',
-  moveFrom: 'rgba(127, 167, 220, 0.7)',
-  moveTo: 'rgba(83, 179, 131, 0.8)',
-} as const;
-
-
 const WRONG_REVERT_MS = 900;
+
+
+const NO_HINT_SQUARES: readonly string[] = [];
 
 function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
   return nodes.find((n) => n.uciMove === uci || (n.acceptedAlternatives ?? []).includes(uci));
@@ -43,7 +40,7 @@ function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined
 export function usePositionSolver(line: SolutionLine, onFinish: (attempt: SolvedAttempt) => void) {
   const game = useChessGame(line.fen);
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
-  const [pieceHint, setPieceHint] = useState<string | null>(null);
+  const [pieceHint, setPieceHint] = useState<readonly string[]>(NO_HINT_SQUARES);
   const [moveHint, setMoveHint] = useState<string | null>(null);
 
   const childrenRef = useRef<SolutionNode[]>(line.tree.rootChildren);
@@ -70,6 +67,14 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
 
   const candidates = (): SolutionNode[] => childrenRef.current;
   const hintCandidateUci = (): string | undefined => candidates()[0]?.uciMove;
+
+  
+  const acceptUcis = (): string[] =>
+    candidates().flatMap((node) => [node.uciMove, ...(node.acceptedAlternatives ?? [])]);
+
+  
+  const hintPieceSquares = (): string[] =>
+    [...new Set(acceptUcis().map((uci) => parseUci(uci).from))].sort();
 
   const finish = useCallback(
     (result: PositionResult) => {
@@ -118,6 +123,12 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
       const played = game.play(uci);
       if (!played) return false;
       pathRef.current = [...pathRef.current, node.id];
+      
+      
+      
+      
+      setPieceHint(NO_HINT_SQUARES);
+      setMoveHint(null);
 
       const children = node.children ?? [];
       const replyUci = node.replyUci ?? null;
@@ -145,18 +156,20 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
     onMove: makeMove,
   });
 
+  
   const hintPiece = useCallback(() => {
-    if (finishedRef.current || pieceHintRef.current) return;
+    if (finishedRef.current) return;
     pieceHintRef.current = true;
-    const uci = hintCandidateUci();
-    if (uci) {
-      setPieceHint(parseUci(uci).from);
+    const squares = hintPieceSquares();
+    if (squares.length > 0) {
+      setPieceHint(squares);
       setFeedback('idle');
     }
   }, []);
 
+  
   const hintMove = useCallback(() => {
-    if (finishedRef.current || moveHintRef.current) return;
+    if (finishedRef.current) return;
     moveHintRef.current = true;
     const uci = hintCandidateUci();
     if (uci) setMoveHint(uci);
@@ -178,12 +191,12 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
   
   const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
     const styles: Record<string, CSSProperties> = {};
-    if (pieceHint) {
-      styles[pieceHint] = { boxShadow: `inset 0 0 0 4px ${HINT_STYLES.piece}` };
+    for (const square of pieceHint) {
+      styles[square] = { boxShadow: `inset 0 0 0 4px ${HINT.piece}` };
     }
     if (moveHint) {
-      styles[moveHint.slice(0, 2)] = { boxShadow: `inset 0 0 0 4px ${HINT_STYLES.moveFrom}` };
-      styles[moveHint.slice(2, 4)] = { boxShadow: `inset 0 0 0 4px ${HINT_STYLES.moveTo}` };
+      styles[moveHint.slice(0, 2)] = { boxShadow: `inset 0 0 0 4px ${HINT.moveFrom}` };
+      styles[moveHint.slice(2, 4)] = { boxShadow: `inset 0 0 0 4px ${HINT.moveTo}` };
     }
     return { ...styles, ...input.squareStyles };
   }, [pieceHint, moveHint, input.squareStyles]);

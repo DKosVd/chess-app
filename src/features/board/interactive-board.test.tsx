@@ -97,11 +97,11 @@ describe('Доска: рисование правой кнопкой', () => {
     const cleared = squareLayer('e4').style.boxShadow;
 
     
-    expect(marked).toContain(ARROW_COLORS.success);
-    expect(cleared).not.toContain(ARROW_COLORS.success);
+    expect(marked).toContain(ARROW_COLORS.primary);
+    expect(cleared).not.toContain(ARROW_COLORS.primary);
   });
 
-  it('без модификатора рисует базовым цветом', () => {
+  it('без модификатора рисует зелёным', () => {
     
     render(<InteractiveBoard fen={START_FEN} />);
     const target = square('d5');
@@ -111,27 +111,27 @@ describe('Доска: рисование правой кнопкой', () => {
     fireEvent.contextMenu(target);
 
     
-    expect(squareLayer('d5').style.boxShadow).toContain(ARROW_COLORS.primary);
+    expect(squareLayer('d5').style.boxShadow).toContain(ARROW_COLORS.success);
   });
 
   it('левый клик по доске снимает круги', () => {
     
     render(<InteractiveBoard fen={START_FEN} />);
     fireEvent.contextMenu(square('e4'));
-    expect(squareLayer('e4').style.boxShadow).toContain(ARROW_COLORS.primary);
+    expect(squareLayer('e4').style.boxShadow).toContain(ARROW_COLORS.success);
 
     
     fireEvent.click(square('e2'));
 
     
-    expect(squareLayer('e4').style.boxShadow).not.toContain(ARROW_COLORS.primary);
+    expect(squareLayer('e4').style.boxShadow).not.toContain(ARROW_COLORS.success);
   });
 
   it('после хода старые метки не переезжают на новую позицию', () => {
     
     const { rerender } = render(<InteractiveBoard fen={START_FEN} />);
     fireEvent.contextMenu(square('e4'));
-    expect(squareLayer('e4').style.boxShadow).toContain(ARROW_COLORS.primary);
+    expect(squareLayer('e4').style.boxShadow).toContain(ARROW_COLORS.success);
 
     
     rerender(

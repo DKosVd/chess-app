@@ -46,8 +46,6 @@ export interface DrillSolver {
   
   sideToMove: Side;
   
-  orientation: 'white' | 'black';
-  
   pickCategory: (id: EvalCategoryId) => void;
   
   pickValue: (pa: number) => void;
@@ -90,7 +88,6 @@ export function useDrillSolver(
 
   
   const sideToMove: Side = item.colorToMove ?? turnOf(item.fen ?? '');
-  const orientation: 'white' | 'black' = sideToMove === 'b' ? 'black' : 'white';
   const cardFen = item.fen ?? '';
 
   
@@ -231,7 +228,6 @@ export function useDrillSolver(
     engineAssessment,
     isMoveKind,
     sideToMove,
-    orientation,
     pickCategory,
     pickValue,
   };

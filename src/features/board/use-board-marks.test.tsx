@@ -9,6 +9,16 @@ import { useBoardMarks } from './use-board-marks';
 const FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 describe('Метки доски: стабильность ссылок', () => {
+  it('без предшествующего mouseDown рисует тем же зелёным цветом', () => {
+    
+    const { result } = renderHook(() => useBoardMarks(FEN));
+
+    
+    act(() => result.current.toggleMark('d5'));
+
+    
+    expect(result.current.styles.d5?.boxShadow).toContain(ARROW_COLORS.success);
+  });
   it('без меток отдаёт общий пустой слой и не пересоздаёт его', () => {
     
     const { result, rerender } = renderHook(() => useBoardMarks(FEN));
@@ -29,7 +39,7 @@ describe('Метки доски: стабильность ссылок', () => {
     const painted = result.current.styles;
 
     
-    expect(painted.e4?.boxShadow).toContain(ARROW_COLORS.primary);
+    expect(painted.e4?.boxShadow).toContain(ARROW_COLORS.success);
     rerender();
     expect(result.current.styles).toBe(painted);
 

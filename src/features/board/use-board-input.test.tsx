@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { HIGHLIGHT } from './constants';
 import { useBoardInput } from './use-board-input';
 
 
@@ -133,6 +134,61 @@ describe('Доска: клик-ход', () => {
     expect(result.current.selectedFrom).toBeNull();
   });
 
+  it('вернул фигуру на свою же клетку — это не ход', () => {
+    
+    const { result, onMove } = inputOf();
+    act(() => result.current.selectSquare('e2', 'wP'));
+
+    
+    let accepted = true;
+    act(() => {
+      accepted = result.current.makeDrop('e2', 'e2', 'wP');
+    });
+
+    
+    expect(accepted).toBe(false);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('нелегальный ход не считается ошибкой игрока', () => {
+    
+    const { result, onMove } = inputOf();
+
+    
+    let accepted = true;
+    act(() => {
+      accepted = result.current.makeDrop('e2', 'e1', 'wP');
+    });
+    expect(accepted).toBe(false);
+
+    
+    act(() => {
+      accepted = result.current.makeDrop('e2', 'e5', 'wP');
+    });
+    expect(accepted).toBe(false);
+
+    
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('легальный, но неверный ход политику всё равно достигает', () => {
+    
+    const { result, onMove } = inputOf(START, {
+      onMove: () => false,
+      targetsFor: (from) => (from === 'e2' ? ['e4'] : []),
+    });
+
+    
+    let accepted = true;
+    act(() => {
+      accepted = result.current.makeDrop('d2', 'd4', 'wP');
+    });
+
+    
+    expect(accepted).toBe(false);
+    expect(onMove).toHaveBeenCalledWith('d2', 'd4', undefined);
+  });
+
   it('clearSelection снимает выбор без хода (нужен режимам при пропуске)', () => {
     
     const { result, onMove } = inputOf();
@@ -146,7 +202,7 @@ describe('Доска: клик-ход', () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 
-  it('взятие подсвечивается кольцом, тихий ход — точкой', () => {
+  it('выбор и взятие закрашивают всю клетку, тихий ход — точкой', () => {
     
     const captureFen = 'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
     const { result } = inputOf(captureFen);
@@ -155,9 +211,11 @@ describe('Доска: клик-ход', () => {
     act(() => result.current.selectSquare('e4', 'wP'));
 
     
-    expect(result.current.squareStyles.e4?.boxShadow).toContain('inset');
-    expect(result.current.squareStyles.d5?.boxShadow).toContain('inset');
+    
+    expect(result.current.squareStyles.e4?.backgroundColor).toBe(HIGHLIGHT.selected);
+    expect(result.current.squareStyles.d5?.backgroundColor).toBe(HIGHLIGHT.target);
     expect(result.current.squareStyles.e5?.backgroundImage).toContain('radial-gradient');
+    expect(result.current.squareStyles.e5?.backgroundColor).toBeUndefined();
   });
 });
 

@@ -31,6 +31,23 @@ describe('Каркас доски: метаинформация рядом с д
     expect(layout).toContainElement(boardCell);
   });
 
+  it('меню настроек доски есть у доски всех режимов, кроме разбора с его своим флипом', async () => {
+    
+    await renderApp(ROUTES.analysis, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+
+    
+    expect(screen.queryByRole('button', { name: STR.board.settingsMenu })).toBeNull();
+
+    
+    await renderApp(ROUTES.challenge, { as: 'lite' });
+    await userEvent.setup().click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    const meta = document.querySelector<HTMLElement>('[data-play-meta]');
+    expect(meta).toContainElement(screen.getByRole('button', { name: STR.board.settingsMenu }));
+  });
+
   it('на прогоне челленджа туда же уходит шапка страницы и сам пазл', async () => {
     
     const user = userEvent.setup();

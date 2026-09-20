@@ -9,6 +9,27 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const PAWN_FEN = '8/6P1/8/8/8/8/8/k6K w - - 0 1';
 
 describe('Доска: владелец позиции', () => {
+  it('объект сохраняет ссылку между рендерами (иначе memo-доска не сработает)', () => {
+    
+    const { result, rerender } = renderHook(() => useChessGame(START));
+    const first = result.current;
+
+    
+    rerender();
+
+    
+    
+    expect(result.current).toBe(first);
+
+    
+    act(() => {
+      result.current.play('e2e4');
+    });
+
+    
+    expect(result.current).not.toBe(first);
+  });
+
   it('ход применяется сразу и в состоянии, и в живом инстансе', () => {
     
     const { result } = renderHook(() => useChessGame(START));

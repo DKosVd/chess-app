@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
+import { orientationForSide } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -48,7 +49,8 @@ export function DrillCard({
       board={
         <InteractiveBoard
           fen={solver.fen}
-          orientation={solver.orientation}
+          
+          orientation={orientationForSide(solver.sideToMove, prefs.boardOrientation)}
           squareStyles={solver.squareStyles}
           lightSquare={theme.light}
           darkSquare={theme.dark}

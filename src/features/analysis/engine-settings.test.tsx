@@ -176,6 +176,53 @@ describe('Настройки движка: потоки', () => {
   });
 });
 
+
+function arrowsGroup(): HTMLElement {
+  return screen.getByRole('group', { name: STR.analysisEngine.arrows });
+}
+
+describe('Настройки движка: стрелки', () => {
+  it('по умолчанию стрелки включены', () => {
+    
+    renderSettings();
+
+    
+    const chips = within(arrowsGroup()).getAllByRole('button');
+    expect(chips.map((chip) => chip.textContent)).toEqual([
+      STR.analysisEngine.arrowsOn,
+      STR.analysisEngine.arrowsOff,
+    ]);
+    expect(chips[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTitle(STR.analysisEngine.arrowsHint)).toBeInTheDocument();
+  });
+
+  it('выключение стрелок пишется в настройки', async () => {
+    
+    const user = userEvent.setup();
+    const { onChange } = renderSettings();
+
+    
+    await user.click(
+      within(arrowsGroup()).getByRole('button', {
+        name: `${STR.analysisEngine.arrows}: ${STR.analysisEngine.arrowsOff}`,
+      }),
+    );
+
+    
+    expect(onChange).toHaveBeenCalledWith({ showArrows: false });
+  });
+
+  it('выключенные стрелки видно по активному чипу', () => {
+    
+    renderSettings({ settings: { ...DEFAULT_ANALYSIS_SETTINGS, showArrows: false } });
+
+    
+    const chips = within(arrowsGroup()).getAllByRole('button');
+    expect(chips[0]).toHaveAttribute('aria-pressed', 'false');
+    expect(chips[1]).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
 describe('Настройки движка: строка сборки', () => {
   it('показывает, какой сборкой считаем, с размером и пояснением', () => {
     

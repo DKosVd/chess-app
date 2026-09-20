@@ -12,6 +12,12 @@ export function oppositeOrientation(orientation: BoardOrientation): BoardOrienta
 }
 
 
+export function orientationForSide(side: Side, pref: BoardOrientation): BoardOrientation {
+  const base: BoardOrientation = side === 'b' ? 'black' : 'white';
+  return pref === 'black' ? oppositeOrientation(base) : base;
+}
+
+
 export interface ParsedUci {
   from: string;
   to: string;

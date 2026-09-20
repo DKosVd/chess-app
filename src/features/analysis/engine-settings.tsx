@@ -172,6 +172,21 @@ export function EngineSettings({
         ))}
       </SettingRow>
 
+      <SettingRow label={STR.analysisEngine.arrows} hint={STR.analysisEngine.arrowsHint}>
+        <Chip
+          label={STR.analysisEngine.arrowsOn}
+          name={`${STR.analysisEngine.arrows}: ${STR.analysisEngine.arrowsOn}`}
+          active={settings.showArrows}
+          onClick={() => onChange({ showArrows: true })}
+        />
+        <Chip
+          label={STR.analysisEngine.arrowsOff}
+          name={`${STR.analysisEngine.arrows}: ${STR.analysisEngine.arrowsOff}`}
+          active={!settings.showArrows}
+          onClick={() => onChange({ showArrows: false })}
+        />
+      </SettingRow>
+
       <SettingRow
         label={STR.analysisEngine.threads}
         hint={

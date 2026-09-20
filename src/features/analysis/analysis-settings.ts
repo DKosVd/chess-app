@@ -15,6 +15,8 @@ export interface AnalysisSettings {
   hashMb: number;
   
   threads?: number;
+  
+  showArrows: boolean;
 }
 
 
@@ -34,6 +36,7 @@ export const DEFAULT_ANALYSIS_SETTINGS: AnalysisSettings = {
   movetimeMs: 30_000,
   multiPv: 1,
   hashMb: 16,
+  showArrows: true,
 };
 
 
@@ -58,6 +61,9 @@ export function sanitizeAnalysisSettings(raw: unknown): AnalysisSettings {
     
     
     ...(threads === undefined ? {} : { threads }),
+    
+    
+    showArrows: value.showArrows !== false,
   };
 }
 

@@ -22,6 +22,9 @@ import { useAnalysisMoveQuality } from './use-move-quality';
 import { useAnalysisPosition, type AnalysisPosition } from './use-analysis-position';
 
 
+const NO_ARROWS: BoardArrow[] = [];
+
+
 export interface AnalysisBoardView {
   orientation: 'white' | 'black';
   lightSquare: string;
@@ -29,6 +32,8 @@ export interface AnalysisBoardView {
   showNotation: boolean;
   
   arrows: BoardArrow[];
+  
+  arrowsOn: boolean;
   
   isFlipped: boolean;
   
@@ -106,7 +111,11 @@ export function useAnalysisScreen(): AnalysisScreen {
     onCopyLink: buildShareUrl,
   });
   const engine = useAnalysisEngine(game.fen);
-  const arrows = useAnalysisArrows(engine.evaluation);
+  const lineArrows = useAnalysisArrows(engine.evaluation);
+  
+  
+  
+  const arrows = engine.settings.showArrows ? lineArrows : NO_ARROWS;
   const quality = useAnalysisMoveQuality(nodes, engine.policy);
   useAnalysisKeyboard(game);
 
@@ -117,6 +126,7 @@ export function useAnalysisScreen(): AnalysisScreen {
       darkSquare: theme.dark,
       showNotation: prefs.showNotation,
       arrows,
+      arrowsOn: engine.settings.showArrows,
       isFlipped: flipped,
       flip,
     },

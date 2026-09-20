@@ -15,6 +15,8 @@ import { useProfileStore } from '@/features/profile/profile-store';
 export function useBoardPrefs(): {
   prefs: BoardPrefs;
   loading: boolean;
+  
+  canSave: boolean;
   setPrefs: (patch: Partial<BoardPrefs>) => void;
 } {
   const userId = useAuthStore((s) => s.user?.id ?? null);
@@ -46,5 +48,5 @@ export function useBoardPrefs(): {
     [userId, profile, patchBoardSettings, mutate],
   );
 
-  return { prefs, loading: false, setPrefs };
+  return { prefs, loading: false, canSave: userId !== null && profile !== null, setPrefs };
 }

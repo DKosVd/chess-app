@@ -43,4 +43,15 @@ describe('Настройки анализа: фильтр хранилища', (
       threads: 4,
     });
   });
+
+  it('стрелки включены по умолчанию и выключаются только явным false', () => {
+    
+    const withoutArrows = sanitizeAnalysisSettings({ hashMb: 32 });
+
+    
+    expect(withoutArrows.showArrows).toBe(true);
+    
+    expect(sanitizeAnalysisSettings({ showArrows: false }).showArrows).toBe(false);
+    expect(sanitizeAnalysisSettings({ showArrows: 'нет' }).showArrows).toBe(true);
+  });
 });

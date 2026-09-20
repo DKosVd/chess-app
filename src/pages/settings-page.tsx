@@ -133,10 +133,13 @@ function SettingsBody() {
             <CardTitle>{STR.settings.flipTitle}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex gap-2">
+            <p className="mb-2 text-xs text-ink-3">{STR.settings.flipHint}</p>
+            
+            <div role="group" aria-label={STR.settings.flipTitle} className="flex gap-2">
               <Button
                 type="button"
                 size="sm"
+                aria-pressed={prefs.boardOrientation === 'white'}
                 variant={prefs.boardOrientation === 'white' ? 'default' : 'outline'}
                 onClick={() => setPrefs({ boardOrientation: 'white' })}
               >
@@ -145,6 +148,7 @@ function SettingsBody() {
               <Button
                 type="button"
                 size="sm"
+                aria-pressed={prefs.boardOrientation === 'black'}
                 variant={prefs.boardOrientation === 'black' ? 'default' : 'outline'}
                 onClick={() => setPrefs({ boardOrientation: 'black' })}
               >

@@ -31,7 +31,10 @@ export function useBoardMarks(fen: string): BoardMarksState {
   });
   
   
-  const roleRef = useRef<BoardMarkRole>('primary');
+  
+  
+  
+  const roleRef = useRef<BoardMarkRole>('success');
 
   const marks = state.fen === fen ? state.marks : NO_MARKS;
 

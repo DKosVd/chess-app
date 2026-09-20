@@ -133,20 +133,39 @@ export function useChessGame(
   const game = gameRef.current!;
   const moveHistory = useMemo(() => game.history({ verbose: true }), [game, fen]);
   const sanHistory = useMemo(() => moveHistory.map((move) => move.san), [moveHistory]);
+  const turn = turnOf(fen);
 
-  return {
-    fen,
-    turn: turnOf(fen),
-    sanHistory,
-    moveHistory,
-    tryMove,
-    play,
-    currentFen,
-    currentSans,
-    setPosition,
-    setLine,
-    truncateTo,
-    legalTargetsFrom,
-    pieceAt,
-  };
+  
+  return useMemo(
+    () => ({
+      fen,
+      turn,
+      sanHistory,
+      moveHistory,
+      tryMove,
+      play,
+      currentFen,
+      currentSans,
+      setPosition,
+      setLine,
+      truncateTo,
+      legalTargetsFrom,
+      pieceAt,
+    }),
+    [
+      fen,
+      turn,
+      sanHistory,
+      moveHistory,
+      tryMove,
+      play,
+      currentFen,
+      currentSans,
+      setPosition,
+      setLine,
+      truncateTo,
+      legalTargetsFrom,
+      pieceAt,
+    ],
+  );
 }

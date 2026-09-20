@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BoardSettingsMenu } from './board-settings-menu';
 import type { Side } from './chess-utils';
 import { TurnHint } from './turn-hint';
 import { cn } from '@/lib/cn';
@@ -21,6 +22,7 @@ export function BoardLayout({
   turn,
   board,
   panel,
+  settingsMenu = true,
   className,
 }: {
   
@@ -31,6 +33,8 @@ export function BoardLayout({
   board: ReactNode;
   
   panel: ReactNode;
+  
+  settingsMenu?: boolean;
   className?: string;
 }) {
   return (
@@ -46,7 +50,11 @@ export function BoardLayout({
     >
       {header || turn ? (
         <div data-play-meta="" className={SIDE_CELL}>
-          {header}
+          
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">{header}</div>
+            {settingsMenu ? <BoardSettingsMenu /> : null}
+          </div>
           {turn ? <TurnHint turn={turn} /> : null}
         </div>
       ) : null}

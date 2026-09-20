@@ -104,8 +104,16 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
     (from: string, to: string, pieceType: string): boolean => {
       if (!to) return false;
       
+      if (to === from) return false;
+      
       
       if (pieceType !== '' && pieceType[0] !== turn) return false;
+      
+      
+      
+      
+      
+      if (!legalTargets(fen, from).includes(to)) return false;
       
       
       if (needsPromotion(fen, from, to)) {
@@ -139,13 +147,17 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
   const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
     const styles: Record<string, CSSProperties> = {};
     if (selectedFrom) {
-      styles[selectedFrom] = { boxShadow: `inset 0 0 0 4px ${HIGHLIGHT.selected}` };
+      
+      
+      
+      styles[selectedFrom] = { backgroundColor: HIGHLIGHT.selected };
     }
     for (const target of targets) {
       if (target === selectedFrom) continue;
       
+      
       if (targetKinds[target] === 'capture') {
-        styles[target] = { boxShadow: `inset 0 0 0 3px ${HIGHLIGHT.target}` };
+        styles[target] = { backgroundColor: HIGHLIGHT.target };
       } else {
         styles[target] = {
           backgroundImage: `radial-gradient(circle, ${HIGHLIGHT.dot} 0 18%, transparent 22%)`,

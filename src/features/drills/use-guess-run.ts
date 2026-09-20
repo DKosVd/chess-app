@@ -36,8 +36,6 @@ export type GuessStatus = 'ready' | 'analyzing' | 'finished' | 'unsupported' | '
 export interface GuessRun {
   fen: string;
   
-  orientation: 'white' | 'black';
-  
   playerColor: 'w' | 'b';
   squareStyles: Record<string, CSSProperties>;
   makeDrop: (from: string, to: string, pieceType: string) => boolean;
@@ -82,7 +80,6 @@ export function useGuessRun(
     if (item.colorToMove === 'w' || item.colorToMove === 'b') return item.colorToMove;
     return startPly % 2 === 0 ? 'w' : 'b';
   }, [item.colorToMove, startPly]);
-  const orientation: 'white' | 'black' = playerColor === 'w' ? 'white' : 'black';
 
   const game = useChessGame(startFenOf(plies, startPly));
   const [moveIndex, setMoveIndex] = useState(0);
@@ -373,7 +370,6 @@ export function useGuessRun(
 
   return {
     fen: game.fen,
-    orientation,
     playerColor,
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,

@@ -2,7 +2,7 @@ import { useCallback, useEffect, type ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
-import { turnOf } from '@/features/board/chess-utils';
+import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -77,7 +77,8 @@ function DrillGuessBody({
           <>
             <InteractiveBoard
               fen={run.fen}
-              orientation={run.orientation}
+              
+              orientation={orientationForSide(run.playerColor, prefs.boardOrientation)}
               squareStyles={run.squareStyles}
               lightSquare={theme.light}
               darkSquare={theme.dark}

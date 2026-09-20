@@ -5,7 +5,7 @@ import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import { BoardLayout } from '@/features/board/board-layout';
-import { turnOf } from '@/features/board/chess-utils';
+import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -312,13 +312,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
   
-  const userAtBottom: 'white' | 'black' = turnOf(line.fen) === 'b' ? 'black' : 'white';
-  const orientation: 'white' | 'black' =
-    prefs.boardOrientation === 'black'
-      ? userAtBottom === 'black'
-        ? 'white'
-        : 'black'
-      : userAtBottom;
+  
+  const orientation = orientationForSide(turnOf(line.fen), prefs.boardOrientation);
 
   const solved = phase === 'solved';
   const failed = phase === 'failed';
