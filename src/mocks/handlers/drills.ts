@@ -2,8 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import {
-  DRILL_OPENING_QUERY_PARAM,
-  DRILL_PLAYER_QUERY_PARAM,
+  DRILL_QUERY_PARAM,
   STORM_DRILL_KINDS,
   type DrillAttemptBody,
   type DrillKind,
@@ -70,10 +69,7 @@ export const drillHandlers = [
     }
 
     
-    const filter = {
-      opening: filterValue(searchParams.get(DRILL_OPENING_QUERY_PARAM)),
-      player: filterValue(searchParams.get(DRILL_PLAYER_QUERY_PARAM)),
-    };
+    const filter = { q: filterValue(searchParams.get(DRILL_QUERY_PARAM)) };
 
     const data = nextDrills(userId, kind, mode, filter);
     if (!data) return jsonError(HTTP_STATUS.NOT_FOUND, 'Pool empty');

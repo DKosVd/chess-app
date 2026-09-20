@@ -5,8 +5,9 @@ import { RouteLoading } from '@/components/route-loading';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
+import { useAuth } from '@/features/auth/use-auth';
 import { STR } from '@/ui/strings';
-import { drillKindHref, GUESS_DRILL_KIND } from './constants';
+import { GUESS_DRILL_KIND, drillKindHref, drillRunHref } from './constants';
 import { DrillGuess } from './drill-guess';
 import { DrillNotice } from './drill-notice';
 import { DrillSingle } from './drill-single-runner';
@@ -15,7 +16,7 @@ import { useDrillRound } from './use-drill-round';
 import { drillNextQueryOptions } from './queries';
 
 
-function DrillRunnerHeader({ kind }: { kind: DrillKind }) {
+function DrillRunnerHeader({ kind, filter }: { kind: DrillKind; filter: DrillFilter }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="max-w-xl">
@@ -24,6 +25,12 @@ function DrillRunnerHeader({ kind }: { kind: DrillKind }) {
           {STR.drills.kinds[kind]}
         </h1>
         <p className="mt-1.5 max-w-[68ch] text-sm text-ink-2">{STR.drills.kindHints[kind]}</p>
+        
+        {filter.q ? (
+          <p className="mt-1.5 text-[13px] text-ink-2">
+            {STR.drills.filterLabel}: <span className="font-medium text-ink">{filter.q}</span>
+          </p>
+        ) : null}
       </div>
       <Link
         href={drillKindHref(kind)}
@@ -48,7 +55,8 @@ function DrillRunnerBody({
   
   header: ReactNode;
 }) {
-  const query = useQuery(drillNextQueryOptions(kind, mode, filter));
+  const { user } = useAuth();
+  const query = useQuery(drillNextQueryOptions(user?.id, kind, mode, filter));
   
   
   const { round, nextRound } = useDrillRound();
@@ -60,10 +68,22 @@ function DrillRunnerBody({
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <DrillNotice
-          text={empty ? STR.drills.empty : STR.drills.errorLoad}
-          onRetry={empty ? undefined : () => void query.refetch()}
-        />
+        {empty && filter.q ? (
+          
+          
+          <DrillNotice
+            text={`${STR.drills.emptyFiltered} «${filter.q}»`}
+            action={{
+              href: drillRunHref(kind, mode),
+              label: STR.drills.filterWiden,
+            }}
+          />
+        ) : (
+          <DrillNotice
+            text={empty ? STR.drills.empty : STR.drills.errorLoad}
+            onRetry={empty ? undefined : () => void query.refetch()}
+          />
+        )}
       </div>
     );
   }
@@ -73,7 +93,12 @@ function DrillRunnerBody({
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <DrillNotice text={STR.drills.empty} />
+        <DrillNotice
+          text={filter.q ? `${STR.drills.emptyFiltered} «${filter.q}»` : STR.drills.empty}
+          action={
+            filter.q ? { href: drillRunHref(kind, mode), label: STR.drills.filterWiden } : undefined
+          }
+        />
       </div>
     );
   }
@@ -131,7 +156,7 @@ export function DrillRunner({
       kind={kind}
       mode={mode}
       filter={filter}
-      header={<DrillRunnerHeader kind={kind} />}
+      header={<DrillRunnerHeader kind={kind} filter={filter} />}
     />
   );
 }

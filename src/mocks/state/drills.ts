@@ -150,17 +150,17 @@ export function nextDrills(
 
 
 function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
-  const opening = filter.opening?.toLowerCase();
-  const player = filter.player?.toLowerCase();
-  if (opening) {
-    const haystack = `${item.game?.opening ?? ''} ${item.game?.eco ?? ''}`.toLowerCase();
-    if (!haystack.includes(opening)) return false;
-  }
-  if (player) {
-    const haystack = `${item.game?.white ?? ''} ${item.game?.black ?? ''}`.toLowerCase();
-    if (!haystack.includes(player)) return false;
-  }
-  return true;
+  const words = filter.q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
+  if (words.length === 0) return true;
+  const haystack = [
+    item.game?.opening ?? '',
+    item.game?.eco ?? '',
+    item.game?.white ?? '',
+    item.game?.black ?? '',
+  ]
+    .join(' ')
+    .toLowerCase();
+  return words.every((word) => haystack.includes(word));
 }
 
 

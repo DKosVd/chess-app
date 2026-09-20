@@ -5,15 +5,21 @@ import { drillsApi, type DrillFilter, type DrillKind, type DrillMode } from '@/a
 export const drillKeys = {
   all: ['drills'] as const,
   
-  next: (kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}) =>
-    ['drills', 'next', kind, mode, filter.opening ?? '', filter.player ?? ''] as const,
+  next: (userId: string | undefined, kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}) =>
+    ['drills', 'next', userId ?? 'anon', kind, mode, filter.q ?? ''] as const,
   stormLeaderboard: (kind: DrillKind) => ['drills', 'storm-leaderboard', kind] as const,
 };
 
 
-export function drillNextQueryOptions(kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}) {
+export function drillNextQueryOptions(
+  userId: string | undefined,
+  kind: DrillKind,
+  mode: DrillMode,
+  filter: DrillFilter = {},
+) {
   return queryOptions({
-    queryKey: drillKeys.next(kind, mode, filter),
+    queryKey: drillKeys.next(userId, kind, mode, filter),
+    enabled: Boolean(userId),
     queryFn: () => drillsApi.next(kind, mode, filter),
     staleTime: 0,
     retry: false,

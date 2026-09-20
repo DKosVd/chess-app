@@ -6,7 +6,16 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
-export function DrillNotice({ text, onRetry }: { text: string; onRetry?: () => void }) {
+export function DrillNotice({
+  text,
+  onRetry,
+  action,
+}: {
+  text: string;
+  onRetry?: () => void;
+  
+  action?: { href: string; label: string };
+}) {
   return (
     <Card className="max-w-lg">
       <CardHeader>
@@ -19,6 +28,14 @@ export function DrillNotice({ text, onRetry }: { text: string; onRetry?: () => v
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>
               {STR.common.retry}
             </Button>
+          ) : null}
+          {action ? (
+            <Link
+              href={action.href}
+              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+            >
+              {action.label}
+            </Link>
           ) : null}
           <Link
             href={ROUTES.trainingRoom}

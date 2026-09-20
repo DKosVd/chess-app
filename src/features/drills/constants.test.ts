@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { drillKindPath } from '@/api/drills';
 import {
+  DRILL_FILTER_MAX_LENGTH,
   canStorm,
   drillKindHref,
   drillRunHref,
+  normalizeDrillQuery,
   parseDrillFilter,
   parseDrillKind,
   parseDrillMode,
@@ -64,23 +66,42 @@ describe('Дриллы: фильтр пула в адресе', () => {
     expect(drillRunHref('INTUITION', 'single')).toBe('/drills/intuition/run?drillMode=single');
   });
 
-  it('оба поля фильтра уносятся в ссылку и возвращаются из неё', () => {
+  it('фильтр уносится в ссылку и возвращается из неё', () => {
     
-    const filter = { opening: 'итальянская', player: 'Алехин' };
+    const filter = { q: 'славянская карлсен' };
 
     
     const href = drillRunHref('GUESS', 'single', filter);
     const parsed = parseDrillFilter(href.slice(href.indexOf('?')));
 
     
+    expect(href.startsWith('/drills/guess/run?')).toBe(true);
     expect(parsed).toEqual(filter);
   });
 
-  it('пробелы и пустые значения — это «фильтра нет»', () => {
-    expect(parseDrillFilter('?opening=%20%20&player=')).toEqual({
-      opening: undefined,
-      player: undefined,
-    });
-    expect(parseDrillFilter('?player=+Карпов+')).toEqual({ opening: undefined, player: 'Карпов' });
+  it('пробелы и пустое значение — это «фильтра нет»', () => {
+    expect(parseDrillFilter('?q=%20%20')).toEqual({ q: undefined });
+    expect(parseDrillFilter('?q=+Карпов+')).toEqual({ q: 'Карпов' });
+    
+    expect(parseDrillFilter('?opening=итальянская&player=Алехин')).toEqual({ q: undefined });
+  });
+
+  it('строка нормализуется: края и двойные пробелы не создают разных ссылок', () => {
+    
+    expect(normalizeDrillQuery('  QGD   Карпов ')).toBe('QGD Карпов');
+    expect(normalizeDrillQuery(' '.repeat(5))).toBeUndefined();
+    expect(drillRunHref('INTUITION', 'single', { q: '  QGD  ' })).toBe(
+      drillRunHref('INTUITION', 'single', { q: 'QGD' }),
+    );
+  });
+
+  it('слишком длинный фильтр обрезается до предела', () => {
+    
+    const raw = 'а'.repeat(DRILL_FILTER_MAX_LENGTH + 20);
+
+    
+    expect(normalizeDrillQuery(raw)).toHaveLength(DRILL_FILTER_MAX_LENGTH);
+    const href = drillRunHref('INTUITION', 'single', { q: raw });
+    expect(parseDrillFilter(href.slice(href.indexOf('?'))).q).toHaveLength(DRILL_FILTER_MAX_LENGTH);
   });
 });

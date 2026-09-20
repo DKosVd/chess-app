@@ -7,12 +7,21 @@ import type { DrillKind } from '@/api/drills';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { drillRunHref, IMPLEMENTED_DRILL_MODES, parseDrillKind } from '@/features/drills/constants';
+import {
+  DRILL_FILTER_MAX_LENGTH,
+  IMPLEMENTED_DRILL_MODES,
+  drillRunHref,
+  parseDrillKind,
+} from '@/features/drills/constants';
 import { DrillNotice } from '@/features/drills/drill-notice';
 import type { DrillSettingId } from '@/features/drills/drill-settings';
 import { useDrillSetup } from '@/features/drills/use-drill-setup';
 
 
+
+
+const FILTER_INPUT_ID = 'drill-filter';
+const FILTER_HINT_ID = 'drill-filter-hint';
 
 
 function DrillKindHeader({ kind }: { kind: DrillKind }) {
@@ -49,10 +58,8 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
     axis,
     settings,
     showModes,
-    opening,
-    setOpening,
-    player,
-    setPlayer,
+    query,
+    setQuery,
     filter,
     hasFilter,
     clearFilter,
@@ -129,39 +136,41 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
         ) : null}
 
         
-        <div className="flex flex-col gap-2.5">
-          <p className="text-sm font-medium text-ink">{STR.drills.filterLabel}</p>
-          <div className="flex flex-wrap gap-3">
-            <label className="flex flex-col gap-1.5 text-xs text-ink-3">
-              {STR.drills.filterOpening}
-              <Input
-                value={opening}
-                onChange={(event) => setOpening(event.target.value)}
-                placeholder={STR.drills.filterOpeningPlaceholder}
-                className="w-56"
-              />
-            </label>
-            <label className="flex flex-col gap-1.5 text-xs text-ink-3">
-              {STR.drills.filterPlayer}
-              <Input
-                value={player}
-                onChange={(event) => setPlayer(event.target.value)}
-                placeholder={STR.drills.filterPlayerPlaceholder}
-                className="w-56"
-              />
-            </label>
-          </div>
-          <p className="text-xs text-ink-3">{STR.drills.filterHint}</p>
+        <form
+          className="flex flex-col gap-2.5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            navigate(drillRunHref(kind, mode, filter));
+          }}
+        >
+          <label htmlFor={FILTER_INPUT_ID} className="text-sm font-medium text-ink">
+            {STR.drills.filterLabel}
+          </label>
+          <Input
+            id={FILTER_INPUT_ID}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={STR.drills.filterPlaceholder}
+            maxLength={DRILL_FILTER_MAX_LENGTH}
+            autoComplete="off"
+            spellCheck={false}
+            aria-describedby={FILTER_HINT_ID}
+            className="w-full max-w-md"
+          />
+          <p id={FILTER_HINT_ID} className="max-w-md text-xs text-ink-2">
+            {STR.drills.filterHint}
+          </p>
           {hasFilter ? (
             <button
               type="button"
               onClick={clearFilter}
-              className="self-start text-xs text-ink-3 transition-colors hover:text-ink"
+              className="self-start text-xs text-ink-2 transition-colors hover:text-ink"
             >
               {STR.drills.filterClear}
             </button>
           ) : null}
-        </div>
+        </form>
 
         <div className="flex items-center gap-3">
           <Button type="button" onClick={() => navigate(drillRunHref(kind, mode, filter))}>

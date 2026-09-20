@@ -253,26 +253,39 @@ describe('Дриллы: хаб', () => {
 describe('Дриллы: фильтр пула', () => {
   
   
-  const KARPOV = /Карпов/;
+  
+  
+  const KARPOV = /Карпов, Анатолий/;
 
-  it('фильтр игрока приводит карточку именно этой партии', async () => {
+  it('фильтр приводит карточку именно этой партии', async () => {
     
-    await renderApp(drillRunHref('INTUITION', 'single', { player: 'Карпов' }));
+    await renderApp(drillRunHref('INTUITION', 'single', { q: 'Карпов' }));
     await waitForBoard();
+
+    
+    expect(screen.getByText(STR.drills.filterLabel, { exact: false })).toHaveTextContent('Карпов');
 
     
     expect(screen.getByText(KARPOV)).toBeInTheDocument();
     expect(screen.queryByText(/Алехин/)).not.toBeInTheDocument();
   });
 
-  it('экране типа оба поля фильтра доезжают до прогона', async () => {
+  it('в одном поле сходятся и открытие, и игрок', async () => {
+    
+    await renderApp(drillRunHref('INTUITION', 'single', { q: 'QGD Карпов' }));
+    await waitForBoard();
+
+    
+    expect(screen.getByText(KARPOV)).toBeInTheDocument();
+  });
+
+  it('поле фильтра на экране типа доезжает до прогона', async () => {
     
     const user = userEvent.setup();
     await renderApp(drillKindHref('INTUITION'));
 
     
-    await user.type(await screen.findByLabelText(STR.drills.filterOpening), 'QGD');
-    await user.type(screen.getByLabelText(STR.drills.filterPlayer), 'Карпов');
+    await user.type(await screen.findByLabelText(STR.drills.filterLabel), 'QGD Карпов');
     await user.click(screen.getByRole('button', { name: STR.drills.start }));
     await waitForBoard();
 
@@ -280,11 +293,32 @@ describe('Дриллы: фильтр пула', () => {
     expect(screen.getByText(KARPOV)).toBeInTheDocument();
   });
 
-  it('когда под фильтр ничего не подходит — «пул пройден», а не пустая доска', async () => {
+  it('фильтр из адреса виден в поле: возврат на экран типа не теряет строку', async () => {
     
-    await renderApp(drillRunHref('INTUITION', 'single', { opening: 'такого дебюта нет' }));
+    await renderApp(`${drillKindHref('INTUITION')}?q=QGD`);
 
     
-    expect(await screen.findByText(STR.drills.empty)).toBeInTheDocument();
+    expect(await screen.findByLabelText(STR.drills.filterLabel)).toHaveValue('QGD');
+  });
+
+  it('фильтр из адреса виден в поле: возврат на экран типа не теряет строку', async () => {
+    
+    await renderApp(`${drillKindHref('INTUITION')}?q=QGD`);
+
+    
+    expect(await screen.findByLabelText(STR.drills.filterLabel)).toHaveValue('QGD');
+  });
+
+  it('когда под фильтр ничего не подходит — говорим про фильтр, а не «пул пройден»', async () => {
+    
+    await renderApp(drillRunHref('INTUITION', 'single', { q: 'такого дебюта нет' }));
+
+    
+    
+    expect(
+      await screen.findByText(`${STR.drills.emptyFiltered} «такого дебюта нет»`),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.empty)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.drills.filterWiden })).toBeInTheDocument();
   });
 });

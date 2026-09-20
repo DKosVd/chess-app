@@ -12,14 +12,11 @@ export type DrillMode = 'single' | 'storm';
 
 export interface DrillFilter {
   
-  opening?: string;
-  
-  player?: string;
+  q?: string;
 }
 
 
-export const DRILL_OPENING_QUERY_PARAM = 'opening';
-export const DRILL_PLAYER_QUERY_PARAM = 'player';
+export const DRILL_QUERY_PARAM = 'q';
 
 
 export function drillKindPath(kind: DrillKind): string {
@@ -155,8 +152,7 @@ export const drillsApi = {
   ): Promise<DrillNextResponse> {
     
     const params = new URLSearchParams({ mode });
-    if (filter.opening) params.set(DRILL_OPENING_QUERY_PARAM, filter.opening);
-    if (filter.player) params.set(DRILL_PLAYER_QUERY_PARAM, filter.player);
+    if (filter.q) params.set(DRILL_QUERY_PARAM, filter.q);
     return request<DrillNextResponse>(`/drills/${drillKindPath(kind)}/next?${params.toString()}`);
   },
 

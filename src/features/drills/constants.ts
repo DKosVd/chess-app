@@ -1,6 +1,5 @@
 import {
-  DRILL_OPENING_QUERY_PARAM,
-  DRILL_PLAYER_QUERY_PARAM,
+  DRILL_QUERY_PARAM,
   STORM_DRILL_KINDS,
   drillKindPath,
   type DrillFilter,
@@ -208,17 +207,24 @@ export function blankToUndefined(value: string | null | undefined): string | und
 }
 
 
+export const DRILL_FILTER_MAX_LENGTH = 60;
+
+
+export function normalizeDrillQuery(value: string | null | undefined): string | undefined {
+  const normalized = blankToUndefined(value?.replace(/\s+/g, ' '));
+  if (!normalized) return undefined;
+  return normalized.slice(0, DRILL_FILTER_MAX_LENGTH).trim() || undefined;
+}
+
+
 export function hasDrillFilter(filter: DrillFilter): boolean {
-  return Boolean(filter.opening || filter.player);
+  return Boolean(filter.q);
 }
 
 
 export function parseDrillFilter(search: string): DrillFilter {
   const params = new URLSearchParams(search);
-  return {
-    opening: blankToUndefined(params.get(DRILL_OPENING_QUERY_PARAM)),
-    player: blankToUndefined(params.get(DRILL_PLAYER_QUERY_PARAM)),
-  };
+  return { q: normalizeDrillQuery(params.get(DRILL_QUERY_PARAM)) };
 }
 
 
@@ -229,8 +235,9 @@ export function drillKindHref(kind: DrillKind): string {
 
 export function drillRunHref(kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}): string {
   const params = new URLSearchParams({ [DRILL_MODE_QUERY_PARAM]: mode });
-  if (filter.opening) params.set(DRILL_OPENING_QUERY_PARAM, filter.opening);
-  if (filter.player) params.set(DRILL_PLAYER_QUERY_PARAM, filter.player);
+  
+  const query = normalizeDrillQuery(filter.q);
+  if (query) params.set(DRILL_QUERY_PARAM, query);
   return `${ROUTES.drillRun.replace(':kind', drillKindPath(kind))}?${params.toString()}`;
 }
 
