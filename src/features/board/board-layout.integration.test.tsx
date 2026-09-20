@@ -6,7 +6,37 @@ import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
 
+
+function cell(selector: string): HTMLElement {
+  const element = document.querySelector<HTMLElement>(selector);
+  if (!element) throw new Error(`Ячейки ${selector} нет в каркасе`);
+  return element;
+}
+
 describe('Каркас доски: метаинформация рядом с доской', () => {
+  it('на странице настроек доска — отдельный столбец, а заголовок и настройки — справа', async () => {
+    
+    await renderApp(ROUTES.settings, { as: 'lite' });
+    const heading = await screen.findByRole('heading', { name: STR.settings.title });
+
+    
+    const layout = cell('[data-play-layout]');
+    const meta = cell('[data-play-meta]');
+    const boardCell = cell('[data-play-board]');
+    expect(boardCell.querySelector('[data-board]')).not.toBeNull();
+    expect(meta).not.toContainElement(boardCell);
+    expect(boardCell).not.toContainElement(meta);
+
+    
+    
+    expect(boardCell).not.toContainElement(heading);
+    expect(boardCell).not.toContainElement(screen.getByText(STR.settings.themeTitle));
+    expect(layout).toContainElement(screen.getByText(STR.settings.themeTitle));
+
+    
+    expect(meta).toContainElement(heading);
+  });
+
   it('заголовок режима и подсказка о ходе стоят в правой колонке, а не над доской', async () => {
     
     
