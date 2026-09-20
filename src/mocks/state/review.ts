@@ -3,7 +3,13 @@ import { HTTP_STATUS } from '@/constants';
 import { fenToBoardSvg } from '@/lib/fen-svg';
 import type { LearningQueueItem } from '@/api/progress';
 import type { DrillItem, DrillKind } from '@/api/drills';
-import type { ReviewCounts, ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
+import type {
+  ReviewCounts,
+  ReviewFilter,
+  ReviewItem,
+  ReviewKind,
+  ReviewStatus,
+} from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
 import { DEMO_DRILLS } from '@/mocks/data/drills';
 import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
@@ -141,7 +147,7 @@ function playNowFor(r: ReviewRecord): boolean {
   return inQueue && isDue(r);
 }
 
-function toItem(positionId: string, r: ReviewRecord): ReviewItem {
+function toItem(positionId: string, r: ReviewRecord, log = false): ReviewItem {
   const pos = DEMO_POSITIONS.find((p) => p.id === positionId);
   const fen = pos?.fen ?? EMPTY_FEN;
   return {
@@ -168,8 +174,8 @@ function toItem(positionId: string, r: ReviewRecord): ReviewItem {
     difficulty: 1,
     tags: [],
     
-    sourceType: null,
-    sessionType: null,
+    sourceType: log ? 'POSITION' : null,
+    sessionType: log ? 'DAILY_PLAN' : null,
     drillKind: null,
     drillItemId: null,
     result: null,
@@ -222,10 +228,16 @@ function drillLogRows(): ReviewItem[] {
   });
 }
 
+
 function matches(r: ReviewRecord, filter: ReviewFilter): boolean {
   switch (filter) {
     case 'ALL':
+    case 'HISTORY':
       return true;
+    case 'PLAY_NOW':
+      return playNowFor(r);
+    case 'ERRORS':
+      return r.failures > 0;
     case 'DUE':
       return r.reviewStatus === 'DUE';
     case 'LEARNING':
@@ -323,14 +335,26 @@ registerSessionEffect(({ userId, type, attempts }) => {
   if (type === 'REVIEW') applyReviewComplete(userId, attempts);
 });
 
-export function listReviews(userId: string, filter: ReviewFilter = 'ALL'): ReviewItem[] {
+
+function kindMatches(item: ReviewItem, kind: ReviewKind): boolean {
+  if (item.drillKind === kind) return true;
+  if (kind === 'DAILY') return item.sessionType === 'DAILY_PLAN';
+  return item.sessionType === kind;
+}
+
+
+export function listReviews(
+  userId: string,
+  filter: ReviewFilter = 'ALL',
+  kind: ReviewKind | null = null,
+): ReviewItem[] {
   const records = recordsFor(userId);
+  const log = filter === 'ALL' || filter === 'HISTORY';
   const positions = DEMO_POSITION_IDS.filter(
     (id) => id in records && matches(records[id], filter),
-  ).map((id) => toItem(id, records[id]));
-  
-  
-  return filter === 'ALL' ? [...positions, ...drillLogRows()] : positions;
+  ).map((id) => toItem(id, records[id], log));
+  const rows = log ? [...positions, ...drillLogRows()] : positions;
+  return kind ? rows.filter((row) => kindMatches(row, kind)) : rows;
 }
 
 

@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { reviewApi, type ReviewFilter } from '@/api/review';
+import { reviewApi, type ReviewFilter, type ReviewKind } from '@/api/review';
 
 
 export const REVIEW_PAGE_SIZE = 20;
@@ -8,15 +8,20 @@ export const REVIEW_PAGE_SIZE = 20;
 export const reviewKeys = {
   all: ['review'] as const,
   byUser: (userId: string | undefined) => ['review', userId] as const,
-  list: (userId: string | undefined, filter: ReviewFilter, page: number) =>
-    ['review', userId, filter, page] as const,
+  list: (userId: string | undefined, filter: ReviewFilter, page: number, kind: ReviewKind | null) =>
+    ['review', userId, filter, kind, page] as const,
 };
 
 
-export function reviewListQueryOptions(userId: string | undefined, filter: ReviewFilter, page = 1) {
+export function reviewListQueryOptions(
+  userId: string | undefined,
+  filter: ReviewFilter,
+  page = 1,
+  kind: ReviewKind | null = null,
+) {
   return queryOptions({
-    queryKey: reviewKeys.list(userId, filter, page),
-    queryFn: () => reviewApi.list(filter, page, REVIEW_PAGE_SIZE),
+    queryKey: reviewKeys.list(userId, filter, page, kind),
+    queryFn: () => reviewApi.list(filter, page, REVIEW_PAGE_SIZE, kind ?? undefined),
     enabled: Boolean(userId),
     staleTime: 15_000,
     placeholderData: (prev) => prev,

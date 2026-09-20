@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { reviewApi, type ReviewCounts, type ReviewFilter } from '@/api/review';
+import {
+  reviewApi,
+  supportsReviewKind,
+  type ReviewCounts,
+  type ReviewFilter,
+  type ReviewKind,
+} from '@/api/review';
 import { reviewKeys, reviewListQueryOptions, REVIEW_PAGE_SIZE } from './queries';
 
 
@@ -12,8 +18,13 @@ const EMPTY_COUNTS: ReviewCounts = {
   learningCount: 0,
 };
 
-export function useReviewList(filter: ReviewFilter, userId: string | undefined, page = 1) {
-  const itemsQuery = useQuery(reviewListQueryOptions(userId, filter, page));
+export function useReviewList(
+  filter: ReviewFilter,
+  userId: string | undefined,
+  page = 1,
+  kind: ReviewKind | null = null,
+) {
+  const itemsQuery = useQuery(reviewListQueryOptions(userId, filter, page, kind));
 
   return {
     items: itemsQuery.data?.items ?? [],
@@ -57,8 +68,11 @@ export function useReviewFavorite(userId: string | undefined) {
 
 export function useReviewPanel(userId: string | undefined) {
   const [filter, setFilter] = useState<ReviewFilter>('ALL');
+  
+  
+  const [kind, setKind] = useState<ReviewKind | null>(null);
   const [page, setPage] = useState(1);
-  const list = useReviewList(filter, userId, page);
+  const list = useReviewList(filter, userId, page, kind);
   const favourite = useReviewFavorite(userId);
 
   const totalPages = Math.max(1, Math.ceil(list.total / REVIEW_PAGE_SIZE));
@@ -71,6 +85,10 @@ export function useReviewPanel(userId: string | undefined) {
   return {
     filter,
     setFilter: changeFilter,
+    kind,
+    setKind,
+    
+    kindAvailable: supportsReviewKind(filter),
     rows: list.items,
     page,
     totalPages,

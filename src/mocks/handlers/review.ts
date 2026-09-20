@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import type { ReviewFilter } from '@/api/review';
+import { supportsReviewKind, type ReviewFilter, type ReviewKind } from '@/api/review';
 import type { SessionAttempt } from '@/api/session';
 import { ApiError } from '@/lib/api';
 import {
@@ -22,7 +22,10 @@ export const reviewHandlers = [
     const filter = (url.searchParams.get('filter') as ReviewFilter | null) ?? 'ALL';
     const page = Number(url.searchParams.get('page') ?? '1') || 1;
     const pageSize = Math.min(50, Number(url.searchParams.get('pageSize') ?? '20') || 20);
-    const all = listReviews(userId, filter);
+    
+    const requestedKind = url.searchParams.get('kind') as ReviewKind | null;
+    const kind = requestedKind && supportsReviewKind(filter) ? requestedKind : null;
+    const all = listReviews(userId, filter, kind);
     const start = (page - 1) * pageSize;
     return HttpResponse.json({
       items: all.slice(start, start + pageSize),

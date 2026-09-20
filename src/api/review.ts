@@ -8,7 +8,35 @@ import type { Session, SessionAttempt } from '@/api/session';
 export type ReviewStatus = 'NONE' | 'DUE' | 'LEARNING' | 'MASTERED';
 
 
-export type ReviewFilter = 'ALL' | 'DUE' | 'LEARNING' | 'WITH_HELP' | 'MASTERED' | 'FAVORITES';
+export type ReviewFilter =
+  | 'ALL'
+  | 'DUE'
+  | 'LEARNING'
+  | 'PLAY_NOW'
+  | 'ERRORS'
+  | 'HISTORY'
+  | 'WITH_HELP'
+  | 'MASTERED'
+  | 'FAVORITES';
+
+
+export const REVIEW_KINDS = [
+  'EVAL',
+  'GUESS',
+  'QUIET',
+  'INTUITION',
+  'DAILY',
+  'CHALLENGE',
+  'TRAINING_ROOM',
+  'REVIEW',
+] as const;
+
+export type ReviewKind = (typeof REVIEW_KINDS)[number];
+
+
+export function supportsReviewKind(filter: ReviewFilter): boolean {
+  return filter === 'ALL' || filter === 'HISTORY';
+}
 
 
 export type ReviewSourceType = 'POSITION' | 'DRILL';
@@ -74,8 +102,20 @@ export interface ReviewPage extends ReviewCounts {
 
 export const reviewApi = {
   
-  async list(filter: ReviewFilter = 'ALL', page = 1, pageSize = 20): Promise<ReviewPage> {
-    return request<ReviewPage>(`/review?filter=${filter}&page=${page}&pageSize=${pageSize}`);
+  async list(
+    filter: ReviewFilter = 'ALL',
+    page = 1,
+    pageSize = 20,
+    kind?: ReviewKind,
+  ): Promise<ReviewPage> {
+    const params = new URLSearchParams({
+      filter,
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    
+    if (kind && supportsReviewKind(filter)) params.set('kind', kind);
+    return request<ReviewPage>(`/review?${params.toString()}`);
   },
 
   

@@ -7,12 +7,16 @@ import { Figure } from '@/components/ui/figure';
 import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
-import type { ReviewItem, ReviewStatus } from '@/api/review';
+import type { ReviewItem, ReviewKind, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { drillKindHref } from '@/features/drills/constants';
-import { REVIEW_FILTERS, reviewPositionHref } from '@/features/review/constants';
+import {
+  REVIEW_FILTERS,
+  REVIEW_KIND_OPTIONS,
+  reviewPositionHref,
+} from '@/features/review/constants';
 import { ReviewBadgeChip } from '@/features/review/review-badge-chip';
 import { reviewBadge } from '@/features/review/review-badge';
 import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
@@ -200,6 +204,25 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
           </button>
         ))}
       </div>
+
+      
+      {panel.kindAvailable ? (
+        <label className="flex w-fit items-center gap-2 text-sm text-ink-2">
+          {STR.review.kindLabel}
+          <select
+            value={panel.kind ?? ''}
+            onChange={(event) => panel.setKind((event.target.value || null) as ReviewKind | null)}
+            className="rounded-md border border-border-strong bg-surface px-2 py-1.5 text-sm text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+          >
+            <option value="">{STR.review.kindAll}</option>
+            {REVIEW_KIND_OPTIONS.map((kind) => (
+              <option key={kind} value={kind}>
+                {STR.review.kinds[kind]}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
 
       {panel.isLoading ? (
         <p className="text-sm text-ink-2">{STR.common.loading}</p>

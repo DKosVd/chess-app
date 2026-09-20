@@ -1,4 +1,4 @@
-import type { ReviewFilter } from '@/api/review';
+import { REVIEW_KINDS, supportsReviewKind, type ReviewFilter, type ReviewKind } from '@/api/review';
 import { ROUTES } from '@/routes';
 import { NEUTRAL_TONE_CLASS, QUIET_TONE_CLASS, VERDICT_TONE_CLASS } from '@/ui/tone';
 import type { ReviewBadge } from './review-badge';
@@ -6,12 +6,21 @@ import type { ReviewBadge } from './review-badge';
 
 export const REVIEW_FILTERS: ReviewFilter[] = [
   'ALL',
+  'PLAY_NOW',
   'DUE',
   'LEARNING',
+  'ERRORS',
+  'HISTORY',
   'WITH_HELP',
   'MASTERED',
   'FAVORITES',
 ];
+
+
+export const REVIEW_KIND_OPTIONS: ReviewKind[] = [...REVIEW_KINDS];
+
+
+export { supportsReviewKind };
 
 
 export const REVIEW_BADGE_TONE: Record<ReviewBadge, string> = {
