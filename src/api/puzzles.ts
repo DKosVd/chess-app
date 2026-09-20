@@ -49,6 +49,24 @@ export interface PuzzleCompleteResponse {
   tagRatingDelta?: number | null;
 }
 
+
+export interface PuzzleCatalogEntry {
+  
+  key: string;
+  
+  count: number;
+  
+  rating?: number | null;
+  ratingDeviation?: number | null;
+  games?: number | null;
+}
+
+
+export interface PuzzleCatalogResponse {
+  themes: PuzzleCatalogEntry[];
+  openings: PuzzleCatalogEntry[];
+}
+
 export const puzzlesApi = {
   
   async next(angle: PuzzleAngle, filter: PuzzleFilter = {}): Promise<PuzzleNextResponse> {
@@ -56,6 +74,11 @@ export const puzzlesApi = {
     if (filter.theme) params.set('theme', filter.theme);
     if (filter.opening) params.set('opening', filter.opening);
     return request<PuzzleNextResponse>(`/puzzles/next?${params.toString()}`);
+  },
+
+  
+  async catalog(): Promise<PuzzleCatalogResponse> {
+    return request<PuzzleCatalogResponse>('/puzzles/catalog');
   },
 
   

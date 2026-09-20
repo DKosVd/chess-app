@@ -3,6 +3,7 @@ import {
   PUZZLE_START_RATING,
   completePuzzle,
   nextPuzzle,
+  puzzleCatalog,
   puzzleProfile,
   puzzleRating,
   resetPuzzleState,
@@ -83,5 +84,41 @@ describe('Состояние пазлов (мок-сервер)', () => {
     expect(result).toBeNull();
     expect(puzzleRating(USER)).toBe(PUZZLE_START_RATING);
     expect(puzzleProfile(USER).puzzleGames).toBe(0);
+  });
+
+  it('фильтр темы собирает свой пул и свой sticky-курсор', () => {
+    
+    const byTheme = nextPuzzle(USER, 'mix', { theme: 'mateIn1' });
+    const again = nextPuzzle(USER, 'mix', { theme: 'mateIn1' });
+
+    
+    expect(byTheme?.puzzleId).toBe(MIX_FIRST);
+    expect(byTheme?.angle).toBe('t:mateIn1');
+    expect(byTheme?.theme).toBe('mateIn1');
+    expect(again?.puzzleId).toBe(MIX_FIRST);
+    expect(nextPuzzle(USER, 'mix')?.angle).toBe('mix');
+  });
+
+  it('фильтр дебюта сужает пул, а чужой фильтр отдаёт null (404)', () => {
+    
+    const byOpening = nextPuzzle(USER, 'mix', { opening: 'Italian_Game' });
+
+    
+    expect(byOpening?.puzzleId).toBe(MIX_FIRST);
+    expect(byOpening?.angle).toBe('o:Italian_Game');
+    expect(byOpening?.opening).toBe('Italian_Game');
+    expect(nextPuzzle(USER, 'mix', { theme: 'fork' })).toBeNull();
+  });
+
+  it('витрина каталога: токены с числом задач, `q` фильтрует подстрокой', () => {
+    
+    const all = puzzleCatalog();
+    const searched = puzzleCatalog('sicil');
+
+    
+    expect(all.themes.length).toBeGreaterThan(10);
+    expect(all.themes[0]?.count).toBeGreaterThan(all.themes[1]?.count ?? 0);
+    expect(searched.openings.map((entry) => entry.key)).toEqual(['Sicilian_Defense']);
+    expect(searched.themes).toEqual([]);
   });
 });

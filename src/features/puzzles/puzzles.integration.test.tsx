@@ -76,6 +76,29 @@ describe('Пазлы: хаб тренинг-рума', () => {
     expect(angleLink(ENDGAME)).toHaveAttribute('href', puzzleRunHref('endgame'));
   });
 
+  it('витрина мотивов ищет по-русски и уводит на прогон выбранного мотива', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.trainingRoom);
+    await screen.findByText(STR.puzzles.title);
+
+    
+    await user.click(screen.getByText(STR.puzzles.motifsOpen));
+    await user.type(screen.getByLabelText(STR.puzzles.motifsSearchLabel), 'мат в 1');
+    const chip = await screen.findByRole('link', { name: /Мат в 1/ });
+
+    
+    expect(chip).toHaveAccessibleName('Мат в 1, 412 задач');
+
+    
+    await user.click(chip);
+
+    
+    expect(window.location.pathname).toBe('/puzzles/t-mateIn1');
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
+    expect(screen.getByText(/Мат в 1/)).toBeInTheDocument();
+  });
+
   it('старт угла уводит на отдельную страницу прогона', async () => {
     
     const user = userEvent.setup();

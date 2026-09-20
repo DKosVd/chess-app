@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { PUZZLE_ANGLES, formatRatingDelta, parsePuzzleAngle, puzzleRunHref } from './constants';
+import {
+  PUZZLE_ANGLES,
+  formatRatingDelta,
+  parsePuzzleAngle,
+  parsePuzzlePool,
+  poolKey,
+  poolLabel,
+  poolRequest,
+  puzzleRunHref,
+} from './constants';
 
 
 describe('Константы блока пазлов', () => {
@@ -22,6 +31,70 @@ describe('Константы блока пазлов', () => {
   it('ссылка прогона подставляет угол в путь', () => {
     expect(puzzleRunHref('mix')).toBe('/puzzles/mix');
     expect(puzzleRunHref('endgame')).toBe('/puzzles/endgame');
+  });
+
+  it('пул из пути: углы, тема `t-…` и дебют `o-…`', () => {
+    expect(parsePuzzlePool('mix')).toEqual({ kind: 'angle', angle: 'mix' });
+    expect(parsePuzzlePool('ENDGAME')).toEqual({ kind: 'angle', angle: 'endgame' });
+    expect(parsePuzzlePool('t-fork')).toEqual({ kind: 'theme', token: 'fork' });
+    expect(parsePuzzlePool('o-Sicilian_Defense')).toEqual({
+      kind: 'opening',
+      token: 'Sicilian_Defense',
+    });
+  });
+
+  it('токен читается как есть (регистр значим), пустой префикс и мусор — не пул', () => {
+    
+    expect(parsePuzzlePool('t-mateIn2')).toEqual({ kind: 'theme', token: 'mateIn2' });
+    expect(parsePuzzlePool('t-')).toBeNull();
+    expect(parsePuzzlePool('blitz')).toBeNull();
+    expect(parsePuzzlePool(undefined)).toBeNull();
+  });
+
+  it('токен с пробелом и апострофом переживает адрес и возвращается целым', () => {
+    
+    const pool = { kind: 'opening', token: "King's Indian" } as const;
+
+    
+    const segment = puzzleRunHref(pool).split('/').pop();
+
+    
+    expect(parsePuzzlePool(segment)).toEqual(pool);
+  });
+
+  it('пул и ключ пула совпадают с ответом сервера, а ссылка ведёт в адрес прогона', () => {
+    
+    expect(poolKey({ kind: 'angle', angle: 'mix' })).toBe('mix');
+    expect(poolKey({ kind: 'theme', token: 'fork' })).toBe('t:fork');
+    expect(poolKey({ kind: 'opening', token: 'Sicilian_Defense' })).toBe('o:Sicilian_Defense');
+    expect(puzzleRunHref({ kind: 'theme', token: 'fork' })).toBe('/puzzles/t-fork');
+    expect(puzzleRunHref({ kind: 'opening', token: 'Sicilian_Defense' })).toBe(
+      '/puzzles/o-Sicilian_Defense',
+    );
+  });
+
+  it('запрос по пулу: угол уходит углом, фильтр — темой/дебютом при mix', () => {
+    expect(poolRequest({ kind: 'angle', angle: 'endgame' })).toEqual({
+      angle: 'endgame',
+      filter: {},
+    });
+    expect(poolRequest({ kind: 'theme', token: 'fork' })).toEqual({
+      angle: 'mix',
+      filter: { theme: 'fork' },
+    });
+    expect(poolRequest({ kind: 'opening', token: 'Sicilian_Defense' })).toEqual({
+      angle: 'mix',
+      filter: { opening: 'Sicilian_Defense' },
+    });
+  });
+
+  it('подпись пула из ответа: углы — по-русски, мотив — именем, дебют — читаемо', () => {
+    
+    expect(poolLabel('mix')).toBe('Микс');
+    expect(poolLabel('t:fork')).toBe('Вилка');
+    expect(poolLabel('t:someRareMotif')).toBe('someRareMotif');
+    expect(poolLabel('o:Sicilian_Defense')).toBe('Sicilian Defense');
+    expect(poolLabel('t:fork|o:Sicilian_Defense')).toBe('Вилка · Sicilian Defense');
   });
 
   it('рост рейтинга показывается со знаком плюс', () => {

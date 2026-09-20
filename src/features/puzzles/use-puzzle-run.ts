@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { puzzlesApi, type PuzzleAngle, type PuzzleCompleteResponse } from '@/api/puzzles';
+import { puzzlesApi, type PuzzleCompleteResponse } from '@/api/puzzles';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { useProfileStore } from '@/features/profile/profile-store';
 import type { SolvedAttempt } from '@/features/session/position-solver';
+import type { PuzzlePool } from './constants';
 import { nextPuzzleQueryOptions } from './queries';
 
 
@@ -13,12 +14,12 @@ export function isPuzzleWin(attempt: SolvedAttempt): boolean {
 }
 
 
-export function usePuzzleRun(angle: PuzzleAngle) {
+export function usePuzzleRun(pool: PuzzlePool) {
   const [round, setRound] = useState(0);
   const [outcome, setOutcome] = useState<PuzzleCompleteResponse | null>(null);
   const [lastWin, setLastWin] = useState<boolean | null>(null);
 
-  const next = useQuery(nextPuzzleQueryOptions(angle, round));
+  const next = useQuery(nextPuzzleQueryOptions(pool, round));
 
   const { mutate, isPending, isError } = useMutation({
     mutationFn: ({ puzzleId, win }: { puzzleId: string; win: boolean }) =>

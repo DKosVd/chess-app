@@ -1,14 +1,18 @@
 import { useRoute } from 'wouter';
 import { RouteLoading } from '@/components/route-loading';
-import type { PuzzleAngle } from '@/api/puzzles';
 import { ROUTES } from '@/routes';
-import { PUZZLE_ANGLES, parsePuzzleAngle } from '@/features/puzzles/constants';
+import {
+  DEFAULT_PUZZLE_POOL,
+  parsePuzzlePool,
+  poolKey,
+  type PuzzlePool,
+} from '@/features/puzzles/constants';
 import { PuzzleLoadError, PuzzleRun } from '@/features/puzzles/puzzle-run';
 import { usePuzzleRun } from '@/features/puzzles/use-puzzle-run';
 
 
-function PuzzlesRunBody({ angle }: { angle: PuzzleAngle }) {
-  const run = usePuzzleRun(angle);
+function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {
+  const run = usePuzzleRun(pool);
 
   if (run.loading) return <RouteLoading />;
 
@@ -37,11 +41,11 @@ export function PuzzlesRunPage() {
 
   
   
-  const angle = parsePuzzleAngle(params?.angle) ?? PUZZLE_ANGLES[0];
+  const pool = parsePuzzlePool(params?.angle) ?? DEFAULT_PUZZLE_POOL;
 
   return (
     <div className="flex flex-col gap-6 py-4 sm:py-6">
-      <PuzzlesRunBody key={angle} angle={angle} />
+      <PuzzlesRunBody key={poolKey(pool)} pool={pool} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { HTTP_STATUS } from '@/constants';
 import type { PuzzleAngle } from '@/api/puzzles';
-import { completePuzzle, nextPuzzle } from '@/mocks/state/puzzles';
+import { completePuzzle, nextPuzzle, puzzleCatalog } from '@/mocks/state/puzzles';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
@@ -16,15 +16,26 @@ function parseAngle(value: string | null): PuzzleAngle | null {
 }
 
 export const puzzleHandlers = [
+  http.get('/api/v1/puzzles/catalog', ({ request }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+
+    return HttpResponse.json(puzzleCatalog(new URL(request.url).searchParams.get('q') ?? ''));
+  }),
+
   http.get('/api/v1/puzzles/next', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
 
-    const angle = parseAngle(new URL(request.url).searchParams.get('angle'));
+    const params = new URL(request.url).searchParams;
+    const angle = parseAngle(params.get('angle'));
     if (!angle) return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unknown angle');
 
-    const data = nextPuzzle(userId, angle);
-    if (!data) return jsonError(HTTP_STATUS.NOT_FOUND, 'No puzzles for this angle');
+    
+    const theme = params.get('theme') ?? undefined;
+    const opening = params.get('opening') ?? undefined;
+    const data = nextPuzzle(userId, angle, { theme, opening });
+    if (!data) return jsonError(HTTP_STATUS.NOT_FOUND, 'No puzzles for this pool');
     return HttpResponse.json(data);
   }),
 

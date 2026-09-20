@@ -1,6 +1,7 @@
 import type { PuzzleAngle } from '@/api/puzzles';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+import { motifLabel, openingLabel } from './motif-names';
 
 
 export const PUZZLE_ANGLES: readonly PuzzleAngle[] = ['mix', 'endgame'];
@@ -16,14 +17,79 @@ export function parsePuzzleAngle(value: string | undefined): PuzzleAngle | null 
 }
 
 
-export function puzzleRunHref(angle: PuzzleAngle): string {
-  return ROUTES.puzzlesRun.replace(':angle', angle);
+export type PuzzlePool =
+  | { kind: 'angle'; angle: PuzzleAngle }
+  | { kind: 'theme'; token: string }
+  | { kind: 'opening'; token: string };
+
+
+export const DEFAULT_PUZZLE_POOL: PuzzlePool = { kind: 'angle', angle: PUZZLE_ANGLES[0]! };
+
+
+export const PUZZLE_THEME_PREFIX = 't-';
+export const PUZZLE_OPENING_PREFIX = 'o-';
+
+
+export function parsePuzzlePool(segment: string | undefined): PuzzlePool | null {
+  if (!segment) return null;
+  const angle = parsePuzzleAngle(segment);
+  if (angle) return { kind: 'angle', angle };
+
+  for (const [prefix, kind] of [
+    [PUZZLE_THEME_PREFIX, 'theme'],
+    [PUZZLE_OPENING_PREFIX, 'opening'],
+  ] as const) {
+    if (!segment.startsWith(prefix)) continue;
+    
+    const token = decodeURIComponent(segment.slice(prefix.length));
+    return token ? { kind, token } : null;
+  }
+
+  return null;
 }
 
 
-export function poolLabel(angle: string): string {
-  const known = parsePuzzleAngle(angle);
-  return known ? STR.puzzles.angleLabels[known] : angle;
+export function poolKey(pool: PuzzlePool): string {
+  if (pool.kind === 'angle') return pool.angle;
+  return `${pool.kind === 'theme' ? 't' : 'o'}:${pool.token}`;
+}
+
+
+export function puzzleRunHref(pool: PuzzlePool | PuzzleAngle): string {
+  const segment =
+    typeof pool === 'string'
+      ? pool
+      : pool.kind === 'angle'
+        ? pool.angle
+        : pool.kind === 'theme'
+          ? `${PUZZLE_THEME_PREFIX}${encodeURIComponent(pool.token)}`
+          : `${PUZZLE_OPENING_PREFIX}${encodeURIComponent(pool.token)}`;
+  return ROUTES.puzzlesRun.replace(':angle', segment);
+}
+
+
+export function poolRequest(pool: PuzzlePool): {
+  angle: PuzzleAngle;
+  filter: { theme?: string; opening?: string };
+} {
+  if (pool.kind === 'angle') return { angle: pool.angle, filter: {} };
+  return pool.kind === 'theme'
+    ? { angle: 'mix', filter: { theme: pool.token } }
+    : { angle: 'mix', filter: { opening: pool.token } };
+}
+
+
+export function poolLabel(poolKeyValue: string): string {
+  const parts = poolKeyValue.split('|').map((part) => part.trim());
+  return parts
+    .map((part) => {
+      const angle = parsePuzzleAngle(part);
+      if (angle) return STR.puzzles.angleLabels[angle];
+      if (part.startsWith('t:')) return motifLabel(part.slice(2));
+      if (part.startsWith('o:')) return openingLabel(part.slice(2));
+      return part;
+    })
+    .join(' · ');
 }
 
 

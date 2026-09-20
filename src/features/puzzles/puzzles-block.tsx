@@ -5,6 +5,7 @@ import { Figure } from '@/components/ui/figure';
 import { useAccess } from '@/features/access/use-access';
 import { STR } from '@/ui/strings';
 import { PUZZLE_ANGLES, puzzleRunHref } from './constants';
+import { PuzzleCatalogPicker } from './puzzle-catalog-picker';
 import { usePuzzleStats } from './use-puzzle-stats';
 
 
@@ -48,6 +49,9 @@ function PuzzlePick({ rating, games }: { rating: number | null; games: number })
       </nav>
 
       <p className="max-w-[68ch] text-sm text-ink-2">{STR.puzzles.pickHint}</p>
+
+      
+      <PuzzleCatalogPicker />
     </div>
   );
 }
