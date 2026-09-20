@@ -1,0 +1,84 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { COURSE_PAGES } from '@/mocks/data/catalog';
+import { renderApp } from '@/test/render-app';
+import { STR } from '@/ui/strings';
+import { courseHref } from './constants';
+
+
+
+const multiChapterCourse = COURSE_PAGES.find((page) => page.chapters.length > 1);
+if (!multiChapterCourse) throw new Error('В сидах нет курса с несколькими главами');
+
+const [firstChapter, secondChapter] = multiChapterCourse.chapters;
+if (!firstChapter || !secondChapter) throw new Error('У курса меньше двух глав');
+
+
+const chapterTab = (title: string) => screen.getByRole('button', { name: new RegExp(title) });
+
+describe('Страница курса: главы и линии', () => {
+  it('открывает первую главу и показывает её линии, а не весь курс', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+
+    
+    expect(
+      await screen.findByRole('group', { name: STR.course.chaptersLabel }),
+    ).toBeInTheDocument();
+    expect(chapterTab(firstChapter.title)).toHaveAttribute('aria-pressed', 'true');
+
+    
+    expect(await screen.findByText(firstChapter.variations[0].title)).toBeInTheDocument();
+  });
+
+  it('переключение главы грузит её линии, а не оставляет старые', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByText(firstChapter.variations[0].title);
+
+    
+    fireEvent.click(chapterTab(secondChapter.title));
+
+    
+    expect(chapterTab(secondChapter.title)).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText(secondChapter.variations[0].title)).toBeInTheDocument();
+    expect(screen.queryByText(firstChapter.variations[0].title)).not.toBeInTheDocument();
+  });
+
+  it('возврат из тренажёра оставляет выбранную главу', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByText(firstChapter.variations[0].title);
+    fireEvent.click(chapterTab(secondChapter.title));
+    const title = await screen.findByText(secondChapter.variations[0].title);
+    const row = title.closest('li');
+    if (!row) throw new Error('Строка линии не найдена');
+    fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
+    await screen.findByRole('heading', { name: secondChapter.variations[0].title });
+
+    
+    fireEvent.click(await screen.findByRole('button', { name: STR.trainer.backToVariations }));
+
+    
+    expect(chapterTab(secondChapter.title)).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText(secondChapter.variations[0].title)).toBeInTheDocument();
+  });
+
+  it('тренировка открывается на линии выбранной главы', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByText(firstChapter.variations[0].title);
+    fireEvent.click(chapterTab(secondChapter.title));
+    const title = await screen.findByText(secondChapter.variations[0].title);
+
+    
+    const row = title.closest('li');
+    if (!row) throw new Error('Строка линии не найдена');
+    fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
+
+    
+    expect(
+      await screen.findByRole('heading', { name: secondChapter.variations[0].title }),
+    ).toBeInTheDocument();
+  });
+});

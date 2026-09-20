@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { CourseVariation } from '@/api/catalog';
+import type { CourseLine } from './course-line';
 import { play, turnOf, type Side } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
@@ -17,16 +17,12 @@ export type LineMoveState = 'played' | 'current' | 'upcoming';
 export interface LineMovePreview {
   san: string;
   key: boolean;
-  comment?: string | null;
   state: LineMoveState;
 }
 
 
-export function useMoveTrainer(
-  variation: CourseVariation,
-  onComplete: (result: TrainerResult) => void,
-) {
-  const moves = variation.moves;
+export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerResult) => void) {
+  const moves = line.plies;
   const keyIndices = useMemo(
     () => moves.map((m, i) => (m.key ? i : -1)).filter((i) => i >= 0),
     [moves],
@@ -35,14 +31,14 @@ export function useMoveTrainer(
 
   
   const initialFen = useMemo(() => {
-    let f = variation.fen;
+    let f = line.fen;
     for (let i = 0; i < firstKeyIdx; i += 1) {
       const next = play(f, moves[i].uci);
       if (!next) break;
       f = next.fen;
     }
     return f;
-  }, [variation.fen, moves, firstKeyIdx]);
+  }, [line.fen, moves, firstKeyIdx]);
 
   const hasKeys = keyIndices.length > 0;
   const userColor: Side = turnOf(initialFen);
@@ -155,7 +151,7 @@ export function useMoveTrainer(
   const input = useBoardInput({ fen: game.fen, onMove: makeMove });
 
   
-  const line = useMemo<LineMovePreview[]>(
+  const linePreview = useMemo<LineMovePreview[]>(
     () =>
       moves.map((m, i) => {
         const state: LineMoveState =
@@ -166,7 +162,7 @@ export function useMoveTrainer(
               : i === expectedIdx
                 ? 'current'
                 : 'upcoming';
-        return { san: m.san, key: Boolean(m.key), comment: m.comment ?? null, state };
+        return { san: m.san, key: Boolean(m.key), state };
       }),
     [moves, expectedIdx, phase],
   );
@@ -179,7 +175,7 @@ export function useMoveTrainer(
     result,
     feedback,
     mistakes,
-    line,
+    line: linePreview,
     hasKeys,
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,

@@ -625,6 +625,8 @@
     "metaMinutes": "мин",
     "metaVariations": "вариаций",
     "metaChapters": "глав",
+    "chaptersLabel": "Главы курса",
+    "noLine": "Эту линию пока нельзя потренировать: в данных нет ходов.",
     "progressTitle": "Прогресс",
     "statusNew": "Новая",
     "statusTrained": "Тренирована",

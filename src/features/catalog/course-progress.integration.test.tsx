@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
+import { courseLine } from './course-line';
 import { courseHref } from './constants';
 
 
@@ -29,7 +30,10 @@ function hubCard() {
 
 async function openCourse() {
   await renderApp(courseHref(course.id));
-  return screen.findByRole('heading', { name: course.title, level: 1 });
+  const heading = await screen.findByRole('heading', { name: course.title, level: 1 });
+  
+  await screen.findByText(variations[0].title);
+  return heading;
 }
 
 
@@ -84,7 +88,7 @@ describe('Прогресс курса: сервер — единственный
 
     
     fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
-    const keyMove = variation.moves.find((move) => move.key);
+    const keyMove = courseLine(variation, course.color)?.plies.find((ply) => ply.key);
     if (!keyMove) throw new Error('В вариации нет ключевого хода');
     for (const square of [keyMove.uci.slice(0, 2), keyMove.uci.slice(2, 4)]) {
       const cell = document.querySelector(`[data-square="${square}"]`);

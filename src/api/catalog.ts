@@ -4,25 +4,15 @@ import type { SolutionTree } from '@/api/session';
 
 
 
-export interface CourseMove {
-  san: string;
-  uci: string;
-  comment?: string | null;
-  
-  key?: boolean;
-}
-
-
 export interface CourseVariation {
   id: string;
   title: string;
-  fen: string;
-  sideToMove: string;
-  pgn?: string | null;
-  moves: CourseMove[];
+  
+  pgn: string;
+  fen?: string | null;
+  sideToMove?: string | null;
   text?: string | null;
   videoId?: string | null;
-  positionIds: string[];
 }
 
 
@@ -30,7 +20,26 @@ export interface CourseChapter {
   id: string;
   title: string;
   description?: string | null;
+  videoId?: string | null;
+  coverUrl?: string | null;
+  
+  variationCount?: number;
   variations: CourseVariation[];
+}
+
+
+export interface CourseChapterPage {
+  id: string;
+  courseId: string;
+  title: string;
+  description?: string | null;
+  videoId?: string | null;
+  coverUrl?: string | null;
+  variationCount?: number;
+  items: CourseVariation[];
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
 
@@ -84,6 +93,10 @@ export interface CourseProgress {
 
 export interface CoursePage extends CourseCard {
   chapters: CourseChapter[];
+  
+  chapterPage?: number;
+  chapterPageSize?: number;
+  chapterTotal?: number;
   progress: CourseProgress;
 }
 
@@ -126,6 +139,19 @@ export const catalogApi = {
   
   async getCourse(id: string): Promise<CoursePage> {
     return request<CoursePage>(`/catalog/courses/${id}`);
+  },
+
+  
+  async getCourseChapter(
+    id: string,
+    chapterId: string,
+    page = 1,
+    pageSize = 20,
+  ): Promise<CourseChapterPage> {
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+    return request<CourseChapterPage>(
+      `/catalog/courses/${id}/chapters/${chapterId}?${params.toString()}`,
+    );
   },
 
   

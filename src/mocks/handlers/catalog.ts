@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { ApiError } from '@/lib/api';
 import {
+  courseChapterPageOr404,
   coursePageOr404,
   ideaOfDateOr404,
   listCourseCards,
@@ -34,6 +35,25 @@ export const catalogHandlers = [
     if (!userId) return UNAUTHORIZED();
     try {
       return HttpResponse.json(coursePageOr404(String(params.id)));
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
+  }),
+
+  http.get('/api/v1/catalog/courses/:id/chapters/:chapterId', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    const query = new URL(request.url).searchParams;
+    try {
+      return HttpResponse.json(
+        courseChapterPageOr404(
+          String(params.id),
+          String(params.chapterId),
+          pageParam(query.get('page'), 1),
+          pageParam(query.get('pageSize'), 20),
+        ),
+      );
     } catch (err) {
       if (err instanceof ApiError) return jsonError(err.status, err.message);
       throw err;

@@ -141,10 +141,13 @@ describe('Каталог: премиум-курс по прямой ссылке
     await renderApp(courseHref(premiumCourse.id));
 
     
+    
     expect(
       await screen.findByRole('heading', { name: page.chapters[0].title }),
     ).toBeInTheDocument();
     expect(screen.queryByText(STR.course.premiumGateTitle)).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: STR.course.train }).length).toBeGreaterThan(0);
+    expect(
+      (await screen.findAllByRole('button', { name: STR.course.train })).length,
+    ).toBeGreaterThan(0);
   });
 });

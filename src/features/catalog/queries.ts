@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { catalogApi } from '@/api/catalog';
-import { COURSE_PAGE_SIZE } from './constants';
+import { CHAPTER_PAGE_SIZE, COURSE_PAGE_SIZE } from './constants';
 
 
 export const catalogKeys = {
@@ -10,6 +10,13 @@ export const catalogKeys = {
     ['catalog', 'courses', userId, page, COURSE_PAGE_SIZE] as const,
   course: (id: string | undefined, userId: string | undefined) =>
     ['catalog', 'course', id, userId] as const,
+  
+  chapter: (
+    courseId: string | undefined,
+    chapterId: string | null,
+    userId: string | undefined,
+    page: number,
+  ) => ['catalog', 'chapter', courseId, chapterId, userId, page] as const,
   ideas: (userId: string | undefined) => ['catalog', 'ideas', userId] as const,
   ideaOfToday: (date: string, userId: string | undefined) =>
     ['catalog', 'ideaOfToday', date, userId] as const,
@@ -36,6 +43,26 @@ export function catalogCourseQueryOptions(id: string | undefined, userId: string
     queryFn: () => catalogApi.getCourse(id as string),
     enabled: Boolean(userId && id),
     staleTime: 60_000,
+  });
+}
+
+
+export function catalogChapterQueryOptions(
+  courseId: string | undefined,
+  chapterId: string | null,
+  userId: string | undefined,
+  page: number,
+) {
+  return queryOptions({
+    queryKey: catalogKeys.chapter(courseId, chapterId, userId, page),
+    queryFn: () =>
+      catalogApi.getCourseChapter(courseId as string, chapterId as string, page, CHAPTER_PAGE_SIZE),
+    enabled: Boolean(userId && courseId && chapterId),
+    staleTime: 60_000,
+    
+    
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[3] === chapterId ? previous : undefined,
   });
 }
 

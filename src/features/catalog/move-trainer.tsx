@@ -7,6 +7,9 @@ import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { PositionNotice } from '@/features/session/position-player';
+import type { CourseLine } from '@/features/catalog/course-line';
+import { useCourseLine } from '@/features/catalog/use-course-line';
 import {
   useMoveTrainer,
   type LineMovePreview,
@@ -75,17 +78,18 @@ const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
 
 function MoveTrainerBody({
   header,
-  variation,
+  line,
   onComplete,
   onExit,
 }: {
   
   header?: ReactNode;
-  variation: CourseVariation;
+  
+  line: CourseLine;
   onComplete: (result: TrainerResult) => void;
   onExit: () => void;
 }) {
-  const trainer = useMoveTrainer(variation, onComplete);
+  const trainer = useMoveTrainer(line, onComplete);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
 
@@ -141,16 +145,16 @@ function MoveTrainerBody({
                   )}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
-                  {STR.trainer.repeat}
-                </Button>
-                <Button size="sm" type="button" onClick={onExit}>
-                  {STR.trainer.backToVariations}
-                </Button>
-              </div>
+              <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
+                {STR.trainer.repeat}
+              </Button>
             </>
           )}
+
+          
+          <Button variant="ghost" size="sm" type="button" className="self-start" onClick={onExit}>
+            {STR.trainer.backToVariations}
+          </Button>
         </>
       }
     />
@@ -160,22 +164,41 @@ function MoveTrainerBody({
 
 export function MoveTrainer({
   variation,
+  courseColor,
   onComplete,
   onExit,
 }: {
   variation: CourseVariation;
+  
+  courseColor: string;
   onComplete: (result: TrainerResult) => void;
   onExit: () => void;
 }) {
+  const line = useCourseLine(variation, courseColor);
+
   return (
     <Card className="w-full">
       <CardContent className="flex flex-col gap-4 pt-6">
-        <MoveTrainerBody
-          variation={variation}
-          onComplete={onComplete}
-          onExit={onExit}
-          header={<MoveTrainerHeader variation={variation} />}
-        />
+        {line ? (
+          <MoveTrainerBody
+            line={line}
+            onComplete={onComplete}
+            onExit={onExit}
+            header={<MoveTrainerHeader variation={variation} />}
+          />
+        ) : (
+          
+          
+          <div className="flex flex-col items-start gap-3">
+            <PositionNotice
+              header={<MoveTrainerHeader variation={variation} />}
+              text={STR.course.noLine}
+            />
+            <Button variant="outline" size="sm" type="button" onClick={onExit}>
+              {STR.trainer.backToVariations}
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

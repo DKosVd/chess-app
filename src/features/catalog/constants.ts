@@ -8,6 +8,12 @@ import { STR } from '@/ui/strings';
 export const COURSE_PAGE_SIZE = 12;
 
 
+export const CHAPTER_PAGE_SIZE = 10;
+
+
+export const COURSE_PGN_MAX_CHARS = 50_000;
+
+
 export function courseHref(courseId: string): string {
   return ROUTES.course.replace(':id', courseId);
 }

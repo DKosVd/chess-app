@@ -1,7 +1,8 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import type { CourseMove, CourseVariation } from '@/api/catalog';
+import type { CourseVariation } from '@/api/catalog';
 import type { SolutionNode } from '@/api/session';
+import { courseLine, traineeSide } from '@/features/catalog/course-line';
 import { COURSE_PAGES } from './catalog';
 import { IDEA_ARCHIVE } from './ideas';
 import { MASTER_GAMES } from './master-games';
@@ -12,7 +13,7 @@ import { MASTER_GAMES } from './master-games';
 const courseLines = COURSE_PAGES.flatMap((course) =>
   course.chapters.flatMap((chapter) =>
     chapter.variations.map(
-      (variation) => [`${course.id} / ${variation.title}`, variation] as const,
+      (variation) => [`${course.id} / ${variation.title}`, variation, course.color] as const,
     ),
   ),
 );
@@ -35,25 +36,26 @@ function tryMove(chess: Chess, uci: string) {
 }
 
 
-function lineProblems(variation: CourseVariation): string[] {
+function lineProblems(variation: CourseVariation, courseColor: string): string[] {
+  const line = courseLine(variation, courseColor);
+  if (!line) return [`линия не собрана из pgn «${variation.pgn}»`];
+
   const problems: string[] = [];
   let chess: Chess;
   try {
-    chess = new Chess(variation.fen);
+    chess = new Chess(line.fen);
   } catch {
-    return [`невалидный FEN «${variation.fen}»`];
+    return [`невалидный старт «${line.fen}»`];
   }
 
-  for (const [index, move] of variation.moves.entries()) {
-    const played = tryMove(chess, move.uci);
+  for (const [index, ply] of line.plies.entries()) {
+    const played = tryMove(chess, ply.uci);
     if (!played) {
-      problems.push(
-        `ход #${index + 1} ${move.san} (${move.uci}) неприменим после «${chess.fen()}»`,
-      );
+      problems.push(`ход #${index + 1} ${ply.san} (${ply.uci}) неприменим после «${chess.fen()}»`);
       break;
     }
-    if (played.san !== move.san) {
-      problems.push(`ход #${index + 1}: SAN «${played.san}» != заявленный «${move.san}»`);
+    if (played.san !== ply.san) {
+      problems.push(`ход #${index + 1}: SAN «${played.san}» != заявленный «${ply.san}»`);
       break;
     }
   }
@@ -62,13 +64,15 @@ function lineProblems(variation: CourseVariation): string[] {
 }
 
 
-function keyColors(variation: CourseVariation): string[] {
-  const chess = new Chess(variation.fen);
+function keyColors(variation: CourseVariation, courseColor: string): string[] {
+  const line = courseLine(variation, courseColor);
+  if (!line) return [];
+  let chess = new Chess(line.fen);
   const colors = new Set<string>();
-  for (const move of variation.moves) {
-    const played = tryMove(chess, move.uci);
+  for (const ply of line.plies) {
+    const played = tryMove(chess, ply.uci);
     if (!played) break;
-    if (move.key) colors.add(played.color);
+    if (ply.key) colors.add(played.color);
   }
   return [...colors];
 }
@@ -108,31 +112,31 @@ function treeIds(children: readonly SolutionNode[]): string[] {
 }
 
 describe('Сид каталога: линии курсов', () => {
-  it.each(courseLines)('линия %s: ходы применимы и совпадают с SAN', (_label, variation) => {
+  it.each(courseLines)(
+    'линия %s: pgn разбирается, ходы применимы и совпадают с SAN',
+    (_label, variation, color) => {
+      
+      expect(lineProblems(variation, color)).toEqual([]);
+    },
+  );
+
+  it.each(courseLines)('линия %s: key-ходы одного цвета', (_label, variation, color) => {
     
-    expect(lineProblems(variation)).toEqual([]);
+    expect(keyColors(variation, color).length).toBeLessThanOrEqual(1);
   });
 
-  it.each(courseLines)('линия %s: key-ходы одного цвета', (_label, variation) => {
+  it.each(courseLines)('линия %s: есть ходы и валидный старт', (_label, variation, color) => {
     
-    expect(keyColors(variation).length).toBeLessThanOrEqual(1);
+    const line = courseLine(variation, color);
+    expect(line?.plies.length ?? 0).toBeGreaterThan(0);
+    expect(() => new Chess(line?.fen ?? '')).not.toThrow();
   });
 
-  it.each(courseLines)('линия %s: есть ходы и валидный старт', (_label, variation) => {
+  it.each(courseLines)('линия %s: спрашиваем сторону курса', (_label, variation, color) => {
     
-    expect(variation.moves.length).toBeGreaterThan(0);
-    expect(() => new Chess(variation.fen)).not.toThrow();
-  });
-
-  it('у каждой вариации хотя бы один ход спрашивается у игрока', () => {
-    
-    const withoutKey = courseLines
-      .map(([, variation]) => variation)
-      .filter((variation) => !variation.moves.some((move) => move.key))
-      .map((variation) => variation.title);
-
-    
-    expect(withoutKey).toEqual([]);
+    const line = courseLine(variation, color);
+    expect(line?.side).toBe(traineeSide(color, line?.fen ?? ''));
+    expect(line?.plies.some((ply) => ply.key)).toBe(true);
   });
 });
 
@@ -168,8 +172,8 @@ function collectDecisionPoints(children: readonly SolutionNode[]): string[] {
 }
 
 
-const autoMovesOf = (variation: CourseVariation): CourseMove[] =>
-  variation.moves.filter((move) => !move.key);
+const autoMovesOf = (variation: CourseVariation, courseColor: string) =>
+  (courseLine(variation, courseColor)?.plies ?? []).filter((ply) => !ply.key);
 
 describe('Сид каталога: осмысленность наполнения', () => {
   it('у курсов есть опубликованные карточки и главы', () => {
@@ -181,9 +185,9 @@ describe('Сид каталога: осмысленность наполнени
 
   it('в курсах есть линии с чужими ходами: тренажёр показывает и их', () => {
     
-    const withAuto = courseLines
-      .map(([, variation]) => variation)
-      .filter((variation) => autoMovesOf(variation).length > 0);
+    const withAuto = courseLines.filter(
+      ([, variation, color]) => autoMovesOf(variation, color).length > 0,
+    );
 
     
     expect(withAuto.length).toBeGreaterThan(0);

@@ -1,10 +1,11 @@
 import { Chess } from 'chess.js';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { CourseMove, CoursePage, CourseVariation } from '@/api/catalog';
+import type { CoursePage, CourseVariation } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
+import { courseLine, type CoursePly } from './course-line';
 import { courseHref } from './constants';
 
 
@@ -14,9 +15,9 @@ interface TrainerFixture {
   variation: CourseVariation;
   
   keyIndex: number;
-  keyMove: CourseMove;
+  keyMove: CoursePly;
   
-  replyMove: CourseMove;
+  replyMove: CoursePly;
 }
 
 
@@ -24,11 +25,14 @@ function trainerFixture(): TrainerFixture {
   for (const page of COURSE_PAGES) {
     for (const chapter of page.chapters) {
       for (const variation of chapter.variations) {
-        const keyIndex = variation.moves.findIndex((move) => move.key);
-        const isOnlyKey = keyIndex >= 0 && variation.moves.filter((move) => move.key).length === 1;
-        const replyMove = variation.moves[keyIndex + 1];
+        const line = courseLine(variation, page.color);
+        if (!line) continue;
+        const plies = line.plies;
+        const keyIndex = plies.findIndex((ply) => ply.key);
+        const isOnlyKey = keyIndex >= 0 && plies.filter((ply) => ply.key).length === 1;
+        const replyMove = plies[keyIndex + 1];
         if (isOnlyKey && replyMove && !replyMove.key) {
-          return { page, variation, keyIndex, keyMove: variation.moves[keyIndex], replyMove };
+          return { page, variation, keyIndex, keyMove: plies[keyIndex], replyMove };
         }
       }
     }
@@ -105,7 +109,8 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
   it('на ошибку не двигает позицию: тот же ход ждут снова, ошибка идёт в итог', async () => {
     
-    const decoy = legalDecoy(FIXTURE.variation.fen, FIXTURE.keyMove.uci);
+    const before = courseLine(FIXTURE.variation, FIXTURE.page.color);
+    const decoy = legalDecoy(before?.fen ?? '', FIXTURE.keyMove.uci);
 
     
     await startTrainer();

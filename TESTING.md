@@ -47,6 +47,7 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/drills/guess-verdict.ts` | вердикт и тон по величине потери |
 | `features/board/board-marks.ts` | рисование правой кнопкой: роль по модификатору, повторный клик снимает метку, слои колец одной клетки складываются, пустой слой — общая ссылка (иначе ломается мемо доски) |
 | `features/board/solution.ts` | решение из линии контракта: PGN (главная линия + саб-линии как альтернативы) и дамп Lichess (`fen` + UCI, первый полуход — вводный), рокировка в двух записях, мусор → `null` |
+| `features/catalog/course-line.ts` | линия курса из `pgn` вариации: старт (тег `[FEN]` → присланный `fen` → начало), сторона ученика по цвету курса, «ключевые» — все ходы своей стороны, пустая/битая/слишком длинная (`COURSE_PGN_MAX_CHARS`) линия → `null` |
 | `features/analysis/constants.ts` | deep-link разбора: приоритет `?pgn=` над `?fen=`, откат мусора к стартовой позиции |
 | `features/analysis/analysis-settings.ts` | настройки движка: localStorage — недоверенный вход, мусор → значения по умолчанию |
 | `features/analysis/eval-cache.ts` | ключ кэша по FEN **и политике поиска**, лимит записей, только `complete` |
@@ -203,7 +204,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Дриллы | `src/features/drills/FEATURE.md` | `eval.test.ts`, `eval-label.test.ts`, `guess-rating.test.ts`, `guess-verdict.test.ts` (ядра), `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `drills-guess-unsupported.integration.test.tsx` |
 | Пазлы (хаб и прогон) | `src/features/puzzles/FEATURE.md` | `constants.test.ts` (ядра: углы, адрес прогона, дельта) + `puzzles.integration.test.tsx`, сиды — `src/mocks/state/puzzles.test.ts` |
 | Доска | `board-engine.md` | `interactive-board.test.tsx` (координаты, круги правой кнопкой), `board-marks.test.ts` (ядро) |
-| Каталог | `src/features/catalog/FEATURE.md` | `catalog-gates.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `move-trainer.integration.test.tsx`, `course-progress.integration.test.tsx`, сиды — `src/mocks/data/catalog.test.ts` |
+| Каталог | `src/features/catalog/FEATURE.md` | `catalog-gates.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `catalog-pagination.integration.test.tsx`, `course-chapters.integration.test.tsx`, `move-trainer.integration.test.tsx`, `course-progress.integration.test.tsx`, ядро — `course-line.test.ts`, сиды — `src/mocks/data/catalog.test.ts` |
 | Тариф и статус | `src/features/billing/FEATURE.md` | `billing-flow.integration.test.tsx`, `subscription-store.test.ts` |
 | Настройки доски | `src/features/board-prefs/FEATURE.md` | `board-prefs.integration.test.tsx` |
 | Онбординг (подсказка на главной) | `src/features/onboarding/FEATURE.md` | `onboarding-pin.integration.test.tsx` |

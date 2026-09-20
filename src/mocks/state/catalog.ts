@@ -1,5 +1,6 @@
 import type {
   CourseCardPage,
+  CourseChapterPage,
   CoursePage,
   Idea,
   MasterGame,
@@ -40,7 +41,49 @@ export function coursePageOr404(id: string): CoursePage {
   if (!page) {
     throw new ApiError('Course not found', HTTP_STATUS.NOT_FOUND);
   }
-  return page;
+  const chapters = page.chapters.map((chapter) => ({
+    ...chapter,
+    variationCount: chapter.variations.length,
+    variations: [],
+  }));
+  return {
+    ...page,
+    chapters,
+    chapterPage: 1,
+    chapterPageSize: chapters.length || 1,
+    chapterTotal: chapters.length,
+  };
+}
+
+
+export function courseChapterPageOr404(
+  courseId: string,
+  chapterId: string,
+  page = 1,
+  pageSize = 20,
+): CourseChapterPage {
+  const course = pagesById.get(courseId);
+  const chapter = course?.chapters.find((item) => item.id === chapterId);
+  if (!course || !chapter) {
+    throw new ApiError('Course chapter not found', HTTP_STATUS.NOT_FOUND);
+  }
+
+  const safePage = Math.max(1, Math.floor(page));
+  const safeSize = Math.min(50, Math.max(1, Math.floor(pageSize)));
+  const start = (safePage - 1) * safeSize;
+  return {
+    id: chapter.id,
+    courseId: course.id,
+    title: chapter.title,
+    description: chapter.description ?? null,
+    videoId: chapter.videoId ?? null,
+    coverUrl: chapter.coverUrl ?? null,
+    variationCount: chapter.variations.length,
+    items: chapter.variations.slice(start, start + safeSize),
+    page: safePage,
+    pageSize: safeSize,
+    total: chapter.variations.length,
+  };
 }
 
 

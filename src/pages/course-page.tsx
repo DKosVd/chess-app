@@ -1,32 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
+import { Pager } from '@/components/ui/pager';
 import { RouteLoading } from '@/components/route-loading';
 import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
 import { useCourse } from '@/features/catalog/use-course';
+import { useCourseChapters } from '@/features/catalog/use-course-chapters';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
-interface VariationRow extends CourseVariation {
-  chapterTitle: string;
-  chapterId: string;
-}
-
-function flattenVariations(course: CoursePage): VariationRow[] {
-  return course.chapters.flatMap((ch: CourseChapter) =>
-    ch.variations.map((v) => ({
-      ...v,
-      chapterId: ch.id,
-      chapterTitle: ch.title,
-    })),
-  );
-}
 
 
 function CourseHeader() {
@@ -148,7 +136,7 @@ function VariationRowItem({
   progress,
   onTrain,
 }: {
-  variation: VariationRow;
+  variation: CourseVariation;
   progress: VariationProgress | undefined;
   onTrain: () => void;
 }) {
@@ -178,38 +166,111 @@ function VariationRowItem({
 }
 
 
+function ChapterTab({
+  chapter,
+  active,
+  onSelect,
+}: {
+  chapter: CourseChapter;
+  active: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onSelect}
+      className={cn(
+        'flex min-w-0 flex-col gap-0.5 rounded-md border px-3 py-2 text-left transition-colors',
+        active
+          ? 'border-accent bg-accent-soft text-ink'
+          : 'border-border bg-surface text-ink-2 hover:text-ink',
+      )}
+    >
+      <span className="truncate text-sm font-medium">{chapter.title}</span>
+      <span className="figure text-[11px] text-ink-3">
+        {chapter.variationCount ?? chapter.variations.length} {STR.course.metaVariations}
+      </span>
+    </button>
+  );
+}
+
+
 function CourseVariations({
   course,
   courseProgress,
+  chapterId,
+  onSelectChapter,
+  lines,
   onTrain,
 }: {
   course: CoursePage;
   courseProgress: Record<string, VariationProgress>;
-  onTrain: (variationId: string) => void;
+  chapterId: string | null;
+  onSelectChapter: (chapterId: string) => void;
+  lines: ReturnType<typeof useCourseChapters>;
+  onTrain: (variation: CourseVariation) => void;
 }) {
-  
+  const chapter = course.chapters.find((item) => item.id === chapterId) ?? course.chapters[0];
+
   return (
-    <div className="flex max-w-4xl flex-col gap-5">
-      {course.chapters.map((chapter) => (
-        <section key={chapter.id} className="flex flex-col gap-2">
+    
+    <div className="flex max-w-4xl flex-col gap-4">
+      {course.chapters.length > 1 ? (
+        <div role="group" aria-label={STR.course.chaptersLabel} className="flex flex-wrap gap-2">
+          {course.chapters.map((item) => (
+            <ChapterTab
+              key={item.id}
+              chapter={item}
+              active={item.id === chapter?.id}
+              onSelect={() => onSelectChapter(item.id)}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {chapter ? (
+        <section className="flex flex-col gap-2">
           <div className="flex flex-col gap-0.5">
             <h3 className="text-[15px] font-semibold text-ink">{chapter.title}</h3>
             {chapter.description ? (
               <p className="text-sm text-ink-2">{chapter.description}</p>
             ) : null}
           </div>
-          <ul className="flex flex-col gap-2">
-            {chapter.variations.map((variation) => (
-              <VariationRowItem
-                key={variation.id}
-                variation={{ ...variation, chapterId: chapter.id, chapterTitle: chapter.title }}
-                progress={courseProgress[variation.id]}
-                onTrain={() => onTrain(variation.id)}
-              />
-            ))}
-          </ul>
+
+          {lines.isLoading ? (
+            <RouteLoading />
+          ) : lines.isError ? (
+            <p role="alert" className="text-sm text-miss">
+              {STR.course.errorLoad}
+            </p>
+          ) : (
+            <ul
+              aria-busy={lines.isFetching}
+              className={cn(
+                'flex flex-col gap-2 transition-opacity',
+                lines.isFetching && 'opacity-60',
+              )}
+            >
+              {lines.variations.map((variation) => (
+                <VariationRowItem
+                  key={variation.id}
+                  variation={variation}
+                  progress={courseProgress[variation.id]}
+                  onTrain={() => onTrain(variation)}
+                />
+              ))}
+            </ul>
+          )}
+
+          <Pager
+            page={lines.page}
+            totalPages={lines.totalPages}
+            onPrev={() => lines.setPage(lines.page - 1)}
+            onNext={() => lines.setPage(lines.page + 1)}
+          />
         </section>
-      ))}
+      ) : null}
     </div>
   );
 }
@@ -222,26 +283,31 @@ function CourseBody() {
   const { course, progressByVariation, isLoading, isError, notFound, gated, refetch } =
     useCourse(courseId);
 
-  const [activeVariationId, setActiveVariationId] = useState<string | null>(null);
+  const [activeVariation, setActiveVariation] = useState<CourseVariation | null>(null);
+  
+  const [chapterId, setChapterId] = useState<string | null>(null);
+
+  const activeChapterId = chapterId ?? course?.chapters[0]?.id ?? null;
+  const lines = useCourseChapters(course?.id, activeChapterId);
 
   
   useEffect(() => {
-    setActiveVariationId(null);
+    setActiveVariation(null);
+    setChapterId(null);
   }, [courseId]);
-
-  const variations = useMemo<VariationRow[]>(
-    () => (course ? flattenVariations(course) : []),
-    [course],
-  );
-  const activeVariation = variations.find((v) => v.id === activeVariationId) ?? null;
 
   if (isLoading) return <RouteLoading />;
 
   if (isError) {
     return (
-      <p role="alert" className="text-sm text-miss">
-        {STR.course.errorLoad}
-      </p>
+      <div className="flex flex-col items-start gap-3">
+        <p role="alert" className="text-sm text-miss">
+          {STR.course.errorLoad}
+        </p>
+        <Button variant="outline" size="sm" type="button" onClick={() => void refetch()}>
+          {STR.common.retry}
+        </Button>
+      </div>
     );
   }
 
@@ -271,18 +337,22 @@ function CourseBody() {
         <MoveTrainer
           key={activeVariation.id}
           variation={activeVariation}
+          courseColor={course.color}
           
           
           onComplete={() => {
             void refetch();
           }}
-          onExit={() => setActiveVariationId(null)}
+          onExit={() => setActiveVariation(null)}
         />
       ) : (
         <CourseVariations
           course={course}
           courseProgress={progressByVariation}
-          onTrain={setActiveVariationId}
+          chapterId={activeChapterId}
+          onSelectChapter={setChapterId}
+          lines={lines}
+          onTrain={setActiveVariation}
         />
       )}
     </div>
