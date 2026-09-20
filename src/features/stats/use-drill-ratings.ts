@@ -26,7 +26,7 @@ export function useDrillAndPuzzleRatings(): DrillAndPuzzleRatings {
       return axis ? [{ kind, rating: Math.round(axis.rating), games: axis.games }] : [];
     });
     const puzzle = profile
-      ? { rating: Math.round(profile.puzzleRating), games: profile.puzzleGames }
+      ? { rating: Math.round(profile.puzzles.rating), games: profile.puzzles.games }
       : null;
     return { modes, puzzle };
   }, [profile]);

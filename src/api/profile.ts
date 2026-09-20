@@ -84,6 +84,24 @@ export interface ThemeRating {
 }
 
 
+export interface PuzzleTagRating {
+  kind: string;
+  tag: string;
+  rating: number;
+  deviation: number;
+  volatility: number;
+  games: number;
+}
+
+
+export interface PuzzleRatings {
+  rating: number;
+  ratingDeviation: number;
+  games: number;
+  tags: PuzzleTagRating[];
+}
+
+
 export interface ProfileResponse {
   tier: 'FREE' | 'LITE' | 'PRO';
   trainingRating: number;
@@ -99,9 +117,7 @@ export interface ProfileResponse {
   
   drills: DrillKindRating[];
   
-  puzzleRating: number;
-  puzzleRatingDeviation: number;
-  puzzleGames: number;
+  puzzles: PuzzleRatings;
 }
 
 export const profileApi = {
@@ -115,6 +131,14 @@ export const profileApi = {
     await request<void>('/profile/board-settings', {
       method: 'PUT',
       body: settings,
+    });
+  },
+
+  
+  async updateTrackedThemes(themeIds: string[]): Promise<ProfileResponse> {
+    return request<ProfileResponse>('/profile/tracked-themes', {
+      method: 'PUT',
+      body: { themeIds },
     });
   },
 };

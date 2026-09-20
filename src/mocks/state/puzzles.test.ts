@@ -35,7 +35,7 @@ describe('Состояние пазлов (мок-сервер)', () => {
     
     expect(nextPuzzle(USER, 'endgame')).toBeNull();
     expect(nextPuzzle(USER, 'mix')?.puzzleId).toBe(MIX_FIRST);
-    expect(puzzleProfile(USER).puzzleGames).toBe(1);
+    expect(puzzleProfile(USER).puzzles.games).toBe(1);
     expect(puzzleRating(USER)).toBe(PUZZLE_START_RATING + 12);
   });
 
@@ -55,7 +55,7 @@ describe('Состояние пазлов (мок-сервер)', () => {
       ratingDelta: null,
       puzzleRating: ratingAfterFirst,
     });
-    expect(puzzleProfile(USER).puzzleGames).toBe(1);
+    expect(puzzleProfile(USER).puzzles.games).toBe(1);
     expect(nextPuzzle(USER, 'mix')?.puzzleId).not.toBe(MIX_FIRST);
   });
 
@@ -83,7 +83,41 @@ describe('Состояние пазлов (мок-сервер)', () => {
     
     expect(result).toBeNull();
     expect(puzzleRating(USER)).toBe(PUZZLE_START_RATING);
-    expect(puzzleProfile(USER).puzzleGames).toBe(0);
+    expect(puzzleProfile(USER).puzzles.games).toBe(0);
+  });
+
+  it('сдача опускает рейтинг пазлов', () => {
+    
+    const result = completePuzzle(USER, MIX_FIRST, false);
+
+    
+    expect(result).toMatchObject({ applied: true, ratingDelta: -12 });
+    expect(puzzleRating(USER)).toBe(PUZZLE_START_RATING - 12);
+  });
+
+  it('рейтинг по мотивам: строка темы и строка дебюта на сыгранный пазл', () => {
+    
+    completePuzzle(USER, MIX_FIRST, true);
+
+    
+    const { puzzles } = puzzleProfile(USER);
+
+    
+    expect(puzzles.tags.map((row) => [row.kind, row.tag, row.rating, row.games])).toEqual([
+      ['opening', 'Italian_Game', PUZZLE_START_RATING + 12, 1],
+      ['theme', 'mateIn1', PUZZLE_START_RATING + 12, 1],
+    ]);
+    expect(puzzles.rating).toBe(PUZZLE_START_RATING + 12);
+  });
+
+  it('сдача опускает мотив, но не общий счётчик партий', () => {
+    
+    completePuzzle(USER, MIX_FIRST, false);
+
+    
+    const { puzzles } = puzzleProfile(USER);
+    expect(puzzles.games).toBe(1);
+    expect(puzzles.tags[0]?.rating).toBe(PUZZLE_START_RATING - 12);
   });
 
   it('фильтр темы собирает свой пул и свой sticky-курсор', () => {

@@ -23,6 +23,7 @@ const COVERED_CORES = [
   'src/features/engine/uci.ts',
   'src/features/engine/use-engine-analysis.ts',
   'src/features/plan/budget-label.ts',
+  'src/features/profile/constants.ts',
   'src/features/profile/profile-store.ts',
   'src/features/shell/sidebar-mode.ts',
   'src/features/stats/rating-chart.tsx',

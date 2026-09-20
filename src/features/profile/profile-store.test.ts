@@ -19,9 +19,7 @@ function profileWith(over: Partial<ProfileResponse> = {}): ProfileResponse {
     themes: [],
     trackedThemeIds: [],
     drills: [{ kind: 'INTUITION', rating: 1250, deviation: 350, volatility: 0.06, games: 4 }],
-    puzzleRating: 1500,
-    puzzleRatingDeviation: 350,
-    puzzleGames: 0,
+    puzzles: { rating: 1500, ratingDeviation: 350, games: 0, tags: [] },
     ...over,
   } as ProfileResponse;
 }
@@ -62,6 +60,7 @@ describe('Профиль: снимок сессии', () => {
     });
     useProfileStore.getState().patchDrillRating('QUIET', 1400);
     useProfileStore.getState().patchPuzzleRating(1520);
+    useProfileStore.getState().patchTrackedThemes(['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1']);
 
     
     expect(useProfileStore.getState().profile).toBeNull();
@@ -105,15 +104,32 @@ describe('Профиль: снимок сессии', () => {
 
   it('попытка пазла обновляет puzzle-рейтинг и считает партию', () => {
     
-    useProfileStore.getState().setProfile(profileWith({ puzzleRating: 1500, puzzleGames: 3 }));
+    useProfileStore
+      .getState()
+      .setProfile(
+        profileWith({ puzzles: { rating: 1500, ratingDeviation: 350, games: 3, tags: [] } }),
+      );
 
     
     useProfileStore.getState().patchPuzzleRating(1512);
 
     
     expect(useProfileStore.getState().profile).toMatchObject({
-      puzzleRating: 1512,
-      puzzleGames: 4,
+      puzzles: { rating: 1512, ratingDeviation: 350, games: 4 },
+      trainingRating: 1500,
+    });
+  });
+
+  it('выбор тем заменяет только `trackedThemeIds`', () => {
+    
+    useProfileStore.getState().setProfile(profileWith({ trackedThemeIds: ['a-1'] }));
+
+    
+    useProfileStore.getState().patchTrackedThemes(['a-2', 'a-3']);
+
+    
+    expect(useProfileStore.getState().profile).toMatchObject({
+      trackedThemeIds: ['a-2', 'a-3'],
       trainingRating: 1500,
     });
   });

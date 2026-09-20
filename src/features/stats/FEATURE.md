@@ -65,7 +65,7 @@
 |---|---|
 | Прогресс/стрик/история | `GET /progress` → `features/progress/queries.ts` |
 | Недельный итог | `GET /progress/weekly-review?weekStart=` → `features/stats/queries.ts` |
-| Рейтинги режимов | `GET /profile` (`drills`, `puzzleRating`) → `useDrillAndPuzzleRatings` |
+| Рейтинги режимов | `GET /profile` (`drills`, `puzzles.rating`) → `useDrillAndPuzzleRatings` |
 | Геометрия графика и точки | `features/stats/rating-chart.tsx` (`ratingPointsFrom`) |
 | Даты и формат чисел | `features/stats/stats-utils.ts` |
 | Страница | `pages/stats-page.tsx` (Header + Body), карточка недели — на главной |

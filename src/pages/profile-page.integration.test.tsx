@@ -13,6 +13,14 @@ function page(): HTMLElement {
   return screen.getByRole('main');
 }
 
+
+function metric(label: string): HTMLElement {
+  const caption = within(page()).getByText(label);
+  const figure = caption.parentElement;
+  if (!figure) throw new Error(`Метрика «${label}» не найдена`);
+  return figure;
+}
+
 describe('Профиль: страница', () => {
   it('открывается из меню и показывает, кто вошёл, и его тариф', async () => {
     
@@ -36,8 +44,9 @@ describe('Профиль: страница', () => {
     await screen.findByRole('heading', { name: STR.profile.title });
 
     
-    expect(within(page()).getByText('1500')).toBeInTheDocument();
-    expect(within(page()).getByText('12')).toBeInTheDocument();
+    
+    expect(metric(STR.profile.labels.rating)).toHaveTextContent('1500');
+    expect(metric(STR.profile.ratedPositions.many)).toHaveTextContent('12');
     expect(within(page()).getByText(STR.profile.groupNone)).toBeInTheDocument();
 
     

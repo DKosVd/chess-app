@@ -1,4 +1,5 @@
 import type { LichessPuzzleCard } from '@/api/challenge';
+import type { PuzzleRatings, PuzzleTagRating } from '@/api/profile';
 import type {
   PuzzleAngle,
   PuzzleCatalogEntry,
@@ -140,7 +141,7 @@ const ratings = new Map<string, number>();
 
 const cursors = new Map<string, string>();
 
-const played = new Map<string, Set<string>>();
+const played = new Map<string, Map<string, boolean>>();
 
 
 function poolFor(angle: PuzzleAngle, filter: PuzzleFilter = {}): MockPuzzle[] {
@@ -162,15 +163,49 @@ export function puzzleRating(userId: string): number {
 }
 
 
-export function puzzleProfile(userId: string): {
-  puzzleRating: number;
-  puzzleRatingDeviation: number;
-  puzzleGames: number;
-} {
+export function puzzleProfile(userId: string): { puzzles: PuzzleRatings } {
+  const games = played.get(userId) ?? new Map<string, boolean>();
+  const byTag = new Map<string, PuzzleTagRating>();
+
+  for (const [puzzleId, win] of games) {
+    const puzzle = POOL.find((item) => item.id === puzzleId);
+    if (!puzzle) continue;
+    for (const [kind, tag] of [
+      ['theme', puzzle.theme],
+      ['opening', puzzle.opening],
+    ] as const) {
+      const row = byTag.get(`${kind}:${tag}`) ?? {
+        kind,
+        tag,
+        rating: PUZZLE_START_RATING,
+        deviation: PUZZLE_RATING_DEVIATION,
+        volatility: 0.06,
+        games: 0,
+      };
+      byTag.set(`${kind}:${tag}`, {
+        ...row,
+        rating: row.rating + (win ? PUZZLE_RATING_STEP : -PUZZLE_RATING_STEP),
+        games: row.games + 1,
+      });
+    }
+  }
+
+  
+  const tags = [...byTag.values()].sort(
+    (a, b) => b.games - a.games || a.tag.localeCompare(b.tag) || a.kind.localeCompare(b.kind),
+  );
+  const totalGames = tags.reduce((sum, row) => sum + row.games, 0);
+  const weighted = totalGames
+    ? Math.round(tags.reduce((sum, row) => sum + row.rating * row.games, 0) / totalGames)
+    : PUZZLE_START_RATING;
+
   return {
-    puzzleRating: puzzleRating(userId),
-    puzzleRatingDeviation: PUZZLE_RATING_DEVIATION,
-    puzzleGames: played.get(userId)?.size ?? 0,
+    puzzles: {
+      rating: totalGames ? weighted : puzzleRating(userId),
+      ratingDeviation: PUZZLE_RATING_DEVIATION,
+      games: games.size,
+      tags,
+    },
   };
 }
 
@@ -222,7 +257,7 @@ export function completePuzzle(
 ): PuzzleCompleteResponse | null {
   if (!POOL.some((puzzle) => puzzle.id === puzzleId)) return null;
 
-  const seen = played.get(userId) ?? new Set<string>();
+  const seen = played.get(userId) ?? new Map<string, boolean>();
   if (seen.has(puzzleId)) {
     return {
       applied: false,
@@ -233,7 +268,7 @@ export function completePuzzle(
     };
   }
 
-  seen.add(puzzleId);
+  seen.set(puzzleId, win);
   played.set(userId, seen);
   const ratingDelta = win ? PUZZLE_RATING_STEP : -PUZZLE_RATING_STEP;
   const rating = puzzleRating(userId) + ratingDelta;

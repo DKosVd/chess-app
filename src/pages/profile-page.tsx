@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
+import { TrackedThemesCard } from '@/features/profile/tracked-themes-card';
 import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccess } from '@/features/access/use-access';
@@ -165,6 +166,7 @@ function ProfileBody() {
         group={group}
         isLoading={isLoading}
       />
+      <TrackedThemesCard />
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw';
 import type { Tier } from '@/api/auth';
-import type { BoardSettingsDto } from '@/api/profile';
+import type { BoardSettingsDto, ProfileResponse } from '@/api/profile';
 import { HTTP_STATUS } from '@/constants';
 import { SEED_USERS, type MockUser } from '@/mocks/data/users';
 import { drillAxes } from '@/mocks/state/drills';
 import { puzzleProfile } from '@/mocks/state/puzzles';
+import { EDITORIAL_THEMES, setTrackedThemes, trackedThemeIds } from '@/mocks/state/tracked-themes';
 import { uuid } from '@/mocks/uuid';
 
 
@@ -125,6 +126,27 @@ function jsonError(status: number, detail: string) {
   return HttpResponse.json({ detail }, { status });
 }
 
+
+function profileResponse(userId: string): ProfileResponse {
+  const user = findById(userId) as MockUser;
+  return {
+    tier: effectiveMockTier(user.id, user.tier),
+    trainingRating: user.trainingRating,
+    ratingDeviation: 350,
+    ratingVolatility: 0.06,
+    ratedPositionsCount: user.ratedPositionsCount,
+    ratingGroupId: null,
+    groupCode: null,
+    boardSettings: boardSettingsOf(user.id),
+    categories: [],
+    themes: [...EDITORIAL_THEMES],
+    trackedThemeIds: trackedThemeIds(user.id),
+    
+    drills: drillAxes(user.id),
+    ...puzzleProfile(user.id),
+  };
+}
+
 export const authHandlers = [
   http.post('/api/v1/auth/login', async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as {
@@ -195,21 +217,22 @@ export const authHandlers = [
     if (!user) {
       return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
     }
-    return HttpResponse.json({
-      tier: effectiveMockTier(user.id, user.tier),
-      trainingRating: user.trainingRating,
-      ratingDeviation: 350,
-      ratingVolatility: 0.06,
-      ratedPositionsCount: user.ratedPositionsCount,
-      ratingGroupId: null,
-      groupCode: null,
-      boardSettings: boardSettingsOf(user.id),
-      categories: [],
-      themes: [],
-      trackedThemeIds: [],
-      
-      drills: drillAxes(user.id),
-      ...puzzleProfile(user.id),
-    });
+    return HttpResponse.json(profileResponse(user.id));
+  }),
+
+  
+  
+  http.put('/api/v1/profile/tracked-themes', async ({ request }) => {
+    const userId = userIdFromBearer(request);
+    const user = userId ? findById(userId) : undefined;
+    if (!user) {
+      return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
+    }
+    const body = (await request.json()) as { themeIds?: unknown };
+    const themeIds = Array.isArray(body.themeIds)
+      ? body.themeIds.filter((id): id is string => typeof id === 'string')
+      : [];
+    setTrackedThemes(user.id, themeIds);
+    return HttpResponse.json(profileResponse(user.id));
   }),
 ];

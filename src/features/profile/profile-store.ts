@@ -25,6 +25,8 @@ interface ProfileStoreState {
   
   patchPuzzleRating: (rating: number) => void;
   
+  patchTrackedThemes: (themeIds: string[]) => void;
+  
   clear: () => void;
 }
 
@@ -66,16 +68,20 @@ export const useProfileStore = create<ProfileStoreState>()(
         }),
 
       patchPuzzleRating: (rating) =>
+        set((state) => {
+          if (!state.profile) return state;
+          const puzzles = state.profile.puzzles;
+          return {
+            profile: {
+              ...state.profile,
+              puzzles: { ...puzzles, rating, games: puzzles.games + 1 },
+            },
+          };
+        }),
+
+      patchTrackedThemes: (themeIds) =>
         set((state) =>
-          state.profile
-            ? {
-                profile: {
-                  ...state.profile,
-                  puzzleRating: rating,
-                  puzzleGames: state.profile.puzzleGames + 1,
-                },
-              }
-            : state,
+          state.profile ? { profile: { ...state.profile, trackedThemeIds: themeIds } } : state,
         ),
 
       clear: () => set({ profile: null, status: 'loading' }),
