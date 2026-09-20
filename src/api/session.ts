@@ -1,4 +1,5 @@
 import { request } from '@/lib/api';
+import type { SolutionTree } from '@/features/board/solution';
 
 export type SessionType = 'DAILY_PLAN' | 'TRAINING_ROOM' | 'REVIEW' | 'DAILY_CHALLENGE' | 'COURSE';
 
@@ -12,19 +13,9 @@ export type PositionResult =
 
 export type TrainingCategory = 'TACTICS' | 'CALCULATION' | 'STRATEGY' | 'DEFENSE' | 'ENDGAME';
 
-export interface SolutionNode {
-  id: string;
-  uciMove: string;
-  san?: string | null;
-  isDecisionPoint?: boolean;
-  acceptedAlternatives?: string[];
-  replyUci?: string | null;
-  children?: SolutionNode[];
-}
 
-export interface SolutionTree {
-  rootChildren: SolutionNode[];
-}
+export type { SolutionNode, SolutionTree } from '@/features/board/solution';
+
 
 export interface Position {
   id: string;

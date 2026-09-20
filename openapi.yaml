@@ -26,6 +26,7 @@ tags:
   - name: Account
   - name: Progress
   - name: Drills
+  - name: Puzzles
 paths:
   /auth/register:
     post:
@@ -111,7 +112,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProfileResponse' }
               example:
-                {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzleRating": 1500, "puzzleRatingDeviation": 350, "puzzleGames": 0}
+                {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
   /onboarding/free:
     post:
       tags: [Me]
@@ -222,7 +223,7 @@ paths:
     post:
       tags: [Sessions]
       summary: Submit attempt results
-      description: Client-side solver. Send one JSON with per-position results. The server records review/rating side effects and does not walk a solution tree or return opponent replies.
+      description: Client-side solver. Send one JSON with per-position results. The server records review/rating side effects and does not return opponent replies.
       operationId: completeSession
       security: [{ cookieAuth: [] }]
       parameters:
@@ -257,7 +258,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/PositionRequest' }
             example:
-              {"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7", "san": "Nxf7"}]}}
+              {"pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка"}
       responses:
         '200':
           description: Created
@@ -265,7 +266,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PositionResponse' }
               example:
-                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
     get:
       tags: [Admin]
       summary: Search editorial positions
@@ -291,7 +292,7 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/PositionResponse' } }
               example:
-                [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}]
+                [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}]
   /admin/positions/{id}:
     put:
       tags: [Admin]
@@ -309,7 +310,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/PositionRequest' }
             example:
-              {"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7", "san": "Nxf7"}]}}
+              {"pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка"}
       responses:
         '200':
           description: Updated in place, including published positions
@@ -317,7 +318,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PositionResponse' }
               example:
-                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
         '404':
           description: Position not found
     delete:
@@ -390,7 +391,7 @@ paths:
               type: array
               items: { $ref: '#/components/schemas/PositionRequest' }
             example:
-              - {"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "questionTitle": "Конская вилка", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7"}]}}
+              - {"pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "questionTitle": "Конская вилка"}
       responses:
         '200':
           description: Created drafts
@@ -426,12 +427,12 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '200':
-          description: Playable position with solution tree. Use after picking a /review card (cards have fen only).
+          description: Playable position (pgn + fen). Use after picking a /review card (cards have fen only).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PositionResponse' }
               example:
-                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
   /admin/videos:
     post:
       tags: [Admin]
@@ -494,7 +495,7 @@ paths:
       tags: [Attempts]
       operationId: recordAttempt
       summary: Submit one solved position. No session required.
-      description: Play locally against the position solution, then post the result. First solve of a daily-plan item updates the plan; a retry or an off-plan review item updates SRS. Returns the updated daily plan.
+      description: Play locally against the position solution, then post the result. First independent SOLVED of a daily-plan position enters LEARNING (+7d). Errors go to DUE. Drills never enter SRS. A retry before nextReviewAt is allowed (200) and writes history, but does not move reviewStatus/nextReviewAt until playNow. Returns the updated daily plan.
       security: [{ cookieAuth: [] }]
       parameters:
         - name: date
@@ -571,8 +572,9 @@ paths:
             enum:
               [ALL, DUE, LEARNING, PLAY_NOW, ERRORS, WITH_HELP, MASTERED, FAVORITES, HISTORY]
             description: >
-              ALL (default) = general play log (daily, room, challenge, drills), newest first.
-              HISTORY = same as ALL.
+              ALL (default) = unique play cards plus daily-plan SRS cards (even if never logged).
+              Order is first seen; later POST /attempts do not move a card to the top.
+              HISTORY = same as ALL. Early DUE/LEARNING submits are allowed; SRS stays until playNow.
               DUE / LEARNING / ERRORS / PLAY_NOW / MASTERED = repetition queues (daily plan only).
         - name: kind
           in: query
@@ -591,7 +593,7 @@ paths:
           schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
       responses:
         '200':
-          description: Paginated review cards (fen + metadata, no solution tree)
+          description: Paginated review cards (fen + metadata)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ReviewPage' }
@@ -639,24 +641,24 @@ paths:
     get:
       tags: [Challenge]
       operationId: getChallenge
-      summary: Daily challenge mix from admin rating-group counts, easy to hard
+      summary: Daily challenge mix from hardcoded rating bands, easy to hard
       security: [{ cookieAuth: [] }]
       responses:
         '200':
           description: >
-            30 Lichess puzzles: first 20 from admin rating groups (`challengePuzzleCount` each),
-            easy → hard; slots 21–30 are a hard tail (~1950–2700, with #28≈2500 / #29≈2600 / #30≈2700).
-            Same shape as GET /positions/{id}.
+            30 Lichess puzzles: first 20 from hardcoded bands A–D (5 each),
+            easy → hard (~11–20 already 1600–2200); slots 21–30 are a hard tail (~2200–2700, with #28≈2500 / #29≈2600 / #30≈2700).
+            Dump fen + UCI moves (first ply is the opponent setup).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChallengeSet' }
               example:
-                {"date": "2026-09-05", "timeLimitSeconds": 180, "puzzles": [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29", "sideToMove": "w", "category": "TACTICS", "topic": "skewer", "subtopic": "lichess", "tags": ["lichess", "ciPYw", "skewer"], "editorialRating": 1161, "difficulty": 1, "questionTitle": "Lichess ciPYw", "status": "PUBLISHED", "solution": {"rootChildren": [{"id": "p0", "uciMove": "e6e8", "isDecisionPoint": true, "acceptedAlternatives": [], "replyUci": "c8d7", "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": [{"id": "p2", "uciMove": "e8d8", "isDecisionPoint": true, "acceptedAlternatives": [], "markup": {"arrows": [], "squares": []}, "replyMarkup": {"arrows": [], "squares": []}, "children": []}]}]}}]}
+                {"date": "2026-09-05", "timeLimitSeconds": 180, "puzzles": [{"puzzleId": "ciPYw", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29", "moves": "e6e8 c8d7 e8d8", "rating": 1161}]}
   /challenge/submit:
     post:
       tags: [Challenge]
       operationId: submitChallenge
-      summary: Submit today's random-challenge score. One attempt per user per day.
+      summary: Submit today's random-challenge score. Repeat submits keep the best row.
       security: [{ cookieAuth: [] }]
       requestBody:
         required: true
@@ -702,36 +704,48 @@ paths:
       operationId: listCourses
       summary: Shop cards (Chessable-style)
       security: [{ cookieAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
       responses:
         '200':
-          description: Course cards visible on current tier
+          description: Paginated course cards visible on current tier
           content:
             application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/CourseCard' } }
+              schema: { $ref: '#/components/schemas/CourseCardPage' }
               example:
-                - id: 11111111-1111-4111-8111-111111111111
-                  title: "Тактика: вилки и связки"
-                  description: "MoveTrainer-курс. Каждая вариация — позиция, где ты играешь ключевой ход."
-                  authorName: Chess Platform
-                  kind: TACTICS
-                  color: BOTH
-                  language: ru
-                  ratingMin: 800
-                  ratingMax: 1600
-                  coverUrl: null
-                  tags: [tactics, fork, pin]
-                  estimatedMinutes: 45
-                  premium: false
-                  priceCents: null
-                  chapterCount: 2
-                  variationCount: 2
-                  progressPercent: 0
-                  status: PUBLISHED
+                page: 1
+                pageSize: 20
+                total: 1
+                items:
+                  - id: 11111111-1111-4111-8111-111111111111
+                    title: "Тактика: вилки и связки"
+                    description: "MoveTrainer-курс. Каждая вариация — позиция, где ты играешь ключевой ход."
+                    authorName: Chess Platform
+                    kind: TACTICS
+                    color: BOTH
+                    language: ru
+                    ratingMin: 800
+                    ratingMax: 1600
+                    coverUrl: null
+                    videoId: null
+                    tags: [tactics, fork, pin]
+                    estimatedMinutes: 45
+                    premium: false
+                    priceCents: null
+                    chapterCount: 2
+                    variationCount: 2
+                    progressPercent: 0
+                    status: PUBLISHED
   /catalog/courses/{id}:
     get:
       tags: [Catalog]
       operationId: getCourse
-      summary: Course page with chapters and trainable variations
+      summary: Course page. Chapters are summaries; fetch lines via GET .../chapters/{chapterId}.
       security: [{ cookieAuth: [] }]
       parameters:
         - name: id
@@ -739,9 +753,15 @@ paths:
           required: true
           schema: { type: string, format: uuid }
           example: 44444444-4444-4444-8444-444444444444
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
       responses:
         '200':
-          description: Full course with MoveTrainer lines and progress
+          description: Course metadata plus a page of chapter summaries (no PGN)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CoursePage' }
@@ -756,6 +776,7 @@ paths:
                 ratingMin: 1200
                 ratingMax: 2000
                 coverUrl: null
+                videoId: null
                 tags: [opening, italian, giuoco-piano]
                 estimatedMinutes: 90
                 premium: true
@@ -764,23 +785,16 @@ paths:
                 variationCount: 1
                 progressPercent: 0
                 status: PUBLISHED
+                chapterPage: 1
+                chapterPageSize: 20
+                chapterTotal: 1
                 chapters:
                   - id: 44444444-4444-4444-8444-444444444401
                     title: Giuoco Piano
                     description: "3...Bc5. Тихая итальянская."
-                    variations:
-                      - id: 44444444-4444-4444-8444-444444444411
-                        title: "Главная линия 4.c3 Nf6 5.d3"
-                        fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
-                        sideToMove: w
-                        pgn: "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d3"
-                        text: "После 3...Bc5 готовим d4 через c3."
-                        videoId: null
-                        positionIds: ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]
-                        moves:
-                          - { san: e4, uci: e2e4, comment: "Открываем слона и ферзя.", key: true }
-                          - { san: e5, uci: e7e5, key: true }
-                          - { san: Nf3, uci: g1f3, comment: "Нападаем на e5.", key: true }
+                    videoId: null
+                    variationCount: 1
+                    variations: []
                 progress:
                   courseId: 44444444-4444-4444-8444-444444444444
                   learned: 0
@@ -789,6 +803,33 @@ paths:
                   percent: 0
                   variations:
                     - { variationId: 44444444-4444-4444-8444-444444444411, status: NEW, trainedCount: 0, lastTrainedAt: null }
+  /catalog/courses/{id}/chapters/{chapterId}:
+    get:
+      tags: [Catalog]
+      operationId: getCourseChapter
+      summary: Paginated PGN lines of one chapter
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
+      responses:
+        '200':
+          description: Chapter plus a page of variations
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseChapterPage' }
   /catalog/courses/{id}/learn:
     post:
       tags: [Catalog]
@@ -855,6 +896,24 @@ paths:
                     trainedCount: 1
                     lastTrainedAt: "2026-09-04T12:00:00Z"
   /admin/courses:
+    get:
+      tags: [Admin]
+      operationId: listAdminCourses
+      summary: Paginated course cards including drafts
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
+      responses:
+        '200':
+          description: Course cards
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseCardPage' }
     put:
       tags: [Admin]
       operationId: saveCourse
@@ -865,15 +924,207 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/CourseRequest' }
             example:
-              {"id": "11111111-1111-4111-8111-111111111111", "title": "Тактика: вилки и связки", "description": "MoveTrainer-курс", "authorName": "Chess Platform", "kind": "TACTICS", "color": "BOTH", "language": "ru", "premium": false, "chapters": [], "status": "PUBLISHED"}
+              {"id": "11111111-1111-4111-8111-111111111111", "title": "Тактика: вилки и связки", "description": "MoveTrainer-курс", "authorName": "Chess Platform", "kind": "TACTICS", "color": "BOTH", "language": "ru", "premium": false, "videoId": null, "status": "PUBLISHED"}
       responses:
         '200':
-          description: Saved course
+          description: Saved course. Omitting pgn and chapters keeps the existing tree.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CoursePage' }
               example:
                 {"id": "11111111-1111-4111-8111-111111111111", "title": "Тактика: вилки и связки", "kind": "TACTICS", "status": "PUBLISHED"}
+  /admin/courses/{id}:
+    get:
+      tags: [Admin]
+      operationId: getAdminCourse
+      summary: Course editor page. Chapters are summaries.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
+      responses:
+        '200':
+          description: Course with chapter summaries
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoursePage' }
+  /admin/courses/{id}/chapters:
+    post:
+      tags: [Admin]
+      operationId: addCourseChapter
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseChapterRequest' }
+            example:
+              {"title": "Вилки", "description": "Кони и ферзи", "videoId": null}
+      responses:
+        '200':
+          description: Created chapter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseChapter' }
+  /admin/courses/{id}/chapters/{chapterId}:
+    get:
+      tags: [Admin]
+      operationId: getAdminCourseChapter
+      summary: Paginated PGN lines of one chapter
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
+      responses:
+        '200':
+          description: Chapter plus a page of variations
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseChapterPage' }
+    put:
+      tags: [Admin]
+      operationId: updateCourseChapter
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseChapterRequest' }
+      responses:
+        '200':
+          description: Updated chapter metadata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseChapter' }
+    delete:
+      tags: [Admin]
+      operationId: deleteCourseChapter
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+  /admin/courses/{id}/chapters/{chapterId}/lines:
+    post:
+      tags: [Admin]
+      operationId: importCourseLines
+      summary: Append PGN lines to this chapter. split=true one variation per game; split=false one variation for the dump.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseLinesRequest' }
+            example:
+              {"pgn": "[White \"Конская вилка\"]\n\n1. e4 e5 2. Nf3 {развитие} Nc6 *", "split": true}
+      responses:
+        '200':
+          description: Newly added variations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CourseVariation' }
+  /admin/courses/{id}/chapters/{chapterId}/lines/{lineId}:
+    put:
+      tags: [Admin]
+      operationId: updateCourseLine
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: lineId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseVariationUpdateRequest' }
+      responses:
+        '200':
+          description: Updated line
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseVariation' }
+    delete:
+      tags: [Admin]
+      operationId: deleteCourseLine
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: lineId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
   /catalog/ideas/today:
     get:
       tags: [Catalog]
@@ -891,7 +1142,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/IdeaResponse' }
               example:
-                {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "body": "В итальянской f7 — самая слабая точка.", "authorName": "Chess Platform", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "solution": {"rootChildren": [{"id": "m0", "uciMove": "f8c5", "san": "Bc5", "isDecisionPoint": false, "children": [{"id": "m1", "uciMove": "f3g5", "san": "Ng5", "isDecisionPoint": false, "children": []}]}, {"id": "alt-nf6", "uciMove": "g8f6", "san": "Nf6", "isDecisionPoint": false, "children": []}]}, "status": "PUBLISHED"}
+                {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "body": "В итальянской f7 — самая слабая точка.", "authorName": "Chess Platform", "pgn": "1. Bc5 Ng5", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "status": "PUBLISHED"}
   /catalog/ideas:
     get:
       tags: [Catalog]
@@ -904,7 +1155,7 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/IdeaResponse' } }
               example:
-                [{"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "solution": {"rootChildren": [{"id": "m0", "uciMove": "f8c5", "san": "Bc5"}]}}]
+                [{"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "pgn": "1. Bc5", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"}]
   /admin/ideas:
     put:
       tags: [Admin]
@@ -916,7 +1167,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/IdeaRequest' }
             example:
-              {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "body": "В итальянской f7 — самая слабая точка.", "authorName": "Редактор", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "solution": {"rootChildren": [{"id": "m0", "uciMove": "f8c5", "san": "Bc5", "children": [{"id": "m1", "uciMove": "f3g5", "san": "Ng5"}]}]}, "status": "PUBLISHED"}
+              {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "body": "В итальянской f7 — самая слабая точка.", "authorName": "Редактор", "pgn": "1. Bc5 Ng5", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "status": "PUBLISHED"}
       responses:
         '200':
           description: Saved idea
@@ -955,7 +1206,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MasterGameResponse' }
               example:
-                {"id": "07070707-0707-4707-8707-070707070707", "title": "Anderssen — Kieseritzky, 1851", "theme": "атака на короля", "style": "атакующий", "durationMinutes": 12, "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "solution": {"rootChildren": [{"id": "m0", "uciMove": "e2e4", "san": "e4", "isDecisionPoint": false, "children": [{"id": "m1", "uciMove": "e7e5", "san": "e5", "isDecisionPoint": false, "children": []}, {"id": "sid", "uciMove": "c7c5", "san": "c5", "isDecisionPoint": false, "children": []}]}]}, "pgn": "1.e4 e5 2.f4 exf4 3.Bc4 Qh4+", "status": "PUBLISHED"}
+                {"id": "07070707-0707-4707-8707-070707070707", "title": "Anderssen — Kieseritzky, 1851", "theme": "атака на короля", "style": "атакующий", "durationMinutes": 12, "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "pgn": "1.e4 e5 2.f4 exf4 3.Bc4 Qh4+", "status": "PUBLISHED"}
   /admin/master-games:
     put:
       tags: [Admin]
@@ -967,7 +1218,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/MasterGameRequest' }
             example:
-              {"id": "07070707-0707-4707-8707-070707070707", "title": "Anderssen — Kieseritzky, 1851", "theme": "атака на короля", "style": "атакующий", "durationMinutes": 12, "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "solution": {"rootChildren": [{"id": "m0", "uciMove": "e2e4", "san": "e4", "children": [{"id": "m1", "uciMove": "e7e5", "san": "e5"}]}]}, "pgn": "1.e4 e5 2.f4 exf4", "status": "PUBLISHED"}
+              {"id": "07070707-0707-4707-8707-070707070707", "title": "Anderssen — Kieseritzky, 1851", "theme": "атака на короля", "style": "атакующий", "durationMinutes": 12, "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "pgn": "1.e4 e5 2.f4 exf4", "status": "PUBLISHED"}
       responses:
         '200':
           description: Saved master game
@@ -1059,15 +1310,10 @@ paths:
           required: false
           description: single (default) = one card. storm = bundle of up to 30. GUESS rejects storm.
           schema: { type: string, enum: [single, storm], default: single }
-        - name: opening
+        - name: q
           in: query
           required: false
-          description: Fuzzy match on opening (and eco prefix). AND with player if both set.
-          schema: { type: string }
-        - name: player
-          in: query
-          required: false
-          description: Fuzzy match on white or black name. AND with opening if both set.
+          description: Fuzzy search. Tokens split on spaces (AND). Each token matches opening, eco prefix, white, or black (q=slav carlsen).
           schema: { type: string }
       responses:
         '200':
@@ -1125,6 +1371,24 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
+  /drills/{id}:
+    get:
+      tags: [Drills]
+      summary: Fetch a drill card by id (same shape as items[] from GET /drills/{kind}/next)
+      operationId: getDrill
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Playable drill card
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DrillItem' }
+        '404': { description: Unknown drill }
   /drills/{id}/attempts:
     post:
       tags: [Drills]
@@ -1142,6 +1406,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/DrillAttemptRequest' }
             examples:
+              skip:
+                summary: Skip — seen, not in review history, hidden from next
+                value: {}
               storm:
                 value: {"correct": true}
               guess:
@@ -1154,23 +1421,51 @@ paths:
                   }
       responses:
         '200':
-          description: Seen flag; ratings unchanged while frozen
+          description: Seen. Empty body is a skip (no review history). Ratings unchanged while frozen
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DrillAttemptResponse' }
         '404': { description: Unknown drill }
+  /puzzles/catalog:
+    get:
+      tags: [Puzzles]
+      summary: All Lichess theme and opening tokens in the eligible pool, cached, count-desc
+      operationId: listPuzzleCatalog
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: { type: string }
+          description: Case-insensitive substring filter (Sicilian, fork, …)
+      responses:
+        '200':
+          description: Theme and opening catalogs
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuzzleCatalogResponse' }
   /puzzles/next:
     get:
       tags: [Puzzles]
-      summary: Next Lichess puzzle (path cursor + puzzle Glicko). One card, sticky until complete.
+      summary: Next Lichess puzzle. mix = weakest unseen motif; theme=/opening= pin that filter. Sticky until complete.
       operationId: nextPuzzle
       security: [{ cookieAuth: [] }]
       parameters:
         - name: angle
           in: query
-          required: true
+          required: false
           schema: { type: string, enum: [mix, endgame] }
-          description: mix = all eligible; endgame = Lichess theme endgame
+          description: mix (default) = weakest unseen motif; endgame = theme endgame. Prefer theme=/opening= to pin a filter.
+        - name: theme
+          in: query
+          required: false
+          schema: { type: string }
+          description: Lichess theme token from GET /puzzles/catalog (fork, pin, mateIn3, …)
+        - name: opening
+          in: query
+          required: false
+          schema: { type: string }
+          description: Lichess opening token from GET /puzzles/catalog (Sicilian_Defense, …)
       responses:
         '200':
           description: Playable position (same shape as GET /positions/{id}) plus player puzzle rating
@@ -1181,7 +1476,7 @@ paths:
   /puzzles/{puzzleId}/complete:
     post:
       tags: [Puzzles]
-      summary: Complete a Lichess puzzle; updates puzzle Glicko (win/loss) once per puzzle
+      summary: Complete a Lichess puzzle; updates overall + main-tag Glicko once per puzzle
       operationId: completePuzzle
       security: [{ cookieAuth: [] }]
       parameters:
@@ -1342,53 +1637,21 @@ paths:
     get:
       tags: [Admin]
       operationId: listRatingGroups
-      summary: Rating groups for Lite programs. Admin can add, rename, and change ranges.
+      summary: Hardcoded rating bands A–D. Read-only; assign puzzles with recommendedGroupId.
       security: [{ cookieAuth: [] }]
       responses:
         '200':
-          description: Rating groups
+          description: Hardcoded rating bands
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/RatingGroupResponse' } }
               example:
                 [
-                  {"id": "01010101-0101-4101-8101-010101010101", "code": "A", "name": "1100–1400", "minRating": 1100, "maxRating": 1400, "sortOrder": 1},
-                  {"id": "02020202-0202-4202-8202-020202020202", "code": "B", "name": "1401–1599", "minRating": 1401, "maxRating": 1599, "sortOrder": 2},
-                  {"id": "03030303-0303-4303-8303-030303030303", "code": "C", "name": "1600–1799", "minRating": 1600, "maxRating": 1799, "sortOrder": 3},
-                  {"id": "04040404-0404-4404-8404-040404040404", "code": "D", "name": "1800–2200", "minRating": 1800, "maxRating": 2200, "sortOrder": 4}
+                  {"id": "01010101-0101-4101-8101-010101010101", "code": "A", "name": "1100–1400", "minRating": 1100, "maxRating": 1400, "sortOrder": 1, "challengePuzzleCount": 5},
+                  {"id": "02020202-0202-4202-8202-020202020202", "code": "B", "name": "1401–1599", "minRating": 1401, "maxRating": 1599, "sortOrder": 2, "challengePuzzleCount": 5},
+                  {"id": "03030303-0303-4303-8303-030303030303", "code": "C", "name": "1600–1799", "minRating": 1600, "maxRating": 1799, "sortOrder": 3, "challengePuzzleCount": 5},
+                  {"id": "04040404-0404-4404-8404-040404040404", "code": "D", "name": "1800–2200", "minRating": 1800, "maxRating": 2200, "sortOrder": 4, "challengePuzzleCount": 5}
                 ]
-    put:
-      tags: [Admin]
-      operationId: upsertRatingGroup
-      summary: Create or update a rating group
-      security: [{ cookieAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/RatingGroupRequest' }
-            example:
-              {"id": "01010101-0101-4101-8101-010101010101", "code": "A", "name": "1100–1450", "minRating": 1100, "maxRating": 1450, "sortOrder": 1}
-      responses:
-        '200':
-          description: Saved group
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/RatingGroupResponse' }
-              example:
-                {"id": "01010101-0101-4101-8101-010101010101", "code": "A", "name": "1100–1450", "minRating": 1100, "maxRating": 1450, "sortOrder": 1}
-  /admin/plans/groups/{id}:
-    delete:
-      tags: [Admin]
-      operationId: deleteRatingGroup
-      security: [{ cookieAuth: [] }]
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '204': { description: Deleted }
   /admin/plans/daily:
     put:
       tags: [Admin]
@@ -1705,7 +1968,7 @@ components:
         {"id": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a", "email": "lite@chess.local", "displayName": "Лайт Игрок"}
     ProfileResponse:
       type: object
-      required: [tier, trainingRating, ratingDeviation, ratingVolatility, ratedPositionsCount, boardSettings, categories, themes, trackedThemeIds, drills, puzzleRating, puzzleRatingDeviation, puzzleGames]
+      required: [tier, trainingRating, ratingDeviation, ratingVolatility, ratedPositionsCount, boardSettings, categories, themes, trackedThemeIds, drills, puzzles]
       properties:
         tier: { type: string }
         trainingRating: { type: number }
@@ -1728,11 +1991,10 @@ components:
           type: array
           description: Per-drill-kind Glicko (EVAL/GUESS/QUIET/INTUITION); missing kind → 1500 / RD 350 / games 0
           items: { $ref: '#/components/schemas/DrillKindRating' }
-        puzzleRating: { type: number, description: Lichess-style puzzle Glicko (shared by mix + endgame) }
-        puzzleRatingDeviation: { type: number }
-        puzzleGames: { type: integer }
+        puzzles:
+          $ref: '#/components/schemas/PuzzleRatings'
       example:
-        {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzleRating": 1500, "puzzleRatingDeviation": 350, "puzzleGames": 0}
+        {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
     DrillKindRating:
       type: object
       required: [kind, rating, deviation, volatility, games]
@@ -1884,10 +2146,10 @@ components:
         {"nodeId": "n1", "score": 1.0}
     PositionRequest:
       type: object
-      required: [fen, sideToMove, category, topic, editorialRating, questionTitle, solution]
+      required: [pgn, category, topic, editorialRating, questionTitle]
       properties:
-        fen: { type: string }
-        sourcePgn: { type: string, nullable: true }
+        pgn: { type: string, description: "Required. May start with a FEN tag. Fen/sideToMove are derived if omitted." }
+        fen: { type: string, description: Start FEN when PGN has no FEN tag }
         sideToMove: { type: string }
         category: { type: string }
         topic: { type: string }
@@ -1904,16 +2166,15 @@ components:
         explanation: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
         themeId: { type: string, format: uuid, nullable: true }
-        solution: { $ref: '#/components/schemas/SolutionTree' }
       example:
-        {"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics", "fork"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка", "questionDescription": "Найди вилку.", "keyIdea": "Конь бьёт две цели.", "explanation": "Nxf7 — шах и нападение на ферзя.", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7", "san": "Nxf7", "isDecisionPoint": true}]}}
+        {"pgn": "1. e4 e5 2. Nf3", "category": "TACTICS", "topic": "вилка", "tags": ["tactics", "fork"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка", "questionDescription": "Найди вилку.", "keyIdea": "Конь бьёт две цели.", "explanation": "Nxf7 — шах и нападение на ферзя."}
     PositionResponse:
       type: object
-      required: [id, fen, sideToMove, category, topic, editorialRating, questionTitle, solution, status]
+      required: [id, pgn, fen, sideToMove, category, topic, editorialRating, questionTitle, status]
       properties:
         id: { type: string, format: uuid }
+        pgn: { type: string }
         fen: { type: string }
-        sourcePgn: { type: string, nullable: true }
         sideToMove: { type: string }
         category: { type: string }
         themeId: { type: string, format: uuid, nullable: true }
@@ -1934,11 +2195,10 @@ components:
         keyIdea: { type: string, nullable: true }
         explanation: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
-        solution: { $ref: '#/components/schemas/SolutionTree' }
         status: { type: string }
         version: { type: integer }
       example:
-        {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка", "solution": {"rootChildren": [{"id": "n1", "uciMove": "g5f7"}]}}
+        {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
     UploadUrlRequest:
       type: object
       required: [storageKey, contentType]
@@ -2031,54 +2291,6 @@ components:
       example:
         {"chapterId": "11111111-1111-4111-8111-111111111101", "variationIds": []}
 
-    BoardArrow:
-      type: object
-      required: [from, to]
-      properties:
-        from: { type: string }
-        to: { type: string }
-        color: { type: string, nullable: true }
-    SquareMark:
-      type: object
-      required: [square]
-      properties:
-        square: { type: string }
-        kind: { type: string }
-        color: { type: string, nullable: true }
-    StepMarkup:
-      type: object
-      properties:
-        arrows:
-          type: array
-          items: { $ref: '#/components/schemas/BoardArrow' }
-        squares:
-          type: array
-          items: { $ref: '#/components/schemas/SquareMark' }
-        caption: { type: string, nullable: true }
-    SolutionNode:
-      type: object
-      required: [id, uciMove]
-      properties:
-        id: { type: string }
-        uciMove: { type: string }
-        san: { type: string, nullable: true }
-        isDecisionPoint: { type: boolean }
-        acceptedAlternatives:
-          type: array
-          items: { type: string }
-        replyUci: { type: string, nullable: true }
-        markup: { $ref: '#/components/schemas/StepMarkup' }
-        replyMarkup: { $ref: '#/components/schemas/StepMarkup' }
-        children:
-          type: array
-          items: { $ref: '#/components/schemas/SolutionNode' }
-    SolutionTree:
-      type: object
-      required: [rootChildren]
-      properties:
-        rootChildren:
-          type: array
-          items: { $ref: '#/components/schemas/SolutionNode' }
     AttemptState:
       type: object
       required: [positionId]
@@ -2144,7 +2356,7 @@ components:
       description: >
         Review card. SRS filters always have positionId. HISTORY drill rows have
         drillItemId instead. Status = reviewStatus (DUE/LEARNING/MASTERED/NONE) + playNow
-        (ready when nextReviewAt ≤ now for daily-plan DUE/LEARNING). Has fen + boardSvg; no solution tree.
+        (ready when nextReviewAt ≤ now for daily-plan DUE/LEARNING). Has fen + boardSvg.
       properties:
         positionId: { type: string, format: uuid, nullable: true }
         timesSeen: { type: integer }
@@ -2163,7 +2375,7 @@ components:
         boardSvg:
           type: string
           description: >
-            96px SVG of the position, generated when the puzzle is saved (create/update).
+            240px SVG of the position, generated when the puzzle is saved (create/update).
             GET /review only returns the stored field — it does not render.
             HISTORY drills render a thumb from fen when the drill has one.
         category: { type: string }
@@ -2224,9 +2436,17 @@ components:
         date: { type: string, format: date }
         puzzles:
           type: array
-          items: { $ref: '#/components/schemas/PositionResponse' }
-          description: Ordered easy → hard. Same SolutionTree as catalog positions; markup and acceptedAlternatives are empty.
+          items: { $ref: '#/components/schemas/LichessPuzzleCard' }
+          description: Ordered easy → hard. Dump fen + UCI moves (first move is the opponent setup ply).
         timeLimitSeconds: { type: integer }
+    LichessPuzzleCard:
+      type: object
+      required: [puzzleId, fen, moves]
+      properties:
+        puzzleId: { type: string }
+        fen: { type: string, description: Dump FEN before the first UCI }
+        moves: { type: string, description: Space-separated UCI as in the Lichess dump. First ply is the opponent's setup move. }
+        rating: { type: integer }
     ChallengeAttempt:
       type: object
       required: [id, date, correct, errors, timeSpentSeconds]
@@ -2248,31 +2468,17 @@ components:
         errors: { type: integer }
         timeSpentSeconds: { type: integer }
         rank: { type: integer }
-    CourseMove:
-      type: object
-      required: [san, uci]
-      properties:
-        san: { type: string }
-        uci: { type: string }
-        comment: { type: string, nullable: true }
-        key: { type: boolean }
     CourseVariation:
       type: object
-      required: [id, title, fen]
+      required: [id, title, pgn]
       properties:
         id: { type: string, format: uuid }
         title: { type: string }
-        fen: { type: string }
+        pgn: { type: string, description: Required. May start with a FEN tag. }
+        fen: { type: string, description: Derived from PGN when omitted }
         sideToMove: { type: string }
-        pgn: { type: string, nullable: true }
-        moves:
-          type: array
-          items: { $ref: '#/components/schemas/CourseMove' }
         text: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
-        positionIds:
-          type: array
-          items: { type: string, format: uuid }
     CourseChapter:
       type: object
       required: [id, title]
@@ -2280,6 +2486,9 @@ components:
         id: { type: string, format: uuid }
         title: { type: string }
         description: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true }
+        coverUrl: { type: string, nullable: true }
+        variationCount: { type: integer }
         variations:
           type: array
           items: { $ref: '#/components/schemas/CourseVariation' }
@@ -2297,6 +2506,7 @@ components:
         ratingMin: { type: integer, nullable: true }
         ratingMax: { type: integer, nullable: true }
         coverUrl: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true }
         tags:
           type: array
           items: { type: string }
@@ -2307,6 +2517,57 @@ components:
         variationCount: { type: integer }
         progressPercent: { type: integer }
         status: { type: string }
+    CourseCardPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CourseCard' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+    CourseChapterPage:
+      type: object
+      required: [id, courseId, title, items, page, pageSize, total]
+      properties:
+        id: { type: string, format: uuid }
+        courseId: { type: string, format: uuid }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true }
+        coverUrl: { type: string, nullable: true }
+        variationCount: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CourseVariation' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+    CourseChapterRequest:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        description: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true }
+        coverUrl: { type: string, nullable: true }
+    CourseLinesRequest:
+      type: object
+      required: [pgn]
+      properties:
+        pgn: { type: string }
+        split:
+          type: boolean
+          default: true
+          description: "true = one variation per game (Event is not a new chapter); false = whole dump as one line"
+    CourseVariationUpdateRequest:
+      type: object
+      properties:
+        title: { type: string }
+        pgn: { type: string }
+        text: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true, description: "null clears the video" }
     VariationProgress:
       type: object
       required: [variationId, status]
@@ -2341,6 +2602,7 @@ components:
         ratingMin: { type: integer, nullable: true }
         ratingMax: { type: integer, nullable: true }
         coverUrl: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true }
         tags:
           type: array
           items: { type: string }
@@ -2354,6 +2616,9 @@ components:
         chapters:
           type: array
           items: { $ref: '#/components/schemas/CourseChapter' }
+        chapterPage: { type: integer }
+        chapterPageSize: { type: integer }
+        chapterTotal: { type: integer }
         progress: { $ref: '#/components/schemas/CourseProgress' }
     CourseRequest:
       type: object
@@ -2369,6 +2634,7 @@ components:
         ratingMin: { type: integer, nullable: true }
         ratingMax: { type: integer, nullable: true }
         coverUrl: { type: string, nullable: true }
+        videoId: { type: string, format: uuid, nullable: true }
         tags:
           type: array
           items: { type: string }
@@ -2378,6 +2644,9 @@ components:
         chapters:
           type: array
           items: { $ref: '#/components/schemas/CourseChapter' }
+        pgn:
+          type: string
+          description: "Optional Chessable dump. When set, replaces chapters. [Event]/[Chapter] is the chapter; [White]/[Opening] is the line title. Omit pgn and chapters to keep the existing tree."
         status: { type: string }
     LearnCourseResponse:
       type: object
@@ -2391,7 +2660,7 @@ components:
         session: { $ref: '#/components/schemas/SessionResponse' }
     IdeaResponse:
       type: object
-      required: [id, date, title, body, fen, solution]
+      required: [id, date, title, body, pgn, fen]
       properties:
         id: { type: string, format: uuid }
         date: { type: string, format: date }
@@ -2399,12 +2668,12 @@ components:
         body: { type: string }
         videoId: { type: string, format: uuid, nullable: true }
         authorName: { type: string }
+        pgn: { type: string }
         fen: { type: string }
-        solution: { $ref: '#/components/schemas/SolutionTree' }
         status: { type: string }
     IdeaRequest:
       type: object
-      required: [date, title, body]
+      required: [date, title, body, pgn]
       properties:
         id: { type: string, format: uuid, nullable: true }
         date: { type: string, format: date }
@@ -2412,12 +2681,12 @@ components:
         body: { type: string }
         videoId: { type: string, format: uuid, nullable: true }
         authorName: { type: string }
+        pgn: { type: string }
         fen: { type: string, nullable: true }
-        solution: { $ref: '#/components/schemas/SolutionTree' }
         status: { type: string }
     MasterGameResponse:
       type: object
-      required: [id, title, theme, fen, solution]
+      required: [id, title, theme, pgn, fen]
       properties:
         id: { type: string, format: uuid }
         title: { type: string }
@@ -2425,13 +2694,12 @@ components:
         style: { type: string, nullable: true }
         durationMinutes: { type: integer }
         videoId: { type: string, format: uuid, nullable: true }
+        pgn: { type: string }
         fen: { type: string }
-        solution: { $ref: '#/components/schemas/SolutionTree' }
-        pgn: { type: string, nullable: true }
         status: { type: string }
     MasterGameRequest:
       type: object
-      required: [title, theme]
+      required: [title, theme, pgn]
       properties:
         id: { type: string, format: uuid, nullable: true }
         title: { type: string }
@@ -2439,9 +2707,8 @@ components:
         style: { type: string, nullable: true }
         durationMinutes: { type: integer }
         videoId: { type: string, format: uuid, nullable: true }
+        pgn: { type: string }
         fen: { type: string, nullable: true }
-        solution: { $ref: '#/components/schemas/SolutionTree' }
-        pgn: { type: string, nullable: true }
         status: { type: string }
     SubscriptionResponse:
       type: object
@@ -2526,20 +2793,7 @@ components:
         sortOrder: { type: integer }
         challengePuzzleCount:
           type: integer
-          description: How many Lichess puzzles this band contributes to GET /challenge. 0 skips the band.
-    RatingGroupRequest:
-      type: object
-      required: [code, name, minRating, maxRating]
-      properties:
-        id: { type: string, format: uuid, nullable: true }
-        code: { type: string }
-        name: { type: string }
-        minRating: { type: integer }
-        maxRating: { type: integer }
-        sortOrder: { type: integer }
-        challengePuzzleCount:
-          type: integer
-          description: Omit on update to keep the current count.
+          description: Hardcoded share of GET /challenge (A–D = 5 each). Not editable.
     DailyPlanResponse:
       type: object
       required: [id, date, groupId, blocks, status, version]
@@ -2850,13 +3104,39 @@ components:
         finishedAt: { type: string, format: date-time }
     PuzzleNextResponse:
       type: object
-      required: [puzzleId, angle, puzzleRating, puzzleRatingDeviation, position]
+      required: [puzzleId, angle, puzzleRating, puzzleRatingDeviation, fen, moves]
       properties:
         puzzleId: { type: string, description: Lichess puzzle id }
-        angle: { type: string, enum: [mix, endgame] }
-        puzzleRating: { type: number }
-        puzzleRatingDeviation: { type: number }
-        position: { $ref: '#/components/schemas/PositionResponse' }
+        angle:
+          type: string
+          description: Pool key (mix, endgame, t:{theme}, o:{opening}, t:{theme}|o:{opening})
+        puzzleRating: { type: integer, description: Player Glicko used to sample this path (overall for mix, else the filter tag), rounded }
+        puzzleRatingDeviation: { type: integer }
+        fen: { type: string, description: Dump FEN before the first UCI }
+        moves: { type: string, description: Space-separated UCI as in the Lichess dump. First ply is the opponent's setup move. }
+        theme: { type: string, nullable: true, description: Theme filter echoed from the request }
+        opening: { type: string, nullable: true, description: Opening filter echoed from the request }
+        ratingKind: { type: string, nullable: true, description: theme or opening }
+        ratingTag: { type: string, nullable: true, description: Main motif (mix) or the active filter tag }
+    PuzzleCatalogEntry:
+      type: object
+      required: [key, count]
+      properties:
+        key: { type: string, description: Lichess theme or opening token }
+        count: { type: integer, description: Eligible puzzles with this token }
+        rating: { type: integer, nullable: true, description: Player Glicko on this tag when games > 0, rounded }
+        ratingDeviation: { type: integer, nullable: true }
+        games: { type: integer, nullable: true }
+    PuzzleCatalogResponse:
+      type: object
+      required: [themes, openings]
+      properties:
+        themes:
+          type: array
+          items: { $ref: '#/components/schemas/PuzzleCatalogEntry' }
+        openings:
+          type: array
+          items: { $ref: '#/components/schemas/PuzzleCatalogEntry' }
     PuzzleCompleteRequest:
       type: object
       required: [win]
@@ -2869,8 +3149,34 @@ components:
         applied: { type: boolean }
         win: { type: boolean }
         puzzleId: { type: string }
-        puzzleRating: { type: number }
-        ratingDelta: { type: number, nullable: true }
+        puzzleRating: { type: integer, description: Games-weighted mean of tag Glickos after this attempt, rounded }
+        ratingDelta: { type: integer, nullable: true }
+        ratingKind: { type: string, nullable: true, description: theme or opening }
+        ratingTag: { type: string, nullable: true, description: Main motif tag credited by this attempt }
+        tagRating: { type: integer, nullable: true }
+        tagRatingDelta: { type: integer, nullable: true }
+    PuzzleRatings:
+      type: object
+      required: [rating, ratingDeviation, games, tags]
+      description: Lichess-dump Glicko on GET /profile. Not editorial themes / trackedThemeIds.
+      properties:
+        rating: { type: integer, description: Games-weighted mean of tags, rounded }
+        ratingDeviation: { type: integer }
+        games: { type: integer }
+        tags:
+          type: array
+          description: Per-motif Glicko (fork, pin, …). Opening filter adds a kind=opening row.
+          items: { $ref: '#/components/schemas/PuzzleTagRating' }
+    PuzzleTagRating:
+      type: object
+      required: [kind, tag, rating, deviation, volatility, games]
+      properties:
+        kind: { type: string, description: theme or opening }
+        tag: { type: string, description: Lichess token (fork, Sicilian_Defense, …) }
+        rating: { type: integer }
+        deviation: { type: integer }
+        volatility: { type: number }
+        games: { type: integer }
     DrillItem:
       type: object
       required: [id, kind, rating]
@@ -2884,7 +3190,7 @@ components:
         evaluation:
           type: integer
           nullable: true
-          description: Centipawns from the side to move (EVAL, INTUITION)
+          description: Centipawns from White's point of view (EVAL, INTUITION)
         bestMove:
           type: string
           nullable: true
@@ -2935,7 +3241,7 @@ components:
       description: INTUITION move; evaluation in pawns (1.65 = +165cp)
       properties:
         san: { type: string }
-        evaluation: { type: number, format: double, description: Pawns from the side to move after this move }
+        evaluation: { type: number, format: double, description: Pawns from White's point of view after this move }
         uci: { type: string, nullable: true }
     DrillTopMove:
       type: object
@@ -2944,9 +3250,10 @@ components:
       properties:
         san: { type: string }
         uci: { type: string }
-        evaluation: { type: integer, description: Centipawns from the side to move }
+        evaluation: { type: integer, description: Centipawns from White's point of view }
     DrillAttemptRequest:
       type: object
+      description: Empty object skips the card (seen, no review history). Otherwise send correct, score, or Guess counts.
       properties:
         correct:
           type: boolean

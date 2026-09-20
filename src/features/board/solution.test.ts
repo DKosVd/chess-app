@@ -1,0 +1,207 @@
+import { DEFAULT_POSITION } from 'chess.js';
+import { describe, expect, it } from 'vitest';
+import { play, turnOf } from './chess-utils';
+import {
+  canonicalUci,
+  sameUciMove,
+  solutionFromPgn,
+  solutionFromUci,
+  type SolutionLine,
+  type SolutionNode,
+} from './solution';
+
+
+
+
+function fenAfter(fen: string, uci: string): string {
+  const played = play(fen, uci);
+  if (!played) throw new Error(`Ход ${uci} в тесте нелегален`);
+  return played.fen;
+}
+
+
+function lineOf(line: SolutionLine | null): SolutionLine {
+  if (!line) throw new Error('Решение не построено');
+  return line;
+}
+
+
+function nodesOf(tree: { rootChildren: SolutionNode[] }): SolutionNode[] {
+  const rows: SolutionNode[] = [];
+  const walk = (nodes: readonly SolutionNode[]) => {
+    for (const node of nodes) {
+      rows.push(node);
+      walk(node.children ?? []);
+    }
+  };
+  walk(tree.rootChildren);
+  return rows;
+}
+
+
+function chainOf(tree: { rootChildren: SolutionNode[] }) {
+  return nodesOf(tree).map((node) => ({
+    id: node.id,
+    uci: node.uciMove,
+    reply: node.replyUci ?? null,
+  }));
+}
+
+
+function nodeAt(line: SolutionLine, index: number): SolutionNode {
+  const node = nodesOf(line.tree)[index];
+  if (!node) throw new Error('Узла с таким номером нет');
+  return node;
+}
+
+describe('Рокировка: две записи одного хода', () => {
+  it('альтернативная запись приводится к стандартной', () => {
+    
+    expect(canonicalUci('e2e4')).toBe('e2e4');
+    expect(canonicalUci('e1h1')).toBe('e1g1');
+    expect(canonicalUci('e1a1')).toBe('e1c1');
+    expect(canonicalUci('e8h8')).toBe('e8g8');
+    expect(canonicalUci('e8a8')).toBe('e8c8');
+  });
+
+  it('сверка хода: записи рокировки равнозначны, разные ходы — нет', () => {
+    
+    expect(sameUciMove('e2e4', 'e2e4')).toBe(true);
+    expect(sameUciMove('e1h1', 'e1g1')).toBe(true);
+    expect(sameUciMove('e1g1', 'e1h1')).toBe(true);
+    expect(sameUciMove('e8a8', 'e8c8')).toBe(true);
+    
+    expect(sameUciMove('e1h1', 'e1a1')).toBe(false);
+    expect(sameUciMove('e2e4', 'd2d4')).toBe(false);
+    expect(sameUciMove('e7e8', 'e7e8q')).toBe(false);
+  });
+});
+
+describe('Решение из PGN', () => {
+  it('линия становится цепочкой «ход игрока + автоответ соперника»', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 e5 2. Nf3 Nc6 3. Bb5'));
+
+    
+    expect(line.fen).toBe(DEFAULT_POSITION);
+    expect(chainOf(line.tree)).toEqual([
+      { id: 'n0', uci: 'e2e4', reply: 'e7e5' },
+      { id: 'n2', uci: 'g1f3', reply: 'b8c6' },
+      { id: 'n4', uci: 'f1b5', reply: null },
+    ]);
+  });
+
+  it('саб-линия вариации становится принятой альтернативой хода', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 e5 2. Nf3 (2. Bc4 Nf6) 2... Nc6'));
+    const knight = nodeAt(line, 1);
+
+    
+    expect(knight.uciMove).toBe('g1f3');
+    expect(knight.san).toBe('Nf3');
+    expect(knight.acceptedAlternatives).toEqual(['f1c4']);
+    expect(knight.isDecisionPoint).toBe(true);
+    expect(nodeAt(line, 0).isDecisionPoint).toBe(false);
+  });
+
+  it('рокировка: ход игрока принимается и в записи «король на ладью»', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O'));
+    const castle = nodeAt(line, 3);
+
+    
+    expect(castle.uciMove).toBe('e1g1');
+    expect(castle.acceptedAlternatives).toContain('e1h1');
+    expect(castle.replyUci ?? null).toBeNull();
+  });
+
+  it('позиция из заголовка [FEN]: мат в один ход — единственный узел', () => {
+    
+    const fen = '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1';
+
+    
+    const line = lineOf(solutionFromPgn(`[FEN "${fen}"]\n\n1. Re8#`, 'w'));
+
+    
+    expect(line.fen).toBe(fen);
+    expect(chainOf(line.tree)).toEqual([{ id: 'n0', uci: 'e1e8', reply: null }]);
+    expect(nodeAt(line, 0).san?.endsWith('#')).toBe(true);
+  });
+
+  it('сторона задачи из контракта: вводный ход соперника играется до игрока', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 e5 2. Nf3', 'b'));
+
+    
+    expect(line.fen).toBe(fenAfter(DEFAULT_POSITION, 'e2e4'));
+    expect(turnOf(line.fen)).toBe('b');
+    expect(chainOf(line.tree)).toEqual([{ id: 'n1', uci: 'e7e5', reply: 'g1f3' }]);
+  });
+
+  it('решать нечего — решения нет', () => {
+    
+    expect(solutionFromPgn('')).toBeNull();
+    expect(solutionFromPgn('1. e4 e5 e5')).toBeNull();
+    expect(solutionFromPgn('1. e4', 'b')).toBeNull();
+  });
+});
+
+describe('Решение из дампа Lichess (fen + UCI-строка)', () => {
+  it('вводный полуход играется до игрока: доска открывается на задаче', () => {
+    
+    const fen = '2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29';
+
+    
+    const line = lineOf(solutionFromUci(fen, 'e6e8 c8d7 e8d8'));
+
+    
+    expect(line.fen).toBe(fenAfter(fen, 'e6e8'));
+    expect(turnOf(line.fen)).toBe('b');
+    expect(chainOf(line.tree)).toEqual([{ id: 'n1', uci: 'c8d7', reply: 'e8d8' }]);
+  });
+
+  it('несколько ходов игрока складываются в цепочку с ответами', () => {
+    
+    const line = lineOf(solutionFromUci(DEFAULT_POSITION, 'e2e4 e7e5 g1f3 b8c6 f1b5'));
+
+    
+    expect(line.fen).toBe(fenAfter(DEFAULT_POSITION, 'e2e4'));
+    expect(chainOf(line.tree)).toEqual([
+      { id: 'n1', uci: 'e7e5', reply: 'g1f3' },
+      { id: 'n3', uci: 'b8c6', reply: 'f1b5' },
+    ]);
+  });
+
+  it('рокировка в дампе записана «королём на ладью» — ход играется и принимается', () => {
+    
+    const line = lineOf(
+      solutionFromUci(DEFAULT_POSITION, 'e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 e1h1', 'w'),
+    );
+    const castle = nodeAt(line, 3);
+
+    
+    expect(line.fen).toBe(DEFAULT_POSITION);
+    expect(castle.uciMove).toBe('e1h1');
+    expect(castle.acceptedAlternatives).toEqual(['e1g1']);
+    expect(castle.replyUci ?? null).toBeNull();
+  });
+
+  it('лишние пробелы не обрывают линию, а мусор и пустая строка дают null', () => {
+    
+    const spaced = lineOf(solutionFromUci(DEFAULT_POSITION, '  e2e4  e7e5  '));
+    expect(chainOf(spaced.tree)).toEqual([{ id: 'n1', uci: 'e7e5', reply: null }]);
+
+    
+    expect(solutionFromUci(DEFAULT_POSITION, 'zz9')).toBeNull();
+    expect(solutionFromUci(DEFAULT_POSITION, '   ')).toBeNull();
+  });
+
+  it('нелегальный ход в середине линии обрывает её, а не роняет разбор', () => {
+    
+    const line = lineOf(solutionFromUci(DEFAULT_POSITION, 'e2e4 e7e5 zz9'));
+
+    
+    expect(line.fen).toBe(fenAfter(DEFAULT_POSITION, 'e2e4'));
+    expect(chainOf(line.tree)).toEqual([{ id: 'n1', uci: 'e7e5', reply: null }]);
+  });
+});

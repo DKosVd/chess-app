@@ -1,0 +1,164 @@
+import { play, turnOf, type Side } from './chess-utils';
+import { parsePgn, type PgnMove } from '@/lib/pgn';
+
+
+
+
+export interface SolutionNode {
+  id: string;
+  uciMove: string;
+  san?: string | null;
+  
+  isDecisionPoint?: boolean;
+  
+  acceptedAlternatives?: string[];
+  
+  replyUci?: string | null;
+  children?: SolutionNode[];
+}
+
+
+export interface SolutionTree {
+  rootChildren: SolutionNode[];
+}
+
+
+export interface SolutionLine {
+  
+  fen: string;
+  tree: SolutionTree;
+}
+
+
+const CASTLE_ALIASES: readonly (readonly [alias: string, standard: string])[] = [
+  ['e1a1', 'e1c1'],
+  ['e1h1', 'e1g1'],
+  ['e8a8', 'e8c8'],
+  ['e8h8', 'e8g8'],
+];
+
+
+const STANDARD_BY_ALIAS = new Map(CASTLE_ALIASES);
+
+const ALIAS_BY_STANDARD = new Map(CASTLE_ALIASES.map(([alias, standard]) => [standard, alias]));
+
+
+export function canonicalUci(uci: string): string {
+  return STANDARD_BY_ALIAS.get(uci) ?? uci;
+}
+
+
+function castleAlternative(uci: string): string | null {
+  return STANDARD_BY_ALIAS.get(uci) ?? ALIAS_BY_STANDARD.get(uci) ?? null;
+}
+
+
+function castleForms(uci: string): string[] {
+  const alt = castleAlternative(uci);
+  return alt ? [uci, alt] : [uci];
+}
+
+
+export function sameUciMove(played: string, expected: string): boolean {
+  return played === expected || canonicalUci(played) === canonicalUci(expected);
+}
+
+
+interface LinePly {
+  uci: string;
+  san: string;
+  before: string;
+  
+  alternatives: string[];
+}
+
+
+function acceptedAlternatives(ply: LinePly): string[] {
+  const list = [...ply.alternatives.flatMap(castleForms), ...castleForms(ply.uci)];
+  return [...new Set(list)].filter((uci) => uci !== ply.uci);
+}
+
+
+function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null {
+  const rootChildren: SolutionNode[] = [];
+  
+  let level: SolutionNode[] = rootChildren;
+  
+  let awaiting: SolutionNode | null = null;
+  
+  let fen: string | null = null;
+  let index = -1;
+
+  for (const ply of plies) {
+    index += 1;
+
+    
+    if (turnOf(ply.before) !== player) {
+      if (awaiting) awaiting.replyUci = ply.uci;
+      awaiting = null;
+      continue;
+    }
+
+    if (fen === null) fen = ply.before;
+    const children: SolutionNode[] = [];
+    const node: SolutionNode = {
+      id: `n${index}`,
+      uciMove: ply.uci,
+      san: ply.san,
+      acceptedAlternatives: acceptedAlternatives(ply),
+      isDecisionPoint: ply.alternatives.length > 0,
+      replyUci: null,
+      children,
+    };
+    level.push(node);
+    level = children;
+    awaiting = node;
+  }
+
+  if (fen === null) return null;
+  return { fen, tree: { rootChildren } };
+}
+
+
+function pliesFromPgn(nodes: readonly PgnMove[]): LinePly[] {
+  return nodes.map((node) => ({
+    uci: node.uci,
+    san: node.san,
+    before: node.before,
+    
+    
+    alternatives: node.variations.map((line) => line[0]!.uci),
+  }));
+}
+
+
+export function solutionFromPgn(pgn: string, sideToMove?: Side): SolutionLine | null {
+  const parsed = parsePgn(pgn);
+  if (!parsed.ok) return null;
+  return lineFrom(pliesFromPgn(parsed.value.nodes), sideToMove ?? turnOf(parsed.value.startFen));
+}
+
+
+export function solutionFromUci(
+  fen: string,
+  moves: string,
+  sideToMove?: Side,
+): SolutionLine | null {
+  const plies: LinePly[] = [];
+  
+  let cursor = fen;
+  
+  let afterSetup: string | null = null;
+
+  for (const raw of moves.trim().split(/\s+/)) {
+    if (!raw) continue;
+    const played = play(cursor, canonicalUci(raw));
+    if (!played) break;
+    plies.push({ uci: raw, san: played.san, before: cursor, alternatives: [] });
+    cursor = played.fen;
+    if (afterSetup === null) afterSetup = cursor;
+  }
+
+  const player = sideToMove ?? (afterSetup === null ? 'w' : turnOf(afterSetup));
+  return lineFrom(plies, player);
+}
