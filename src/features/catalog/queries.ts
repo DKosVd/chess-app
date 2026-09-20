@@ -1,10 +1,13 @@
 import { queryOptions } from '@tanstack/react-query';
 import { catalogApi } from '@/api/catalog';
+import { COURSE_PAGE_SIZE } from './constants';
 
 
 export const catalogKeys = {
   all: ['catalog'] as const,
-  courses: (userId: string | undefined) => ['catalog', 'courses', userId] as const,
+  
+  courses: (userId: string | undefined, page: number) =>
+    ['catalog', 'courses', userId, page, COURSE_PAGE_SIZE] as const,
   course: (id: string | undefined, userId: string | undefined) =>
     ['catalog', 'course', id, userId] as const,
   ideas: (userId: string | undefined) => ['catalog', 'ideas', userId] as const,
@@ -16,12 +19,13 @@ export const catalogKeys = {
 };
 
 
-export function catalogCoursesQueryOptions(userId: string | undefined) {
+export function catalogCoursesQueryOptions(userId: string | undefined, page: number) {
   return queryOptions({
-    queryKey: catalogKeys.courses(userId),
-    queryFn: () => catalogApi.listCourses(),
+    queryKey: catalogKeys.courses(userId, page),
+    queryFn: () => catalogApi.listCourses(page, COURSE_PAGE_SIZE),
     enabled: Boolean(userId),
     staleTime: 60_000,
+    placeholderData: (previous) => previous,
   });
 }
 

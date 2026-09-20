@@ -1,4 +1,10 @@
-import type { CourseCard, CoursePage, Idea, MasterGame, MasterGameSummary } from '@/api/catalog';
+import type {
+  CourseCardPage,
+  CoursePage,
+  Idea,
+  MasterGame,
+  MasterGameSummary,
+} from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { CATALOG_COURSE_CARDS, COURSE_PAGES } from '@/mocks/data/catalog';
@@ -11,11 +17,21 @@ const pagesById = new Map<string, CoursePage>(COURSE_PAGES.map((p) => [p.id, p])
 const gamesById = new Map<string, MasterGame>(MASTER_GAMES.map((g) => [g.id, g]));
 
 
-export function listCourseCards(): CourseCard[] {
-  return CATALOG_COURSE_CARDS.filter((c) => c.status === 'PUBLISHED').map((card) => ({
+export function listCourseCards(page = 1, pageSize = 20): CourseCardPage {
+  const cards = CATALOG_COURSE_CARDS.filter((c) => c.status === 'PUBLISHED').map((card) => ({
     ...card,
     progressPercent: pagesById.get(card.id)?.progress.percent ?? card.progressPercent,
   }));
+  const safePage = Math.max(1, Math.floor(page));
+  
+  const safeSize = Math.min(50, Math.max(1, Math.floor(pageSize)));
+  const start = (safePage - 1) * safeSize;
+  return {
+    items: cards.slice(start, start + safeSize),
+    page: safePage,
+    pageSize: safeSize,
+    total: cards.length,
+  };
 }
 
 

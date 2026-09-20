@@ -2,6 +2,7 @@ import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
+import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
@@ -111,7 +112,10 @@ function CourseCardItem({ course }: { course: CourseCard }) {
 
 
 function CoursesSection() {
-  const { courses, isLoading, isError } = useCatalogCourses();
+  const { courses, page, setPage, totalPages, total, isLoading, isError, isFetching } =
+    useCatalogCourses();
+  
+  const firstLoad = isLoading && courses.length === 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -122,16 +126,26 @@ function CoursesSection() {
         <p className="mt-1 text-sm text-ink-2">{STR.catalog.coursesHint}</p>
       </div>
 
-      {isLoading ? (
+      {firstLoad ? (
         <RouteLoading />
       ) : isError ? (
         <p role="alert" className="text-sm text-miss">
           {STR.catalog.errorLoad}
         </p>
       ) : courses.length === 0 ? (
-        <p className="text-sm text-ink-2">{STR.catalog.empty}</p>
+        
+        
+        <p className="max-w-xl text-sm text-ink-2">
+          {total > 0 ? STR.catalog.emptyPage : STR.catalog.empty}
+        </p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          aria-busy={isFetching}
+          className={cn(
+            'grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3',
+            isFetching && 'opacity-60',
+          )}
+        >
           {courses.map((course) => (
             <li key={course.id} className="min-w-0">
               <CourseCardItem course={course} />
@@ -139,6 +153,13 @@ function CoursesSection() {
           ))}
         </ul>
       )}
+
+      <Pager
+        page={page}
+        totalPages={totalPages}
+        onPrev={() => setPage(page - 1)}
+        onNext={() => setPage(page + 1)}
+      />
     </div>
   );
 }

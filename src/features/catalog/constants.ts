@@ -5,6 +5,9 @@ import { STR } from '@/ui/strings';
 
 
 
+export const COURSE_PAGE_SIZE = 12;
+
+
 export function courseHref(courseId: string): string {
   return ROUTES.course.replace(':id', courseId);
 }

@@ -56,6 +56,14 @@ export interface CourseCard {
 }
 
 
+export interface CourseCardPage {
+  items: CourseCard[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+
 export interface VariationProgress {
   variationId: string;
   status: string;
@@ -110,8 +118,9 @@ export interface MasterGame extends MasterGameSummary {
 
 export const catalogApi = {
   
-  async listCourses(): Promise<CourseCard[]> {
-    return request<CourseCard[]>('/catalog/courses');
+  async listCourses(page = 1, pageSize = 20): Promise<CourseCardPage> {
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+    return request<CourseCardPage>(`/catalog/courses?${params.toString()}`);
   },
 
   

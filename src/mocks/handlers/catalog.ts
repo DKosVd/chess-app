@@ -12,11 +12,21 @@ import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
 
+
+
+function pageParam(raw: string | null, fallback: number): number {
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : fallback;
+}
+
 export const catalogHandlers = [
   http.get('/api/v1/catalog/courses', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    return HttpResponse.json(listCourseCards());
+    const params = new URL(request.url).searchParams;
+    return HttpResponse.json(
+      listCourseCards(pageParam(params.get('page'), 1), pageParam(params.get('pageSize'), 20)),
+    );
   }),
 
   http.get('/api/v1/catalog/courses/:id', ({ request, params }) => {

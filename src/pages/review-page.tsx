@@ -4,6 +4,7 @@ import { memo } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
+import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import type { ReviewItem, ReviewStatus } from '@/api/review';
@@ -235,30 +236,13 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       )}
 
       
-      {!panel.isLoading && !panel.isError && panel.totalPages > 1 ? (
-        <div className="flex items-center justify-between">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={panel.page <= 1}
-            onClick={() => panel.setPage(panel.page - 1)}
-          >
-            {STR.review.prevPage}
-          </Button>
-          <span className="figure text-xs text-ink-3">
-            {panel.page} / {panel.totalPages}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={panel.page >= panel.totalPages}
-            onClick={() => panel.setPage(panel.page + 1)}
-          >
-            {STR.review.nextPage}
-          </Button>
-        </div>
+      {!panel.isLoading && !panel.isError ? (
+        <Pager
+          page={panel.page}
+          totalPages={panel.totalPages}
+          onPrev={() => panel.setPage(panel.page - 1)}
+          onNext={() => panel.setPage(panel.page + 1)}
+        />
       ) : null}
 
       <div className="flex items-center gap-3 border-t border-border pt-4">
