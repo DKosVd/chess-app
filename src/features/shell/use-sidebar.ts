@@ -17,13 +17,12 @@ export function useSidebarForRoute(chrome: ChromeKind): void {
 
 export function useCloseMenuOnNavigate(): void {
   const [location] = useLocation();
-  const { closeDrawer, cancelPeek } = useSidebar();
+  const { closeDrawer } = useSidebar();
   const previous = useRef(location);
 
   useEffect(() => {
     if (previous.current === location) return;
     previous.current = location;
     closeDrawer();
-    cancelPeek();
-  }, [cancelPeek, closeDrawer, location]);
+  }, [closeDrawer, location]);
 }
