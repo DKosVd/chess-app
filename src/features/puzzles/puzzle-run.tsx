@@ -1,31 +1,32 @@
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import type { PuzzleCompleteResponse, PuzzleNextResponse } from '@/api/puzzles';
-import { PositionBoardBody } from '@/features/session/position-player';
+import { solutionFromUci } from '@/features/board/solution';
+import { PositionNotice, SolutionBoardBody } from '@/features/session/position-player';
 import type { SolvedAttempt } from '@/features/session/position-solver';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { VERDICT_TONE_CLASS } from '@/ui/tone';
-import { PUZZLES_HUB_HREF, formatRatingDelta } from './constants';
+import { PUZZLES_HUB_HREF, formatRatingDelta, poolLabel } from './constants';
 
 
 function PuzzleRunHeader({ card }: { card: PuzzleNextResponse }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
       <div>
-        <p className="text-[13px] font-medium text-ink-2">{STR.puzzles.cardKicker}</p>
-        
         <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-          {card.position.questionTitle}
+          {STR.puzzles.cardKicker}
         </h1>
-      </div>
-      <div className="flex items-center gap-3">
-        <p className="text-sm text-ink-2">
-          {STR.puzzles.angleLabels[card.angle]}
+        <p className="text-[13px] text-ink-3">
+          №{card.puzzleId}
+          <span aria-hidden="true"> · </span>
+          {poolLabel(card.angle)}
           <span aria-hidden="true"> · </span>
           {STR.puzzles.puzzleRatingLabel}{' '}
           <span className="font-medium tabular-nums text-ink">{card.puzzleRating}</span>
         </p>
+      </div>
+      <div className="flex items-center gap-3">
         
         <Link
           href={PUZZLES_HUB_HREF}
@@ -122,12 +123,30 @@ export function PuzzleRun({
   onNext: () => void;
   onRetry: () => void;
 }) {
+  
+  
+  
+  const line = solutionFromUci(card.fen, card.moves);
+  if (!line) {
+    return (
+      <div className="flex flex-col gap-4">
+        <PositionNotice header={<PuzzleRunHeader card={card} />} text={STR.common.noSolution} />
+        <Link
+          href={PUZZLES_HUB_HREF}
+          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'self-start')}
+        >
+          {STR.puzzles.toPick}
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4">
       
-      <PositionBoardBody
+      <SolutionBoardBody
         key={card.puzzleId}
-        position={card.position}
+        line={line}
         onAttempt={onAttempt}
         allowEngine={false}
         header={<PuzzleRunHeader card={card} />}

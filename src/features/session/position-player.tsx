@@ -94,7 +94,7 @@ export function PositionBoardBody({
   if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
 
   return (
-    <PositionBoardReady
+    <SolutionBoardBody
       header={header}
       line={line}
       onAttempt={onAttempt}
@@ -105,17 +105,17 @@ export function PositionBoardBody({
 }
 
 
-function PositionBoardReady({
+export function SolutionBoardBody({
   header,
   line,
   onAttempt,
-  allowEngine,
+  allowEngine = true,
   send,
 }: {
   header?: ReactNode;
   line: SolutionLine;
   onAttempt: (attempt: SolvedAttempt) => void;
-  allowEngine: boolean;
+  allowEngine?: boolean;
   send?: BoardSendState;
 }) {
   const {

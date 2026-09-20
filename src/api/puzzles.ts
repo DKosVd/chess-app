@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import type { Position } from '@/api/session';
 
 
 
@@ -7,14 +6,31 @@ import type { Position } from '@/api/session';
 export type PuzzleAngle = 'mix' | 'endgame';
 
 
+export interface PuzzleFilter {
+  theme?: string;
+  opening?: string;
+}
+
+
 export interface PuzzleNextResponse {
   
   puzzleId: string;
-  angle: PuzzleAngle;
+  
+  angle: string;
   puzzleRating: number;
   puzzleRatingDeviation: number;
   
-  position: Position;
+  fen: string;
+  
+  moves: string;
+  
+  theme?: string | null;
+  
+  opening?: string | null;
+  
+  ratingKind?: string | null;
+  
+  ratingTag?: string | null;
 }
 
 
@@ -23,14 +39,23 @@ export interface PuzzleCompleteResponse {
   applied: boolean;
   win: boolean;
   puzzleId: string;
+  
   puzzleRating: number;
-  ratingDelta: number | null;
+  ratingDelta?: number | null;
+  ratingKind?: string | null;
+  ratingTag?: string | null;
+  
+  tagRating?: number | null;
+  tagRatingDelta?: number | null;
 }
 
 export const puzzlesApi = {
   
-  async next(angle: PuzzleAngle): Promise<PuzzleNextResponse> {
-    return request<PuzzleNextResponse>(`/puzzles/next?angle=${angle}`);
+  async next(angle: PuzzleAngle, filter: PuzzleFilter = {}): Promise<PuzzleNextResponse> {
+    const params = new URLSearchParams({ angle });
+    if (filter.theme) params.set('theme', filter.theme);
+    if (filter.opening) params.set('opening', filter.opening);
+    return request<PuzzleNextResponse>(`/puzzles/next?${params.toString()}`);
   },
 
   

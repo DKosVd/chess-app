@@ -38,6 +38,12 @@ function captureCompletes() {
 }
 
 
+async function puzzleOnBoard(puzzleId: string): Promise<HTMLElement> {
+  
+  return screen.findByText(puzzleId, { exact: false });
+}
+
+
 async function pickRating(expected: number) {
   await waitFor(() => {
     const figure = screen.getByText(STR.puzzles.ratingLabel).closest('div');
@@ -81,7 +87,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
 
     
     expect(window.location.pathname).toBe(puzzleRunHref('mix'));
-    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
     expect(
@@ -94,7 +100,7 @@ describe('Пазлы: страница прогона', () => {
   it('ходит только сторона хода: чужую фигуру не взять, а неверный ход откатывается', async () => {
     
     await renderApp(puzzleRunHref('mix'));
-    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
     const before = pieceCount();
 
     
@@ -131,7 +137,7 @@ describe('Пазлы: страница прогона', () => {
     await renderApp(puzzleRunHref('mix'));
 
     
-    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
     runHeaderRating(1520);
 
     
@@ -149,7 +155,7 @@ describe('Пазлы: страница прогона', () => {
     await user.click(screen.getByRole('button', { name: NEXT }));
 
     
-    expect(await screen.findByText('Ладейный мат')).toBeInTheDocument();
+    expect(await puzzleOnBoard('YYGP3')).toBeInTheDocument();
     expect(screen.queryByText(STR.puzzles.winText)).not.toBeInTheDocument();
 
     
@@ -163,7 +169,7 @@ describe('Пазлы: страница прогона', () => {
     await renderApp(puzzleRunHref('endgame'));
 
     
-    expect(await screen.findByText('Превращение')).toBeInTheDocument();
+    expect(await puzzleOnBoard('Zx9Kp')).toBeInTheDocument();
   });
 
   it('неизвестный угол в адресе играем как «Микс»', async () => {
@@ -171,7 +177,7 @@ describe('Пазлы: страница прогона', () => {
     await renderApp(ROUTES.puzzlesRun.replace(':angle', 'blitz'));
 
     
-    expect(await screen.findByText('Ферзевый мат')).toBeInTheDocument();
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
   });
 
   it('сдача (пропуск) уходит как win: false, рейтинг пазлов падает', async () => {
@@ -181,7 +187,7 @@ describe('Пазлы: страница прогона', () => {
     await renderApp(puzzleRunHref('endgame'));
 
     
-    expect(await screen.findByText('Превращение')).toBeInTheDocument();
+    expect(await puzzleOnBoard('Zx9Kp')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: SKIP }));
     expect(await screen.findByText(SKIPPED)).toBeInTheDocument();
 
@@ -198,7 +204,7 @@ describe('Пазлы: страница прогона', () => {
     await renderApp(puzzleRunHref('endgame'));
 
     
-    await screen.findByText('Превращение');
+    expect(await puzzleOnBoard('Zx9Kp')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: SKIP }));
     await screen.findByText(STR.puzzles.lossText);
     await user.click(screen.getByRole('button', { name: NEXT }));

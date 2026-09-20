@@ -1,5 +1,4 @@
 import type { PuzzleAngle, PuzzleCompleteResponse, PuzzleNextResponse } from '@/api/puzzles';
-import { DEMO_POSITIONS } from '@/mocks/data/positions';
 
 
 
@@ -20,7 +19,13 @@ interface MockPuzzle {
   
   rating: number;
   
-  positionId: string;
+  theme: string;
+  
+  fen: string;
+  
+  setup: string;
+  
+  line: string[];
 }
 
 
@@ -29,19 +34,28 @@ const POOL: readonly MockPuzzle[] = [
     id: 'ciPYw',
     angle: 'mix',
     rating: 1520,
-    positionId: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111',
+    theme: 'mateIn1',
+    fen: '6k1/5Q2/6K1/8/8/8/8/8 b - - 0 1',
+    setup: 'g8h8',
+    line: ['f7g7'],
   },
   {
     id: 'YYGP3',
     angle: 'mix',
     rating: 1710,
-    positionId: 'aaaaaaaa-bbbb-4ccc-8ddd-444444444444',
+    theme: 'backRankMate',
+    fen: '6k1/5ppp/8/8/8/8/8/R6K b - - 0 1',
+    setup: 'g8h8',
+    line: ['a1a8'],
   },
   {
     id: 'Zx9Kp',
     angle: 'endgame',
     rating: 1480,
-    positionId: 'aaaaaaaa-bbbb-4ccc-8ddd-333333333333',
+    theme: 'promotion',
+    fen: '8/6P1/8/8/8/8/k6K/8 b - - 0 1',
+    setup: 'a2a1',
+    line: ['g7g8q'],
   },
 ];
 
@@ -51,13 +65,6 @@ const ratings = new Map<string, number>();
 const cursors = new Map<string, string>();
 
 const played = new Map<string, Set<string>>();
-
-
-function positionOf(positionId: string) {
-  const position = DEMO_POSITIONS.find((item) => item.id === positionId);
-  if (!position) throw new Error(`Mock puzzle position ${positionId} is missing`);
-  return position;
-}
 
 
 function poolFor(angle: PuzzleAngle): MockPuzzle[] {
@@ -108,7 +115,13 @@ function toResponse(puzzle: MockPuzzle, angle: PuzzleAngle): PuzzleNextResponse 
     angle,
     puzzleRating: puzzle.rating,
     puzzleRatingDeviation: PUZZLE_RATING_DEVIATION,
-    position: positionOf(puzzle.positionId),
+    fen: puzzle.fen,
+    
+    moves: [puzzle.setup, ...puzzle.line].join(' '),
+    theme: puzzle.theme,
+    opening: null,
+    ratingKind: 'theme',
+    ratingTag: puzzle.theme,
   };
 }
 
