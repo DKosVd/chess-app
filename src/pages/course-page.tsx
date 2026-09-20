@@ -71,15 +71,33 @@ function CoursePremiumGate() {
 }
 
 
-function CourseMeta({ course }: { course: CoursePage }) {
-  const kindLabel = courseKindLabel(course.kind);
-  const colorLabel = courseColorLabel(course.color);
+function courseMetaParts(course: CoursePage): string[] {
   const level =
     course.ratingMin != null && course.ratingMax != null
       ? `${course.ratingMin}–${course.ratingMax}`
       : null;
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-ink-2">
+  return [
+    courseColorLabel(course.color),
+    `${course.authorName} — ${STR.course.metaAuthor}`,
+    `${course.estimatedMinutes} ${STR.course.metaMinutes}`,
+    `${course.variationCount} ${STR.course.metaVariations} · ${course.chapterCount} ${STR.course.metaChapters}`,
+    ...(level ? [`${STR.course.metaLevel}: ${level}`] : []),
+  ];
+}
+
+
+function CourseMeta({
+  course,
+  layout = 'inline',
+}: {
+  course: CoursePage;
+  
+  layout?: 'inline' | 'stacked';
+}) {
+  const kindLabel = courseKindLabel(course.kind);
+  const parts = courseMetaParts(course);
+  const badges = (
+    <span className="flex flex-wrap items-center gap-2">
       <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
         {kindLabel}
       </span>
@@ -88,28 +106,29 @@ function CourseMeta({ course }: { course: CoursePage }) {
           {STR.billing.planNames.LITE}
         </span>
       ) : null}
-      <span>{colorLabel}</span>
-      <span aria-hidden>·</span>
-      <span>
-        {course.authorName} — {STR.course.metaAuthor}
-      </span>
-      <span aria-hidden>·</span>
-      <span>
-        {course.estimatedMinutes} {STR.course.metaMinutes}
-      </span>
-      <span aria-hidden>·</span>
-      <span>
-        {course.variationCount} {STR.course.metaVariations} · {course.chapterCount}{' '}
-        {STR.course.metaChapters}
-      </span>
-      {level ? (
-        <>
+    </span>
+  );
+
+  if (layout === 'stacked') {
+    return (
+      <div className="flex flex-col gap-1.5 text-[13px] text-ink-2">
+        {badges}
+        {parts.map((part) => (
+          <span key={part}>{part}</span>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-ink-2">
+      {badges}
+      {parts.map((part) => (
+        <span key={part} className="flex items-center gap-3">
           <span aria-hidden>·</span>
-          <span>
-            {STR.course.metaLevel}: {level}
-          </span>
-        </>
-      ) : null}
+          <span>{part}</span>
+        </span>
+      ))}
     </div>
   );
 }
@@ -118,7 +137,7 @@ function CourseMeta({ course }: { course: CoursePage }) {
 function CourseProgressBar({ trained, total }: { trained: number; total: number }) {
   const percent = total === 0 ? 0 : Math.round((trained / total) * 100);
   return (
-    <div className="flex max-w-md flex-col gap-2">
+    <div className="flex w-full max-w-md flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[13px] text-ink-2">{STR.course.progressTitle}</span>
         <span className="figure text-[13px] text-ink-2">
@@ -126,6 +145,46 @@ function CourseProgressBar({ trained, total }: { trained: number; total: number 
         </span>
       </div>
       <Meter percent={percent} label={STR.course.progressTitle} showValue={false} />
+    </div>
+  );
+}
+
+
+function CourseHero({
+  course,
+  layout = 'page',
+}: {
+  course: CoursePage;
+  
+  layout?: 'page' | 'board';
+}) {
+  const onBoard = layout === 'board';
+
+  return (
+    <div className={cn('flex flex-col gap-3', onBoard ? 'w-full' : 'max-w-4xl')}>
+      <div className="flex flex-col gap-1">
+        <h1
+          className={cn(
+            'leading-tight font-semibold tracking-[-0.02em] text-ink',
+            onBoard ? 'text-[17px] tracking-[-0.01em]' : 'text-[26px]',
+          )}
+        >
+          {course.title}
+        </h1>
+        <p
+          className={cn(
+            'text-ink-2',
+            
+            
+            
+            onBoard ? 'line-clamp-2 text-[13px] text-ink-3' : 'max-w-[68ch] text-sm',
+          )}
+        >
+          {course.description}
+        </p>
+      </div>
+      <CourseMeta course={course} layout={onBoard ? 'stacked' : 'inline'} />
+      <CourseProgressBar trained={course.progress.learned} total={course.progress.total} />
     </div>
   );
 }
@@ -321,23 +380,14 @@ function CourseBody() {
 
   return (
     <div className="flex flex-col gap-5">
-      
-      <div className="flex max-w-4xl flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
-            {course.title}
-          </h1>
-          <p className="max-w-[68ch] text-sm text-ink-2">{course.description}</p>
-        </div>
-        <CourseMeta course={course} />
-        <CourseProgressBar trained={course.progress.learned} total={course.progress.total} />
-      </div>
-
       {activeVariation ? (
+        
+        
         <MoveTrainer
           key={activeVariation.id}
           variation={activeVariation}
           courseColor={course.color}
+          pageMeta={<CourseHero course={course} layout="board" />}
           
           
           onComplete={() => {
@@ -346,14 +396,17 @@ function CourseBody() {
           onExit={() => setActiveVariation(null)}
         />
       ) : (
-        <CourseVariations
-          course={course}
-          courseProgress={progressByVariation}
-          chapterId={activeChapterId}
-          onSelectChapter={setChapterId}
-          lines={lines}
-          onTrain={setActiveVariation}
-        />
+        <>
+          <CourseHero course={course} />
+          <CourseVariations
+            course={course}
+            courseProgress={progressByVariation}
+            chapterId={activeChapterId}
+            onSelectChapter={setChapterId}
+            lines={lines}
+            onTrain={setActiveVariation}
+          />
+        </>
       )}
     </div>
   );

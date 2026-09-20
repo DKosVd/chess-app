@@ -22,8 +22,26 @@ import { STR } from '@/ui/strings';
 function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
   return (
     <div className="flex max-w-xl flex-col gap-1">
-      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{variation.title}</h3>
-      {variation.text ? <p className="text-sm text-ink-2">{variation.text}</p> : null}
+      <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+        {variation.title}
+      </h2>
+      {variation.text ? <p className="text-[13px] text-ink-3">{variation.text}</p> : null}
+    </div>
+  );
+}
+
+
+function MoveTrainerMeta({
+  variation,
+  pageMeta,
+}: {
+  variation: CourseVariation;
+  pageMeta?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      {pageMeta}
+      <MoveTrainerHeader variation={variation} />
     </div>
   );
 }
@@ -165,35 +183,31 @@ function MoveTrainerBody({
 export function MoveTrainer({
   variation,
   courseColor,
+  pageMeta,
   onComplete,
   onExit,
 }: {
   variation: CourseVariation;
   
   courseColor: string;
+  
+  pageMeta?: ReactNode;
   onComplete: (result: TrainerResult) => void;
   onExit: () => void;
 }) {
   const line = useCourseLine(variation, courseColor);
+  const meta = <MoveTrainerMeta variation={variation} pageMeta={pageMeta} />;
 
   return (
     <Card className="w-full">
       <CardContent className="flex flex-col gap-4 pt-6">
         {line ? (
-          <MoveTrainerBody
-            line={line}
-            onComplete={onComplete}
-            onExit={onExit}
-            header={<MoveTrainerHeader variation={variation} />}
-          />
+          <MoveTrainerBody line={line} onComplete={onComplete} onExit={onExit} header={meta} />
         ) : (
           
           
           <div className="flex flex-col items-start gap-3">
-            <PositionNotice
-              header={<MoveTrainerHeader variation={variation} />}
-              text={STR.course.noLine}
-            />
+            <PositionNotice header={meta} text={STR.course.noLine} />
             <Button variant="outline" size="sm" type="button" onClick={onExit}>
               {STR.trainer.backToVariations}
             </Button>

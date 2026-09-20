@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -167,27 +167,140 @@ function ReadyPanel({
 }
 
 
+function PuzzleMeta({
+  puzzle,
+  index,
+  total,
+}: {
+  puzzle: LichessPuzzleCard;
+  index: number;
+  total: number;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+          {STR.challenge.title}
+        </h2>
+        <span className="figure text-[13px] text-ink-3">
+          {index + 1} {STR.challenge.puzzleOf} {total}
+        </span>
+      </div>
+      <p className="text-[13px] text-ink-3">
+        {STR.challenge.puzzleIdLabel}{' '}
+        <span className="font-mono text-ink-2">{puzzle.puzzleId}</span>
+        {typeof puzzle.rating === 'number' && (
+          <>
+            <span aria-hidden="true"> · </span>
+            {STR.challenge.puzzleRatingLabel}{' '}
+            <span className="figure text-ink-2">{puzzle.rating}</span>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+
+function RunStatus({
+  correct,
+  errors,
+  timeLimit,
+  onExpire,
+}: {
+  correct: number;
+  errors: number;
+  timeLimit: number;
+  onExpire: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <span
+        role="status"
+        aria-label={scoreLabel(correct, errors)}
+        className="figure text-sm text-ink-2"
+      >
+        {STR.challenge.runSolved} <span className="font-semibold text-good">{correct}</span>
+        <span className="mx-1 text-ink-3">·</span>
+        {STR.challenge.runErrors}{' '}
+        <span className={cn('font-semibold', errors > 0 ? 'text-miss' : 'text-ink-3')}>
+          {errors}
+        </span>{' '}
+        <span className="text-ink-3">/ {CHALLENGE_MAX_ERRORS}</span>
+      </span>
+      <RunningTimer timeLimit={timeLimit} onExpire={onExpire} />
+    </div>
+  );
+}
+
+
 const ChallengePuzzle = memo(function ChallengePuzzle({
   puzzle,
+  index,
+  total,
+  correct,
+  errors,
+  submitting,
+  timeLimit,
+  onExpire,
   onDone,
 }: {
   puzzle: LichessPuzzleCard;
+  
+  index: number;
+  total: number;
+  correct: number;
+  errors: number;
+  
+  submitting: boolean;
+  timeLimit: number;
+  onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
 }) {
   
   
   const line = solutionFromUci(puzzle.fen, puzzle.moves);
-  if (!line) return <PositionNotice text={STR.common.noSolution} />;
+  if (!line)
+    return (
+      <PositionNotice
+        header={<PuzzleMeta puzzle={puzzle} index={index} total={total} />}
+        text={STR.common.noSolution}
+      />
+    );
 
-  return <ChallengePuzzleBoard line={line} onDone={onDone} />;
+  return (
+    <ChallengePuzzleBoard
+      line={line}
+      header={<PuzzleMeta puzzle={puzzle} index={index} total={total} />}
+      correct={correct}
+      errors={errors}
+      submitting={submitting}
+      timeLimit={timeLimit}
+      onExpire={onExpire}
+      onDone={onDone}
+    />
+  );
 });
 
 
 const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   line,
+  header,
+  correct,
+  errors,
+  submitting,
+  timeLimit,
+  onExpire,
   onDone,
 }: {
   line: SolutionLine;
+  
+  header: ReactNode;
+  correct: number;
+  errors: number;
+  submitting: boolean;
+  timeLimit: number;
+  onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
 }) {
   const {
@@ -217,6 +330,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
 
   return (
     <BoardLayout
+      header={header}
       turn={phase === 'solving' ? turnOf(fen) : null}
       board={
         <InteractiveBoard
@@ -235,6 +349,20 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
       }
       panel={
         <>
+          <RunStatus correct={correct} errors={errors} timeLimit={timeLimit} onExpire={onExpire} />
+          
+          {errorsAreCritical(errors) && (
+            <p role="alert" className="text-sm text-hint">
+              {STR.challenge.errorsWarning}
+            </p>
+          )}
+          
+          
+          {submitting && (
+            <p role="status" className="text-sm text-ink-2">
+              {STR.challenge.sending}
+            </p>
+          )}
           {solved && (
             
             <p
@@ -330,60 +458,22 @@ function RunningPanel({
   if (!puzzle) return <RouteLoading />;
 
   return (
-    <div ref={containerRef} tabIndex={-1} className="flex flex-col gap-4 outline-none">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3">
-        <div className="flex flex-col gap-0.5">
-          <p className="text-sm text-ink-2">
-            {STR.challenge.title} <span aria-hidden="true">·</span> {index + 1}{' '}
-            {STR.challenge.puzzleOf} {total}
-          </p>
-          
-          <p className="text-xs text-ink-2">
-            {STR.challenge.puzzleIdLabel}{' '}
-            <span className="font-mono text-ink">{puzzle.puzzleId}</span>
-            {typeof puzzle.rating === 'number' && (
-              <>
-                <span aria-hidden="true"> · </span>
-                {STR.challenge.puzzleRatingLabel}{' '}
-                <span className="figure text-ink">{puzzle.rating}</span>
-              </>
-            )}
-          </p>
-        </div>
-        <div className="flex items-center gap-4">
-          
-          <span
-            role="status"
-            aria-label={scoreLabel(correct, errors)}
-            className="figure text-sm text-ink-2"
-          >
-            {STR.challenge.runSolved} <span className="font-semibold text-good">{correct}</span>
-            <span className="mx-1 text-ink-3">·</span>
-            {STR.challenge.runErrors}{' '}
-            <span className={cn('font-semibold', errors > 0 ? 'text-miss' : 'text-ink-3')}>
-              {errors}
-            </span>{' '}
-            <span className="text-ink-3">/ {CHALLENGE_MAX_ERRORS}</span>
-          </span>
-          <RunningTimer timeLimit={timeLimit} onExpire={onExpire} />
-        </div>
-      </div>
-
-      {errorsAreCritical(errors) && (
-        <p role="alert" className="text-sm text-hint">
-          {STR.challenge.errorsWarning}
-        </p>
-      )}
-
-      
-      
-      {submitting && (
-        <p role="status" className="text-sm text-ink-2">
-          {STR.challenge.sending}
-        </p>
-      )}
-
-      <ChallengePuzzle key={puzzle.puzzleId} puzzle={puzzle} onDone={onPuzzleDone} />
+    
+    
+    
+    <div ref={containerRef} tabIndex={-1} className="outline-none">
+      <ChallengePuzzle
+        key={puzzle.puzzleId}
+        puzzle={puzzle}
+        index={index}
+        total={total}
+        correct={correct}
+        errors={errors}
+        submitting={submitting}
+        timeLimit={timeLimit}
+        onExpire={onExpire}
+        onDone={onPuzzleDone}
+      />
     </div>
   );
 }

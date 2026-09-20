@@ -203,6 +203,18 @@ describe('Челлендж: прохождение', () => {
     expect(meta).toHaveTextContent(`${STR.challenge.puzzleRatingLabel} ${TWO_MATE_CARD.rating}`);
 
     
+    
+    const layout = document.querySelector('[data-play-layout]');
+    const boardCell = document.querySelector('[data-play-board]');
+    expect(meta?.closest('[data-play-meta]')).not.toBeNull();
+    const timer = screen.getByRole('timer', { name: new RegExp(`^${STR.challenge.timeLeft}`) });
+    const score = screen.getByLabelText(scoreLabel(0, 0));
+    expect(layout).toContainElement(timer);
+    expect(layout).toContainElement(score);
+    expect(boardCell).not.toContainElement(timer);
+    expect(boardCell).not.toContainElement(score);
+
+    
     playMove('b2', 'b8');
 
     

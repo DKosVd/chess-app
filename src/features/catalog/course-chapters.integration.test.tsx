@@ -81,4 +81,37 @@ describe('Страница курса: главы и линии', () => {
       await screen.findByRole('heading', { name: secondChapter.variations[0].title }),
     ).toBeInTheDocument();
   });
+
+  it('мета курса уходит в столбец рядом с доской, пока открыт тренажёр', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    const listHeading = await screen.findByRole('heading', {
+      name: multiChapterCourse.title,
+      level: 1,
+    });
+    expect(listHeading.closest('[data-play-meta]')).toBeNull();
+
+    
+    await screen.findByText(firstChapter.variations[0].title);
+    fireEvent.click(chapterTab(secondChapter.title));
+    const title = await screen.findByText(secondChapter.variations[0].title);
+    const row = title.closest('li');
+    if (!row) throw new Error('Строка линии не найдена');
+    fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
+
+    
+    const heading = screen.getByRole('heading', { name: multiChapterCourse.title, level: 1 });
+    const meta = heading.closest('[data-play-meta]');
+    expect(meta).not.toBeNull();
+    expect(meta).toContainElement(screen.getByText(STR.course.progressTitle));
+    expect(meta).toContainElement(
+      screen.getByRole('heading', { name: secondChapter.variations[0].title }),
+    );
+    
+    expect(
+      heading.compareDocumentPosition(
+        screen.getByRole('heading', { name: secondChapter.variations[0].title }),
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
 });
