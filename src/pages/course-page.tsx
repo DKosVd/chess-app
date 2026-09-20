@@ -17,16 +17,14 @@ import { STR } from '@/ui/strings';
 
 
 
-function CourseHeader() {
+function CourseBackLink() {
   return (
-    <div className="flex flex-col gap-3">
-      <Link
-        href={ROUTES.catalog}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
-      >
-        ← {STR.course.backToCatalog}
-      </Link>
-    </div>
+    <Link
+      href={ROUTES.catalog}
+      className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
+    >
+      ← {STR.course.backToCatalog}
+    </Link>
   );
 }
 
@@ -387,7 +385,12 @@ function CourseBody() {
           key={activeVariation.id}
           variation={activeVariation}
           courseColor={course.color}
-          pageMeta={<CourseHero course={course} layout="board" />}
+          pageMeta={
+            <div className="flex flex-col gap-3">
+              <CourseBackLink />
+              <CourseHero course={course} layout="board" />
+            </div>
+          }
           
           
           onComplete={() => {
@@ -397,6 +400,7 @@ function CourseBody() {
         />
       ) : (
         <>
+          <CourseBackLink />
           <CourseHero course={course} />
           <CourseVariations
             course={course}
@@ -416,10 +420,5 @@ function CourseBody() {
 export function CoursePage() {
   
   
-  return (
-    <div className="flex flex-col gap-6">
-      <CourseHeader />
-      <CourseBody />
-    </div>
-  );
+  return <CourseBody />;
 }
