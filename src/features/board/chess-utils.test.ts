@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import {
+  isMateMove,
   kingInCheckSquare,
   legalMoveKinds,
   legalTargets,
@@ -80,6 +81,15 @@ describe('Доска: применение хода', () => {
     expect(sanToUci(START, 'Nf3')).toBe('g1f3');
     expect(sanToUci(PROMOTION_FEN, 'g8=Q+')).toBe('g7g8q');
     expect(sanToUci(START, 'Qh5')).toBeNull();
+  });
+
+  it('мат узнаётся по SAN: мат — да, шах и тихий ход — нет', () => {
+    
+    expect(isMateMove('7k/8/5K2/6Q1/8/8/8/8 w - - 0 1', 'g5g7')).toBe(true);
+    
+    expect(isMateMove(START, 'e2e4')).toBe(false);
+    
+    expect(isMateMove(PROMOTION_FEN, 'a1a8')).toBe(false);
   });
 });
 

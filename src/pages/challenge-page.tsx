@@ -1,6 +1,6 @@
-import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
@@ -9,7 +9,6 @@ import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import type { Position } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
 import { ChallengeReview } from '@/features/challenge/challenge-review';
 import {
@@ -26,12 +25,12 @@ import { useChallenge } from '@/features/challenge/use-challenge';
 import { useChallengeFocus } from '@/features/challenge/use-challenge-focus';
 import { useLeaderboard } from '@/features/challenge/use-leaderboard';
 import { useChallengePuzzle, type PuzzleResult } from '@/features/challenge/use-challenge-puzzle';
-import type { SolutionLine } from '@/features/board/solution';
+import { solutionFromUci, type SolutionLine } from '@/features/board/solution';
 import { PositionNotice } from '@/features/session/position-player';
-import { positionLine } from '@/features/session/position-line';
-import type { LeaderboardEntry } from '@/api/challenge';
+import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
+import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
 
@@ -42,11 +41,29 @@ function ChallengeHeader() {
 
 function LeaderboardPanel({
   entries,
+  error,
   myUserId,
 }: {
   entries: LeaderboardEntry[] | undefined;
+  
+  error?: boolean;
   myUserId: string | undefined;
 }) {
+  if (error) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p role="alert" className="text-sm text-miss">
+            {STR.challenge.leaderboardError}
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (entries === undefined) {
     return (
       <Card>
@@ -79,7 +96,7 @@ function LeaderboardPanel({
         <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
       </CardHeader>
       <CardContent>
-        <ol className="flex flex-col gap-1.5">
+        <ol aria-label={STR.challenge.leaderboardTitle} className="flex flex-col gap-1.5">
           {entries.map((entry) => {
             const isMe = entry.userId === myUserId;
             return (
@@ -118,24 +135,23 @@ function ReadyPanel({
   timeLimit,
   onStart,
   leaderboard,
+  leaderboardError,
   myUserId,
 }: {
   count: number;
   timeLimit: number;
   onStart: () => void;
   leaderboard: LeaderboardEntry[] | undefined;
+  leaderboardError: boolean;
   myUserId: string | undefined;
 }) {
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Card className="max-w-lg">
-        <CardHeader>
-          <CardTitle>{STR.challenge.title}</CardTitle>
-          <CardDescription>{STR.challenge.lead}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-5">
+        
+        <CardContent className="flex flex-col gap-5 pt-5">
           <div className="flex flex-wrap gap-x-8 gap-y-4">
-            <Figure value={count} label={STR.challenge.count} size="lg" />
+            <Figure value={count} label={pluralForm(count, STR.challenge.puzzleCount)} size="lg" />
             <Figure value={formatTime(timeLimit)} label={STR.challenge.limit} size="lg" />
           </div>
           
@@ -145,7 +161,7 @@ function ReadyPanel({
           </Button>
         </CardContent>
       </Card>
-      <LeaderboardPanel entries={leaderboard} myUserId={myUserId} />
+      <LeaderboardPanel entries={leaderboard} error={leaderboardError} myUserId={myUserId} />
     </div>
   );
 }
@@ -154,28 +170,25 @@ function ReadyPanel({
 const ChallengePuzzle = memo(function ChallengePuzzle({
   puzzle,
   onDone,
-  header,
 }: {
-  puzzle: Position;
+  puzzle: LichessPuzzleCard;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
-  
-  header?: ReactNode;
 }) {
-  const line = positionLine(puzzle);
-  if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
+  
+  
+  const line = solutionFromUci(puzzle.fen, puzzle.moves);
+  if (!line) return <PositionNotice text={STR.common.noSolution} />;
 
-  return <ChallengePuzzleBoard line={line} onDone={onDone} header={header} />;
+  return <ChallengePuzzleBoard line={line} onDone={onDone} />;
 });
 
 
 const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   line,
   onDone,
-  header,
 }: {
   line: SolutionLine;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
-  header?: ReactNode;
 }) {
   const {
     fen,
@@ -204,7 +217,6 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
 
   return (
     <BoardLayout
-      header={header}
       turn={phase === 'solving' ? turnOf(fen) : null}
       board={
         <InteractiveBoard
@@ -275,8 +287,16 @@ function RunningTimer({ timeLimit, onExpire }: { timeLimit: number; onExpire: ()
   }, [seconds, onExpire]);
 
   return (
-    <span className={cn('figure font-mono text-base', seconds <= 30 ? 'text-miss' : 'text-ink')}>
-      {formatTime(seconds)}
+    <span
+      role="timer"
+      aria-label={`${STR.challenge.timeLeft} ${formatTime(seconds)}`}
+      className="flex items-baseline gap-1.5"
+    >
+      
+      <span className="text-[13px] text-ink-3">{STR.challenge.timeLeft}</span>
+      <span className={cn('figure font-mono text-base', seconds <= 30 ? 'text-miss' : 'text-ink')}>
+        {formatTime(seconds)}
+      </span>
     </span>
   );
 }
@@ -289,20 +309,20 @@ function RunningPanel({
   timeLimit,
   correct,
   errors,
+  submitting,
   containerRef,
-  header,
   onExpire,
   onPuzzleDone,
 }: {
-  puzzles: Position[];
+  puzzles: LichessPuzzleCard[];
   index: number;
   total: number;
   timeLimit: number;
   correct: number;
   errors: number;
-  containerRef: RefObject<HTMLDivElement | null>;
   
-  header?: ReactNode;
+  submitting: boolean;
+  containerRef: RefObject<HTMLDivElement | null>;
   onExpire: () => void;
   onPuzzleDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
 }) {
@@ -312,9 +332,24 @@ function RunningPanel({
   return (
     <div ref={containerRef} tabIndex={-1} className="flex flex-col gap-4 outline-none">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3">
-        <p className="text-sm text-ink-2">
-          {STR.challenge.title} · {index + 1} {STR.challenge.puzzleOf} {total}
-        </p>
+        <div className="flex flex-col gap-0.5">
+          <p className="text-sm text-ink-2">
+            {STR.challenge.title} <span aria-hidden="true">·</span> {index + 1}{' '}
+            {STR.challenge.puzzleOf} {total}
+          </p>
+          
+          <p className="text-xs text-ink-2">
+            {STR.challenge.puzzleIdLabel}{' '}
+            <span className="font-mono text-ink">{puzzle.puzzleId}</span>
+            {typeof puzzle.rating === 'number' && (
+              <>
+                <span aria-hidden="true"> · </span>
+                {STR.challenge.puzzleRatingLabel}{' '}
+                <span className="figure text-ink">{puzzle.rating}</span>
+              </>
+            )}
+          </p>
+        </div>
         <div className="flex items-center gap-4">
           
           <span
@@ -340,12 +375,15 @@ function RunningPanel({
         </p>
       )}
 
-      <ChallengePuzzle
-        key={puzzles[index].id}
-        puzzle={puzzle}
-        header={header}
-        onDone={onPuzzleDone}
-      />
+      
+      
+      {submitting && (
+        <p role="status" className="text-sm text-ink-2">
+          {STR.challenge.sending}
+        </p>
+      )}
+
+      <ChallengePuzzle key={puzzle.puzzleId} puzzle={puzzle} onDone={onPuzzleDone} />
     </div>
   );
 }
@@ -360,6 +398,7 @@ function FinishedPanel({
   notSent,
   onRetry,
   leaderboard,
+  leaderboardError,
   myUserId,
   containerRef,
 }: {
@@ -372,6 +411,7 @@ function FinishedPanel({
   notSent: boolean;
   onRetry: () => void;
   leaderboard: LeaderboardEntry[] | undefined;
+  leaderboardError: boolean;
   myUserId: string | undefined;
   containerRef: RefObject<HTMLDivElement | null>;
 }) {
@@ -428,7 +468,7 @@ function FinishedPanel({
           {results.length > 0 && <ChallengeReview results={results} />}
         </CardContent>
       </Card>
-      <LeaderboardPanel entries={leaderboard} myUserId={myUserId} />
+      <LeaderboardPanel entries={leaderboard} error={leaderboardError} myUserId={myUserId} />
     </div>
   );
 }
@@ -469,12 +509,22 @@ function ChallengeBody() {
   }
 
   if (challenge.phase === 'ready') {
+    
+    
+    if (challenge.total === 0) {
+      return (
+        <p role="status" className="max-w-xl text-sm text-ink-2">
+          {STR.challenge.noneToday}
+        </p>
+      );
+    }
     return (
       <ReadyPanel
         count={challenge.total}
         timeLimit={challenge.timeLimit}
         onStart={challenge.start}
         leaderboard={leaderboard.data}
+        leaderboardError={leaderboard.isError}
         myUserId={userId}
       />
     );
@@ -490,8 +540,7 @@ function ChallengeBody() {
         timeLimit={challenge.timeLimit}
         correct={challenge.correct}
         errors={challenge.errors}
-        
-        header={<ChallengeHeader />}
+        submitting={challenge.submitting}
         onExpire={challenge.expire}
         onPuzzleDone={challenge.onPuzzleDone}
       />
@@ -510,6 +559,7 @@ function ChallengeBody() {
         notSent={challenge.submitFailed}
         onRetry={challenge.retrySubmit}
         leaderboard={leaderboard.data}
+        leaderboardError={leaderboard.isError}
         myUserId={userId}
       />
     );

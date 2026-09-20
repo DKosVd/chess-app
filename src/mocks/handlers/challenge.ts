@@ -19,7 +19,8 @@ export const challengeHandlers = [
   http.get('/api/v1/challenge/leaderboard', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    return HttpResponse.json(challengeLeaderboard(userId));
+    const date = new URL(request.url).searchParams.get('date') ?? undefined;
+    return HttpResponse.json(challengeLeaderboard(userId, date));
   }),
 
   http.post('/api/v1/challenge/submit', async ({ request }) => {

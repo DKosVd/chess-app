@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import type { SolutionLine, SolutionNode } from '@/features/board/solution';
-import { uciToSan } from '@/features/board/chess-utils';
+import { isMateMove, uciToSan } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 import type { ChallengePuzzleDetail } from './constants';
@@ -20,7 +20,6 @@ export function useChallengePuzzle(
 ) {
   const game = useChessGame(line.fen);
   const [phase, setPhase] = useState<PuzzlePhase>('solving');
-  const [feedback, setFeedback] = useState<'idle' | 'wrong'>('idle');
   const [expectedSan, setExpectedSan] = useState<string | null>(null);
 
   const doneRef = useRef(false);
@@ -31,7 +30,6 @@ export function useChallengePuzzle(
       if (doneRef.current) return;
       doneRef.current = true;
       setExpectedSan(detail.expectedSan);
-      setFeedback(result === 'wrong' ? 'wrong' : 'idle');
       setPhase(result === 'correct' ? 'solved' : 'failed');
       onDone(result, detail);
     },
@@ -47,13 +45,31 @@ export function useChallengePuzzle(
       const fenBefore = game.fen;
 
       
+      if (isMateMove(fenBefore, uci)) {
+        const mate = game.play(uci);
+        if (!mate) return false;
+        finish('correct', {
+          sans: game.currentSans(),
+          playedSan: null,
+          expectedSan: null,
+          startFen: line.fen,
+        });
+        return true;
+      }
+
+      
       if (!node) {
         const played = game.play(uci);
         if (!played) return false;
         const expected = childrenRef.current[0]?.uciMove;
         const expectedSan = expected ? uciToSan(fenBefore, expected) : null;
         
-        finish('wrong', { sans: game.currentSans(), playedSan: played.san, expectedSan });
+        finish('wrong', {
+          sans: game.currentSans(),
+          playedSan: played.san,
+          expectedSan,
+          startFen: line.fen,
+        });
         return true;
       }
 
@@ -64,14 +80,19 @@ export function useChallengePuzzle(
       const children = node.children ?? [];
       const replyUci = node.replyUci ?? null;
       if (children.length === 0 && !replyUci) {
-        finish('correct', { sans: game.currentSans(), playedSan: null, expectedSan: null });
+        finish('correct', {
+          sans: game.currentSans(),
+          playedSan: null,
+          expectedSan: null,
+          startFen: line.fen,
+        });
         return true;
       }
       if (replyUci) game.play(replyUci);
       childrenRef.current = children;
       return true;
     },
-    [phase, game, finish],
+    [phase, game, finish, line.fen],
   );
 
   const input = useBoardInput({
@@ -82,7 +103,6 @@ export function useChallengePuzzle(
   return {
     fen: game.fen,
     phase,
-    feedback,
     expectedSan,
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,

@@ -7,6 +7,8 @@ import type { ChallengePuzzleResult } from './constants';
 export interface ChallengeReviewRow {
   key: string;
   number: number;
+  
+  puzzleId: string;
   wrong: boolean;
   
   playedSan: string | null;
@@ -22,14 +24,15 @@ export function challengeReviewRows(results: ChallengePuzzleResult[]): Challenge
     
     
     const sans = entry.sans.slice(0, -1);
-    const line = sans.length > 0 ? pgnFromSans(entry.puzzle.fen, sans) : '';
+    const line = sans.length > 0 ? pgnFromSans(entry.startFen, sans) : '';
     return {
-      key: `${entry.number}-${entry.puzzle.id}`,
+      key: `${entry.number}-${entry.puzzle.puzzleId}`,
       number: entry.number,
+      puzzleId: entry.puzzle.puzzleId,
       wrong: entry.result === 'wrong',
       playedSan: entry.playedSan,
       expectedSan: entry.expectedSan,
-      target: line ? { fen: entry.puzzle.fen, pgn: line } : { fen: entry.puzzle.fen },
+      target: line ? { fen: entry.startFen, pgn: line } : { fen: entry.startFen },
     };
   });
 }

@@ -80,6 +80,11 @@ export function uciToSan(fen: string, uci: string): string | null {
 }
 
 
+export function isMateMove(fen: string, uci: string): boolean {
+  return uciToSan(fen, uci)?.endsWith('#') ?? false;
+}
+
+
 export function normalizeFen(fen: string): string | null {
   try {
     return new Chess(fen).fen();

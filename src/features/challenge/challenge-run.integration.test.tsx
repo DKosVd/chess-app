@@ -1,8 +1,9 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, delay, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/routes';
 import { submitChallengeAttempt } from '@/mocks/state/challenge';
+import { TWO_MATE_CARD } from '@/mocks/state/puzzles';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -20,10 +21,13 @@ import {
 const RESULT_PAUSE_MS = 1000;
 
 
+const SUBMIT_DELAY_MS = 3000;
+
+
 const WRONG_MOVES = [
   ['f7', 'f6'],
-  ['e2', 'e3'],
-  ['h1', 'h2'],
+  ['a1', 'a2'],
+  ['h2', 'h3'],
 ] as const;
 
 async function advanceTimers(ms: number) {
@@ -135,6 +139,8 @@ describe('Челлендж: прохождение', () => {
     expect(screen.getByRole('heading', { name: STR.challenge.reviewTitle })).toBeInTheDocument();
     expect(screen.getAllByText(STR.challenge.wrongLabel)).toHaveLength(CHALLENGE_MAX_ERRORS);
     expect(screen.getByText(`${STR.challenge.puzzle} 1`)).toBeInTheDocument();
+    
+    expect(screen.getByText('ciPYw')).toBeInTheDocument();
 
     
     
@@ -157,6 +163,12 @@ describe('Челлендж: прохождение', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
 
     
+    
+    expect(
+      screen.getByRole('timer', { name: new RegExp(`^${STR.challenge.timeLeft}`) }),
+    ).toBeInTheDocument();
+
+    
     await advanceTimers(CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS * 1000);
     vi.useRealTimers();
 
@@ -166,6 +178,101 @@ describe('Челлендж: прохождение', () => {
     expect(
       screen.queryByRole('heading', { name: STR.challenge.reviewTitle }),
     ).not.toBeInTheDocument();
+  });
+
+  it('засчитывает любой мат, даже если его нет в линии решения (правило Lichess)', async () => {
+    
+    
+    
+    
+    server.use(
+      http.get('/api/v1/challenge', () =>
+        HttpResponse.json({
+          date: '2026-02-01',
+          puzzles: [TWO_MATE_CARD],
+          timeLimitSeconds: 600,
+        }),
+      ),
+    );
+    await renderApp(ROUTES.challenge);
+    await startRun();
+
+    
+    const meta = screen.getByText(TWO_MATE_CARD.puzzleId).closest('p');
+    expect(meta).toHaveTextContent(`${STR.challenge.puzzleIdLabel} ${TWO_MATE_CARD.puzzleId}`);
+    expect(meta).toHaveTextContent(`${STR.challenge.puzzleRatingLabel} ${TWO_MATE_CARD.rating}`);
+
+    
+    playMove('b2', 'b8');
+
+    
+    expect(await screen.findByText(STR.challenge.correctText)).toBeInTheDocument();
+    expectScore(1, 0);
+
+    
+    expect(await screen.findByText(STR.challenge.finishTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.reasonEnd)).toBeInTheDocument();
+  });
+});
+
+describe('Челлендж: состояния поверхности', () => {
+  it('пустой сет не предлагает старт: говорим, что дня нет', async () => {
+    
+    server.use(
+      http.get('/api/v1/challenge', () =>
+        HttpResponse.json({ date: '2026-02-02', puzzles: [], timeLimitSeconds: 180 }),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.challenge);
+
+    
+    
+    expect(await screen.findByText(STR.challenge.noneToday)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.challenge.start })).not.toBeInTheDocument();
+  });
+
+  it('пока сдача уходит на сервер, прогон говорит об этом', async () => {
+    
+    server.use(
+      http.post('/api/v1/challenge/submit', async () => {
+        await delay(SUBMIT_DELAY_MS);
+        return HttpResponse.json({
+          id: 'attempt-1',
+          date: '2026-02-03',
+          correct: 0,
+          errors: CHALLENGE_MAX_ERRORS,
+          timeSpentSeconds: 3,
+        });
+      }),
+    );
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+
+    
+    await playThreeWrongMoves();
+
+    
+    expect(screen.getByText(STR.challenge.sending)).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('упавший лидерборд говорит о себе, а не висит на «загрузке»', async () => {
+    
+    server.use(
+      http.get('/api/v1/challenge/leaderboard', () =>
+        HttpResponse.json({ message: 'leaderboard is down' }, { status: 500 }),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.challenge);
+
+    
+    expect(await screen.findByText(STR.challenge.leaderboardError)).toBeInTheDocument();
   });
 });
 

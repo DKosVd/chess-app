@@ -27,5 +27,8 @@ export function leaderboardQueryOptions(userId: string | undefined, date?: strin
     queryFn: () => challengeApi.leaderboard(date),
     enabled: Boolean(userId),
     staleTime: 15_000,
+    
+    
+    retry: false,
   });
 }

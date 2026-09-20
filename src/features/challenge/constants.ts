@@ -1,4 +1,4 @@
-import type { Position } from '@/api/session';
+import type { LichessPuzzleCard } from '@/api/challenge';
 import { STR } from '@/ui/strings';
 
 
@@ -15,7 +15,9 @@ export type ChallengeFinishReason = 'errors' | 'time' | 'end';
 
 export interface ChallengePuzzleResult {
   
-  puzzle: Position;
+  puzzle: LichessPuzzleCard;
+  
+  startFen: string;
   
   number: number;
   result: 'correct' | 'wrong';
@@ -30,7 +32,7 @@ export interface ChallengePuzzleResult {
 
 export type ChallengePuzzleDetail = Pick<
   ChallengePuzzleResult,
-  'sans' | 'playedSan' | 'expectedSan'
+  'sans' | 'playedSan' | 'expectedSan' | 'startFen'
 >;
 
 

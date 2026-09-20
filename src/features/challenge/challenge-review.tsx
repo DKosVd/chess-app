@@ -37,8 +37,14 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
           key={row.key}
           className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm"
         >
-          <span className="figure text-xs text-ink-3">
-            {STR.challenge.puzzle} {row.number}
+          
+          <span className="flex flex-wrap items-center gap-1 text-xs text-ink-2">
+            <span className="figure">
+              {STR.challenge.puzzle} {row.number}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{STR.challenge.puzzleIdLabel}</span>
+            <span className="font-mono text-ink">{row.puzzleId}</span>
           </span>
           <span
             className={cn(
@@ -68,7 +74,7 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
           <AnalyzeButton
             fen={row.target.fen}
             pgn={row.target.pgn}
-            label={`${STR.analysisBoard.openInAnalysis} · №${row.number}`}
+            label={`${STR.analysisBoard.openInAnalysis} · ${STR.challenge.puzzle} ${row.number}`}
             className="ml-auto"
           />
         </li>

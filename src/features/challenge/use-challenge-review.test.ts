@@ -1,20 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_POSITIONS } from '@/mocks/data/positions';
+import type { LichessPuzzleCard } from '@/api/challenge';
 import type { ChallengePuzzleResult } from './constants';
 import { challengeReviewRows } from './use-challenge-review';
 
 
 
 
-const [mateInOne, startPosition] = DEMO_POSITIONS;
-if (!mateInOne || !startPosition) throw new Error('В сиде моков нет нужных позиций');
+const CARD: LichessPuzzleCard = {
+  puzzleId: 'rev1x',
+  fen: '6k1/5ppp/8/8/8/8/1R6/R5K1 b - - 0 1',
+  moves: 'g8h8 a1a8',
+  rating: 1600,
+};
+
+
+const START_FEN = '7k/5ppp/8/8/8/8/1R6/R5K1 w - - 0 2';
+
+
+const START_POSITION_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 
 function played(
   overrides: Pick<ChallengePuzzleResult, 'sans'> & Partial<ChallengePuzzleResult>,
 ): ChallengePuzzleResult {
   return {
-    puzzle: startPosition,
+    puzzle: CARD,
+    startFen: START_FEN,
     number: 1,
     result: 'wrong',
     playedSan: null,
@@ -24,29 +35,35 @@ function played(
 }
 
 describe('Строки разбора челленджа', () => {
-  it('линия из одного хода: ссылка ведёт на позицию пазла, без PGN', () => {
+  it('линия из одного хода: ссылка ведёт на позицию старта, без PGN', () => {
     
     const rows = challengeReviewRows([
-      played({ puzzle: mateInOne, sans: ['Qg7#'], playedSan: 'Qg7#', expectedSan: 'Qa1#' }),
+      played({ sans: ['Ra8#'], playedSan: 'Ra8#', expectedSan: 'Ra8#' }),
     ]);
 
     
-    expect(rows[0]?.target).toEqual({ fen: mateInOne.fen });
+    expect(rows[0]?.target).toEqual({ fen: START_FEN });
+    expect(rows[0]?.target.fen).not.toBe(CARD.fen);
+    
+    expect(rows[0]?.puzzleId).toBe(CARD.puzzleId);
     expect(rows[0]?.wrong).toBe(true);
-    expect(rows[0]?.playedSan).toBe('Qg7#');
-    expect(rows[0]?.expectedSan).toBe('Qa1#');
+    expect(rows[0]?.playedSan).toBe('Ra8#');
+    expect(rows[0]?.expectedSan).toBe('Ra8#');
   });
 
-  it('длинная линия: последний ход в ссылку не идёт', () => {
+  it('длинная линия: последний ход в ссылку не идёт, база — стартовая позиция', () => {
     
-    const rows = challengeReviewRows([played({ sans: ['e4', 'e5', 'Nf3'] })]);
+    
+    const rows = challengeReviewRows([
+      played({ sans: ['e4', 'e5', 'Nf3'], startFen: START_POSITION_FEN }),
+    ]);
 
     
     const pgn = rows[0]?.target.pgn ?? '';
     expect(pgn).toContain('e4');
     expect(pgn).toContain('e5');
     expect(pgn).not.toContain('Nf3');
-    expect(rows[0]?.target.fen).toBe(startPosition.fen);
+    expect(rows[0]?.target.fen).toBe(START_POSITION_FEN);
   });
 
   it('решённый пазл без ходов: остаётся одна позиция, ссылка рабочая', () => {
@@ -54,7 +71,7 @@ describe('Строки разбора челленджа', () => {
     const rows = challengeReviewRows([played({ sans: [], result: 'correct' })]);
 
     
-    expect(rows[0]?.target).toEqual({ fen: startPosition.fen });
+    expect(rows[0]?.target).toEqual({ fen: START_FEN });
     expect(rows[0]?.wrong).toBe(false);
     expect(rows[0]?.number).toBe(1);
   });

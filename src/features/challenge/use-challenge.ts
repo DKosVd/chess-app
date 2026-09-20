@@ -63,6 +63,15 @@ export function useChallenge(userId: string | undefined) {
   const totalRef = useRef(total);
   totalRef.current = total;
 
+  
+  const refreshLeaderboard = useCallback(
+    (date: string) => {
+      if (!userId) return;
+      void queryClient.invalidateQueries({ queryKey: challengeKeys.leaderboard(userId, date) });
+    },
+    [queryClient, userId],
+  );
+
   const finishRun = useCallback(
     async (reason: ChallengeFinishReason) => {
       if (finishStartedRef.current) return;
@@ -85,21 +94,13 @@ export function useChallenge(userId: string | undefined) {
         setAttempt(result);
         setRunPhase('finished');
         
-        if (userId) {
-          await queryClient.invalidateQueries({
-            queryKey: challengeKeys.leaderboard(userId, result.date || setData.date),
-          });
-        }
+        refreshLeaderboard(result.date || setData.date);
       } catch (error) {
         
         
         
         if (error instanceof ApiError && error.status === HTTP_STATUS.CONFLICT) {
-          if (userId) {
-            await queryClient.invalidateQueries({
-              queryKey: challengeKeys.leaderboard(userId, setData.date),
-            });
-          }
+          refreshLeaderboard(setData.date);
         } else {
           
           
@@ -110,7 +111,7 @@ export function useChallenge(userId: string | undefined) {
         setSubmitting(false);
       }
     },
-    [setData, timeLimit, correct, errors, queryClient, userId],
+    [setData, timeLimit, correct, errors, refreshLeaderboard],
   );
   finishRef.current = finishRun;
 

@@ -27,7 +27,7 @@
 
 | Файл | Роль | Содержит |
 |---|---|---|
-| `chess-utils.ts` | чистые функции, без React | `parseUci`, `playOn` (мутирует инстанс), `play(fen,uci)` → `{move,san,fen}\|null`, `uciToSan`, `promotionFor`, `turnOf`, `legalTargets`, типы `Side`/`ParsedUci`/`PlayedMove` |
+| `chess-utils.ts` | чистые функции, без React | `parseUci`, `playOn` (мутирует инстанс), `play(fen,uci)` → `{move,san,fen}\|null`, `uciToSan`, `isMateMove`, `promotionFor`, `turnOf`, `sideOf`, `legalTargets`, типы `Side`/`ParsedUci`/`PlayedMove` |
 | `use-chess-game.ts` | **владелец позиции** | живой `Chess` в ref, реактивен только `fen`; `play`/`tryMove`/`setPosition`/`legalTargetsFrom`/`pieceAt`, `sanHistory`/`moveHistory` |
 | `use-board-input.ts` | интерактив | клик-ход (`selectSquare`), drag (`makeDrop`), выделение/точки/кольца в `squareStyles`; перехват превращения (`pendingPromotion` + `promote`/`cancelPromotion`); ходит только сторона хода (чужая фигура не выделяется и не перетаскивается); настраивается через `onMove` и (опционально) `targetsFor` |
 | `constants.ts` | тема | цвета клеток (`BOARD_LIGHT_SQUARE`/`BOARD_DARK_SQUARE`), цвета подсветок `HIGHLIGHT` (выбор/кольцо взятия/точка/шах), цвета стрелок `ARROW_COLORS`, координаты `NOTATION` (буквы/цифры: цвет — противоположной клетки, 11px, над фигурой — библиотечные коричневые под светлую доску на тёмной теме нечитаемы) |
@@ -48,7 +48,7 @@
 ## Принципы
 
 1. **Политика — сверху.** Режим = фиче-хук (например `features/session/position-solver.ts`,
-   `features/challenge/use-lichess-puzzle.ts`), который держит `useChessGame` +
+   `features/challenge/use-challenge-puzzle.ts`), который держит `useChessGame` +
    `useBoardInput`, а сверху — только правила режима.
 2. **`tryMove` ≠ `play`.** `tryMove` проверяет на копии (позиция не меняется);
    `play` коммитит. Политика решает: «ошибка не двигает позицию» — не звать `play`;
@@ -133,11 +133,13 @@ const input = useBoardInput({ fen: game.fen, onMove, targetsFor? });
 | `play(fen, uci)` | применить на копии → `{move,san,fen}\|null` |
 | `playOn(chess, uci)` | применить на живом инстансе (мутирует) |
 | `uciToSan(fen, uci)` | SAN или `null` |
+| `isMateMove(fen, uci)` | `true`, если ход даёт мат — правило Lichess «мат — победа» в челлендже (мат закрывает пазл до сверки с линией) |
 | `promotionFor(fen,from,to)` | `'q'` по умолчанию, если пешка дошла до края (интерактив — выбор фигуры: `needsPromotion` + пикер) |
 | `needsPromotion(fen,from,to)` | `true`, если ход — легальное превращение пешки (тогда ждём выбор Q/R/B/N) |
 | `legalMoveKinds(fen,from)` | `{клетка: 'move'\|'capture'}` — цели с типом (точка на «тихий», кольцо на взятие, вкл. en passant) |
 | `kingInCheckSquare(fen)` | клетка короля стороны, чей ход, под шахом (или `null`) — красное кольцо на доске |
 | `turnOf(fen)` | `'w'\|'b'` |
+| `sideOf(value)` | сторона из строки контракта (`'b'` → чёрные, всё остальное → белые) — вход от сервера не бросает |
 | `legalTargets(fen, from)` | легальные цели (для клик-хода по умолчанию) |
 
 Референс по `useChessGame`:
@@ -179,13 +181,16 @@ const input = useBoardInput({ fen: game.fen, onMove, targetsFor? });
 
 1. **Опиши вход**: откуда «правильные ходы» — `SolutionTree` (дерево узлов с
    `children`/`acceptedAlternatives`/`replyUci`, см. `features/session/position-solver.ts`)
-   или линейный `moves[]` с авто-ходом соперника (см. `features/challenge/use-lichess-puzzle.ts`),
+   или линейный `moves[]` с авто-ходом соперника (см. `features/challenge/use-challenge-puzzle.ts`),
    или что-то новое (Chessable-линия курсов и т.п.).
 2. **Создай фиче-хук политики** `features/<mode>/use-<mode>.ts`:
    - `useChessGame(стартовыйFen)` (для линейного формата — подставь FEN после
      авто-хода соперника или сыграй его через `play`);
    - реализуй `onMove(from,to,promotion?): boolean` — проверка хода по правилам
-     режима, коммит через `game.play`, авто-ответы, завершение и колбэк итога;
+     режима, коммит через `game.play`, авто-ответы, завершение и колбэк итога.
+     Правила решают, что считается верным ходом: совпадение с линией
+     (`uciMove`/`acceptedAlternatives`), мат как победа (`isMateMove`, правило
+     Lichess в челлендже) или свободная игра (анализ);
    - `useBoardInput({fen: game.fen, onMove, targetsFor?})` — `targetsFor` передавай
      только если кликабельны не все легальные ходы (например, режим спрашивает
      один конкретный ход). Решению по дереву он не нужен: цели, подсвеченные по

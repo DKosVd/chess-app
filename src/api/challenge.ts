@@ -1,12 +1,23 @@
 import { request } from '@/lib/api';
-import type { Position } from '@/api/session';
 
 
+
+
+export interface LichessPuzzleCard {
+  
+  puzzleId: string;
+  
+  fen: string;
+  
+  moves: string;
+  
+  rating?: number;
+}
 
 
 export interface ChallengeSet {
   date: string;
-  puzzles: Position[];
+  puzzles: LichessPuzzleCard[];
   timeLimitSeconds?: number;
 }
 

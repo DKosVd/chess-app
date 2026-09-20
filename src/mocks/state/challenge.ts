@@ -1,13 +1,18 @@
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
-import type { ChallengeAttempt, ChallengeSet, LeaderboardEntry } from '@/api/challenge';
-import type { Position } from '@/api/session';
-import { DEMO_POSITIONS } from '@/mocks/data/positions';
+import type {
+  ChallengeAttempt,
+  ChallengeSet,
+  LichessPuzzleCard,
+  LeaderboardEntry,
+} from '@/api/challenge';
+import { TWO_MATE_CARD, puzzleCards } from '@/mocks/state/puzzles';
 import { uuid } from '@/mocks/uuid';
 
 
 
-const PUZZLES: Position[] = DEMO_POSITIONS;
+
+const PUZZLES: LichessPuzzleCard[] = [...puzzleCards(), TWO_MATE_CARD];
 
 const DISPLAY_NAMES: Record<string, string> = {
   'dd6146ad-4344-4893-b123-a5051e15102b': 'Лайт Игрок',
@@ -56,11 +61,13 @@ interface StoredAttempt {
 }
 
 
-const attemptsByUser: Record<string, StoredAttempt> = {};
+const attemptsByDate = new Map<string, StoredAttempt>();
+
+const attemptKey = (userId: string, date: string) => `${userId}:${date}`;
 
 
 export function resetChallengeState(): void {
-  for (const key of Object.keys(attemptsByUser)) delete attemptsByUser[key];
+  attemptsByDate.clear();
 }
 
 function localDate(): string {
@@ -86,9 +93,9 @@ export function todayChallengeSet(): ChallengeSet {
 }
 
 
-export function challengeLeaderboard(userId: string): LeaderboardEntry[] {
+export function challengeLeaderboard(userId: string, date = localDate()): LeaderboardEntry[] {
   const entries: LeaderboardEntry[] = SEED_LEADERBOARD.map((e) => ({ ...e, rank: 0 }));
-  const attempt = attemptsByUser[userId];
+  const attempt = attemptsByDate.get(attemptKey(userId, date));
   if (attempt) {
     entries.push({
       userId,
@@ -113,8 +120,8 @@ export function submitChallengeAttempt(
   },
 ): ChallengeAttempt {
   const date = input.date ?? localDate();
-  const stored = attemptsByUser[userId];
-  if (stored && stored.date === date) {
+  const stored = attemptsByDate.get(attemptKey(userId, date));
+  if (stored) {
     throw new ApiError('Only one challenge attempt allowed', HTTP_STATUS.CONFLICT);
   }
   const attempt: StoredAttempt = {
@@ -124,7 +131,7 @@ export function submitChallengeAttempt(
     timeSpentSeconds: input.timeSpentSeconds,
     finishedAt: new Date().toISOString(),
   };
-  attemptsByUser[userId] = attempt;
+  attemptsByDate.set(attemptKey(userId, date), attempt);
   return {
     id: uuid(),
     date,

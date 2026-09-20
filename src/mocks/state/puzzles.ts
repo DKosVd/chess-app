@@ -1,3 +1,4 @@
+import type { LichessPuzzleCard } from '@/api/challenge';
 import type {
   PuzzleAngle,
   PuzzleCatalogEntry,
@@ -70,6 +71,24 @@ const POOL: readonly MockPuzzle[] = [
     line: ['g7g8q'],
   },
 ];
+
+
+export const TWO_MATE_CARD: LichessPuzzleCard = {
+  puzzleId: 'twoM8',
+  fen: '6k1/5ppp/8/8/8/8/1R6/R5K1 b - - 0 1',
+  moves: 'g8h8 a1a8',
+  rating: 1600,
+};
+
+
+export function puzzleCards(): LichessPuzzleCard[] {
+  return POOL.map(({ id, fen, setup, line, rating }) => ({
+    puzzleId: id,
+    fen,
+    moves: [setup, ...line].join(' '),
+    rating,
+  }));
+}
 
 
 const CATALOG_THEMES: readonly PuzzleCatalogEntry[] = [
