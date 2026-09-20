@@ -209,17 +209,39 @@ describe('Доска: переход между позициями (для ан�
     const afterPromotion = play(promotionFen, 'g7g8q')!.fen;
 
     
-    expect(moveBetween(START, afterE4)).toEqual({ from: 'e2', to: 'e4' });
+    expect(moveBetween(START, afterE4)).toEqual({ from: 'e2', to: 'e4', direction: 'forward' });
     expect(moveBetween(captureFen, afterCapture)).toEqual({
       from: 'e4',
       to: 'd5',
       captured: 'p',
+      direction: 'forward',
     });
-    expect(moveBetween(castleFen, afterCastle)).toMatchObject({ from: 'e1', to: 'g1' });
+    expect(moveBetween(castleFen, afterCastle)).toMatchObject({
+      from: 'e1',
+      to: 'g1',
+      direction: 'forward',
+    });
     expect(moveBetween(promotionFen, afterPromotion)).toMatchObject({
       from: 'g7',
       to: 'g8',
       promotion: 'q',
+      direction: 'forward',
+    });
+  });
+
+  it('перемотка назад и откат хода — тоже ход, только в обратную сторону', () => {
+    
+    const afterE4 = play(START, 'e2e4')!.fen;
+    const captureFen = 'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+    const afterCapture = play(captureFen, 'e4d5')!.fen;
+
+    
+    expect(moveBetween(afterE4, START)).toEqual({ from: 'e4', to: 'e2', direction: 'back' });
+    
+    expect(moveBetween(afterCapture, captureFen)).toEqual({
+      from: 'd5',
+      to: 'e4',
+      direction: 'back',
     });
   });
 

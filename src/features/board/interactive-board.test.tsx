@@ -149,8 +149,7 @@ describe('Доска: рисование правой кнопкой', () => {
   });
 });
 
-
-function boardLayer(): HTMLElement {
+ function boardLayer(): HTMLElement {
   const board = document.querySelector<HTMLElement>('[data-board]');
   const layer = board?.firstElementChild;
   if (!(layer instanceof HTMLElement)) throw new Error('Внутреннего слоя доски нет');
@@ -183,6 +182,32 @@ describe('Доска: анимации движения фигур', () => {
 
     
     expect(squareLayer('d5').style.opacity).toBe('');
+    unmount();
+    vi.useRealTimers();
+  });
+
+  it('шаг назад — ход наоборот: едет фигура, а доска не мигает', () => {
+    
+    const afterE4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1';
+    vi.useFakeTimers();
+    const { rerender, unmount } = render(<InteractiveBoard fen={afterE4} />);
+
+    
+    rerender(<InteractiveBoard fen={START_FEN} />);
+
+    
+    expect(boardLayer().style.animation).toBe('');
+    expect(squareLayer('e2').style.opacity).toBe('');
+    
+    expect(squareLayer('e4').querySelector('[data-piece]')).not.toBeNull();
+
+    
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS + 10);
+    });
+
+    
+    expect(squareLayer('e2').querySelector('[data-piece]')).not.toBeNull();
     unmount();
     vi.useRealTimers();
   });

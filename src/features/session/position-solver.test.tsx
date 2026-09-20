@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { SolutionLine } from '@/features/board/solution';
-import { HINT } from '@/features/board/constants';
+import { BOARD_ANIMATION_MS, HINT } from '@/features/board/constants';
 import { usePositionSolver } from './position-solver';
 
 
@@ -63,6 +63,7 @@ describe('Сессия: решение по дереву', () => {
 
   it('альтернатива из дерева — верный ход, соперник отвечает сам', () => {
     
+    vi.useFakeTimers();
     const { result } = solverOf();
 
     
@@ -71,8 +72,38 @@ describe('Сессия: решение по дереву', () => {
     });
 
     
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+    });
+
+    
     expect(result.current.feedback).toBe('idle');
     expect(result.current.moveHistory.map((move) => move.san)).toEqual(['d4', 'e5']);
+    vi.useRealTimers();
+  });
+
+  it('ответ соперника приходит после хода игрока, а не тем же кадром', () => {
+    
+    
+    vi.useFakeTimers();
+    const { result } = solverOf();
+
+    
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+
+    
+    expect(result.current.moveHistory.map((move) => move.san)).toEqual(['e4']);
+
+    
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+    });
+
+    
+    expect(result.current.moveHistory.map((move) => move.san)).toEqual(['e4', 'e5']);
+    vi.useRealTimers();
   });
 
   it('неверный ход попадает в попытку, а решение продолжается после отката', () => {
@@ -96,6 +127,10 @@ describe('Сессия: решение по дереву', () => {
     
     act(() => {
       result.current.makeMove('e2', 'e4');
+    });
+    
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
     });
     act(() => {
       result.current.makeMove('g1', 'f3');
@@ -133,12 +168,23 @@ describe('Сессия: решение по дереву', () => {
     expect(result.current.pieceHint).toEqual(['d2', 'e2']);
 
     
+    
+    expect(result.current.squareStyles['e2']?.backgroundColor).toBe(HINT.piece);
+    expect(result.current.squareStyles['e2']?.boxShadow).toBeUndefined();
+
+    
+    vi.useFakeTimers();
     act(() => {
       result.current.makeMove('e2', 'e4');
+    });
+    
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
     });
     act(() => {
       result.current.makeMove('g1', 'f3');
     });
+    vi.useRealTimers();
 
     
     expect(onFinish.mock.calls[0]?.[0]).toMatchObject({

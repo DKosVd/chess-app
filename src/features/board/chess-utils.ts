@@ -19,35 +19,56 @@ export function orientationForSide(side: Side, flipped: boolean): BoardOrientati
 
 
 export interface PositionMove {
+  
   from: string;
+  
   to: string;
   promotion?: string;
   
   captured?: string;
+  
+  direction: 'forward' | 'back';
+}
+
+
+function moveTo(fen: string, target: string): Move | null {
+  let chess: Chess;
+  try {
+    chess = new Chess(fen);
+  } catch {
+    return null;
+  }
+  for (const move of chess.moves({ verbose: true })) {
+    const clone = new Chess(fen);
+    const uci = `${move.from}${move.to}${move.promotion ?? ''}`;
+    if (!playOn(clone, uci)) continue;
+    if (normalizeFen(clone.fen()) !== target) continue;
+    return move;
+  }
+  return null;
 }
 
 
 export function moveBetween(before: string, after: string): PositionMove | null {
   const target = normalizeFen(after);
-  if (!target) return null;
-  let chess: Chess;
-  try {
-    chess = new Chess(before);
-  } catch {
-    return null;
-  }
-  for (const move of chess.moves({ verbose: true })) {
-    const clone = new Chess(before);
-    const uci = `${move.from}${move.to}${move.promotion ?? ''}`;
-    if (!playOn(clone, uci)) continue;
-    if (normalizeFen(clone.fen()) !== target) continue;
+  const source = normalizeFen(before);
+  if (!target || !source || source === target) return null;
+
+  const forward = moveTo(source, target);
+  if (forward) {
     return {
-      from: move.from,
-      to: move.to,
-      ...(move.promotion ? { promotion: move.promotion } : {}),
-      ...(move.captured ? { captured: move.captured } : {}),
+      from: forward.from,
+      to: forward.to,
+      ...(forward.promotion ? { promotion: forward.promotion } : {}),
+      ...(forward.captured ? { captured: forward.captured } : {}),
+      direction: 'forward',
     };
   }
+
+  
+  const back = moveTo(target, source);
+  if (back) return { from: back.to, to: back.from, direction: 'back' };
+
   return null;
 }
 

@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import type { SolutionLine, SolutionNode } from '@/features/board/solution';
 import { isMateMove, uciToSan } from '@/features/board/chess-utils';
+import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 import type { ChallengePuzzleDetail } from './constants';
@@ -88,7 +89,9 @@ export function useChallengePuzzle(
         });
         return true;
       }
-      if (replyUci) game.play(replyUci);
+      
+      
+      if (replyUci) game.playSequence([replyUci], BOARD_ANIMATION_MS);
       childrenRef.current = children;
       return true;
     },

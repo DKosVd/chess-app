@@ -101,7 +101,8 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     playUci(FIXTURE.keyMove.uci);
 
     
-    expect(screen.getByText(STR.trainer.doneTitle)).toBeInTheDocument();
+    
+    expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
     expect(screen.queryByText(TURN_HINT)).not.toBeInTheDocument();
     expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
     expect(lineMove(FIXTURE.replyMove.san).getByText(STR.trainer.autoMove)).toBeInTheDocument();
@@ -127,7 +128,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     playUci(FIXTURE.keyMove.uci);
 
     
-    expect(screen.getByText(STR.trainer.doneTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
     expect(screen.getByText(`${STR.trainer.doneMistakes}: 1`)).toBeInTheDocument();
     expect(screen.queryByText(STR.trainer.donePerfect)).toBeNull();
   });

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { CourseLine } from './course-line';
 import { play, turnOf, type Side } from '@/features/board/chess-utils';
+import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 
@@ -73,21 +74,25 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
   
   const advanceAfter = useCallback(
     (playedIdx: number) => {
+      const tail: string[] = [];
       let i = playedIdx + 1;
       while (i < moves.length && !moves[i].key) {
-        game.play(moves[i].uci);
+        tail.push(moves[i].uci);
         i += 1;
       }
-      if (i >= moves.length) {
-        finish({
-          perfect: mistakesRef.current === 0 && !revealedRef.current,
-          mistakes: mistakesRef.current,
-        });
-      } else {
-        expectedIdxRef.current = i;
-        setExpectedIdx(i);
-        setFeedback('idle');
-      }
+      const nextIdx = i;
+      game.playSequence(tail, BOARD_ANIMATION_MS, () => {
+        if (nextIdx >= moves.length) {
+          finish({
+            perfect: mistakesRef.current === 0 && !revealedRef.current,
+            mistakes: mistakesRef.current,
+          });
+        } else {
+          expectedIdxRef.current = nextIdx;
+          setExpectedIdx(nextIdx);
+          setFeedback('idle');
+        }
+      });
     },
     [moves, game, finish],
   );

@@ -27,6 +27,10 @@ export interface UseChessGameResult {
   
   truncateTo: (plies: number) => void;
   
+  playSequence: (ucis: readonly string[], gapMs: number, onDone?: () => void) => void;
+  
+  cancelSequence: () => void;
+  
   legalTargetsFrom: (from: string) => string[];
   
   pieceAt: (square: string) => { type: string; color: Side } | null;
@@ -55,21 +59,61 @@ export function useChessGame(
 
   
   const startFenRef = useRef(startFen);
+
+  
+  const sequenceRef = useRef<number | null>(null);
+  const cancelSequence = useCallback(() => {
+    if (sequenceRef.current !== null) {
+      window.clearTimeout(sequenceRef.current);
+      sequenceRef.current = null;
+    }
+  }, []);
+  useEffect(() => cancelSequence, [cancelSequence]);
+
   useEffect(() => {
     if (startFenRef.current === startFen) return;
     startFenRef.current = startFen;
+    cancelSequence();
     gameRef.current = new Chess(startFen);
     setFen(gameRef.current.fen());
-  }, [startFen]);
+  }, [cancelSequence, startFen]);
 
   
-  const play = useCallback((uci: string): Move | null => {
-    const game = gameRef.current;
-    if (!game) return null;
-    const move = playOn(game, uci);
-    if (move) setFen(game.fen());
-    return move;
-  }, []);
+  const play = useCallback(
+    (uci: string): Move | null => {
+      
+      cancelSequence();
+      const game = gameRef.current;
+      if (!game) return null;
+      const move = playOn(game, uci);
+      if (move) setFen(game.fen());
+      return move;
+    },
+    [cancelSequence],
+  );
+
+  
+  const playSequence = useCallback(
+    (ucis: readonly string[], gapMs: number, onDone?: () => void) => {
+      cancelSequence();
+      if (ucis.length === 0) {
+        onDone?.();
+        return;
+      }
+      const step = (index: number) => {
+        sequenceRef.current = window.setTimeout(() => {
+          sequenceRef.current = null;
+          const game = gameRef.current;
+          if (!game || !playOn(game, ucis[index]!)) return;
+          setFen(game.fen());
+          if (index + 1 < ucis.length) step(index + 1);
+          else onDone?.();
+        }, gapMs);
+      };
+      step(0);
+    },
+    [cancelSequence],
+  );
 
   
   const tryMove = useCallback((uci: string): Move | null => {
@@ -79,18 +123,26 @@ export function useChessGame(
   }, []);
 
   
-  const setPosition = useCallback((nextFen: string) => {
-    startFenRef.current = nextFen;
-    gameRef.current = new Chess(nextFen);
-    setFen(gameRef.current.fen());
-  }, []);
+  const setPosition = useCallback(
+    (nextFen: string) => {
+      cancelSequence();
+      startFenRef.current = nextFen;
+      gameRef.current = new Chess(nextFen);
+      setFen(gameRef.current.fen());
+    },
+    [cancelSequence],
+  );
 
   
-  const setLine = useCallback((nextFen: string, moves: readonly string[]) => {
-    startFenRef.current = nextFen;
-    gameRef.current = buildGame(nextFen, moves);
-    setFen(gameRef.current.fen());
-  }, []);
+  const setLine = useCallback(
+    (nextFen: string, moves: readonly string[]) => {
+      cancelSequence();
+      startFenRef.current = nextFen;
+      gameRef.current = buildGame(nextFen, moves);
+      setFen(gameRef.current.fen());
+    },
+    [cancelSequence],
+  );
 
   
   const currentFen = useCallback((): string => gameRef.current!.fen(), []);
@@ -99,17 +151,21 @@ export function useChessGame(
   const currentSans = useCallback((): string[] => gameRef.current!.history(), []);
 
   
-  const truncateTo = useCallback((plies: number): void => {
-    const game = gameRef.current;
-    if (!game) return;
-    let length = game.history().length;
-    let undone = false;
-    while (length > plies && game.undo()) {
-      length -= 1;
-      undone = true;
-    }
-    if (undone) setFen(game.fen());
-  }, []);
+  const truncateTo = useCallback(
+    (plies: number): void => {
+      cancelSequence();
+      const game = gameRef.current;
+      if (!game) return;
+      let length = game.history().length;
+      let undone = false;
+      while (length > plies && game.undo()) {
+        length -= 1;
+        undone = true;
+      }
+      if (undone) setFen(game.fen());
+    },
+    [cancelSequence],
+  );
 
   const legalTargetsFrom = useCallback((from: string): string[] => {
     const game = gameRef.current;
@@ -149,6 +205,8 @@ export function useChessGame(
       setPosition,
       setLine,
       truncateTo,
+      playSequence,
+      cancelSequence,
       legalTargetsFrom,
       pieceAt,
     }),
@@ -164,6 +222,8 @@ export function useChessGame(
       setPosition,
       setLine,
       truncateTo,
+      playSequence,
+      cancelSequence,
       legalTargetsFrom,
       pieceAt,
     ],

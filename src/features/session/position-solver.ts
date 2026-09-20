@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { PositionResult } from '@/api/session';
 import { parseUci } from '@/features/board/chess-utils';
-import { HINT } from '@/features/board/constants';
+import { BOARD_ANIMATION_MS, HINT } from '@/features/board/constants';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 import type { SolutionLine, SolutionNode } from '@/features/board/solution';
@@ -81,6 +81,8 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
       if (finishedRef.current) return;
       finishedRef.current = true;
       clearRevert();
+      
+      game.cancelSequence();
       onFinish({
         result,
         hadError: errorRef.current,
@@ -144,7 +146,9 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
       }
 
       
-      if (replyUci) game.play(replyUci);
+      
+      
+      if (replyUci) game.playSequence([replyUci], BOARD_ANIMATION_MS);
       childrenRef.current = children;
       return true;
     },

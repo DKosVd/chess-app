@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useChessGame } from './use-chess-game';
 
 
@@ -148,5 +148,115 @@ describe('Доска: владелец позиции', () => {
     
     expect(result.current.legalTargetsFrom('a1')).toEqual([]);
     expect(result.current.legalTargetsFrom('e2').sort()).toEqual(['e3', 'e4']);
+  });
+});
+
+describe('Доска: отложенные авто-ответы (playSequence)', () => {
+  it('играет ходы по очереди с паузой и сообщает о конце цепочки', () => {
+    
+    vi.useFakeTimers();
+    const onDone = vi.fn();
+    const { result } = renderHook(() => useChessGame(START));
+
+    
+    act(() => {
+      result.current.playSequence(['e2e4', 'e7e5'], 220, onDone);
+    });
+
+    
+    expect(result.current.currentSans()).toEqual([]);
+    expect(onDone).not.toHaveBeenCalled();
+
+    
+    act(() => {
+      vi.advanceTimersByTime(220);
+    });
+    expect(result.current.currentSans()).toEqual(['e4']);
+    expect(onDone).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(220);
+    });
+    expect(result.current.currentSans()).toEqual(['e4', 'e5']);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it('пустая цепочка сразу сообщает о конце', () => {
+    
+    const onDone = vi.fn();
+    const { result } = renderHook(() => useChessGame(START));
+    act(() => {
+      result.current.playSequence([], 220, onDone);
+    });
+
+    
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(result.current.currentSans()).toEqual([]);
+  });
+
+  it('смена позиции отменяет цепочку — ответ из прошлой позиции не догоняет', () => {
+    
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useChessGame(START));
+    act(() => {
+      result.current.playSequence(['e7e5'], 220);
+    });
+
+    
+    act(() => {
+      result.current.setPosition(PAWN_FEN);
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    
+    expect(result.current.fen).toBe(PAWN_FEN);
+    expect(result.current.currentSans()).toEqual([]);
+    vi.useRealTimers();
+  });
+
+  it('свой ход отменяет цепочку — очередь не играет поверх игрока', () => {
+    
+    vi.useFakeTimers();
+    const onDone = vi.fn();
+    const { result } = renderHook(() => useChessGame(PAWN_FEN));
+    act(() => {
+      result.current.playSequence(['g7g8q'], 220, onDone);
+    });
+
+    
+    act(() => {
+      result.current.play('g7g8q');
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    
+    expect(result.current.currentSans()).toEqual(['g8=Q']);
+    expect(onDone).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it('cancelSequence останавливает цепочку и до конца доски не доходит', () => {
+    
+    vi.useFakeTimers();
+    const onDone = vi.fn();
+    const { result } = renderHook(() => useChessGame(START));
+    act(() => {
+      result.current.playSequence(['e2e4', 'e7e5'], 220, onDone);
+    });
+
+    
+    act(() => {
+      result.current.cancelSequence();
+      vi.advanceTimersByTime(1000);
+    });
+
+    
+    expect(result.current.currentSans()).toEqual([]);
+    expect(onDone).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
 });
