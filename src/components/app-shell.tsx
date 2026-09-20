@@ -27,6 +27,8 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
 
   const isAuthed = status === 'authed' && user !== null;
   
+  const showMenu = status !== 'guest';
+  
   const navItems = useMemo(() => navItemsOf(APP_ROUTES, access.canAccess), [access.canAccess]);
   
   
@@ -37,15 +39,17 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <div className="flex min-h-dvh bg-bg text-ink">
-        <AppSidebar items={showNav ? navItems : []} metrics={navMetrics} />
+        {showMenu ? <AppSidebar items={showNav ? navItems : []} metrics={navMetrics} /> : null}
 
         <SidebarInset>
           
-          <div className="sticky top-0 z-40 flex items-center gap-1 border-b border-border bg-bg/80 px-2 py-1.5 backdrop-blur-md lg:hidden">
-            
-            <SidebarTrigger label={STR.shell.open} className="size-11" />
-            <span className="text-sm font-semibold text-ink">{STR.appNameShort}</span>
-          </div>
+          {showMenu ? (
+            <div className="sticky top-0 z-40 flex items-center gap-1 border-b border-border bg-bg/80 px-2 py-1.5 backdrop-blur-md lg:hidden">
+              
+              <SidebarTrigger label={STR.shell.open} className="size-11" />
+              <span className="text-sm font-semibold text-ink">{STR.appNameShort}</span>
+            </div>
+          ) : null}
 
           <main
             className={cn(

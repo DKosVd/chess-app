@@ -42,20 +42,24 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
   if (isLoading || !position) return <RouteLoading />;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
-          {position.questionTitle}
-        </h1>
-        {position.questionDescription && (
-          <p className="max-w-[68ch] text-sm text-ink-2">{position.questionDescription}</p>
-        )}
-        <p className="figure text-[13px] text-ink-3">
-          {position.topic} · {position.category}
-        </p>
-      </div>
-      <ReviewTaskPlayer key={position.id} position={position} />
-    </div>
+    <ReviewTaskPlayer
+      key={position.id}
+      position={position}
+      
+      header={
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+            {position.questionTitle}
+          </h1>
+          {position.questionDescription && (
+            <p className="text-sm text-ink-2">{position.questionDescription}</p>
+          )}
+          <p className="figure text-[13px] text-ink-3">
+            {position.topic} · {position.category}
+          </p>
+        </div>
+      }
+    />
   );
 }
 

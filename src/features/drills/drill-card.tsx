@@ -19,10 +19,13 @@ export function DrillCard({
   item,
   onAnswer,
   actions,
+  header,
 }: {
   item: DrillItem;
   onAnswer: (answer: DrillAnswer) => void;
   actions?: ReactNode;
+  
+  header?: ReactNode;
 }) {
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
@@ -39,6 +42,7 @@ export function DrillCard({
 
   return (
     <BoardLayout
+      header={header}
       
       turn={solver.isMoveKind && !answer && !solver.verdictPending ? sideToMove : null}
       board={

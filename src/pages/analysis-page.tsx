@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { FlipHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
@@ -20,7 +20,7 @@ function AnalysisHeader() {
 }
 
 
-function AnalysisBody() {
+function AnalysisBody({ header }: { header: ReactNode }) {
   const { board, game, position, engine, quality } = useAnalysisScreen();
 
   
@@ -35,6 +35,8 @@ function AnalysisBody() {
 
   return (
     <BoardLayout
+      
+      header={header}
       turn={game.turn}
       board={
         
@@ -121,10 +123,5 @@ function AnalysisBody() {
 }
 
 export function AnalysisPage() {
-  return (
-    <div className="flex flex-col gap-6">
-      <AnalysisHeader />
-      <AnalysisBody />
-    </div>
-  );
+  return <AnalysisBody header={<AnalysisHeader />} />;
 }

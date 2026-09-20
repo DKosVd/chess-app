@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
@@ -58,11 +59,14 @@ export interface BoardSendState {
 
 
 export function PositionBoardBody({
+  header,
   position,
   onAttempt,
   allowEngine = true,
   send,
 }: {
+  
+  header?: ReactNode;
   position: Position;
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
@@ -97,6 +101,7 @@ export function PositionBoardBody({
 
   return (
     <BoardLayout
+      header={header}
       turn={pending ? null : turnOf(fen)}
       board={
         <InteractiveBoard
@@ -219,10 +224,12 @@ function PositionBoard({
   allowEngine?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-5">
-      <PositionHeader position={position} index={index} total={total} />
-      <PositionBoardBody position={position} onAttempt={onAttempt} allowEngine={allowEngine} />
-    </div>
+    <PositionBoardBody
+      position={position}
+      onAttempt={onAttempt}
+      allowEngine={allowEngine}
+      header={<PositionHeader position={position} index={index} total={total} />}
+    />
   );
 }
 

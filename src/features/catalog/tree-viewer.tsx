@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { SolutionNode, SolutionTree } from '@/api/session';
@@ -165,7 +165,16 @@ function TreeHistory({
 }
 
 
-function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () => void }) {
+function TreeViewerBody({
+  header,
+  state,
+  onExit,
+}: {
+  
+  header?: ReactNode;
+  state: TreeViewerState;
+  onExit: () => void;
+}) {
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
   const main = state.options[0];
@@ -173,6 +182,7 @@ function TreeViewerBody({ state, onExit }: { state: TreeViewerState; onExit: () 
 
   return (
     <BoardLayout
+      header={header}
       turn={turnOf(state.fen)}
       board={
         <InteractiveBoard
@@ -270,8 +280,11 @@ export function TreeViewer({
   return (
     <Card className="w-full">
       <CardContent className="flex flex-col gap-4 pt-6">
-        <TreeViewerHeader title={title} description={description} />
-        <TreeViewerBody state={state} onExit={onExit} />
+        <TreeViewerBody
+          state={state}
+          onExit={onExit}
+          header={<TreeViewerHeader title={title} description={description} />}
+        />
       </CardContent>
     </Card>
   );

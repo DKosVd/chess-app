@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, type ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
@@ -16,7 +16,16 @@ import { useDrillAttempt } from './use-drill-attempt';
 import { useGuessRun } from './use-guess-run';
 
 
-function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void }) {
+function DrillGuessBody({
+  item,
+  onNext,
+  header,
+}: {
+  item: DrillItem;
+  onNext: () => void;
+  
+  header?: ReactNode;
+}) {
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
   const attempt = useDrillAttempt(item.kind);
@@ -31,12 +40,22 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
   const run = useGuessRun(item, handleFinish);
 
   if (run.status === 'unsupported') {
-    return <DrillNotice text={STR.drills.guessUnsupported} />;
+    return (
+      <div className="flex flex-col gap-6">
+        {header}
+        <DrillNotice text={STR.drills.guessUnsupported} />
+      </div>
+    );
   }
 
   
   if (run.status === 'empty') {
-    return <DrillNotice text={STR.drills.guessEmpty} />;
+    return (
+      <div className="flex flex-col gap-6">
+        {header}
+        <DrillNotice text={STR.drills.guessEmpty} />
+      </div>
+    );
   }
 
   const finished = run.status === 'finished';
@@ -52,6 +71,7 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
   return (
     <div className="flex flex-col gap-6">
       <BoardLayout
+        header={header}
         turn={finished ? null : turnOf(run.fen)}
         board={
           <>
@@ -151,6 +171,14 @@ function DrillGuessBody({ item, onNext }: { item: DrillItem; onNext: () => void 
 }
 
 
-export function DrillGuess({ item, onNext }: { item: DrillItem; onNext: () => void }) {
-  return <DrillGuessBody item={item} onNext={onNext} />;
+export function DrillGuess({
+  item,
+  onNext,
+  header,
+}: {
+  item: DrillItem;
+  onNext: () => void;
+  header?: ReactNode;
+}) {
+  return <DrillGuessBody item={item} onNext={onNext} header={header} />;
 }

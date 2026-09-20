@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import type { DrillItem } from '@/api/drills';
 import { STR } from '@/ui/strings';
@@ -7,7 +7,16 @@ import { drillAttemptBody, useDrillAttempt } from './use-drill-attempt';
 import type { DrillAnswer } from './use-drill-solver';
 
 
-export function DrillSingle({ item, onNext }: { item: DrillItem; onNext: () => void }) {
+export function DrillSingle({
+  item,
+  onNext,
+  header,
+}: {
+  item: DrillItem;
+  onNext: () => void;
+  
+  header?: ReactNode;
+}) {
   const attempt = useDrillAttempt(item.kind);
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
 
@@ -27,6 +36,7 @@ export function DrillSingle({ item, onNext }: { item: DrillItem; onNext: () => v
     <DrillCard
       item={item}
       onAnswer={handleAnswer}
+      header={header}
       actions={
         answer ? (
           <>

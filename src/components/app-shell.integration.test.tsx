@@ -56,22 +56,20 @@ describe('Каркас: меню вместо шапки', () => {
     expect(document.documentElement.getAttribute(THEME_ATTR)).toBe('dark');
   });
 
-  it('у гостя нет разделов, но есть вход, регистрация и тема', async () => {
+  it('у гостя меню нет вовсе: вход — самодостаточный экран', async () => {
     
     await renderApp(ROUTES.login, { as: null });
     await screen.findByText(STR.auth.loginTitle);
 
     
-    expect(within(menu()).queryByRole('link', { name: STR.nav.trainingRoom })).toBeNull();
-    expect(within(menu()).getByRole('link', { name: STR.nav.login })).toHaveAttribute(
-      'href',
-      ROUTES.login,
-    );
-    expect(within(menu()).getByRole('link', { name: STR.nav.register })).toHaveAttribute(
-      'href',
-      ROUTES.register,
-    );
-    expect(within(menu()).getByRole('group', { name: STR.theme.label })).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.shell.toggle })).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.shell.open })).toBeNull();
+    expect(screen.queryByRole('link', { name: STR.shell.profile })).toBeNull();
+
+    
+    expect(screen.getByRole('button', { name: STR.auth.loginSubmit })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.auth.toRegister })).toBeInTheDocument();
   });
 });
 

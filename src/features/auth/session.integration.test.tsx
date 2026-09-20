@@ -27,7 +27,8 @@ describe('Авторизация: выход', () => {
     
     expect(await screen.findByRole('button', { name: STR.auth.loginSubmit })).toBeInTheDocument();
     await waitFor(() => expect(window.location.pathname).toBe(ROUTES.login));
-    expect(screen.getByRole('link', { name: STR.nav.register })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.auth.toRegister })).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.queryByRole('button', { name: STR.nav.logout })).not.toBeInTheDocument();
     
     expect(screen.queryByRole('link', { name: new RegExp(STR.auth.tierAria) })).toBeNull();

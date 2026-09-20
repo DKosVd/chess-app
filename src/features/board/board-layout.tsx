@@ -7,18 +7,21 @@ import { cn } from '@/lib/cn';
 
 
 const BOARD_CELL =
-  'min-w-0 max-w-[min(100%,calc(100dvh-9.5rem))] lg:col-start-1 lg:row-span-2 lg:row-start-1';
+  'min-w-0 max-w-[min(100%,calc(100dvh-9.5rem))] justify-self-center lg:col-start-1 lg:row-span-2 lg:row-start-1';
 
 
-const SIDE_CELL = 'min-w-0 lg:col-start-2 lg:row-start-1';
+const SIDE_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1';
 const PANEL_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2';
 
 export function BoardLayout({
+  header,
   turn,
   board,
   panel,
   className,
 }: {
+  
+  header?: ReactNode;
   
   turn: Side | null;
   
@@ -35,12 +38,15 @@ export function BoardLayout({
         className,
       )}
     >
-      {turn ? (
-        <div className={SIDE_CELL}>
-          <TurnHint turn={turn} />
+      {header || turn ? (
+        <div data-play-meta="" className={SIDE_CELL}>
+          {header}
+          {turn ? <TurnHint turn={turn} /> : null}
         </div>
       ) : null}
-      <div className={BOARD_CELL}>{board}</div>
+      <div data-play-board="" className={BOARD_CELL}>
+        {board}
+      </div>
       <div className={PANEL_CELL}>{panel}</div>
     </div>
   );

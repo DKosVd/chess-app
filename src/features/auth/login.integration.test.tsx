@@ -69,7 +69,7 @@ describe('Авторизация: вход', () => {
 
     
     expect(await screen.findByText(STR.auth.errorInvalidCredentials)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.nav.login })).toBeInTheDocument();
+    expect(screen.queryByRole('complementary')).toBeNull();
   });
 
   it('сбой сервера не разваливает форму', async () => {

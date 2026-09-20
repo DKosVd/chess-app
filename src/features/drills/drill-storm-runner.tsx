@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,10 +53,13 @@ export function DrillStorm({
   kind,
   items,
   runId,
+  header,
 }: {
   kind: DrillKind;
   items: DrillItem[];
   runId: string | null;
+  
+  header?: ReactNode;
 }) {
   const storm = useDrillStorm(items, stormTimeLimitSeconds(kind));
   const attempt = useDrillAttempt(kind);
@@ -125,6 +128,7 @@ export function DrillStorm({
           key={storm.current.id}
           item={storm.current}
           onAnswer={handleAnswer}
+          header={header}
           actions={
             storm.phase === 'review' && reviewMs > 0 ? (
               <Button type="button" onClick={storm.commit}>
@@ -142,6 +146,7 @@ export function DrillStorm({
 
   return (
     <div className="flex flex-col gap-6">
+      {header}
       <Card className="max-w-lg">
         <CardHeader>
           <CardTitle>{STR.drills.stormFinish}</CardTitle>

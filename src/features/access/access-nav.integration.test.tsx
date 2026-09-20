@@ -62,10 +62,14 @@ describe('Доступ по тирам: навигация', () => {
     await screen.findByText(STR.auth.loginTitle);
 
     
+    expect(screen.queryByRole('complementary')).toBeNull();
     expect(linkCount(STR.nav.trainingRoom)).toBe(0);
     expect(linkCount(STR.nav.review)).toBe(0);
     expect(linkCount(STR.nav.billing)).toBe(0);
-    expect(linkCount(STR.nav.login)).toBeGreaterThan(0);
+
+    
+    expect(screen.getByRole('button', { name: STR.auth.loginSubmit })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.auth.toRegister })).toBeInTheDocument();
   });
 });
 

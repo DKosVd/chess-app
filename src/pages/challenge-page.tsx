@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type RefObject } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -151,9 +151,12 @@ function ReadyPanel({
 const ChallengePuzzle = memo(function ChallengePuzzle({
   puzzle,
   onDone,
+  header,
 }: {
   puzzle: Position;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
+  
+  header?: ReactNode;
 }) {
   const {
     fen,
@@ -182,6 +185,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
 
   return (
     <BoardLayout
+      header={header}
       turn={phase === 'solving' ? turnOf(fen) : null}
       board={
         <InteractiveBoard
@@ -267,6 +271,7 @@ function RunningPanel({
   correct,
   errors,
   containerRef,
+  header,
   onExpire,
   onPuzzleDone,
 }: {
@@ -277,6 +282,8 @@ function RunningPanel({
   correct: number;
   errors: number;
   containerRef: RefObject<HTMLDivElement | null>;
+  
+  header?: ReactNode;
   onExpire: () => void;
   onPuzzleDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
 }) {
@@ -314,7 +321,12 @@ function RunningPanel({
         </p>
       )}
 
-      <ChallengePuzzle key={puzzles[index].id} puzzle={puzzle} onDone={onPuzzleDone} />
+      <ChallengePuzzle
+        key={puzzles[index].id}
+        puzzle={puzzle}
+        header={header}
+        onDone={onPuzzleDone}
+      />
     </div>
   );
 }
@@ -459,6 +471,8 @@ function ChallengeBody() {
         timeLimit={challenge.timeLimit}
         correct={challenge.correct}
         errors={challenge.errors}
+        
+        header={<ChallengeHeader />}
         onExpire={challenge.expire}
         onPuzzleDone={challenge.onPuzzleDone}
       />

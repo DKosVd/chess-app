@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
@@ -13,7 +14,14 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
-export function ReviewTaskPlayer({ position }: { position: Position }) {
+export function ReviewTaskPlayer({
+  position,
+  header,
+}: {
+  position: Position;
+  
+  header?: ReactNode;
+}) {
   const userId = useAuthStore((s) => s.user?.id);
   const { finished, solved, ...solver } = useReviewTaskSolve(position);
   const attempt = useReviewAttempt(userId, position.id);
@@ -28,6 +36,7 @@ export function ReviewTaskPlayer({ position }: { position: Position }) {
 
   return (
     <BoardLayout
+      header={header}
       turn={finished ? null : turnOf(solver.fen)}
       board={
         <InteractiveBoard

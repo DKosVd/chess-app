@@ -124,14 +124,13 @@ export function PuzzleRun({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <PuzzleRunHeader card={card} />
-
       
       <PositionBoardBody
         key={card.puzzleId}
         position={card.position}
         onAttempt={onAttempt}
         allowEngine={false}
+        header={<PuzzleRunHeader card={card} />}
       />
 
       {sending ? <p className="text-sm text-ink-2">{STR.puzzles.sending}</p> : null}

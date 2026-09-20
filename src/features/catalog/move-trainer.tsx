@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -73,10 +74,13 @@ const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
 
 
 function MoveTrainerBody({
+  header,
   variation,
   onComplete,
   onExit,
 }: {
+  
+  header?: ReactNode;
   variation: CourseVariation;
   onComplete: (result: TrainerResult) => void;
   onExit: () => void;
@@ -90,6 +94,7 @@ function MoveTrainerBody({
 
   return (
     <BoardLayout
+      header={header}
       turn={running ? turnOf(trainer.fen) : null}
       board={
         <InteractiveBoard
@@ -165,8 +170,12 @@ export function MoveTrainer({
   return (
     <Card className="w-full">
       <CardContent className="flex flex-col gap-4 pt-6">
-        <MoveTrainerHeader variation={variation} />
-        <MoveTrainerBody variation={variation} onComplete={onComplete} onExit={onExit} />
+        <MoveTrainerBody
+          variation={variation}
+          onComplete={onComplete}
+          onExit={onExit}
+          header={<MoveTrainerHeader variation={variation} />}
+        />
       </CardContent>
     </Card>
   );

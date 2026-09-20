@@ -1,4 +1,5 @@
 import { Link } from 'wouter';
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RouteLoading } from '@/components/route-loading';
 import { HTTP_STATUS } from '@/constants';
@@ -39,10 +40,13 @@ function DrillRunnerBody({
   kind,
   mode,
   filter,
+  header,
 }: {
   kind: DrillKind;
   mode: DrillMode;
   filter: DrillFilter;
+  
+  header: ReactNode;
 }) {
   const query = useQuery(drillNextQueryOptions(kind, mode, filter));
   
@@ -54,15 +58,25 @@ function DrillRunnerBody({
   if (query.isError) {
     const empty = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
     return (
-      <DrillNotice
-        text={empty ? STR.drills.empty : STR.drills.errorLoad}
-        onRetry={empty ? undefined : () => void query.refetch()}
-      />
+      <div className="flex flex-col gap-6">
+        {header}
+        <DrillNotice
+          text={empty ? STR.drills.empty : STR.drills.errorLoad}
+          onRetry={empty ? undefined : () => void query.refetch()}
+        />
+      </div>
     );
   }
 
   const { items, runId } = query.data;
-  if (items.length === 0) return <DrillNotice text={STR.drills.empty} />;
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col gap-6">
+        {header}
+        <DrillNotice text={STR.drills.empty} />
+      </div>
+    );
+  }
 
   if (kind === GUESS_DRILL_KIND) {
     
@@ -70,6 +84,7 @@ function DrillRunnerBody({
       <DrillGuess
         key={`${items[0].id}:${round}`}
         item={items[0]}
+        header={header}
         onNext={() => {
           nextRound();
           void query.refetch();
@@ -80,11 +95,24 @@ function DrillRunnerBody({
 
   if (mode === 'storm') {
     return (
-      <DrillStorm key={runId ?? items[0].id} kind={kind} items={items} runId={runId ?? null} />
+      <DrillStorm
+        key={runId ?? items[0].id}
+        kind={kind}
+        items={items}
+        runId={runId ?? null}
+        header={header}
+      />
     );
   }
 
-  return <DrillSingle key={items[0].id} item={items[0]} onNext={() => void query.refetch()} />;
+  return (
+    <DrillSingle
+      key={items[0].id}
+      item={items[0]}
+      header={header}
+      onNext={() => void query.refetch()}
+    />
+  );
 }
 
 
@@ -99,9 +127,11 @@ export function DrillRunner({
   filter?: DrillFilter;
 }) {
   return (
-    <div className="flex flex-col gap-6">
-      <DrillRunnerHeader kind={kind} />
-      <DrillRunnerBody kind={kind} mode={mode} filter={filter} />
-    </div>
+    <DrillRunnerBody
+      kind={kind}
+      mode={mode}
+      filter={filter}
+      header={<DrillRunnerHeader kind={kind} />}
+    />
   );
 }

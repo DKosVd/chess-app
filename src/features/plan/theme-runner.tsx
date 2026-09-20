@@ -30,30 +30,32 @@ export function ThemeRunner({
   onExit: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        
-        <h1 className="text-[13px] font-medium text-ink-2">{topic}</h1>
-        
-        <Button type="button" variant="ghost" size="sm" onClick={onExit}>
-          {STR.daily.backToTasks}
-        </Button>
-      </div>
+    <PositionBoardBody
+      key={position.id}
+      position={position}
+      onAttempt={onAttempt}
+      send={{
+        status: sending ? 'sending' : error ? 'failed' : 'idle',
+        sending: STR.daily.sending,
+        error,
+        onRetry,
+      }}
+      
+      header={
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            
+            <h1 className="text-[13px] font-medium text-ink-2">{topic}</h1>
+            
+            <Button type="button" variant="ghost" size="sm" onClick={onExit}>
+              {STR.daily.backToTasks}
+            </Button>
+          </div>
 
-      <PositionHeader position={position} index={index} total={total} />
-
-      <PositionBoardBody
-        key={position.id}
-        position={position}
-        onAttempt={onAttempt}
-        send={{
-          status: sending ? 'sending' : error ? 'failed' : 'idle',
-          sending: STR.daily.sending,
-          error,
-          onRetry,
-        }}
-      />
-    </div>
+          <PositionHeader position={position} index={index} total={total} />
+        </div>
+      }
+    />
   );
 }
 

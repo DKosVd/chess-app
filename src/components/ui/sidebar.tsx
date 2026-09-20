@@ -21,20 +21,111 @@ const SHORTCUT_KEY = 'b';
 
 const MOBILE_MEDIA_QUERY = '(max-width: 1023px)';
 
+const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
-function useIsMobile(): boolean {
-  const [isMobile, setIsMobile] = React.useState(false);
+
+export const PEEK_OPEN_MS = 180;
+export const PEEK_CLOSE_MS = 420;
+
+
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = React.useState(false);
 
   React.useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
-    const media = window.matchMedia(MOBILE_MEDIA_QUERY);
-    const onChange = () => setIsMobile(media.matches);
+    const media = window.matchMedia(query);
+    const onChange = () => setMatches(media.matches);
     onChange();
     media.addEventListener?.('change', onChange);
     return () => media.removeEventListener?.('change', onChange);
+  }, [query]);
+
+  return matches;
+}
+
+
+function useIsMobile(): boolean {
+  return useMediaQuery(MOBILE_MEDIA_QUERY);
+}
+
+
+export function canPeekSidebar({
+  open,
+  isMobile,
+  finePointer,
+}: {
+  open: boolean;
+  isMobile: boolean;
+  finePointer: boolean;
+}): boolean {
+  return !open && !isMobile && finePointer;
+}
+
+
+function useSidebarPeek(open: boolean, isMobile: boolean) {
+  const finePointer = useMediaQuery(FINE_POINTER_QUERY);
+  const allowed = canPeekSidebar({ open, isMobile, finePointer });
+  const [pointerInside, setPointerInside] = React.useState(false);
+  const [peeking, setPeeking] = React.useState(false);
+  const timer = React.useRef<number | null>(null);
+
+  const clear = React.useCallback(() => {
+    if (timer.current === null) return;
+    window.clearTimeout(timer.current);
+    timer.current = null;
   }, []);
 
-  return isMobile;
+  const schedule = React.useCallback(
+    (ms: number, next: boolean) => {
+      clear();
+      timer.current = window.setTimeout(() => {
+        timer.current = null;
+        setPeeking(next);
+      }, ms);
+    },
+    [clear],
+  );
+
+  
+  React.useEffect(() => {
+    if (allowed) return;
+    clear();
+    setPointerInside(false);
+    setPeeking(false);
+  }, [allowed, clear]);
+
+  
+  React.useEffect(() => clear, [clear]);
+
+  const cancel = React.useCallback(() => {
+    clear();
+    setPointerInside(false);
+    setPeeking(false);
+  }, [clear]);
+
+  
+  React.useEffect(() => {
+    if (!peeking) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') cancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cancel, peeking]);
+
+  const onPointerEnter = React.useCallback(() => {
+    if (!allowed) return;
+    setPointerInside(true);
+    schedule(PEEK_OPEN_MS, true);
+  }, [allowed, schedule]);
+
+  const onPointerLeave = React.useCallback(() => {
+    if (!allowed) return;
+    setPointerInside(false);
+    schedule(PEEK_CLOSE_MS, false);
+  }, [allowed, schedule]);
+
+  return { peeking: allowed && peeking, pointerInside, onPointerEnter, onPointerLeave, cancel };
 }
 
 interface SidebarContextValue {
@@ -45,6 +136,14 @@ interface SidebarContextValue {
   drawerOpen: boolean;
   
   closeDrawer: () => void;
+  
+  peeking: boolean;
+  
+  pointerInside: boolean;
+  onPointerEnter: () => void;
+  onPointerLeave: () => void;
+  
+  cancelPeek: () => void;
   
   state: 'expanded' | 'collapsed';
   isMobile: boolean;
@@ -70,6 +169,7 @@ export function SidebarProvider({
   children: React.ReactNode;
 }) {
   const isMobile = useIsMobile();
+  const peek = useSidebarPeek(open, isMobile);
   
   
   
@@ -100,11 +200,17 @@ export function SidebarProvider({
       toggle,
       drawerOpen,
       closeDrawer,
+      peeking: peek.peeking,
+      pointerInside: peek.pointerInside,
+      onPointerEnter: peek.onPointerEnter,
+      onPointerLeave: peek.onPointerLeave,
+      cancelPeek: peek.cancel,
       
-      state: isMobile || open ? 'expanded' : 'collapsed',
+      
+      state: isMobile || open || peek.peeking ? 'expanded' : 'collapsed',
       isMobile,
     }),
-    [closeDrawer, drawerOpen, isMobile, onOpenChange, open, toggle],
+    [closeDrawer, drawerOpen, isMobile, onOpenChange, open, peek, toggle],
   );
 
   return (
@@ -128,7 +234,16 @@ export function Sidebar({
   className?: string;
   children: React.ReactNode;
 }) {
-  const { drawerOpen, closeDrawer, state, isMobile } = useSidebar();
+  const {
+    open,
+    drawerOpen,
+    closeDrawer,
+    peeking,
+    onPointerEnter,
+    onPointerLeave,
+    state,
+    isMobile,
+  } = useSidebar();
 
   if (isMobile) {
     return (
@@ -174,17 +289,32 @@ export function Sidebar({
     );
   }
 
+  
+  
+  const overlay = peeking && !open;
+
   return (
     <aside
       data-state={state}
+      data-peek={overlay ? '' : undefined}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
       className={cn(
-        'group/sidebar sticky top-0 z-30 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-border bg-surface',
-        'transition-[width] duration-200 lg:flex',
-        state === 'expanded' ? WIDTH_EXPANDED : WIDTH_COLLAPSED,
+        'group/sidebar sticky top-0 z-30 hidden h-dvh shrink-0 lg:block',
+        overlay || state === 'collapsed' ? WIDTH_COLLAPSED : WIDTH_EXPANDED,
         className,
       )}
     >
-      {children}
+      <div
+        className={cn(
+          'flex h-full flex-col overflow-hidden border-r border-border bg-surface',
+          overlay
+            ? 'absolute inset-y-0 left-0 z-40 w-[16rem] shadow-[var(--shadow-3)]'
+            : 'w-full transition-[width] duration-200',
+        )}
+      >
+        {children}
+      </div>
     </aside>
   );
 }
@@ -313,7 +443,7 @@ export function SidebarMenuButton({
   
   tooltip?: string;
 }) {
-  const { state, isMobile } = useSidebar();
+  const { state, isMobile, pointerInside } = useSidebar();
   const collapsed = state === 'collapsed' && !isMobile;
   const Comp = asChild ? Slot : 'button';
 
@@ -332,7 +462,10 @@ export function SidebarMenuButton({
     </Comp>
   );
 
-  if (!collapsed || !tooltip) return button;
+  
+  
+  
+  if (!collapsed || !tooltip || pointerInside) return button;
 
   return (
     <TooltipPrimitive.Root>

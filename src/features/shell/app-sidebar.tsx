@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'wouter';
 import { LogOut } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   Sidebar,
   SidebarContent,
@@ -19,7 +19,7 @@ import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { accountLabel } from '@/features/profile/account-label';
 import { UserAvatar } from '@/features/profile/user-avatar';
-import { useCloseDrawerOnNavigate } from '@/features/shell/use-sidebar';
+import { useCloseMenuOnNavigate } from '@/features/shell/use-sidebar';
 import { ThemeSwitch } from '@/features/theme/theme-switch';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -151,26 +151,6 @@ function SidebarAccount({
 }
 
 
-function SidebarGuestLinks() {
-  return (
-    <div className="flex flex-col gap-1">
-      <Link
-        href={ROUTES.login}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'justify-start')}
-      >
-        {STR.nav.login}
-      </Link>
-      <Link
-        href={ROUTES.register}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'justify-start')}
-      >
-        {STR.nav.register}
-      </Link>
-    </div>
-  );
-}
-
-
 function AppSidebarFooterBody() {
   const { status, user, logout } = useAuth();
   const access = useAccess();
@@ -183,9 +163,7 @@ function AppSidebarFooterBody() {
     <>
       {isAuthed ? (
         <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />
-      ) : collapsed ? null : (
-        <SidebarGuestLinks />
-      )}
+      ) : null}
       <SidebarSeparator />
       <div className={cn('flex gap-2', collapsed ? 'flex-col items-center' : 'items-center')}>
         <ThemeSwitch vertical={collapsed} />
@@ -208,7 +186,7 @@ function AppSidebarFooterBody() {
 
 
 function SidebarCloseOnNavigate() {
-  useCloseDrawerOnNavigate();
+  useCloseMenuOnNavigate();
   return null;
 }
 
