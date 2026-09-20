@@ -37,6 +37,9 @@ export function useIdeaOfToday() {
     isLoading: query.isLoading,
     isError: Boolean(query.isError) && !notFound,
     notFound,
+    refetch: () => {
+      void query.refetch();
+    },
   };
 }
 
@@ -51,4 +54,30 @@ export function useCatalogIdeas() {
   const ideas = useMemo(() => limitIdeas(maxIdeas, query.data ?? []), [maxIdeas, query.data]);
 
   return { ideas, isLoading: query.isLoading, isError: query.isError };
+}
+
+
+export function useCatalogIdea(id: string) {
+  const userId = useAuthStore((s) => s.user?.id);
+  const { limit } = useAccess();
+  const maxIdeas = limit('catalogIdeas');
+  const today = useIdeaOfToday();
+  const archive = useQuery(catalogIdeasQueryOptions(userId));
+
+  const all = archive.data ?? [];
+  const index = all.findIndex((idea) => idea.id === id);
+  const isToday = today.idea?.id === id;
+  const idea = (index >= 0 ? all[index] : undefined) ?? (isToday ? today.idea : null);
+
+  return {
+    idea,
+    isLoading: archive.isLoading || today.isLoading,
+    isError: Boolean(archive.isError) || today.isError,
+    locked: !isToday && index >= maxIdeas,
+    notFound: !idea && !archive.isLoading && !today.isLoading,
+    refetch: () => {
+      void archive.refetch();
+      void today.refetch();
+    },
+  };
 }

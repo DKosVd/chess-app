@@ -23,7 +23,7 @@ function CourseBackLink() {
       href={ROUTES.catalog}
       className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
     >
-      ← {STR.course.backToCatalog}
+      ← {STR.catalog.backToCatalog}
     </Link>
   );
 }
@@ -41,7 +41,7 @@ function CourseNotFound() {
           href={ROUTES.catalog}
           className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
         >
-          {STR.course.backToCatalog}
+          {STR.catalog.backToCatalog}
         </Link>
       </CardContent>
     </Card>

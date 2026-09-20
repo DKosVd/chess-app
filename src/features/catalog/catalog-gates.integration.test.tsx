@@ -5,7 +5,13 @@ import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
-import { FREE_IDEA_LIMIT, FREE_MASTER_GAME_LIMIT, courseHref } from './constants';
+import {
+  FREE_IDEA_LIMIT,
+  FREE_MASTER_GAME_LIMIT,
+  courseHref,
+  gameHref,
+  ideaHref,
+} from './constants';
 
 
 
@@ -31,6 +37,57 @@ async function archiveSection() {
 async function openCatalogTab(tab: string) {
   fireEvent.click(await screen.findByRole('tab', { name: tab }));
 }
+
+describe('Каталог: прямой заход в просмотр по ссылке', () => {
+  it('FREE: идея за лимитом тира — замок с путём к тарифам, а не просмотр', async () => {
+    
+    const locked = publishedIdeas.at(FREE_IDEA_LIMIT);
+    if (!locked) throw new Error('В сидах меньше идей, чем лимит FREE');
+
+    
+    await renderApp(ideaHref(locked.id), { as: 'free' });
+
+    
+    expect(await screen.findByText(STR.catalog.gateTitle)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.catalog.gateCta })).toBeInTheDocument();
+    expect(document.querySelector('[data-board]')).toBeNull();
+  });
+
+  it('FREE: мастер-партия за лимитом тира — тот же замок', async () => {
+    
+    const locked = publishedGames.at(FREE_MASTER_GAME_LIMIT);
+    if (!locked) throw new Error('В сидах меньше партий, чем лимит FREE');
+
+    
+    await renderApp(gameHref(locked.id), { as: 'free' });
+
+    
+    expect(await screen.findByText(STR.catalog.gateTitle)).toBeInTheDocument();
+    expect(document.querySelector('[data-board]')).toBeNull();
+  });
+
+  it('LITE: та же идея открывается просмотром с доской', async () => {
+    
+    const idea = publishedIdeas.at(FREE_IDEA_LIMIT);
+    if (!idea) throw new Error('В сидах меньше идей, чем лимит FREE');
+
+    
+    await renderApp(ideaHref(idea.id), { as: 'lite' });
+
+    
+    expect(await screen.findByRole('heading', { name: idea.title })).toBeInTheDocument();
+    expect(screen.queryByText(STR.catalog.gateTitle)).not.toBeInTheDocument();
+  });
+
+  it('чужой адрес просмотра — честное «не найдено» с выходом к списку', async () => {
+    
+    await renderApp(ideaHref('00000000-0000-4000-8000-000000000000'), { as: 'lite' });
+
+    
+    expect(await screen.findByText(STR.catalog.notFoundTitle)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.catalog.backToCatalog })).toBeInTheDocument();
+  });
+});
 
 describe('Каталог: видимость по тиру', () => {
   it('FREE видит только бесплатные курсы — платных нет даже намёком', async () => {
@@ -75,7 +132,7 @@ describe('Каталог: видимость по тиру', () => {
     await screen.findByText(publishedGames[0].title);
 
     
-    expect(screen.getAllByRole('button', { name: STR.catalog.gamesSection.open })).toHaveLength(
+    expect(screen.getAllByRole('link', { name: STR.catalog.gamesSection.open })).toHaveLength(
       FREE_MASTER_GAME_LIMIT,
     );
     expect(
@@ -90,7 +147,7 @@ describe('Каталог: видимость по тиру', () => {
     await screen.findByText(publishedGames[0].title);
 
     
-    expect(screen.getAllByRole('button', { name: STR.catalog.gamesSection.open })).toHaveLength(
+    expect(screen.getAllByRole('link', { name: STR.catalog.gamesSection.open })).toHaveLength(
       publishedGames.length,
     );
     expect(screen.getByText(publishedGames[publishedGames.length - 1].title)).toBeInTheDocument();
@@ -106,7 +163,7 @@ describe('Каталог: видимость по тиру', () => {
 
     
     const archive = await archiveSection();
-    expect(archive.getAllByRole('button', { name: STR.catalog.ideasSection.open })).toHaveLength(
+    expect(archive.getAllByRole('link', { name: STR.catalog.ideasSection.open })).toHaveLength(
       FREE_IDEA_LIMIT,
     );
     expect(archive.getByText(publishedIdeas[0].title)).toBeInTheDocument();

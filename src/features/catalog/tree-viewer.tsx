@@ -104,11 +104,23 @@ export function useTreeViewer(tree: SolutionTree, startFen: string): TreeViewerS
 }
 
 
-function TreeViewerHeader({ title, description }: { title: string; description?: string | null }) {
+function TreeViewerHeader({
+  title,
+  description,
+  back,
+}: {
+  title: string;
+  description?: string | null;
+  
+  back?: ReactNode;
+}) {
   return (
-    <div className="flex max-w-xl flex-col gap-1">
-      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h3>
-      {description ? <p className="text-sm text-ink-2">{description}</p> : null}
+    <div className="flex max-w-xl flex-col gap-2">
+      {back}
+      <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+        {title}
+      </h1>
+      {description ? <p className="text-[13px] text-ink-2">{description}</p> : null}
     </div>
   );
 }
@@ -174,7 +186,8 @@ function TreeViewerBody({
   
   header?: ReactNode;
   state: TreeViewerState;
-  onExit: () => void;
+  
+  onExit?: () => void;
 }) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -255,9 +268,11 @@ function TreeViewerBody({
             >
               {STR.treeViewer.atStart}
             </Button>
-            <Button variant="ghost" size="sm" type="button" onClick={onExit} className="ml-auto">
-              {STR.treeViewer.toList}
-            </Button>
+            {onExit ? (
+              <Button variant="ghost" size="sm" type="button" onClick={onExit} className="ml-auto">
+                {STR.treeViewer.toList}
+              </Button>
+            ) : null}
           </div>
         </>
       }
@@ -272,12 +287,15 @@ export function TreeViewer({
   tree,
   startFen,
   onExit,
+  back,
 }: {
   title: string;
   description?: string | null;
   tree: SolutionTree;
   startFen: string;
-  onExit: () => void;
+  onExit?: () => void;
+  
+  back?: ReactNode;
 }) {
   const state = useTreeViewer(tree, startFen);
   return (
@@ -286,7 +304,7 @@ export function TreeViewer({
         <TreeViewerBody
           state={state}
           onExit={onExit}
-          header={<TreeViewerHeader title={title} description={description} />}
+          header={<TreeViewerHeader title={title} description={description} back={back} />}
         />
       </CardContent>
     </Card>

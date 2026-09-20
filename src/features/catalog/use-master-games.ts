@@ -32,7 +32,6 @@ export function useMasterGame(id: string | null) {
   const userId = useAuthStore((s) => s.user?.id);
 
   const query = useQuery(catalogMasterGameQueryOptions(id, userId));
-
   const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
   return {
@@ -40,5 +39,34 @@ export function useMasterGame(id: string | null) {
     isLoading: query.isLoading,
     isError: Boolean(query.isError) && !notFound,
     notFound,
+    refetch: () => {
+      void query.refetch();
+    },
+  };
+}
+
+
+export function useMasterGameAccess(id: string) {
+  const userId = useAuthStore((s) => s.user?.id);
+  const { limit } = useAccess();
+  const maxGames = limit('catalogGames');
+
+  
+  const list = useQuery(catalogMasterGamesQueryOptions(userId));
+  const index = (list.data ?? []).findIndex((game) => game.id === id);
+  const locked = index >= maxGames;
+
+  const detail = useMasterGame(locked ? null : id);
+
+  return {
+    game: detail.game,
+    isLoading: list.isLoading || detail.isLoading,
+    isError: Boolean(list.isError) || detail.isError,
+    notFound: detail.notFound,
+    locked,
+    refetch: () => {
+      void list.refetch();
+      detail.refetch();
+    },
   };
 }

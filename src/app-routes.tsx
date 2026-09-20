@@ -68,6 +68,12 @@ const CatalogPage = lazy(() =>
 const CoursePage = lazy(() =>
   import('@/pages/course-page').then((m) => ({ default: m.CoursePage })),
 );
+const CatalogIdeaPage = lazy(() =>
+  import('@/pages/catalog-idea-page').then((m) => ({ default: m.CatalogIdeaPage })),
+);
+const CatalogGamePage = lazy(() =>
+  import('@/pages/catalog-game-page').then((m) => ({ default: m.CatalogGamePage })),
+);
 const StatsPage = lazy(() => import('@/pages/stats-page').then((m) => ({ default: m.StatsPage })));
 const DrillKindPage = lazy(() =>
   import('@/pages/drill-kind-page').then((m) => ({ default: m.DrillKindPage })),
@@ -170,6 +176,21 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   {
     path: ROUTES.course,
     Component: CoursePage,
+    layout: 'auth',
+    feature: 'catalog',
+    chrome: 'board',
+  },
+  {
+    path: ROUTES.catalogIdea,
+    Component: CatalogIdeaPage,
+    layout: 'auth',
+    feature: 'catalog',
+    
+    chrome: 'board',
+  },
+  {
+    path: ROUTES.catalogGame,
+    Component: CatalogGamePage,
     layout: 'auth',
     feature: 'catalog',
     chrome: 'board',

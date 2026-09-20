@@ -1,6 +1,9 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { gameHref, ideaHref } from '@/features/catalog/constants';
+import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
+import { MASTER_GAMES } from '@/mocks/data/master-games';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -14,6 +17,48 @@ function cell(selector: string): HTMLElement {
 }
 
 describe('Каркас доски: метаинформация рядом с доской', () => {
+  it('в просмотре идеи каталога доска — отдельная ячейка, а заголовок и возврат — справа', async () => {
+    
+    const idea = IDEA_ARCHIVE.find((item) => item.status === 'PUBLISHED');
+    if (!idea) throw new Error('В сидах нет опубликованной идеи');
+
+    
+    await renderApp(ideaHref(idea.id), { as: 'lite' });
+    const heading = await screen.findByRole('heading', { name: idea.title });
+
+    
+    const layout = cell('[data-play-layout]');
+    const meta = cell('[data-play-meta]');
+    const boardCell = cell('[data-play-board]');
+    expect(boardCell.querySelector('[data-board]')).not.toBeNull();
+    expect(boardCell).not.toContainElement(heading);
+    expect(meta).toContainElement(heading);
+    expect(meta).toContainElement(
+      screen.getByRole('link', { name: `← ${STR.catalog.backToCatalog}` }),
+    );
+    expect(layout).toContainElement(boardCell);
+  });
+
+  it('в просмотре мастер-партии та же раскладка: доска слева, заголовок и возврат справа', async () => {
+    
+    const game = MASTER_GAMES.find((item) => item.status === 'PUBLISHED');
+    if (!game) throw new Error('В сидах нет опубликованной мастер-партии');
+
+    
+    await renderApp(gameHref(game.id), { as: 'lite' });
+    const heading = await screen.findByRole('heading', { name: game.title });
+
+    
+    const meta = cell('[data-play-meta]');
+    const boardCell = cell('[data-play-board]');
+    expect(boardCell.querySelector('[data-board]')).not.toBeNull();
+    expect(boardCell).not.toContainElement(heading);
+    expect(meta).toContainElement(heading);
+    expect(meta).toContainElement(
+      screen.getByRole('link', { name: `← ${STR.catalog.backToCatalog}` }),
+    );
+  });
+
   it('на странице настроек доска — отдельный столбец, а заголовок и настройки — справа', async () => {
     
     await renderApp(ROUTES.settings, { as: 'lite' });

@@ -7,16 +7,22 @@ import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useAccess } from '@/features/access/use-access';
-import { courseColorLabel, courseHref, courseKindLabel } from '@/features/catalog/constants';
-import { useCatalogCourses } from '@/features/catalog/use-catalog';
 import {
-  useCatalogTab,
-  useGamesSection,
-  useIdeasSection,
+  courseColorLabel,
+  courseHref,
+  courseKindLabel,
+  gameHref,
+  ideaHref,
   type CatalogTabId,
-} from '@/features/catalog/use-catalog-sections';
-import { CatalogTree } from '@/features/catalog/catalog-tree';
-import { formatIdeaDate } from '@/features/catalog/use-catalog-ideas';
+} from '@/features/catalog/constants';
+import { useCatalogCourses } from '@/features/catalog/use-catalog';
+import { useCatalogTab } from '@/features/catalog/use-catalog-tab';
+import {
+  formatIdeaDate,
+  useCatalogIdeas,
+  useIdeaOfToday,
+} from '@/features/catalog/use-catalog-ideas';
+import { useMasterGames } from '@/features/catalog/use-master-games';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -168,12 +174,10 @@ function CoursesSection() {
 function IdeaDayCard({
   idea,
   notFound,
-  onOpen,
   onToArchive,
 }: {
   idea: Idea | null;
   notFound: boolean;
-  onOpen: () => void;
   onToArchive: () => void;
 }) {
   if (idea) {
@@ -185,9 +189,10 @@ function IdeaDayCard({
           <CardDescription className="line-clamp-3">{idea.body}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button size="sm" type="button" onClick={onOpen}>
+          
+          <Link href={ideaHref(idea.id)} className={cn(buttonVariants({ size: 'sm' }))}>
             {STR.catalog.ideaDay.open}
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     );
@@ -214,7 +219,7 @@ function IdeaDayCard({
 }
 
 
-function IdeaArchiveCard({ idea, onOpen }: { idea: Idea; onOpen: () => void }) {
+function IdeaArchiveCard({ idea }: { idea: Idea }) {
   return (
     <Card className="flex flex-col">
       <CardHeader>
@@ -223,9 +228,12 @@ function IdeaArchiveCard({ idea, onOpen }: { idea: Idea; onOpen: () => void }) {
         <CardDescription className="line-clamp-2">{idea.body}</CardDescription>
       </CardHeader>
       <CardContent className="mt-auto">
-        <Button variant="outline" size="sm" type="button" onClick={onOpen} className="w-full">
+        <Link
+          href={ideaHref(idea.id)}
+          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
+        >
           {STR.catalog.ideasSection.open}
-        </Button>
+        </Link>
       </CardContent>
     </Card>
   );
@@ -233,24 +241,13 @@ function IdeaArchiveCard({ idea, onOpen }: { idea: Idea; onOpen: () => void }) {
 
 
 function IdeasSection() {
-  const section = useIdeasSection();
+  const today = useIdeaOfToday();
+  const archive = useCatalogIdeas();
   const archiveRef = 'catalog-ideas-archive';
 
   const scrollToArchive = () => {
     document.getElementById(archiveRef)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-
-  
-  if (section.selected) {
-    return (
-      <CatalogTree
-        source={section.selected}
-        title={section.selected.title}
-        description={section.selected.body}
-        onExit={section.close}
-      />
-    );
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -261,19 +258,14 @@ function IdeasSection() {
         <p className="mt-1 text-sm text-ink-2">{STR.catalog.ideasHint}</p>
       </div>
 
-      {section.ideaLoading ? (
+      {today.isLoading ? (
         <RouteLoading />
-      ) : section.ideaError ? (
+      ) : today.isError ? (
         <p role="alert" className="text-sm text-miss">
           {STR.treeViewer.errorLoad}
         </p>
       ) : (
-        <IdeaDayCard
-          idea={section.ideaOfToday}
-          notFound={section.ideaNotFound}
-          onOpen={() => (section.ideaOfToday ? section.open(section.ideaOfToday) : undefined)}
-          onToArchive={scrollToArchive}
-        />
+        <IdeaDayCard idea={today.idea} notFound={today.notFound} onToArchive={scrollToArchive} />
       )}
 
       <section id={archiveRef} className="flex scroll-mt-24 flex-col gap-3">
@@ -281,19 +273,19 @@ function IdeasSection() {
           {STR.catalog.ideasSection.archiveTitle}
         </h3>
 
-        {section.archiveLoading ? (
+        {archive.isLoading ? (
           <RouteLoading />
-        ) : section.archiveError ? (
+        ) : archive.isError ? (
           <p role="alert" className="text-sm text-miss">
             {STR.catalog.errorLoad}
           </p>
-        ) : section.archive.length === 0 ? (
+        ) : archive.ideas.length === 0 ? (
           <p className="text-sm text-ink-2">{STR.catalog.empty}</p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {section.archive.map((idea) => (
+            {archive.ideas.map((idea) => (
               <li key={idea.id} className="min-w-0">
-                <IdeaArchiveCard idea={idea} onOpen={() => section.open(idea)} />
+                <IdeaArchiveCard idea={idea} />
               </li>
             ))}
           </ul>
@@ -304,7 +296,7 @@ function IdeasSection() {
 }
 
 
-function MasterGameCard({ game, onOpen }: { game: MasterGameSummary; onOpen: () => void }) {
+function MasterGameCard({ game }: { game: MasterGameSummary }) {
   return (
     <Card className="flex flex-col">
       <CardHeader>
@@ -317,9 +309,12 @@ function MasterGameCard({ game, onOpen }: { game: MasterGameSummary; onOpen: () 
         <p className="text-xs text-ink-3">
           {game.durationMinutes} {STR.catalog.gamesSection.minutes}
         </p>
-        <Button variant="outline" size="sm" type="button" onClick={onOpen}>
+        <Link
+          href={gameHref(game.id)}
+          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+        >
           {STR.catalog.gamesSection.open}
-        </Button>
+        </Link>
       </CardContent>
     </Card>
   );
@@ -327,19 +322,7 @@ function MasterGameCard({ game, onOpen }: { game: MasterGameSummary; onOpen: () 
 
 
 function GamesSection() {
-  const section = useGamesSection();
-
-  
-  if (section.selected) {
-    return (
-      <CatalogTree
-        source={section.selected}
-        title={section.selected.title}
-        description={section.selected.theme}
-        onExit={section.close}
-      />
-    );
-  }
+  const list = useMasterGames();
 
   return (
     <div className="flex flex-col gap-4">
@@ -350,25 +333,19 @@ function GamesSection() {
         <p className="mt-1 text-sm text-ink-2">{STR.catalog.masterGamesHint}</p>
       </div>
 
-      {section.detailLoading ? (
+      {list.isLoading ? (
         <RouteLoading />
-      ) : section.detailError ? (
-        <p role="alert" className="text-sm text-miss">
-          {STR.treeViewer.errorLoad}
-        </p>
-      ) : section.gamesLoading ? (
-        <RouteLoading />
-      ) : section.gamesError ? (
+      ) : list.isError ? (
         <p role="alert" className="text-sm text-miss">
           {STR.catalog.errorLoad}
         </p>
-      ) : section.games.length === 0 ? (
+      ) : list.games.length === 0 ? (
         <p className="text-sm text-ink-2">{STR.catalog.empty}</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {section.games.map((game) => (
+          {list.games.map((game) => (
             <li key={game.id} className="min-w-0">
-              <MasterGameCard game={game} onOpen={() => section.open(game)} />
+              <MasterGameCard game={game} />
             </li>
           ))}
         </ul>

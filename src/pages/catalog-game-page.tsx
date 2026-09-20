@@ -1,0 +1,46 @@
+import { useRoute } from 'wouter';
+import { RouteLoading } from '@/components/route-loading';
+import { CatalogBackLink } from '@/features/catalog/catalog-back-link';
+import {
+  CatalogLimitGate,
+  CatalogLoadError,
+  CatalogNotFound,
+} from '@/features/catalog/catalog-gates';
+import { CatalogTree } from '@/features/catalog/catalog-tree';
+import { isCatalogId } from '@/features/catalog/constants';
+import { useMasterGameAccess } from '@/features/catalog/use-master-games';
+import { ROUTES } from '@/routes';
+
+
+
+
+function CatalogGameBody({ id }: { id: string }) {
+  const game = useMasterGameAccess(id);
+
+  if (game.isLoading) return <RouteLoading />;
+  if (game.isError) return <CatalogLoadError tab="games" onRetry={game.refetch} />;
+  
+  if (game.locked) return <CatalogLimitGate />;
+  if (!game.game) return <CatalogNotFound tab="games" />;
+
+  return (
+    <CatalogTree
+      source={game.game}
+      title={game.game.title}
+      description={game.game.theme}
+      back={<CatalogBackLink tab="games" />}
+    />
+  );
+}
+
+
+export function CatalogGamePage() {
+  const [match, params] = useRoute(ROUTES.catalogGame);
+  const id = match ? params?.id : undefined;
+
+  
+  if (!id || !isCatalogId(id)) return <CatalogNotFound tab="games" />;
+
+  
+  return <CatalogGameBody key={id} id={id} />;
+}

@@ -169,6 +169,8 @@ export const catalogApi = {
 
   
   async getMasterGame(id: string): Promise<MasterGame> {
-    return request<MasterGame>(`/catalog/master-games/${id}`);
+    
+    
+    return request<MasterGame>(`/catalog/master-games/${encodeURIComponent(id)}`);
   },
 };

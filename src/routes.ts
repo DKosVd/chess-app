@@ -22,6 +22,9 @@ export const ROUTES = {
   
   catalog: '/catalog',
   course: '/catalog/courses/:id',
+  
+  catalogIdea: '/catalog/ideas/:id',
+  catalogGame: '/catalog/games/:id',
   stats: '/stats',
   
   forbidden: '/403',

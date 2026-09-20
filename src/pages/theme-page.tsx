@@ -91,8 +91,10 @@ export function ThemePage() {
   if (!match) return <RouteLoading />;
 
   
+  
+  
   return (
-    <div className="flex flex-col gap-5 py-1">
+    <div className="flex flex-col gap-5">
       <ThemeBody key={params?.themeId} themeId={params?.themeId ?? ''} />
     </div>
   );

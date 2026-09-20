@@ -46,11 +46,11 @@ async function openCatalogTab(tab: string) {
 }
 
 
-async function openCardWithTitle(title: string, buttonName: string) {
+async function openCardWithTitle(title: string, linkName: string) {
   const titleElement = await screen.findByText(title);
   const card = titleElement.closest('li');
   if (!card) throw new Error(`Карточка «${title}» не найдена`);
-  fireEvent.click(within(card).getByRole('button', { name: buttonName }));
+  fireEvent.click(within(card).getByRole('link', { name: linkName }));
 }
 
 
@@ -97,9 +97,11 @@ describe('Каталог: идея дня', () => {
     await renderApp(ROUTES.catalog);
     await openCatalogTab(STR.catalog.ideasTitle);
     await screen.findAllByText(idea.title);
-    fireEvent.click(screen.getAllByRole('button', { name: STR.catalog.ideaDay.open })[0]);
+    fireEvent.click(screen.getAllByRole('link', { name: STR.catalog.ideaDay.open })[0]);
+
     
-    expect(screen.getByText(/^Ход (белых|чёрных)$/)).toBeInTheDocument();
+    
+    expect(await screen.findByText(/^Ход (белых|чёрных)$/)).toBeInTheDocument();
     
     expect(screen.getByText(STR.treeViewer.movesTitle)).toBeInTheDocument();
     
@@ -126,18 +128,22 @@ describe('Каталог: идея дня', () => {
   });
   it('запись без разобранных ходов — не пустой просмотрщик, а честное состояние', async () => {
     
+    
     const idea = publishIdeaToday({ pgn: '' });
+    server.use(http.get('/api/v1/catalog/ideas', () => HttpResponse.json([idea])));
 
     
     await renderApp(ROUTES.catalog);
     await openCatalogTab(STR.catalog.ideasTitle);
     
     await screen.findAllByText(idea.title);
-    fireEvent.click(screen.getAllByRole('button', { name: STR.catalog.ideaDay.open })[0]);
+    fireEvent.click(screen.getAllByRole('link', { name: STR.catalog.ideaDay.open })[0]);
 
     
     expect(await screen.findByText(STR.treeViewer.noLine)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: STR.treeViewer.toList })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: `← ${STR.catalog.backToCatalog}` }),
+    ).toBeInTheDocument();
   });
 });
 

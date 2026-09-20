@@ -19,6 +19,40 @@ export function courseHref(courseId: string): string {
 }
 
 
+export function ideaHref(ideaId: string): string {
+  return ROUTES.catalogIdea.replace(':id', encodeURIComponent(ideaId));
+}
+
+
+export function gameHref(gameId: string): string {
+  return ROUTES.catalogGame.replace(':id', encodeURIComponent(gameId));
+}
+
+
+export const CATALOG_TAB_PARAM = 'tab';
+
+
+export const CATALOG_TABS = ['courses', 'ideas', 'games'] as const;
+
+export type CatalogTabId = (typeof CATALOG_TABS)[number];
+
+
+export function catalogTabHref(tab: CatalogTabId): string {
+  return `${ROUTES.catalog}?${CATALOG_TAB_PARAM}=${tab}`;
+}
+
+
+export function tabFromSearch(search: string): CatalogTabId {
+  const value = new URLSearchParams(search).get(CATALOG_TAB_PARAM);
+  return CATALOG_TABS.find((tab) => tab === value) ?? 'courses';
+}
+
+
+export function isCatalogId(value: string | undefined): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f-]{20,40}$/i.test(value);
+}
+
+
 export function courseKindLabel(kind: string): string {
   const labels = STR.catalog.kindLabels;
   return kind in labels ? labels[kind as keyof typeof labels] : kind;

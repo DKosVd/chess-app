@@ -1,0 +1,46 @@
+import { useRoute } from 'wouter';
+import { RouteLoading } from '@/components/route-loading';
+import { CatalogBackLink } from '@/features/catalog/catalog-back-link';
+import {
+  CatalogLimitGate,
+  CatalogLoadError,
+  CatalogNotFound,
+} from '@/features/catalog/catalog-gates';
+import { CatalogTree } from '@/features/catalog/catalog-tree';
+import { isCatalogId } from '@/features/catalog/constants';
+import { useCatalogIdea } from '@/features/catalog/use-catalog-ideas';
+import { ROUTES } from '@/routes';
+
+
+
+
+function CatalogIdeaBody({ id }: { id: string }) {
+  const idea = useCatalogIdea(id);
+
+  if (idea.isLoading) return <RouteLoading />;
+  if (idea.isError) return <CatalogLoadError tab="ideas" onRetry={idea.refetch} />;
+  
+  if (idea.locked) return <CatalogLimitGate />;
+  if (!idea.idea) return <CatalogNotFound tab="ideas" />;
+
+  return (
+    <CatalogTree
+      source={idea.idea}
+      title={idea.idea.title}
+      description={idea.idea.body}
+      back={<CatalogBackLink tab="ideas" />}
+    />
+  );
+}
+
+
+export function CatalogIdeaPage() {
+  const [match, params] = useRoute(ROUTES.catalogIdea);
+  const id = match ? params?.id : undefined;
+
+  
+  if (!id || !isCatalogId(id)) return <CatalogNotFound tab="ideas" />;
+
+  
+  return <CatalogIdeaBody key={id} id={id} />;
+}
