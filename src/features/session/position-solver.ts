@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { Position, PositionResult, SolutionNode } from '@/api/session';
+import type { PositionResult } from '@/api/session';
 import { parseUci } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
+import type { SolutionLine, SolutionNode } from '@/features/board/solution';
 
 export type SolveFeedback = 'idle' | 'wrong';
 
@@ -39,13 +40,13 @@ function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined
 }
 
 
-export function usePositionSolver(position: Position, onFinish: (attempt: SolvedAttempt) => void) {
-  const game = useChessGame(position.fen);
+export function usePositionSolver(line: SolutionLine, onFinish: (attempt: SolvedAttempt) => void) {
+  const game = useChessGame(line.fen);
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
   const [pieceHint, setPieceHint] = useState<string | null>(null);
   const [moveHint, setMoveHint] = useState<string | null>(null);
 
-  const childrenRef = useRef<SolutionNode[]>(position.solution.rootChildren);
+  const childrenRef = useRef<SolutionNode[]>(line.tree.rootChildren);
   const pathRef = useRef<string[]>([]);
   const wrongRef = useRef<string[]>([]);
   const errorRef = useRef(false);

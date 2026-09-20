@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Position } from '@/api/session';
 import type { AnalysisTarget } from '@/features/analysis/constants';
+import type { SolutionLine } from '@/features/board/solution';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/position-solver';
 import { useEngineAnalysis } from '@/features/engine/use-engine-analysis';
 import type { EngineAnalysisStatus } from '@/features/engine/use-engine-analysis';
@@ -12,7 +12,7 @@ const SKIP_ADVANCE_MS = 900;
 
 
 export function usePositionSolve(
-  position: Position,
+  line: SolutionLine,
   onAttempt: (attempt: SolvedAttempt) => void,
   engineAfter = true,
 ) {
@@ -20,11 +20,11 @@ export function usePositionSolve(
   const [engineOn, setEngineOn] = useState(false);
 
   const handleFinish = (attempt: SolvedAttempt) => setPending(attempt);
-  const solver = usePositionSolver(position, handleFinish);
+  const solver = usePositionSolver(line, handleFinish);
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
   
-  const analysisFen = engineAfter && solved && engineOn ? position.fen : null;
+  const analysisFen = engineAfter && solved && engineOn ? line.fen : null;
   const { status: analysisStatus, evaluation } = useEngineAnalysis(analysisFen);
 
   
@@ -60,9 +60,9 @@ export function usePositionSolve(
     if (!pending) return null;
     const sans = solver.moveHistory.map((move) => move.san);
     return sans.length > 0
-      ? { fen: solver.fen, pgn: pgnFromSans(position.fen, sans) }
+      ? { fen: solver.fen, pgn: pgnFromSans(line.fen, sans) }
       : { fen: solver.fen };
-  }, [pending, solver.fen, solver.moveHistory, position.fen]);
+  }, [pending, solver.fen, solver.moveHistory, line.fen]);
 
   return {
     ...solver,

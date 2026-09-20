@@ -4,11 +4,14 @@ import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
 import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import type { SolutionLine } from '@/features/board/solution';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { useReviewAttempt } from '@/features/review/use-review-attempt';
 import { useReviewTaskSolve } from '@/features/review/use-review-task-solve';
+import { positionLine } from '@/features/session/position-line';
+import { PositionNotice } from '@/features/session/position-player';
 import { MoveHistoryPanel } from '@/features/session/move-history-panel';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -22,8 +25,24 @@ export function ReviewTaskPlayer({
   
   header?: ReactNode;
 }) {
+  const line = positionLine(position);
+  if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
+
+  return <ReviewTaskBoard position={position} line={line} header={header} />;
+}
+
+
+function ReviewTaskBoard({
+  position,
+  line,
+  header,
+}: {
+  position: Position;
+  line: SolutionLine;
+  header?: ReactNode;
+}) {
   const userId = useAuthStore((s) => s.user?.id);
-  const { finished, solved, ...solver } = useReviewTaskSolve(position);
+  const { finished, solved, ...solver } = useReviewTaskSolve(line);
   const attempt = useReviewAttempt(userId, position.id);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];

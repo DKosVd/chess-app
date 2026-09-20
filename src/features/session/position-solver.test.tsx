@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it, vi } from 'vitest';
-import type { Position } from '@/api/session';
+import type { SolutionLine } from '@/features/board/solution';
 import { usePositionSolver } from './position-solver';
 
 
@@ -9,15 +9,9 @@ import { usePositionSolver } from './position-solver';
 const START_FEN = DEFAULT_POSITION;
 
 
-const TWO_STEP: Position = {
-  id: 'test-two-step',
+const TWO_STEP: SolutionLine = {
   fen: START_FEN,
-  sideToMove: 'w',
-  category: 'TACTICS',
-  topic: 'Тест',
-  editorialRating: 1200,
-  questionTitle: 'Два хода',
-  solution: {
+  tree: {
     rootChildren: [
       {
         id: 'n1',
@@ -29,13 +23,12 @@ const TWO_STEP: Position = {
       },
     ],
   },
-  status: 'PUBLISHED',
 };
 
 
-function solverOf(position: Position = TWO_STEP) {
+function solverOf(line: SolutionLine = TWO_STEP) {
   const onFinish = vi.fn();
-  const view = renderHook(() => usePositionSolver(position, onFinish));
+  const view = renderHook(() => usePositionSolver(line, onFinish));
   return { onFinish, ...view };
 }
 

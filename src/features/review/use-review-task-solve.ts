@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import type { Position } from '@/api/session';
+import type { SolutionLine } from '@/features/board/solution';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/position-solver';
 
 
-export function useReviewTaskSolve(position: Position) {
+export function useReviewTaskSolve(line: SolutionLine) {
   const [finished, setFinished] = useState<SolvedAttempt | null>(null);
 
-  const solver = usePositionSolver(position, setFinished);
+  const solver = usePositionSolver(line, setFinished);
 
   const solved = finished !== null && finished.result !== 'SKIPPED';
 

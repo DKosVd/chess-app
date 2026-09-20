@@ -6,9 +6,11 @@ import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
 import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import type { SolutionLine } from '@/features/board/solution';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
+import { positionLine } from '@/features/session/position-line';
 import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
 import type { SolvedAttempt } from '@/features/session/position-solver';
@@ -58,6 +60,21 @@ export interface BoardSendState {
 }
 
 
+export function PositionNotice({ header, text }: { header?: ReactNode; text: string }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {header}
+      <p
+        role="alert"
+        className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-ink-2"
+      >
+        {text}
+      </p>
+    </div>
+  );
+}
+
+
 export function PositionBoardBody({
   header,
   position,
@@ -71,6 +88,34 @@ export function PositionBoardBody({
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
   
+  send?: BoardSendState;
+}) {
+  const line = positionLine(position);
+  if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
+
+  return (
+    <PositionBoardReady
+      header={header}
+      line={line}
+      onAttempt={onAttempt}
+      allowEngine={allowEngine}
+      send={send}
+    />
+  );
+}
+
+
+function PositionBoardReady({
+  header,
+  line,
+  onAttempt,
+  allowEngine,
+  send,
+}: {
+  header?: ReactNode;
+  line: SolutionLine;
+  onAttempt: (attempt: SolvedAttempt) => void;
+  allowEngine: boolean;
   send?: BoardSendState;
 }) {
   const {
@@ -93,7 +138,7 @@ export function PositionBoardBody({
     analysisEval,
     analyzeTarget,
     advanceNow,
-  } = usePositionSolve(position, onAttempt, allowEngine);
+  } = usePositionSolve(line, onAttempt, allowEngine);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
 
@@ -179,7 +224,7 @@ export function PositionBoardBody({
                   ) : null}
                   {allowEngine && engineOn ? (
                     <EngineAnalysisPanel
-                      fen={position.fen}
+                      fen={line.fen}
                       status={analysisStatus}
                       evaluation={analysisEval}
                       onNext={advanceNow}

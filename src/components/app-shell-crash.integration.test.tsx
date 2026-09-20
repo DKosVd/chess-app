@@ -1,16 +1,22 @@
 import { screen } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 
 
+vi.mock('@/features/review/review-task-player', () => ({
+  ReviewTaskPlayer: () => {
+    throw new Error('Страница сломалась');
+  },
+}));
 
 
-const BROKEN_POSITION = {
+const POSITION = {
   id: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111',
+  pgn: '[FEN "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1"]\n\n1. Qg7#',
   fen: '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1',
   sideToMove: 'w',
   category: 'TACTICS',
@@ -27,12 +33,10 @@ describe('Каркас: падение страницы', () => {
 
   it('оставляет меню на месте и показывает экран ошибки вместо страницы', async () => {
     
-    server.use(http.get('/api/v1/positions/:positionId', () => HttpResponse.json(BROKEN_POSITION)));
+    server.use(http.get('/api/v1/positions/:positionId', () => HttpResponse.json(POSITION)));
 
     
-    await renderApp(ROUTES.reviewPosition.replace(':positionId', BROKEN_POSITION.id), {
-      as: 'lite',
-    });
+    await renderApp(ROUTES.reviewPosition.replace(':positionId', POSITION.id), { as: 'lite' });
 
     
     expect(await screen.findByText(STR.errorBoundary.title)).toBeInTheDocument();

@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import type { SolutionTree } from '@/features/board/solution';
 
 export type SessionType = 'DAILY_PLAN' | 'TRAINING_ROOM' | 'REVIEW' | 'DAILY_CHALLENGE' | 'COURSE';
 
@@ -17,19 +16,33 @@ export type TrainingCategory = 'TACTICS' | 'CALCULATION' | 'STRATEGY' | 'DEFENSE
 export type { SolutionNode, SolutionTree } from '@/features/board/solution';
 
 
+
 export interface Position {
   id: string;
+  
+  pgn: string;
   fen: string;
   sideToMove: string;
   category: string;
+  themeId?: string | null;
   topic: string;
+  subtopic?: string | null;
+  tags?: string[];
   editorialRating: number;
+  
+  calibratedRating?: number | null;
+  ratingDeviation?: number;
+  ratingVolatility?: number;
+  ratedGames?: number;
+  recommendedGroupId?: string | null;
+  difficulty?: number;
   questionTitle: string;
   questionDescription?: string | null;
   keyIdea?: string | null;
   explanation?: string | null;
-  solution: SolutionTree;
+  videoId?: string | null;
   status: string;
+  version?: number;
 }
 
 export interface Session {

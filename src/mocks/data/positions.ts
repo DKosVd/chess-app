@@ -1,10 +1,20 @@
+import { pgnFromSans } from '@/lib/pgn';
 import type { Position } from '@/api/session';
+import type { SolutionTree } from '@/features/board/solution';
 
 
+
+
+type PositionSeed = Omit<Position, 'pgn'> & { solution: SolutionTree };
+
+
+function seedLine(solution: SolutionTree): string[] {
+  return solution.rootChildren.flatMap((node) => (node.san ? [node.san] : []));
+}
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
-export const DEMO_POSITIONS: Position[] = [
+const DEMO: PositionSeed[] = [
   {
     id: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111',
     fen: '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1',
@@ -162,5 +172,10 @@ export const DEMO_POSITIONS: Position[] = [
     status: 'PUBLISHED',
   },
 ];
+
+export const DEMO_POSITIONS: Position[] = DEMO.map(({ solution, ...position }) => ({
+  ...position,
+  pgn: pgnFromSans(position.fen, seedLine(solution)),
+}));
 
 export const DEMO_POSITION_IDS = DEMO_POSITIONS.map((p) => p.id);

@@ -12,6 +12,7 @@ import {
   promotionFor,
   sanToUci,
   turnOf,
+  sideOf,
   uciToSan,
 } from './chess-utils';
 
@@ -35,6 +36,12 @@ describe('Доска: разбор ходов', () => {
     expect(turnOf(START)).toBe('w');
     expect(turnOf('8/8/8/8/8/8/8/K6k b - - 0 1')).toBe('b');
     expect(turnOf('мусор')).toBe('w');
+  });
+
+  it('сторона из строки контракта: «b» — чёрные, всё остальное — белые', () => {
+    expect(sideOf('b')).toBe('b');
+    expect(sideOf('w')).toBe('w');
+    expect(sideOf('мусор')).toBe('w');
   });
 });
 

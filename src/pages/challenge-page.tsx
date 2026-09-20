@@ -26,6 +26,9 @@ import { useChallenge } from '@/features/challenge/use-challenge';
 import { useChallengeFocus } from '@/features/challenge/use-challenge-focus';
 import { useLeaderboard } from '@/features/challenge/use-leaderboard';
 import { useChallengePuzzle, type PuzzleResult } from '@/features/challenge/use-challenge-puzzle';
+import type { SolutionLine } from '@/features/board/solution';
+import { PositionNotice } from '@/features/session/position-player';
+import { positionLine } from '@/features/session/position-line';
 import type { LeaderboardEntry } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
@@ -158,6 +161,22 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   
   header?: ReactNode;
 }) {
+  const line = positionLine(puzzle);
+  if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
+
+  return <ChallengePuzzleBoard line={line} onDone={onDone} header={header} />;
+});
+
+
+const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
+  line,
+  onDone,
+  header,
+}: {
+  line: SolutionLine;
+  onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
+  header?: ReactNode;
+}) {
   const {
     fen,
     phase,
@@ -168,11 +187,11 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
     promotion,
     pickPromotion,
     cancelPromotion,
-  } = useChallengePuzzle(puzzle, onDone);
+  } = useChallengePuzzle(line, onDone);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
   
-  const userAtBottom: 'white' | 'black' = puzzle.sideToMove === 'b' ? 'black' : 'white';
+  const userAtBottom: 'white' | 'black' = turnOf(line.fen) === 'b' ? 'black' : 'white';
   const orientation: 'white' | 'black' =
     prefs.boardOrientation === 'black'
       ? userAtBottom === 'black'

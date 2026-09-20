@@ -201,7 +201,7 @@ describe('Сессия: решение позиций', () => {
       hintPieceUsed: false,
       hintMoveUsed: false,
       wrongMoves: [],
-      pathNodeIds: ['p1n1'],
+      pathNodeIds: ['n0'],
     });
   });
 
@@ -229,7 +229,7 @@ describe('Сессия: решение позиций', () => {
     expect(attempts.current[0]).toMatchObject({
       positionId: DEMO_POSITION_IDS[2],
       result: 'SOLVED',
-      pathNodeIds: ['p3n1'],
+      pathNodeIds: ['n0'],
     });
   });
 

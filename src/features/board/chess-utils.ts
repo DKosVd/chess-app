@@ -37,8 +37,13 @@ export function parseUci(uci: string): ParsedUci {
 }
 
 
+export function sideOf(value: string): Side {
+  return value === 'b' ? 'b' : 'w';
+}
+
+
 export function turnOf(fen: string): Side {
-  return (fen.split(' ')[1] ?? 'w') === 'b' ? 'b' : 'w';
+  return sideOf(fen.split(' ')[1] ?? 'w');
 }
 
 

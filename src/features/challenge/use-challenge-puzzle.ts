@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { Position, SolutionNode } from '@/api/session';
+import type { SolutionLine, SolutionNode } from '@/features/board/solution';
 import { uciToSan } from '@/features/board/chess-utils';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
@@ -15,16 +15,16 @@ function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined
 
 
 export function useChallengePuzzle(
-  position: Position,
+  line: SolutionLine,
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void,
 ) {
-  const game = useChessGame(position.fen);
+  const game = useChessGame(line.fen);
   const [phase, setPhase] = useState<PuzzlePhase>('solving');
   const [feedback, setFeedback] = useState<'idle' | 'wrong'>('idle');
   const [expectedSan, setExpectedSan] = useState<string | null>(null);
 
   const doneRef = useRef(false);
-  const childrenRef = useRef<SolutionNode[]>(position.solution.rootChildren);
+  const childrenRef = useRef<SolutionNode[]>(line.tree.rootChildren);
 
   const finish = useCallback(
     (result: PuzzleResult, detail: ChallengePuzzleDetail) => {
