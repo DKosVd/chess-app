@@ -156,7 +156,9 @@ function SummaryPanel({
 
 function TrainingRoomHeader() {
   return (
+    
     <PageHeader
+      className="max-w-4xl"
       title={STR.training.title}
       actions={
         <Link href={ROUTES.home} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
@@ -202,7 +204,7 @@ function TrainingHubBody() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex max-w-4xl flex-col gap-6">
       <DrillPanel />
       <PuzzlesBlock />
       <PickPanel

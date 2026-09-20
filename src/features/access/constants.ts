@@ -15,6 +15,7 @@ export const ACCESS = {
   review: PAID_TIERS,
   challenge: PAID_TIERS,
   stats: ALL_TIERS,
+  profile: ALL_TIERS,
   settings: ALL_TIERS,
   billing: ALL_TIERS,
   

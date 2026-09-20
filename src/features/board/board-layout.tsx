@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 
 
 const BOARD_CELL =
-  'min-w-0 max-w-[min(100%,calc(100dvh-15rem))] lg:col-start-1 lg:row-span-2 lg:row-start-1';
+  'min-w-0 max-w-[min(100%,calc(100dvh-9.5rem))] lg:col-start-1 lg:row-span-2 lg:row-start-1';
 
 
 const SIDE_CELL = 'min-w-0 lg:col-start-2 lg:row-start-1';

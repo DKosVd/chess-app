@@ -198,14 +198,12 @@ describe('Оглавление: бейджи ожидающего действи
   it('доступное имя пункта остаётся названием раздела', async () => {
     
     await openHome('lite');
+    await waitFor(() => expect(navRow(STR.nav.review)).toHaveTextContent('2'));
 
     
     
-    await waitFor(() =>
-      expect(navRow(STR.nav.review)).toHaveAttribute(
-        'title',
-        `${STR.nav.review} — ${STR.navMetrics.due}: 2`,
-      ),
-    );
+    const row = navRow(STR.nav.review);
+    expect(row).toHaveAccessibleName(STR.nav.review);
+    expect(screen.getByRole('link', { name: STR.nav.review })).toBe(row);
   });
 });

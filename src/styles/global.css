@@ -32,6 +32,7 @@
   --color-on-good: var(--on-good);
   --color-on-miss: var(--on-miss);
   --color-focus: var(--focus);
+  --color-overlay: var(--overlay);
 
   --font-ui: var(--font-ui);
   --font-mono: var(--font-mono);

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Route, Switch } from 'wouter';
+import { useAppChrome } from '@/app-chrome';
 import { APP_ROUTES, type AppRouteEntry } from '@/app-routes';
 import { AppShell } from '@/components/app-shell';
 import { PageSkeleton } from '@/components/page-skeleton';
@@ -16,8 +17,11 @@ import { STR } from '@/ui/strings';
 
 
 export function App() {
+  
+  const chrome = useAppChrome();
+
   return (
-    <AppShell>
+    <AppShell chrome={chrome}>
       <Suspense fallback={<RouteLoading />}>
         <Switch>
           {APP_ROUTES.map((entry) => (

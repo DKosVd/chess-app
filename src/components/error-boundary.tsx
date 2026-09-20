@@ -5,6 +5,8 @@ import { STR } from '@/ui/strings';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
+  
+  compact?: boolean;
 }
 
 interface ErrorBoundaryState {
@@ -12,9 +14,14 @@ interface ErrorBoundaryState {
 }
 
 
-function ErrorFallback({ onReload }: { onReload: () => void }) {
+function ErrorFallback({ onReload, compact }: { onReload: () => void; compact: boolean }) {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center gap-4 px-6 text-center',
+        compact ? 'py-16' : 'min-h-dvh',
+      )}
+    >
       <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">
         {STR.errorBoundary.title}
       </h1>
@@ -52,7 +59,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render(): ReactNode {
     if (this.state.hasError) {
-      return <ErrorFallback onReload={this.handleReload} />;
+      return <ErrorFallback onReload={this.handleReload} compact={this.props.compact ?? false} />;
     }
     return this.props.children;
   }

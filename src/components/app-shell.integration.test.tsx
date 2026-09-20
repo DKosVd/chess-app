@@ -1,0 +1,133 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { SIDEBAR_STORAGE_KEY } from '@/features/shell/constants';
+import { SIDEBAR_CLOSED_VALUE, SIDEBAR_OPEN_VALUE } from '@/features/shell/sidebar-mode';
+import { THEME_ATTR } from '@/features/theme/theme-mode';
+import { ROUTES } from '@/routes';
+import { PERSONAS } from '@/test/personas';
+import { renderApp } from '@/test/render-app';
+import { STR } from '@/ui/strings';
+
+
+
+
+function menuTrigger(): HTMLElement {
+  return screen.getByRole('button', { name: STR.shell.toggle });
+}
+
+
+function menu(): HTMLElement {
+  return screen.getByRole('complementary');
+}
+
+describe('Каркас: меню вместо шапки', () => {
+  it('держит разделы, активный пункт и переход в профиль', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.title);
+
+    
+    expect(within(menu()).getByRole('link', { name: STR.nav.home })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(menu()).getByRole('link', { name: STR.nav.analysis })).toHaveAttribute(
+      'href',
+      ROUTES.analysis,
+    );
+
+    
+    const account = within(menu()).getByRole('link', { name: STR.shell.profile });
+    expect(account).toHaveAttribute('href', ROUTES.profile);
+    expect(within(account).getByText(PERSONAS.lite.displayName)).toBeInTheDocument();
+  });
+
+  it('переключает тему прямо из меню', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.title);
+
+    
+    await user.click(within(menu()).getByRole('button', { name: STR.theme.short.dark }));
+
+    
+    expect(document.documentElement.getAttribute(THEME_ATTR)).toBe('dark');
+  });
+
+  it('у гостя нет разделов, но есть вход, регистрация и тема', async () => {
+    
+    await renderApp(ROUTES.login, { as: null });
+    await screen.findByText(STR.auth.loginTitle);
+
+    
+    expect(within(menu()).queryByRole('link', { name: STR.nav.trainingRoom })).toBeNull();
+    expect(within(menu()).getByRole('link', { name: STR.nav.login })).toHaveAttribute(
+      'href',
+      ROUTES.login,
+    );
+    expect(within(menu()).getByRole('link', { name: STR.nav.register })).toHaveAttribute(
+      'href',
+      ROUTES.register,
+    );
+    expect(within(menu()).getByRole('group', { name: STR.theme.label })).toBeInTheDocument();
+  });
+});
+
+describe('Каркас: раскрытость меню', () => {
+  it('на игровой странице меню свёрнуто по умолчанию', async () => {
+    
+    await renderApp(ROUTES.challenge, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.challenge.title });
+
+    
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('на обычной странице меню раскрыто по умолчанию', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.title);
+
+    
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('пользователь может раскрыть меню на доске, и выбор запоминается', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.challenge.title });
+
+    
+    await user.click(menuTrigger());
+
+    
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_OPEN_VALUE);
+  });
+
+  it('обычная загрузка ничего не пишет на устройство', async () => {
+    
+    await renderApp(ROUTES.challenge, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.challenge.title });
+
+    
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull();
+  });
+
+  it('Ctrl+B сворачивает меню и это тоже выбор пользователя', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.title);
+
+    
+    await user.keyboard('{Control>}b{/Control}');
+
+    
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_CLOSED_VALUE);
+  });
+});

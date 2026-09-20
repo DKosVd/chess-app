@@ -1,5 +1,6 @@
 import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId } from '@/features/access/constants';
+import type { ChromeKind } from '@/features/shell/chrome';
 import { ROUTES } from '@/routes';
 import {
   Activity,
@@ -23,6 +24,8 @@ export interface AppRouteEntry {
   layout: 'guest' | 'auth';
   
   feature?: AccessFeature;
+  
+  chrome?: ChromeKind;
   
   nav?: { id: AppNavId; label: string; icon: LucideIcon };
 }
@@ -52,6 +55,9 @@ const ChallengePage = lazy(() =>
 );
 const BillingPage = lazy(() =>
   import('@/pages/billing-page').then((m) => ({ default: m.BillingPage })),
+);
+const ProfilePage = lazy(() =>
+  import('@/pages/profile-page').then((m) => ({ default: m.ProfilePage })),
 );
 const SettingsPage = lazy(() =>
   import('@/pages/settings-page').then((m) => ({ default: m.SettingsPage })),
@@ -90,6 +96,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: TrainingRoomPage,
     layout: 'auth',
     feature: 'training',
+    chrome: 'board',
     nav: { id: 'training', label: STR.nav.trainingRoom, icon: Target },
   },
   {
@@ -97,6 +104,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: AnalysisPage,
     layout: 'auth',
     feature: 'analysis',
+    chrome: 'board',
     nav: { id: 'analysis', label: STR.nav.analysis, icon: Search },
   },
   {
@@ -118,6 +126,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: ChallengePage,
     layout: 'auth',
     feature: 'challenge',
+    chrome: 'board',
     nav: { id: 'challenge', label: STR.nav.challenge, icon: Trophy },
   },
   {
@@ -134,6 +143,14 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'stats',
     nav: { id: 'stats', label: STR.nav.stats, icon: Activity },
   },
+  
+  
+  {
+    path: ROUTES.profile,
+    Component: ProfilePage,
+    layout: 'auth',
+    feature: 'profile',
+  },
   {
     path: ROUTES.settings,
     Component: SettingsPage,
@@ -146,12 +163,37 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: ReviewPositionPage,
     layout: 'auth',
     feature: 'review',
+    chrome: 'board',
   },
-  { path: ROUTES.course, Component: CoursePage, layout: 'auth', feature: 'catalog' },
+  {
+    path: ROUTES.course,
+    Component: CoursePage,
+    layout: 'auth',
+    feature: 'catalog',
+    chrome: 'board',
+  },
   { path: ROUTES.drillKind, Component: DrillKindPage, layout: 'auth', feature: 'drills' },
-  { path: ROUTES.drillRun, Component: DrillRunPage, layout: 'auth', feature: 'drills' },
-  { path: ROUTES.puzzlesRun, Component: PuzzlesRunPage, layout: 'auth', feature: 'puzzles' },
+  {
+    path: ROUTES.drillRun,
+    Component: DrillRunPage,
+    layout: 'auth',
+    feature: 'drills',
+    chrome: 'board',
+  },
+  {
+    path: ROUTES.puzzlesRun,
+    Component: PuzzlesRunPage,
+    layout: 'auth',
+    feature: 'puzzles',
+    chrome: 'board',
+  },
   
   
-  { path: ROUTES.theme, Component: ThemePage, layout: 'auth', feature: 'plan' },
+  {
+    path: ROUTES.theme,
+    Component: ThemePage,
+    layout: 'auth',
+    feature: 'plan',
+    chrome: 'board',
+  },
 ];

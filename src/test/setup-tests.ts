@@ -7,6 +7,9 @@ import { useEvalCacheStore } from '@/features/analysis/eval-cache';
 import { useSubscriptionStore } from '@/features/billing/subscription-store';
 import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
 import { useProfileStore } from '@/features/profile/profile-store';
+import { DEFAULT_CHROME } from '@/features/shell/chrome';
+import { openByChrome } from '@/features/shell/sidebar-mode';
+import { useSidebarStore } from '@/features/shell/sidebar-store';
 import { THEME_ATTR } from '@/features/theme/theme-mode';
 import { useThemeStore } from '@/features/theme/theme-store';
 import { handlers } from '@/mocks/handlers';
@@ -75,6 +78,10 @@ afterEach(() => {
   
   useThemeStore.setState({ choice: 'system' });
   document.documentElement.removeAttribute(THEME_ATTR);
+  
+  
+  
+  useSidebarStore.setState({ open: openByChrome(DEFAULT_CHROME) });
 });
 
 afterAll(() => {

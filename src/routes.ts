@@ -17,6 +17,7 @@ export const ROUTES = {
   
   theme: '/training-room/theme/:themeId',
   billing: '/billing',
+  profile: '/profile',
   settings: '/settings',
   
   catalog: '/catalog',

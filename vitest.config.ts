@@ -22,6 +22,7 @@ const COVERED_CORES = [
   'src/features/engine/use-engine-analysis.ts',
   'src/features/plan/budget-label.ts',
   'src/features/profile/profile-store.ts',
+  'src/features/shell/sidebar-mode.ts',
   'src/features/stats/rating-chart.tsx',
   'src/features/stats/stats-utils.ts',
   'src/features/theme/theme-mode.ts',
@@ -32,6 +33,7 @@ const COVERED_CORES = [
   'src/lib/move-quality.ts',
   'src/lib/move-tree.ts',
   'src/lib/pgn.ts',
+  'src/lib/plural.ts',
   'src/lib/share-link.ts',
 ];
 

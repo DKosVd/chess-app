@@ -1,3 +1,4 @@
+import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
 import { useThemeStore } from '@/features/theme/theme-store';
 import { THEME_CHOICES, type ThemeChoice } from '@/features/theme/theme-mode';
 import { cn } from '@/lib/cn';
@@ -16,7 +17,21 @@ const FULL: Record<ThemeChoice, string> = {
   dark: STR.theme.dark,
 };
 
-export function ThemeSwitch({ className }: { className?: string }) {
+
+const ICONS: Record<ThemeChoice, LucideIcon> = {
+  system: Monitor,
+  light: Sun,
+  dark: Moon,
+};
+
+export function ThemeSwitch({
+  vertical = false,
+  className,
+}: {
+  
+  vertical?: boolean;
+  className?: string;
+}) {
   
   
   const choice = useThemeStore((state) => state.choice);
@@ -28,26 +43,31 @@ export function ThemeSwitch({ className }: { className?: string }) {
       aria-label={STR.theme.label}
       className={cn(
         'flex items-center gap-0.5 rounded-full border border-border bg-surface-2 p-0.5',
+        vertical && 'flex-col',
         className,
       )}
     >
       {THEME_CHOICES.map((value) => {
         const isActive = value === choice;
+        const Icon = ICONS[value];
         return (
           <button
             key={value}
             type="button"
             aria-pressed={isActive}
+            
+            aria-label={vertical ? FULL[value] : undefined}
             title={FULL[value]}
             onClick={() => setChoice(value)}
             className={cn(
-              'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+              'flex items-center justify-center rounded-full transition-colors',
+              vertical ? 'size-7' : 'px-2.5 py-1 text-xs font-medium',
               isActive
                 ? 'bg-surface text-ink shadow-[var(--shadow-1)]'
                 : 'text-ink-3 hover:text-ink',
             )}
           >
-            {SHORT[value]}
+            {vertical ? <Icon aria-hidden="true" className="size-3.5" /> : SHORT[value]}
           </button>
         );
       })}
