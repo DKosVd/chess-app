@@ -49,6 +49,15 @@ export const HIGHLIGHT = {
 export const DROP_SQUARE_STYLE: CSSProperties = { backgroundColor: 'var(--board-active-soft)' };
 
 
+export const BOARD_ANIMATION_MS = 220;
+
+
+export const CAPTURE_FADE_OPACITY = 0.28;
+
+
+export const BOARD_IN_ANIMATION = 'board-in 180ms ease-out';
+
+
 export const HINT = {
   
   piece: 'rgba(238, 242, 246, 0.34)',

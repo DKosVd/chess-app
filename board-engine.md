@@ -38,7 +38,8 @@
 | `board-settings-menu.tsx` | меню у доски | «три точки» в мета-колонке каркаса и меню настроек доски (сейчас — переворот, дальше — остальные строки); логика — в `use-board-settings-menu.ts` (настройка профиля через `useBoardPrefs`) |
 | `solution.ts` | решение из линии контракта | `solutionFromPgn(pgn, sideToMove?)` (главная линия PGN + саб-линии как `acceptedAlternatives`) и `solutionFromUci(fen, moves, sideToMove?)` (дамп Lichess: первый полуход — вводный ход соперника) → `SolutionLine {fen, tree}`; `canonicalUci`/`sameUciMove` — рокировка в двух записях |
 | `use-board-marks.ts` | рисование мышью | состояние меток, помнящее свою `fen`; запоминает модификаторы правого нажатия (в `onSquareRightClick` события нет) |
-| `interactive-board.tsx` | единственная доска | `ChessboardProvider + Chessboard`, memo; пропсы `{fen, orientation?, squareStyles?, onPieceDrop?, onSquareClick?, promotion?, onPromotionPick?, onPromotionCancel?, arrows?, className?}`; сам добавляет кольцо шаха, палитру стрелок, заливку клетки под перетаскиваемой фигурой (`dropSquareStyle`) и круги правой кнопкой |
+| `interactive-board.tsx` | единственная доска | `ChessboardProvider + Chessboard`, memo; пропсы `{fen, orientation?, squareStyles?, look?, onPieceDrop?, onSquareClick?, promotion?, onPromotionPick?, onPromotionCancel?, arrows?, className?}`; сам добавляет кольцо шаха, палитру стрелок, заливку клетки под перетаскиваемой фигурой (`dropSquareStyle`) и круги правой кнопкой |
+| `use-board-animation.ts` | анимации хода | видит переход между позициями через `moveBetween`: ход — везёт библиотека, а мы гасим съеденную фигуру (`CAPTURE_FADE_OPACITY`), другая позиция — доска собирается заново и проявляется (`board-in`); ход перетаскиванием не гасит (библиотека ставит его сразу, гасить нечего) |
 
 Политики верхнего уровня для ориентира: сессии/дриллы (`features/session`, `features/drills`), челлендж (`features/challenge`), курсы (`features/catalog`), разбор позиции (`features/analysis` — свободная игра за обе стороны + движок + стрелки + дерево ходов: позицию держит дерево (`lib/move-tree.ts`), а не `useChessGame`).
 
@@ -114,6 +115,12 @@
     в `legalTargets`, и бросок на свою же клетку: политику такой ход не видит, в
     итог попытки он не попадает. Легальный, но неверный ход — видит (режим сам
     решает, ошибка это или нет).
+13. **Разную смену позиции доска встречает по-разному** (`use-board-animation.ts`,
+    разбор перехода — чистая `moveBetween`): **ход** везёт библиотека
+    (`animationDurationInMs = BOARD_ANIMATION_MS`), а съеденная фигура **гаснет**
+    перед исчезновением; **другая позиция** (следующая задача, вставленный FEN) —
+    доска собирается заново и мягко проявляется: фигуры не «перелетают» через доску.
+    Откат неверного хода — тот же ход, только назад: анимируется так же.
 
 ## Как использовать (минимальный режим)
 

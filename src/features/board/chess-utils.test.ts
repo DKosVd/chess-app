@@ -5,6 +5,7 @@ import {
   kingInCheckSquare,
   legalMoveKinds,
   legalTargets,
+  moveBetween,
   needsPromotion,
   normalizeFen,
   oppositeOrientation,
@@ -193,5 +194,44 @@ describe('Доска: ориентация', () => {
     
     expect(oppositeOrientation('white')).toBe('black');
     expect(oppositeOrientation('black')).toBe('white');
+  });
+});
+
+describe('Доска: переход между позициями (для анимаций)', () => {
+  it('тихий ход, взятие, рокировка и превращение разбираются как ход', () => {
+    
+    const afterE4 = play(START, 'e2e4')!.fen;
+    const captureFen = 'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+    const afterCapture = play(captureFen, 'e4d5')!.fen;
+    const castleFen = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+    const afterCastle = play(castleFen, 'e1g1')!.fen;
+    const promotionFen = '8/6P1/8/8/8/8/8/k6K w - - 0 1';
+    const afterPromotion = play(promotionFen, 'g7g8q')!.fen;
+
+    
+    expect(moveBetween(START, afterE4)).toEqual({ from: 'e2', to: 'e4' });
+    expect(moveBetween(captureFen, afterCapture)).toEqual({
+      from: 'e4',
+      to: 'd5',
+      captured: 'p',
+    });
+    expect(moveBetween(castleFen, afterCastle)).toMatchObject({ from: 'e1', to: 'g1' });
+    expect(moveBetween(promotionFen, afterPromotion)).toMatchObject({
+      from: 'g7',
+      to: 'g8',
+      promotion: 'q',
+    });
+  });
+
+  it('другая позиция, тот же FEN и мусор — это не ход', () => {
+    
+    const unrelated = '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1';
+
+    
+    expect(moveBetween(START, unrelated)).toBeNull();
+    expect(moveBetween(START, START)).toBeNull();
+    expect(moveBetween('совсем не fen', unrelated)).toBeNull();
+    expect(moveBetween(START, 'мусор')).toBeNull();
+    expect(moveBetween(START, '')).toBeNull();
   });
 });

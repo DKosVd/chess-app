@@ -1,6 +1,12 @@
-import { fireEvent, render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { ARROW_COLORS, BOARD_DARK_SQUARE, BOARD_LIGHT_SQUARE } from './constants';
+import { act, fireEvent, render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  ARROW_COLORS,
+  BOARD_ANIMATION_MS,
+  BOARD_DARK_SQUARE,
+  BOARD_LIGHT_SQUARE,
+  CAPTURE_FADE_OPACITY,
+} from './constants';
 import { InteractiveBoard } from './interactive-board';
 
 
@@ -140,5 +146,96 @@ describe('Доска: рисование правой кнопкой', () => {
 
     
     expect(squareLayer('e4').style.boxShadow).not.toContain(ARROW_COLORS.primary);
+  });
+});
+
+
+function boardLayer(): HTMLElement {
+  const board = document.querySelector<HTMLElement>('[data-board]');
+  const layer = board?.firstElementChild;
+  if (!(layer instanceof HTMLElement)) throw new Error('Внутреннего слоя доски нет');
+  return layer;
+}
+
+describe('Доска: анимации движения фигур', () => {
+  
+  const CAPTURE_FEN = 'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+  const AFTER_CAPTURE = 'rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2';
+
+  it('съеденная фигура гаснет на время хода, а потом клетка чистая', () => {
+    
+    vi.useFakeTimers();
+    const { rerender, unmount } = render(<InteractiveBoard fen={CAPTURE_FEN} />);
+
+    
+    rerender(<InteractiveBoard fen={AFTER_CAPTURE} />);
+
+    
+    const faded = squareLayer('d5').style;
+    expect(Number(faded.opacity)).toBe(CAPTURE_FADE_OPACITY);
+    expect(faded.transition).toContain('opacity');
+    expect(faded.transition).toContain(`${BOARD_ANIMATION_MS}ms`);
+
+    
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS + 10);
+    });
+
+    
+    expect(squareLayer('d5').style.opacity).toBe('');
+    unmount();
+    vi.useRealTimers();
+  });
+
+  it('тихий ход ничего не гасит', () => {
+    
+    const { rerender } = render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    rerender(
+      <InteractiveBoard fen="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1" />,
+    );
+
+    
+    expect(squareLayer('e4').style.opacity).toBe('');
+    expect(squareLayer('e2').style.opacity).toBe('');
+  });
+
+  it('переход к другой позиции — мягкое появление, а не перелёт фигур', () => {
+    
+    const { rerender } = render(<InteractiveBoard fen={START_FEN} />);
+    expect(boardLayer().style.animation).toBe('');
+
+    
+    rerender(<InteractiveBoard fen="7k/5Q2/6K1/8/8/8/8/8 w - - 0 1" />);
+
+    
+    expect(boardLayer().style.animation).toContain('board-in');
+    
+    expect(squareLayer('f7').querySelector('[data-piece]')).not.toBeNull();
+  });
+
+  it('при системном «меньше движения» ходы и переходы ставятся мгновенно', () => {
+    
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+
+    try {
+      const { rerender } = render(<InteractiveBoard fen={CAPTURE_FEN} />);
+
+      
+      rerender(<InteractiveBoard fen={AFTER_CAPTURE} />);
+      rerender(<InteractiveBoard fen="7k/5Q2/6K1/8/8/8/8/8 w - - 0 1" />);
+
+      
+      expect(squareLayer('d5').style.opacity).toBe('');
+      expect(boardLayer().style.animation).toBe('');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

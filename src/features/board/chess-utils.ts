@@ -18,6 +18,40 @@ export function orientationForSide(side: Side, flipped: boolean): BoardOrientati
 }
 
 
+export interface PositionMove {
+  from: string;
+  to: string;
+  promotion?: string;
+  
+  captured?: string;
+}
+
+
+export function moveBetween(before: string, after: string): PositionMove | null {
+  const target = normalizeFen(after);
+  if (!target) return null;
+  let chess: Chess;
+  try {
+    chess = new Chess(before);
+  } catch {
+    return null;
+  }
+  for (const move of chess.moves({ verbose: true })) {
+    const clone = new Chess(before);
+    const uci = `${move.from}${move.to}${move.promotion ?? ''}`;
+    if (!playOn(clone, uci)) continue;
+    if (normalizeFen(clone.fen()) !== target) continue;
+    return {
+      from: move.from,
+      to: move.to,
+      ...(move.promotion ? { promotion: move.promotion } : {}),
+      ...(move.captured ? { captured: move.captured } : {}),
+    };
+  }
+  return null;
+}
+
+
 export interface ParsedUci {
   from: string;
   to: string;

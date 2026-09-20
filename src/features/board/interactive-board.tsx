@@ -8,9 +8,11 @@ import {
 } from 'react-chessboard';
 import { PromotionPicker } from './promotion-picker';
 import { kingInCheckSquare, turnOf, type PromotionPiece, type Side } from './chess-utils';
-import { ARROW_COLORS, DROP_SQUARE_STYLE, NOTATION } from './constants';
+import { ARROW_COLORS, BOARD_ANIMATION_MS, DROP_SQUARE_STYLE, NOTATION } from './constants';
 import { checkSquareStyle, mergeSquareStyles } from './board-marks';
+import { useBoardAnimation } from './use-board-animation';
 import { useBoardMarks } from './use-board-marks';
+import { useReducedMotion } from './use-reduced-motion';
 import {
   DEFAULT_BOARD_LOOK,
   boardLookVars,
@@ -85,6 +87,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   const marks = useBoardMarks(fen);
   
   const turn = turnOf(fen);
+  const animation = useBoardAnimation(fen);
+  
+  const reducedMotion = useReducedMotion();
 
   
   
@@ -94,9 +99,12 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     return mergeSquareStyles(
       squareStyles,
       marks.styles,
+      
+      
+      animation.captureFade,
       checked ? { [checked]: checkSquareStyle() } : undefined,
     );
-  }, [fen, marks.styles, squareStyles]);
+  }, [animation.captureFade, fen, marks.styles, squareStyles]);
 
   
   
@@ -119,7 +127,10 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       showNotation,
       
       
-      showAnimations: true,
+      showAnimations: !reducedMotion,
+      
+      
+      animationDurationInMs: reducedMotion ? 0 : BOARD_ANIMATION_MS,
       
       
       allowDragging: onPieceDrop !== undefined,
@@ -143,7 +154,10 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       numericNotationStyle: NOTATION.numeric,
       onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
         targetSquare && onPieceDrop
-          ? onPieceDrop(sourceSquare, targetSquare, piece.pieceType)
+          ? 
+            
+            ((animation.viaDrag.current = true),
+            onPieceDrop(sourceSquare, targetSquare, piece.pieceType))
           : false,
       onSquareClick: ({ square, piece }) => {
         
@@ -164,11 +178,13 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       turn,
       orientation,
       showNotation,
+      reducedMotion,
       mergedSquareStyles,
       arrows,
       squareColors,
       onPieceDrop,
       onSquareClick,
+      animation.viaDrag,
       marks.clearMarks,
       marks.rememberModifiers,
       marks.toggleMark,
@@ -189,7 +205,14 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         className,
       )}
     >
-      <BoardSurface options={options} />
+      <div
+        
+        
+        key={animation.positionKey}
+        style={animation.positionKeyStyle}
+      >
+        <BoardSurface options={options} />
+      </div>
 
       
       {promotion && onPromotionPick ? (
