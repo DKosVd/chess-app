@@ -12,6 +12,7 @@ const COVERED_CORES = [
   'src/features/board/board-marks.ts',
   'src/features/board/solution.ts',
   'src/features/catalog/course-line.ts',
+  'src/features/catalog/tree-line.ts',
   'src/features/drills/eval.ts',
   'src/features/drills/eval-label.ts',
   'src/features/drills/guess-rating.ts',

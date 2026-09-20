@@ -15,7 +15,7 @@ import {
   useIdeasSection,
   type CatalogTabId,
 } from '@/features/catalog/use-catalog-sections';
-import { TreeViewer } from '@/features/catalog/tree-viewer';
+import { CatalogTree } from '@/features/catalog/catalog-tree';
 import { formatIdeaDate } from '@/features/catalog/use-catalog-ideas';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -243,24 +243,12 @@ function IdeasSection() {
   
   if (section.selected) {
     return (
-      <div className="flex flex-col gap-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          type="button"
-          onClick={section.close}
-          className="self-start"
-        >
-          ← {STR.treeViewer.toList}
-        </Button>
-        <TreeViewer
-          title={section.selected.title}
-          description={section.selected.body}
-          tree={section.selected.solution}
-          startFen={section.selected.fen}
-          onExit={section.close}
-        />
-      </div>
+      <CatalogTree
+        source={section.selected}
+        title={section.selected.title}
+        description={section.selected.body}
+        onExit={section.close}
+      />
     );
   }
 
@@ -344,24 +332,12 @@ function GamesSection() {
   
   if (section.selected) {
     return (
-      <div className="flex flex-col gap-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          type="button"
-          onClick={section.close}
-          className="self-start"
-        >
-          ← {STR.treeViewer.toList}
-        </Button>
-        <TreeViewer
-          title={section.selected.title}
-          description={section.selected.theme}
-          tree={section.selected.solution}
-          startFen={section.selected.fen}
-          onExit={section.close}
-        />
-      </div>
+      <CatalogTree
+        source={section.selected}
+        title={section.selected.title}
+        description={section.selected.theme}
+        onExit={section.close}
+      />
     );
   }
 

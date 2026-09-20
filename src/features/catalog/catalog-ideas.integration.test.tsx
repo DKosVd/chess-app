@@ -1,7 +1,9 @@
 import { HttpResponse, http } from 'msw';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { SolutionNode } from '@/api/session';
+import type { SolutionNode, SolutionTree } from '@/api/session';
+import { viewTreeFromPgn } from '@/features/board/solution';
+import { withStartTag } from '@/features/catalog/course-line';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
 import { ROUTES } from '@/routes';
@@ -11,6 +13,13 @@ import { STR } from '@/ui/strings';
 import { todayIso } from './use-catalog-ideas';
 
 
+
+
+function treeOf(source: { pgn: string; fen: string }): SolutionTree {
+  const line = viewTreeFromPgn(withStartTag(source.pgn, source.fen));
+  if (!line) throw new Error('Линия сида не собралась');
+  return line.tree;
+}
 
 const publishedIdeas = IDEA_ARCHIVE.filter((idea) => idea.status === 'PUBLISHED');
 const publishedGames = MASTER_GAMES.filter((game) => game.status === 'PUBLISHED');
@@ -26,8 +35,8 @@ function publishNoIdeaToday() {
 }
 
 
-function publishIdeaToday() {
-  const idea = { ...publishedIdeas[0], date: todayIso() };
+function publishIdeaToday(over: Partial<(typeof publishedIdeas)[number]> = {}) {
+  const idea = { ...publishedIdeas[0], date: todayIso(), ...over };
   server.use(http.get('/api/v1/catalog/ideas/today', () => HttpResponse.json(idea)));
   return idea;
 }
@@ -82,7 +91,7 @@ describe('Каталог: идея дня', () => {
   it('опубликованную идею открывает как дерево: главная линия и боковые варианты', async () => {
     
     const idea = await publishIdeaToday();
-    const [mainMove, sideMove] = idea.solution.rootChildren;
+    const [mainMove, sideMove] = treeOf(idea).rootChildren;
 
     
     await renderApp(ROUTES.catalog);
@@ -115,13 +124,28 @@ describe('Каталог: идея дня', () => {
     expect(screen.queryByRole('button', { current: 'step' })).not.toBeInTheDocument();
     expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
   });
+  it('запись без разобранных ходов — не пустой просмотрщик, а честное состояние', async () => {
+    
+    const idea = publishIdeaToday({ pgn: '' });
+
+    
+    await renderApp(ROUTES.catalog);
+    await openCatalogTab(STR.catalog.ideasTitle);
+    
+    await screen.findAllByText(idea.title);
+    fireEvent.click(screen.getAllByRole('button', { name: STR.catalog.ideaDay.open })[0]);
+
+    
+    expect(await screen.findByText(STR.treeViewer.noLine)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.treeViewer.toList })).toBeInTheDocument();
+  });
 });
 
 describe('Каталог: просмотр мастер-партии', () => {
   it('листает главную линию и даёт выбрать боковой вариант', async () => {
     
     const game = publishedGames[0];
-    const { passed, options } = walkToFirstBranch(game.solution.rootChildren);
+    const { passed, options } = walkToFirstBranch(treeOf(game).rootChildren);
     const [mainMove, sideMove] = options;
 
     

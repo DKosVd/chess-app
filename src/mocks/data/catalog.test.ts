@@ -2,7 +2,8 @@ import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import type { CourseVariation } from '@/api/catalog';
 import type { SolutionNode } from '@/api/session';
-import { courseLine, traineeSide } from '@/features/catalog/course-line';
+import { courseLine, traineeSide, withStartTag } from '@/features/catalog/course-line';
+import { viewTreeFromPgn } from '@/features/board/solution';
 import { COURSE_PAGES } from './catalog';
 import { IDEA_ARCHIVE } from './ideas';
 import { MASTER_GAMES } from './master-games';
@@ -19,11 +20,14 @@ const courseLines = COURSE_PAGES.flatMap((course) =>
 );
 
 
+function treeFromSeed(source: { pgn: string; fen: string }) {
+  return viewTreeFromPgn(withStartTag(source.pgn, source.fen));
+}
+
+
 const trees = [
-  ...IDEA_ARCHIVE.map((idea) => [`идея ${idea.id}`, idea.fen, idea.solution.rootChildren] as const),
-  ...MASTER_GAMES.map(
-    (game) => [`партия ${game.id}`, game.fen, game.solution.rootChildren] as const,
-  ),
+  ...IDEA_ARCHIVE.map((idea) => [`идея ${idea.id}`, idea] as const),
+  ...MASTER_GAMES.map((game) => [`партия ${game.id}`, game] as const),
 ];
 
 
@@ -86,7 +90,6 @@ function treeProblems(fen: string, children: readonly SolutionNode[]): string[] 
   } catch {
     return [`невалидный FEN «${fen}»`];
   }
-
   const walk = (nodes: readonly SolutionNode[]): void => {
     for (const node of nodes) {
       const played = tryMove(chess, node.uciMove);
@@ -140,27 +143,40 @@ describe('Сид каталога: линии курсов', () => {
   });
 });
 
-describe('Сид каталога: деревья идей и мастер-партий', () => {
-  it.each(trees)('%s: дерево применимо от своего FEN', (_label, fen, children) => {
+describe('Сид каталога: линии идей и мастер-партий', () => {
+  it.each(trees)('%s: pgn разбирается и ходы применимы от своего FEN', (_label, source) => {
     
-    expect(treeProblems(fen, children)).toEqual([]);
+    const line = treeFromSeed(source);
+
+    
+    expect(line).not.toBeNull();
+    expect(treeProblems(line?.fen ?? '', line?.tree.rootChildren ?? [])).toEqual([]);
   });
 
-  it.each(trees)('%s: id узлов уникальны', (_label, _fen, children) => {
+  it.each(trees)('%s: id узлов уникальны', (_label, source) => {
     
-    const ids = treeIds(children);
+    const ids = treeIds(treeFromSeed(source)?.tree.rootChildren ?? []);
 
     
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it.each(trees)('%s: ходы деревьев — не тактика', (_label, _fen, children) => {
+  it.each(trees)('%s: ходы — не тактика', (_label, source) => {
     
+    const children = treeFromSeed(source)?.tree.rootChildren ?? [];
     const decisionPoints = treeIds(children).length > 0 ? collectDecisionPoints(children) : [];
 
     
     expect(decisionPoints).toEqual([]);
   });
+
+  it.each(trees)(
+    '%s: в pgn есть боковой вариант — просмотрщику есть что показать',
+    (_label, source) => {
+      
+      expect(source.pgn).toContain('(');
+    },
+  );
 });
 
 

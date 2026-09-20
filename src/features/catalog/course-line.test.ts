@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COURSE_PGN_MAX_CHARS } from './constants';
+import { CATALOG_PGN_MAX_CHARS } from './constants';
 import { courseLine, traineeSide } from './course-line';
 
 
@@ -72,10 +72,10 @@ describe('Курс: линия из pgn', () => {
 
   it('слишком длинный pgn не парсим (защита от зависания рендера)', () => {
     
-    const huge = `1. e4 e5 ${'2. Nf3 Nc6 '.repeat(COURSE_PGN_MAX_CHARS)}`;
+    const huge = `1. e4 e5 ${'2. Nf3 Nc6 '.repeat(CATALOG_PGN_MAX_CHARS)}`;
 
     
-    expect(huge.length).toBeGreaterThan(COURSE_PGN_MAX_CHARS);
+    expect(huge.length).toBeGreaterThan(CATALOG_PGN_MAX_CHARS);
     expect(courseLine({ pgn: huge }, 'WHITE')).toBeNull();
     expect(courseLine({ pgn: '1. e4 e5 2. Nf3 Nc6' }, 'WHITE')).not.toBeNull();
   });

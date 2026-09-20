@@ -1,5 +1,4 @@
 import { request } from '@/lib/api';
-import type { SolutionTree } from '@/api/session';
 
 
 
@@ -108,7 +107,7 @@ export interface Idea {
   body: string;
   authorName: string;
   fen: string;
-  solution: SolutionTree;
+  pgn: string;
   status: string;
 }
 
@@ -125,8 +124,7 @@ export interface MasterGameSummary {
 export interface MasterGame extends MasterGameSummary {
   style?: string | null;
   fen: string;
-  solution: SolutionTree;
-  pgn?: string | null;
+  pgn: string;
 }
 
 export const catalogApi = {

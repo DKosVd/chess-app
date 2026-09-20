@@ -1,7 +1,7 @@
 import type { CourseVariation } from '@/api/catalog';
 import { turnOf, normalizeFen, type Side } from '@/features/board/chess-utils';
 import { parsePgn } from '@/lib/pgn';
-import { COURSE_PGN_MAX_CHARS } from './constants';
+import { CATALOG_PGN_MAX_CHARS } from './constants';
 
 
 export interface CoursePly {
@@ -20,7 +20,7 @@ export interface CourseLine {
 }
 
 
-function withStartTag(pgn: string, fen: string | null | undefined): string {
+export function withStartTag(pgn: string, fen: string | null | undefined): string {
   const explicit = fen ? normalizeFen(fen) : null;
   if (!explicit || /\[FEN\s+"/.test(pgn)) return pgn;
   return `[FEN "${explicit}"]\n\n${pgn}`;
@@ -41,7 +41,7 @@ export function courseLine(
   const pgn = variation.pgn?.trim();
   if (!pgn) return null;
   
-  if (pgn.length > COURSE_PGN_MAX_CHARS) return null;
+  if (pgn.length > CATALOG_PGN_MAX_CHARS) return null;
 
   const parsed = parsePgn(withStartTag(pgn, variation.fen));
   if (!parsed.ok) return null;

@@ -58,7 +58,7 @@
    не помечают — **ключевые — все ходы стороны ученика** (её задаёт цвет курса;
    для «оба цвета» — сторона хода в старте), чужие ходы тренажёр играет сам.
    Сервер ходы не проверяет — сверка на клиенте. Линия без ходов, с битым PGN
-   или длиннее `COURSE_PGN_MAX_CHARS = 50 000` (разбор синхронный, в рендере)
+   или длиннее `CATALOG_PGN_MAX_CHARS = 50 000` (разбор синхронный, в рендере)
    не роняет экран: `STR.course.noLine` + выход к списку вместо доски.
 3. **Главы — саммари, линии — по требованию.** `GET /catalog/courses/{id}` отдаёт
    главы без `pgn` (только заголовок, описание и число линий), а линии главы
@@ -74,8 +74,12 @@
    число (в моках процент карточки берётся из прогресса страницы).
 6. **Идея дня без публикации — это 404, а не сбой**: показываем спокойный текст
    и отправляем в архив.
-7. **Каталог — дерево, а не тактика** (`isDecisionPoint = false`): партии и идеи
-   листаются как PGN, ходы не «угадываются».
+7. **Каталог — дерево, а не тактика**: идея дня, архив и мастер-партии приходят как
+   `pgn` + `fen`, и линию для листания собирает клиент
+   (`features/catalog/tree-line.ts` → `viewTreeFromPgn`) — ходы обеих сторон
+   становятся узлами, саб-линии PGN — боковыми ветками, а `isDecisionPoint`
+   везде `false`: ходы листают, а не «угадывают». Линии нет (пустой или битый
+   дамп) — не пустой просмотрщик, а `STR.treeViewer.noLine` с выходом к списку.
 8. **Движка в каталоге нет**: разбор — только в `/analysis` (переход по кнопке).
 9. **Список курсов пагинируется** (`CourseCardPage`): клиент просит
    `COURSE_PAGE_SIZE` карточек за страницу и считает `totalPages` от `pageSize`
@@ -93,8 +97,8 @@
 | Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn` (`POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт) |
 | Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`; ручка сверки — `GET /catalog/courses/{id}/progress` |
-| Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` |
-| Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` |
+| Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/tree-line.ts` |
+| Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
 | Лимиты FREE | `features/catalog/constants.ts` |
 
 ## Тесты
@@ -113,6 +117,8 @@
 | Пустая страница у FREE: свой текст («курсов твоего тарифа нет»), пагинация остаётся | integration | `catalog-pagination.integration.test.tsx` |
 | Идея дня: 404 → «на сегодня идеи нет» + переход в архив | integration | `catalog-ideas.integration.test.tsx` |
 | Просмотр идеи: дерево листается (главная линия + боковые варианты) | integration | `catalog-ideas.integration.test.tsx` |
+| Запись без разобранных ходов: «листать нечего» + выход к списку | integration | `catalog-ideas.integration.test.tsx` |
+| Линия просмотра из `pgn`: ходы обеих сторон — узлы, саб-линии — боковые ветки, старт из тега/`fen`, мусор → `null` | unit | `tree-line.test.ts` |
 | Просмотр партии: листание главной линии и боковые варианты | integration | `catalog-ideas.integration.test.tsx` |
 | MoveTrainer: ключевые ходы спрашиваются, чужие играются, ошибка не двигает позицию | integration | `move-trainer.integration.test.tsx` |
 | Линия из `pgn`: старт (тег `[FEN]`/`fen`/начало), сторона ученика, ключевые — ходы своей стороны, битый PGN → `null` | unit | `course-line.test.ts` |

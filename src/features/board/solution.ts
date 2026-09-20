@@ -139,6 +139,44 @@ export function solutionFromPgn(pgn: string, sideToMove?: Side): SolutionLine | 
 }
 
 
+export function viewTreeFromPgn(pgn: string): SolutionLine | null {
+  const parsed = parsePgn(pgn);
+  if (!parsed.ok) return null;
+
+  
+  const seq = { value: 0 };
+  const rootChildren = viewLevel(parsed.value.nodes, seq);
+  if (rootChildren.length === 0) return null;
+  return { fen: parsed.value.startFen, tree: { rootChildren } };
+}
+
+
+function viewLevel(nodes: readonly PgnMove[], seq: { value: number }): SolutionNode[] {
+  const head = nodes[0];
+  if (!head) return [];
+  const main = viewNode(head, viewLevel(nodes.slice(1), seq), seq);
+  
+  const sides = head.variations.map((line) =>
+    viewNode(line[0]!, viewLevel(line.slice(1), seq), seq),
+  );
+  return [main, ...sides];
+}
+
+
+function viewNode(node: PgnMove, children: SolutionNode[], seq: { value: number }): SolutionNode {
+  seq.value += 1;
+  return {
+    id: `v${seq.value}`,
+    uciMove: node.uci,
+    san: node.san,
+    acceptedAlternatives: [],
+    isDecisionPoint: false,
+    replyUci: null,
+    children,
+  };
+}
+
+
 export function solutionFromUci(
   fen: string,
   moves: string,

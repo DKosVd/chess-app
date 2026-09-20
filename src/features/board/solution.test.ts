@@ -6,6 +6,7 @@ import {
   sameUciMove,
   solutionFromPgn,
   solutionFromUci,
+  viewTreeFromPgn,
   type SolutionLine,
   type SolutionNode,
 } from './solution';
@@ -143,6 +144,53 @@ describe('Решение из PGN', () => {
     expect(solutionFromPgn('')).toBeNull();
     expect(solutionFromPgn('1. e4 e5 e5')).toBeNull();
     expect(solutionFromPgn('1. e4', 'b')).toBeNull();
+  });
+});
+
+describe('Дерево просмотра из PGN (идея, партия)', () => {
+  it('ходы обеих сторон — узлы, точки решения не выставляются', () => {
+    
+    const line = lineOf(viewTreeFromPgn('1. e4 e5 2. Nf3'));
+
+    
+    expect(chainOf(line.tree).map((node) => node.uci)).toEqual(['e2e4', 'e7e5', 'g1f3']);
+    expect(chainOf(line.tree).every((node) => node.reply === null)).toBe(true);
+    expect(nodesOf(line.tree).some((node) => node.isDecisionPoint)).toBe(false);
+  });
+
+  it('саб-линия становится боковой веткой того же хода', () => {
+    
+    const line = lineOf(viewTreeFromPgn('1. e4 (1. d4 d5) e5 2. Nf3'));
+
+    
+    const [main, side] = line.tree.rootChildren;
+    expect(main?.uciMove).toBe('e2e4');
+    expect(side?.uciMove).toBe('d2d4');
+    expect(side?.children?.map((node) => node.uciMove)).toEqual(['d7d5']);
+    
+    expect(main?.children?.map((node) => node.uciMove)).toEqual(['e7e5']);
+  });
+
+  it('id узлов уникальны — они идут в ключи списков', () => {
+    
+    const line = lineOf(viewTreeFromPgn('1. e4 (1. d4) e5 (1... c5) 2. Nf3'));
+    const ids = nodesOf(line.tree).map((node) => node.id);
+
+    
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('старт берётся из тега FEN, а мусор и пустой текст дают null', () => {
+    
+    const line = viewTreeFromPgn('[FEN "8/8/8/8/8/8/8/k6K b - - 0 1"]\n\n1... Kb1');
+
+    
+    expect(line?.fen).toBe('8/8/8/8/8/8/8/k6K b - - 0 1');
+    expect(line?.tree.rootChildren[0]?.uciMove).toBe('a1b1');
+    expect(viewTreeFromPgn('')).toBeNull();
+    expect(viewTreeFromPgn('это не шахматы')).toBeNull();
+    
+    expect(viewTreeFromPgn('[Event "Пустая партия"]')).toBeNull();
   });
 });
 
