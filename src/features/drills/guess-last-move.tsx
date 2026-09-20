@@ -6,11 +6,11 @@ import type { GuessMoveRecord } from './guess-moves';
 
 export function GuessLastMove({
   record,
-  stale = false,
+  phase = null,
 }: {
   record: GuessMoveRecord;
   
-  stale?: boolean;
+  phase?: 'analyzing' | 'showing' | null;
 }) {
   return (
     <div
@@ -19,7 +19,7 @@ export function GuessLastMove({
         record.same ? MOVE_QUALITY_TONE_CLASS.success : 'border-border bg-surface-2',
       )}
     >
-      {stale ? <span className="text-xs text-ink-3">{STR.drills.guessPreviousMove}</span> : null}
+      {phase ? <span className="text-xs text-ink-3">{STR.drills.guessPreviousMove}</span> : null}
       <dl className="flex flex-col gap-0.5">
         <MoveLine label={STR.drills.guessLastMoveTitle} san={record.userSan} />
         <MoveLine label={STR.drills.guessMasterMove} san={record.playerSan} />
@@ -34,7 +34,11 @@ export function GuessLastMove({
           {STR.drills.guessMatch}
         </span>
       ) : null}
-      {stale ? <span className="text-xs text-ink-3">{STR.drills.guessAnalyzing}</span> : null}
+      {phase ? (
+        <span className="text-xs text-ink-3">
+          {phase === 'showing' ? STR.drills.guessShowing : STR.drills.guessAnalyzing}
+        </span>
+      ) : null}
     </div>
   );
 }

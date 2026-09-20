@@ -209,7 +209,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         
         
         key={animation.positionKey}
-        style={animation.positionKeyStyle}
       >
         <BoardSurface options={options} />
       </div>

@@ -151,6 +151,68 @@ describe('Доска: владелец позиции', () => {
   });
 });
 
+describe('Доска: откат хода (revert)', () => {
+  it('возвращает позицию обратным ходом, а не подменой FEN', () => {
+    
+    const { result } = renderHook(() => useChessGame(START));
+    act(() => result.current.play('e2e4'));
+    const afterE4 = result.current.fen;
+    act(() => result.current.play('e7e5'));
+
+    
+    let undone = false;
+    act(() => {
+      undone = result.current.revert();
+    });
+
+    
+    expect(undone).toBe(true);
+    expect(result.current.fen).toBe(afterE4);
+    expect(result.current.currentSans()).toEqual(['e4']);
+    expect(result.current.turn).toBe('b');
+    
+    expect(result.current.pieceAt('e7')).toEqual({ type: 'p', color: 'b' });
+    expect(result.current.pieceAt('e5')).toBeNull();
+  });
+
+  it('откатывать нечего — позиция стоит, откат не засчитан', () => {
+    
+    const { result } = renderHook(() => useChessGame(START));
+
+    
+    let undone = true;
+    act(() => {
+      undone = result.current.revert();
+    });
+
+    
+    expect(undone).toBe(false);
+    expect(result.current.fen).toBe(START);
+    expect(result.current.currentSans()).toEqual([]);
+  });
+
+  it('откат отменяет запланированный ответ соперника', () => {
+    
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useChessGame(START));
+    act(() => result.current.play('e2e4'));
+    act(() => result.current.playSequence(['e7e5'], 220));
+
+    
+    act(() => {
+      result.current.revert();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    
+    expect(result.current.currentSans()).toEqual([]);
+    expect(result.current.fen).toBe(START);
+    vi.useRealTimers();
+  });
+});
+
 describe('Доска: отложенные авто-ответы (playSequence)', () => {
   it('играет ходы по очереди с паузой и сообщает о конце цепочки', () => {
     

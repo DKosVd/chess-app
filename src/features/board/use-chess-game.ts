@@ -27,6 +27,8 @@ export interface UseChessGameResult {
   
   truncateTo: (plies: number) => void;
   
+  revert: () => boolean;
+  
   playSequence: (ucis: readonly string[], gapMs: number, onDone?: () => void) => void;
   
   cancelSequence: () => void;
@@ -167,6 +169,16 @@ export function useChessGame(
     [cancelSequence],
   );
 
+  
+  const revert = useCallback((): boolean => {
+    cancelSequence();
+    const game = gameRef.current;
+    if (!game || game.history().length === 0) return false;
+    if (!game.undo()) return false;
+    setFen(game.fen());
+    return true;
+  }, [cancelSequence]);
+
   const legalTargetsFrom = useCallback((from: string): string[] => {
     const game = gameRef.current;
     if (!game) return [];
@@ -205,6 +217,7 @@ export function useChessGame(
       setPosition,
       setLine,
       truncateTo,
+      revert,
       playSequence,
       cancelSequence,
       legalTargetsFrom,
@@ -222,6 +235,7 @@ export function useChessGame(
       setPosition,
       setLine,
       truncateTo,
+      revert,
       playSequence,
       cancelSequence,
       legalTargetsFrom,

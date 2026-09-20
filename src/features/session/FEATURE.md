@@ -128,7 +128,7 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
 | Нелегальный ход и бросок на свою клетку — не ход и не ошибка игрока | unit | `use-board-input.test.tsx` |
 | Подсказки: все фигуры с верным ходом, сброс после хода, флаги в попытке | unit + integration | `position-solver.test.tsx`, `session-solve.integration.test.tsx` |
 | Доска открывается стороной задачи (ход чёрных — чёрные снизу), переворот — локальный | integration | `position-board-orientation.test.tsx` |
-| Анимации: съеденная фигура гаснет, другая позиция — мягкое появление вместо перелёта | unit + dom | `chess-utils.test.ts` (`moveBetween`), `interactive-board.test.tsx` |
+| Анимации: съеденная фигура гаснет, обратный ход едет назад, другая позиция — пересборка без проявления | unit + dom | `chess-utils.test.ts` (`moveBetween`), `use-chess-game.test.tsx` (`revert`), `interactive-board.test.tsx` |
 | Пропуск уходит сам, решение ждёт «Дальше», дублей попыток нет | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
 | Чей ход: полоса над доской видна, пока задача открыта, и гаснет после решения | integration + unit | `session-solve.integration.test.tsx`, `turn-hint.test.tsx` |
 | История ходов: пары, подсветка последнего хода, прокрутка вместо растягивания | unit | `move-history-panel.test.tsx` |

@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { Chess } from 'chess.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { DEMO_DRILLS } from '@/mocks/data/drills';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -85,9 +86,37 @@ function counterText(label: string): string {
   return card.textContent ?? '';
 }
 
+
+function pieceOn(square: string): boolean {
+  return document.querySelector(`[data-square="${square}"] [data-piece]`) !== null;
+}
+
+
+function boardLayer(): HTMLElement {
+  const layer = document.querySelector('[data-board]')?.firstElementChild;
+  if (!(layer instanceof HTMLElement)) throw new Error('Внутреннего слоя доски нет');
+  return layer;
+}
+
+
+function squareLayer(square: string): HTMLElement {
+  const cell = document.querySelector(`[data-square="${square}"]`);
+  const layers = cell?.querySelectorAll(':scope > div');
+  const layer = layers?.[layers.length - 1];
+  if (!(layer instanceof HTMLElement)) throw new Error(`Слоя стилей нет на клетке ${square}`);
+  return layer;
+}
+
 afterEach(() => {
   vi.useRealTimers();
 });
+
+
+const OTHER_WHITE_MOVES: SquareMove[] = [
+  { from: 'd2', to: 'd4' },
+  { from: 'g1', to: 'f3' },
+  { from: 'c2', to: 'c4' },
+];
 
 describe('Дриллы: GUESS — ходы мастера', () => {
   it('играет партию по линии, считает счётчики и отправляет итог', async () => {
@@ -115,6 +144,69 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(screen.getByText(STR.drills.guessSummaryTitle)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.guessRatingTitle)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.guessMovesTitle)).toBeInTheDocument();
+  });
+
+  it('неверный ход откатывается назад, а ход мастера приходит следующим кадром', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await screen.findByText(STR.drills.guessHint);
+    const first = movesOf(guessPgn(), 'w')[0];
+    const wrong = OTHER_WHITE_MOVES.find(
+      (move) => move.from !== first.from || move.to !== first.to,
+    );
+    if (!wrong) throw new Error('Нет неверного хода для проверки');
+
+    
+    vi.useFakeTimers();
+    boardLayer().dataset.probe = 'партия';
+    playMove(wrong);
+
+    
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(BOARD_ANIMATION_MS + 20);
+    });
+
+    
+    expect(pieceOn(wrong.to)).toBe(true);
+
+    
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS);
+    });
+
+    
+    expect(boardLayer().dataset.probe).toBe('партия');
+    
+    
+    expect(pieceOn(first.to)).toBe(false);
+    
+    expect(screen.getByText(STR.drills.guessShowing)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.guessAnalyzing)).not.toBeInTheDocument();
+
+    
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(BOARD_ANIMATION_MS + 20);
+    });
+
+    
+    expect(pieceOn(wrong.from)).toBe(true);
+    expect(pieceOn(wrong.to)).toBe(false);
+
+    
+    
+    
+    fireEvent.click(document.querySelector('[data-square="d2"]') as HTMLElement);
+    expect(squareLayer('d2').getAttribute('style') ?? '').not.toContain('background-color');
+    expect(squareLayer('d4').getAttribute('style') ?? '').not.toContain('background');
+
+    
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS + BOARD_ANIMATION_MS + 20);
+    });
+
+    
+    expect(pieceOn(first.to)).toBe(true);
+    vi.useRealTimers();
   });
 
   it('«К следующей партии» без ходов не показывает нулевой итог, а берёт следующую', async () => {

@@ -149,7 +149,8 @@ describe('Доска: рисование правой кнопкой', () => {
   });
 });
 
- function boardLayer(): HTMLElement {
+
+function boardLayer(): HTMLElement {
   const board = document.querySelector<HTMLElement>('[data-board]');
   const layer = board?.firstElementChild;
   if (!(layer instanceof HTMLElement)) throw new Error('Внутреннего слоя доски нет');
@@ -226,17 +227,22 @@ describe('Доска: анимации движения фигур', () => {
     expect(squareLayer('e2').style.opacity).toBe('');
   });
 
-  it('переход к другой позиции — мягкое появление, а не перелёт фигур', () => {
+  it('переход к другой позиции собирает доску заново — без перелёта фигур и вспышки', () => {
     
     const { rerender } = render(<InteractiveBoard fen={START_FEN} />);
+    boardLayer().dataset.probe = 'открыта';
     expect(boardLayer().style.animation).toBe('');
 
     
     rerender(<InteractiveBoard fen="7k/5Q2/6K1/8/8/8/8/8 w - - 0 1" />);
 
     
-    expect(boardLayer().style.animation).toContain('board-in');
     
+    expect(boardLayer().dataset.probe).toBeUndefined();
+
+    
+    
+    expect(boardLayer().style.animation).toBe('');
     expect(squareLayer('f7').querySelector('[data-piece]')).not.toBeNull();
   });
 

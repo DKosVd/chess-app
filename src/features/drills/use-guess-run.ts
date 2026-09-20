@@ -31,7 +31,7 @@ function beat(): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, GUESS_BEAT_MS));
 }
 
-export type GuessStatus = 'ready' | 'analyzing' | 'finished' | 'unsupported' | 'empty';
+export type GuessStatus = 'ready' | 'analyzing' | 'showing' | 'finished' | 'unsupported' | 'empty';
 
 export interface GuessRun {
   fen: string;
@@ -206,10 +206,21 @@ export function useGuessRun(
         };
 
         
+        
+        
+        
+        
+        
+        
+        if (!same || reply) setStatus('showing');
         if (!same) {
           await beat();
           if (runIdRef.current !== runId) return;
-          game.setPosition(beforeFen);
+          
+          
+          game.revert();
+          await beat();
+          if (runIdRef.current !== runId) return;
           game.play(ply.uci);
         }
         if (reply) {
@@ -294,7 +305,10 @@ export function useGuessRun(
       } catch (error: unknown) {
         if (runIdRef.current !== runId) return;
         
-        game.setPosition(beforeFen);
+        
+        
+        
+        game.revert();
         if (error instanceof EngineUnsupportedError) {
           setStatus('unsupported');
           return;

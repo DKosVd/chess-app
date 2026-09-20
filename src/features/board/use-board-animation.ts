@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { moveBetween } from './chess-utils';
-import { BOARD_ANIMATION_MS, BOARD_IN_ANIMATION, CAPTURE_FADE_OPACITY } from './constants';
+import { BOARD_ANIMATION_MS, CAPTURE_FADE_OPACITY } from './constants';
 import { useReducedMotion } from './use-reduced-motion';
 
 
@@ -9,8 +9,6 @@ export interface BoardAnimation {
   captureFade: CaptureFade;
   
   positionKey: number;
-  
-  positionKeyStyle: CSSProperties | undefined;
   
   viaDrag: React.RefObject<boolean>;
 }
@@ -65,7 +63,7 @@ export function useBoardAnimation(fen: string): BoardAnimation {
     setState({ fen, captureFade: NO_FADE });
     
     
-    if (!move && !reduced) setPositionKey((key) => key + 1);
+    if (!move) setPositionKey((key) => key + 1);
     return undefined;
   }, [fen, reduced]);
 
@@ -76,7 +74,6 @@ export function useBoardAnimation(fen: string): BoardAnimation {
   return {
     captureFade,
     positionKey,
-    positionKeyStyle: positionKey === 0 ? undefined : { animation: BOARD_IN_ANIMATION },
     viaDrag,
   };
 }

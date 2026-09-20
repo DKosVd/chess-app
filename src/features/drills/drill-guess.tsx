@@ -62,6 +62,10 @@ function DrillGuessBody({
 
   const finished = run.status === 'finished';
   
+  const phase = run.status === 'analyzing' || run.status === 'showing' ? run.status : null;
+  
+  const busy = phase !== null;
+  
   const skipped = finished && run.counters.movesPlayed === 0;
 
   useEffect(() => {
@@ -85,12 +89,12 @@ function DrillGuessBody({
               squareStyles={run.squareStyles}
               look={look}
               showNotation={prefs.showNotation}
-              onPieceDrop={run.makeDrop}
-              onSquareClick={run.selectSquare}
+              onPieceDrop={busy ? undefined : run.makeDrop}
+              onSquareClick={busy ? undefined : run.selectSquare}
             />
-            {run.status === 'analyzing' ? (
+            {phase ? (
               <p role="status" className="text-sm text-ink-2">
-                {STR.drills.guessAnalyzing}
+                {phase === 'showing' ? STR.drills.guessShowing : STR.drills.guessAnalyzing}
               </p>
             ) : null}
             {run.failed ? (
@@ -125,7 +129,7 @@ function DrillGuessBody({
             </p>
             
             {run.lastMove && !finished ? (
-              <GuessLastMove record={run.lastMove} stale={run.status !== 'ready'} />
+              <GuessLastMove record={run.lastMove} phase={phase} />
             ) : null}
             {finished && !skipped ? (
               <>
