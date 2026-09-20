@@ -12,8 +12,9 @@ import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { drillKindHref } from '@/features/drills/constants';
-import { REVIEW_BADGE_TONE, REVIEW_FILTERS, reviewPositionHref } from '@/features/review/constants';
-import { reviewBadge, type ReviewBadge } from '@/features/review/review-badge';
+import { REVIEW_FILTERS, reviewPositionHref } from '@/features/review/constants';
+import { ReviewBadgeChip } from '@/features/review/review-badge-chip';
+import { reviewBadge } from '@/features/review/review-badge';
 import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
 import { useReviewSummary, type ReviewSummaryRow } from '@/features/review/use-review-summary';
 import { cn } from '@/lib/cn';
@@ -82,20 +83,6 @@ function ReviewBoardThumb({ svg, topic }: { svg?: string; topic: string }) {
       loading="lazy"
       className="hidden h-12 w-12 shrink-0 rounded-sm ring-1 ring-border sm:block"
     />
-  );
-}
-
-
-function ReviewBadgeChip({ badge }: { badge: ReviewBadge }) {
-  return (
-    <span
-      className={cn(
-        'self-start rounded-md border px-2 py-0.5 text-xs font-medium',
-        REVIEW_BADGE_TONE[badge],
-      )}
-    >
-      {STR.review.badge[badge]}
-    </span>
   );
 }
 

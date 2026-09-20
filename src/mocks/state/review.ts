@@ -1,6 +1,7 @@
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { fenToBoardSvg } from '@/lib/fen-svg';
+import type { LearningQueueItem } from '@/api/progress';
 import type { DrillItem, DrillKind } from '@/api/drills';
 import type { ReviewCounts, ReviewFilter, ReviewItem, ReviewStatus } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
@@ -108,6 +109,8 @@ const DRILL_LOG_TOPIC: Partial<Record<DrillKind, string>> = {
 function seedReviewStore(): void {
   reviewStore[LITE_ID] = liteProfile();
   reviewStore[PRO_ID] = proProfile();
+  syncReviewCounts(LITE_ID);
+  syncReviewCounts(PRO_ID);
 }
 
 seedReviewStore();
@@ -243,8 +246,28 @@ function duePositionIds(records: UserReviews): string[] {
 }
 
 
+export function learningQueueFor(userId: string): LearningQueueItem[] {
+  const records = recordsFor(userId);
+  return DEMO_POSITION_IDS.flatMap((positionId) => {
+    const rec = records[positionId];
+    if (!rec || (rec.reviewStatus !== 'DUE' && rec.reviewStatus !== 'LEARNING')) return [];
+    return [
+      {
+        positionId,
+        reviewStatus: rec.reviewStatus,
+        playNow: playNowFor(rec),
+        nextReviewAt: rec.nextReviewAt,
+        failures: rec.failures,
+        independentSolves: rec.independentSolves,
+        hintsUsed: rec.hintsUsed,
+      },
+    ];
+  });
+}
+
+
 function syncReviewCounts(userId: string): void {
-  setReviewCounts(userId, reviewCounts(userId));
+  setReviewCounts(userId, reviewCounts(userId), learningQueueFor(userId));
 }
 
 

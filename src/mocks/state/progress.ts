@@ -1,4 +1,4 @@
-import type { DailyRatingChange, ProgressSnapshot } from '@/api/progress';
+import type { DailyRatingChange, LearningQueueItem, ProgressSnapshot } from '@/api/progress';
 import type { ReviewCounts } from '@/api/review';
 import type { SessionAttempt } from '@/api/session';
 
@@ -55,6 +55,7 @@ function snapshot(over: Partial<Snapshot> & Pick<Snapshot, 'trainingRating'>): S
     learningPlayNowCount: 0,
     dueCount: 0,
     learningCount: 0,
+    learningQueue: [],
     ratedPositionsCount: history.length,
     history,
     ...over,
@@ -124,6 +125,7 @@ function fallback(): Snapshot {
     learningPlayNowCount: 0,
     dueCount: 0,
     learningCount: 0,
+    learningQueue: [],
     ratedPositionsCount: 0,
     history: [],
   };
@@ -134,13 +136,18 @@ export function getProgressSnapshot(userId: string | null): Snapshot {
 }
 
 
-export function setReviewCounts(userId: string, counts: ReviewCounts): void {
+export function setReviewCounts(
+  userId: string,
+  counts: ReviewCounts,
+  queue: LearningQueueItem[],
+): void {
   const current = state[userId] ? structuredClone(state[userId]) : fallback();
   current.duePlayNowCount = counts.duePlayNowCount;
   current.learningPlayNowCount = counts.learningPlayNowCount;
   current.dueCount = counts.dueCount;
   current.learningCount = counts.learningCount;
   current.dueReviewCount = counts.duePlayNowCount + counts.learningPlayNowCount;
+  current.learningQueue = queue;
   state[userId] = current;
 }
 

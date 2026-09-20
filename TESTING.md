@@ -53,6 +53,7 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/analysis/eval-cache.ts` | ключ кэша по FEN **и политике поиска**, лимит записей, только `complete` |
 | `features/auth/auth-store.ts` | сессия: `bootstrapAuth` (401 → гость), выход срабатывает при сбое сервера, профиль — отдельный источник |
 | `features/stats/stats-utils.ts` | локальные даты статистики: понедельник недели, короткая дата, дельта со знаком |
+| `features/stats/learning-queue.ts` | очередь повторения из `/progress`: разделение по `playNow` (сервер), порядок разбора `ошибки → подсказки → id`, «не далась» = ошибки + подсказки, пустая очередь — не сбой |
 | `features/stats/rating-chart.tsx` | геометрия графика рейтинга: точки из истории, масштаб без деления на ноль |
 | `features/engine/use-engine-analysis.ts` | анализ по смене FEN: статусы (idle/loading/ready/unsupported/error) и отмена прежнего поиска |
 | `features/profile/profile-store.ts` | снимок профиля: зеркала подтверждённых сервером изменений (тир, настройки, вложенный `puzzles`, оси), без профиля — no-op |

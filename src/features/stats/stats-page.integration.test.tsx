@@ -33,6 +33,7 @@ function progressWith(over: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
     learningPlayNowCount: 0,
     dueCount: 0,
     learningCount: 0,
+    learningQueue: [],
     history: [
       { date: '2026-09-13', ratingBefore: 1488, ratingAfter: 1494, delta: 6, ratedPositions: 4 },
       { date: '2026-09-14', ratingBefore: 1494, ratingAfter: 1500, delta: 6, ratedPositions: 5 },
@@ -53,6 +54,7 @@ function weeklyWith(over: Partial<WeeklyReview> = {}): WeeklyReview {
     ratingBefore: 1488,
     ratingAfter: 1500,
     ratingDelta: 12,
+    reviewPositionIds: [],
     demotionRecommended: true,
     ...over,
   };

@@ -1,4 +1,5 @@
 import type { WeeklyReview } from '@/api/rating';
+import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
 
 
 
@@ -29,6 +30,7 @@ function weekly(demotionRecommended: boolean, over: Partial<WeeklyReview> = {}):
     ratingBefore: 0,
     ratingAfter: 0,
     ratingDelta: 0,
+    reviewPositionIds: [],
     demotionRecommended,
     ...over,
   };
@@ -45,6 +47,8 @@ const SEED_WEEKLY: Record<string, WeeklyReview> = {
     ratingBefore: 1488,
     ratingAfter: 1500,
     ratingDelta: 12,
+    
+    reviewPositionIds: DEMO_POSITION_IDS.slice(0, 2),
     groupCode: 'B',
     recommendedTrainer: 'TACTICS',
   }),
@@ -57,6 +61,7 @@ const SEED_WEEKLY: Record<string, WeeklyReview> = {
     ratingBefore: 1200,
     ratingAfter: 1200,
     ratingDelta: 0,
+    reviewPositionIds: DEMO_POSITION_IDS.slice(0, 1),
     groupCode: 'D',
   }),
   [PRO_ID]: weekly(false, {

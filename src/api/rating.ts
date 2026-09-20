@@ -25,6 +25,8 @@ export interface WeeklyReview {
   
   demotionRecommended?: boolean;
   recommendedTrainer?: string | null;
+  
+  reviewPositionIds: string[];
 }
 
 export const ratingApi = {
