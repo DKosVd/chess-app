@@ -261,20 +261,45 @@ function PositionBoard({
   total,
   onAttempt,
   allowEngine = true,
+  pageMeta,
 }: {
   position: Position;
   index: number;
   total: number;
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
+  
+  pageMeta?: ReactNode;
 }) {
   return (
     <PositionBoardBody
       position={position}
       onAttempt={onAttempt}
       allowEngine={allowEngine}
-      header={<PositionHeader position={position} index={index} total={total} />}
+      header={
+        <PositionBoardHeader position={position} index={index} total={total} pageMeta={pageMeta} />
+      }
     />
+  );
+}
+
+
+function PositionBoardHeader({
+  position,
+  index,
+  total,
+  pageMeta,
+}: {
+  position: Position;
+  index: number;
+  total: number;
+  pageMeta?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      {pageMeta}
+      <PositionHeader position={position} index={index} total={total} />
+    </div>
   );
 }
 
@@ -285,6 +310,7 @@ export function PositionPlayer({
   total,
   onAttempt,
   allowEngine = true,
+  pageMeta,
 }: {
   positionId: string;
   index: number;
@@ -292,6 +318,8 @@ export function PositionPlayer({
   onAttempt: (attempt: SolvedAttempt) => void;
   
   allowEngine?: boolean;
+  
+  pageMeta?: ReactNode;
 }) {
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
@@ -320,6 +348,7 @@ export function PositionPlayer({
       total={total}
       onAttempt={onAttempt}
       allowEngine={allowEngine}
+      pageMeta={pageMeta}
     />
   );
 }

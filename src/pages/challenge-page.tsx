@@ -177,16 +177,11 @@ function PuzzleMeta({
   total: number;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-          {STR.challenge.title}
-        </h2>
-        <span className="figure text-[13px] text-ink-3">
-          {index + 1} {STR.challenge.puzzleOf} {total}
-        </span>
-      </div>
+    <div className="flex flex-col gap-1.5">
+      <PageHeader compact title={STR.challenge.title} description={STR.challenge.lead} />
       <p className="text-[13px] text-ink-3">
+        {index + 1} {STR.challenge.puzzleOf} {total}
+        <span aria-hidden="true"> · </span>
         {STR.challenge.puzzleIdLabel}{' '}
         <span className="font-mono text-ink-2">{puzzle.puzzleId}</span>
         {typeof puzzle.rating === 'number' && (
@@ -584,17 +579,23 @@ function ChallengeBody() {
   
   if (challenge.notFound) {
     return (
-      <p role="status" className="max-w-xl text-sm text-ink-2">
-        {STR.challenge.noneToday}
-      </p>
+      <div className="flex flex-col gap-6">
+        <ChallengeHeader />
+        <p role="status" className="max-w-xl text-sm text-ink-2">
+          {STR.challenge.noneToday}
+        </p>
+      </div>
     );
   }
 
   if (challenge.isError || !challenge.setData) {
     return (
-      <p role="alert" className="max-w-xl text-sm text-miss">
-        {STR.challenge.error}
-      </p>
+      <div className="flex flex-col gap-6">
+        <ChallengeHeader />
+        <p role="alert" className="max-w-xl text-sm text-miss">
+          {STR.challenge.error}
+        </p>
+      </div>
     );
   }
 
@@ -603,24 +604,32 @@ function ChallengeBody() {
     
     if (challenge.total === 0) {
       return (
-        <p role="status" className="max-w-xl text-sm text-ink-2">
-          {STR.challenge.noneToday}
-        </p>
+        <div className="flex flex-col gap-6">
+          <ChallengeHeader />
+          <p role="status" className="max-w-xl text-sm text-ink-2">
+            {STR.challenge.noneToday}
+          </p>
+        </div>
       );
     }
     return (
-      <ReadyPanel
-        count={challenge.total}
-        timeLimit={challenge.timeLimit}
-        onStart={challenge.start}
-        leaderboard={leaderboard.data}
-        leaderboardError={leaderboard.isError}
-        myUserId={userId}
-      />
+      <div className="flex flex-col gap-6">
+        <ChallengeHeader />
+        <ReadyPanel
+          count={challenge.total}
+          timeLimit={challenge.timeLimit}
+          onStart={challenge.start}
+          leaderboard={leaderboard.data}
+          leaderboardError={leaderboard.isError}
+          myUserId={userId}
+        />
+      </div>
     );
   }
 
   if (challenge.phase === 'running') {
+    
+    
     return (
       <RunningPanel
         containerRef={phaseRef}
@@ -639,19 +648,22 @@ function ChallengeBody() {
 
   if (challenge.phase === 'finished') {
     return (
-      <FinishedPanel
-        containerRef={phaseRef}
-        correct={result?.correct ?? challenge.correct}
-        errors={result?.errors ?? challenge.errors}
-        timeSpentSeconds={result?.timeSpentSeconds}
-        reason={challenge.reason}
-        results={challenge.results}
-        notSent={challenge.submitFailed}
-        onRetry={challenge.retrySubmit}
-        leaderboard={leaderboard.data}
-        leaderboardError={leaderboard.isError}
-        myUserId={userId}
-      />
+      <div className="flex flex-col gap-6">
+        <ChallengeHeader />
+        <FinishedPanel
+          containerRef={phaseRef}
+          correct={result?.correct ?? challenge.correct}
+          errors={result?.errors ?? challenge.errors}
+          timeSpentSeconds={result?.timeSpentSeconds}
+          reason={challenge.reason}
+          results={challenge.results}
+          notSent={challenge.submitFailed}
+          onRetry={challenge.retrySubmit}
+          leaderboard={leaderboard.data}
+          leaderboardError={leaderboard.isError}
+          myUserId={userId}
+        />
+      </div>
     );
   }
 
@@ -660,10 +672,5 @@ function ChallengeBody() {
 
 
 export function ChallengePage() {
-  return (
-    <div className="flex flex-col gap-6 py-4 sm:py-6">
-      <ChallengeHeader />
-      <ChallengeBody />
-    </div>
-  );
+  return <ChallengeBody />;
 }

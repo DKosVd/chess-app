@@ -70,8 +70,8 @@ function FavouriteButton({
 }
 
 
-function ReviewHeader() {
-  return <PageHeader title={STR.review.title} description={STR.review.lead} />;
+function ReviewHeader({ compact = false }: { compact?: boolean }) {
+  return <PageHeader compact={compact} title={STR.review.title} description={STR.review.lead} />;
 }
 
 
@@ -375,7 +375,12 @@ function ReviewBody() {
   const userId = user?.id;
 
   if (flow.phase === 'picking') {
-    return <ReviewListPanel userId={userId} onStart={() => void flow.startReview()} />;
+    return (
+      <div className="flex flex-col gap-6">
+        <ReviewHeader />
+        <ReviewListPanel userId={userId} onStart={() => void flow.startReview()} />
+      </div>
+    );
   }
 
   if (flow.phase === 'starting') return <RouteLoading />;
@@ -387,6 +392,8 @@ function ReviewBody() {
         positionId={flow.session.positionIds[flow.index]}
         index={flow.index}
         total={flow.total}
+        
+        pageMeta={<ReviewHeader compact />}
         onAttempt={(attempt) => flow.onAttempt(attempt)}
       />
     );
@@ -394,14 +401,17 @@ function ReviewBody() {
 
   if (flow.phase === 'summary' && flow.session && flow.summary) {
     return (
-      <ReviewSummaryPanel
-        userId={userId}
-        positionIds={flow.session.positionIds}
-        solved={flow.summary.solved}
-        skipped={flow.summary.skipped}
-        total={flow.summary.total}
-        onBackToList={flow.backHome}
-      />
+      <div className="flex flex-col gap-6">
+        <ReviewHeader />
+        <ReviewSummaryPanel
+          userId={userId}
+          positionIds={flow.session.positionIds}
+          solved={flow.summary.solved}
+          skipped={flow.summary.skipped}
+          total={flow.summary.total}
+          onBackToList={flow.backHome}
+        />
+      </div>
     );
   }
 
@@ -410,10 +420,5 @@ function ReviewBody() {
 
 
 export function ReviewPage() {
-  return (
-    <div className="flex flex-col gap-6 py-4 sm:py-6">
-      <ReviewHeader />
-      <ReviewBody />
-    </div>
-  );
+  return <ReviewBody />;
 }

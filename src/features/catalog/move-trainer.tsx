@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { BoardLayout } from '@/features/board/board-layout';
 import { turnOf } from '@/features/board/chess-utils';
 import { InteractiveBoard } from '@/features/board/interactive-board';
@@ -198,22 +197,16 @@ export function MoveTrainer({
   const line = useCourseLine(variation, courseColor);
   const meta = <MoveTrainerMeta variation={variation} pageMeta={pageMeta} />;
 
-  return (
-    <Card className="w-full">
-      <CardContent className="flex flex-col gap-4 pt-6">
-        {line ? (
-          <MoveTrainerBody line={line} onComplete={onComplete} onExit={onExit} header={meta} />
-        ) : (
-          
-          
-          <div className="flex flex-col items-start gap-3">
-            <PositionNotice header={meta} text={STR.course.noLine} />
-            <Button variant="outline" size="sm" type="button" onClick={onExit}>
-              {STR.trainer.backToVariations}
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+  return line ? (
+    <MoveTrainerBody line={line} onComplete={onComplete} onExit={onExit} header={meta} />
+  ) : (
+    
+    
+    <div className="flex flex-col items-start gap-3">
+      <PositionNotice header={meta} text={STR.course.noLine} />
+      <Button variant="outline" size="sm" type="button" onClick={onExit}>
+        {STR.trainer.backToVariations}
+      </Button>
+    </div>
   );
 }

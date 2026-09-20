@@ -1,5 +1,6 @@
 import { Link, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import { ReviewTaskPlayer } from '@/features/review/review-task-player';
 import { usePosition } from '@/features/session/use-position';
@@ -10,14 +11,12 @@ import { STR } from '@/ui/strings';
 
 function ReviewPositionHeader() {
   return (
-    <div className="flex flex-col gap-3">
-      <Link
-        href={ROUTES.review}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
-      >
-        ← {STR.review.toList}
-      </Link>
-    </div>
+    <Link
+      href={ROUTES.review}
+      className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
+    >
+      ← {STR.review.toList}
+    </Link>
   );
 }
 
@@ -47,16 +46,14 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
       position={position}
       
       header={
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
-            {position.questionTitle}
-          </h1>
-          {position.questionDescription && (
-            <p className="text-sm text-ink-2">{position.questionDescription}</p>
-          )}
-          <p className="figure text-[13px] text-ink-3">
-            {position.topic} · {position.category}
-          </p>
+        <div className="flex flex-col gap-3">
+          <ReviewPositionHeader />
+          <PageHeader
+            compact
+            title={position.questionTitle}
+            description={position.questionDescription ?? undefined}
+            meta={`${position.topic} · ${position.category}`}
+          />
         </div>
       }
     />
@@ -69,8 +66,7 @@ export function ReviewPositionPage() {
   const positionId = match ? params?.positionId : undefined;
 
   return (
-    <div className="flex flex-col gap-6 py-4 sm:py-6">
-      <ReviewPositionHeader />
+    <div className="flex flex-col gap-6">
       {positionId ? <ReviewPositionBody positionId={positionId} /> : null}
     </div>
   );

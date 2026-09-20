@@ -414,7 +414,7 @@ function CatalogBody() {
 
 export function CatalogPage() {
   return (
-    <div className="flex flex-col gap-6 py-4 sm:py-6">
+    <div className="flex flex-col gap-6">
       <CatalogHeader />
       <CatalogBody />
     </div>

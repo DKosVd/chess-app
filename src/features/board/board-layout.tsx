@@ -6,11 +6,11 @@ import { cn } from '@/lib/cn';
 
 
 
-const BOARD_COLUMN = 'lg:grid-cols-[min(calc(100dvh_-_9.5rem),calc(100%_-_19.5rem))_18rem]';
+const BOARD_COLUMN = 'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_19.5rem))_18rem]';
 
 
 const BOARD_CELL =
-  'min-w-0 max-w-[min(100%,calc(100dvh-9.5rem))] justify-self-center lg:col-start-1 lg:row-span-2 lg:row-start-1';
+  'min-w-0 max-w-[min(100%,calc(100dvh-3rem))] justify-self-center lg:col-start-1 lg:row-span-2 lg:row-start-1';
 
 
 const SIDE_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1';
@@ -37,7 +37,9 @@ export function BoardLayout({
     <div
       data-play-layout=""
       className={cn(
-        'grid grid-cols-1 items-start gap-4 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-6 lg:justify-center',
+        
+        
+        'grid grid-cols-1 items-start gap-4 lg:min-h-[calc(100dvh-2rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:items-center lg:gap-x-6 lg:justify-center',
         BOARD_COLUMN,
         className,
       )}

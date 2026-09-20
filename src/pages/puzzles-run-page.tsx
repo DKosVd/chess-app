@@ -44,7 +44,7 @@ export function PuzzlesRunPage() {
   const pool = parsePuzzlePool(params?.angle) ?? DEFAULT_PUZZLE_POOL;
 
   return (
-    <div className="flex flex-col gap-6 py-4 sm:py-6">
+    <div className="flex flex-col gap-6">
       <PuzzlesRunBody key={poolKey(pool)} pool={pool} />
     </div>
   );

@@ -154,11 +154,12 @@ function SummaryPanel({
 }
 
 
-function TrainingRoomHeader() {
+function TrainingRoomHeader({ compact = false }: { compact?: boolean }) {
   return (
     
     <PageHeader
-      className="max-w-4xl"
+      className={compact ? undefined : 'max-w-4xl'}
+      compact={compact}
       title={STR.training.title}
       actions={
         <Link href={ROUTES.home} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
@@ -188,6 +189,8 @@ function TrainingHubBody() {
         positionId={flow.session.positionIds[flow.index]}
         index={flow.index}
         total={flow.total}
+        
+        pageMeta={<TrainingRoomHeader compact />}
         onAttempt={(attempt) => flow.onAttempt(attempt)}
       />
     );
@@ -195,22 +198,28 @@ function TrainingHubBody() {
 
   if (flow.phase === 'summary' && flow.summary) {
     return (
-      <SummaryPanel
-        solved={flow.summary.solved}
-        total={flow.summary.total}
-        skipped={flow.summary.skipped}
-      />
+      <div className="flex flex-col gap-6">
+        <TrainingRoomHeader />
+        <SummaryPanel
+          solved={flow.summary.solved}
+          total={flow.summary.total}
+          skipped={flow.summary.skipped}
+        />
+      </div>
     );
   }
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
-      <DrillPanel />
-      <PuzzlesBlock />
-      <PickPanel
-        categories={categories}
-        onStart={(category, volume) => void flow.startTraining(category, volume)}
-      />
+    <div className="flex flex-col gap-6">
+      <TrainingRoomHeader />
+      <div className="flex max-w-4xl flex-col gap-6">
+        <DrillPanel />
+        <PuzzlesBlock />
+        <PickPanel
+          categories={categories}
+          onStart={(category, volume) => void flow.startTraining(category, volume)}
+        />
+      </div>
     </div>
   );
 }
@@ -224,10 +233,5 @@ export function TrainingRoomPage() {
     return <Redirect to={themeId ? themeHref(themeId) : ROUTES.trainingRoom} replace />;
   }
 
-  return (
-    <div className="flex flex-col gap-6">
-      <TrainingRoomHeader />
-      <TrainingHubBody />
-    </div>
-  );
+  return <TrainingHubBody />;
 }

@@ -414,8 +414,10 @@ function CourseBody() {
 
 
 export function CoursePage() {
+  
+  
   return (
-    <div className="flex flex-col gap-6 py-4 sm:py-6">
+    <div className="flex flex-col gap-6">
       <CourseHeader />
       <CourseBody />
     </div>

@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
@@ -28,5 +29,25 @@ describe('Каркас доски: метаинформация рядом с д
     expect(boardCell).not.toBeNull();
     expect(meta).not.toContainElement(boardCell);
     expect(layout).toContainElement(boardCell);
+  });
+
+  it('на прогоне челленджа туда же уходит шапка страницы и сам пазл', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    const meta = document.querySelector<HTMLElement>('[data-play-meta]');
+    expect(meta).not.toBeNull();
+    const heading = await screen.findByRole('heading', {
+      name: STR.challenge.title,
+      level: 1,
+    });
+    expect(meta).toContainElement(heading);
+    expect(meta).toContainElement(screen.getByText(STR.challenge.lead));
+
+    
+    expect(screen.getAllByRole('heading', { name: STR.challenge.title })).toHaveLength(1);
   });
 });
