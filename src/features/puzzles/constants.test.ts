@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   PUZZLE_ANGLES,
   formatRatingDelta,
+  openingLabel,
   parsePuzzleAngle,
   parsePuzzlePool,
   poolKey,
   poolLabel,
   poolRequest,
   puzzleRunHref,
+  themeLabel,
 } from './constants';
 
 
@@ -88,13 +90,28 @@ describe('Константы блока пазлов', () => {
     });
   });
 
-  it('подпись пула из ответа: углы — по-русски, мотив — именем, дебют — читаемо', () => {
+  it('подпись пула из ответа: углы — по-русски, тема — именем, дебют — переводом', () => {
     
     expect(poolLabel('mix')).toBe('Микс');
     expect(poolLabel('t:fork')).toBe('Вилка');
     expect(poolLabel('t:someRareMotif')).toBe('someRareMotif');
-    expect(poolLabel('o:Sicilian_Defense')).toBe('Sicilian Defense');
-    expect(poolLabel('t:fork|o:Sicilian_Defense')).toBe('Вилка · Sicilian Defense');
+    expect(poolLabel('o:Sicilian_Defense')).toBe('Сицилианская защита');
+    expect(poolLabel('o:Some_Rare_Opening')).toBe('Some Rare Opening');
+    expect(poolLabel('t:fork|o:Sicilian_Defense')).toBe('Вилка · Сицилианская защита');
+  });
+
+  it('имена тем и дебютов берутся из локалей, а не из кода', () => {
+    
+    expect(themeLabel('fork')).toBe('Вилка');
+    expect(themeLabel('pin')).toBe('Связка');
+    expect(themeLabel('mateIn2')).toBe('Мат в 2');
+    expect(themeLabel('someRareMotif')).toBe('someRareMotif');
+  });
+
+  it('дебют без перевода показывается читаемым токеном, а не пустой строкой', () => {
+    expect(openingLabel('Italian_Game')).toBe('Итальянская партия');
+    expect(openingLabel('Some_Rare_Opening')).toBe('Some Rare Opening');
+    expect(openingLabel('unknown')).toBe('unknown');
   });
 
   it('рост рейтинга показывается со знаком плюс', () => {

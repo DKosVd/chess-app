@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { PuzzleCatalogEntry } from '@/api/puzzles';
-import { motifLabel, openingLabel } from './motif-names';
+import { openingLabel, themeLabel } from './constants';
 import { puzzleCatalogQueryOptions } from './queries';
 
 
@@ -21,7 +21,7 @@ export function usePuzzleCatalog() {
         ? entries.filter((entry) => match(entry, nameOf(entry.key)))
         : entries.slice(0, VISIBLE_WITHOUT_SEARCH);
     return {
-      themes: keep(query.data?.themes ?? [], motifLabel),
+      themes: keep(query.data?.themes ?? [], themeLabel),
       openings: keep(query.data?.openings ?? [], openingLabel),
     };
   }, [query.data, term]);

@@ -1,7 +1,20 @@
 import type { PuzzleAngle } from '@/api/puzzles';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { motifLabel, openingLabel } from './motif-names';
+
+
+const THEME_NAMES = new Map<string, string>(Object.entries(STR.puzzles.themeNames));
+const OPENING_NAMES = new Map<string, string>(Object.entries(STR.puzzles.openingNames));
+
+
+export function themeLabel(token: string): string {
+  return THEME_NAMES.get(token) ?? token;
+}
+
+
+export function openingLabel(token: string): string {
+  return OPENING_NAMES.get(token) ?? token.replace(/_/g, ' ');
+}
 
 
 export const PUZZLE_ANGLES: readonly PuzzleAngle[] = ['mix', 'endgame'];
@@ -85,7 +98,7 @@ export function poolLabel(poolKeyValue: string): string {
     .map((part) => {
       const angle = parsePuzzleAngle(part);
       if (angle) return STR.puzzles.angleLabels[angle];
-      if (part.startsWith('t:')) return motifLabel(part.slice(2));
+      if (part.startsWith('t:')) return themeLabel(part.slice(2));
       if (part.startsWith('o:')) return openingLabel(part.slice(2));
       return part;
     })

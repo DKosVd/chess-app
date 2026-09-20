@@ -4,8 +4,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import { poolKey, puzzleRunHref, type PuzzlePool } from './constants';
-import { motifLabel, openingLabel } from './motif-names';
+import { poolKey, puzzleRunHref, openingLabel, themeLabel, type PuzzlePool } from './constants';
 import { usePuzzleCatalog } from './use-puzzle-catalog';
 
 
@@ -102,7 +101,7 @@ export function PuzzleCatalogPicker() {
               title={STR.puzzles.motifsGroup}
               kind="theme"
               entries={catalog.themes}
-              nameOf={motifLabel}
+              nameOf={themeLabel}
             />
             <CatalogGroup
               title={STR.puzzles.openingsGroup}
