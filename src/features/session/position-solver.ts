@@ -189,14 +189,15 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
 
   
   
+  
   const squareStyles = useMemo<Record<string, CSSProperties>>(() => {
     const styles: Record<string, CSSProperties> = {};
     for (const square of pieceHint) {
-      styles[square] = { boxShadow: `inset 0 0 0 4px ${HINT.piece}` };
+      styles[square] = { backgroundColor: HINT.piece };
     }
     if (moveHint) {
-      styles[moveHint.slice(0, 2)] = { boxShadow: `inset 0 0 0 4px ${HINT.moveFrom}` };
-      styles[moveHint.slice(2, 4)] = { boxShadow: `inset 0 0 0 4px ${HINT.moveTo}` };
+      styles[moveHint.slice(0, 2)] = { backgroundColor: HINT.moveFrom };
+      styles[moveHint.slice(2, 4)] = { backgroundColor: HINT.moveTo };
     }
     return { ...styles, ...input.squareStyles };
   }, [pieceHint, moveHint, input.squareStyles]);

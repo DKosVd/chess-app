@@ -12,9 +12,9 @@ export function oppositeOrientation(orientation: BoardOrientation): BoardOrienta
 }
 
 
-export function orientationForSide(side: Side, pref: BoardOrientation): BoardOrientation {
+export function orientationForSide(side: Side, flipped: boolean): BoardOrientation {
   const base: BoardOrientation = side === 'b' ? 'black' : 'white';
-  return pref === 'black' ? oppositeOrientation(base) : base;
+  return flipped ? oppositeOrientation(base) : base;
 }
 
 

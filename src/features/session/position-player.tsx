@@ -5,6 +5,7 @@ import { RouteLoading } from '@/components/route-loading';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import type { SolutionLine } from '@/features/board/solution';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
@@ -141,6 +142,8 @@ export function SolutionBoardBody({
   } = usePositionSolve(line, onAttempt, allowEngine);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
+  
+  const flip = useBoardFlip();
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
 
@@ -148,12 +151,13 @@ export function SolutionBoardBody({
     <BoardLayout
       header={header}
       turn={pending ? null : turnOf(fen)}
+      flip={flip}
       board={
         <InteractiveBoard
           fen={fen}
           
           
-          orientation={orientationForSide(turnOf(line.fen), prefs.boardOrientation)}
+          orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
           squareStyles={squareStyles}
           lightSquare={theme.light}
           darkSquare={theme.dark}

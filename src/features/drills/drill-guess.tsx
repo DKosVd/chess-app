@@ -3,6 +3,7 @@ import type { DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -38,7 +39,8 @@ function DrillGuessBody({
   );
 
   const run = useGuessRun(item, handleFinish);
-
+  
+  const flip = useBoardFlip();
   if (run.status === 'unsupported') {
     return (
       <div className="flex flex-col gap-6">
@@ -73,12 +75,13 @@ function DrillGuessBody({
       <BoardLayout
         header={header}
         turn={finished ? null : turnOf(run.fen)}
+        flip={flip}
         board={
           <>
             <InteractiveBoard
               fen={run.fen}
               
-              orientation={orientationForSide(run.playerColor, prefs.boardOrientation)}
+              orientation={orientationForSide(run.playerColor, flip.flipped)}
               squareStyles={run.squareStyles}
               lightSquare={theme.light}
               darkSquare={theme.dark}

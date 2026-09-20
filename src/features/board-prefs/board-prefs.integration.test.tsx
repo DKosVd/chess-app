@@ -50,7 +50,8 @@ const otherTheme: BoardThemeId = seeded.themeId === 'amber' ? 'emerald' : 'amber
 
 async function openSettings() {
   await renderApp(ROUTES.settings);
-  await screen.findByText(STR.settings.previewTitle);
+  
+  await screen.findByText(STR.settings.themeTitle);
 }
 
 describe('Настройки доски: применение', () => {
@@ -76,7 +77,7 @@ describe('Настройки доски: применение', () => {
     setBoardSettings(PERSONAS.lite.userId, {
       boardTheme: BOARD_THEME_NUMBER[otherTheme],
       pieceSet: 1,
-      flipBoard: true,
+      flipBoard: false,
       showCoordinates: false,
     });
 
@@ -86,7 +87,6 @@ describe('Настройки доски: применение', () => {
 
     
     await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(BOARD_THEMES[otherTheme].dark)));
-    expect(firstSquare()).toBe('h1');
     expect(notationLabels()).toHaveLength(0);
   });
 });
@@ -98,7 +98,6 @@ describe('Настройки доски: сохранение', () => {
 
     
     fireEvent.click(themeButton(otherTheme));
-    fireEvent.click(screen.getByRole('button', { name: STR.settings.flipBlack }));
     
     fireEvent.click(screen.getByRole('checkbox', { name: new RegExp(STR.settings.notationTitle) }));
 
@@ -107,7 +106,7 @@ describe('Настройки доски: сохранение', () => {
       expect(boardSettingsToPrefs(boardSettingsOf(PERSONAS.lite.userId))).toEqual({
         themeId: otherTheme,
         showNotation: false,
-        boardOrientation: 'black',
+        boardOrientation: seeded.boardOrientation,
       }),
     );
 
@@ -118,16 +117,27 @@ describe('Настройки доски: сохранение', () => {
 
     
     expect(themeButton(otherTheme)).toHaveAttribute('aria-pressed', 'true');
-    expect(firstSquare()).toBe('h1');
     expect(notationLabels()).toHaveLength(0);
     expect(localStorage.length).toBe(0);
+  });
 
+  it('переворот доски из меню — только эта доска и не трогает профиль', async () => {
     
-    fireEvent.click(screen.getByRole('button', { name: STR.settings.flipWhite }));
-
-    
-    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).flipBoard).toBe(false));
+    await openSettings();
     expect(firstSquare()).toBe('a8');
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
+    fireEvent.click(await screen.findByRole('button', { name: STR.board.flip }));
+
+    
+    await waitFor(() => expect(firstSquare()).toBe('h1'));
+    
+    await waitFor(() =>
+      expect(boardSettingsOf(PERSONAS.lite.userId).flipBoard).toBe(
+        seeded.boardOrientation === 'black',
+      ),
+    );
   });
 
   it('неудачное сохранение возвращает серверное значение', async () => {

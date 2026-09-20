@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it, vi } from 'vitest';
 import type { SolutionLine } from '@/features/board/solution';
+import { HINT } from '@/features/board/constants';
 import { usePositionSolver } from './position-solver';
 
 
@@ -149,7 +150,7 @@ describe('Сессия: решение по дереву', () => {
     });
   });
 
-  it('подсказка «фигура» показывает все фигуры с верным ходом', () => {
+  it('подсказка «фигура» показывает все фигуры с верным ходом — заливкой клетки', () => {
     
     const { result } = solverOf();
 
@@ -160,6 +161,26 @@ describe('Сессия: решение по дереву', () => {
 
     
     expect(result.current.pieceHint).toEqual(['d2', 'e2']);
+
+    
+    
+    expect(result.current.squareStyles.d2?.backgroundColor).toBe(HINT.piece);
+    expect(result.current.squareStyles.e2?.backgroundColor).toBe(HINT.piece);
+    expect(result.current.squareStyles.e2?.boxShadow).toBeUndefined();
+  });
+
+  it('«показать ход» заливает клетки хода: откуда и куда', () => {
+    
+    const { result } = solverOf();
+
+    
+    act(() => {
+      result.current.hintMove();
+    });
+
+    
+    expect(result.current.squareStyles.e2?.backgroundColor).toBe(HINT.moveFrom);
+    expect(result.current.squareStyles.e4?.backgroundColor).toBe(HINT.moveTo);
   });
 
   it('после хода подсказки сбрасываются — и их можно спросить снова', () => {

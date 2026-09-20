@@ -3,6 +3,7 @@ import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -109,6 +110,8 @@ function MoveTrainerBody({
   const trainer = useMoveTrainer(line, onComplete);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
+  
+  const flip = useBoardFlip();
 
   const running = trainer.phase === 'running';
   const result = trainer.result ?? NO_MISTAKES;
@@ -117,11 +120,12 @@ function MoveTrainerBody({
     <BoardLayout
       header={header}
       turn={running ? turnOf(trainer.fen) : null}
+      flip={flip}
       board={
         <InteractiveBoard
           fen={trainer.fen}
           
-          orientation={orientationForSide(trainer.userColor, prefs.boardOrientation)}
+          orientation={orientationForSide(trainer.userColor, flip.flipped)}
           squareStyles={trainer.squareStyles}
           lightSquare={theme.light}
           darkSquare={theme.dark}

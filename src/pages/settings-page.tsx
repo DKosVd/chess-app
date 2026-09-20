@@ -1,6 +1,7 @@
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { useBoardFlip } from '@/features/board/use-board-flip';
 import { BOARD_THEMES, type BoardThemeId } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { PageHeader } from '@/components/ui/page-header';
@@ -85,91 +86,56 @@ function ToggleRow({
 function SettingsBody() {
   const { prefs, setPrefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
+  const flip = useBoardFlip();
 
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <Card>
-        <CardHeader>
-          <CardTitle>{STR.settings.previewTitle}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <InteractiveBoard
-            fen={PREVIEW_FEN}
-            orientation={prefs.boardOrientation}
-            lightSquare={theme.light}
-            darkSquare={theme.dark}
-            showNotation={prefs.showNotation}
-          />
-        </CardContent>
-      </Card>
+    <BoardLayout
+      header={<SettingsHeader />}
+      turn={null}
+      flip={flip}
+      board={
+        <InteractiveBoard
+          fen={PREVIEW_FEN}
+          orientation={flip.flipped ? 'black' : 'white'}
+          lightSquare={theme.light}
+          darkSquare={theme.dark}
+          showNotation={prefs.showNotation}
+        />
+      }
+      panel={
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>{STR.settings.themeTitle}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-2 text-xs text-ink-3">{STR.settings.themeHint}</p>
+              <ThemePicker active={prefs.themeId} onChange={(themeId) => setPrefs({ themeId })} />
+            </CardContent>
+          </Card>
 
-      <div className="flex flex-col gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>{STR.settings.themeTitle}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="mb-2 text-xs text-ink-3">{STR.settings.themeHint}</p>
-            <ThemePicker active={prefs.themeId} onChange={(themeId) => setPrefs({ themeId })} />
-          </CardContent>
-        </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>{STR.settings.notationTitle}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ToggleRow
+                title={STR.settings.notationTitle}
+                text={STR.settings.notationText}
+                checked={prefs.showNotation}
+                onChange={(showNotation) => setPrefs({ showNotation })}
+              />
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{STR.settings.notationTitle}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ToggleRow
-              title={STR.settings.notationTitle}
-              text={STR.settings.notationText}
-              checked={prefs.showNotation}
-              onChange={(showNotation) => setPrefs({ showNotation })}
-            />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{STR.settings.flipTitle}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="mb-2 text-xs text-ink-3">{STR.settings.flipHint}</p>
-            
-            <div role="group" aria-label={STR.settings.flipTitle} className="flex gap-2">
-              <Button
-                type="button"
-                size="sm"
-                aria-pressed={prefs.boardOrientation === 'white'}
-                variant={prefs.boardOrientation === 'white' ? 'default' : 'outline'}
-                onClick={() => setPrefs({ boardOrientation: 'white' })}
-              >
-                {STR.settings.flipWhite}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                aria-pressed={prefs.boardOrientation === 'black'}
-                variant={prefs.boardOrientation === 'black' ? 'default' : 'outline'}
-                onClick={() => setPrefs({ boardOrientation: 'black' })}
-              >
-                {STR.settings.flipBlack}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <p className="px-1 text-xs text-ink-3">{STR.settings.savedNote}</p>
-      </div>
-    </div>
+          <p className="px-1 text-xs text-ink-3">{STR.settings.savedNote}</p>
+        </>
+      }
+    />
   );
 }
 
 
 export function SettingsPage() {
-  return (
-    <div className="flex flex-col gap-5">
-      <SettingsHeader />
-      <SettingsBody />
-    </div>
-  );
+  return <SettingsBody />;
 }

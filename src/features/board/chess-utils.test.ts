@@ -179,14 +179,14 @@ describe('Доска: FEN и цели', () => {
 });
 
 describe('Доска: ориентация', () => {
-  it('сторона задачи внизу, настройка «перевёрнутая» — наоборот', () => {
+  it('сторона задачи внизу, локальный переворот — наоборот', () => {
     
-    expect(orientationForSide('w', 'white')).toBe('white');
-    expect(orientationForSide('b', 'white')).toBe('black');
+    expect(orientationForSide('w', false)).toBe('white');
+    expect(orientationForSide('b', false)).toBe('black');
 
     
-    expect(orientationForSide('w', 'black')).toBe('black');
-    expect(orientationForSide('b', 'black')).toBe('white');
+    expect(orientationForSide('w', true)).toBe('black');
+    expect(orientationForSide('b', true)).toBe('white');
   });
 
   it('переворот — это всегда противоположная сторона', () => {

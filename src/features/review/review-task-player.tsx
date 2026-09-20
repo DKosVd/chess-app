@@ -3,6 +3,7 @@ import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import type { SolutionLine } from '@/features/board/solution';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
@@ -46,6 +47,8 @@ function ReviewTaskBoard({
   const attempt = useReviewAttempt(userId, position.id);
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
+  
+  const flip = useBoardFlip();
 
   const handleDone = () => {
     if (finished && !attempt.isPending && !attempt.isSuccess) {
@@ -57,11 +60,12 @@ function ReviewTaskBoard({
     <BoardLayout
       header={header}
       turn={finished ? null : turnOf(solver.fen)}
+      flip={flip}
       board={
         <InteractiveBoard
           fen={solver.fen}
           
-          orientation={orientationForSide(turnOf(line.fen), prefs.boardOrientation)}
+          orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
           squareStyles={solver.squareStyles}
           lightSquare={theme.light}
           darkSquare={theme.dark}

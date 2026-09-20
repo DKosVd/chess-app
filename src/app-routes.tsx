@@ -156,6 +156,8 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: SettingsPage,
     layout: 'auth',
     feature: 'settings',
+    
+    chrome: 'board',
     nav: { id: 'settings', label: STR.nav.settings, icon: Settings },
   },
   {

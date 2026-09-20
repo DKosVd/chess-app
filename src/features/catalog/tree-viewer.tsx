@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import type { Side } from '@/features/board/chess-utils';
 import { play, turnOf } from '@/features/board/chess-utils';
+import { useBoardFlip } from '@/features/board/use-board-flip';
 import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
@@ -177,6 +178,8 @@ function TreeViewerBody({
 }) {
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
+  
+  const flip = useBoardFlip();
   const main = state.options[0];
   const alternatives = state.options.slice(1);
 
@@ -184,10 +187,11 @@ function TreeViewerBody({
     <BoardLayout
       header={header}
       turn={turnOf(state.fen)}
+      flip={flip}
       board={
         <InteractiveBoard
           fen={state.fen}
-          orientation={prefs.boardOrientation}
+          orientation={flip.flipped ? 'black' : 'white'}
           lightSquare={theme.light}
           darkSquare={theme.dark}
           showNotation={prefs.showNotation}

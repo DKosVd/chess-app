@@ -3,6 +3,7 @@ import type { DrillItem } from '@/api/drills';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide } from '@/features/board/chess-utils';
+import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { BOARD_THEMES } from '@/features/board-prefs/constants';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -31,6 +32,8 @@ export function DrillCard({
   const { prefs } = useBoardPrefs();
   const theme = BOARD_THEMES[prefs.themeId];
   const solver = useDrillSolver(item, onAnswer);
+  
+  const flip = useBoardFlip();
 
   
   
@@ -44,13 +47,14 @@ export function DrillCard({
   return (
     <BoardLayout
       header={header}
+      flip={flip}
       
       turn={solver.isMoveKind && !answer && !solver.verdictPending ? sideToMove : null}
       board={
         <InteractiveBoard
           fen={solver.fen}
           
-          orientation={orientationForSide(solver.sideToMove, prefs.boardOrientation)}
+          orientation={orientationForSide(solver.sideToMove, flip.flipped)}
           squareStyles={solver.squareStyles}
           lightSquare={theme.light}
           darkSquare={theme.dark}

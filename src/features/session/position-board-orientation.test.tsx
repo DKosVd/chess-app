@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Position } from '@/api/session';
 import { bootstrapAuth } from '@/features/auth/auth-store';
 import { pgnFromSans } from '@/lib/pgn';
-import { boardSettingsOf, setActiveMockUser, setBoardSettings } from '@/mocks/handlers/auth';
+import { boardSettingsOf, setActiveMockUser } from '@/mocks/handlers/auth';
 import { PERSONAS } from '@/test/personas';
 import { STR } from '@/ui/strings';
 import { PositionBoardBody } from './position-player';
@@ -37,22 +37,6 @@ function topLeftSquare(): string {
 }
 
 
-async function renderBoard(position: Position, flipBoard = false): Promise<void> {
-  setActiveMockUser(PERSONAS.lite.userId);
-  if (flipBoard) {
-    setBoardSettings(PERSONAS.lite.userId, {
-      ...boardSettingsOf(PERSONAS.lite.userId),
-      flipBoard: true,
-    });
-  }
-  await bootstrapAuth();
-
-  renderBoardOnly(position);
-  
-  await screen.findByRole('button', { name: STR.session.hintPiece });
-}
-
-
 function renderBoardOnly(position: Position): void {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -67,6 +51,16 @@ function renderBoardOnly(position: Position): void {
       />
     </QueryClientProvider>,
   );
+}
+
+
+async function renderBoard(position: Position): Promise<void> {
+  setActiveMockUser(PERSONAS.lite.userId);
+  await bootstrapAuth();
+
+  renderBoardOnly(position);
+  
+  await screen.findByRole('button', { name: STR.session.hintPiece });
 }
 
 describe('Ориентация доски в решении', () => {
@@ -86,19 +80,12 @@ describe('Ориентация доски в решении', () => {
     expect(topLeftSquare()).toBe('a8');
   });
 
-  it('настройка «Перевёрнутая» переворачивает доску относительно стороны задачи', async () => {
-    
-    await renderBoard(positionOf(BLACK_FEN, 'b', 'e5'), true);
-
-    
-    expect(topLeftSquare()).toBe('a8');
-  });
-
-  it('меню у доски переворачивает доску и сохраняет настройку в профиле', async () => {
+  it('меню у доски переворачивает эту доску и профиль не трогает', async () => {
     
     const user = userEvent.setup();
     await renderBoard(positionOf(BLACK_FEN, 'b', 'e5'));
     expect(topLeftSquare()).toBe('h1');
+    const stored = boardSettingsOf(PERSONAS.lite.userId).flipBoard;
 
     
     await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
@@ -106,26 +93,24 @@ describe('Ориентация доски в решении', () => {
 
     
     await waitFor(() => expect(topLeftSquare()).toBe('a8'));
+
     
-    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).flipBoard).toBe(true));
+    expect(boardSettingsOf(PERSONAS.lite.userId).flipBoard).toBe(stored);
   });
 
-  it('без профиля пункт меню выключен и объясняет почему', async () => {
+  it('переворот живёт только у этой доски: следующая открывается неперевёрнутой', async () => {
     
     const user = userEvent.setup();
-    renderBoardOnly(positionOf(BLACK_FEN, 'b', 'e5'));
-    await screen.findByRole('button', { name: STR.session.hintPiece });
-
-    
+    await renderBoard(positionOf(BLACK_FEN, 'b', 'e5'));
     await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
-    const item = screen.getByRole('button', { name: STR.board.flip });
+    await user.click(await screen.findByRole('button', { name: STR.board.flip }));
+    await waitFor(() => expect(topLeftSquare()).toBe('a8'));
 
     
-    expect(item).toBeDisabled();
-    expect(screen.getByText(STR.board.settingsGuest)).toBeInTheDocument();
+    cleanup();
+    await renderBoard(positionOf(BLACK_FEN, 'b', 'e5'));
 
     
-    await user.click(item);
     expect(topLeftSquare()).toBe('h1');
   });
 });

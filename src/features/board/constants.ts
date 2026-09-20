@@ -59,11 +59,11 @@ export const DROP_SQUARE_STYLE: CSSProperties = { backgroundColor: HIGHLIGHT.dra
 
 export const HINT = {
   
-  piece: 'rgba(238, 242, 246, 0.55)',
+  piece: 'rgba(238, 242, 246, 0.34)',
   
-  moveFrom: 'rgba(127, 167, 220, 0.7)',
+  moveFrom: 'rgba(127, 167, 220, 0.5)',
   
-  moveTo: 'rgba(83, 179, 131, 0.8)',
+  moveTo: 'rgba(83, 179, 131, 0.6)',
 } as const;
 
 

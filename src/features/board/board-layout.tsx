@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { BoardSettingsMenu } from './board-settings-menu';
 import type { Side } from './chess-utils';
 import { TurnHint } from './turn-hint';
+import type { BoardFlipState } from './use-board-flip';
 import { cn } from '@/lib/cn';
 
 
@@ -22,7 +23,7 @@ export function BoardLayout({
   turn,
   board,
   panel,
-  settingsMenu = true,
+  flip,
   className,
 }: {
   
@@ -34,7 +35,7 @@ export function BoardLayout({
   
   panel: ReactNode;
   
-  settingsMenu?: boolean;
+  flip?: BoardFlipState;
   className?: string;
 }) {
   return (
@@ -53,7 +54,7 @@ export function BoardLayout({
           
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">{header}</div>
-            {settingsMenu ? <BoardSettingsMenu /> : null}
+            {flip ? <BoardSettingsMenu flipped={flip.flipped} onFlip={flip.flip} /> : null}
           </div>
           {turn ? <TurnHint turn={turn} /> : null}
         </div>

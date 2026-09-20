@@ -39,7 +39,6 @@ function AnalysisBody({ header }: { header: ReactNode }) {
       header={header}
       turn={game.turn}
       
-      settingsMenu={false}
       board={
         
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
