@@ -1,4 +1,5 @@
-import { Link } from 'wouter';
+import { useMemo } from 'react';
+import { Link, useLocation } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import type { PuzzleCompleteResponse, PuzzleNextResponse } from '@/api/puzzles';
 import { solutionFromCard } from '@/features/board/solution';
@@ -123,6 +124,16 @@ export function PuzzleRun({
   onNext: () => void;
   onRetry: () => void;
 }) {
+  const [, navigate] = useLocation();
+  
+  const exit = useMemo(
+    () => ({
+      label: STR.puzzles.toPick,
+      confirm: STR.puzzles.exitConfirm,
+      onConfirm: () => navigate(PUZZLES_HUB_HREF),
+    }),
+    [navigate],
+  );
   
   
   
@@ -150,6 +161,7 @@ export function PuzzleRun({
         onAttempt={onAttempt}
         allowEngine={false}
         header={<PuzzleRunHeader card={card} />}
+        exit={exit}
       />
 
       {sending ? <p className="text-sm text-ink-2">{STR.puzzles.sending}</p> : null}

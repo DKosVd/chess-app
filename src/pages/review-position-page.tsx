@@ -1,4 +1,4 @@
-import { Link, useRoute } from 'wouter';
+import { Link, useLocation, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
@@ -22,12 +22,14 @@ function ReviewPositionHeader() {
 
 
 function ReviewPositionBody({ positionId }: { positionId: string }) {
+  const [, navigate] = useLocation();
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
   
   if (isError && !position) {
     return (
       <div className="flex flex-col items-start gap-4">
+        <ReviewPositionHeader />
         <p role="alert" className="text-sm text-miss">
           {STR.review.errorTask}
         </p>
@@ -45,16 +47,19 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
       key={position.id}
       position={position}
       
+      exit={{
+        label: STR.review.toList,
+        confirm: STR.review.exitTaskConfirm,
+        onConfirm: () => navigate(ROUTES.review),
+      }}
+      
       header={
-        <div className="flex flex-col gap-3">
-          <ReviewPositionHeader />
-          <PageHeader
-            compact
-            title={position.questionTitle}
-            description={position.questionDescription ?? undefined}
-            meta={`${position.topic} · ${position.category}`}
-          />
-        </div>
+        <PageHeader
+          compact
+          title={position.questionTitle}
+          description={position.questionDescription ?? undefined}
+          meta={`${position.topic} · ${position.category}`}
+        />
       }
     />
   );

@@ -16,6 +16,8 @@ import { useReviewTaskSolve } from '@/features/review/use-review-task-solve';
 import { positionLine } from '@/features/session/position-line';
 import { PositionNotice } from '@/features/session/position-player';
 import { usePlayedHistory } from '@/features/session/use-played-history';
+import { TaskActions } from '@/features/task-actions/task-actions';
+import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -23,15 +25,18 @@ import { STR } from '@/ui/strings';
 export function ReviewTaskPlayer({
   position,
   header,
+  exit,
 }: {
   position: Position;
   
   header?: ReactNode;
+  
+  exit: TaskExit;
 }) {
   const line = positionLine(position);
   if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
 
-  return <ReviewTaskBoard position={position} line={line} header={header} />;
+  return <ReviewTaskBoard position={position} line={line} header={header} exit={exit} />;
 }
 
 
@@ -39,10 +44,12 @@ function ReviewTaskBoard({
   position,
   line,
   header,
+  exit,
 }: {
   position: Position;
   line: SolutionLine;
   header?: ReactNode;
+  exit: TaskExit;
 }) {
   const userId = useAuthStore((s) => s.user?.id);
   const { finished, solved, ...solver } = useReviewTaskSolve(line);
@@ -114,9 +121,8 @@ function ReviewTaskBoard({
               <Button variant="outline" size="sm" onClick={solver.hintMove}>
                 {STR.session.hintMove}
               </Button>
-              <Button variant="ghost" size="sm" onClick={solver.skip}>
-                {STR.session.skip}
-              </Button>
+              
+              <TaskActions onSkip={solver.skip} exit={exit} />
             </>
           ) : attempt.isSuccess ? (
             <p
@@ -149,6 +155,9 @@ function ReviewTaskBoard({
               </div>
             </>
           )}
+
+          
+          <TaskActions exit={exit} />
         </>
       }
     />

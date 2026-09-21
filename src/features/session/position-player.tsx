@@ -18,6 +18,8 @@ import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { SolvedAttempt } from '@/features/session/position-solver';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
+import { TaskActions } from '@/features/task-actions/task-actions';
+import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -84,6 +86,7 @@ export function PositionBoardBody({
   onAttempt,
   allowEngine = true,
   send,
+  exit,
 }: {
   
   header?: ReactNode;
@@ -92,6 +95,8 @@ export function PositionBoardBody({
   allowEngine?: boolean;
   
   send?: BoardSendState;
+  
+  exit: TaskExit;
 }) {
   const line = positionLine(position);
   if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
@@ -103,6 +108,7 @@ export function PositionBoardBody({
       onAttempt={onAttempt}
       allowEngine={allowEngine}
       send={send}
+      exit={exit}
     />
   );
 }
@@ -114,12 +120,15 @@ export function SolutionBoardBody({
   onAttempt,
   allowEngine = true,
   send,
+  exit,
 }: {
   header?: ReactNode;
   line: SolutionLine;
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
   send?: BoardSendState;
+  
+  exit: TaskExit;
 }) {
   const {
     fen,
@@ -209,9 +218,8 @@ export function SolutionBoardBody({
               <Button variant="outline" size="sm" onClick={hintMove}>
                 {STR.session.hintMove}
               </Button>
-              <Button variant="ghost" size="sm" onClick={skip}>
-                {STR.session.skip}
-              </Button>
+              
+              <TaskActions onSkip={skip} exit={exit} />
             </>
           ) : solved ? (
             <>
@@ -267,6 +275,8 @@ export function SolutionBoardBody({
               )}
               
               {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}
+              
+              <TaskActions exit={exit} />
             </>
           ) : (
             <p
@@ -291,6 +301,7 @@ function PositionBoard({
   onAttempt,
   allowEngine = true,
   pageMeta,
+  exit,
 }: {
   position: Position;
   index: number;
@@ -299,12 +310,15 @@ function PositionBoard({
   allowEngine?: boolean;
   
   pageMeta?: ReactNode;
+  
+  exit: TaskExit;
 }) {
   return (
     <PositionBoardBody
       position={position}
       onAttempt={onAttempt}
       allowEngine={allowEngine}
+      exit={exit}
       header={
         <PositionBoardHeader position={position} index={index} total={total} pageMeta={pageMeta} />
       }
@@ -340,6 +354,7 @@ export function PositionPlayer({
   onAttempt,
   allowEngine = true,
   pageMeta,
+  exit,
 }: {
   positionId: string;
   index: number;
@@ -349,6 +364,8 @@ export function PositionPlayer({
   allowEngine?: boolean;
   
   pageMeta?: ReactNode;
+  
+  exit: TaskExit;
 }) {
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
@@ -378,6 +395,7 @@ export function PositionPlayer({
       onAttempt={onAttempt}
       allowEngine={allowEngine}
       pageMeta={pageMeta}
+      exit={exit}
     />
   );
 }

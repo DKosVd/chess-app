@@ -192,6 +192,12 @@ function TrainingHubBody() {
         
         pageMeta={<TrainingRoomHeader compact />}
         onAttempt={(attempt) => flow.onAttempt(attempt)}
+        
+        exit={{
+          label: STR.session.exit,
+          confirm: STR.session.exitConfirm,
+          onConfirm: flow.backHome,
+        }}
       />
     );
   }

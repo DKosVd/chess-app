@@ -34,6 +34,12 @@ export function ThemeRunner({
       key={position.id}
       position={position}
       onAttempt={onAttempt}
+      
+      exit={{
+        label: STR.daily.backToTasks,
+        confirm: STR.daily.exitConfirm,
+        onConfirm: onExit,
+      }}
       send={{
         status: sending ? 'sending' : error ? 'failed' : 'idle',
         sending: STR.daily.sending,
@@ -43,14 +49,8 @@ export function ThemeRunner({
       
       header={
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            
-            <h1 className="text-[13px] font-medium text-ink-2">{topic}</h1>
-            
-            <Button type="button" variant="ghost" size="sm" onClick={onExit}>
-              {STR.daily.backToTasks}
-            </Button>
-          </div>
+          
+          <h1 className="text-[13px] font-medium text-ink-2">{topic}</h1>
 
           <PositionHeader position={position} index={index} total={total} />
         </div>
