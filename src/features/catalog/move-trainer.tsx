@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { MoveList } from '@/features/board/move-list';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
@@ -12,10 +13,9 @@ import type { CourseLine } from '@/features/catalog/course-line';
 import { useCourseLine } from '@/features/catalog/use-course-line';
 import {
   useMoveTrainer,
-  type LineMovePreview,
+  type LineMoveMark,
   type TrainerResult,
 } from '@/features/catalog/use-move-trainer';
-import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
@@ -47,48 +47,10 @@ function MoveTrainerMeta({
 }
 
 
-function LineMoveChip({ move }: { move: LineMovePreview }) {
-  const current = move.state === 'current';
-  const played = move.state === 'played';
-  return (
-    <li
-      className={cn(
-        'flex items-center gap-2 rounded-md border px-2 py-1 font-mono text-xs transition-colors',
-        current
-          ? 'border-accent bg-accent/10 font-semibold text-ink'
-          : played
-            ? 'border-border bg-surface-2 text-ink'
-            : 'border-transparent text-ink-3',
-      )}
-    >
-      {move.key ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" /> : null}
-      <span className="min-w-0 flex-1 truncate">{move.san}</span>
-      {current ? (
-        <span className="shrink-0 text-[11px] font-semibold text-accent">
-          {STR.trainer.yourMove}
-        </span>
-      ) : played && !move.key ? (
-        <span className="shrink-0 text-[11px] text-ink-3">{STR.trainer.autoMove}</span>
-      ) : null}
-    </li>
-  );
-}
-
-
-function LinePreviewPanel({ line }: { line: LineMovePreview[] }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
-        {STR.trainer.movesLabel}
-      </p>
-      <ol className="flex flex-col gap-1">
-        {line.map((move, i) => (
-          <LineMoveChip key={i} move={move} />
-        ))}
-      </ol>
-    </div>
-  );
-}
+const MARK_LABEL: Record<Exclude<LineMoveMark, null>, string> = {
+  your: STR.trainer.yourMove,
+  auto: STR.trainer.autoMove,
+};
 
 
 const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
@@ -116,6 +78,15 @@ function MoveTrainerBody({
   const running = trainer.phase === 'running';
   const result = trainer.result ?? NO_MISTAKES;
 
+  
+  const badgeOf = useCallback(
+    (nodeId: string) => {
+      const mark = trainer.markOf(nodeId);
+      return mark ? MARK_LABEL[mark] : null;
+    },
+    [trainer.markOf],
+  );
+
   return (
     <BoardLayout
       header={header}
@@ -138,7 +109,12 @@ function MoveTrainerBody({
       }
       panel={
         <>
-          <LinePreviewPanel line={trainer.line} />
+          <MoveList
+            tokens={trainer.tokens}
+            currentId={trainer.currentId}
+            badgeOf={badgeOf}
+            title={STR.trainer.movesLabel}
+          />
 
           {running ? (
             <>

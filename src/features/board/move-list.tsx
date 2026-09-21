@@ -63,6 +63,8 @@ interface StepProps {
   token: MoveRowStep;
   
   quality: MoveQualityBand | null;
+  
+  badge: string | null;
   isCurrent: boolean;
   
   interactive: boolean;
@@ -72,11 +74,22 @@ interface StepProps {
 }
 
 
-function StepButton({ token, quality, isCurrent, interactive, hasMenu, register }: StepProps) {
+function StepButton({
+  token,
+  quality,
+  badge,
+  isCurrent,
+  interactive,
+  hasMenu,
+  register,
+}: StepProps) {
   const setRef = useCallback(
     (element: HTMLButtonElement | null) => register(token.nodeId, element),
     [register, token.nodeId],
   );
+
+  
+  const label = badge ? <span className="shrink-0 text-[11px] text-ink-3">{badge}</span> : null;
 
   const className = cn(
     
@@ -93,6 +106,7 @@ function StepButton({ token, quality, isCurrent, interactive, hasMenu, register 
     return (
       <span className={className} title={token.san}>
         <span className="min-w-0 truncate">{token.san}</span>
+        {label}
         {quality ? <QualityBadge quality={quality} /> : null}
       </span>
     );
@@ -115,6 +129,7 @@ function StepButton({ token, quality, isCurrent, interactive, hasMenu, register 
     >
       
       <span className="min-w-0 truncate">{token.san}</span>
+      {label}
       {quality ? <QualityBadge quality={quality} /> : null}
     </button>
   );
@@ -124,6 +139,7 @@ function StepButton({ token, quality, isCurrent, interactive, hasMenu, register 
 interface RowProps {
   token: MoveRowStep;
   quality: MoveQualityBand | null;
+  badge: string | null;
   isCurrent: boolean;
   interactive: boolean;
   hasMenu: boolean;
@@ -137,6 +153,7 @@ export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
     prev.token.san === next.token.san &&
     prev.token.ply === next.token.ply &&
     prev.token.depth === next.token.depth &&
+    prev.badge === next.badge &&
     prev.isCurrent === next.isCurrent &&
     prev.interactive === next.interactive &&
     prev.hasMenu === next.hasMenu &&
@@ -166,6 +183,8 @@ export interface MoveListProps {
   
   menu?: MoveListMenu;
   
+  badgeOf?: (nodeId: string) => string | null;
+  
   title?: string;
   
   empty?: string;
@@ -179,6 +198,7 @@ export const MoveList = memo(function MoveList({
   onJump,
   focus = null,
   menu,
+  badgeOf,
   title = STR.gameHistory.title,
   empty = STR.gameHistory.empty,
 }: MoveListProps) {
@@ -278,6 +298,7 @@ export const MoveList = memo(function MoveList({
     <Step
       token={token}
       quality={qualities?.get(token.nodeId) ?? null}
+      badge={badgeOf?.(token.nodeId) ?? null}
       isCurrent={token.nodeId === currentId}
       interactive={interactive}
       hasMenu={Boolean(menu)}

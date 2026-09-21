@@ -278,6 +278,7 @@ describe('Список ходов: сравнение строк', () => {
   const row = (over: Partial<Parameters<typeof isSameMoveRow>[0]> = {}) => ({
     token: { ...token },
     quality: null,
+    badge: null,
     isCurrent: false,
     interactive: true,
     hasMenu: true,

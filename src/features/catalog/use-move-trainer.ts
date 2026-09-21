@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { CourseLine } from './course-line';
 import { play, turnOf, type Side } from '@/features/board/chess-utils';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
+import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 
@@ -14,6 +15,9 @@ export interface TrainerResult {
 
 
 export type LineMoveState = 'played' | 'current' | 'upcoming';
+
+
+export type LineMoveMark = 'your' | 'auto' | null;
 
 export interface LineMovePreview {
   san: string;
@@ -172,6 +176,17 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
     [moves, expectedIdx, phase],
   );
 
+  
+  const markOf = useCallback(
+    (nodeId: string): LineMoveMark => {
+      const move = linePreview[plyOfStepId(nodeId) - 1];
+      if (!move) return null;
+      if (move.state === 'current') return 'your';
+      return move.state === 'played' && !move.key ? 'auto' : null;
+    },
+    [linePreview],
+  );
+
   return {
     fen: game.fen,
     userColor,
@@ -181,6 +196,13 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
     feedback,
     mistakes,
     line: linePreview,
+    
+    tokens: sequenceTokens(
+      line.fen,
+      moves.map((m) => m.san),
+    ),
+    currentId: historyStepId(phase === 'done' ? moves.length : expectedIdx + 1),
+    markOf,
     hasKeys,
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,
