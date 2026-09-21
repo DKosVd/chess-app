@@ -6,6 +6,8 @@ import { PageHeader } from '@/components/ui/page-header';
 import { RouteLoading } from '@/components/route-loading';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { GameHistoryNav } from '@/features/board/game-history';
+import { MoveList } from '@/features/board/move-list';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -28,6 +30,7 @@ import { useLeaderboard } from '@/features/challenge/use-leaderboard';
 import { useChallengePuzzle, type PuzzleResult } from '@/features/challenge/use-challenge-puzzle';
 import { solutionFromUci, type SolutionLine } from '@/features/board/solution';
 import { PositionNotice } from '@/features/session/position-player';
+import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
@@ -301,6 +304,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
 }) {
   const {
     fen,
+    startFen,
+    moves,
     phase,
     expectedSan,
     squareStyles,
@@ -315,6 +320,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   
   const flip = useBoardFlip();
   
+  const history = usePlayedHistory(startFen, fen, moves);
+  
   
   const orientation = orientationForSide(turnOf(line.fen), flip.flipped);
 
@@ -328,20 +335,36 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
       flip={flip}
       board={
         <InteractiveBoard
-          fen={fen}
+          fen={history.fen}
           orientation={orientation}
-          squareStyles={squareStyles}
+          
+          
+          squareStyles={history.viewing ? undefined : squareStyles}
           look={look}
           showNotation={prefs.showNotation}
-          onPieceDrop={makeDrop}
-          onSquareClick={selectSquare}
-          promotion={promotion}
+          onPieceDrop={history.viewing ? undefined : makeDrop}
+          onSquareClick={history.viewing ? undefined : selectSquare}
+          promotion={history.viewing ? null : promotion}
           onPromotionPick={pickPromotion}
           onPromotionCancel={cancelPromotion}
         />
       }
       panel={
         <>
+          <GameHistoryNav
+            canPrev={history.canPrev}
+            canNext={history.canNext}
+            onStart={history.toStart}
+            onPrev={history.toPrev}
+            onNext={history.toNext}
+            onEnd={history.toEnd}
+          />
+          <MoveList tokens={history.tokens} currentId={history.currentId} onJump={history.jumpTo} />
+          {history.viewing ? (
+            <p role="status" className="text-[13px] text-hint">
+              {STR.session.historyViewing}
+            </p>
+          ) : null}
           <RunStatus correct={correct} errors={errors} timeLimit={timeLimit} onExpire={onExpire} />
           
           {errorsAreCritical(errors) && (

@@ -105,6 +105,13 @@ export function useChallengePuzzle(
 
   return {
     fen: game.fen,
+    
+    startFen: line.fen,
+    moves: game.moveHistory.map((m) => ({
+      san: m.san,
+      color: m.color,
+      uci: `${m.from}${m.to}${m.promotion ?? ''}`,
+    })),
     phase,
     expectedSan,
     squareStyles: input.squareStyles,

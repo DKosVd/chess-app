@@ -134,6 +134,7 @@
 | Мета прогона (код, рейтинг, счёт, таймер) — в раскладке доски, а не полосой над ней | integration | `challenge-run.integration.test.tsx` |
 | Заголовок страницы и пояснение стоят в столбце рядом с доской (и он один) | integration | `board-layout.integration.test.tsx` |
 | Правила режима (одна попытка, порог ошибок из константы) видны до старта | integration | `challenge-run.integration.test.tsx` |
+| Панель ходов пазла: список сыгранного и перемотка-просмотр (логика общая с задачами) | unit | `session/use-played-history.test.tsx`, `board/sequence-tokens.test.ts` |
 | Третья ошибка завершает прогон и открывает разбор сыгранных пазлов | integration | `challenge-run.integration.test.tsx` |
 | Строка разбора опознаёт пазл тем же кодом, что был на прогоне | integration + unit | `challenge-run.integration.test.tsx`, `use-challenge-review.test.ts` |
 | Пустой сет не предлагает старт — тот же empty state, что у неопубликованного дня | integration | `challenge-run.integration.test.tsx` |
