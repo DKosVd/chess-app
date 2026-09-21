@@ -97,7 +97,7 @@ describe('Каркас доски: метаинформация рядом с д
     expect(meta).toContainElement(heading);
   });
 
-  it('заголовок режима и подсказка о ходе стоят в правой колонке, а не над доской', async () => {
+  it('заголовок разбора — в правой колонке, а подсказки о ходе на разборе нет', async () => {
     
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
@@ -112,7 +112,11 @@ describe('Каркас доски: метаинформация рядом с д
     
     
     expect(meta).toContainElement(heading);
-    expect(meta).toContainElement(screen.getByText(STR.board.turnWhite));
+
+    
+    
+    expect(screen.queryByText(STR.board.turnWhite)).toBeNull();
+    expect(screen.queryByText(STR.board.turnBlack)).toBeNull();
 
     
     const boardCell = document.querySelector<HTMLElement>('[data-play-board]');
@@ -121,20 +125,13 @@ describe('Каркас доски: метаинформация рядом с д
     expect(layout).toContainElement(boardCell);
   });
 
-  it('меню настроек доски есть у доски всех режимов, кроме разбора с его своим флипом', async () => {
+  it('меню действий у доски есть и у разбора — как у всех режимов с доской', async () => {
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
 
     
-    expect(screen.queryByRole('button', { name: STR.board.settingsMenu })).toBeNull();
-
-    
-    await renderApp(ROUTES.challenge, { as: 'lite' });
-    await userEvent.setup().click(await screen.findByRole('button', { name: STR.challenge.start }));
-
-    
-    const meta = document.querySelector<HTMLElement>('[data-play-meta]');
+    const meta = cell('[data-play-meta]');
     expect(meta).toContainElement(screen.getByRole('button', { name: STR.board.settingsMenu }));
   });
 
@@ -177,25 +174,26 @@ describe('Каркас доски: метаинформация рядом с д
     expect(screen.getAllByRole('heading', { name: STR.challenge.title })).toHaveLength(1);
   });
 
-  it('на разборе под доской ничего не остаётся: переворот и ввод позиции — справа', async () => {
+  it('на разборе под доской ничего не остаётся: ввод позиции — в правой колонке', async () => {
     
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
 
+    const meta = cell('[data-play-meta]');
     const panel = cell('[data-play-panel]');
     const boardCell = cell('[data-play-board]');
-    const flip = screen.getByRole('button', { name: STR.analysisBoard.flipBoard });
     const positionCard = screen.getByRole('button', { name: STR.analysisBoard.positionTitle });
 
     
-    expect(panel).toContainElement(flip);
     expect(panel).toContainElement(positionCard);
+    expect(meta).toContainElement(screen.getByRole('button', { name: STR.board.settingsMenu }));
 
     
     expect(boardCell.querySelector('[data-board]')).not.toBeNull();
-    expect(boardCell).not.toContainElement(flip);
     expect(boardCell).not.toContainElement(positionCard);
+    expect(boardCell.querySelector('input')).toBeNull();
+    expect(boardCell.querySelector('textarea')).toBeNull();
   });
 });
 

@@ -1072,8 +1072,7 @@
     "openHint": "Открыть эту позицию в разборе",
     "copiedFen": "FEN скопирован",
     "copiedPgn": "PGN скопирован",
-    "copiedLink": "Ссылка скопирована",
-    "flipBoard": "Перевернуть доску"
+    "copiedLink": "Ссылка скопирована"
   },
   "analysisEngine": {
     "title": "Анализ движка",

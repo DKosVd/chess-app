@@ -1,4 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -10,26 +11,33 @@ function firstSquare(): string | null {
   return document.querySelector('[data-square]')?.getAttribute('data-square') ?? null;
 }
 
+
+async function openFlipItem(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
+  return screen.findByRole('button', { name: STR.board.flip });
+}
+
 describe('Анализ: переворот доски', () => {
-  it('переворачивает доску и возвращает обратно', async () => {
+  it('переворачивает доску меню «три точки» и возвращает обратно', async () => {
     
+    const user = userEvent.setup();
     await renderApp('/analysis');
     await screen.findByText(STR.analysisBoard.movesTitle);
     expect(firstSquare()).toBe('a8');
 
     
-    const flip = screen.getByRole('button', { name: STR.analysisBoard.flipBoard });
-    fireEvent.click(flip);
+    const flip = await openFlipItem(user);
+    await user.click(flip);
 
     
-    expect(firstSquare()).toBe('h1');
+    await waitFor(() => expect(firstSquare()).toBe('h1'));
     expect(flip).toHaveAttribute('aria-pressed', 'true');
 
     
-    fireEvent.click(flip);
+    await user.click(flip);
 
     
-    expect(firstSquare()).toBe('a8');
+    await waitFor(() => expect(firstSquare()).toBe('a8'));
     expect(flip).toHaveAttribute('aria-pressed', 'false');
   });
 });

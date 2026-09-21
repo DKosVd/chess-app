@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { oppositeOrientation } from '@/features/board/chess-utils';
 import type { BoardArrow } from '@/features/board/interactive-board';
+import { useBoardFlip, type BoardFlipState } from '@/features/board/use-board-flip';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
@@ -35,9 +36,7 @@ export interface AnalysisBoardView {
   
   arrowsOn: boolean;
   
-  isFlipped: boolean;
-  
-  flip: () => void;
+  flip: BoardFlipState;
 }
 
 
@@ -64,8 +63,7 @@ export function useAnalysisScreen(): AnalysisScreen {
   const { loadPosition, loadTree, rootFen, nodes, tree } = game;
 
   
-  const [flipped, setFlipped] = useState(false);
-  const flip = useCallback(() => setFlipped((value) => !value), []);
+  const flip = useBoardFlip();
 
   
   
@@ -121,12 +119,13 @@ export function useAnalysisScreen(): AnalysisScreen {
 
   return {
     board: {
-      orientation: flipped ? oppositeOrientation(prefs.boardOrientation) : prefs.boardOrientation,
+      orientation: flip.flipped
+        ? oppositeOrientation(prefs.boardOrientation)
+        : prefs.boardOrientation,
       look,
       showNotation: prefs.showNotation,
       arrows,
       arrowsOn: engine.settings.showArrows,
-      isFlipped: flipped,
       flip,
     },
     game,
