@@ -1,11 +1,11 @@
 import { useCallback, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import {
   BOARD_SIZE_MAX_PX,
-  BOARD_SIZE_MIN_PX,
-  BOARD_SIZE_MIN_SHARE,
   BOARD_SIZE_STEP_PX,
+  boardSizeLimits,
   clampBoardSize,
   useBoardSizeStore,
+  type BoardSizeLimits,
 } from './board-size';
 
 
@@ -21,20 +21,12 @@ export interface BoardResize {
 }
 
 
-interface SizeLimits {
-  min: number;
-  max: number;
-}
-
 export function useBoardResize(boxRef: RefObject<HTMLElement | null>): BoardResize {
   const size = useBoardSizeStore((state) => state.size);
   const setSize = useBoardSizeStore((state) => state.setSize);
 
-  
-  const limits = useCallback((): SizeLimits => {
-    const available = boxRef.current?.parentElement?.clientWidth ?? 0;
-    const max = available > 0 ? available : BOARD_SIZE_MAX_PX;
-    return { min: Math.max(BOARD_SIZE_MIN_PX, Math.round(max * BOARD_SIZE_MIN_SHARE)), max };
+  const limits = useCallback((): BoardSizeLimits => {
+    return boardSizeLimits(boxRef.current?.parentElement?.clientWidth ?? 0);
   }, [boxRef]);
 
   const onPointerDown = useCallback(

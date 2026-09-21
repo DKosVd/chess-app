@@ -179,6 +179,26 @@ describe('Каркас доски: метаинформация рядом с д
 });
 
 describe('Доска: растягивание за угол', () => {
+  it('ячейка доски занимает столбец целиком — от неё берётся максимум тяги', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    const boardCell = cell('[data-play-board]');
+
+    
+    
+    
+    
+    
+    
+    expect(boardCell.className).toContain('w-full');
+    expect(boardCell.className).toContain('max-w-[min(100%,calc(100dvh-3rem))]');
+    expect(boardCell).toContainElement(cell('[data-play-board-box]'));
+  });
+
   it('ручка тянет размер, клавиши двигают шагом, Home и двойной клик возвращают раскладку', async () => {
     
     const user = userEvent.setup();

@@ -14,7 +14,7 @@ const BOARD_COLUMN = 'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_19.5rem)
 
 
 const BOARD_CELL =
-  'min-w-0 max-w-[min(100%,calc(100dvh-3rem))] justify-self-center lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start';
+  'w-full min-w-0 max-w-[min(100%,calc(100dvh-3rem))] justify-self-center lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start';
 
 
 const SIDE_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1';

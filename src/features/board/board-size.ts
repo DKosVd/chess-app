@@ -22,6 +22,19 @@ export function clampBoardSize(size: number): number {
 }
 
 
+export interface BoardSizeLimits {
+  min: number;
+  max: number;
+}
+
+
+export function boardSizeLimits(available: number): BoardSizeLimits {
+  const layout = available > 0 ? available : BOARD_SIZE_MAX_PX;
+  const max = Math.max(BOARD_SIZE_MIN_PX, Math.round(layout));
+  return { min: Math.max(BOARD_SIZE_MIN_PX, Math.round(max * BOARD_SIZE_MIN_SHARE)), max };
+}
+
+
 export function sanitizeBoardSize(raw: unknown): number | null {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return null;
   return clampBoardSize(raw);
