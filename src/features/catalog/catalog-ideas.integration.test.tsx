@@ -64,6 +64,22 @@ function walkToFirstBranch(root: SolutionNode[]) {
   return { passed, options };
 }
 
+
+function moveList(): HTMLElement {
+  const list = screen
+    .getAllByRole('list')
+    .find((element) => element.querySelector('[data-node-id]'));
+  if (!list) throw new Error('Список ходов не найден');
+  return list;
+}
+
+
+function stepButton(node: SolutionNode): HTMLElement {
+  const button = moveList().querySelector<HTMLElement>(`[data-node-id="${node.id}"]`);
+  if (!button) throw new Error(`Ход ${node.san ?? node.uciMove} не найден в списке`);
+  return button;
+}
+
 describe('Каталог: идея дня', () => {
   it('без публикации на сегодня показывает спокойный текст и отправляет в архив', async () => {
     
@@ -106,25 +122,22 @@ describe('Каталог: идея дня', () => {
     expect(screen.getByText(STR.gameHistory.title)).toBeInTheDocument();
     
     expect(screen.getByText(TURN_HINT)).toBeInTheDocument();
-    expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
-    expect(screen.getByText(STR.treeViewer.mainBadge)).toBeInTheDocument();
-    expect(screen.getByText(sideMove.san ?? sideMove.uciMove)).toBeInTheDocument();
+    expect(stepButton(mainMove)).toBeInTheDocument();
+    expect(stepButton(sideMove)).toBeInTheDocument();
 
     
-    fireEvent.click(screen.getByText(sideMove.san ?? sideMove.uciMove));
+    fireEvent.click(stepButton(sideMove));
 
     
-    expect(
-      screen.getByRole('button', { name: sideMove.san ?? sideMove.uciMove, current: 'step' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(STR.treeViewer.atEnd)).toBeInTheDocument();
+    expect(stepButton(sideMove)).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('button', { name: STR.gameHistory.nextMove })).toBeDisabled();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.toStart }));
 
     
     expect(screen.queryByRole('button', { current: 'step' })).not.toBeInTheDocument();
-    expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
+    expect(stepButton(mainMove)).toBeInTheDocument();
 
     
     fireEvent.keyDown(window, { key: 'ArrowRight' });
@@ -166,34 +179,27 @@ describe('Каталог: просмотр мастер-партии', () => {
     await openCardWithTitle(game.title, STR.catalog.gamesSection.open);
 
     
-    expect(await screen.findByText(passed[0].san ?? passed[0].uciMove)).toBeInTheDocument();
-    expect(screen.getByText(STR.treeViewer.mainBadge)).toBeInTheDocument();
+    
+    await screen.findByText(STR.gameHistory.title);
+    expect(stepButton(passed[0])).toBeInTheDocument();
 
     
-    for (const move of passed) {
-      fireEvent.click(screen.getByText(move.san ?? move.uciMove));
-    }
+    for (const move of passed) fireEvent.click(stepButton(move));
 
     
     const lastMove = passed[passed.length - 1];
-    expect(
-      screen.getByRole('button', { name: lastMove.san ?? lastMove.uciMove, current: 'step' }),
-    ).toBeInTheDocument();
+    expect(stepButton(lastMove)).toHaveAttribute('aria-current', 'step');
     expect(screen.getAllByRole('button', { current: 'step' })).toHaveLength(1);
 
     
-    expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
-    expect(screen.getByText(sideMove.san ?? sideMove.uciMove)).toBeInTheDocument();
+    expect(stepButton(mainMove)).toBeInTheDocument();
+    expect(stepButton(sideMove)).toBeInTheDocument();
 
     
-    fireEvent.click(screen.getByText(sideMove.san ?? sideMove.uciMove));
+    fireEvent.click(stepButton(sideMove));
 
     
-    expect(
-      screen.getByRole('button', { name: sideMove.san ?? sideMove.uciMove, current: 'step' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: passed[0].san ?? passed[0].uciMove }),
-    ).toBeInTheDocument();
+    expect(stepButton(sideMove)).toHaveAttribute('aria-current', 'step');
+    expect(stepButton(passed[0])).toBeInTheDocument();
   });
 });

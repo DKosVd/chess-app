@@ -271,6 +271,16 @@ function numberLabel(base: NumberBase, ply: number): string {
 }
 
 
+export function moveNumberLabel(rootFen: string, ply: number): string {
+  return numberLabel(numberBaseOf(rootFen), ply);
+}
+
+
+export function isWhiteMovePly(rootFen: string, ply: number): boolean {
+  return isWhiteMove(numberBaseOf(rootFen), ply);
+}
+
+
 export function moveListTokens(tree: MoveTree): MoveListToken[] {
   const tokens: MoveListToken[] = [];
   const root = tree.nodes.get(ROOT_NODE_ID);

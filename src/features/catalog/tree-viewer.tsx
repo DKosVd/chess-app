@@ -2,41 +2,35 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { SolutionNode, SolutionTree } from '@/api/session';
-import type { Side } from '@/features/board/chess-utils';
 import { play, turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { BoardLayout } from '@/features/board/board-layout';
-import { GameHistory, type GameStep } from '@/features/board/game-history';
+import { GameHistoryNav } from '@/features/board/game-history';
+import { MoveList } from '@/features/board/move-list';
+import { solutionTokens } from '@/features/board/solution-tokens';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
-import { cn } from '@/lib/cn';
+import type { MoveListToken } from '@/lib/move-tree';
 import { STR } from '@/ui/strings';
 
 
 
 
-interface HistMove extends GameStep {
-  node: SolutionNode;
-  index: number;
-}
-
-
 export interface TreeViewerState {
   fen: string;
   
-  history: HistMove[];
+  tokens: MoveListToken[];
   
-  options: SolutionNode[];
-  
-  lastIndex: number;
+  currentNodeId: string | null;
   canGoBack: boolean;
   
   canNext: boolean;
   goBack: () => void;
-  goTo: (node: SolutionNode) => void;
-  jumpTo: (index: number) => void;
+  
+  goToNode: (nodeId: string) => void;
+  
   reset: () => void;
   
   toNext: () => void;
@@ -56,6 +50,28 @@ function fenAfterPath(startFen: string, path: SolutionNode[]): string {
 }
 
 
+interface TreeIndex {
+  nodes: Map<string, SolutionNode>;
+  parents: Map<string, string>;
+}
+
+
+function indexTree(tree: SolutionTree): TreeIndex {
+  const nodes = new Map<string, SolutionNode>();
+  const parents = new Map<string, string>();
+  const walk = (list: readonly SolutionNode[]): void => {
+    for (const node of list) {
+      nodes.set(node.id, node);
+      const children = node.children ?? [];
+      for (const child of children) parents.set(child.id, node.id);
+      walk(children);
+    }
+  };
+  walk(tree.rootChildren);
+  return { nodes, parents };
+}
+
+
 const MAX_LINE_PLIES = 600;
 
 
@@ -63,6 +79,7 @@ export function useTreeViewer(tree: SolutionTree, startFen: string): TreeViewerS
   const [path, setPath] = useState<SolutionNode[]>([]);
 
   const currentNode = path.length > 0 ? path[path.length - 1] : null;
+  
   const options = currentNode?.children?.length
     ? currentNode.children
     : path.length === 0
@@ -73,32 +90,34 @@ export function useTreeViewer(tree: SolutionTree, startFen: string): TreeViewerS
   const mainNext = options[0];
 
   const fen = useMemo(() => fenAfterPath(startFen, path), [startFen, path]);
-
-  const history = useMemo<HistMove[]>(() => {
-    let turn: Side = turnOf(startFen);
-    return path.map((node, index) => {
-      const move: HistMove = {
-        san: node.san ?? node.uciMove,
-        color: turn,
-        node,
-        index,
-      };
-      turn = turn === 'w' ? 'b' : 'w';
-      return move;
-    });
-  }, [path, startFen]);
-
-  const goTo = useCallback((node: SolutionNode) => {
-    setPath((prev) => [...prev, node]);
-  }, []);
+  
+  
+  const tokens = useMemo(() => solutionTokens(tree, startFen), [tree, startFen]);
+  const index = useMemo(() => indexTree(tree), [tree]);
 
   const goBack = useCallback(() => {
     setPath((prev) => prev.slice(0, -1));
   }, []);
 
-  const jumpTo = useCallback((index: number) => {
-    setPath((prev) => prev.slice(0, index + 1));
-  }, []);
+  
+  const goToNode = useCallback(
+    (nodeId: string) => {
+      setPath((prev) => {
+        const list: SolutionNode[] = [];
+        const seen = new Set<string>();
+        let id: string | undefined = nodeId;
+        while (id && !seen.has(id)) {
+          const node = index.nodes.get(id);
+          if (!node) return prev;
+          seen.add(id);
+          list.unshift(node);
+          id = index.parents.get(id);
+        }
+        return list.length > 0 ? list : prev;
+      });
+    },
+    [index],
+  );
 
   const reset = useCallback(() => setPath([]), []);
 
@@ -124,14 +143,12 @@ export function useTreeViewer(tree: SolutionTree, startFen: string): TreeViewerS
 
   return {
     fen,
-    history,
-    options,
-    lastIndex: path.length - 1,
+    tokens,
+    currentNodeId: currentNode?.id ?? null,
     canGoBack: path.length > 0,
     canNext: mainNext !== undefined,
     goBack,
-    goTo,
-    jumpTo,
+    goToNode,
     reset,
     toNext,
     toEnd,
@@ -176,8 +193,6 @@ function TreeViewerBody({
   const look = useBoardLook();
   
   const flip = useBoardFlip();
-  const main = state.options[0];
-  const alternatives = state.options.slice(1);
 
   return (
     <BoardLayout
@@ -194,10 +209,7 @@ function TreeViewerBody({
       }
       panel={
         <>
-          <GameHistory
-            steps={state.history}
-            current={state.lastIndex}
-            onJump={state.jumpTo}
+          <GameHistoryNav
             canPrev={state.canGoBack}
             canNext={state.canNext}
             onStart={state.reset}
@@ -206,41 +218,8 @@ function TreeViewerBody({
             onEnd={state.toEnd}
           />
 
-          <div className="flex flex-col gap-1.5 border-t border-border pt-3">
-            {main ? (
-              <p className="text-[13px] font-medium text-ink-3">{STR.treeViewer.variantsTitle}</p>
-            ) : null}
-
-            {!main ? (
-              <p className="text-xs text-ink-2">{STR.treeViewer.atEnd}</p>
-            ) : (
-              <div className="flex flex-col gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => state.goTo(main)}
-                  className={cn(
-                    'flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm font-medium transition-colors',
-                    'border-accent/40 bg-accent/10 text-ink hover:bg-accent/15',
-                  )}
-                >
-                  <span>{main.san ?? main.uciMove}</span>
-                  <span className="text-[11px] font-semibold text-accent">
-                    {STR.treeViewer.mainBadge}
-                  </span>
-                </button>
-                {alternatives.map((alt) => (
-                  <button
-                    key={alt.id}
-                    type="button"
-                    onClick={() => state.goTo(alt)}
-                    className="rounded-md border border-border bg-surface-2 px-3 py-1.5 text-left text-sm text-ink-2 transition-colors hover:border-border-strong hover:text-ink"
-                  >
-                    {alt.san ?? alt.uciMove}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          
+          <MoveList tokens={state.tokens} currentId={state.currentNodeId} onJump={state.goToNode} />
 
           {onExit ? (
             <div className="flex items-center gap-2 border-t border-border pt-3">
