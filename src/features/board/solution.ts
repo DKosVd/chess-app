@@ -174,6 +174,24 @@ function sameFen(left: string, right: string): boolean {
 }
 
 
+export interface TaskLineSource {
+  
+  fen: string;
+  
+  pgn?: string | null;
+  
+  moves?: string | null;
+}
+
+
+export function solutionFromCard(source: TaskLineSource, sideToMove?: Side): SolutionLine | null {
+  const pgn = source.pgn?.trim();
+  if (pgn) return solutionFromPgn(pgn, sideToMove, source.fen);
+  const moves = source.moves?.trim();
+  return moves ? solutionFromUci(source.fen, moves, sideToMove) : null;
+}
+
+
 export function viewTreeFromPgn(pgn: string): SolutionLine | null {
   const parsed = parsePgn(pgn);
   if (!parsed.ok) return null;

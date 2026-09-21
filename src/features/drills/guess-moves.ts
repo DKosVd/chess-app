@@ -1,4 +1,6 @@
 import { Chess } from 'chess.js';
+import { turnOf } from '@/features/board/chess-utils';
+import type { SolutionPrefix } from '@/features/board/solution';
 import { MATE_SCORE_CP } from '@/lib/format-eval';
 import { stripPgnAnnotations } from '@/lib/pgn';
 import { GUESS_GOOD_THRESHOLD_CP } from './constants';
@@ -98,6 +100,20 @@ export function userPlyIndexes(plies: GuessPly[], startPly: number): number[] {
 
 export function startFenOf(plies: GuessPly[], startPly: number): string {
   return plies[Math.max(0, startPly)]?.fen ?? new Chess().fen();
+}
+
+
+export function prefixOf(plies: GuessPly[], startPly: number): SolutionPrefix | undefined {
+  if (startPly <= 0 || plies.length === 0) return undefined;
+  return {
+    startFen: startFenOf(plies, 0),
+    moves: plies.slice(0, startPly).map((ply) => ({
+      san: ply.san,
+      
+      color: turnOf(ply.fen),
+      uci: ply.uci,
+    })),
+  };
 }
 
 

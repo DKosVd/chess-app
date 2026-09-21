@@ -1,7 +1,7 @@
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import type { PuzzleCompleteResponse, PuzzleNextResponse } from '@/api/puzzles';
-import { solutionFromUci } from '@/features/board/solution';
+import { solutionFromCard } from '@/features/board/solution';
 import { PositionNotice, SolutionBoardBody } from '@/features/session/position-player';
 import type { SolvedAttempt } from '@/features/session/position-solver';
 import { cn } from '@/lib/cn';
@@ -126,7 +126,7 @@ export function PuzzleRun({
   
   
   
-  const line = solutionFromUci(card.fen, card.moves);
+  const line = solutionFromCard(card);
   if (!line) {
     return (
       <div className="flex flex-col gap-4">

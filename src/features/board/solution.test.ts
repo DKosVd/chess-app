@@ -4,6 +4,7 @@ import { play, turnOf } from './chess-utils';
 import {
   canonicalUci,
   sameUciMove,
+  solutionFromCard,
   solutionFromPgn,
   solutionFromUci,
   viewTreeFromPgn,
@@ -114,6 +115,48 @@ describe('PGN всей партии: префикс до задачи', () => {
     const foreign = lineOf(solutionFromPgn(PGN, 'w', fenAfter(DEFAULT_POSITION, 'd2d4')));
     expect(foreign.prefix).toBeUndefined();
     expect(foreign.fen).toBe(DEFAULT_POSITION);
+  });
+});
+
+describe('Линия задачи из карточки: PGN партии или дамп пазла', () => {
+  const GAME = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6'];
+  const PGN = '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6';
+
+  
+  function after(count: number): string {
+    let fen = DEFAULT_POSITION;
+    for (const uci of GAME.slice(0, count)) fen = fenAfter(fen, uci);
+    return fen;
+  }
+
+  it('есть PGN — линия с префиксом партии до позиции задачи', () => {
+    
+    const taskFen = after(4);
+
+    
+    const line = lineOf(solutionFromCard({ fen: taskFen, pgn: PGN, moves: 'f1b5 a7a6' }));
+
+    
+    expect(line.fen).toBe(taskFen);
+    expect(line.prefix?.moves.map((move) => move.san)).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
+    expect(chainOf(line.tree)).toEqual([{ id: 'n0', uci: 'f1b5', reply: 'a7a6' }]);
+  });
+
+  it('PGN нет — работает дамп Lichess: префикса нет, доска после вводного хода', () => {
+    
+    const fen = '2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29';
+
+    
+    const line = lineOf(solutionFromCard({ fen, moves: 'e6e8 c8d7 e8d8' }));
+
+    
+    expect(line.prefix).toBeUndefined();
+    expect(line.fen).toBe(fenAfter(fen, 'e6e8'));
+  });
+
+  it('ни PGN, ни ходов — решать нечего', () => {
+    expect(solutionFromCard({ fen: DEFAULT_POSITION })).toBeNull();
+    expect(solutionFromCard({ fen: DEFAULT_POSITION, pgn: '   ', moves: '' })).toBeNull();
   });
 });
 

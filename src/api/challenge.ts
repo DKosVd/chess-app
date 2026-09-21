@@ -12,6 +12,8 @@ export interface LichessPuzzleCard {
   moves: string;
   
   rating?: number;
+  
+  pgn?: string | null;
 }
 
 

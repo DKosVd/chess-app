@@ -45,7 +45,7 @@ function DrillGuessBody({
   
   const flip = useBoardFlip();
   
-  const history = usePlayedHistory(run.startFen, run.fen, run.moves);
+  const history = usePlayedHistory(run.startFen, run.fen, run.moves, run.prefix);
   if (run.status === 'unsupported') {
     return (
       <div className="flex flex-col gap-6">

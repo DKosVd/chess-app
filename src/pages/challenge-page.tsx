@@ -28,7 +28,7 @@ import { useChallenge } from '@/features/challenge/use-challenge';
 import { useChallengeFocus } from '@/features/challenge/use-challenge-focus';
 import { useLeaderboard } from '@/features/challenge/use-leaderboard';
 import { useChallengePuzzle, type PuzzleResult } from '@/features/challenge/use-challenge-puzzle';
-import { solutionFromUci, type SolutionLine } from '@/features/board/solution';
+import { solutionFromCard, type SolutionLine } from '@/features/board/solution';
 import { PositionNotice } from '@/features/session/position-player';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
@@ -258,7 +258,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
 }) {
   
   
-  const line = solutionFromUci(puzzle.fen, puzzle.moves);
+  const line = solutionFromCard(puzzle);
   if (!line)
     return (
       <PositionNotice

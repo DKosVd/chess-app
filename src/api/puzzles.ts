@@ -24,6 +24,8 @@ export interface PuzzleNextResponse {
   
   moves: string;
   
+  pgn?: string | null;
+  
   theme?: string | null;
   
   opening?: string | null;
