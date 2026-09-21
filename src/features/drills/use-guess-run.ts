@@ -33,6 +33,13 @@ function beat(): Promise<void> {
 
 export type GuessStatus = 'ready' | 'analyzing' | 'showing' | 'finished' | 'unsupported' | 'empty';
 
+
+export interface GuessMove {
+  san: string;
+  color: 'w' | 'b';
+  uci: string;
+}
+
 export interface GuessRun {
   fen: string;
   
@@ -49,6 +56,9 @@ export interface GuessRun {
   estimate: GuessRatingEstimate | null;
   
   completed: boolean;
+  
+  startFen: string;
+  moves: GuessMove[];
   
   totalMoves: number;
   
@@ -390,6 +400,13 @@ export function useGuessRun(
     selectSquare: input.selectSquare,
     counters,
     records,
+    
+    startFen: startFenOf(plies, startPly),
+    moves: game.moveHistory.map((m) => ({
+      san: m.san,
+      color: m.color,
+      uci: `${m.from}${m.to}${m.promotion ?? ''}`,
+    })),
     lastMove: records.length > 0 ? records[records.length - 1] : null,
     estimate,
     completed,

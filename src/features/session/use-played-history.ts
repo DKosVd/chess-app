@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { play } from '@/features/board/chess-utils';
 import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
-import type { SolutionLine } from '@/features/board/solution';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import type { MoveListToken } from '@/lib/move-tree';
 import type { MoveRecord } from './position-solver';
@@ -40,7 +39,8 @@ function fenAfter(startFen: string, moves: readonly MoveRecord[], count: number)
 }
 
 export function usePlayedHistory(
-  line: SolutionLine,
+  
+  startFen: string,
   liveFen: string,
   moves: readonly MoveRecord[],
 ): PlayedHistory {
@@ -54,14 +54,14 @@ export function usePlayedHistory(
   const tokens = useMemo(
     () =>
       sequenceTokens(
-        line.fen,
+        startFen,
         moves.map((move) => move.san),
       ),
-    [line.fen, moves],
+    [startFen, moves],
   );
   const fen = useMemo(
-    () => (ply === null ? liveFen : fenAfter(line.fen, moves, ply)),
-    [ply, liveFen, line.fen, moves],
+    () => (ply === null ? liveFen : fenAfter(startFen, moves, ply)),
+    [ply, liveFen, startFen, moves],
   );
 
   const toStart = useCallback(() => setViewPly(0), []);

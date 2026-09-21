@@ -52,7 +52,7 @@ function ReviewTaskBoard({
   
   const flip = useBoardFlip();
   
-  const history = usePlayedHistory(line, solver.fen, solver.moveHistory);
+  const history = usePlayedHistory(line.fen, solver.fen, solver.moveHistory);
 
   const handleDone = () => {
     if (finished && !attempt.isPending && !attempt.isSuccess) {

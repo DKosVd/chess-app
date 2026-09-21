@@ -147,7 +147,7 @@ export function SolutionBoardBody({
   
   const flip = useBoardFlip();
   
-  const history = usePlayedHistory(line, fen, moveHistory);
+  const history = usePlayedHistory(line.fen, fen, moveHistory);
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
 

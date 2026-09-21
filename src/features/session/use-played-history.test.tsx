@@ -1,7 +1,6 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { play } from '@/features/board/chess-utils';
-import type { SolutionLine } from '@/features/board/solution';
 import type { MoveRecord } from './position-solver';
 import { usePlayedHistory } from './use-played-history';
 
@@ -9,8 +8,6 @@ import { usePlayedHistory } from './use-played-history';
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 
-
-const line: SolutionLine = { fen: START_FEN, tree: { rootChildren: [] } };
 
 const MOVES: MoveRecord[] = [
   { san: 'e4', color: 'w', uci: 'e2e4' },
@@ -21,7 +18,7 @@ const afterE4 = play(START_FEN, 'e2e4')!.fen;
 const afterE5 = play(afterE4, 'e7e5')!.fen;
 
 function history(liveFen = afterE5, moves = MOVES) {
-  return renderHook(() => usePlayedHistory(line, liveFen, moves));
+  return renderHook(() => usePlayedHistory(START_FEN, liveFen, moves));
 }
 
 describe('Перемотка по сыгранному', () => {

@@ -7,6 +7,9 @@ import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
+import { GameHistoryNav } from '@/features/board/game-history';
+import { MoveList } from '@/features/board/move-list';
+import { usePlayedHistory } from '@/features/session/use-played-history';
 import { STR } from '@/ui/strings';
 import { DrillNotice } from './drill-notice';
 import { GameMeta } from './game-meta';
@@ -41,6 +44,8 @@ function DrillGuessBody({
   const run = useGuessRun(item, handleFinish);
   
   const flip = useBoardFlip();
+  
+  const history = usePlayedHistory(run.startFen, run.fen, run.moves);
   if (run.status === 'unsupported') {
     return (
       <div className="flex flex-col gap-6">
@@ -66,6 +71,8 @@ function DrillGuessBody({
   
   const busy = phase !== null;
   
+  const frozen = busy || history.viewing;
+  
   const skipped = finished && run.counters.movesPlayed === 0;
 
   useEffect(() => {
@@ -78,19 +85,19 @@ function DrillGuessBody({
     <div className="flex flex-col gap-6">
       <BoardLayout
         header={header}
-        turn={finished ? null : turnOf(run.fen)}
+        turn={finished ? null : turnOf(history.fen)}
         flip={flip}
         board={
           <>
             <InteractiveBoard
-              fen={run.fen}
+              fen={history.fen}
               
               orientation={orientationForSide(run.playerColor, flip.flipped)}
-              squareStyles={run.squareStyles}
+              squareStyles={history.viewing ? undefined : run.squareStyles}
               look={look}
               showNotation={prefs.showNotation}
-              onPieceDrop={busy ? undefined : run.makeDrop}
-              onSquareClick={busy ? undefined : run.selectSquare}
+              onPieceDrop={frozen ? undefined : run.makeDrop}
+              onSquareClick={frozen ? undefined : run.selectSquare}
             />
             {phase ? (
               <p role="status" className="text-sm text-ink-2">
@@ -118,6 +125,24 @@ function DrillGuessBody({
         }
         panel={
           <>
+            <GameHistoryNav
+              canPrev={history.canPrev}
+              canNext={history.canNext}
+              onStart={history.toStart}
+              onPrev={history.toPrev}
+              onNext={history.toNext}
+              onEnd={history.toEnd}
+            />
+            <MoveList
+              tokens={history.tokens}
+              currentId={history.currentId}
+              onJump={history.jumpTo}
+            />
+            {history.viewing ? (
+              <p role="status" className="text-[13px] text-hint">
+                {STR.session.historyViewing}
+              </p>
+            ) : null}
             <p className="text-sm text-ink-2">{STR.drills.guessHint}</p>
             <p className="text-xs text-ink-3">
               {run.playerColor === 'w' ? STR.drills.guessPlayWhite : STR.drills.guessPlayBlack}
