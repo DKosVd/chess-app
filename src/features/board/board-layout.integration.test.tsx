@@ -176,6 +176,27 @@ describe('Каркас доски: метаинформация рядом с д
     
     expect(screen.getAllByRole('heading', { name: STR.challenge.title })).toHaveLength(1);
   });
+
+  it('на разборе под доской ничего не остаётся: переворот и ввод позиции — справа', async () => {
+    
+    
+    await renderApp(ROUTES.analysis, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+
+    const panel = cell('[data-play-panel]');
+    const boardCell = cell('[data-play-board]');
+    const flip = screen.getByRole('button', { name: STR.analysisBoard.flipBoard });
+    const positionCard = screen.getByRole('button', { name: STR.analysisBoard.positionTitle });
+
+    
+    expect(panel).toContainElement(flip);
+    expect(panel).toContainElement(positionCard);
+
+    
+    expect(boardCell.querySelector('[data-board]')).not.toBeNull();
+    expect(boardCell).not.toContainElement(flip);
+    expect(boardCell).not.toContainElement(positionCard);
+  });
 });
 
 describe('Доска: растягивание за угол', () => {

@@ -119,6 +119,27 @@ const OTHER_WHITE_MOVES: SquareMove[] = [
 ];
 
 describe('Дриллы: GUESS — ходы мастера', () => {
+  it('действия партии и подсказки стоят справа от доски, а не под ней', async () => {
+    
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await screen.findByText(STR.drills.guessHint);
+
+    const panel = document.querySelector<HTMLElement>('[data-play-panel]');
+    const boardCell = document.querySelector<HTMLElement>('[data-play-board]');
+    expect(panel).not.toBeNull();
+    expect(boardCell).not.toBeNull();
+    const next = screen.getByRole('button', { name: STR.drills.guessNextGame });
+
+    
+    expect(panel).toContainElement(next);
+    expect(panel).toContainElement(screen.getByText(STR.drills.guessHint));
+
+    
+    expect(boardCell?.querySelector('[data-board]')).not.toBeNull();
+    expect(boardCell).not.toContainElement(next);
+  });
+
   it('играет партию по линии, считает счётчики и отправляет итог', async () => {
     
     const moves = movesOf(guessPgn(), 'w');

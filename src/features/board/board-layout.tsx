@@ -18,6 +18,7 @@ const BOARD_CELL =
 
 
 const SIDE_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1';
+
 const PANEL_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2';
 export function BoardLayout({
   header,
@@ -83,7 +84,9 @@ export function BoardLayout({
           />
         </div>
       </div>
-      <div className={PANEL_CELL}>{panel}</div>
+      <div data-play-panel="" className={PANEL_CELL}>
+        {panel}
+      </div>
     </div>
   );
 }

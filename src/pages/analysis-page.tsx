@@ -63,28 +63,27 @@ function AnalysisBody({ header }: { header: ReactNode }) {
               onPromotionPick={game.input.promote}
               onPromotionCancel={game.input.cancelPromotion}
             />
-            <div className="flex items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                aria-pressed={board.isFlipped}
-                onClick={board.flip}
-              >
-                <FlipHorizontal aria-hidden />
-                {STR.analysisBoard.flipBoard}
-              </Button>
-            </div>
-          </div>
-
-          
-          <div className="min-w-0 lg:col-start-2 lg:row-start-2">
-            <PositionInput position={position} />
           </div>
         </div>
       }
       panel={
         <>
+          
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            aria-pressed={board.isFlipped}
+            onClick={board.flip}
+          >
+            <FlipHorizontal aria-hidden />
+            {STR.analysisBoard.flipBoard}
+          </Button>
+
+          
+          <PositionInput position={position} />
+
           <EnginePanel engine={engine} fen={game.fen} turn={game.turn} onPlayLine={game.playUci} />
 
           
