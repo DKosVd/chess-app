@@ -14,8 +14,9 @@ import { puzzleRunHref } from './constants';
 
 
 const START_RATING = 1500;
-const MIX = STR.puzzles.startLabels.mix;
-const ENDGAME = STR.puzzles.startLabels.endgame;
+
+const MIX = STR.puzzles.angleLabels.mix;
+const ENDGAME = STR.puzzles.angleLabels.endgame;
 const NEXT = STR.puzzles.next;
 const PICK = STR.puzzles.toPick;
 const SKIP = STR.session.skip;
@@ -74,6 +75,9 @@ describe('Пазлы: хаб тренинг-рума', () => {
     await pickRating(START_RATING);
     expect(angleLink(MIX)).toHaveAttribute('href', puzzleRunHref('mix'));
     expect(angleLink(ENDGAME)).toHaveAttribute('href', puzzleRunHref('endgame'));
+    
+    expect(angleLink(MIX)).toHaveTextContent(STR.puzzles.angleHints.mix);
+    expect(angleLink(ENDGAME)).toHaveTextContent(STR.puzzles.angleHints.endgame);
   });
 
   it('витрина мотивов ищет по-русски и уводит на прогон выбранного мотива', async () => {

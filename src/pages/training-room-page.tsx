@@ -161,11 +161,6 @@ function TrainingRoomHeader({ compact = false }: { compact?: boolean }) {
       className={compact ? undefined : 'max-w-4xl'}
       compact={compact}
       title={STR.training.title}
-      actions={
-        <Link href={ROUTES.home} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
-          {STR.session.backHome}
-        </Link>
-      }
     />
   );
 }
@@ -216,9 +211,10 @@ function TrainingHubBody() {
   return (
     <div className="flex flex-col gap-6">
       <TrainingRoomHeader />
-      <div className="flex max-w-4xl flex-col gap-6">
-        <DrillPanel />
-        <PuzzlesBlock />
+      
+      <DrillPanel />
+      <PuzzlesBlock />
+      <div className="max-w-4xl">
         <PickPanel
           categories={categories}
           onStart={(category, volume) => void flow.startTraining(category, volume)}
