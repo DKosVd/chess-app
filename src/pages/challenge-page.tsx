@@ -14,8 +14,10 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useAuth } from '@/features/auth/use-auth';
 import { ChallengeReview } from '@/features/challenge/challenge-review';
+import { ChallengeProgress } from '@/features/challenge/challenge-progress';
 import {
   CHALLENGE_MAX_ERRORS,
+  challengeProgress,
   challengeRules,
   errorsAreCritical,
   finishReasonText,
@@ -251,6 +253,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   total,
   correct,
   errors,
+  results,
   submitting,
   timeLimit,
   startedAt,
@@ -264,6 +267,8 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   total: number;
   correct: number;
   errors: number;
+  
+  results: readonly ChallengePuzzleResult[];
   
   submitting: boolean;
   timeLimit: number;
@@ -289,8 +294,11 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
     <ChallengePuzzleBoard
       line={line}
       header={<PuzzleMeta puzzle={puzzle} index={index} total={total} />}
+      index={index}
+      total={total}
       correct={correct}
       errors={errors}
+      results={results}
       submitting={submitting}
       timeLimit={timeLimit}
       startedAt={startedAt}
@@ -305,8 +313,11 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
 const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   line,
   header,
+  index,
+  total,
   correct,
   errors,
+  results,
   submitting,
   timeLimit,
   startedAt,
@@ -317,8 +328,14 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   line: SolutionLine;
   
   header: ReactNode;
+  
+  index: number;
+  
+  total: number;
   correct: number;
   errors: number;
+  
+  results: readonly ChallengePuzzleResult[];
   submitting: boolean;
   timeLimit: number;
   
@@ -392,13 +409,17 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               {STR.session.historyViewing}
             </p>
           ) : null}
-          <RunStatus
-            correct={correct}
-            errors={errors}
-            timeLimit={timeLimit}
-            startedAt={startedAt}
-            onExpire={onExpire}
-          />
+          
+          <div className="flex flex-col gap-2 rounded-md border border-border bg-surface-2 px-3 py-2">
+            <ChallengeProgress items={challengeProgress(total, results, index)} />
+            <RunStatus
+              correct={correct}
+              errors={errors}
+              timeLimit={timeLimit}
+              startedAt={startedAt}
+              onExpire={onExpire}
+            />
+          </div>
           
           {errorsAreCritical(errors) && (
             <p role="alert" className="text-sm text-hint">
@@ -490,6 +511,7 @@ function RunningPanel({
   timeLimit,
   correct,
   errors,
+  results,
   submitting,
   containerRef,
   startedAt,
@@ -503,6 +525,8 @@ function RunningPanel({
   timeLimit: number;
   correct: number;
   errors: number;
+  
+  results: readonly ChallengePuzzleResult[];
   
   submitting: boolean;
   containerRef: RefObject<HTMLDivElement | null>;
@@ -528,6 +552,7 @@ function RunningPanel({
         total={total}
         correct={correct}
         errors={errors}
+        results={results}
         submitting={submitting}
         timeLimit={timeLimit}
         startedAt={startedAt}
@@ -716,6 +741,7 @@ function ChallengeBody() {
         timeLimit={challenge.timeLimit}
         correct={challenge.correct}
         errors={challenge.errors}
+        results={challenge.results}
         submitting={challenge.submitting}
         startedAt={challenge.startedAt}
         onExpire={challenge.expire}
