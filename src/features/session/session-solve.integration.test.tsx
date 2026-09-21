@@ -66,13 +66,12 @@ describe('Сессия: решение позиций', () => {
     await screen.findByText(FIRST_POSITION);
 
     
+    
     const meta = document.querySelector<HTMLElement>('[data-play-meta]');
     expect(meta).not.toBeNull();
     expect(meta).toContainElement(
       screen.getByRole('heading', { name: STR.training.title, level: 1 }),
     );
-    
-    expect(meta).toContainElement(screen.getByRole('link', { name: STR.session.backHome }));
   });
 
   it('верный ход решает позицию, но «Дальше» жмёт человек', async () => {

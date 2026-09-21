@@ -7,8 +7,6 @@ type SidebarState = {
   open: boolean;
   
   setOpen: (open: boolean) => void;
-  
-  applyDefault: (open: boolean) => void;
   toggle: () => void;
 };
 
@@ -34,8 +32,6 @@ export const useSidebarStore = create<SidebarState>((set, get) => ({
     }
     set({ open });
   },
-
-  applyDefault: (open) => set({ open }),
 
   toggle: () => get().setOpen(!get().open),
 }));

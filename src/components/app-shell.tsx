@@ -9,7 +9,6 @@ import { useAuth } from '@/features/auth/use-auth';
 import { AppSidebar } from '@/features/shell/app-sidebar';
 import type { ChromeKind } from '@/features/shell/chrome';
 import { useSidebarStore } from '@/features/shell/sidebar-store';
-import { useSidebarForRoute } from '@/features/shell/use-sidebar';
 import { useTheme } from '@/features/theme/use-theme';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -20,8 +19,6 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
   const access = useAccess();
   useTheme();
 
-  
-  useSidebarForRoute(chrome);
   const open = useSidebarStore((state) => state.open);
   const setOpen = useSidebarStore((state) => state.setOpen);
 

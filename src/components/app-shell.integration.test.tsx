@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { SIDEBAR_STORAGE_KEY } from '@/features/shell/constants';
-import { SIDEBAR_CLOSED_VALUE, SIDEBAR_OPEN_VALUE } from '@/features/shell/sidebar-mode';
+import { SIDEBAR_CLOSED_VALUE } from '@/features/shell/sidebar-mode';
 import { THEME_ATTR } from '@/features/theme/theme-mode';
 import { ROUTES } from '@/routes';
 import { PERSONAS } from '@/test/personas';
@@ -74,13 +74,14 @@ describe('Каркас: меню вместо шапки', () => {
 });
 
 describe('Каркас: раскрытость меню', () => {
-  it('на игровой странице меню свёрнуто по умолчанию', async () => {
+  it('на игровой странице меню такое же, как на обычной: раскрыто по умолчанию', async () => {
+    
     
     await renderApp(ROUTES.challenge, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.challenge.title });
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('на обычной странице меню раскрыто по умолчанию', async () => {
@@ -92,7 +93,7 @@ describe('Каркас: раскрытость меню', () => {
     expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('пользователь может раскрыть меню на доске, и выбор запоминается', async () => {
+  it('свёрнутое на доске меню остаётся свёрнутым и на другой странице', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.challenge, { as: 'lite' });
@@ -102,8 +103,16 @@ describe('Каркас: раскрытость меню', () => {
     await user.click(menuTrigger());
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
-    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_OPEN_VALUE);
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_CLOSED_VALUE);
+
+    
+    await user.click(within(menu()).getByRole('link', { name: STR.nav.home }));
+    await screen.findByText(STR.home.title);
+
+    
+    
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('обычная загрузка ничего не пишет на устройство', async () => {

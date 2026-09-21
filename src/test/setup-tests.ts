@@ -84,7 +84,6 @@ afterEach(() => {
   document.documentElement.removeAttribute(THEME_ATTR);
   
   
-  
   useSidebarStore.setState({ open: openByChrome(DEFAULT_CHROME) });
 });
 
