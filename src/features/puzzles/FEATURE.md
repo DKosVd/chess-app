@@ -112,6 +112,8 @@ FREE, LITE и PRO. Точка входа — **хаб тренинг-рума**,
 | Чей ход — общая с сессией доска показывает сторону пазла над доской (правило 6) | integration + unit | `puzzles.integration.test.tsx`, `src/features/board/turn-hint.test.tsx` |
 | Решённый пазл уходит `win: true`, рейтинг растёт и зеркалится в хаб, «Следующий» берёт другой пазл | integration | `puzzles.integration.test.tsx` |
 | Сдача («Пропустить») уходит `win: false`, рейтинг падает | integration | `puzzles.integration.test.tsx` |
+| Выход в хаб: подтверждение, возврат к выбору, ноль итогов на сервере | integration | `puzzles.integration.test.tsx` |
+| «Показать решение»: линия видна, попытки нет, «Дальше» у пазла нет (уход — пропуск или выход) | integration | `puzzles.integration.test.tsx` |
 | Пул угла исчерпан → сообщение и путь назад в хаб, а не пустая доска | integration | `puzzles.integration.test.tsx` |
 | Витрина: раскрывается, ищет по-русски, чип уводит на прогон мотива (`/puzzles/t-mateIn1`) | integration | `puzzles.integration.test.tsx` |
 

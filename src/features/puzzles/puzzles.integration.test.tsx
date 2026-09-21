@@ -220,6 +220,50 @@ describe('Пазлы: страница прогона', () => {
     expect(screen.getByText('1488')).toBeInTheDocument();
   });
 
+  it('выход в хаб: подтверждение, возврат к выбору и ноль итогов на сервере', async () => {
+    
+    const completes = captureCompletes();
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref('endgame'));
+    expect(await puzzleOnBoard('Zx9Kp')).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: PICK }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText(STR.puzzles.exitConfirm)).toBeInTheDocument();
+    expect(completes.current).toHaveLength(0);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.exitLeave }));
+
+    
+    await waitFor(() => expect(window.location.pathname).toBe(ROUTES.trainingRoom));
+    expect(completes.current).toHaveLength(0);
+    await pickRating(START_RATING);
+  });
+
+  it('«Показать решение» показывает линию пазла без отправки попытки', async () => {
+    
+    const completes = captureCompletes();
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref('endgame'));
+    expect(await puzzleOnBoard('Zx9Kp')).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
+
+    
+    expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.session.hintMove })).not.toBeInTheDocument();
+    expect(completes.current).toHaveLength(0);
+
+    
+    
+    expect(screen.queryByRole('button', { name: NEXT })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: SKIP })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: PICK })).toBeInTheDocument();
+  });
+
   it('когда пул угла исчерпан, показывает путь назад, а не пустую доску', async () => {
     
     captureCompletes();
