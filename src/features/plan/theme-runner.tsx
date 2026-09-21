@@ -18,6 +18,7 @@ export function ThemeRunner({
   onAttempt,
   onRetry,
   onExit,
+  onAdvance,
 }: {
   topic: string;
   position: Position;
@@ -28,12 +29,15 @@ export function ThemeRunner({
   onAttempt: (attempt: SolvedAttempt) => void;
   onRetry: () => void;
   onExit: () => void;
+  
+  onAdvance: () => void;
 }) {
   return (
     <PositionBoardBody
       key={position.id}
       position={position}
       onAttempt={onAttempt}
+      onRevealNext={onAdvance}
       
       exit={{
         label: STR.daily.backToTasks,

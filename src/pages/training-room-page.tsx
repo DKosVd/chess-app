@@ -193,6 +193,8 @@ function TrainingHubBody() {
         pageMeta={<TrainingRoomHeader compact />}
         onAttempt={(attempt) => flow.onAttempt(attempt)}
         
+        onRevealNext={flow.advance}
+        
         exit={{
           label: STR.session.exit,
           confirm: STR.session.exitConfirm,

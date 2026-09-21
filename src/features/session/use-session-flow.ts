@@ -109,6 +109,19 @@ export function useSessionFlow() {
     sessionRef.current = null;
   }, []);
 
+  
+  const advance = useCallback(() => {
+    const s = sessionRef.current;
+    if (!s) return;
+    const nextIndex = indexRef.current + 1;
+    if (nextIndex < s.positionIds.length) {
+      indexRef.current = nextIndex;
+      setIndex(nextIndex);
+    } else {
+      void complete();
+    }
+  }, [complete]);
+
   return {
     phase,
     session,
@@ -118,6 +131,7 @@ export function useSessionFlow() {
     startTraining,
     startReview,
     onAttempt,
+    advance,
     backHome,
   };
 }

@@ -396,6 +396,8 @@ function ReviewBody() {
         pageMeta={<ReviewHeader compact />}
         onAttempt={(attempt) => flow.onAttempt(attempt)}
         
+        onRevealNext={flow.advance}
+        
         exit={{ label: STR.review.exit, confirm: STR.review.exitConfirm, onConfirm: flow.backHome }}
       />
     );

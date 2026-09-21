@@ -18,7 +18,9 @@ import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { SolvedAttempt } from '@/features/session/position-solver';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
+import { useTreeViewer } from '@/features/board/use-tree-viewer';
 import { TaskActions } from '@/features/task-actions/task-actions';
+import { SolutionRevealPanel } from '@/features/task-actions/solution-reveal';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -87,6 +89,7 @@ export function PositionBoardBody({
   allowEngine = true,
   send,
   exit,
+  onRevealNext,
 }: {
   
   header?: ReactNode;
@@ -97,6 +100,8 @@ export function PositionBoardBody({
   send?: BoardSendState;
   
   exit: TaskExit;
+  
+  onRevealNext?: () => void;
 }) {
   const line = positionLine(position);
   if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
@@ -109,6 +114,7 @@ export function PositionBoardBody({
       allowEngine={allowEngine}
       send={send}
       exit={exit}
+      onRevealNext={onRevealNext}
     />
   );
 }
@@ -121,6 +127,7 @@ export function SolutionBoardBody({
   allowEngine = true,
   send,
   exit,
+  onRevealNext,
 }: {
   header?: ReactNode;
   line: SolutionLine;
@@ -129,11 +136,15 @@ export function SolutionBoardBody({
   send?: BoardSendState;
   
   exit: TaskExit;
+  
+  onRevealNext?: () => void;
 }) {
   const {
     fen,
     feedback,
     pending,
+    revealed,
+    reveal,
     moveHistory,
     makeDrop,
     selectSquare,
@@ -158,8 +169,13 @@ export function SolutionBoardBody({
   
   
   const history = usePlayedHistory(line.fen, fen, moveHistory, line.prefix);
+  
+  
+  const viewer = useTreeViewer(line.tree, line.fen, revealed);
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
+  
+  const frozen = history.viewing || revealed;
 
   return (
     <BoardLayout
@@ -168,126 +184,136 @@ export function SolutionBoardBody({
       flip={flip}
       board={
         <InteractiveBoard
-          fen={history.fen}
+          fen={revealed ? viewer.fen : history.fen}
           
           
           orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
           
           
-          squareStyles={history.viewing ? undefined : squareStyles}
+          
+          squareStyles={frozen ? undefined : squareStyles}
           look={look}
           showNotation={prefs.showNotation}
-          onPieceDrop={history.viewing ? undefined : makeDrop}
-          onSquareClick={history.viewing ? undefined : selectSquare}
-          promotion={history.viewing ? null : promotion}
+          onPieceDrop={frozen ? undefined : makeDrop}
+          onSquareClick={frozen ? undefined : selectSquare}
+          promotion={frozen ? null : promotion}
           onPromotionPick={pickPromotion}
           onPromotionCancel={cancelPromotion}
         />
       }
       panel={
-        <>
-          <GameHistoryNav
-            canPrev={history.canPrev}
-            canNext={history.canNext}
-            onStart={history.toStart}
-            onPrev={history.toPrev}
-            onNext={history.toNext}
-            onEnd={history.toEnd}
-          />
-          <MoveList
-            tokens={history.tokens}
-            currentId={history.currentId}
-            onJump={history.jumpTo}
-            empty={STR.session.historyEmpty}
-          />
+        revealed ? (
+          <SolutionRevealPanel viewer={viewer} exit={exit} onSkip={skip} onNext={onRevealNext} />
+        ) : (
+          <>
+            <GameHistoryNav
+              canPrev={history.canPrev}
+              canNext={history.canNext}
+              onStart={history.toStart}
+              onPrev={history.toPrev}
+              onNext={history.toNext}
+              onEnd={history.toEnd}
+            />
+            <MoveList
+              tokens={history.tokens}
+              currentId={history.currentId}
+              onJump={history.jumpTo}
+              empty={STR.session.historyEmpty}
+            />
 
-          {history.viewing ? (
-            <p role="status" className="text-[13px] text-hint">
-              {STR.session.historyViewing}
-            </p>
-          ) : !pending ? (
-            <>
-              {feedback === 'wrong' && (
-                <p role="alert" className="text-sm text-miss">
-                  {STR.session.wrongText}
+            {history.viewing ? (
+              <p role="status" className="text-[13px] text-hint">
+                {STR.session.historyViewing}
+              </p>
+            ) : !pending ? (
+              <>
+                {feedback === 'wrong' && (
+                  <p role="alert" className="text-sm text-miss">
+                    {STR.session.wrongText}
+                  </p>
+                )}
+                <Button variant="outline" size="sm" onClick={hintPiece}>
+                  {STR.session.hintPiece}
+                </Button>
+                <Button variant="outline" size="sm" onClick={hintMove}>
+                  {STR.session.hintMove}
+                </Button>
+                
+                <TaskActions onSkip={skip} onReveal={reveal} exit={exit} />
+              </>
+            ) : solved ? (
+              <>
+                <p
+                  className={cn(
+                    'rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good',
+                  )}
+                >
+                  {STR.session.solvedText}
                 </p>
-              )}
-              <Button variant="outline" size="sm" onClick={hintPiece}>
-                {STR.session.hintPiece}
-              </Button>
-              <Button variant="outline" size="sm" onClick={hintMove}>
-                {STR.session.hintMove}
-              </Button>
-              
-              <TaskActions onSkip={skip} exit={exit} />
-            </>
-          ) : solved ? (
-            <>
+                
+                {send && send.status !== 'idle' ? (
+                  send.status === 'sending' ? (
+                    <p role="status" className="text-sm text-ink-2">
+                      {send.sending}
+                    </p>
+                  ) : (
+                    <div className="flex flex-col items-start gap-3">
+                      <p role="alert" className="text-sm text-miss">
+                        {send.error}
+                      </p>
+                      <Button variant="outline" size="sm" onClick={send.onRetry}>
+                        {STR.common.retry}
+                      </Button>
+                    </div>
+                  )
+                ) : (
+                  <>
+                    {allowEngine ? (
+                      <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
+                        <input
+                          type="checkbox"
+                          checked={engineOn}
+                          onChange={toggleEngine}
+                          className="size-4 accent-accent"
+                        />
+                        {STR.session.engineToggle}
+                      </label>
+                    ) : null}
+                    {allowEngine && engineOn ? (
+                      <EngineAnalysisPanel
+                        fen={line.fen}
+                        status={analysisStatus}
+                        evaluation={analysisEval}
+                        onNext={advanceNow}
+                      />
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={advanceNow}
+                        className="self-start"
+                      >
+                        {STR.session.next}
+                      </Button>
+                    )}
+                  </>
+                )}
+                
+                {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}
+                
+                <TaskActions exit={exit} />
+              </>
+            ) : (
               <p
                 className={cn(
-                  'rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good',
+                  'rounded-md border border-border bg-surface-2 px-3 py-2 text-sm font-medium text-ink-2',
                 )}
               >
-                {STR.session.solvedText}
+                {STR.session.skippedText}
               </p>
-              
-              {send && send.status !== 'idle' ? (
-                send.status === 'sending' ? (
-                  <p role="status" className="text-sm text-ink-2">
-                    {send.sending}
-                  </p>
-                ) : (
-                  <div className="flex flex-col items-start gap-3">
-                    <p role="alert" className="text-sm text-miss">
-                      {send.error}
-                    </p>
-                    <Button variant="outline" size="sm" onClick={send.onRetry}>
-                      {STR.common.retry}
-                    </Button>
-                  </div>
-                )
-              ) : (
-                <>
-                  {allowEngine ? (
-                    <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
-                      <input
-                        type="checkbox"
-                        checked={engineOn}
-                        onChange={toggleEngine}
-                        className="size-4 accent-accent"
-                      />
-                      {STR.session.engineToggle}
-                    </label>
-                  ) : null}
-                  {allowEngine && engineOn ? (
-                    <EngineAnalysisPanel
-                      fen={line.fen}
-                      status={analysisStatus}
-                      evaluation={analysisEval}
-                      onNext={advanceNow}
-                    />
-                  ) : (
-                    <Button variant="outline" size="sm" onClick={advanceNow} className="self-start">
-                      {STR.session.next}
-                    </Button>
-                  )}
-                </>
-              )}
-              
-              {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}
-              
-              <TaskActions exit={exit} />
-            </>
-          ) : (
-            <p
-              className={cn(
-                'rounded-md border border-border bg-surface-2 px-3 py-2 text-sm font-medium text-ink-2',
-              )}
-            >
-              {STR.session.skippedText}
-            </p>
-          )}
-        </>
+            )}
+          </>
+        )
       }
     />
   );
@@ -302,6 +328,7 @@ function PositionBoard({
   allowEngine = true,
   pageMeta,
   exit,
+  onRevealNext,
 }: {
   position: Position;
   index: number;
@@ -312,6 +339,8 @@ function PositionBoard({
   pageMeta?: ReactNode;
   
   exit: TaskExit;
+  
+  onRevealNext?: () => void;
 }) {
   return (
     <PositionBoardBody
@@ -319,6 +348,7 @@ function PositionBoard({
       onAttempt={onAttempt}
       allowEngine={allowEngine}
       exit={exit}
+      onRevealNext={onRevealNext}
       header={
         <PositionBoardHeader position={position} index={index} total={total} pageMeta={pageMeta} />
       }
@@ -355,6 +385,7 @@ export function PositionPlayer({
   allowEngine = true,
   pageMeta,
   exit,
+  onRevealNext,
 }: {
   positionId: string;
   index: number;
@@ -366,6 +397,8 @@ export function PositionPlayer({
   pageMeta?: ReactNode;
   
   exit: TaskExit;
+  
+  onRevealNext?: () => void;
 }) {
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
@@ -396,6 +429,7 @@ export function PositionPlayer({
       allowEngine={allowEngine}
       pageMeta={pageMeta}
       exit={exit}
+      onRevealNext={onRevealNext}
     />
   );
 }

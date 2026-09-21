@@ -18,9 +18,13 @@ export function usePositionSolve(
 ) {
   const [pending, setPending] = useState<SolvedAttempt | null>(null);
   const [engineOn, setEngineOn] = useState(false);
+  
+  const [revealed, setRevealed] = useState(false);
 
   const handleFinish = (attempt: SolvedAttempt) => setPending(attempt);
   const solver = usePositionSolver(line, handleFinish);
+  
+  const { clearSelection } = solver;
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
   
@@ -56,6 +60,13 @@ export function usePositionSolve(
   }, [solved]);
 
   
+  const reveal = useCallback(() => {
+    if (pending) return;
+    clearSelection();
+    setRevealed(true);
+  }, [pending, clearSelection]);
+
+  
   const analyzeTarget = useMemo<AnalysisTarget | null>(() => {
     if (!pending) return null;
     const sans = solver.moveHistory.map((move) => move.san);
@@ -67,6 +78,8 @@ export function usePositionSolve(
   return {
     ...solver,
     pending,
+    revealed,
+    reveal,
     engineOn: engineAfter && solved && engineOn,
     toggleEngine,
     analysisStatus: (solved && engineOn ? analysisStatus : 'idle') as EngineAnalysisStatus,

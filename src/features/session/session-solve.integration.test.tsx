@@ -273,6 +273,34 @@ describe('Сессия: решение позиций', () => {
     expect(attempts.current).toHaveLength(0);
   });
 
+  it('«Показать решение»: линия видна, попытка не уходит, доска закрыта', async () => {
+    
+    const attempts = captureAttempts();
+    const user = await startSession();
+    await screen.findByText(FIRST_POSITION);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
+
+    
+    expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.session.hintMove })).not.toBeInTheDocument();
+
+    
+    clickSquare('f7');
+
+    
+    expect(screen.queryByText(SOLVED)).not.toBeInTheDocument();
+    expect(attempts.current).toHaveLength(0);
+
+    
+    await user.click(screen.getByRole('button', { name: NEXT }));
+
+    
+    expect(await screen.findByText(SECOND_POSITION)).toBeInTheDocument();
+    expect(attempts.current).toHaveLength(0);
+  });
+
   it('«Остаться» в подтверждении оставляет сессию на той же позиции', async () => {
     
     const attempts = captureAttempts();

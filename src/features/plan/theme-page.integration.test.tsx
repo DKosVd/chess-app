@@ -349,6 +349,25 @@ describe('Тема дня: прогон нерешённых', () => {
     expect(screen.getAllByText(DAILY.notSolved)).toHaveLength(2);
   });
 
+  it('«Показать решение»: «Дальше» ведёт дальше без попытки на сервере', async () => {
+    
+    const attempts = captureAttempt();
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    await screen.findByText('1 / 2');
+
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
+    expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: STR.session.next }));
+
+    
+    expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
+    expect(attempts.current).toHaveLength(0);
+  });
+
   it('«Остаться» в подтверждении оставляет задачу на доске', async () => {
     
     captureAttempt();

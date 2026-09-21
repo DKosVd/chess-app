@@ -15,6 +15,7 @@ export interface TaskExit {
 
 export const TASK_ACTIONS = {
   skip: STR.session.skip,
+  reveal: STR.taskActions.reveal,
   exitTitle: STR.taskActions.exitTitle,
   exitLeave: STR.taskActions.exitLeave,
   exitStay: STR.taskActions.exitStay,

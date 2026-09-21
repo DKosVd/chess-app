@@ -39,6 +39,8 @@ export interface ThemeRun {
   onAttempt: (attempt: SolvedAttempt) => void;
   retry: () => void;
   
+  advance: () => void;
+  
   toList: () => void;
   
   outcomeOf: (positionId: string) => ThemeTaskOutcome | null;
@@ -105,6 +107,11 @@ export function useThemeRun(): ThemeRun {
   }, [submit]);
 
   
+  const advance = useCallback(() => {
+    setIndex((previous) => previous + 1);
+  }, []);
+
+  
   const toList = useCallback(() => {
     lastAttemptRef.current = null;
     inflightRef.current = null;
@@ -143,6 +150,7 @@ export function useThemeRun(): ThemeRun {
     start,
     onAttempt,
     retry,
+    advance,
     toList,
     outcomeOf,
   };

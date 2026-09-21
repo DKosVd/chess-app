@@ -66,6 +66,7 @@ function ThemeBody({ themeId }: { themeId: string }) {
         onAttempt={run.onAttempt}
         onRetry={run.retry}
         onExit={run.toList}
+        onAdvance={run.advance}
       />
     );
   }

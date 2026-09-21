@@ -8,6 +8,8 @@ export interface TaskActionsProps {
   
   onSkip?: () => void;
   
+  onReveal?: () => void;
+  
   exit: TaskExit;
   
   disabled?: boolean;
@@ -40,7 +42,7 @@ export function TaskExitDialogHeader({
 }
 
 
-export function TaskActionsBody({ onSkip, exit, disabled = false }: TaskActionsProps) {
+export function TaskActionsBody({ onSkip, onReveal, exit, disabled = false }: TaskActionsProps) {
   const actions = useTaskActions(exit.onConfirm);
 
   return (
@@ -49,6 +51,11 @@ export function TaskActionsBody({ onSkip, exit, disabled = false }: TaskActionsP
         {onSkip ? (
           <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={onSkip}>
             {TASK_ACTIONS.skip}
+          </Button>
+        ) : null}
+        {onReveal ? (
+          <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onReveal}>
+            {TASK_ACTIONS.reveal}
           </Button>
         ) : null}
         <Button type="button" variant="ghost" size="sm" onClick={actions.requestExit}>

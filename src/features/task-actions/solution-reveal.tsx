@@ -1,0 +1,55 @@
+import { Button } from '@/components/ui/button';
+import { GameHistoryNav } from '@/features/board/game-history';
+import { MoveList } from '@/features/board/move-list';
+import type { TreeViewerState } from '@/features/board/use-tree-viewer';
+import { STR } from '@/ui/strings';
+import { TaskActions } from './task-actions';
+import type { TaskExit } from './constants';
+
+
+export function SolutionRevealPanel({
+  viewer,
+  exit,
+  onSkip,
+  onNext,
+}: {
+  
+  viewer: TreeViewerState;
+  
+  exit: TaskExit;
+  
+  onSkip?: () => void;
+  
+  onNext?: () => void;
+}) {
+  return (
+    <>
+      <GameHistoryNav
+        canPrev={viewer.canGoBack}
+        canNext={viewer.canNext}
+        onStart={viewer.reset}
+        onPrev={viewer.goBack}
+        onNext={viewer.toNext}
+        onEnd={viewer.toEnd}
+      />
+      <MoveList
+        tokens={viewer.tokens}
+        currentId={viewer.currentNodeId}
+        onJump={viewer.goToNode}
+        empty={STR.session.historyEmpty}
+      />
+
+      <p role="status" className="text-[13px] text-hint">
+        {STR.session.revealedText}
+      </p>
+
+      {onNext ? (
+        <Button type="button" variant="outline" size="sm" onClick={onNext} className="self-start">
+          {STR.session.next}
+        </Button>
+      ) : null}
+
+      <TaskActions onSkip={onSkip} exit={exit} />
+    </>
+  );
+}
