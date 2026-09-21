@@ -11,12 +11,8 @@ import type { ReviewItem, ReviewKind, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
-import { drillKindHref } from '@/features/drills/constants';
-import {
-  REVIEW_FILTERS,
-  REVIEW_KIND_OPTIONS,
-  reviewPositionHref,
-} from '@/features/review/constants';
+import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { REVIEW_FILTERS, REVIEW_KIND_OPTIONS, reviewRowTarget } from '@/features/review/constants';
 import { ReviewBadgeChip } from '@/features/review/review-badge-chip';
 import { reviewBadge } from '@/features/review/review-badge';
 import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
@@ -25,6 +21,9 @@ import { cn } from '@/lib/cn';
 import { svgDataUrl } from '@/lib/svg';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+
+
+const REVIEW_PREVIEW_PX = 96;
 
 
 const STATUS_TONE: Record<ReviewStatus, string> = {
@@ -82,10 +81,10 @@ function ReviewBoardThumb({ svg, topic }: { svg?: string; topic: string }) {
     <img
       src={src}
       alt={`${STR.review.boardPreview}: ${topic}`}
-      width={48}
-      height={48}
+      width={REVIEW_PREVIEW_PX}
+      height={REVIEW_PREVIEW_PX}
       loading="lazy"
-      className="hidden h-12 w-12 shrink-0 rounded-sm ring-1 ring-border sm:block"
+      className="hidden h-24 w-24 shrink-0 rounded-sm ring-1 ring-border sm:block"
     />
   );
 }
@@ -96,12 +95,6 @@ const ROW_CHIP_CLASS = 'self-start rounded-md border px-2 py-0.5 text-xs font-me
 
 const ROW_CLASS =
   'group flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-surface py-2 pr-3 pl-2 transition-colors hover:bg-surface-2';
-
-
-function rowHref(item: ReviewItem): string | null {
-  if (item.positionId) return reviewPositionHref(item.positionId);
-  return item.drillKind ? drillKindHref(item.drillKind) : null;
-}
 
 
 function rowKey(item: ReviewItem): string {
@@ -122,7 +115,7 @@ const ReviewRowItem = memo(function ReviewRowItem({
   const date = reviewDate(item);
   const badge = reviewBadge(item);
   const waiting = badge === 'WAITING' && date !== null;
-  const href = rowHref(item);
+  const target = reviewRowTarget(item);
   const positionId = item.positionId;
 
   const body = (
@@ -147,7 +140,7 @@ const ReviewRowItem = memo(function ReviewRowItem({
           {waiting ? ` · ${STR.review.waitingUntil} ${date}` : date ? ` · ${date}` : ''}
         </span>
       </span>
-      {href ? (
+      {target ? (
         <ChevronRight
           aria-hidden="true"
           className="hidden size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2 sm:block"
@@ -158,12 +151,8 @@ const ReviewRowItem = memo(function ReviewRowItem({
 
   return (
     <li className="flex items-center gap-2">
-      {href ? (
-        <Link
-          href={href}
-          aria-label={positionId ? STR.review.openTask : STR.review.openDrill}
-          className={ROW_CLASS}
-        >
+      {target ? (
+        <Link href={target.href} aria-label={target.label} className={ROW_CLASS}>
           {body}
         </Link>
       ) : (
@@ -306,7 +295,11 @@ function ReviewSummaryRowItem({
         <p className="truncate text-sm font-medium text-ink">{row.position.topic}</p>
         <p className="text-xs text-ink-3">{row.position.category}</p>
       </div>
-      <FavouriteButton active={row.saved} pending={pending} onToggle={onToggleFavourite} />
+      <div className="flex shrink-0 items-center gap-1">
+        
+        <AnalyzeButton fen={row.position.fen} />
+        <FavouriteButton active={row.saved} pending={pending} onToggle={onToggleFavourite} />
+      </div>
     </li>
   );
 }

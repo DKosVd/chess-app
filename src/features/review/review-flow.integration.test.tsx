@@ -1,8 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { fenHref } from '@/features/analysis/constants';
 import { drillKindHref } from '@/features/drills/constants';
 import { reviewPositionHref } from '@/features/review/constants';
+import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -33,6 +35,13 @@ function solveFirstPosition() {
   clickSquare('g7');
 }
 
+
+function fenOfPosition(id: string): string {
+  const position = DEMO_POSITIONS.find((item) => item.id === id);
+  if (!position) throw new Error(`В сидах нет позиции ${id}`);
+  return position.fen;
+}
+
 describe('Ревью: очередь повторений', () => {
   it('показывает превью позиции и бейдж готовности в строке', async () => {
     
@@ -50,9 +59,11 @@ describe('Ревью: очередь повторений', () => {
       row = rowOf(rows[0]);
     });
     expect(within(row as HTMLElement).getByText(STR.review.badge.WAITING)).toBeInTheDocument();
-    expect(within(row as HTMLElement).getByRole('img')).toHaveAccessibleName(
-      new RegExp(STR.review.boardPreview),
-    );
+    const preview = within(row as HTMLElement).getByRole('img');
+    expect(preview).toHaveAccessibleName(new RegExp(STR.review.boardPreview));
+    
+    expect(preview).toHaveAttribute('width', '96');
+    expect(preview).toHaveAttribute('height', '96');
   });
 
   it('сокращает список по фильтру очереди и SRS', async () => {
@@ -159,6 +170,33 @@ describe('Ревью: задача пересмотра', () => {
     
     expect(await screen.findByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: STR.review.openTask })).not.toBeInTheDocument();
+  });
+});
+
+describe('Ревью: итоги пересмотра', () => {
+  it('в каждой строке итога есть путь в разбор по FEN позиции', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.review);
+    await user.click(
+      await screen.findByRole('button', { name: new RegExp(STR.review.startReview) }),
+    );
+    await screen.findByRole('button', { name: STR.session.skip });
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.skip }));
+    await user.click(await screen.findByRole('button', { name: STR.session.skip }));
+    expect(await screen.findByText(STR.review.summaryTitle)).toBeInTheDocument();
+
+    
+    
+    let links: HTMLElement[] = [];
+    await waitFor(() => {
+      links = screen.getAllByRole('link', { name: STR.analysisBoard.openInAnalysis });
+      expect(links).toHaveLength(2);
+    });
+    expect(links[0]).toHaveAttribute('href', fenHref(fenOfPosition(DEMO_POSITION_IDS[0])));
+    expect(links[1]).toHaveAttribute('href', fenHref(fenOfPosition(DEMO_POSITION_IDS[1])));
   });
 });
 
