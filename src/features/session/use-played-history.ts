@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { play } from '@/features/board/chess-utils';
 import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
+import type { SolutionPrefix } from '@/features/board/solution';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import type { MoveListToken } from '@/lib/move-tree';
 import type { MoveRecord } from './position-solver';
@@ -43,51 +44,61 @@ export function usePlayedHistory(
   startFen: string,
   liveFen: string,
   moves: readonly MoveRecord[],
+  
+  prefix?: SolutionPrefix,
 ): PlayedHistory {
   
   const [viewPly, setViewPly] = useState<number | null>(null);
-  const played = moves.length;
 
   
-  const ply = viewPly === null ? null : Math.min(viewPly, played);
+  const all = useMemo<readonly MoveRecord[]>(
+    () => (prefix ? [...prefix.moves, ...moves] : moves),
+    [prefix, moves],
+  );
+  
+  const from = prefix?.startFen ?? startFen;
+  const total = all.length;
+
+  
+  const ply = viewPly === null ? null : Math.min(viewPly, total);
 
   const tokens = useMemo(
     () =>
       sequenceTokens(
-        startFen,
-        moves.map((move) => move.san),
+        from,
+        all.map((move) => move.san),
       ),
-    [startFen, moves],
+    [from, all],
   );
   const fen = useMemo(
-    () => (ply === null ? liveFen : fenAfter(startFen, moves, ply)),
-    [ply, liveFen, startFen, moves],
+    () => (ply === null ? liveFen : fenAfter(from, all, ply)),
+    [ply, liveFen, from, all],
   );
 
   const toStart = useCallback(() => setViewPly(0), []);
 
   
   const toPrev = useCallback(() => {
-    setViewPly((prev) => Math.max(0, (prev ?? played) - 1));
-  }, [played]);
+    setViewPly((prev) => Math.max(0, (prev ?? total) - 1));
+  }, [total]);
 
   
   const toNext = useCallback(() => {
     setViewPly((prev) => {
       if (prev === null) return null;
       const next = prev + 1;
-      return next >= played ? null : next;
+      return next >= total ? null : next;
     });
-  }, [played]);
+  }, [total]);
 
   const toEnd = useCallback(() => setViewPly(null), []);
 
   const jumpTo = useCallback(
     (nodeId: string) => {
       const index = plyOfStepId(nodeId);
-      setViewPly(Number.isFinite(index) ? (index >= played ? null : Math.max(0, index)) : null);
+      setViewPly(Number.isFinite(index) ? (index >= total ? null : Math.max(0, index)) : null);
     },
-    [played],
+    [total],
   );
 
   
@@ -97,8 +108,8 @@ export function usePlayedHistory(
     fen,
     viewing: ply !== null,
     tokens,
-    currentId: played > 0 ? historyStepId(ply ?? played) : null,
-    canPrev: (ply ?? played) > 0,
+    currentId: total > 0 ? historyStepId(ply ?? total) : null,
+    canPrev: (ply ?? total) > 0,
     canNext: ply !== null,
     toStart,
     toPrev,

@@ -1,6 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { play } from '@/features/board/chess-utils';
+import type { SolutionPrefix } from '@/features/board/solution';
 import type { MoveRecord } from './position-solver';
 import { usePlayedHistory } from './use-played-history';
 
@@ -65,6 +66,32 @@ describe('Перемотка по сыгранному', () => {
     act(() => result.current.jumpTo('ply:2'));
     expect(result.current.viewing).toBe(false);
     expect(result.current.fen).toBe(afterE5);
+  });
+
+  it('префикс партии видно и можно прокликать: нумерация идёт от старта партии', () => {
+    
+    const afterD4 = play(START_FEN, 'd2d4')!.fen;
+    const prefix: SolutionPrefix = {
+      startFen: START_FEN,
+      moves: [{ san: 'd4', color: 'w', uci: 'd2d4' }],
+    };
+
+    
+    const { result } = renderHook(() => usePlayedHistory(afterD4, afterD4, [], prefix));
+
+    
+    expect(result.current.canPrev).toBe(true);
+    expect(result.current.currentId).toBe('ply:1');
+    expect(result.current.tokens.filter((token) => token.kind === 'move')).toHaveLength(1);
+
+    act(() => result.current.toPrev());
+    expect(result.current.viewing).toBe(true);
+    expect(result.current.fen).toBe(START_FEN);
+
+    
+    act(() => result.current.toEnd());
+    expect(result.current.viewing).toBe(false);
+    expect(result.current.fen).toBe(afterD4);
   });
 
   it('без ходов список пуст, перемотки нет', () => {

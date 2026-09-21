@@ -107,7 +107,7 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
 | Плеер позиции (доска + панель результата) | `features/session/position-player.tsx` |
 | Каркас «доска + панель» (общий для всех режимов) | `features/board/board-layout.tsx` |
 | Общий список ходов и ряд перемотки | `features/board/move-list.tsx`, `features/board/game-history.tsx` |
-| Перемотка по сыгранному (просмотр, без отката решения) | `features/session/use-played-history.ts` |
+| Перемотка по сыгранному (просмотр, без отката решения) и префикс партии до задачи | `features/session/use-played-history.ts`, `features/board/solution.ts` (`SolutionLine.prefix`) |
 | Подсказка «чей ход» | `features/board/turn-hint.tsx` |
 | Выбор категории/объёма | `features/session/use-pick-panel.ts`, `constants.ts` |
 | Запрос позиции | `features/session/queries.ts` (`usePosition`) |

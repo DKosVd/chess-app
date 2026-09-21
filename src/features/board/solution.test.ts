@@ -78,6 +78,45 @@ describe('Рокировка: две записи одного хода', () => 
   });
 });
 
+describe('PGN всей партии: префикс до задачи', () => {
+  
+  const GAME = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6'];
+  const PGN = '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6';
+
+  
+  function after(count: number): string {
+    let fen = DEFAULT_POSITION;
+    for (const uci of GAME.slice(0, count)) fen = fenAfter(fen, uci);
+    return fen;
+  }
+
+  it('ходы до позиции задачи уходят в префикс, решение начинается с неё', () => {
+    
+    const taskFen = after(4);
+
+    
+    const line = lineOf(solutionFromPgn(PGN, 'w', taskFen));
+
+    
+    expect(line.fen).toBe(taskFen);
+    expect(line.prefix?.moves.map((move) => move.san)).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
+    expect(chainOf(line.tree)).toEqual([{ id: 'n0', uci: 'f1b5', reply: 'a7a6' }]);
+  });
+
+  it('префикса нет: старт партии и чужой FEN считаются решением целиком', () => {
+    
+    const fromStart = lineOf(solutionFromPgn(PGN, 'w', after(0)));
+    expect(fromStart.prefix).toBeUndefined();
+    expect(chainOf(fromStart.tree)[0]?.uci).toBe('e2e4');
+
+    
+    
+    const foreign = lineOf(solutionFromPgn(PGN, 'w', fenAfter(DEFAULT_POSITION, 'd2d4')));
+    expect(foreign.prefix).toBeUndefined();
+    expect(foreign.fen).toBe(DEFAULT_POSITION);
+  });
+});
+
 describe('Решение из PGN', () => {
   it('линия становится цепочкой «ход игрока + автоответ соперника»', () => {
     

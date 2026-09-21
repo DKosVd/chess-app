@@ -1,4 +1,4 @@
-import { play, turnOf, type Side } from './chess-utils';
+import { normalizeFen, play, turnOf, type Side } from './chess-utils';
 import { parsePgn, type PgnMove } from '@/lib/pgn';
 
 
@@ -23,10 +23,20 @@ export interface SolutionTree {
 }
 
 
+export interface SolutionPrefix {
+  
+  startFen: string;
+  
+  moves: { san: string; color: Side; uci: string }[];
+}
+
+
 export interface SolutionLine {
   
   fen: string;
   tree: SolutionTree;
+  
+  prefix?: SolutionPrefix;
 }
 
 
@@ -132,10 +142,35 @@ function pliesFromPgn(nodes: readonly PgnMove[]): LinePly[] {
 }
 
 
-export function solutionFromPgn(pgn: string, sideToMove?: Side): SolutionLine | null {
+export function solutionFromPgn(
+  pgn: string,
+  sideToMove?: Side,
+  startFen?: string,
+): SolutionLine | null {
   const parsed = parsePgn(pgn);
   if (!parsed.ok) return null;
-  return lineFrom(pliesFromPgn(parsed.value.nodes), sideToMove ?? turnOf(parsed.value.startFen));
+  const plies = pliesFromPgn(parsed.value.nodes);
+  const player = sideToMove ?? turnOf(parsed.value.startFen);
+
+  
+  const cut = startFen ? plies.findIndex((ply) => sameFen(ply.before, startFen)) : -1;
+  const line = lineFrom(cut > 0 ? plies.slice(cut) : plies, player);
+  if (!line) return null;
+
+  if (cut > 0) {
+    line.prefix = {
+      startFen: parsed.value.startFen,
+      moves: plies
+        .slice(0, cut)
+        .map((ply) => ({ san: ply.san, color: turnOf(ply.before), uci: ply.uci })),
+    };
+  }
+  return line;
+}
+
+
+function sameFen(left: string, right: string): boolean {
+  return normalizeFen(left) === normalizeFen(right);
 }
 
 

@@ -6,5 +6,9 @@ import { solutionFromPgn, type SolutionLine } from '@/features/board/solution';
 export function positionLine(position: Position): SolutionLine | null {
   
   
-  return position.pgn ? solutionFromPgn(position.pgn, sideOf(position.sideToMove)) : null;
+  
+  
+  return position.pgn
+    ? solutionFromPgn(position.pgn, sideOf(position.sideToMove), position.fen)
+    : null;
 }
