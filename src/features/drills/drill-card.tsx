@@ -5,6 +5,7 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { lastMoveOfUci } from '@/features/board/move-targets';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { cn } from '@/lib/cn';
@@ -53,6 +54,8 @@ export function DrillCard({
       board={
         <InteractiveBoard
           fen={solver.fen}
+          
+          lastMove={lastMoveOfUci(solver.playedUci)}
           
           orientation={orientationForSide(solver.sideToMove, flip.flipped)}
           squareStyles={solver.squareStyles}

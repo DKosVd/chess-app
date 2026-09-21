@@ -398,7 +398,7 @@ function ReviewBody() {
         
         onRevealNext={flow.advance}
         
-        exit={{ label: STR.review.exit, confirm: STR.review.exitConfirm, onConfirm: flow.backHome }}
+        exit={{ label: STR.review.exit, onExit: flow.backHome }}
       />
     );
   }

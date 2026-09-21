@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
@@ -90,6 +90,7 @@ export function PositionBoardBody({
   send,
   exit,
   onRevealNext,
+  revealSkip,
 }: {
   
   header?: ReactNode;
@@ -102,6 +103,8 @@ export function PositionBoardBody({
   exit: TaskExit;
   
   onRevealNext?: () => void;
+  
+  revealSkip?: boolean;
 }) {
   const line = positionLine(position);
   if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
@@ -115,6 +118,7 @@ export function PositionBoardBody({
       send={send}
       exit={exit}
       onRevealNext={onRevealNext}
+      revealSkip={revealSkip}
     />
   );
 }
@@ -128,6 +132,7 @@ export function SolutionBoardBody({
   send,
   exit,
   onRevealNext,
+  revealSkip = true,
 }: {
   header?: ReactNode;
   line: SolutionLine;
@@ -138,6 +143,8 @@ export function SolutionBoardBody({
   exit: TaskExit;
   
   onRevealNext?: () => void;
+  
+  revealSkip?: boolean;
 }) {
   const {
     fen,
@@ -172,6 +179,11 @@ export function SolutionBoardBody({
   
   
   const viewer = useTreeViewer(line.tree, line.fen, revealed);
+  
+  const toEnd = viewer.toEnd;
+  useEffect(() => {
+    if (revealed) toEnd();
+  }, [revealed, toEnd]);
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
   
@@ -185,6 +197,8 @@ export function SolutionBoardBody({
       board={
         <InteractiveBoard
           fen={revealed ? viewer.fen : history.fen}
+          
+          lastMove={revealed ? viewer.lastMove : history.lastMove}
           
           
           orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
@@ -203,7 +217,12 @@ export function SolutionBoardBody({
       }
       panel={
         revealed ? (
-          <SolutionRevealPanel viewer={viewer} exit={exit} onSkip={skip} onNext={onRevealNext} />
+          <SolutionRevealPanel
+            viewer={viewer}
+            exit={exit}
+            onSkip={revealSkip ? skip : undefined}
+            onNext={onRevealNext}
+          />
         ) : (
           <>
             <GameHistoryNav
@@ -329,6 +348,7 @@ function PositionBoard({
   pageMeta,
   exit,
   onRevealNext,
+  revealSkip,
 }: {
   position: Position;
   index: number;
@@ -341,6 +361,8 @@ function PositionBoard({
   exit: TaskExit;
   
   onRevealNext?: () => void;
+  
+  revealSkip?: boolean;
 }) {
   return (
     <PositionBoardBody
@@ -349,6 +371,7 @@ function PositionBoard({
       allowEngine={allowEngine}
       exit={exit}
       onRevealNext={onRevealNext}
+      revealSkip={revealSkip}
       header={
         <PositionBoardHeader position={position} index={index} total={total} pageMeta={pageMeta} />
       }
@@ -386,6 +409,7 @@ export function PositionPlayer({
   pageMeta,
   exit,
   onRevealNext,
+  revealSkip,
 }: {
   positionId: string;
   index: number;
@@ -399,6 +423,8 @@ export function PositionPlayer({
   exit: TaskExit;
   
   onRevealNext?: () => void;
+  
+  revealSkip?: boolean;
 }) {
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
@@ -430,6 +456,7 @@ export function PositionPlayer({
       pageMeta={pageMeta}
       exit={exit}
       onRevealNext={onRevealNext}
+      revealSkip={revealSkip}
     />
   );
 }

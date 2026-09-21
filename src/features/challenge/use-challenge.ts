@@ -215,6 +215,8 @@ export function useChallenge(userId: string | undefined) {
     correct,
     errors,
     timeLimit,
+    
+    startedAt: startedAtRef.current,
     submitting,
     attempt,
     

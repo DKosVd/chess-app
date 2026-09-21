@@ -40,6 +40,13 @@ import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
 
+function secondsLeft(startedAt: number | null, timeLimit: number): number {
+  if (startedAt === null) return timeLimit;
+  const spent = Math.floor((Date.now() - startedAt) / 1000);
+  return Math.max(0, timeLimit - Math.max(0, spent));
+}
+
+
 function ChallengeHeader() {
   return <PageHeader title={STR.challenge.title} description={STR.challenge.lead} />;
 }
@@ -207,11 +214,14 @@ function RunStatus({
   correct,
   errors,
   timeLimit,
+  startedAt,
   onExpire,
 }: {
   correct: number;
   errors: number;
   timeLimit: number;
+  
+  startedAt: number | null;
   onExpire: () => void;
 }) {
   return (
@@ -229,7 +239,7 @@ function RunStatus({
         </span>{' '}
         <span className="text-ink-3">/ {CHALLENGE_MAX_ERRORS}</span>
       </span>
-      <RunningTimer timeLimit={timeLimit} onExpire={onExpire} />
+      <RunningTimer startedAt={startedAt} timeLimit={timeLimit} onExpire={onExpire} />
     </div>
   );
 }
@@ -243,6 +253,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   errors,
   submitting,
   timeLimit,
+  startedAt,
   onExpire,
   onDone,
   exit,
@@ -256,6 +267,8 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   
   submitting: boolean;
   timeLimit: number;
+  
+  startedAt: number | null;
   onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
   
@@ -280,6 +293,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
       errors={errors}
       submitting={submitting}
       timeLimit={timeLimit}
+      startedAt={startedAt}
       onExpire={onExpire}
       onDone={onDone}
       exit={exit}
@@ -295,6 +309,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   errors,
   submitting,
   timeLimit,
+  startedAt,
   onExpire,
   onDone,
   exit,
@@ -306,6 +321,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   errors: number;
   submitting: boolean;
   timeLimit: number;
+  
+  startedAt: number | null;
   onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
   
@@ -345,6 +362,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
       board={
         <InteractiveBoard
           fen={history.fen}
+          lastMove={history.lastMove}
           orientation={orientation}
           
           
@@ -374,7 +392,13 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               {STR.session.historyViewing}
             </p>
           ) : null}
-          <RunStatus correct={correct} errors={errors} timeLimit={timeLimit} onExpire={onExpire} />
+          <RunStatus
+            correct={correct}
+            errors={errors}
+            timeLimit={timeLimit}
+            startedAt={startedAt}
+            onExpire={onExpire}
+          />
           
           {errorsAreCritical(errors) && (
             <p role="alert" className="text-sm text-hint">
@@ -419,27 +443,29 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
 });
 
 
-function RunningTimer({ timeLimit, onExpire }: { timeLimit: number; onExpire: () => void }) {
-  const [seconds, setSeconds] = useState(timeLimit);
+function RunningTimer({
+  startedAt,
+  timeLimit,
+  onExpire,
+}: {
+  startedAt: number | null;
+  timeLimit: number;
+  onExpire: () => void;
+}) {
+  const [seconds, setSeconds] = useState(() => secondsLeft(startedAt, timeLimit));
   const firedRef = useRef(false);
 
   useEffect(() => {
-    if (seconds <= 0) return;
-    const timer = window.setInterval(() => {
-      setSeconds((s) => {
-        if (s <= 1) {
-          window.clearInterval(timer);
-          if (!firedRef.current) {
-            firedRef.current = true;
-            onExpire();
-          }
-          return 0;
-        }
-        return s - 1;
-      });
+    firedRef.current = false;
+    const id = window.setInterval(() => {
+      const left = secondsLeft(startedAt, timeLimit);
+      setSeconds(left);
+      if (left > 0 || firedRef.current) return;
+      firedRef.current = true;
+      onExpire();
     }, 1000);
-    return () => window.clearInterval(timer);
-  }, [seconds, onExpire]);
+    return () => window.clearInterval(id);
+  }, [startedAt, timeLimit, onExpire]);
 
   return (
     <span
@@ -466,6 +492,7 @@ function RunningPanel({
   errors,
   submitting,
   containerRef,
+  startedAt,
   onExpire,
   onPuzzleDone,
   exit,
@@ -479,6 +506,8 @@ function RunningPanel({
   
   submitting: boolean;
   containerRef: RefObject<HTMLDivElement | null>;
+  
+  startedAt: number | null;
   onExpire: () => void;
   onPuzzleDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
   
@@ -501,6 +530,7 @@ function RunningPanel({
         errors={errors}
         submitting={submitting}
         timeLimit={timeLimit}
+        startedAt={startedAt}
         onExpire={onExpire}
         onDone={onPuzzleDone}
         exit={exit}
@@ -610,8 +640,7 @@ function ChallengeBody() {
   const challengeExit = useMemo<TaskExit>(
     () => ({
       label: STR.challenge.exitLabel,
-      confirm: STR.challenge.exitConfirm,
-      onConfirm: challenge.abort,
+      onExit: challenge.abort,
     }),
     [challenge.abort],
   );
@@ -688,6 +717,7 @@ function ChallengeBody() {
         correct={challenge.correct}
         errors={challenge.errors}
         submitting={challenge.submitting}
+        startedAt={challenge.startedAt}
         onExpire={challenge.expire}
         onPuzzleDone={challenge.onPuzzleDone}
         exit={challengeExit}

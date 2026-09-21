@@ -20,8 +20,6 @@ import { themeHref } from './constants';
 const DAILY = STR.daily;
 
 const EXIT = DAILY.backToTasks;
-const EXIT_LEAVE = STR.taskActions.exitLeave;
-const EXIT_STAY = STR.taskActions.exitStay;
 
 const THEME_ID = 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2cd';
 const TASK = DEMO_POSITIONS[0] as { id: string; questionTitle: string };
@@ -324,7 +322,6 @@ describe('Тема дня: прогон нерешённых', () => {
 
     
     await user.click(screen.getByRole('button', { name: EXIT }));
-    await user.click(await screen.findByRole('button', { name: EXIT_LEAVE }));
 
     
     
@@ -342,7 +339,6 @@ describe('Тема дня: прогон нерешённых', () => {
 
     
     await user.click(screen.getByRole('button', { name: EXIT }));
-    await user.click(await screen.findByRole('button', { name: EXIT_LEAVE }));
 
     
     expect(await screen.findByRole('button', { name: DAILY.startTasks })).toBeInTheDocument();
@@ -368,22 +364,21 @@ describe('Тема дня: прогон нерешённых', () => {
     expect(attempts.current).toHaveLength(0);
   });
 
-  it('«Остаться» в подтверждении оставляет задачу на доске', async () => {
+  it('выход из прогона не трогает попытки: уход — это шаг назад, а не ответ', async () => {
     
-    captureAttempt();
+    const attempts = captureAttempt();
     const user = userEvent.setup();
     await openTheme();
     await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
     await screen.findByText('1 / 2');
 
     
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
     await user.click(screen.getByRole('button', { name: EXIT }));
-    await user.click(await screen.findByRole('button', { name: EXIT_STAY }));
 
     
-    expect(screen.getByText(TASK.questionTitle)).toBeInTheDocument();
-    expect(screen.getByText('1 / 2')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: EXIT_LEAVE })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: DAILY.startTasks })).toBeInTheDocument();
+    expect(attempts.current).toHaveLength(0);
   });
 });
 

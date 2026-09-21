@@ -8,6 +8,7 @@ import {
   type PromotionPiece,
   type Side,
 } from './chess-utils';
+import { targetSquareStyle } from './move-targets';
 
 
 export interface BoardInputOptions {
@@ -159,13 +160,7 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
       if (target === selectedFrom) continue;
       
       
-      if (targetKinds[target] === 'capture') {
-        styles[target] = { backgroundColor: 'var(--board-active)' };
-      } else {
-        styles[target] = {
-          backgroundImage: 'radial-gradient(circle, var(--board-dot) 0 18%, transparent 22%)',
-        };
-      }
+      styles[target] = targetSquareStyle(targetKinds[target]);
     }
     return styles;
   }, [selectedFrom, targetKinds, targets]);

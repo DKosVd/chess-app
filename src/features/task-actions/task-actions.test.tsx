@@ -7,11 +7,10 @@ import { TASK_ACTIONS, type TaskExit } from './constants';
 
 
 
-function exitOf(overrides: Partial<TaskExit> = {}): TaskExit & { onConfirm: () => void } {
+function exitOf(overrides: Partial<TaskExit> = {}): TaskExit {
   return {
     label: 'К списку задач',
-    confirm: 'Выйти? Текущая задача не будет зачтена.',
-    onConfirm: vi.fn(),
+    onExit: vi.fn(),
     ...overrides,
   };
 }
@@ -24,23 +23,27 @@ describe('Действия задачи', () => {
     
     expect(screen.getByRole('button', { name: 'К списку задач' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: TASK_ACTIONS.skip })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: TASK_ACTIONS.reveal })).not.toBeInTheDocument();
   });
 
-  it('пропуск работает сразу, без подтверждения', async () => {
+  it('пропуск и показ решения срабатывают сразу, без диалогов', async () => {
     
     const user = userEvent.setup();
     const onSkip = vi.fn();
-    render(<TaskActions onSkip={onSkip} exit={exitOf()} />);
+    const onReveal = vi.fn();
+    render(<TaskActions onSkip={onSkip} onReveal={onReveal} exit={exitOf()} />);
 
     
     await user.click(screen.getByRole('button', { name: TASK_ACTIONS.skip }));
+    await user.click(screen.getByRole('button', { name: TASK_ACTIONS.reveal }));
 
     
     expect(onSkip).toHaveBeenCalledTimes(1);
+    expect(onReveal).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('выход сначала спрашивает и уводит только по «Да, выйти»', async () => {
+  it('выход уводит сразу: подтверждения нет', async () => {
     
     const user = userEvent.setup();
     const exit = exitOf();
@@ -50,47 +53,17 @@ describe('Действия задачи', () => {
     await user.click(screen.getByRole('button', { name: exit.label }));
 
     
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(exit.confirm)).toBeInTheDocument();
-    expect(exit.onConfirm).not.toHaveBeenCalled();
-
-    
-    await user.click(screen.getByRole('button', { name: TASK_ACTIONS.exitLeave }));
-
-    
-    expect(exit.onConfirm).toHaveBeenCalledTimes(1);
+    expect(exit.onExit).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('«Остаться» и Escape закрывают диалог без выхода', async () => {
+  it('во время отправки итога пропуск и решение недоступны, а выход — доступен', () => {
     
-    const user = userEvent.setup();
-    const exit = exitOf();
-    render(<TaskActions exit={exit} />);
-
-    
-    await user.click(screen.getByRole('button', { name: exit.label }));
-    await user.click(screen.getByRole('button', { name: TASK_ACTIONS.exitStay }));
-
-    
-    expect(exit.onConfirm).not.toHaveBeenCalled();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-
-    
-    await user.click(screen.getByRole('button', { name: exit.label }));
-    await user.keyboard('{Escape}');
-
-    
-    expect(exit.onConfirm).not.toHaveBeenCalled();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
-  it('во время отправки итога пропуск недоступен, а выход — доступен', async () => {
-    
-    render(<TaskActions onSkip={vi.fn()} exit={exitOf()} disabled />);
+    render(<TaskActions onSkip={vi.fn()} onReveal={vi.fn()} exit={exitOf()} disabled />);
 
     
     expect(screen.getByRole('button', { name: TASK_ACTIONS.skip })).toBeDisabled();
+    expect(screen.getByRole('button', { name: TASK_ACTIONS.reveal })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'К списку задач' })).toBeEnabled();
   });
 });

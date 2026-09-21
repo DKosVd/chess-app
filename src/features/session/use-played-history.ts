@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { play } from '@/features/board/chess-utils';
+import { lastMoveOf, type LastMove } from '@/features/board/move-targets';
 import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
 import type { SolutionPrefix } from '@/features/board/solution';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
@@ -16,6 +17,8 @@ export interface PlayedHistory {
   tokens: MoveListToken[];
   
   currentId: string | null;
+  
+  lastMove: LastMove | null;
   canPrev: boolean;
   
   canNext: boolean;
@@ -74,6 +77,7 @@ export function usePlayedHistory(
     () => (ply === null ? liveFen : fenAfter(from, all, ply)),
     [ply, liveFen, from, all],
   );
+  const lastMove = useMemo(() => lastMoveOf(all, ply), [all, ply]);
 
   const toStart = useCallback(() => setViewPly(0), []);
 
@@ -109,6 +113,7 @@ export function usePlayedHistory(
     viewing: ply !== null,
     tokens,
     currentId: total > 0 ? historyStepId(ply ?? total) : null,
+    lastMove,
     canPrev: (ply ?? total) > 0,
     canNext: ply !== null,
     toStart,

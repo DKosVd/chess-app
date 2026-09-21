@@ -20,7 +20,6 @@ const SOLVED = STR.session.solvedText;
 const SKIPPED = STR.session.skippedText;
 
 const EXIT = STR.session.exit;
-const EXIT_LEAVE = STR.taskActions.exitLeave;
 const FIRST_POSITION = 'Ферзевый мат';
 const SECOND_POSITION = 'Первый ход';
 
@@ -251,7 +250,20 @@ describe('Сессия: решение позиций', () => {
     });
   });
 
-  it('выход из сессии: подтверждение, возврат к выбору и ноль запросов на сервер', async () => {
+  it('подсвечивает клетки сделанного хода — откуда и куда', async () => {
+    
+    await startSession();
+    await solveMate();
+
+    
+    
+    for (const square of ['f7', 'g7']) {
+      const layer = document.querySelector(`[data-square="${square}"] > div`);
+      expect(layer?.getAttribute('style')).toContain('--board-active-soft');
+    }
+  });
+
+  it('выход из сессии: сразу к выбору и ноль запросов на сервер', async () => {
     
     const attempts = captureAttempts();
     const user = await startSession();
@@ -259,13 +271,9 @@ describe('Сессия: решение позиций', () => {
 
     
     await user.click(screen.getByRole('button', { name: EXIT }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(STR.session.exitConfirm)).toBeInTheDocument();
 
     
-    await user.click(screen.getByRole('button', { name: EXIT_LEAVE }));
-
-    
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(await screen.findByText(STR.session.pickTitle)).toBeInTheDocument();
 
     
@@ -298,22 +306,6 @@ describe('Сессия: решение позиций', () => {
 
     
     expect(await screen.findByText(SECOND_POSITION)).toBeInTheDocument();
-    expect(attempts.current).toHaveLength(0);
-  });
-
-  it('«Остаться» в подтверждении оставляет сессию на той же позиции', async () => {
-    
-    const attempts = captureAttempts();
-    const user = await startSession();
-    await screen.findByText(FIRST_POSITION);
-
-    
-    await user.click(screen.getByRole('button', { name: EXIT }));
-    await user.click(screen.getByRole('button', { name: STR.taskActions.exitStay }));
-
-    
-    expect(screen.getByText(FIRST_POSITION)).toBeInTheDocument();
-    expect(screen.queryByText(STR.session.pickTitle)).not.toBeInTheDocument();
     expect(attempts.current).toHaveLength(0);
   });
 

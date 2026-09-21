@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import type { PuzzleCompleteResponse, PuzzleNextResponse } from '@/api/puzzles';
 import { solutionFromCard } from '@/features/board/solution';
 import { PositionNotice, SolutionBoardBody } from '@/features/session/position-player';
-import type { SolvedAttempt } from '@/features/session/position-solver';
+import { shownSolutionAttempt, type SolvedAttempt } from '@/features/session/position-solver';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { VERDICT_TONE_CLASS } from '@/ui/tone';
@@ -129,11 +129,12 @@ export function PuzzleRun({
   const exit = useMemo(
     () => ({
       label: STR.puzzles.toPick,
-      confirm: STR.puzzles.exitConfirm,
-      onConfirm: () => navigate(PUZZLES_HUB_HREF),
+      onExit: () => navigate(PUZZLES_HUB_HREF),
     }),
     [navigate],
   );
+  
+  const advanceAfterReveal = useCallback(() => onAttempt(shownSolutionAttempt()), [onAttempt]);
   
   
   
@@ -162,6 +163,9 @@ export function PuzzleRun({
         allowEngine={false}
         header={<PuzzleRunHeader card={card} />}
         exit={exit}
+        
+        onRevealNext={advanceAfterReveal}
+        revealSkip={false}
       />
 
       {sending ? <p className="text-sm text-ink-2">{STR.puzzles.sending}</p> : null}

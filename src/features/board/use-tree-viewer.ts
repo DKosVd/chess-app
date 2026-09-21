@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import { play } from '@/features/board/chess-utils';
+import { lastMoveOfUci, type LastMove } from '@/features/board/move-targets';
 import { solutionTokens } from '@/features/board/solution-tokens';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import type { MoveListToken } from '@/lib/move-tree';
@@ -14,6 +15,8 @@ export interface TreeViewerState {
   tokens: MoveListToken[];
   
   currentNodeId: string | null;
+  
+  lastMove: LastMove | null;
   canGoBack: boolean;
   
   canNext: boolean;
@@ -90,6 +93,9 @@ export function useTreeViewer(
   const fen = useMemo(() => fenAfterPath(startFen, path), [startFen, path]);
   
   
+  const lastMove = useMemo(() => lastMoveOfUci(currentNode?.uciMove), [currentNode]);
+  
+  
   const tokens = useMemo(() => solutionTokens(tree, startFen), [tree, startFen]);
   const index = useMemo(() => indexTree(tree), [tree]);
 
@@ -149,6 +155,7 @@ export function useTreeViewer(
     fen,
     tokens,
     currentNodeId: currentNode?.id ?? null,
+    lastMove,
     canGoBack: path.length > 0,
     canNext: mainNext !== undefined,
     goBack,

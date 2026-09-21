@@ -67,10 +67,9 @@ function DrillRunnerBody({
   const exit = useMemo<TaskExit>(
     () => ({
       label: STR.drills.backToKind,
-      confirm: mode === 'storm' ? STR.drills.exitStormConfirm : STR.drills.exitConfirm,
-      onConfirm: () => navigate(drillKindHref(kind)),
+      onExit: () => navigate(drillKindHref(kind)),
     }),
-    [kind, mode, navigate],
+    [kind, navigate],
   );
 
   if (query.isPending) return <RouteLoading />;

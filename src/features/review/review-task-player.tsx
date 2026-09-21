@@ -76,6 +76,7 @@ function ReviewTaskBoard({
       board={
         <InteractiveBoard
           fen={history.fen}
+          lastMove={history.lastMove}
           
           orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
           

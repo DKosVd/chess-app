@@ -21,6 +21,20 @@ export interface SolvedAttempt {
 }
 
 
+export function shownSolutionAttempt(): SolvedAttempt {
+  return {
+    result: 'SKIPPED',
+    hadError: false,
+    hintPieceUsed: false,
+    hintMoveUsed: false,
+    wrongMoves: [],
+    attemptCount: 0,
+    pathNodeIds: [],
+    timeSpentSeconds: 0,
+  };
+}
+
+
 export interface MoveRecord {
   san: string;
   color: 'w' | 'b';

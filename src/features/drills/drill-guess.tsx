@@ -91,6 +91,7 @@ function DrillGuessBody({
           <>
             <InteractiveBoard
               fen={history.fen}
+              lastMove={history.lastMove}
               
               orientation={orientationForSide(run.playerColor, flip.flipped)}
               squareStyles={history.viewing ? undefined : run.squareStyles}

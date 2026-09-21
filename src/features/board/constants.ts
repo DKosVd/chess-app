@@ -49,6 +49,9 @@ export const HIGHLIGHT = {
 export const DROP_SQUARE_STYLE: CSSProperties = { backgroundColor: 'var(--board-active-soft)' };
 
 
+export const DRAGGING_PIECE_STYLE: CSSProperties = { transform: 'none' };
+
+
 export const BOARD_ANIMATION_MS = 220;
 
 

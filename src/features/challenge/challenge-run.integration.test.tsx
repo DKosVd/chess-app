@@ -155,6 +155,36 @@ describe('Челлендж: прохождение', () => {
     expect(target.searchParams.get('fen')).not.toBe('');
   });
 
+  it('таймер идёт на весь челлендж, а не начинает отсчёт на каждом пазле', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+
+    const timer = () => screen.getByRole('timer');
+    
+    const secondsOf = (): number => {
+      const match = /(\d{2}):(\d{2})/.exec(timer().textContent ?? '');
+      if (!match) throw new Error(`В таймере нет времени: ${timer().textContent}`);
+      return Number(match[1]) * 60 + Number(match[2]);
+    };
+
+    
+    await advanceTimers(60_000);
+    const afterFirstMinute = secondsOf();
+    expect(afterFirstMinute).toBe(CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS - 60);
+
+    
+    playMove('f7', 'g7');
+    await advanceTimers(RESULT_PAUSE_MS);
+
+    
+    
+    expect(secondsOf()).toBeLessThan(afterFirstMinute);
+    expect(secondsOf()).toBe(CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS - 61);
+  });
+
   it('завершает прогон по истечении лимита времени', async () => {
     
     await renderApp(ROUTES.challenge);
@@ -200,16 +230,11 @@ describe('Челлендж: прохождение', () => {
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.challenge.exitLabel }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(STR.challenge.exitConfirm)).toBeInTheDocument();
-    expect(submits).toHaveLength(0);
-
-    
-    fireEvent.click(screen.getByRole('button', { name: STR.taskActions.exitLeave }));
 
     
     expect(await screen.findByRole('button', { name: STR.challenge.start })).toBeInTheDocument();
     expect(screen.getByText(challengeRules())).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(submits).toHaveLength(0);
   });
 

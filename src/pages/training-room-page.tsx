@@ -195,11 +195,7 @@ function TrainingHubBody() {
         
         onRevealNext={flow.advance}
         
-        exit={{
-          label: STR.session.exit,
-          confirm: STR.session.exitConfirm,
-          onConfirm: flow.backHome,
-        }}
+        exit={{ label: STR.session.exit, onExit: flow.backHome }}
       />
     );
   }

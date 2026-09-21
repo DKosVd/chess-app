@@ -1,4 +1,4 @@
-import { memo, useMemo, type CSSProperties } from 'react';
+import { memo, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   Chessboard,
   ChessboardProvider,
@@ -8,8 +8,15 @@ import {
 } from 'react-chessboard';
 import { PromotionPicker } from './promotion-picker';
 import { kingInCheckSquare, turnOf, type PromotionPiece, type Side } from './chess-utils';
-import { ARROW_COLORS, BOARD_ANIMATION_MS, DROP_SQUARE_STYLE, NOTATION } from './constants';
+import {
+  ARROW_COLORS,
+  BOARD_ANIMATION_MS,
+  DRAGGING_PIECE_STYLE,
+  DROP_SQUARE_STYLE,
+  NOTATION,
+} from './constants';
 import { checkSquareStyle, mergeSquareStyles } from './board-marks';
+import { lastMoveSquareStyles, targetSquareStyles, type LastMove } from './move-targets';
 import { useBoardAnimation } from './use-board-animation';
 import { useBoardMarks } from './use-board-marks';
 import { useReducedMotion } from './use-reduced-motion';
@@ -40,6 +47,8 @@ export interface InteractiveBoardProps {
   fen: string;
   orientation?: 'white' | 'black';
   squareStyles?: Record<string, CSSProperties>;
+  
+  lastMove?: LastMove | null;
   
   look?: BoardLook;
   
@@ -73,6 +82,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   fen,
   orientation = 'white',
   squareStyles,
+  lastMove = null,
   look = DEFAULT_BOARD_LOOK,
   showNotation = true,
   arrows,
@@ -90,6 +100,19 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   const animation = useBoardAnimation(fen);
   
   const reducedMotion = useReducedMotion();
+  
+  const [dragFrom, setDragFrom] = useState<string | null>(null);
+  
+  
+  const dragTargets = useMemo(
+    () => (dragFrom ? targetSquareStyles(fen, dragFrom) : undefined),
+    [dragFrom, fen],
+  );
+  
+  
+  useEffect(() => {
+    setDragFrom(null);
+  }, [fen]);
 
   
   
@@ -97,14 +120,17 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   const mergedSquareStyles = useMemo(() => {
     const checked = kingInCheckSquare(fen);
     return mergeSquareStyles(
+      
+      lastMoveSquareStyles(lastMove),
       squareStyles,
+      dragTargets,
       marks.styles,
       
       
       animation.captureFade,
       checked ? { [checked]: checkSquareStyle() } : undefined,
     );
-  }, [animation.captureFade, fen, marks.styles, squareStyles]);
+  }, [animation.captureFade, dragTargets, fen, lastMove, marks.styles, squareStyles]);
 
   
   
@@ -146,6 +172,11 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       arrowOptions: ARROW_OPTIONS,
       
       dropSquareStyle: DROP_SQUARE_STYLE,
+      
+      draggingPieceStyle: DRAGGING_PIECE_STYLE,
+      
+      onPieceDrag: ({ square }) => setDragFrom(square),
+      onPieceDragCancel: () => setDragFrom(null),
       ...squareColors,
       
       darkSquareNotationStyle: NOTATION.onDark,
@@ -157,8 +188,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
           ? 
             
             ((animation.viaDrag.current = true),
+            setDragFrom(null),
             onPieceDrop(sourceSquare, targetSquare, piece.pieceType))
-          : false,
+          : (setDragFrom(null), false),
       onSquareClick: ({ square, piece }) => {
         
         

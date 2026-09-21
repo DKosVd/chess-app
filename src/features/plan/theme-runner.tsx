@@ -41,8 +41,7 @@ export function ThemeRunner({
       
       exit={{
         label: STR.daily.backToTasks,
-        confirm: STR.daily.exitConfirm,
-        onConfirm: onExit,
+        onExit,
       }}
       send={{
         status: sending ? 'sending' : error ? 'failed' : 'idle',

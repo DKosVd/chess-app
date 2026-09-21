@@ -140,7 +140,6 @@ describe('Ревью: задача пересмотра', () => {
 
     
     await user.click(screen.getByRole('button', { name: STR.review.toList }));
-    await user.click(await screen.findByRole('button', { name: STR.taskActions.exitLeave }));
     await user.click(await screen.findByRole('button', { name: STR.review.filters.DUE }));
 
     

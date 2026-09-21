@@ -65,6 +65,7 @@ function TreeViewerBody({
       board={
         <InteractiveBoard
           fen={state.fen}
+          lastMove={state.lastMove}
           orientation={flip.flipped ? 'black' : 'white'}
           look={look}
           showNotation={prefs.showNotation}

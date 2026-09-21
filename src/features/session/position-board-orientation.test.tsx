@@ -49,7 +49,7 @@ function renderBoardOnly(position: Position): void {
         onAttempt={vi.fn()}
         allowEngine={false}
         
-        exit={{ label: 'К списку', confirm: 'Выйти?', onConfirm: vi.fn() }}
+        exit={{ label: 'К списку', onExit: vi.fn() }}
       />
     </QueryClientProvider>,
   );

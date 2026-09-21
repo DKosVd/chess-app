@@ -49,8 +49,7 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
       
       exit={{
         label: STR.review.toList,
-        confirm: STR.review.exitTaskConfirm,
-        onConfirm: () => navigate(ROUTES.review),
+        onExit: () => navigate(ROUTES.review),
       }}
       
       header={
