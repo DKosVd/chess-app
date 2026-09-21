@@ -135,6 +135,19 @@ export function useChallenge(userId: string | undefined) {
   }, [setData]);
 
   
+  const abort = useCallback(() => {
+    setRunPhase(null);
+    setIndex(0);
+    setCorrect(0);
+    setErrors(0);
+    errorsRef.current = 0;
+    setResults([]);
+    setReason(null);
+    finishStartedRef.current = false;
+    startedAtRef.current = null;
+  }, []);
+
+  
   
   
   const indexRef = useRef(0);
@@ -211,6 +224,7 @@ export function useChallenge(userId: string | undefined) {
     
     reason,
     start,
+    abort,
     expire,
     onPuzzleDone,
     retrySubmit,

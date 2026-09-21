@@ -180,6 +180,39 @@ describe('Челлендж: прохождение', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('выход из прогона: подтверждение, возврат к интро и ноль сдач', async () => {
+    
+    const submits: unknown[] = [];
+    server.use(
+      http.post('/api/v1/challenge/submit', async ({ request }) => {
+        submits.push(await request.json());
+        return HttpResponse.json(
+          submitChallengeAttempt(PERSONAS.lite.userId, {
+            correct: 0,
+            errors: 0,
+            timeSpentSeconds: 1,
+          }),
+        );
+      }),
+    );
+    await renderApp(ROUTES.challenge);
+    await startRun();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.exitLabel }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.exitConfirm)).toBeInTheDocument();
+    expect(submits).toHaveLength(0);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.taskActions.exitLeave }));
+
+    
+    expect(await screen.findByRole('button', { name: STR.challenge.start })).toBeInTheDocument();
+    expect(screen.getByText(challengeRules())).toBeInTheDocument();
+    expect(submits).toHaveLength(0);
+  });
+
   it('засчитывает любой мат, даже если его нет в линии решения (правило Lichess)', async () => {
     
     

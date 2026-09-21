@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -31,6 +31,8 @@ import { useChallengePuzzle, type PuzzleResult } from '@/features/challenge/use-
 import { solutionFromCard, type SolutionLine } from '@/features/board/solution';
 import { PositionNotice } from '@/features/session/position-player';
 import { usePlayedHistory } from '@/features/session/use-played-history';
+import { TaskActions } from '@/features/task-actions/task-actions';
+import type { TaskExit } from '@/features/task-actions/constants';
 import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
@@ -243,6 +245,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   timeLimit,
   onExpire,
   onDone,
+  exit,
 }: {
   puzzle: LichessPuzzleCard;
   
@@ -255,6 +258,8 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   timeLimit: number;
   onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
+  
+  exit: TaskExit;
 }) {
   
   
@@ -277,6 +282,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
       timeLimit={timeLimit}
       onExpire={onExpire}
       onDone={onDone}
+      exit={exit}
     />
   );
 });
@@ -291,6 +297,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   timeLimit,
   onExpire,
   onDone,
+  exit,
 }: {
   line: SolutionLine;
   
@@ -301,6 +308,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   timeLimit: number;
   onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
+  
+  exit: TaskExit;
 }) {
   const {
     fen,
@@ -379,6 +388,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               {STR.challenge.sending}
             </p>
           )}
+          
+          {!submitting ? <TaskActions exit={exit} /> : null}
           {solved && (
             
             <p
@@ -457,6 +468,7 @@ function RunningPanel({
   containerRef,
   onExpire,
   onPuzzleDone,
+  exit,
 }: {
   puzzles: LichessPuzzleCard[];
   index: number;
@@ -469,6 +481,8 @@ function RunningPanel({
   containerRef: RefObject<HTMLDivElement | null>;
   onExpire: () => void;
   onPuzzleDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
+  
+  exit: TaskExit;
 }) {
   const puzzle = puzzles[index];
   if (!puzzle) return <RouteLoading />;
@@ -489,6 +503,7 @@ function RunningPanel({
         timeLimit={timeLimit}
         onExpire={onExpire}
         onDone={onPuzzleDone}
+        exit={exit}
       />
     </div>
   );
@@ -592,6 +607,18 @@ function ChallengeBody() {
   
   
   
+  const challengeExit = useMemo<TaskExit>(
+    () => ({
+      label: STR.challenge.exitLabel,
+      confirm: STR.challenge.exitConfirm,
+      onConfirm: challenge.abort,
+    }),
+    [challenge.abort],
+  );
+
+  
+  
+  
   
   const result = challenge.attempt;
 
@@ -663,6 +690,7 @@ function ChallengeBody() {
         submitting={challenge.submitting}
         onExpire={challenge.expire}
         onPuzzleDone={challenge.onPuzzleDone}
+        exit={challengeExit}
       />
     );
   }
