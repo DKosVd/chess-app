@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { gameHref, ideaHref } from '@/features/catalog/constants';
@@ -121,6 +121,25 @@ describe('Каркас доски: метаинформация рядом с д
     
     const meta = document.querySelector<HTMLElement>('[data-play-meta]');
     expect(meta).toContainElement(screen.getByRole('button', { name: STR.board.settingsMenu }));
+  });
+
+  it('в меню у доски есть переворот и нет пути к внешнему виду', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
+    const menu = await screen.findByRole('dialog', { name: STR.board.settingsMenu });
+
+    
+    expect(within(menu).getByRole('button', { name: STR.board.flip })).toBeInTheDocument();
+
+    
+    
+    expect(within(menu).queryByRole('link')).toBeNull();
+    expect(within(menu).getAllByRole('button')).toHaveLength(1);
   });
 
   it('на прогоне челленджа туда же уходит шапка страницы и сам пазл', async () => {
