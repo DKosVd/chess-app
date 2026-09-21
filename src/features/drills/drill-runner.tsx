@@ -1,11 +1,12 @@
-import { Link } from 'wouter';
-import type { ReactNode } from 'react';
+import { Link, useLocation } from 'wouter';
+import { useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RouteLoading } from '@/components/route-loading';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
 import { useAuth } from '@/features/auth/use-auth';
+import type { TaskExit } from '@/features/task-actions/constants';
 import { STR } from '@/ui/strings';
 import { GUESS_DRILL_KIND, drillKindHref, drillRunHref } from './constants';
 import { DrillGuess } from './drill-guess';
@@ -57,9 +58,20 @@ function DrillRunnerBody({
 }) {
   const { user } = useAuth();
   const query = useQuery(drillNextQueryOptions(user?.id, kind, mode, filter));
+  const [, navigate] = useLocation();
   
   
   const { round, nextRound } = useDrillRound();
+
+  
+  const exit = useMemo<TaskExit>(
+    () => ({
+      label: STR.drills.backToKind,
+      confirm: mode === 'storm' ? STR.drills.exitStormConfirm : STR.drills.exitConfirm,
+      onConfirm: () => navigate(drillKindHref(kind)),
+    }),
+    [kind, mode, navigate],
+  );
 
   if (query.isPending) return <RouteLoading />;
 
@@ -126,6 +138,7 @@ function DrillRunnerBody({
         items={items}
         runId={runId ?? null}
         header={header}
+        exit={exit}
       />
     );
   }
@@ -135,6 +148,7 @@ function DrillRunnerBody({
       key={items[0].id}
       item={items[0]}
       header={header}
+      exit={exit}
       onNext={() => void query.refetch()}
     />
   );

@@ -103,7 +103,11 @@ export interface DrillNextResponse {
 export type DrillAttemptBody =
   | { correct: boolean }
   | { score: number }
-  | { yourGoodMoves: number; playerGoodMoves: number; sameMoves: number; movesPlayed: number };
+  | { yourGoodMoves: number; playerGoodMoves: number; sameMoves: number; movesPlayed: number }
+  | Record<string, never>;
+
+
+export const DRILL_SKIP_BODY: DrillAttemptBody = {};
 
 
 export interface DrillAttemptResponse {

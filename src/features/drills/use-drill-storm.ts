@@ -43,6 +43,8 @@ export interface DrillStormRun {
   
   answer: (result: DrillAnswer) => void;
   
+  skip: () => void;
+  
   commit: () => void;
   
   finish: () => void;
@@ -104,6 +106,29 @@ export function useDrillStorm(
   const timeSpentSeconds = Math.max(1, Math.round((elapsedUntil - startedAtRef.current) / 1000));
 
   
+  const skip = useCallback(() => {
+    if (finishedAt !== null || phase !== 'solving') return;
+    const item = items[index];
+    setErrors((value) => value + 1);
+    if (item) {
+      const seconds = Math.max(1, Math.round((Date.now() - shownAtRef.current) / 1000));
+      setEntries((list) => [
+        ...list,
+        { number: index + 1, item, answer: { correct: false }, seconds },
+      ]);
+    }
+    const next = index + 1;
+    if (next >= total) {
+      setFinishedAt(Date.now());
+      setPhase('finished');
+      return;
+    }
+    setIndex(next);
+    shownAtRef.current = Date.now();
+    setPhase('solving');
+  }, [finishedAt, index, items, phase, total]);
+
+  
   const stop = useCallback(
     (byTimeout: boolean) => {
       if (finishedAt !== null) return;
@@ -146,6 +171,7 @@ export function useDrillStorm(
     timeSpentSeconds,
     startedAt: startedAtRef.current,
     answer,
+    skip,
     commit,
     finish,
   };

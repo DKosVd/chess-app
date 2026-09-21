@@ -102,7 +102,8 @@ export function drillAxes(userId: string): DrillKindRating[] {
 }
 
 
-function attemptScore(body: DrillAttemptBody): number {
+function attemptScore(body: DrillAttemptBody): number | null {
+  if (Object.keys(body).length === 0) return null;
   if ('score' in body) return body.score;
   if ('correct' in body) return body.correct ? 1 : 0;
   return body.movesPlayed > 0 ? body.yourGoodMoves / body.movesPlayed : 0;
@@ -173,11 +174,13 @@ export function recordDrillAttempt(
   if (!item) return null;
   seenSet(userId).add(drillId);
 
-  const axis = bumpAxis(userId, item.kind, attemptScore(body));
+  const score = attemptScore(body);
+  
+  const axis = score === null ? null : bumpAxis(userId, item.kind, score);
   const response: DrillAttemptResponse = {
-    applied: true,
+    applied: axis !== null,
     trainingRating: 1500,
-    kindRating: axis.rating,
+    kindRating: axis?.rating ?? 1500,
     itemRating: item.rating,
   };
   if ('yourGoodMoves' in body) {

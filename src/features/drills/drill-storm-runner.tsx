@@ -7,6 +7,8 @@ import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import type { DrillItem, DrillKind } from '@/api/drills';
 import { useAuth } from '@/features/auth/use-auth';
+import { TaskActions } from '@/features/task-actions/task-actions';
+import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
 import { STR } from '@/ui/strings';
@@ -54,12 +56,15 @@ export function DrillStorm({
   items,
   runId,
   header,
+  exit,
 }: {
   kind: DrillKind;
   items: DrillItem[];
   runId: string | null;
   
   header?: ReactNode;
+  
+  exit: TaskExit;
 }) {
   const storm = useDrillStorm(items, stormTimeLimitSeconds(kind));
   const attempt = useDrillAttempt(kind);
@@ -134,6 +139,9 @@ export function DrillStorm({
               <Button type="button" onClick={storm.commit}>
                 {STR.drills.next}
               </Button>
+            ) : storm.phase === 'solving' ? (
+              
+              <TaskActions onSkip={storm.skip} exit={exit} />
             ) : null
           }
         />

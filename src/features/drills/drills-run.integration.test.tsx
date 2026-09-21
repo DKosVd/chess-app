@@ -1,8 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { recordDrillAttempt } from '@/mocks/state/drills';
+import { PERSONAS } from '@/test/personas';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import type { EvalCategoryId } from './constants';
 import { EVAL_CATEGORIES } from './constants';
@@ -90,6 +94,42 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
     expect(screen.getByText(STR.drills.answerHint)).toBeInTheDocument();
   });
+
+  it('«Пропустить» уходит пустым телом и даёт следующую карточку', async () => {
+    
+    const bodies: Record<string, unknown>[] = [];
+    server.use(
+      http.post('/api/v1/drills/:id/attempts', async ({ request, params }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        bodies.push(body);
+        const response = recordDrillAttempt(
+          PERSONAS.lite.userId,
+          String(params.id),
+          body as Parameters<typeof recordDrillAttempt>[2],
+        );
+        return HttpResponse.json(response);
+      }),
+    );
+    const user = userEvent.setup();
+    await renderApp(drillRunHref('INTUITION', 'single'));
+    await waitForBoard();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.skip }));
+
+    
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toEqual({});
+    expect(await screen.findByText(STR.drills.skippedCard)).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.drills.next }));
+
+    
+    await waitFor(() => expect(screen.queryByText(STR.drills.skippedCard)).not.toBeInTheDocument());
+    expect(screen.getByText(STR.drills.answerHint)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });
 
 describe('Дриллы: QUIET — любой кандидат верен', () => {
@@ -175,6 +215,29 @@ describe('Дриллы: спринт', () => {
     expect(screen.getByText(STR.drills.stormStopped)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.historyTitle)).toBeInTheDocument();
     expect(historyNumbers()).toEqual([`${STR.drills.historyCard} 1`]);
+  });
+
+  it('«Пропустить» в спринте — ошибка, и сразу следующая карточка', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillRunHref('INTUITION', 'storm'));
+    await waitForBoard();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.skip }));
+
+    
+    expect(await screen.findByText(`${STR.drills.errorsShort}: 1`)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.answerHint)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.finish }));
+
+    
+    expect(await screen.findByText(STR.drills.stormFinish)).toBeInTheDocument();
+    expect(historyNumbers()).toEqual([`${STR.drills.historyCard} 1`]);
+    expect(screen.getAllByText(STR.drills.wrong)).toHaveLength(1);
   });
 
   it('спринт без лимита времени тоже можно завершить (QUIET/EVAL)', async () => {

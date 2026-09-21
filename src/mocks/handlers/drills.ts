@@ -39,6 +39,7 @@ function filterValue(raw: string | null): string | undefined {
 
 
 function isAttemptBody(body: Record<string, unknown>): boolean {
+  if (Object.keys(body).length === 0) return true;
   if (typeof body.correct === 'boolean') return true;
   if (typeof body.score === 'number') return true;
   return (
