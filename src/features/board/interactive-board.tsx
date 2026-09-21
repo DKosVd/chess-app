@@ -54,8 +54,6 @@ export interface InteractiveBoardProps {
   
   showNotation?: boolean;
   
-  instant?: boolean;
-  
   arrows?: BoardArrow[];
   
   onPieceDrop?: (from: string, to: string, pieceType: string) => boolean;
@@ -87,7 +85,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   lastMove = null,
   look = DEFAULT_BOARD_LOOK,
   showNotation = true,
-  instant = false,
   arrows,
   onPieceDrop,
   onSquareClick,
@@ -157,10 +154,11 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       
       
-      showAnimations: !reducedMotion && !instant,
+      
+      showAnimations: !reducedMotion,
       
       
-      animationDurationInMs: reducedMotion || instant ? 0 : BOARD_ANIMATION_MS,
+      animationDurationInMs: reducedMotion ? 0 : BOARD_ANIMATION_MS,
       
       
       allowDragging: onPieceDrop !== undefined,
@@ -212,7 +210,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     [
       fen,
       turn,
-      instant,
       orientation,
       showNotation,
       reducedMotion,

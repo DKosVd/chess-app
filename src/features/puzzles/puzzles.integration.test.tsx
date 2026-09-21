@@ -283,6 +283,59 @@ describe('Пазлы: страница прогона', () => {
     expect(await screen.findByText(STR.puzzles.lossText)).toBeInTheDocument();
   });
 
+  it('«Показать решение» играет всю линию: ответы соперника видны, ходим по истории', async () => {
+    
+    
+    
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref({ kind: 'theme', token: 'quietMove' }));
+    expect(await puzzleOnBoard('80MNJ')).toBeInTheDocument();
+    expect(hasPiece('b7')).toBe(true);
+    expect(screen.getByText(STR.board.turnBlack)).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
+
+    
+    
+    expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
+    await waitFor(() => expect(hasPiece('c3')).toBe(true));
+    expect(hasPiece('c5')).toBe(true);
+    expect(hasPiece('b7')).toBe(false);
+    expect(hasPiece('c4')).toBe(false);
+    expect(pieceCount()).toBe(6);
+    
+    expect(screen.queryByText(STR.board.turnBlack)).not.toBeInTheDocument();
+
+    
+    for (const san of ['c5', 'Kb6', 'c4', 'Kc5', 'c3']) {
+      expect(await screen.findByRole('button', { name: san })).toBeInTheDocument();
+    }
+
+    
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
+    await waitFor(() => expect(hasPiece('c3')).toBe(false));
+    expect(hasPiece('c4')).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.toStart }));
+    await waitFor(() => expect(hasPiece('b7')).toBe(true));
+    expect(hasPiece('c6')).toBe(true);
+
+    
+    await user.click(screen.getByRole('button', { name: 'Kb6' }));
+
+    
+    await waitFor(() => expect(hasPiece('b6')).toBe(true));
+    expect(hasPiece('c5')).toBe(true);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.toEnd }));
+
+    
+    await waitFor(() => expect(hasPiece('c3')).toBe(true));
+    expect(screen.getByRole('button', { name: STR.gameHistory.toEnd })).toBeDisabled();
+  });
+
   it('когда пул угла исчерпан, показывает путь назад, а не пустую доску', async () => {
     
     captureCompletes();

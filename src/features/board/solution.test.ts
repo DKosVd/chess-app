@@ -8,6 +8,7 @@ import {
   solutionFromPgn,
   solutionFromUci,
   viewTreeFromPgn,
+  viewTreeFromSolution,
   type SolutionLine,
   type SolutionNode,
 } from './solution';
@@ -226,6 +227,102 @@ describe('Решение из PGN', () => {
     expect(solutionFromPgn('')).toBeNull();
     expect(solutionFromPgn('1. e4 e5 e5')).toBeNull();
     expect(solutionFromPgn('1. e4', 'b')).toBeNull();
+  });
+});
+
+describe('Дерево просмотра решения: вся линия, включая ответы соперника', () => {
+  it('ответы соперника становятся узлами, SAN считан по позиции', () => {
+    
+    
+    const line = lineOf(
+      solutionFromUci('8/1p6/1Kp1k3/8/4BP2/8/7p/8 w - - 2 47', 'b6b7 c6c5 b7b6 c5c4 b6c5 c4c3'),
+    );
+
+    
+    const view = viewTreeFromSolution(line);
+
+    
+    expect(chainOf(line.tree)).toEqual([
+      { id: 'n1', uci: 'c6c5', reply: 'b7b6' },
+      { id: 'n3', uci: 'c5c4', reply: 'b6c5' },
+      { id: 'n5', uci: 'c4c3', reply: null },
+    ]);
+
+    
+    const moves = nodesOf(view);
+    expect(moves.map((node) => node.uciMove)).toEqual(['c6c5', 'b7b6', 'c5c4', 'b6c5', 'c4c3']);
+    
+    expect(moves.map((node) => node.san)).toEqual(['c5', 'Kb6', 'c4', 'Kc5', 'c3']);
+    
+    expect(new Set(moves.map((node) => node.id)).size).toBe(moves.length);
+    
+    expect(moves.every((node) => node.replyUci === null && !node.isDecisionPoint)).toBe(true);
+  });
+
+  it('цепочку просмотра можно проиграть до конца — так работает прыжок «в конец»', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 e5 2. Nf3 Nc6 3. Bb5'));
+
+    
+    let fen = line.fen;
+    for (const node of nodesOf(viewTreeFromSolution(line))) {
+      const played = play(fen, node.uciMove);
+      if (!played) throw new Error(`Ход ${node.uciMove} в просмотре нелегален`);
+      fen = played.fen;
+    }
+
+    
+    const expected = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5'].reduce(
+      (position, uci) => fenAfter(position, uci),
+      DEFAULT_POSITION,
+    );
+    expect(fen).toBe(expected);
+  });
+
+  it('линия без ответов — те же ходы, лишних узлов нет', () => {
+    
+    const line = lineOf(solutionFromUci('6k1/5Q2/6K1/8/8/8/8/8 b - - 0 1', 'g8h8 f7g7'));
+
+    
+    const moves = nodesOf(viewTreeFromSolution(line));
+
+    
+    expect(moves.map((node) => node.uciMove)).toEqual(['f7g7']);
+    expect(moves[0]?.san).toBe('Qg7#');
+  });
+
+  it('битая линия не роняет просмотр: нелегальный ход и ответ узлов не плодят', () => {
+    
+    
+    const line: SolutionLine = {
+      fen: DEFAULT_POSITION,
+      tree: {
+        rootChildren: [
+          
+          { id: 'n0', uciMove: 'e2e5', san: 'Ke5', replyUci: 'a1a8', children: [] },
+          
+          { id: 'n1', uciMove: 'g1f3', san: null, replyUci: 'e7e5', children: [] },
+          
+          { id: 'n2', uciMove: 'b1b5', san: null, replyUci: null, children: [] },
+          
+          { id: 'n3', uciMove: 'e2e4', san: null, replyUci: null },
+        ],
+      },
+    };
+
+    
+    const moves = nodesOf(viewTreeFromSolution(line));
+
+    
+    
+    
+    expect(moves.map((node) => [node.uciMove, node.san])).toEqual([
+      ['e2e5', 'Ke5'],
+      ['g1f3', 'Nf3'],
+      ['e7e5', 'e5'],
+      ['b1b5', null],
+      ['e2e4', 'e4'],
+    ]);
   });
 });
 
