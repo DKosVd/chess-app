@@ -10,6 +10,7 @@ const COVERED_CORES = [
   'src/features/analysis/eval-cache.ts',
   'src/features/auth/auth-store.ts',
   'src/features/board/board-marks.ts',
+  'src/features/board/board-size.ts',
   'src/features/board/solution.ts',
   'src/features/board-prefs/appearance.ts',
   'src/features/catalog/course-line.ts',

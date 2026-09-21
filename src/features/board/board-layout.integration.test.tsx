@@ -1,12 +1,21 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { gameHref, ideaHref } from '@/features/catalog/constants';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
+import {
+  BOARD_SIZE_KEY,
+  BOARD_SIZE_MAX_PX,
+  BOARD_SIZE_MIN_PX,
+  BOARD_SIZE_MIN_SHARE,
+  BOARD_SIZE_STEP_PX,
+  readStoredBoardSize,
+  useBoardSizeStore,
+} from './board-size';
 
 
 
@@ -14,6 +23,12 @@ function cell(selector: string): HTMLElement {
   const element = document.querySelector<HTMLElement>(selector);
   if (!element) throw new Error(`Ячейки ${selector} нет в каркасе`);
   return element;
+}
+
+
+function boxWidth(): number | null {
+  const width = cell('[data-play-board-box]').style.width;
+  return width === '' ? null : Number.parseInt(width, 10);
 }
 
 describe('Каркас доски: метаинформация рядом с доской', () => {
@@ -160,5 +175,107 @@ describe('Каркас доски: метаинформация рядом с д
 
     
     expect(screen.getAllByRole('heading', { name: STR.challenge.title })).toHaveLength(1);
+  });
+});
+
+describe('Доска: растягивание за угол', () => {
+  it('ручка тянет размер, клавиши двигают шагом, Home и двойной клик возвращают раскладку', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    const handle = screen.getByRole('separator', { name: STR.board.resize });
+    expect(handle).toHaveAttribute('aria-valuenow', String(BOARD_SIZE_MAX_PX));
+    
+    expect(boxWidth()).toBeNull();
+
+    
+    handle.focus();
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+
+    
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX - BOARD_SIZE_STEP_PX);
+
+    
+    fireEvent.doubleClick(handle);
+
+    
+    expect(boxWidth()).toBeNull();
+
+    
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX);
+    fireEvent.keyDown(handle, { key: 'Home' });
+
+    
+    expect(boxWidth()).toBeNull();
+  });
+
+  it('тяга за ручку меняет ширину доски и запоминает выбор на устройстве', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+    const handle = screen.getByRole('separator', { name: STR.board.resize });
+    
+    
+    const dragMin = Math.max(
+      BOARD_SIZE_MIN_PX,
+      Math.round(BOARD_SIZE_MAX_PX * BOARD_SIZE_MIN_SHARE),
+    );
+
+    
+    fireEvent.pointerDown(handle, { button: 0, clientX: 500 });
+    fireEvent.pointerMove(window, { clientX: 100 });
+
+    
+    expect(boxWidth()).toBe(dragMin);
+    expect(readStoredBoardSize()).toBe(dragMin);
+
+    
+    fireEvent.pointerMove(window, { clientX: 2000 });
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX);
+
+    
+    fireEvent.pointerUp(window);
+    fireEvent.pointerMove(window, { clientX: 200 });
+
+    
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX);
+
+    
+    fireEvent.pointerDown(handle, { button: 2, clientX: 500 });
+    fireEvent.pointerMove(window, { clientX: 100 });
+
+    
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX);
+  });
+
+  it('размер доски — настройка устройства: пишется в localStorage и читается из него', () => {
+    
+    useBoardSizeStore.getState().setSize(700);
+    expect(readStoredBoardSize()).toBe(700);
+
+    
+    useBoardSizeStore.getState().setSize(null);
+    expect(readStoredBoardSize()).toBeNull();
+
+    
+    localStorage.setItem(BOARD_SIZE_KEY, '5000');
+
+    
+    expect(readStoredBoardSize()).toBe(BOARD_SIZE_MAX_PX);
+
+    
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('хранилище недоступно');
+    });
+
+    
+    expect(() => useBoardSizeStore.getState().setSize(800)).not.toThrow();
+    expect(useBoardSizeStore.getState().size).toBe(800);
+    setItem.mockRestore();
   });
 });

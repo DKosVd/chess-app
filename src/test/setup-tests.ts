@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { useEvalCacheStore } from '@/features/analysis/eval-cache';
 import { useSubscriptionStore } from '@/features/billing/subscription-store';
+import { useBoardSizeStore } from '@/features/board/board-size';
 import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { DEFAULT_CHROME } from '@/features/shell/chrome';
@@ -74,6 +75,9 @@ afterEach(() => {
   useSubscriptionStore.setState({ userId: null, subscription: null });
   useOnboardingStatusStore.setState({ completedUserIds: [] });
   useEvalCacheStore.setState({ evals: new Map() });
+  
+  
+  useBoardSizeStore.setState({ size: null });
   
   
   useThemeStore.setState({ choice: 'system' });

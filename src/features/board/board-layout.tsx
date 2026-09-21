@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { BoardResizeHandle } from './board-resize-handle';
 import { BoardSettingsMenu } from './board-settings-menu';
 import type { Side } from './chess-utils';
 import { TurnHint } from './turn-hint';
 import type { BoardFlipState } from './use-board-flip';
+import { useBoardResize } from './use-board-resize';
 import { cn } from '@/lib/cn';
 
 
@@ -17,7 +19,6 @@ const BOARD_CELL =
 
 const SIDE_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1';
 const PANEL_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2';
-
 export function BoardLayout({
   header,
   turn,
@@ -38,6 +39,12 @@ export function BoardLayout({
   flip?: BoardFlipState;
   className?: string;
 }) {
+  
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const resize = useBoardResize(boxRef);
+  const boardStyle: CSSProperties | undefined =
+    resize.size === null ? undefined : { width: resize.size };
+
   return (
     <div
       data-play-layout=""
@@ -60,7 +67,21 @@ export function BoardLayout({
         </div>
       ) : null}
       <div data-play-board="" className={BOARD_CELL}>
-        {board}
+        
+        <div
+          ref={boxRef}
+          data-play-board-box=""
+          style={boardStyle}
+          className="relative w-full max-w-full"
+        >
+          {board}
+          <BoardResizeHandle
+            size={resize.size}
+            onPointerDown={resize.onPointerDown}
+            onKeyDown={resize.onKeyDown}
+            onDoubleClick={resize.onReset}
+          />
+        </div>
       </div>
       <div className={PANEL_CELL}>{panel}</div>
     </div>

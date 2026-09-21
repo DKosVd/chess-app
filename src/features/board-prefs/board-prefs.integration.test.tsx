@@ -158,6 +158,9 @@ describe('Настройки доски: сохранение', () => {
     
     expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[otherCells].dark));
     expect(notationLabels()).toHaveLength(0);
+    
+    
+    
     expect(localStorage.length).toBe(0);
   });
 
