@@ -8,12 +8,12 @@ import { pgnHref } from './constants';
 
 
 
-const TO_END = STR.analysisBoard.toEnd;
-const TO_START = STR.analysisBoard.toStart;
-const PREV = STR.analysisBoard.prevMove;
-const NEXT = STR.analysisBoard.nextMove;
-const VARIATION_NEXT = STR.analysisBoard.variationNext;
-const VARIATION_PREV = STR.analysisBoard.variationPrev;
+const TO_END = STR.gameHistory.toEnd;
+const TO_START = STR.gameHistory.toStart;
+const PREV = STR.gameHistory.prevMove;
+const NEXT = STR.gameHistory.nextMove;
+const VARIATION_NEXT = STR.gameHistory.variationNext;
+const VARIATION_PREV = STR.gameHistory.variationPrev;
 
 function navButton(name: string): HTMLElement {
   return screen.getByRole('button', { name });

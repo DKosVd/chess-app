@@ -106,7 +106,7 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
 | Линия решения из карточки (PGN → дерево) | `features/session/position-line.ts`, `features/board/solution.ts` |
 | Плеер позиции (доска + панель результата) | `features/session/position-player.tsx` |
 | Каркас «доска + панель» (общий для всех режимов) | `features/board/board-layout.tsx` |
-| История ходов (пары, подсветка последнего, прокрутка) | `features/session/move-history-panel.tsx` |
+| История ходов (пары, подсветка последнего, прокрутка) | `features/board/game-history.tsx` |
 | Подсказка «чей ход» | `features/board/turn-hint.tsx` |
 | Выбор категории/объёма | `features/session/use-pick-panel.ts`, `constants.ts` |
 | Запрос позиции | `features/session/queries.ts` (`usePosition`) |
@@ -131,7 +131,7 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
 | Анимации: съеденная фигура гаснет, обратный ход едет назад, другая позиция — пересборка без проявления | unit + dom | `chess-utils.test.ts` (`moveBetween`), `use-chess-game.test.tsx` (`revert`), `interactive-board.test.tsx` |
 | Пропуск уходит сам, решение ждёт «Дальше», дублей попыток нет | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
 | Чей ход: полоса над доской видна, пока задача открыта, и гаснет после решения | integration + unit | `session-solve.integration.test.tsx`, `turn-hint.test.tsx` |
-| История ходов: пары, подсветка последнего хода, прокрутка вместо растягивания | unit | `move-history-panel.test.tsx` |
+| История ходов: пары, подсветка последнего хода, прокрутка вместо растягивания | unit | `board/game-history.test.tsx` |
 | Последняя позиция: попытки уходят на сервер, итоги и сброс прогресса | integration | `session-solve.integration.test.tsx` |
 | Позиция не загрузилась — ошибка с «Повторить» | integration | `session-solve.integration.test.tsx` |
 | Шапка страницы режима стоит в столбце метаинформации рядом с доской, а не над ней | integration | `session-solve.integration.test.tsx`, `board-layout.integration.test.tsx` |

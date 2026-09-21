@@ -6,6 +6,8 @@ import type { Side } from '@/features/board/chess-utils';
 import { play, turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { BoardLayout } from '@/features/board/board-layout';
+import { GameHistory, type GameStep } from '@/features/board/game-history';
+import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
@@ -15,9 +17,7 @@ import { STR } from '@/ui/strings';
 
 
 
-interface HistMove {
-  san: string;
-  color: Side;
+interface HistMove extends GameStep {
   node: SolutionNode;
   index: number;
 }
@@ -32,10 +32,16 @@ export interface TreeViewerState {
   
   lastIndex: number;
   canGoBack: boolean;
+  
+  canNext: boolean;
   goBack: () => void;
   goTo: (node: SolutionNode) => void;
   jumpTo: (index: number) => void;
   reset: () => void;
+  
+  toNext: () => void;
+  
+  toEnd: () => void;
 }
 
 
@@ -50,6 +56,9 @@ function fenAfterPath(startFen: string, path: SolutionNode[]): string {
 }
 
 
+const MAX_LINE_PLIES = 600;
+
+
 export function useTreeViewer(tree: SolutionTree, startFen: string): TreeViewerState {
   const [path, setPath] = useState<SolutionNode[]>([]);
 
@@ -59,6 +68,9 @@ export function useTreeViewer(tree: SolutionTree, startFen: string): TreeViewerS
     : path.length === 0
       ? tree.rootChildren
       : [];
+
+  
+  const mainNext = options[0];
 
   const fen = useMemo(() => fenAfterPath(startFen, path), [startFen, path]);
 
@@ -90,16 +102,39 @@ export function useTreeViewer(tree: SolutionTree, startFen: string): TreeViewerS
 
   const reset = useCallback(() => setPath([]), []);
 
+  const toNext = useCallback(() => {
+    if (mainNext) setPath((prev) => [...prev, mainNext]);
+  }, [mainNext]);
+
+  
+  const toEnd = useCallback(() => {
+    setPath((prev) => {
+      const next = [...prev];
+      let step: SolutionNode | undefined = mainNext;
+      while (step && next.length < MAX_LINE_PLIES) {
+        next.push(step);
+        step = step.children?.[0];
+      }
+      return next.length === prev.length ? prev : next;
+    });
+  }, [mainNext]);
+
+  
+  useHistoryKeyboard({ toStart: reset, toPrev: goBack, toNext, toEnd });
+
   return {
     fen,
     history,
     options,
     lastIndex: path.length - 1,
     canGoBack: path.length > 0,
+    canNext: mainNext !== undefined,
     goBack,
     goTo,
     jumpTo,
     reset,
+    toNext,
+    toEnd,
   };
 }
 
@@ -121,58 +156,6 @@ function TreeViewerHeader({
         {title}
       </h1>
       {description ? <p className="text-[13px] text-ink-2">{description}</p> : null}
-    </div>
-  );
-}
-
-
-function TreeHistory({
-  history,
-  lastIndex,
-  onJump,
-}: {
-  history: HistMove[];
-  lastIndex: number;
-  onJump: (index: number) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-[13px] font-medium text-ink-3">{STR.treeViewer.movesTitle}</p>
-      {history.length === 0 ? (
-        <p className="text-[13px] text-ink-3">{STR.treeViewer.atStart}</p>
-      ) : (
-        <ol className="flex flex-wrap gap-1">
-          {history.map((move) => {
-            const isLast = move.index === lastIndex;
-            return (
-              <li key={move.index}>
-                <button
-                  type="button"
-                  onClick={() => onJump(move.index)}
-                  aria-current={isLast ? 'step' : undefined}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-xs transition-colors',
-                    isLast
-                      ? 'border-accent/50 bg-accent/15 text-ink'
-                      : 'border-border bg-surface-2 text-ink-2 hover:border-border-strong hover:text-ink',
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'h-2 w-2 rounded-full border',
-                      move.color === 'w'
-                        ? 'border-border-strong bg-surface'
-                        : 'border-border-strong bg-ink-2',
-                    )}
-                  />
-                  {move.san}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      )}
     </div>
   );
 }
@@ -211,7 +194,17 @@ function TreeViewerBody({
       }
       panel={
         <>
-          <TreeHistory history={state.history} lastIndex={state.lastIndex} onJump={state.jumpTo} />
+          <GameHistory
+            steps={state.history}
+            current={state.lastIndex}
+            onJump={state.jumpTo}
+            canPrev={state.canGoBack}
+            canNext={state.canNext}
+            onStart={state.reset}
+            onPrev={state.goBack}
+            onNext={state.toNext}
+            onEnd={state.toEnd}
+          />
 
           <div className="flex flex-col gap-1.5 border-t border-border pt-3">
             {main ? (
@@ -249,31 +242,13 @@ function TreeViewerBody({
             )}
           </div>
 
-          <div className="flex items-center gap-2 border-t border-border pt-3">
-            <Button
-              variant="outline"
-              size="sm"
-              type="button"
-              disabled={!state.canGoBack}
-              onClick={state.goBack}
-            >
-              ← {STR.treeViewer.back}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              onClick={state.reset}
-              disabled={!state.canGoBack}
-            >
-              {STR.treeViewer.atStart}
-            </Button>
-            {onExit ? (
-              <Button variant="ghost" size="sm" type="button" onClick={onExit} className="ml-auto">
+          {onExit ? (
+            <div className="flex items-center gap-2 border-t border-border pt-3">
+              <Button variant="ghost" size="sm" type="button" onClick={onExit}>
                 {STR.treeViewer.toList}
               </Button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </>
       }
     />

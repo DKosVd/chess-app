@@ -15,7 +15,7 @@ import { positionLine } from '@/features/session/position-line';
 import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
 import type { SolvedAttempt } from '@/features/session/position-solver';
-import { MoveHistoryPanel } from './move-history-panel';
+import { GameHistory } from '@/features/board/game-history';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -170,7 +170,11 @@ export function SolutionBoardBody({
       }
       panel={
         <>
-          <MoveHistoryPanel moves={moveHistory} />
+          <GameHistory
+            steps={moveHistory}
+            current={moveHistory.length - 1}
+            empty={STR.session.historyEmpty}
+          />
 
           {!pending ? (
             <>

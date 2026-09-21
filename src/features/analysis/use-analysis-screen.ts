@@ -4,6 +4,7 @@ import { oppositeOrientation } from '@/features/board/chess-utils';
 import type { BoardArrow } from '@/features/board/interactive-board';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import { treeFromPgnNodes, treeToPgn, type ParsedPgn } from '@/lib/pgn';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
@@ -17,7 +18,6 @@ import {
 import { useAnalysisArrows } from './use-analysis-arrows';
 import { useAnalysisEngine, type AnalysisEngine } from './use-analysis-engine';
 import { useAnalysisGame, type AnalysisGame } from './use-analysis-game';
-import { useAnalysisKeyboard } from './use-analysis-keyboard';
 import { useAnalysisMoveQuality } from './use-move-quality';
 import { useAnalysisPosition, type AnalysisPosition } from './use-analysis-position';
 
@@ -117,7 +117,7 @@ export function useAnalysisScreen(): AnalysisScreen {
   
   const arrows = engine.settings.showArrows ? lineArrows : NO_ARROWS;
   const quality = useAnalysisMoveQuality(nodes, engine.policy);
-  useAnalysisKeyboard(game);
+  useHistoryKeyboard(game);
 
   return {
     board: {

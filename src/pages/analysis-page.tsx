@@ -3,11 +3,11 @@ import { FlipHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/board-layout';
+import { GameHistoryNav } from '@/features/board/game-history';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EnginePanel } from '@/features/analysis/engine-panel';
 import { EvalBarVertical } from '@/features/analysis/eval-bar';
 import { MoveList, type MoveListMenu } from '@/features/analysis/move-list';
-import { MoveNav } from '@/features/analysis/nav-controls';
 import { PositionInput } from '@/features/analysis/position-input';
 import { useAnalysisScreen } from '@/features/analysis/use-analysis-screen';
 import { STR } from '@/ui/strings';
@@ -88,8 +88,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
 
           
           <div className="flex flex-col gap-2">
-            <MoveNav
-              ply={game.ply}
+            <GameHistoryNav
               canPrev={game.canPrev}
               canNext={game.canNext}
               canVariation={game.canVariation}
@@ -98,11 +97,8 @@ function AnalysisBody({ header }: { header: ReactNode }) {
               onNext={game.toNext}
               onEnd={game.toEnd}
               onVariation={game.toVariation}
+              ply={game.ply}
             />
-            
-            {game.canNext ? (
-              <p className="text-xs text-hint">{STR.analysisBoard.viewPast}</p>
-            ) : null}
             <MoveList
               tokens={game.tokens}
               qualities={quality}
@@ -111,6 +107,10 @@ function AnalysisBody({ header }: { header: ReactNode }) {
               menu={menu}
               focus={game.focus}
             />
+            
+            {game.canNext ? (
+              <p className="text-xs text-hint">{STR.analysisBoard.viewPast}</p>
+            ) : null}
             
             {engine.settings.enabled && game.nodes.length > 0 ? (
               <p className="text-xs text-ink-3">{STR.analysisBoard.qualityHint}</p>

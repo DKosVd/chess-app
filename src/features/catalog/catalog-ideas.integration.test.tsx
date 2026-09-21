@@ -103,7 +103,7 @@ describe('Каталог: идея дня', () => {
     
     expect(await screen.findByText(/^Ход (белых|чёрных)$/)).toBeInTheDocument();
     
-    expect(screen.getByText(STR.treeViewer.movesTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.gameHistory.title)).toBeInTheDocument();
     
     expect(screen.getByText(TURN_HINT)).toBeInTheDocument();
     expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
@@ -120,11 +120,17 @@ describe('Каталог: идея дня', () => {
     expect(screen.getByText(STR.treeViewer.atEnd)).toBeInTheDocument();
 
     
-    fireEvent.click(screen.getByRole('button', { name: `← ${STR.treeViewer.back}` }));
+    fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.toStart }));
 
     
     expect(screen.queryByRole('button', { current: 'step' })).not.toBeInTheDocument();
     expect(screen.getByText(mainMove.san ?? mainMove.uciMove)).toBeInTheDocument();
+
+    
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getAllByRole('button', { current: 'step' })).toHaveLength(1);
+    fireEvent.keyDown(window, { key: 'Home' });
+    expect(screen.queryByRole('button', { current: 'step' })).not.toBeInTheDocument();
   });
   it('запись без разобранных ходов — не пустой просмотрщик, а честное состояние', async () => {
     

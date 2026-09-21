@@ -3,12 +3,13 @@ import { useEffect } from 'react';
 
 
 
-export interface AnalysisKeyboardActions {
+export interface HistoryKeyboardActions {
   toStart: () => void;
   toPrev: () => void;
   toNext: () => void;
   toEnd: () => void;
-  toVariation: (direction: 1 | -1) => void;
+  
+  toVariation?: (direction: 1 | -1) => void;
 }
 
 
@@ -19,13 +20,13 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || element.isContentEditable;
 }
 
-export function useAnalysisKeyboard({
+export function useHistoryKeyboard({
   toStart,
   toPrev,
   toNext,
   toEnd,
   toVariation,
-}: AnalysisKeyboardActions): void {
+}: HistoryKeyboardActions): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       
@@ -50,10 +51,12 @@ export function useAnalysisKeyboard({
           toEnd();
           return;
         case 'ArrowUp':
+          if (!toVariation) return;
           event.preventDefault();
           toVariation(-1);
           return;
         case 'ArrowDown':
+          if (!toVariation) return;
           event.preventDefault();
           toVariation(1);
           return;

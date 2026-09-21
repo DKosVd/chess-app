@@ -16,7 +16,7 @@ async function openLine(line: string) {
 
 
 function toStart() {
-  fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.toStart }));
+  fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.toStart }));
 }
 
 describe('Анализ: свободная игра', () => {
@@ -70,7 +70,7 @@ describe('Анализ: свободная игра', () => {
     expect(moveNames()).toEqual(['e4', 'd4', 'e5']);
 
     
-    expect(screen.getByRole('button', { name: STR.analysisBoard.variationNext })).toBeEnabled();
+    expect(screen.getByRole('button', { name: STR.gameHistory.variationNext })).toBeEnabled();
   });
 
   it('повтор того же хода ведёт в существующий узел, а не плодит дубль', async () => {

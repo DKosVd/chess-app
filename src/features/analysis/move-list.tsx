@@ -100,7 +100,9 @@ function MoveRow({ token, quality, isCurrent, register }: MoveRowProps) {
         'flex items-center gap-1 rounded px-1.5 py-1 text-left font-mono text-xs transition-colors',
         
         token.depth > 0 ? 'text-ink-3' : 'text-ink-2',
-        isCurrent ? 'bg-accent/15 text-ink' : 'hover:bg-surface-2 hover:text-ink',
+        
+        
+        isCurrent ? 'bg-accent-soft text-ink' : 'hover:bg-surface-2 hover:text-ink',
         
         'select-none [-webkit-touch-callout:none]',
       )}

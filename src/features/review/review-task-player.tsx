@@ -3,6 +3,7 @@ import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { GameHistory } from '@/features/board/game-history';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import type { SolutionLine } from '@/features/board/solution';
@@ -13,7 +14,6 @@ import { useReviewAttempt } from '@/features/review/use-review-attempt';
 import { useReviewTaskSolve } from '@/features/review/use-review-task-solve';
 import { positionLine } from '@/features/session/position-line';
 import { PositionNotice } from '@/features/session/position-player';
-import { MoveHistoryPanel } from '@/features/session/move-history-panel';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -75,7 +75,11 @@ function ReviewTaskBoard({
       }
       panel={
         <>
-          <MoveHistoryPanel moves={solver.moveHistory} />
+          <GameHistory
+            steps={solver.moveHistory}
+            current={solver.moveHistory.length - 1}
+            empty={STR.session.historyEmpty}
+          />
 
           {!finished ? (
             <>
