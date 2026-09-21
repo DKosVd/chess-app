@@ -17,7 +17,7 @@ function listRows(): HTMLElement[] {
 function journalRows(): HTMLElement[] {
   return [
     ...screen.queryAllByRole('link', { name: STR.review.openTask }),
-    ...screen.queryAllByRole('link', { name: STR.review.openDrill }),
+    ...screen.queryAllByRole('link', { name: STR.review.openAnalysis }),
   ];
 }
 
@@ -67,9 +67,9 @@ describe('Ревью: вид записи в журнале', () => {
     
     await waitFor(() => expect(journalRows()).toHaveLength(1));
     expect(journalRows().length).toBeLessThan(allRows);
-    expect(screen.getByRole('link', { name: STR.review.openDrill })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: STR.review.openAnalysis })).toHaveAttribute(
       'href',
-      expect.stringContaining('/drills/'),
+      expect.stringContaining('/analysis?fen='),
     );
   });
 

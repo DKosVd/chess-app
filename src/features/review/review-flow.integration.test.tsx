@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { fenHref } from '@/features/analysis/constants';
-import { drillKindHref } from '@/features/drills/constants';
 import { reviewPositionHref } from '@/features/review/constants';
 import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { ROUTES } from '@/routes';
@@ -112,15 +111,16 @@ describe('Ревью: очередь повторений', () => {
     expect(await screen.findByText(STR.review.empty)).toBeInTheDocument();
   });
 
-  it('в общем логе ведёт drill-строку в дриллы, а не в позицию', async () => {
+  it('в общем логе drill-строка ведёт в разбор по своему FEN, а не в позицию', async () => {
     
     await renderApp(ROUTES.review);
 
     
-    const drillRows = await screen.findAllByRole('link', { name: STR.review.openDrill });
+    const drillRows = await screen.findAllByRole('link', { name: STR.review.openAnalysis });
 
     
-    expect(drillRows[0]).toHaveAttribute('href', drillKindHref('INTUITION'));
+    
+    expect(drillRows[0]).toHaveAttribute('href', expect.stringContaining('/analysis?fen='));
     const row = rowOf(drillRows[0]);
     expect(within(row).getByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
     expect(within(row).getByText(STR.review.badge.NONE)).toBeInTheDocument();

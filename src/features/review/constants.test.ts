@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ReviewItem } from '@/api/review';
 import { fenHref } from '@/features/analysis/constants';
-import { drillKindHref } from '@/features/drills/constants';
 import { STR } from '@/ui/strings';
 import { reviewPositionHref, reviewRowTarget } from './constants';
 
@@ -23,15 +22,8 @@ describe('Ревью: цель строки списка', () => {
     expect(target?.label).toBe(STR.review.openTask);
   });
 
-  it('drill-строка ведёт в свой вид дриллов, а не в разбор', () => {
+  it('drill-строка (нет positionId) ведёт в разбор по своему FEN', () => {
     const target = reviewRowTarget(item({ positionId: null, drillKind: 'QUIET' }));
-
-    expect(target?.href).toBe(drillKindHref('QUIET'));
-    expect(target?.label).toBe(STR.review.openDrill);
-  });
-
-  it('строка без задачи и без вида ведёт в разбор по своему FEN', () => {
-    const target = reviewRowTarget(item({ positionId: null, drillKind: null }));
 
     expect(target?.href).toBe(fenHref(FEN));
     expect(target?.label).toBe(STR.review.openAnalysis);

@@ -1,7 +1,11 @@
-import { REVIEW_KINDS, supportsReviewKind, type ReviewFilter, type ReviewKind } from '@/api/review';
-import type { ReviewItem } from '@/api/review';
+import {
+  REVIEW_KINDS,
+  supportsReviewKind,
+  type ReviewFilter,
+  type ReviewItem,
+  type ReviewKind,
+} from '@/api/review';
 import { fenHref } from '@/features/analysis/constants';
-import { drillKindHref } from '@/features/drills/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, QUIET_TONE_CLASS, VERDICT_TONE_CLASS } from '@/ui/tone';
@@ -44,9 +48,6 @@ export function reviewPositionHref(positionId: string): string {
 export function reviewRowTarget(item: ReviewItem): { href: string; label: string } | null {
   if (item.positionId) {
     return { href: reviewPositionHref(item.positionId), label: STR.review.openTask };
-  }
-  if (item.drillKind) {
-    return { href: drillKindHref(item.drillKind), label: STR.review.openDrill };
   }
   if (item.fen) {
     return { href: fenHref(item.fen), label: STR.review.openAnalysis };
