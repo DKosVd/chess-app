@@ -225,7 +225,8 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       ) : panel.rows.length === 0 ? (
         <p className="text-sm text-ink-2">{STR.review.empty}</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
           {panel.rows.map((item) => (
             <ReviewPositionCard
               key={rowKey(item)}
@@ -265,7 +266,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 function ReviewListPanel({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
   return (
     
-    <Card className="max-w-4xl">
+    <Card className="w-full">
       <CardContent className="pt-5">
         <ReviewPanelBody userId={userId} onStart={onStart} />
       </CardContent>
