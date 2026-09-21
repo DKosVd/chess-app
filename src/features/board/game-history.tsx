@@ -278,7 +278,8 @@ export const GameHistory = memo(function GameHistory({
   return (
     <div className="flex flex-col gap-2 rounded-md border border-border bg-surface-2 px-3 py-2.5">
       {hasNav ? <GameHistoryNav {...nav} /> : null}
-      <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">{title}</p>
+      
+      <p className="text-[13px] font-medium text-ink-3">{title}</p>
       {rows.length === 0 ? (
         <p className="text-xs text-ink-2">{empty}</p>
       ) : (

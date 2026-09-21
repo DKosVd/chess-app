@@ -1,5 +1,5 @@
 import { useEffect, type ReactElement, type ReactNode } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { MoveListToken } from '@/lib/move-tree';
@@ -55,8 +55,8 @@ vi.mock('@/components/ui/context-menu', () => ({
   ContextMenuSeparator: () => <hr />,
 }));
 
-const PROMOTE = STR.analysisBoard.movePromote;
-const REMOVE = STR.analysisBoard.moveRemove;
+const PROMOTE = STR.gameHistory.movePromote;
+const REMOVE = STR.gameHistory.moveRemove;
 
 
 function lineTokens(): MoveListToken[] {
@@ -98,6 +98,83 @@ function renderList(tokens: MoveListToken[], over: { menu?: Partial<MoveListMenu
 
 const rowOf = (san: string) => screen.getByRole('button', { name: san });
 
+describe('Список ходов: раскладка строками', () => {
+  it('каждая пара — своя строка: номер, ход белых и ход чёрных вместе', () => {
+    
+    renderList(lineTokens());
+
+    
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByRole('button', { name: 'e4' })).toBeInTheDocument();
+    expect(within(rows[0]).getByRole('button', { name: 'e5' })).toBeInTheDocument();
+    expect(within(rows[1]).getByRole('button', { name: 'Nf3' })).toBeInTheDocument();
+    expect(within(rows[1]).queryByRole('button', { name: 'e5' })).not.toBeInTheDocument();
+    
+    expect(rows[0].textContent).toBe('1.e4e5');
+    expect(rows[1].textContent).toBe('2.Nf3');
+  });
+
+  it('вариация — отдельная строка в скобках и с отступом от главной линии', () => {
+    
+    const tokens: MoveListToken[] = [
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'n-e4', san: 'e4', ply: 1, depth: 0 },
+      { kind: 'open' },
+      { kind: 'number', text: '1...' },
+      { kind: 'move', nodeId: 'n-c5', san: 'c5', ply: 2, depth: 1 },
+      { kind: 'close' },
+      { kind: 'number', text: '1...' },
+      { kind: 'move', nodeId: 'n-e5', san: 'e5', ply: 2, depth: 0 },
+    ];
+
+    
+    renderList(tokens);
+
+    
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    expect(rows[1].textContent).toBe('(1...c5)');
+    expect(rows[1]).toHaveStyle({ paddingInlineStart: '16px' });
+    expect(rows[2].textContent).toBe('1...e5');
+  });
+
+  it('кнопка хода крупная: 36px по высоте, текст — шаг Machine (13px)', () => {
+    renderList(lineTokens());
+
+    expect(rowOf('e4')).toHaveClass('h-9');
+    
+    expect(rowOf('e4')).toHaveClass('text-[13px]');
+  });
+
+  it('ход чёрных без белого стоит сразу за номером — пустой колонки нет', () => {
+    
+    renderList([
+      { kind: 'number', text: '1...' },
+      { kind: 'move', nodeId: 'n-c6', san: 'Nc6', ply: 1, depth: 0 },
+    ]);
+
+    
+    const row = screen.getByRole('listitem');
+    expect(row.children).toHaveLength(2);
+    expect(row.children[0]?.textContent).toBe('1...');
+    expect(within(row).getByRole('button', { name: 'Nc6' })).toBeInTheDocument();
+  });
+
+  it('список без перехода — текст, а не кнопки, которые ничего не делают', () => {
+    render(<MoveList tokens={lineTokens()} />);
+
+    expect(screen.queryByRole('button', { name: 'e4' })).not.toBeInTheDocument();
+    expect(screen.getByText('e4')).toBeInTheDocument();
+  });
+
+  it('пустой список объясняет, с чего начать', () => {
+    render(<MoveList tokens={[]} empty="Ходов пока нет" />);
+
+    expect(screen.getByText('Ходов пока нет')).toBeInTheDocument();
+  });
+});
+
 describe('Список ходов: одно меню и делегирование', () => {
   beforeEach(() => {
     menu.mounts = 0;
@@ -123,7 +200,7 @@ describe('Список ходов: одно меню и делегировани
 
     
     expect(
-      screen.getByRole('menu', { name: `${STR.analysisBoard.moveMenuTitle} · e5` }),
+      screen.getByRole('menu', { name: `${STR.gameHistory.moveMenuTitle} · e5` }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('menuitem', { name: REMOVE }));
     expect(onRemove).toHaveBeenCalledWith('n-e5');
@@ -164,7 +241,7 @@ describe('Список ходов: одно меню и делегировани
 
     
     expect(
-      screen.getByRole('menu', { name: `${STR.analysisBoard.moveMenuTitle} · e4` }),
+      screen.getByRole('menu', { name: `${STR.gameHistory.moveMenuTitle} · e4` }),
     ).toBeInTheDocument();
   });
 
@@ -202,6 +279,8 @@ describe('Список ходов: сравнение строк', () => {
     token: { ...token },
     quality: null,
     isCurrent: false,
+    interactive: true,
+    hasMenu: true,
     register,
     ...over,
   });

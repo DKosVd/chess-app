@@ -8,8 +8,8 @@ import { pgnHref } from './constants';
 
 
 
-const PROMOTE = STR.analysisBoard.movePromote;
-const REMOVE = STR.analysisBoard.moveRemove;
+const PROMOTE = STR.gameHistory.movePromote;
+const REMOVE = STR.gameHistory.moveRemove;
 
 
 async function openLine(line: string) {
@@ -20,7 +20,7 @@ async function openLine(line: string) {
 
 async function openMenu(san: string) {
   fireEvent.contextMenu(moveButton(san));
-  return screen.findByRole('menu', { name: `${STR.analysisBoard.moveMenuTitle} · ${san}` });
+  return screen.findByRole('menu', { name: `${STR.gameHistory.moveMenuTitle} · ${san}` });
 }
 
 describe('Анализ: меню хода', () => {

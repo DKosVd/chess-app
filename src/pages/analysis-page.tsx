@@ -7,7 +7,7 @@ import { GameHistoryNav } from '@/features/board/game-history';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EnginePanel } from '@/features/analysis/engine-panel';
 import { EvalBarVertical } from '@/features/analysis/eval-bar';
-import { MoveList, type MoveListMenu } from '@/features/analysis/move-list';
+import { MoveList, type MoveListMenu } from '@/features/board/move-list';
 import { PositionInput } from '@/features/analysis/position-input';
 import { useAnalysisScreen } from '@/features/analysis/use-analysis-screen';
 import { STR } from '@/ui/strings';
@@ -99,6 +99,10 @@ function AnalysisBody({ header }: { header: ReactNode }) {
               onVariation={game.toVariation}
               ply={game.ply}
             />
+            
+            <p className="min-h-5 text-xs text-hint">
+              {game.canNext ? STR.analysisBoard.viewPast : null}
+            </p>
             <MoveList
               tokens={game.tokens}
               qualities={quality}
@@ -106,11 +110,9 @@ function AnalysisBody({ header }: { header: ReactNode }) {
               onJump={game.jumpTo}
               menu={menu}
               focus={game.focus}
+              title={STR.analysisBoard.movesTitle}
+              empty={STR.analysisBoard.movesEmpty}
             />
-            
-            {game.canNext ? (
-              <p className="text-xs text-hint">{STR.analysisBoard.viewPast}</p>
-            ) : null}
             
             {engine.settings.enabled && game.nodes.length > 0 ? (
               <p className="text-xs text-ink-3">{STR.analysisBoard.qualityHint}</p>

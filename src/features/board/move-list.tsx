@@ -1,0 +1,380 @@
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
+import { cn } from '@/lib/cn';
+import type { MoveQualityBand } from '@/lib/move-quality';
+import type { MoveListToken } from '@/lib/move-tree';
+import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
+import { STR } from '@/ui/strings';
+import { moveRows, type MoveRow, type MoveRowStep } from './move-rows';
+
+
+
+
+export interface MoveListMenu {
+  
+  canPromote: (nodeId: string) => boolean;
+  onPromote: (nodeId: string) => void;
+  onRemove: (nodeId: string) => void;
+}
+
+
+export interface MoveListFocus {
+  
+  nodeId: string | null;
+}
+
+
+type RegisterItem = (nodeId: string, element: HTMLButtonElement | null) => void;
+
+
+function QualityBadge({ quality }: { quality: MoveQualityBand }) {
+  return (
+    <span
+      title={moveQualityLabel(quality.id)}
+      className={cn(
+        'shrink-0 rounded border px-1 text-[11px] leading-4',
+        MOVE_QUALITY_TONE_CLASS[quality.tone],
+      )}
+    >
+      {STR.qualityShort[quality.id]}
+    </span>
+  );
+}
+
+
+interface StepProps {
+  token: MoveRowStep;
+  
+  quality: MoveQualityBand | null;
+  isCurrent: boolean;
+  
+  interactive: boolean;
+  
+  hasMenu: boolean;
+  register: RegisterItem;
+}
+
+
+function StepButton({ token, quality, isCurrent, interactive, hasMenu, register }: StepProps) {
+  const setRef = useCallback(
+    (element: HTMLButtonElement | null) => register(token.nodeId, element),
+    [register, token.nodeId],
+  );
+
+  const className = cn(
+    
+    'flex h-9 min-w-0 items-center gap-1 rounded px-1.5 text-left font-mono text-[13px] transition-colors',
+    
+    token.depth > 0 ? 'text-ink-3' : 'text-ink',
+    
+    
+    isCurrent ? 'bg-accent-soft' : 'hover:bg-surface-3',
+  );
+
+  
+  if (!interactive) {
+    return (
+      <span className={className} title={token.san}>
+        <span className="min-w-0 truncate">{token.san}</span>
+        {quality ? <QualityBadge quality={quality} /> : null}
+      </span>
+    );
+  }
+
+  return (
+    <button
+      ref={setRef}
+      
+      
+      data-node-id={token.nodeId}
+      type="button"
+      aria-current={isCurrent ? 'step' : undefined}
+      
+      
+      aria-haspopup={hasMenu ? 'menu' : undefined}
+      
+      title={token.san}
+      className={className}
+    >
+      
+      <span className="min-w-0 truncate">{token.san}</span>
+      {quality ? <QualityBadge quality={quality} /> : null}
+    </button>
+  );
+}
+
+
+interface RowProps {
+  token: MoveRowStep;
+  quality: MoveQualityBand | null;
+  isCurrent: boolean;
+  interactive: boolean;
+  hasMenu: boolean;
+  register: RegisterItem;
+}
+
+
+export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
+  return (
+    prev.token.nodeId === next.token.nodeId &&
+    prev.token.san === next.token.san &&
+    prev.token.ply === next.token.ply &&
+    prev.token.depth === next.token.depth &&
+    prev.isCurrent === next.isCurrent &&
+    prev.interactive === next.interactive &&
+    prev.hasMenu === next.hasMenu &&
+    prev.quality?.id === next.quality?.id &&
+    prev.quality?.tone === next.quality?.tone &&
+    prev.register === next.register
+  );
+}
+
+const Step = memo(StepButton, isSameMoveRow);
+
+
+const NUMBER_CELL = 'flex w-14 items-center justify-end gap-0.5 font-mono text-[13px] text-ink-3';
+
+
+export interface MoveListProps {
+  
+  tokens: MoveListToken[];
+  
+  qualities?: Map<string, MoveQualityBand | null>;
+  
+  currentId?: string | null;
+  
+  onJump?: (nodeId: string) => void;
+  
+  focus?: MoveListFocus | null;
+  
+  menu?: MoveListMenu;
+  
+  title?: string;
+  
+  empty?: string;
+}
+
+
+export const MoveList = memo(function MoveList({
+  tokens,
+  qualities,
+  currentId = null,
+  onJump,
+  focus = null,
+  menu,
+  title = STR.gameHistory.title,
+  empty = STR.gameHistory.empty,
+}: MoveListProps) {
+  const itemsRef = useRef(new Map<string, HTMLButtonElement>());
+  const boxRef = useRef<HTMLDivElement>(null);
+  
+  const targetRef = useRef<string | null>(null);
+  const [open, setOpen] = useState(false);
+  
+  const [menuNodeId, setMenuNodeId] = useState<string | null>(null);
+
+  const rows = useMemo(() => moveRows(tokens), [tokens]);
+  
+  const interactive = Boolean(onJump || menu);
+
+  const register = useCallback<RegisterItem>((nodeId, element) => {
+    if (element) itemsRef.current.set(nodeId, element);
+    else itemsRef.current.delete(nodeId);
+  }, []);
+
+  
+  
+  useEffect(() => {
+    if (!focus) return;
+    const target = focus.nodeId ? itemsRef.current.get(focus.nodeId) : null;
+    (target ?? boxRef.current)?.focus();
+  }, [focus]);
+
+  
+  
+  useEffect(() => {
+    if (!currentId) return;
+    itemsRef.current.get(currentId)?.scrollIntoView?.({ block: 'nearest' });
+  }, [currentId]);
+
+  
+  const rowNodeId = (target: EventTarget | null): string | null =>
+    target instanceof Element
+      ? (target.closest<HTMLElement>('[data-node-id]')?.dataset.nodeId ?? null)
+      : null;
+
+  
+  const handleContextMenu = (event: ReactMouseEvent<HTMLOListElement>): void => {
+    targetRef.current = rowNodeId(event.target);
+    if (!targetRef.current) event.preventDefault();
+  };
+
+  
+  const handlePointerDown = (event: ReactPointerEvent<HTMLOListElement>): void => {
+    targetRef.current = rowNodeId(event.target);
+  };
+
+  
+  const handleClick = (event: ReactMouseEvent<HTMLOListElement>): void => {
+    const nodeId = rowNodeId(event.target);
+    if (nodeId && onJump) onJump(nodeId);
+  };
+
+  
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLOListElement>): void => {
+    if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
+    const row =
+      event.target instanceof Element ? event.target.closest<HTMLElement>('[data-node-id]') : null;
+    if (!row) return;
+    event.preventDefault();
+    targetRef.current = row.dataset.nodeId ?? null;
+    
+    
+    const rect = row.getBoundingClientRect();
+    row.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      }),
+    );
+  };
+
+  
+  const target = menuNodeId
+    ? tokens.find(
+        (token): token is MoveRowStep => token.kind === 'move' && token.nodeId === menuNodeId,
+      )
+    : undefined;
+
+  const handleOpenChange = (next: boolean): void => {
+    
+    
+    if (next && !targetRef.current) return;
+    setOpen(next);
+    setMenuNodeId(next ? targetRef.current : null);
+  };
+
+  
+  const cell = (token: MoveRowStep) => (
+    <Step
+      token={token}
+      quality={qualities?.get(token.nodeId) ?? null}
+      isCurrent={token.nodeId === currentId}
+      interactive={interactive}
+      hasMenu={Boolean(menu)}
+      register={register}
+    />
+  );
+
+  const list = (
+    <ol
+      onClick={onJump ? handleClick : undefined}
+      onContextMenuCapture={menu ? handleContextMenu : undefined}
+      onPointerDown={menu ? handlePointerDown : undefined}
+      onKeyDown={menu ? handleKeyDown : undefined}
+      className="flex max-h-[420px] flex-col gap-0.5 overflow-y-auto rounded-md border border-border bg-surface-2 p-1.5"
+    >
+      {rows.map((row: MoveRow) => {
+        
+        const steps = [row.white, row.black].filter((step): step is MoveRowStep => Boolean(step));
+        return (
+          <li
+            key={`${row.depth}-${row.number}-${row.white?.nodeId ?? row.black?.nodeId ?? ''}`}
+            
+            style={{ paddingInlineStart: row.depth * 16 }}
+            className="grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1"
+          >
+            <span className={NUMBER_CELL}>
+              {row.open ? <span aria-hidden>(</span> : null}
+              <span>{row.number}</span>
+            </span>
+            {steps.map((step, index) => (
+              
+              
+              <span key={step.nodeId} className="flex min-w-0 items-center gap-0.5">
+                {cell(step)}
+                {row.close && index === steps.length - 1 ? (
+                  <span aria-hidden className="font-mono text-[13px] text-ink-3">
+                    )
+                  </span>
+                ) : null}
+              </span>
+            ))}
+          </li>
+        );
+      })}
+    </ol>
+  );
+
+  return (
+    
+    
+    
+    
+    <div
+      ref={boxRef}
+      tabIndex={-1}
+      title={menu ? STR.gameHistory.moveMenuHint : undefined}
+      className="flex flex-col gap-2"
+    >
+      
+      <p className="text-[13px] font-medium text-ink-3">{title}</p>
+
+      {rows.length === 0 ? (
+        
+        <p className="text-[13px] text-ink-2">{empty}</p>
+      ) : menu ? (
+        
+        <ContextMenu open={open} onOpenChange={handleOpenChange}>
+          <ContextMenuTrigger asChild>{list}</ContextMenuTrigger>
+          {target ? (
+            <ContextMenuContent
+              
+              aria-label={`${STR.gameHistory.moveMenuTitle} · ${target.san}`}
+              onCloseAutoFocus={(event) => {
+                
+                
+                event.preventDefault();
+                const element = targetRef.current ? itemsRef.current.get(targetRef.current) : null;
+                if (element?.isConnected) element.focus();
+              }}
+            >
+              
+              <ContextMenuLabel className="font-mono text-ink">{target.san}</ContextMenuLabel>
+              <ContextMenuSeparator />
+              {menu.canPromote(target.nodeId) ? (
+                <ContextMenuItem onSelect={() => menu.onPromote(target.nodeId)}>
+                  {STR.gameHistory.movePromote}
+                </ContextMenuItem>
+              ) : null}
+              <ContextMenuItem variant="destructive" onSelect={() => menu.onRemove(target.nodeId)}>
+                {STR.gameHistory.moveRemove}
+              </ContextMenuItem>
+            </ContextMenuContent>
+          ) : null}
+        </ContextMenu>
+      ) : (
+        list
+      )}
+    </div>
+  );
+});
