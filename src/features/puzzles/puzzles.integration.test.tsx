@@ -264,6 +264,18 @@ describe('Пазлы: страница прогона', () => {
     expect(screen.queryByRole('button', { name: SKIP })).not.toBeInTheDocument();
 
     
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
+
+    
+    
+    await waitFor(() => expect(hasPiece('g8')).toBe(false));
+    expect(hasPiece('g7')).toBe(true);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.toEnd }));
+    await waitFor(() => expect(hasPiece('g8')).toBe(true));
+
+    
     await user.click(screen.getByRole('button', { name: ADVANCE }));
 
     

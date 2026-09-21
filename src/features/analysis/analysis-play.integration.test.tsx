@@ -38,6 +38,29 @@ describe('Анализ: свободная игра', () => {
     expect(hasPiece('e4')).toBe(true);
     expect(hasPiece('e2')).toBe(false);
     expect(pieceCount()).toBe(32);
+
+    
+    for (const square of ['e2', 'e4']) {
+      const layer = document.querySelector(`[data-square="${square}"] > div`);
+      expect(layer?.getAttribute('style')).toContain('--board-active-soft');
+    }
+  });
+
+  it('подсветка хода следует за перемоткой: показывает ход показанной позиции', async () => {
+    
+    await openLine('1. e4 e5');
+    const squareHtml = (square: string) =>
+      document.querySelector(`[data-square="${square}"]`)?.innerHTML ?? '';
+
+    
+    toStart();
+    fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.nextMove }));
+
+    
+    expect(currentMove()).toBe('e4');
+    expect(squareHtml('e2')).toContain('--board-active-soft');
+    expect(squareHtml('e4')).toContain('--board-active-soft');
+    expect(squareHtml('e5')).not.toContain('--board-active-soft');
   });
 
   it('играть можно за обе стороны: ход чёрных продолжает линию', async () => {

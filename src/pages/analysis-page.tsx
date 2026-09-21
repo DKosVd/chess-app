@@ -51,6 +51,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
           <div className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1">
             <InteractiveBoard
               fen={game.fen}
+              lastMove={game.lastMove}
               orientation={board.orientation}
               look={board.look}
               showNotation={board.showNotation}

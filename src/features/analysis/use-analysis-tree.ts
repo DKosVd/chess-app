@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { lastMoveOfUci, type LastMove } from '@/features/board/move-targets';
 import { play as playOnFen, turnOf, type Side } from '@/features/board/chess-utils';
 import {
   ROOT_NODE_ID,
@@ -41,6 +42,8 @@ export interface AnalysisTreeState {
   path: MoveNode[];
   
   ply: number;
+  
+  lastMove: LastMove | null;
   canPrev: boolean;
   canNext: boolean;
   
@@ -91,6 +94,9 @@ export function useAnalysisTree(
   const tokens = useMemo(() => moveListTokens(tree), [tree]);
   const nodes = useMemo(() => childNodes(tree), [tree]);
   const path = useMemo(() => nodePath(tree, currentId), [tree, currentId]);
+  
+  
+  const lastMove = useMemo(() => lastMoveOfUci(current.uci), [current]);
 
   const jumpTo = useCallback((nodeId: string) => {
     setState((prev) => (prev.tree.nodes.has(nodeId) ? { ...prev, currentId: nodeId } : prev));
@@ -204,6 +210,7 @@ export function useAnalysisTree(
     nodes,
     currentId,
     path,
+    lastMove,
     ply: current.ply,
     canPrev: currentId !== ROOT_NODE_ID,
     canNext: current.children.length > 0,

@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
@@ -181,8 +181,11 @@ export function SolutionBoardBody({
   const viewer = useTreeViewer(line.tree, line.fen, revealed);
   
   const toEnd = viewer.toEnd;
+  const jumpedToEndRef = useRef(false);
   useEffect(() => {
-    if (revealed) toEnd();
+    if (!revealed || jumpedToEndRef.current) return;
+    jumpedToEndRef.current = true;
+    toEnd();
   }, [revealed, toEnd]);
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
@@ -199,6 +202,8 @@ export function SolutionBoardBody({
           fen={revealed ? viewer.fen : history.fen}
           
           lastMove={revealed ? viewer.lastMove : history.lastMove}
+          
+          instant={revealed}
           
           
           orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
