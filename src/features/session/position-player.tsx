@@ -14,8 +14,10 @@ import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
 import { positionLine } from '@/features/session/position-line';
 import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
+import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { SolvedAttempt } from '@/features/session/position-solver';
-import { GameHistory } from '@/features/board/game-history';
+import { GameHistoryNav } from '@/features/board/game-history';
+import { MoveList } from '@/features/board/move-list';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -144,39 +146,56 @@ export function SolutionBoardBody({
   const look = useBoardLook();
   
   const flip = useBoardFlip();
+  
+  const history = usePlayedHistory(line, fen, moveHistory);
 
   const solved = pending !== null && pending.result !== 'SKIPPED';
 
   return (
     <BoardLayout
       header={header}
-      turn={pending ? null : turnOf(fen)}
+      turn={pending ? null : turnOf(history.fen)}
       flip={flip}
       board={
         <InteractiveBoard
-          fen={fen}
+          fen={history.fen}
           
           
           orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
-          squareStyles={squareStyles}
+          
+          
+          squareStyles={history.viewing ? undefined : squareStyles}
           look={look}
           showNotation={prefs.showNotation}
-          onPieceDrop={makeDrop}
-          onSquareClick={selectSquare}
-          promotion={promotion}
+          onPieceDrop={history.viewing ? undefined : makeDrop}
+          onSquareClick={history.viewing ? undefined : selectSquare}
+          promotion={history.viewing ? null : promotion}
           onPromotionPick={pickPromotion}
           onPromotionCancel={cancelPromotion}
         />
       }
       panel={
         <>
-          <GameHistory
-            steps={moveHistory}
-            current={moveHistory.length - 1}
+          <GameHistoryNav
+            canPrev={history.canPrev}
+            canNext={history.canNext}
+            onStart={history.toStart}
+            onPrev={history.toPrev}
+            onNext={history.toNext}
+            onEnd={history.toEnd}
+          />
+          <MoveList
+            tokens={history.tokens}
+            currentId={history.currentId}
+            onJump={history.jumpTo}
             empty={STR.session.historyEmpty}
           />
 
-          {!pending ? (
+          {history.viewing ? (
+            <p role="status" className="text-[13px] text-hint">
+              {STR.session.historyViewing}
+            </p>
+          ) : !pending ? (
             <>
               {feedback === 'wrong' && (
                 <p role="alert" className="text-sm text-miss">

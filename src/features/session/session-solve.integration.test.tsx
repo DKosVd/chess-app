@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -93,6 +93,34 @@ describe('Сессия: решение позиций', () => {
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
     
     expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
+  });
+
+  it('перемотка показывает пройденное, хода не принимает, «в конец» возвращает к решению', async () => {
+    
+    await startSession();
+    await solveMate();
+    expect(hasPiece('g7')).toBe(true);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
+    await waitFor(() => expect(hasPiece('f7')).toBe(true));
+
+    
+    expect(hasPiece('g7')).toBe(false);
+    expect(screen.getByText(STR.session.historyViewing)).toBeInTheDocument();
+
+    
+    await clickSquare('f7');
+    await clickSquare('g7');
+    await waitFor(() => expect(hasPiece('g7')).toBe(false));
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.toEnd }));
+
+    
+    await waitFor(() => expect(hasPiece('g7')).toBe(true));
+    expect(screen.queryByText(STR.session.historyViewing)).not.toBeInTheDocument();
+    expect(screen.getByText(SOLVED)).toBeInTheDocument();
   });
 
   it('подсказывает, чей ход, и убирает подсказку, когда позиция закрыта', async () => {

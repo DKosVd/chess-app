@@ -24,6 +24,8 @@ export interface SolvedAttempt {
 export interface MoveRecord {
   san: string;
   color: 'w' | 'b';
+  
+  uci: string;
 }
 
 
@@ -186,7 +188,12 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
 
   
   const moveHistory = useMemo<MoveRecord[]>(
-    () => game.moveHistory.map((m) => ({ san: m.san, color: m.color })),
+    () =>
+      game.moveHistory.map((m) => ({
+        san: m.san,
+        color: m.color,
+        uci: `${m.from}${m.to}${m.promotion ?? ''}`,
+      })),
     
     [game.fen],
   );

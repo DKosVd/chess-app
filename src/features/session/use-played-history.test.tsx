@@ -1,0 +1,92 @@
+import { renderHook, act } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { play } from '@/features/board/chess-utils';
+import type { SolutionLine } from '@/features/board/solution';
+import type { MoveRecord } from './position-solver';
+import { usePlayedHistory } from './use-played-history';
+
+
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+
+
+const line: SolutionLine = { fen: START_FEN, tree: { rootChildren: [] } };
+
+const MOVES: MoveRecord[] = [
+  { san: 'e4', color: 'w', uci: 'e2e4' },
+  { san: 'e5', color: 'b', uci: 'e7e5' },
+];
+
+const afterE4 = play(START_FEN, 'e2e4')!.fen;
+const afterE5 = play(afterE4, 'e7e5')!.fen;
+
+function history(liveFen = afterE5, moves = MOVES) {
+  return renderHook(() => usePlayedHistory(line, liveFen, moves));
+}
+
+describe('Перемотка по сыгранному', () => {
+  it('на живой позиции показывает решение: ход назад доступен, вперёд — нет', () => {
+    const { result } = history();
+
+    expect(result.current.viewing).toBe(false);
+    expect(result.current.fen).toBe(afterE5);
+    expect(result.current.currentId).toBe('ply:2');
+    expect(result.current.canPrev).toBe(true);
+    expect(result.current.canNext).toBe(false);
+  });
+
+  it('шаг назад показывает пройденную позицию, шаг вперёд возвращает к решению', () => {
+    const { result } = history();
+
+    act(() => result.current.toPrev());
+    expect(result.current.viewing).toBe(true);
+    expect(result.current.fen).toBe(afterE4);
+    expect(result.current.currentId).toBe('ply:1');
+    expect(result.current.canNext).toBe(true);
+
+    act(() => result.current.toPrev());
+    expect(result.current.fen).toBe(START_FEN);
+
+    act(() => result.current.toNext());
+    expect(result.current.fen).toBe(afterE4);
+
+    
+    act(() => result.current.toNext());
+    expect(result.current.viewing).toBe(false);
+    expect(result.current.fen).toBe(afterE5);
+  });
+
+  it('«в конец» и клик по последнему ходу возвращают к решению', () => {
+    const { result } = history();
+
+    act(() => result.current.jumpTo('ply:1'));
+    expect(result.current.viewing).toBe(true);
+
+    act(() => result.current.toEnd());
+    expect(result.current.viewing).toBe(false);
+
+    act(() => result.current.jumpTo('ply:2'));
+    expect(result.current.viewing).toBe(false);
+    expect(result.current.fen).toBe(afterE5);
+  });
+
+  it('без ходов список пуст, перемотки нет', () => {
+    const { result } = history(START_FEN, []);
+
+    expect(result.current.tokens).toEqual([]);
+    expect(result.current.currentId).toBeNull();
+    expect(result.current.canPrev).toBe(false);
+    expect(result.current.canNext).toBe(false);
+  });
+
+  it('показанный номер за концом истории (ход откатился) не ломает позицию', () => {
+    const { result } = history(afterE4, [MOVES[0]]);
+
+    act(() => result.current.toStart());
+    expect(result.current.fen).toBe(START_FEN);
+
+    act(() => result.current.toNext());
+    expect(result.current.viewing).toBe(false);
+    expect(result.current.fen).toBe(afterE4);
+  });
+});

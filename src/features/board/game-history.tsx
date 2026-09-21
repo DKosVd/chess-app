@@ -1,4 +1,4 @@
-import { memo, type MouseEvent, type ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -10,7 +10,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import type { Side } from './chess-utils';
 
 
 
@@ -145,172 +144,6 @@ export const GameHistoryNav = memo(function GameHistoryNav({
         <span className="ml-auto font-mono text-xs text-ink-3 figure" aria-hidden>
           {ply}
         </span>
-      )}
-    </div>
-  );
-});
-
-
-export interface GameStep {
-  san: string;
-  color: Side;
-}
-
-
-interface HistoryRow {
-  n: number;
-  white?: GameStep;
-  black?: GameStep;
-  whiteIndex?: number;
-  blackIndex?: number;
-}
-
-
-function groupSteps(steps: GameStep[]): HistoryRow[] {
-  const rows: HistoryRow[] = [];
-  let n = 1;
-  let index = 0;
-
-  if (steps[0]?.color === 'b') {
-    rows.push({ n, black: steps[0], blackIndex: 0 });
-    n += 1;
-    index = 1;
-  }
-
-  for (; index < steps.length; index += 1) {
-    const step = steps[index];
-    if (step.color === 'b') {
-      
-      rows.push({ n, black: step, blackIndex: index });
-      n += 1;
-      continue;
-    }
-    const row: HistoryRow = { n, white: step, whiteIndex: index };
-    const replied = steps[index + 1];
-    if (replied?.color === 'b') {
-      row.black = replied;
-      row.blackIndex = index + 1;
-      index += 1;
-    }
-    rows.push(row);
-    n += 1;
-  }
-
-  return rows;
-}
-
-export interface GameHistoryProps extends GameHistoryNavProps {
-  
-  steps: GameStep[];
-  
-  current: number;
-  
-  onJump?: (index: number) => void;
-  
-  title?: string;
-  
-  empty?: string;
-}
-
-
-function StepCell({
-  step,
-  index,
-  current,
-  tone,
-  jump,
-}: {
-  step?: GameStep;
-  index?: number;
-  current: number;
-  tone: string;
-  
-  jump: boolean;
-}) {
-  const isCurrent = index !== undefined && index === current;
-  const className = cn(
-    
-    'flex items-center rounded px-1 py-1 text-left',
-    tone,
-    isCurrent && 'bg-accent-soft font-semibold text-ink',
-  );
-  if (!step || index === undefined) return <span className={className}>{step?.san ?? ''}</span>;
-  if (!jump) return <span className={className}>{step.san}</span>;
-  return (
-    <button
-      type="button"
-      
-      data-step-index={index}
-      aria-current={isCurrent ? 'step' : undefined}
-      title={STR.gameHistory.jumpHint}
-      className={cn(className, 'hover:text-ink')}
-    >
-      {step.san}
-    </button>
-  );
-}
-
-
-export const GameHistory = memo(function GameHistory({
-  steps,
-  current,
-  onJump,
-  title = STR.gameHistory.title,
-  empty = STR.gameHistory.empty,
-  ...nav
-}: GameHistoryProps) {
-  const rows = groupSteps(steps);
-  const hasNav = Boolean(nav.onStart || nav.onPrev || nav.onNext || nav.onEnd || nav.onVariation);
-  
-  const jump = Boolean(onJump);
-
-  
-  const handleClick = (event: MouseEvent<HTMLOListElement>): void => {
-    if (!onJump) return;
-    const cell =
-      event.target instanceof Element
-        ? event.target.closest<HTMLElement>('[data-step-index]')
-        : null;
-    const index = cell ? Number(cell.dataset.stepIndex) : Number.NaN;
-    if (Number.isFinite(index)) onJump(index);
-  };
-
-  return (
-    <div className="flex flex-col gap-2 rounded-md border border-border bg-surface-2 px-3 py-2.5">
-      {hasNav ? <GameHistoryNav {...nav} /> : null}
-      
-      <p className="text-[13px] font-medium text-ink-3">{title}</p>
-      {rows.length === 0 ? (
-        <p className="text-xs text-ink-2">{empty}</p>
-      ) : (
-        <ol
-          onClick={jump ? handleClick : undefined}
-          className="flex max-h-[18rem] flex-col gap-0.5 overflow-y-auto pr-1 font-mono text-[13px] text-ink"
-        >
-          {rows.map((row) => (
-            
-            <li
-              key={row.whiteIndex ?? row.blackIndex}
-              className="grid grid-cols-[1.6rem_1fr_1fr] items-center gap-x-2"
-            >
-              <span className="text-ink-3">{row.n}.</span>
-              <StepCell
-                step={row.white}
-                index={row.whiteIndex}
-                current={current}
-                tone="text-ink"
-                jump={jump}
-              />
-              <StepCell
-                step={row.black}
-                index={row.blackIndex}
-                current={current}
-                tone="text-ink-2"
-                jump={jump}
-              />
-            </li>
-          ))}
-        </ol>
       )}
     </div>
   );

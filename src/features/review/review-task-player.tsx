@@ -3,7 +3,8 @@ import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
-import { GameHistory } from '@/features/board/game-history';
+import { GameHistoryNav } from '@/features/board/game-history';
+import { MoveList } from '@/features/board/move-list';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import type { SolutionLine } from '@/features/board/solution';
@@ -14,6 +15,7 @@ import { useReviewAttempt } from '@/features/review/use-review-attempt';
 import { useReviewTaskSolve } from '@/features/review/use-review-task-solve';
 import { positionLine } from '@/features/session/position-line';
 import { PositionNotice } from '@/features/session/position-player';
+import { usePlayedHistory } from '@/features/session/use-played-history';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -49,6 +51,8 @@ function ReviewTaskBoard({
   const look = useBoardLook();
   
   const flip = useBoardFlip();
+  
+  const history = usePlayedHistory(line, solver.fen, solver.moveHistory);
 
   const handleDone = () => {
     if (finished && !attempt.isPending && !attempt.isSuccess) {
@@ -59,29 +63,44 @@ function ReviewTaskBoard({
   return (
     <BoardLayout
       header={header}
-      turn={finished ? null : turnOf(solver.fen)}
+      turn={finished ? null : turnOf(history.fen)}
       flip={flip}
       board={
         <InteractiveBoard
-          fen={solver.fen}
+          fen={history.fen}
           
           orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
-          squareStyles={solver.squareStyles}
+          
+          
+          squareStyles={history.viewing ? undefined : solver.squareStyles}
           look={look}
           showNotation={prefs.showNotation}
-          onPieceDrop={solver.makeDrop}
-          onSquareClick={solver.selectSquare}
+          onPieceDrop={history.viewing ? undefined : solver.makeDrop}
+          onSquareClick={history.viewing ? undefined : solver.selectSquare}
         />
       }
       panel={
         <>
-          <GameHistory
-            steps={solver.moveHistory}
-            current={solver.moveHistory.length - 1}
+          <GameHistoryNav
+            canPrev={history.canPrev}
+            canNext={history.canNext}
+            onStart={history.toStart}
+            onPrev={history.toPrev}
+            onNext={history.toNext}
+            onEnd={history.toEnd}
+          />
+          <MoveList
+            tokens={history.tokens}
+            currentId={history.currentId}
+            onJump={history.jumpTo}
             empty={STR.session.historyEmpty}
           />
 
-          {!finished ? (
+          {history.viewing ? (
+            <p role="status" className="text-[13px] text-hint">
+              {STR.session.historyViewing}
+            </p>
+          ) : !finished ? (
             <>
               {solver.feedback === 'wrong' && (
                 <p role="alert" className="text-sm text-miss">
