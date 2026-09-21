@@ -11,14 +11,14 @@ import { STR } from '@/ui/strings';
 
 
 
-function listRows(): HTMLElement[] {
-  return screen.getAllByRole('link', { name: STR.review.openTask });
+function listCards(): HTMLElement[] {
+  return screen.getAllByRole('link', { name: new RegExp(STR.review.openTask) });
 }
 
 
 function rowOf(element: HTMLElement): HTMLElement {
   const row = element.closest('li');
-  if (!row) throw new Error('Строка списка не найдена');
+  if (!row) throw new Error('Карточка списка не найдена');
   return row;
 }
 
@@ -42,7 +42,7 @@ function fenOfPosition(id: string): string {
 }
 
 describe('Ревью: очередь повторений', () => {
-  it('показывает превью позиции и бейдж готовности в строке', async () => {
+  it('показывает карточку позиции: превью, бейдж и статус', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
@@ -51,33 +51,34 @@ describe('Ревью: очередь повторений', () => {
     await user.click(await screen.findByRole('button', { name: STR.review.filters.LEARNING }));
 
     
-    let row: HTMLElement | undefined;
+    let card: HTMLElement | undefined;
     await waitFor(() => {
-      const rows = listRows();
-      expect(rows).toHaveLength(1);
-      row = rowOf(rows[0]);
+      const cards = listCards();
+      expect(cards).toHaveLength(1);
+      card = cards[0];
     });
-    expect(within(row as HTMLElement).getByText(STR.review.badge.WAITING)).toBeInTheDocument();
-    const preview = within(row as HTMLElement).getByRole('img');
+    const scope = within(card as HTMLElement);
+    expect(scope.getByText(STR.review.badge.WAITING)).toBeInTheDocument();
+    const preview = scope.getByRole('img');
     expect(preview).toHaveAccessibleName(new RegExp(STR.review.boardPreview));
     
-    expect(preview).toHaveAttribute('width', '96');
-    expect(preview).toHaveAttribute('height', '96');
+    expect(preview.getAttribute('width')).toBe(preview.getAttribute('height'));
+    expect(card).toHaveAccessibleName(new RegExp(`^${STR.review.openTask}: `));
   });
 
   it('сокращает список по фильтру очереди и SRS', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
-    await screen.findAllByRole('link', { name: STR.review.openTask });
+    await screen.findAllByRole('link', { name: new RegExp(STR.review.openTask) });
 
     
     await user.click(await screen.findByRole('button', { name: STR.review.filters.WITH_HELP }));
-    await waitFor(() => expect(listRows()).toHaveLength(1));
+    await waitFor(() => expect(listCards()).toHaveLength(1));
 
     
     await user.click(screen.getByRole('button', { name: STR.review.filters.MASTERED }));
-    await waitFor(() => expect(listRows()).toHaveLength(2));
+    await waitFor(() => expect(listCards()).toHaveLength(2));
   });
 
   it('снимает позицию с избранного и убирает её из фильтра «Избранное»', async () => {
@@ -87,7 +88,7 @@ describe('Ревью: очередь повторений', () => {
     await user.click(await screen.findByRole('button', { name: STR.review.filters.FAVORITES }));
     let waitingRow: HTMLElement | undefined;
     await waitFor(() => {
-      const rows = listRows();
+      const rows = listCards();
       expect(rows).toHaveLength(2);
       
       waitingRow = rows
@@ -102,7 +103,7 @@ describe('Ревью: очередь повторений', () => {
     );
 
     
-    await waitFor(() => expect(listRows()).toHaveLength(1));
+    await waitFor(() => expect(listCards()).toHaveLength(1));
 
     
     await user.click(screen.getAllByRole('button', { name: STR.review.favouriteOn })[0]);
@@ -116,7 +117,9 @@ describe('Ревью: очередь повторений', () => {
     await renderApp(ROUTES.review);
 
     
-    const drillRows = await screen.findAllByRole('link', { name: STR.review.openAnalysis });
+    const drillRows = await screen.findAllByRole('link', {
+      name: new RegExp(STR.review.openAnalysis),
+    });
 
     
     
@@ -154,7 +157,7 @@ describe('Ревью: задача пересмотра', () => {
     await user.click(await screen.findByRole('button', { name: STR.review.filters.DUE }));
 
     
-    await waitFor(() => expect(listRows()).toHaveLength(1));
+    await waitFor(() => expect(listCards()).toHaveLength(1));
   });
 
   it('запускает пересмотр созревших позиций и открывает плеер', async () => {

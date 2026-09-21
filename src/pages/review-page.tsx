@@ -1,4 +1,4 @@
-import { ChevronRight, Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -23,7 +23,9 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
-const REVIEW_PREVIEW_PX = 96;
+
+
+const REVIEW_PREVIEW_PX = 240;
 
 
 const STATUS_TONE: Record<ReviewStatus, string> = {
@@ -43,10 +45,13 @@ function FavouriteButton({
   active,
   pending,
   onToggle,
+  className,
 }: {
   active: boolean;
   pending: boolean;
   onToggle: () => void;
+  
+  className?: string;
 }) {
   return (
     <button
@@ -61,6 +66,7 @@ function FavouriteButton({
           ? 'border-live/40 bg-live/10 text-live'
           : 'border-border bg-surface text-ink-3 hover:bg-surface-2 hover:text-ink',
         pending && 'cursor-wait opacity-60',
+        className,
       )}
     >
       <Heart aria-hidden="true" className={cn('size-4', active && 'fill-current')} />
@@ -84,17 +90,13 @@ function ReviewBoardThumb({ svg, topic }: { svg?: string; topic: string }) {
       width={REVIEW_PREVIEW_PX}
       height={REVIEW_PREVIEW_PX}
       loading="lazy"
-      className="hidden h-24 w-24 shrink-0 rounded-sm ring-1 ring-border sm:block"
+      className="block h-auto w-full bg-surface-2"
     />
   );
 }
 
 
-const ROW_CHIP_CLASS = 'self-start rounded-md border px-2 py-0.5 text-xs font-medium';
-
-
-const ROW_CLASS =
-  'group flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-surface py-2 pr-3 pl-2 transition-colors hover:bg-surface-2';
+const CHIP_CLASS = 'rounded-md border px-2 py-0.5 text-xs font-medium';
 
 
 function rowKey(item: ReviewItem): string {
@@ -102,7 +104,7 @@ function rowKey(item: ReviewItem): string {
 }
 
 
-const ReviewRowItem = memo(function ReviewRowItem({
+const ReviewPositionCard = memo(function ReviewPositionCard({
   item,
   pending,
   onToggleFavourite,
@@ -122,49 +124,50 @@ const ReviewRowItem = memo(function ReviewRowItem({
     <>
       <ReviewBoardThumb svg={item.boardSvg} topic={item.topic} />
       
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex flex-wrap items-center gap-1.5">
+      <div className="flex min-w-0 flex-col gap-2 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-1.5">
           <ReviewBadgeChip badge={badge} />
-          <span className={cn(ROW_CHIP_CLASS, STATUS_TONE[item.reviewStatus])}>
+          <span className={cn(CHIP_CLASS, STATUS_TONE[item.reviewStatus])}>
             {STR.review.status[item.reviewStatus]}
           </span>
           {item.drillKind ? (
-            <span className={cn(ROW_CHIP_CLASS, 'border-border bg-surface-2 text-ink-2')}>
+            <span className={cn(CHIP_CLASS, 'border-border bg-surface-2 text-ink-2')}>
               {STR.drills.kinds[item.drillKind]}
             </span>
           ) : null}
-        </span>
-        <span className="truncate text-sm font-medium text-ink">{item.topic}</span>
-        <span className="truncate text-xs text-ink-3">
+        </div>
+        <CardTitle className="line-clamp-2">{item.topic}</CardTitle>
+        <CardDescription className="text-ink-3">
           {item.category}
           {waiting ? ` · ${STR.review.waitingUntil} ${date}` : date ? ` · ${date}` : ''}
-        </span>
-      </span>
-      {target ? (
-        <ChevronRight
-          aria-hidden="true"
-          className="hidden size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2 sm:block"
-        />
-      ) : null}
+        </CardDescription>
+      </div>
     </>
   );
 
   return (
-    <li className="flex items-center gap-2">
-      {target ? (
-        <Link href={target.href} aria-label={target.label} className={ROW_CLASS}>
-          {body}
-        </Link>
-      ) : (
-        <div className={ROW_CLASS}>{body}</div>
-      )}
-      {positionId ? (
-        <FavouriteButton
-          active={item.savedByUser}
-          pending={pending}
-          onToggle={() => onToggleFavourite(positionId)}
-        />
-      ) : null}
+    <li className="min-w-0">
+      <Card className="relative overflow-hidden border-border transition-colors hover:border-border-strong hover:bg-surface-2">
+        {target ? (
+          <Link
+            href={target.href}
+            aria-label={`${target.label}: ${item.topic}`}
+            className="block focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none"
+          >
+            {body}
+          </Link>
+        ) : (
+          body
+        )}
+        {positionId ? (
+          <FavouriteButton
+            active={item.savedByUser}
+            pending={pending}
+            onToggle={() => onToggleFavourite(positionId)}
+            className="absolute top-2 right-2 shadow-[var(--shadow-1)]"
+          />
+        ) : null}
+      </Card>
     </li>
   );
 });
@@ -222,9 +225,9 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       ) : panel.rows.length === 0 ? (
         <p className="text-sm text-ink-2">{STR.review.empty}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {panel.rows.map((item) => (
-            <ReviewRowItem
+            <ReviewPositionCard
               key={rowKey(item)}
               item={item}
               pending={item.positionId !== null && panel.favouritePendingId === item.positionId}
@@ -261,7 +264,8 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 
 function ReviewListPanel({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
   return (
-    <Card className="max-w-3xl">
+    
+    <Card className="max-w-4xl">
       <CardContent className="pt-5">
         <ReviewPanelBody userId={userId} onStart={onStart} />
       </CardContent>
