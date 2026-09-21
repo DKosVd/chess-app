@@ -33,6 +33,9 @@ export type BoardArrow = Arrow;
 
 const ARROW_OPTIONS = {
   ...defaultArrowOptions,
+  arrowWidthDenominator: 6.4,
+  sameTargetArrowLengthReducerDenominator: 3.2,
+  activeArrowWidthMultiplier: 0.85,
   colors: {
     default: ARROW_COLORS.primary,
     shift: ARROW_COLORS.success,
