@@ -15,6 +15,7 @@ import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { ACCENTS, CELL_PALETTES } from './appearance';
+import { BOARD_APPEARANCE_KEY, useBoardAppearanceStore } from './appearance-store';
 
 
 
@@ -66,6 +67,24 @@ async function openSettings() {
   await renderApp(ROUTES.settings);
   
   await screen.findByText(STR.settings.themeTitle);
+}
+
+
+async function reloadTab() {
+  cleanup();
+  useProfileStore.setState({ profile: null });
+  const saved = localStorage.getItem(BOARD_APPEARANCE_KEY);
+  useBoardAppearanceStore.setState({ appearance: {} });
+  if (saved) localStorage.setItem(BOARD_APPEARANCE_KEY, saved);
+  await useBoardAppearanceStore.persist.rehydrate();
+  await openSettings();
+}
+
+
+function savedAppearance(): unknown {
+  const raw = localStorage.getItem(BOARD_APPEARANCE_KEY);
+  if (!raw) throw new Error('Тонкая настройка вида не сохранена локально');
+  return (JSON.parse(raw) as { state?: { appearance?: unknown } }).state?.appearance;
 }
 
 describe('Настройки доски: применение', () => {
@@ -151,14 +170,49 @@ describe('Настройки доски: сохранение', () => {
     );
 
     
-    cleanup();
-    useProfileStore.setState({ profile: null });
-    await openSettings();
+    await reloadTab();
 
     
     expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[otherCells].dark));
     expect(notationLabels()).toHaveLength(0);
-    expect(localStorage.length).toBe(0);
+    expect(savedAppearance()).toEqual({
+      active: otherPreset.active,
+      dots: otherPreset.dots,
+      shadow: otherPreset.shadow,
+      size: otherPreset.size,
+    });
+  });
+
+  it('тонкая настройка переживает перезагрузку и не трогает профиль', async () => {
+    
+    await openSettings();
+
+    
+    fireEvent.click(option(STR.settings.activeTitle, STR.settings.accents.violet));
+    fireEvent.click(option(STR.settings.dotsTitle, STR.settings.accents.rose));
+    fireEvent.click(option(STR.settings.shadowTitle, STR.settings.shadows.strong));
+    fireEvent.click(option(STR.settings.sizeTitle, `${STR.settings.sizes.l} · 112%`));
+
+    
+    expect(boardVars().getPropertyValue('--board-active')).toBe(`rgba(${ACCENTS.violet}, 0.45)`);
+    
+    await waitFor(() =>
+      expect(Object.keys(boardSettingsOf(PERSONAS.lite.userId)).sort()).toEqual([
+        'boardTheme',
+        'flipBoard',
+        'pieceSet',
+        'showCoordinates',
+      ]),
+    );
+
+    
+    await reloadTab();
+
+    
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[seeded.themeId].dark)));
+    expect(boardVars().getPropertyValue('--board-active')).toBe(`rgba(${ACCENTS.violet}, 0.45)`);
+    expect(boardVars().getPropertyValue('--board-dot')).toBe(`rgba(${ACCENTS.rose}, 0.7)`);
+    expect(boardVars().getPropertyValue('--board-piece-scale')).toBe('1.12');
   });
 
   it('переворот доски из меню — только эта доска и не трогает профиль', async () => {

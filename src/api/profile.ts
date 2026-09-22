@@ -102,17 +102,10 @@ export interface BoardSettingsDto {
   flipBoard: boolean;
   
   showCoordinates: boolean;
-  
-  cellPalette?: number;
-  
-  activeColor?: number;
-  
-  dotColor?: number;
-  
-  pieceShadow?: number;
-  
-  pieceScale?: number;
 }
+
+
+export type BoardAppearancePatch = Omit<BoardAppearance, 'themeId'>;
 
 
 const PALETTE_NUMBER: Record<CellPaletteId, number> = {
@@ -123,55 +116,44 @@ const PALETTE_NUMBER: Record<CellPaletteId, number> = {
   night: 5,
 };
 
-const ACCENT_NUMBER: Record<AccentId, number> = {
-  blue: 1,
-  green: 2,
-  amber: 3,
-  violet: 4,
-  rose: 5,
-};
-
-const SHADOW_NUMBER: Record<ShadowId, number> = { none: 0, soft: 1, strong: 2 };
-
-const SIZE_NUMBER: Record<PieceSizeId, number> = { s: 86, m: 100, l: 112 };
-
 
 export const BOARD_THEME_NUMBER: Record<CellPaletteId, number> = PALETTE_NUMBER;
 
 
-function valueOfNumber<T extends string>(table: Record<T, number>, raw: unknown, fallback: T): T {
+function paletteOfNumber(raw: unknown, fallback: CellPaletteId): CellPaletteId {
   if (typeof raw !== 'number') return fallback;
-  const found = (Object.keys(table) as T[]).find((key) => table[key] === raw);
+  const found = (Object.keys(PALETTE_NUMBER) as CellPaletteId[]).find(
+    (key) => PALETTE_NUMBER[key] === raw,
+  );
   return found ?? fallback;
 }
 
 
 export function boardPrefsToDto(prefs: BoardPrefs): BoardSettingsDto {
-  const { appearance } = prefs;
   return {
-    boardTheme: PALETTE_NUMBER[appearance.themeId],
+    boardTheme: PALETTE_NUMBER[prefs.appearance.themeId],
     pieceSet: 1,
     flipBoard: prefs.boardOrientation === 'black',
     showCoordinates: prefs.showNotation,
-    cellPalette: PALETTE_NUMBER[appearance.themeId],
-    activeColor: ACCENT_NUMBER[appearance.active],
-    dotColor: ACCENT_NUMBER[appearance.dots],
-    pieceShadow: SHADOW_NUMBER[appearance.shadow],
-    pieceScale: SIZE_NUMBER[appearance.size],
   };
 }
 
 
-export function boardSettingsToPrefs(dto: BoardSettingsDto): BoardPrefs {
+export function boardSettingsToPrefs(
+  dto: BoardSettingsDto,
+  patch?: Partial<BoardAppearancePatch> | null,
+): BoardPrefs {
+  const preset = presetOfAppearance(
+    paletteOfNumber(dto.boardTheme, DEFAULT_BOARD_APPEARANCE.themeId),
+  );
   
   
-  const preset = presetOfAppearance(valueOfNumber(PALETTE_NUMBER, dto.boardTheme, 'slate'));
   const appearance: BoardAppearance = {
-    themeId: valueOfNumber(PALETTE_NUMBER, dto.cellPalette, preset.themeId),
-    active: valueOfNumber(ACCENT_NUMBER, dto.activeColor, preset.active),
-    dots: valueOfNumber(ACCENT_NUMBER, dto.dotColor, preset.dots),
-    shadow: valueOfNumber(SHADOW_NUMBER, dto.pieceShadow, preset.shadow),
-    size: valueOfNumber(SIZE_NUMBER, dto.pieceScale, preset.size),
+    themeId: preset.themeId,
+    active: patch?.active ?? preset.active,
+    dots: patch?.dots ?? preset.dots,
+    shadow: patch?.shadow ?? preset.shadow,
+    size: patch?.size ?? preset.size,
   };
   return {
     themeId: appearance.themeId,
@@ -180,6 +162,9 @@ export function boardSettingsToPrefs(dto: BoardSettingsDto): BoardPrefs {
     boardOrientation: dto.flipBoard ? 'black' : 'white',
   };
 }
+
+
+export const DEFAULT_BOARD_SETTINGS: BoardSettingsDto = boardPrefsToDto(DEFAULT_BOARD_PREFS);
 
 
 export interface CategoryRating {

@@ -4,6 +4,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { useEvalCacheStore } from '@/features/analysis/eval-cache';
+import { useBoardAppearanceStore } from '@/features/board-prefs/appearance-store';
 import { useSubscriptionStore } from '@/features/billing/subscription-store';
 import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
 import { useProfileStore } from '@/features/profile/profile-store';
@@ -60,6 +61,11 @@ afterEach(() => {
   server.resetHandlers();
   
   resetMockState();
+  
+  
+  
+  
+  useBoardAppearanceStore.setState({ appearance: {} });
   localStorage.clear();
   
   

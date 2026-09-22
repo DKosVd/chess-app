@@ -50,11 +50,6 @@ function defaultBoardSettings(): BoardSettingsDto {
     pieceSet: 1,
     flipBoard: false,
     showCoordinates: true,
-    cellPalette: 1,
-    activeColor: 1,
-    dotColor: 2,
-    pieceShadow: 0,
-    pieceScale: 100,
   };
 }
 

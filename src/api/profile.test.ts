@@ -4,6 +4,7 @@ import {
   BOARD_THEME_NUMBER,
   DEFAULT_BOARD_APPEARANCE,
   DEFAULT_BOARD_PREFS,
+  DEFAULT_BOARD_SETTINGS,
   boardPrefsToDto,
   boardSettingsToPrefs,
   presetOfAppearance,
@@ -20,22 +21,38 @@ const CUSTOM = {
   size: 'l',
 } as const;
 
-describe('Настройки доски: числа контракта', () => {
-  it('вид доски переживает круг «префы → DTO → префы»', () => {
+describe('Настройки доски: контракт', () => {
+  it('в DTO уходит только пресет и поведение доски: без полей вида', () => {
     
     const prefs = { ...DEFAULT_BOARD_PREFS, themeId: CUSTOM.themeId, appearance: CUSTOM };
 
     
     const dto = boardPrefsToDto(prefs);
-    const back = boardSettingsToPrefs(dto);
 
     
+    expect(Object.keys(dto).sort()).toEqual([
+      'boardTheme',
+      'flipBoard',
+      'pieceSet',
+      'showCoordinates',
+    ]);
     expect(dto.boardTheme).toBe(BOARD_THEME_NUMBER.brown);
+  });
+
+  it('вид доски переживает круг «префы → DTO + локальный вид → префы»', () => {
+    
+    const prefs = { ...DEFAULT_BOARD_PREFS, themeId: CUSTOM.themeId, appearance: CUSTOM };
+    const { active, dots, shadow, size } = CUSTOM;
+
+    
+    const back = boardSettingsToPrefs(boardPrefsToDto(prefs), { active, dots, shadow, size });
+
+    
     expect(back.appearance).toEqual(CUSTOM);
     expect(back.themeId).toBe(CUSTOM.themeId);
   });
 
-  it('без полей внешнего вида вид берётся из пресета, а не из дефолта', () => {
+  it('локальная настройка перебивает пресет только в своих шкалах', () => {
     
     const dto = {
       boardTheme: BOARD_THEME_NUMBER.green,
@@ -45,14 +62,36 @@ describe('Настройки доски: числа контракта', () => {
     };
 
     
-    const prefs = boardSettingsToPrefs(dto);
+    const prefs = boardSettingsToPrefs(dto, { shadow: 'strong' });
+
+    
+    expect(prefs.appearance).toEqual({ ...presetOfAppearance('green'), shadow: 'strong' });
+  });
+
+  it('дефолт гостя сходится с дефолтом настроек доски', () => {
+    
+    expect(boardSettingsToPrefs(DEFAULT_BOARD_SETTINGS)).toEqual(DEFAULT_BOARD_PREFS);
+  });
+
+  it('без локальной настройки вид берётся из пресета, а не из дефолта', () => {
+    
+    const dto = {
+      boardTheme: BOARD_THEME_NUMBER.green,
+      pieceSet: 1,
+      flipBoard: false,
+      showCoordinates: true,
+    };
+
+    
+    const prefs = boardSettingsToPrefs(dto, {});
 
     
     expect(prefs.appearance).toEqual(presetOfAppearance('green'));
     expect(prefs.showNotation).toBe(true);
   });
 
-  it('мусор в полях откатывается к пресету (хранилище — недоверенный вход)', () => {
+  it('мусор в полях откатывается к пресету (профиль — недоверенный вход)', () => {
+    
     
     const dto = {
       boardTheme: 999,
@@ -98,15 +137,16 @@ describe('Пресеты внешнего вида', () => {
     expect(new Set(palettes).size).toBe(BOARD_PRESETS.length);
   });
 
-  it('каждый пресет сохраняется и читается обратно тем же набором', () => {
+  it('каждый пресет едет в профиль одним номером и возвращается своим набором', () => {
     
     for (const preset of BOARD_PRESETS) {
+      const { active, dots, shadow, size } = preset;
       const dto = boardPrefsToDto({
         ...DEFAULT_BOARD_PREFS,
         themeId: preset.themeId,
         appearance: preset,
       });
-      expect(boardSettingsToPrefs(dto).appearance).toEqual(preset);
+      expect(boardSettingsToPrefs(dto, { active, dots, shadow, size }).appearance).toEqual(preset);
     }
   });
 });

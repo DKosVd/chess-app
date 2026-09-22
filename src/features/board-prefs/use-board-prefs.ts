@@ -3,13 +3,14 @@ import { useMutation } from '@tanstack/react-query';
 import {
   boardPrefsToDto,
   boardSettingsToPrefs,
-  DEFAULT_BOARD_PREFS,
+  DEFAULT_BOARD_SETTINGS,
   profileApi,
   type BoardPrefs,
   type BoardSettingsDto,
 } from '@/api/profile';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { useProfileStore } from '@/features/profile/profile-store';
+import { useBoardAppearanceStore } from './appearance-store';
 
 
 export function useBoardPrefs(): {
@@ -23,10 +24,12 @@ export function useBoardPrefs(): {
   const profile = useProfileStore((s) => s.profile);
   const patchBoardSettings = useProfileStore((s) => s.patchBoardSettings);
   const setProfile = useProfileStore((s) => s.setProfile);
+  const appearance = useBoardAppearanceStore((s) => s.appearance);
+  const setAppearance = useBoardAppearanceStore((s) => s.setAppearance);
 
   const prefs = useMemo(
-    () => (profile ? boardSettingsToPrefs(profile.boardSettings) : DEFAULT_BOARD_PREFS),
-    [profile],
+    () => boardSettingsToPrefs(profile?.boardSettings ?? DEFAULT_BOARD_SETTINGS, appearance),
+    [profile, appearance],
   );
 
   const { mutate } = useMutation({
@@ -42,13 +45,23 @@ export function useBoardPrefs(): {
 
   const setPrefs = useCallback(
     (patch: Partial<BoardPrefs>) => {
+      const current = boardSettingsToPrefs(
+        profile?.boardSettings ?? DEFAULT_BOARD_SETTINGS,
+        appearance,
+      );
+      const next = { ...current, ...patch };
+      
+      
+      if (patch.appearance) {
+        const { active, dots, shadow, size } = next.appearance;
+        setAppearance({ active, dots, shadow, size });
+      }
       if (!userId || !profile) return;
-      const next = { ...boardSettingsToPrefs(profile.boardSettings), ...patch };
       const dto = boardPrefsToDto(next);
       patchBoardSettings(dto);
       mutate(dto);
     },
-    [userId, profile, patchBoardSettings, mutate],
+    [userId, profile, appearance, patchBoardSettings, setAppearance, mutate],
   );
 
   return { prefs, loading: false, canSave: userId !== null && profile !== null, setPrefs };
