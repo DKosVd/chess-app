@@ -46,7 +46,6 @@ export function useChallenge(userId: string | undefined) {
   
   
   
-  
   const timeLimit = setData?.timeLimitSeconds ?? CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS;
   const setDate = setData?.date ?? null;
   const errorStatus = setQuery.error instanceof ApiError ? setQuery.error.status : undefined;

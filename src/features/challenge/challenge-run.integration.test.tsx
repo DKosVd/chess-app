@@ -8,14 +8,12 @@ import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
-import {
-  CHALLENGE_MAX_ERRORS,
-  CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS,
-  challengeRules,
-  scoreLabel,
-} from './constants';
+import { CHALLENGE_MAX_ERRORS, challengeRules, scoreLabel } from './constants';
 
 
+
+
+const MOCK_TIME_LIMIT_SECONDS = 600;
 
 
 const RESULT_PAUSE_MS = 1000;
@@ -173,7 +171,7 @@ describe('Челлендж: прохождение', () => {
     
     await advanceTimers(60_000);
     const afterFirstMinute = secondsOf();
-    expect(afterFirstMinute).toBe(CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS - 60);
+    expect(afterFirstMinute).toBe(MOCK_TIME_LIMIT_SECONDS - 60);
 
     
     playMove('f7', 'g7');
@@ -182,7 +180,7 @@ describe('Челлендж: прохождение', () => {
     
     
     expect(secondsOf()).toBeLessThan(afterFirstMinute);
-    expect(secondsOf()).toBe(CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS - 61);
+    expect(secondsOf()).toBe(MOCK_TIME_LIMIT_SECONDS - 61);
   });
 
   it('завершает прогон по истечении лимита времени', async () => {
@@ -199,7 +197,7 @@ describe('Челлендж: прохождение', () => {
     ).toBeInTheDocument();
 
     
-    await advanceTimers(CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS * 1000);
+    await advanceTimers(MOCK_TIME_LIMIT_SECONDS * 1000);
     vi.useRealTimers();
 
     
