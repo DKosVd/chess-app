@@ -112,7 +112,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProfileResponse' }
               example:
-                {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true, "cellPalette": 1, "activeColor": 1, "dotColor": 2, "pieceShadow": 0, "pieceScale": 100}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
+                {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
   /onboarding/free:
     post:
       tags: [Me]
@@ -653,7 +653,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ChallengeSet' }
               example:
-                {"date": "2026-09-05", "timeLimitSeconds": 180, "puzzles": [{"puzzleId": "ciPYw", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29", "moves": "e6e8 c8d7 e8d8", "rating": 1161}]}
+                {"date": "2026-09-05", "timeLimitSeconds": 600, "puzzles": [{"puzzleId": "ciPYw", "fen": "2k5/ppp5/4R1p1/6B1/6K1/6P1/PPP2r2/3r4 w - - 6 29", "moves": "e6e8 c8d7 e8d8", "rating": 1161}]}
   /challenge/submit:
     post:
       tags: [Challenge]
@@ -1989,21 +1989,20 @@ components:
           items: { type: string, format: uuid }
         drills:
           type: array
-          description: Per-drill-kind Glicko (EVAL/GUESS/QUIET/INTUITION); missing kind → 1500 / RD 350 / games 0
-          items: { $ref: '#/components/schemas/DrillKindRating' }
+          description: Per-drill-kind scored-attempt stats (EVAL/GUESS/QUIET/INTUITION); skip empty body is excluded
+          items: { $ref: '#/components/schemas/DrillKindStats' }
         puzzles:
           $ref: '#/components/schemas/PuzzleRatings'
       example:
-        {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true, "cellPalette": 1, "activeColor": 1, "dotColor": 2, "pieceShadow": 0, "pieceScale": 100}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
-    DrillKindRating:
+        {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "GUESS", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "QUIET", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "INTUITION", "attempted": 0, "correct": 0, "percentCorrect": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
+    DrillKindStats:
       type: object
-      required: [kind, rating, deviation, volatility, games]
+      required: [kind, attempted, correct, percentCorrect]
       properties:
         kind: { type: string, enum: [EVAL, GUESS, QUIET, INTUITION] }
-        rating: { type: number }
-        deviation: { type: number }
-        volatility: { type: number }
-        games: { type: integer }
+        attempted: { type: integer, minimum: 0, description: Scored attempts (skip empty body excluded) }
+        correct: { type: integer, minimum: 0, description: Attempts counted as correct (`correct=true` or score ≥ 0.5) }
+        percentCorrect: { type: integer, minimum: 0, maximum: 100, description: 0 if attempted is 0 }
     CategoryRating:
       type: object
       required: [category, rating, deviation, volatility, games]
@@ -2065,16 +2064,8 @@ components:
         pieceSet: { type: integer }
         flipBoard: { type: boolean }
         showCoordinates: { type: boolean }
-
-
-
-        cellPalette: { type: integer }
-        activeColor: { type: integer }
-        dotColor: { type: integer }
-        pieceShadow: { type: integer }
-        pieceScale: { type: integer }
       example:
-        {"boardTheme": 3, "pieceSet": 1, "flipBoard": false, "showCoordinates": true, "cellPalette": 3, "activeColor": 3, "dotColor": 2, "pieceShadow": 1, "pieceScale": 100}
+        {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}
     StartSessionRequest:
       type: object
       required: [type]
@@ -3290,19 +3281,14 @@ components:
           description: Guess UI — ply window length (e.g. 50)
     DrillAttemptResponse:
       type: object
-      required: [applied, trainingRating, kindRating, itemRating]
+      required: [applied, trainingRating, itemRating, attempted, correct, percentCorrect]
       properties:
         applied: { type: boolean }
-        trainingRating: { type: number, format: double, description: Overall Glicko after this attempt }
-        ratingDelta: { type: number, format: double, nullable: true }
-        kindRating: { type: number, format: double, description: Glicko for this drill kind after the attempt (starts at 1500) }
-        kindRatingDelta: { type: number, format: double, nullable: true }
-        itemRating: { type: number, format: double }
-        yourEstimatedRating:
-          type: number
-          format: double
-          nullable: true
-          description: Same as kindRating — for Guess result screen
+        trainingRating: { type: number, format: double, description: Overall editorial Glicko (drills do not change it) }
+        itemRating: { type: number, format: double, description: Difficulty of this drill card }
+        attempted: { type: integer, minimum: 0, description: Scored attempts for this kind after the attempt (skip excluded) }
+        correct: { type: integer, minimum: 0 }
+        percentCorrect: { type: integer, minimum: 0, maximum: 100 }
         playerEstimatedRating:
           type: integer
           nullable: true
