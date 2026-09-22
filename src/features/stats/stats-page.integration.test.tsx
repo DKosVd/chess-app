@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest';
 import type { ProgressSnapshot } from '@/api/progress';
 import type { WeeklyReview } from '@/api/rating';
 import { HTTP_STATUS } from '@/constants';
+import { recordDrillAttempt } from '@/mocks/state/drills';
 import { ROUTES } from '@/routes';
+import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
@@ -226,13 +228,27 @@ describe('Статистика: неделя и режимы', () => {
     expect(metric(STR.stats.labels.streak)).toBe('3');
   });
 
-  it('рейтинги режимов приходят из профиля с рейтингом пазлов', async () => {
+  it('точность режимов приходит из профиля, а без попыток пишет «нет попыток»', async () => {
+    
+    recordDrillAttempt(PERSONAS.lite.userId, 'd1000000-0000-4000-8000-000000000001', {
+      correct: true,
+    });
+
     
     await openStats();
 
     
     expect(await screen.findByText(STR.stats.modesTitle)).toBeInTheDocument();
-    expect(screen.getByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
+    const intuition = screen.getByText(STR.drills.kinds.INTUITION).closest('div');
+    expect(intuition).toHaveTextContent(`${STR.drills.solved} 1 ${STR.drills.ofTotal} 1`);
+    expect(intuition).toHaveTextContent('100%');
+
+    
+    const quiet = screen.getByText(STR.drills.kinds.QUIET).closest('div');
+    expect(quiet).toHaveTextContent(STR.drills.noAttempts);
+    expect(quiet).not.toHaveTextContent('0%');
+
+    
     expect(screen.getByText(STR.stats.puzzleTitle)).toBeInTheDocument();
   });
 

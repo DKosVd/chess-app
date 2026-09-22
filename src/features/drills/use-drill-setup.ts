@@ -10,7 +10,7 @@ import {
   parseDrillFilter,
 } from './constants';
 import { useModeSettings } from './drill-settings';
-import { useDrillAxisStats } from './use-drill-ratings';
+import { useDrillStats } from './use-drill-stats';
 
 
 export function useDrillSetup(kind: DrillKind) {
@@ -19,7 +19,7 @@ export function useDrillSetup(kind: DrillKind) {
   
   const search = useSearch();
   const [query, setQuery] = useState(() => parseDrillFilter(search).q ?? '');
-  const axis = useDrillAxisStats()[kind];
+  const stats = useDrillStats()[kind];
   const settings = useModeSettings(mode);
   const showModes = canStorm(kind) && IMPLEMENTED_DRILL_MODES.length > 1;
 
@@ -33,7 +33,7 @@ export function useDrillSetup(kind: DrillKind) {
   return {
     mode,
     setMode,
-    axis,
+    stats,
     settings,
     showModes,
     query,

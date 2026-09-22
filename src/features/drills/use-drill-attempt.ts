@@ -14,8 +14,12 @@ export function useDrillAttempt(kind: DrillKind) {
     mutationFn: ({ id, body }: { id: string; body: DrillAttemptBody }) =>
       drillsApi.attempt(id, body),
     onSuccess: (data) => {
-      if (data.applied)
-        useProfileStore.getState().patchDrillRating(kind, Math.round(data.kindRating));
+      if (!data.applied) return;
+      useProfileStore.getState().patchDrillStats(kind, {
+        attempted: data.attempted,
+        correct: data.correct,
+        percentCorrect: data.percentCorrect,
+      });
     },
   });
 }

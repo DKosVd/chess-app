@@ -6,7 +6,7 @@ import type {
   DrillFilter,
   DrillItem,
   DrillKind,
-  DrillKindRating,
+  DrillKindStats,
   DrillMode,
   DrillNextResponse,
   DrillStormAttempt,
@@ -72,32 +72,34 @@ interface StormEntry {
 const stormByUser: Record<string, Partial<Record<DrillKind, StormEntry>>> = {};
 
 
-const START_DRILL_RATING = 1500;
-const DRILL_RATING_SPAN = 24;
-
-interface KindAxis {
-  rating: number;
-  games: number;
+interface KindTally {
+  attempted: number;
+  correct: number;
 }
 
 
-const axesByUser: Record<string, Partial<Record<DrillKind, KindAxis>>> = {};
+const talliesByUser: Record<string, Partial<Record<DrillKind, KindTally>>> = {};
 
 
 export function resetDrillState(): void {
   for (const key of Object.keys(seenByUser)) delete seenByUser[key];
   for (const key of Object.keys(stormByUser)) delete stormByUser[key];
-  for (const key of Object.keys(axesByUser)) delete axesByUser[key];
+  for (const key of Object.keys(talliesByUser)) delete talliesByUser[key];
 }
 
 const ALL_KINDS: readonly DrillKind[] = ['EVAL', 'GUESS', 'QUIET', 'INTUITION'];
 
 
-export function drillAxes(userId: string): DrillKindRating[] {
-  const forUser = axesByUser[userId] ?? {};
+function percentCorrect(tally: KindTally): number {
+  return tally.attempted === 0 ? 0 : Math.round((tally.correct / tally.attempted) * 100);
+}
+
+
+export function drillStats(userId: string): DrillKindStats[] {
+  const forUser = talliesByUser[userId] ?? {};
   return ALL_KINDS.map((kind) => {
-    const axis = forUser[kind] ?? { rating: START_DRILL_RATING, games: 0 };
-    return { kind, rating: axis.rating, deviation: 350, volatility: 0.06, games: axis.games };
+    const tally = forUser[kind] ?? { attempted: 0, correct: 0 };
+    return { kind, ...tally, percentCorrect: percentCorrect(tally) };
   });
 }
 
@@ -110,11 +112,13 @@ function attemptScore(body: DrillAttemptBody): number | null {
 }
 
 
-function bumpAxis(userId: string, kind: DrillKind, score: number): KindAxis {
-  const forUser = axesByUser[userId] ?? (axesByUser[userId] = {});
-  const current = forUser[kind] ?? { rating: START_DRILL_RATING, games: 0 };
-  const delta = Math.round((score - 0.5) * DRILL_RATING_SPAN);
-  const next: KindAxis = { rating: current.rating + delta, games: current.games + 1 };
+function bumpTally(userId: string, kind: DrillKind, score: number): KindTally {
+  const forUser = talliesByUser[userId] ?? (talliesByUser[userId] = {});
+  const current = forUser[kind] ?? { attempted: 0, correct: 0 };
+  const next: KindTally = {
+    attempted: current.attempted + 1,
+    correct: current.correct + (score >= 0.5 ? 1 : 0),
+  };
   forUser[kind] = next;
   return next;
 }
@@ -176,19 +180,20 @@ export function recordDrillAttempt(
 
   const score = attemptScore(body);
   
-  const axis = score === null ? null : bumpAxis(userId, item.kind, score);
+  const tally = score === null ? null : bumpTally(userId, item.kind, score);
   const response: DrillAttemptResponse = {
-    applied: axis !== null,
+    applied: tally !== null,
     trainingRating: 1500,
-    kindRating: axis?.rating ?? 1500,
     itemRating: item.rating,
+    attempted: tally?.attempted ?? 0,
+    correct: tally?.correct ?? 0,
+    percentCorrect: tally ? percentCorrect(tally) : 0,
   };
   if ('yourGoodMoves' in body) {
     response.yourGoodMoves = body.yourGoodMoves;
     response.playerGoodMoves = body.playerGoodMoves;
     response.sameMoves = body.sameMoves;
     response.movesPlayed = body.movesPlayed;
-    response.yourEstimatedRating = 1500;
     response.playerEstimatedRating = item.game?.whiteElo ?? null;
   }
   return response;

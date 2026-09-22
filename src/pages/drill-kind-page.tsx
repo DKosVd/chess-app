@@ -55,7 +55,7 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
   const {
     mode,
     setMode,
-    axis,
+    stats,
     settings,
     showModes,
     query,
@@ -70,9 +70,9 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
       <CardHeader>
         <CardTitle>{STR.drills.setupTitle}</CardTitle>
         <CardDescription>
-          {axis
-            ? `${STR.drills.rating}: ${axis.rating} · ${axis.games} ${STR.drills.axisGames}`
-            : STR.drills.rating}
+          {stats && stats.attempted > 0
+            ? `${STR.drills.accuracy} ${stats.percentCorrect}% · ${STR.drills.solved} ${stats.correct} ${STR.drills.ofTotal} ${stats.attempted}`
+            : STR.drills.noAttempts}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">

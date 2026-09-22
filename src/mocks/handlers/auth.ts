@@ -3,7 +3,7 @@ import type { Tier } from '@/api/auth';
 import type { BoardSettingsDto, ProfileResponse } from '@/api/profile';
 import { HTTP_STATUS } from '@/constants';
 import { SEED_USERS, type MockUser } from '@/mocks/data/users';
-import { drillAxes } from '@/mocks/state/drills';
+import { drillStats } from '@/mocks/state/drills';
 import { puzzleProfile } from '@/mocks/state/puzzles';
 import { EDITORIAL_THEMES, setTrackedThemes, trackedThemeIds } from '@/mocks/state/tracked-themes';
 import { uuid } from '@/mocks/uuid';
@@ -147,7 +147,7 @@ function profileResponse(userId: string): ProfileResponse {
     themes: [...EDITORIAL_THEMES],
     trackedThemeIds: trackedThemeIds(user.id),
     
-    drills: drillAxes(user.id),
+    drills: drillStats(user.id),
     ...puzzleProfile(user.id),
   };
 }

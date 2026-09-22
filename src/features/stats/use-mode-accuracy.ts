@@ -1,0 +1,39 @@
+import { useMemo } from 'react';
+import type { DrillKind, DrillKindStats } from '@/api/drills';
+import { DRILL_KINDS } from '@/features/drills/constants';
+import { useProfile } from '@/features/profile/use-profile';
+
+export interface ModeAccuracy {
+  kind: DrillKind;
+  attempted: number;
+  correct: number;
+  percentCorrect: number;
+}
+
+export interface ModeAccuracyAndPuzzle {
+  
+  modes: ModeAccuracy[];
+  
+  puzzle: { rating: number; games: number } | null;
+}
+
+
+export function useModeAccuracy(): ModeAccuracyAndPuzzle {
+  const { profile } = useProfile();
+
+  return useMemo(() => {
+    const byKind = new Map<DrillKind, DrillKindStats>(
+      (profile?.drills ?? []).map((stats) => [stats.kind, stats]),
+    );
+    const modes = DRILL_KINDS.flatMap((kind) => {
+      const stats = byKind.get(kind);
+      if (!stats) return [];
+      const { attempted, correct, percentCorrect } = stats;
+      return [{ kind, attempted, correct, percentCorrect }];
+    });
+    const puzzle = profile
+      ? { rating: Math.round(profile.puzzles.rating), games: profile.puzzles.games }
+      : null;
+    return { modes, puzzle };
+  }, [profile]);
+}

@@ -1,5 +1,5 @@
 import { request } from '@/lib/api';
-import type { DrillKindRating } from '@/api/drills';
+import type { DrillKindStats } from '@/api/drills';
 
 
 
@@ -218,7 +218,7 @@ export interface ProfileResponse {
   themes: ThemeRating[];
   trackedThemeIds: string[];
   
-  drills: DrillKindRating[];
+  drills: DrillKindStats[];
   
   puzzles: PuzzleRatings;
 }

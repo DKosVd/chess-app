@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import type { DrillKind } from '@/api/drills';
+import type { DrillKind, DrillKindStats } from '@/api/drills';
 import { profileApi } from '@/api/profile';
 import type { BoardSettingsDto, ProfileResponse } from '@/api/profile';
 
@@ -21,7 +21,7 @@ interface ProfileStoreState {
   
   patchBoardSettings: (settings: BoardSettingsDto) => void;
   
-  patchDrillRating: (kind: DrillKind, rating: number) => void;
+  patchDrillStats: (kind: DrillKind, stats: Omit<DrillKindStats, 'kind'>) => void;
   
   patchPuzzleRating: (rating: number) => void;
   
@@ -54,17 +54,15 @@ export const useProfileStore = create<ProfileStoreState>()(
       patchBoardSettings: (boardSettings) =>
         set((state) => (state.profile ? { profile: { ...state.profile, boardSettings } } : state)),
 
-      patchDrillRating: (kind, rating) =>
+      patchDrillStats: (kind, stats) =>
         set((state) => {
           if (!state.profile) return state;
-          const axes = state.profile.drills ?? [];
-          const existing = axes.some((axis) => axis.kind === kind);
-          const drills = existing
-            ? axes.map((axis) =>
-                axis.kind === kind ? { ...axis, rating, games: axis.games + 1 } : axis,
-              )
-            : [...axes, { kind, rating, deviation: 350, volatility: 0.06, games: 1 }];
-          return { profile: { ...state.profile, drills } };
+          const drills = state.profile.drills ?? [];
+          const existing = drills.some((item) => item.kind === kind);
+          const next = existing
+            ? drills.map((item) => (item.kind === kind ? { ...item, ...stats } : item))
+            : [...drills, { kind, ...stats }];
+          return { profile: { ...state.profile, drills: next } };
         }),
 
       patchPuzzleRating: (rating) =>

@@ -47,6 +47,10 @@ function historyNumbers(): string[] {
     .map((node) => node.textContent ?? '');
 }
 
+
+const INTUITION_FIRST_ID = 'd1000000-0000-4000-8000-000000000001';
+const INTUITION_SECOND_ID = 'd1000000-0000-4000-8000-000000000002';
+
 describe('Дриллы: INTUITION — один лучший ход', () => {
   it('засчитывает эталонный ход и показывает разбор', async () => {
     
@@ -310,6 +314,36 @@ describe('Дриллы: хаб', () => {
     
     expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.kinds.GUESS)).toBeInTheDocument();
+  });
+
+  it('у сыгранного режима — процент, у нетронутого — «нет попыток»', async () => {
+    
+    recordDrillAttempt(PERSONAS.lite.userId, INTUITION_FIRST_ID, { correct: true });
+    recordDrillAttempt(PERSONAS.lite.userId, INTUITION_SECOND_ID, { correct: false });
+
+    
+    await renderApp(ROUTES.trainingRoom);
+    const intuition = (await screen.findByText(STR.drills.kinds.INTUITION)).closest('a');
+    const quiet = screen.getByText(STR.drills.kinds.QUIET).closest('a');
+
+    
+    
+    expect(intuition).toHaveTextContent('50%');
+    expect(quiet).toHaveTextContent(STR.drills.noAttempts);
+  });
+
+  it('экран типа пишет точность и «решено X из Y»', async () => {
+    
+    recordDrillAttempt(PERSONAS.lite.userId, INTUITION_FIRST_ID, { correct: true });
+
+    
+    await renderApp(drillKindHref('INTUITION'));
+    await screen.findByText(STR.drills.setupTitle);
+
+    
+    const description = screen.getByText(new RegExp(STR.drills.accuracy));
+    expect(description).toHaveTextContent('100%');
+    expect(description).toHaveTextContent(`${STR.drills.solved} 1 ${STR.drills.ofTotal} 1`);
   });
 });
 

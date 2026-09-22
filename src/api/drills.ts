@@ -27,12 +27,12 @@ export function drillKindPath(kind: DrillKind): string {
 export const STORM_DRILL_KINDS: readonly DrillKind[] = ['EVAL', 'QUIET', 'INTUITION'];
 
 
-export interface DrillKindRating {
+export interface DrillKindStats {
   kind: DrillKind;
-  rating: number;
-  deviation: number;
-  volatility: number;
-  games: number;
+  attempted: number;
+  correct: number;
+  
+  percentCorrect: number;
 }
 
 
@@ -113,9 +113,12 @@ export const DRILL_SKIP_BODY: DrillAttemptBody = {};
 export interface DrillAttemptResponse {
   applied: boolean;
   trainingRating: number;
-  kindRating: number;
   itemRating: number;
-  yourEstimatedRating?: number | null;
+  
+  attempted: number;
+  correct: number;
+  
+  percentCorrect: number;
   playerEstimatedRating?: number | null;
   yourGoodMoves?: number | null;
   playerGoodMoves?: number | null;

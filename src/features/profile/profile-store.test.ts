@@ -18,7 +18,7 @@ function profileWith(over: Partial<ProfileResponse> = {}): ProfileResponse {
     categories: [],
     themes: [],
     trackedThemeIds: [],
-    drills: [{ kind: 'INTUITION', rating: 1250, deviation: 350, volatility: 0.06, games: 4 }],
+    drills: [{ kind: 'INTUITION', attempted: 4, correct: 3, percentCorrect: 75 }],
     puzzles: { rating: 1500, ratingDeviation: 350, games: 0, tags: [] },
     ...over,
   } as ProfileResponse;
@@ -58,7 +58,11 @@ describe('Профиль: снимок сессии', () => {
       flipBoard: true,
       showCoordinates: false,
     });
-    useProfileStore.getState().patchDrillRating('QUIET', 1400);
+    useProfileStore.getState().patchDrillStats('QUIET', {
+      attempted: 3,
+      correct: 2,
+      percentCorrect: 67,
+    });
     useProfileStore.getState().patchPuzzleRating(1520);
     useProfileStore.getState().patchTrackedThemes(['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1']);
 
@@ -89,16 +93,20 @@ describe('Профиль: снимок сессии', () => {
     });
   });
 
-  it('попытка дрилла обновляет свою ось и считает игру', () => {
+  it('попытка дрилла обновляет статистику вида и не трогает соседей', () => {
     
     useProfileStore.getState().setProfile(profileWith());
 
     
-    useProfileStore.getState().patchDrillRating('INTUITION', 1262);
+    useProfileStore.getState().patchDrillStats('INTUITION', {
+      attempted: 6,
+      correct: 4,
+      percentCorrect: 67,
+    });
 
     
     expect(useProfileStore.getState().profile?.drills).toEqual([
-      { kind: 'INTUITION', rating: 1262, deviation: 350, volatility: 0.06, games: 5 },
+      { kind: 'INTUITION', attempted: 6, correct: 4, percentCorrect: 67 },
     ]);
   });
 
@@ -167,30 +175,38 @@ describe('Профиль: снимок сессии', () => {
     get.mockRestore();
   });
 
-  it('новая ось появляется со стартовыми параметрами Glicko', () => {
+  it('вид без статистики в снимке — строка добавляется с серверными числами', () => {
     
     useProfileStore.getState().setProfile(profileWith());
 
     
-    useProfileStore.getState().patchDrillRating('GUESS', 1310);
+    useProfileStore.getState().patchDrillStats('GUESS', {
+      attempted: 1,
+      correct: 1,
+      percentCorrect: 100,
+    });
 
     
     expect(useProfileStore.getState().profile?.drills).toEqual([
-      { kind: 'INTUITION', rating: 1250, deviation: 350, volatility: 0.06, games: 4 },
-      { kind: 'GUESS', rating: 1310, deviation: 350, volatility: 0.06, games: 1 },
+      { kind: 'INTUITION', attempted: 4, correct: 3, percentCorrect: 75 },
+      { kind: 'GUESS', attempted: 1, correct: 1, percentCorrect: 100 },
     ]);
   });
 
-  it('если осей в снимке не было, они создаются с нуля', () => {
+  it('если статистики в снимке не было, вид создаётся с нуля', () => {
     
     useProfileStore.getState().setProfile(profileWith({ drills: undefined }));
 
     
-    useProfileStore.getState().patchDrillRating('EVAL', 1400);
+    useProfileStore.getState().patchDrillStats('EVAL', {
+      attempted: 2,
+      correct: 1,
+      percentCorrect: 50,
+    });
 
     
     expect(useProfileStore.getState().profile?.drills).toEqual([
-      { kind: 'EVAL', rating: 1400, deviation: 350, volatility: 0.06, games: 1 },
+      { kind: 'EVAL', attempted: 2, correct: 1, percentCorrect: 50 },
     ]);
   });
 });

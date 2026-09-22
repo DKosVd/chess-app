@@ -1,12 +1,32 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { STR } from '@/ui/strings';
-import { useDrillAndPuzzleRatings } from './use-drill-ratings';
+import { useModeAccuracy, type ModeAccuracy } from './use-mode-accuracy';
 
 
-function ModeRow({ label, rating, games }: { label: string; rating: number; games: number }) {
+function ModeRow({ label, mode }: { label: string; mode: ModeAccuracy }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-border px-0.5 py-2 last:border-b-0">
       <span className="text-sm text-ink">{label}</span>
+      <span className="flex items-baseline gap-2">
+        <span className="text-[12px] text-ink-3">
+          {STR.drills.solved} {mode.correct} {STR.drills.ofTotal} {mode.attempted}
+        </span>
+        
+        {mode.attempted > 0 ? (
+          <span className="figure text-[15px] font-semibold text-ink">{mode.percentCorrect}%</span>
+        ) : (
+          <span className="text-[12px] text-ink-3">{STR.drills.noAttempts}</span>
+        )}
+      </span>
+    </div>
+  );
+}
+
+
+function PuzzleRow({ rating, games }: { rating: number; games: number }) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-border px-0.5 py-2 last:border-b-0">
+      <span className="text-sm text-ink">{STR.stats.puzzleTitle}</span>
       <span className="flex items-baseline gap-2">
         <span className="figure text-[15px] font-semibold text-ink">{rating}</span>
         <span className="figure text-[12px] text-ink-3">
@@ -29,7 +49,7 @@ function DrillRatingsHeader() {
 
 
 function DrillRatingsBody() {
-  const { modes, puzzle } = useDrillAndPuzzleRatings();
+  const { modes, puzzle } = useModeAccuracy();
 
   return (
     <CardContent className="flex flex-col gap-2">
@@ -37,19 +57,14 @@ function DrillRatingsBody() {
         <p className="text-sm text-ink-2">{STR.stats.modesEmpty}</p>
       ) : (
         modes.map((mode) => (
-          <ModeRow
-            key={mode.kind}
-            label={STR.drills.kinds[mode.kind]}
-            rating={mode.rating}
-            games={mode.games}
-          />
+          <ModeRow key={mode.kind} label={STR.drills.kinds[mode.kind]} mode={mode} />
         ))
       )}
 
       {puzzle ? (
         <>
           <p className="mt-1 text-[13px] text-ink-3">{STR.stats.puzzleHint}</p>
-          <ModeRow label={STR.stats.puzzleTitle} rating={puzzle.rating} games={puzzle.games} />
+          <PuzzleRow rating={puzzle.rating} games={puzzle.games} />
         </>
       ) : null}
     </CardContent>
