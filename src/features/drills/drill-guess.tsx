@@ -88,18 +88,21 @@ function DrillGuessBody({
         turn={finished ? null : turnOf(history.fen)}
         flip={flip}
         board={
+          <InteractiveBoard
+            fen={history.fen}
+            lastMove={history.lastMove}
+            
+            orientation={orientationForSide(run.playerColor, flip.flipped)}
+            squareStyles={history.viewing ? undefined : run.squareStyles}
+            look={look}
+            showNotation={prefs.showNotation}
+            onPieceDrop={frozen ? undefined : run.makeDrop}
+            onSquareClick={frozen ? undefined : run.selectSquare}
+          />
+        }
+        panel={
           <>
-            <InteractiveBoard
-              fen={history.fen}
-              lastMove={history.lastMove}
-              
-              orientation={orientationForSide(run.playerColor, flip.flipped)}
-              squareStyles={history.viewing ? undefined : run.squareStyles}
-              look={look}
-              showNotation={prefs.showNotation}
-              onPieceDrop={frozen ? undefined : run.makeDrop}
-              onSquareClick={frozen ? undefined : run.selectSquare}
-            />
+            
             {phase ? (
               <p role="status" className="text-sm text-ink-2">
                 {phase === 'showing' ? STR.drills.guessShowing : STR.drills.guessAnalyzing}
@@ -116,16 +119,14 @@ function DrillGuessBody({
                 type="button"
                 variant={finished ? 'default' : 'outline'}
                 size="sm"
+                className="self-start"
                 disabled={attempt.isPending && skipped}
                 onClick={finished ? onNext : run.finish}
               >
                 {STR.drills.guessNextGame}
               </Button>
             )}
-          </>
-        }
-        panel={
-          <>
+
             <GameHistoryNav
               canPrev={history.canPrev}
               canNext={history.canNext}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
@@ -7,7 +7,7 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import type { SolutionLine } from '@/features/board/solution';
+import { viewTreeFromSolution, type SolutionLine } from '@/features/board/solution';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
@@ -106,7 +106,10 @@ export function PositionBoardBody({
   
   revealSkip?: boolean;
 }) {
-  const line = positionLine(position);
+  
+  
+  
+  const line = useMemo(() => positionLine(position), [position]);
   if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
 
   return (
@@ -178,7 +181,12 @@ export function SolutionBoardBody({
   const history = usePlayedHistory(line.fen, fen, moveHistory, line.prefix);
   
   
-  const viewer = useTreeViewer(line.tree, line.fen, revealed);
+  
+  
+  
+  
+  const viewTree = useMemo(() => viewTreeFromSolution(line), [line]);
+  const viewer = useTreeViewer(viewTree, line.fen, revealed);
   
   const toEnd = viewer.toEnd;
   const jumpedToEndRef = useRef(false);
@@ -195,15 +203,15 @@ export function SolutionBoardBody({
   return (
     <BoardLayout
       header={header}
-      turn={pending ? null : turnOf(history.fen)}
+      
+      
+      turn={pending || revealed ? null : turnOf(history.fen)}
       flip={flip}
       board={
         <InteractiveBoard
           fen={revealed ? viewer.fen : history.fen}
           
           lastMove={revealed ? viewer.lastMove : history.lastMove}
-          
-          instant={revealed}
           
           
           orientation={orientationForSide(turnOf(line.fen), flip.flipped)}

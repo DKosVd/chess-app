@@ -6,6 +6,7 @@ import { useAuthStore } from '@/features/auth/auth-store';
 import { useEvalCacheStore } from '@/features/analysis/eval-cache';
 import { useBoardAppearanceStore } from '@/features/board-prefs/appearance-store';
 import { useSubscriptionStore } from '@/features/billing/subscription-store';
+import { useBoardSizeStore } from '@/features/board/board-size';
 import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { DEFAULT_CHROME } from '@/features/shell/chrome';
@@ -82,9 +83,11 @@ afterEach(() => {
   useEvalCacheStore.setState({ evals: new Map() });
   
   
+  useBoardSizeStore.setState({ size: null });
+  
+  
   useThemeStore.setState({ choice: 'system' });
   document.documentElement.removeAttribute(THEME_ATTR);
-  
   
   
   useSidebarStore.setState({ open: openByChrome(DEFAULT_CHROME) });

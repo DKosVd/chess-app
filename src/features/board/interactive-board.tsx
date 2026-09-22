@@ -33,6 +33,9 @@ export type BoardArrow = Arrow;
 
 const ARROW_OPTIONS = {
   ...defaultArrowOptions,
+  arrowWidthDenominator: 6.4,
+  sameTargetArrowLengthReducerDenominator: 3.2,
+  activeArrowWidthMultiplier: 0.85,
   colors: {
     default: ARROW_COLORS.primary,
     shift: ARROW_COLORS.success,
@@ -53,8 +56,6 @@ export interface InteractiveBoardProps {
   look?: BoardLook;
   
   showNotation?: boolean;
-  
-  instant?: boolean;
   
   arrows?: BoardArrow[];
   
@@ -87,7 +88,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   lastMove = null,
   look = DEFAULT_BOARD_LOOK,
   showNotation = true,
-  instant = false,
   arrows,
   onPieceDrop,
   onSquareClick,
@@ -157,10 +157,11 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       
       
-      showAnimations: !reducedMotion && !instant,
+      
+      showAnimations: !reducedMotion,
       
       
-      animationDurationInMs: reducedMotion || instant ? 0 : BOARD_ANIMATION_MS,
+      animationDurationInMs: reducedMotion ? 0 : BOARD_ANIMATION_MS,
       
       
       allowDragging: onPieceDrop !== undefined,
@@ -212,7 +213,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     [
       fen,
       turn,
-      instant,
       orientation,
       showNotation,
       reducedMotion,

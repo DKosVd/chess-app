@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
+import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { fenToBoardSvg } from '@/lib/fen-svg';
 import { cn } from '@/lib/cn';
@@ -13,18 +14,21 @@ import { VERDICT_TONE_CLASS } from '@/ui/tone';
 
 
 
+const TASK_PREVIEW_PX = 240;
+
+
 function TaskPreview({ fen }: { fen: string }) {
-  const src = svgDataUrl(fenToBoardSvg(fen, 56));
+  const src = svgDataUrl(fenToBoardSvg(fen, TASK_PREVIEW_PX));
   if (!src) return null;
   return (
     <img
       src={src}
       alt=""
       aria-hidden
-      width={56}
-      height={56}
+      width={TASK_PREVIEW_PX}
+      height={TASK_PREVIEW_PX}
       loading="lazy"
-      className="hidden h-14 w-14 shrink-0 rounded-sm ring-1 ring-border sm:block"
+      className="block h-auto w-full bg-surface-2"
     />
   );
 }
@@ -57,7 +61,7 @@ function TaskStatus({ closed, outcome }: { closed: boolean; outcome: ThemeTaskOu
 }
 
 
-function TaskRow({
+function TaskCard({
   task,
   number,
   outcome,
@@ -69,23 +73,30 @@ function TaskRow({
   const { position, closed } = task;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface px-3 py-2">
-      <span className="figure w-6 shrink-0 text-right text-[13px] text-ink-3">{number}</span>
-      <TaskPreview fen={position.fen} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-ink">{position.questionTitle}</p>
-        
-        <p className="truncate text-[13px] text-ink-3">{position.topic}</p>
-      </div>
-      <TaskStatus closed={closed} outcome={outcome} />
-      
-      {closed ? (
-        <AnalyzeButton
-          fen={position.fen}
-          label={`${STR.analysisBoard.openInAnalysis} · №${number}`}
-          className="shrink-0"
-        />
-      ) : null}
+    <li className="min-w-0">
+      <Card className="flex h-full flex-col overflow-hidden">
+        <div className="relative">
+          <TaskPreview fen={position.fen} />
+          <span className="figure absolute top-2 left-2 rounded-md border border-border bg-surface/90 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">
+            {number}
+          </span>
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <TaskStatus closed={closed} outcome={outcome} />
+            {closed ? (
+              <AnalyzeButton
+                fen={position.fen}
+                label={`${STR.analysisBoard.openInAnalysis} · №${number}`}
+                className="shrink-0"
+              />
+            ) : null}
+          </div>
+          <CardTitle className="line-clamp-2">{position.questionTitle}</CardTitle>
+          
+          <CardDescription className="text-ink-3">{position.topic}</CardDescription>
+        </div>
+      </Card>
     </li>
   );
 }
@@ -154,8 +165,10 @@ export function ThemeTaskList({
   const unsolved = tasks.filter((task) => !task.closed).length;
 
   
+  
+  
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <ThemeTasksHeader
         topic={topic}
         done={done}
@@ -170,9 +183,9 @@ export function ThemeTaskList({
         </p>
       ) : (
         <>
-          <ul className="flex flex-col gap-1.5">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
             {tasks.map((task, position) => (
-              <TaskRow
+              <TaskCard
                 key={task.position.id}
                 task={task}
                 number={position + 1}

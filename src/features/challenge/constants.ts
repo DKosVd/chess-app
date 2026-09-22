@@ -56,3 +56,38 @@ export function challengeRules(): string {
 export function scoreLabel(correct: number, errors: number): string {
   return `${STR.challenge.runSolved} ${correct}, ${STR.challenge.runErrors} ${errors} ${STR.challenge.outOf} ${CHALLENGE_MAX_ERRORS}`;
 }
+
+
+export type ChallengeProgressState = 'correct' | 'wrong' | 'current' | 'pending';
+
+
+export interface ChallengeProgressItem {
+  
+  number: number;
+  state: ChallengeProgressState;
+}
+
+
+export function challengeProgress(
+  total: number,
+  results: readonly ChallengePuzzleResult[],
+  index: number,
+): ChallengeProgressItem[] {
+  return Array.from({ length: total }, (_, i) => ({
+    number: i + 1,
+    state: i < results.length ? results[i]!.result : i === index ? 'current' : 'pending',
+  }));
+}
+
+
+export function progressItemLabel(number: number, state: ChallengeProgressState): string {
+  const word =
+    state === 'correct'
+      ? STR.challenge.progressSolved
+      : state === 'wrong'
+        ? STR.challenge.progressFailed
+        : state === 'current'
+          ? STR.challenge.progressCurrent
+          : STR.challenge.progressPending;
+  return `${STR.challenge.puzzle} ${number}: ${word}`;
+}

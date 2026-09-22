@@ -10,7 +10,7 @@ import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import type { EvalCategoryId } from './constants';
 import { EVAL_CATEGORIES } from './constants';
-import { drillKindHref, drillRunHref } from './constants';
+import { drillKindHref, drillRunHref, IMPLEMENTED_DRILL_KINDS } from './constants';
 
 
 
@@ -307,13 +307,21 @@ describe('Дриллы: спринт', () => {
 });
 
 describe('Дриллы: хаб', () => {
-  it('показывает четыре вида и открывает прогон по ссылке', async () => {
+  it('показывает четыре вида карточками и открывает прогон по ссылке', async () => {
     
     await renderApp(ROUTES.trainingRoom);
 
     
     expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.kinds.GUESS)).toBeInTheDocument();
+
+    
+    
+    for (const kind of IMPLEMENTED_DRILL_KINDS) {
+      const card = screen.getAllByRole('link', { name: STR.drills.kinds[kind] })[0];
+      expect(card).toHaveAttribute('href', drillKindHref(kind));
+      expect(card).toHaveTextContent(STR.drills.kindHints[kind]);
+    }
   });
 
   it('у сыгранного режима — процент, у нетронутого — «нет попыток»', async () => {

@@ -149,6 +149,30 @@ describe('Доска: рисование правой кнопкой', () => {
   });
 });
 
+describe('Доска: стрелки в пропорциях lichess', () => {
+  it('хвост — 10/64 клетки, конец линии не доходит до центра цели на 1/8 клетки', () => {
+    
+    render(
+      <InteractiveBoard
+        fen={START_FEN}
+        arrows={[{ startSquare: 'e2', endSquare: 'e4', color: ARROW_COLORS.success }]}
+      />,
+    );
+
+    
+    
+    
+    const arrow = document.querySelector<SVGPathElement>('svg path[marker-end]');
+    expect(arrow).not.toBeNull();
+    expect(Number(arrow?.getAttribute('stroke-width'))).toBeCloseTo((2048 / 8) * (10 / 64), 5);
+
+    
+    expect(arrow?.getAttribute('d')).toBe('M1152,1664 L1152,1184');
+    
+    expect(arrow?.getAttribute('stroke')).toBe(ARROW_COLORS.success);
+  });
+});
+
 
 function boardLayer(): HTMLElement {
   const board = document.querySelector<HTMLElement>('[data-board]');

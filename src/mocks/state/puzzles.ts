@@ -71,6 +71,18 @@ const POOL: readonly MockPuzzle[] = [
     setup: 'a2a1',
     line: ['g7g8q'],
   },
+  {
+    
+    
+    id: '80MNJ',
+    angle: 'mix',
+    rating: 1082,
+    theme: 'quietMove',
+    opening: 'King_and_Pawn_Endgame',
+    fen: '8/1p6/1Kp1k3/8/4BP2/8/7p/8 w - - 2 47',
+    setup: 'b6b7',
+    line: ['c6c5', 'b7b6', 'c5c4', 'b6c5', 'c4c3'],
+  },
 ];
 
 

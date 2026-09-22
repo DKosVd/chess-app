@@ -181,6 +181,15 @@ describe('Настройки доски: сохранение', () => {
       shadow: otherPreset.shadow,
       size: otherPreset.size,
     });
+    
+    
+    
+    expect(Object.keys(boardSettingsOf(PERSONAS.lite.userId)).sort()).toEqual([
+      'boardTheme',
+      'flipBoard',
+      'pieceSet',
+      'showCoordinates',
+    ]);
   });
 
   it('тонкая настройка переживает перезагрузку и не трогает профиль', async () => {

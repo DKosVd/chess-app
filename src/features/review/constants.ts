@@ -1,5 +1,13 @@
-import { REVIEW_KINDS, supportsReviewKind, type ReviewFilter, type ReviewKind } from '@/api/review';
+import {
+  REVIEW_KINDS,
+  supportsReviewKind,
+  type ReviewFilter,
+  type ReviewItem,
+  type ReviewKind,
+} from '@/api/review';
+import { fenHref } from '@/features/analysis/constants';
 import { ROUTES } from '@/routes';
+import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, QUIET_TONE_CLASS, VERDICT_TONE_CLASS } from '@/ui/tone';
 import type { ReviewBadge } from './review-badge';
 
@@ -34,4 +42,15 @@ export const REVIEW_BADGE_TONE: Record<ReviewBadge, string> = {
 
 export function reviewPositionHref(positionId: string): string {
   return ROUTES.reviewPosition.replace(':positionId', positionId);
+}
+
+
+export function reviewRowTarget(item: ReviewItem): { href: string; label: string } | null {
+  if (item.positionId) {
+    return { href: reviewPositionHref(item.positionId), label: STR.review.openTask };
+  }
+  if (item.fen) {
+    return { href: fenHref(item.fen), label: STR.review.openAnalysis };
+  }
+  return null;
 }

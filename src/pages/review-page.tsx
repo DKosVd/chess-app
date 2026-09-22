@@ -1,4 +1,4 @@
-import { ChevronRight, Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -11,12 +11,8 @@ import type { ReviewItem, ReviewKind, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
-import { drillKindHref } from '@/features/drills/constants';
-import {
-  REVIEW_FILTERS,
-  REVIEW_KIND_OPTIONS,
-  reviewPositionHref,
-} from '@/features/review/constants';
+import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { REVIEW_FILTERS, REVIEW_KIND_OPTIONS, reviewRowTarget } from '@/features/review/constants';
 import { ReviewBadgeChip } from '@/features/review/review-badge-chip';
 import { reviewBadge } from '@/features/review/review-badge';
 import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
@@ -25,6 +21,11 @@ import { cn } from '@/lib/cn';
 import { svgDataUrl } from '@/lib/svg';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+
+
+
+
+const REVIEW_PREVIEW_PX = 240;
 
 
 const STATUS_TONE: Record<ReviewStatus, string> = {
@@ -44,10 +45,13 @@ function FavouriteButton({
   active,
   pending,
   onToggle,
+  className,
 }: {
   active: boolean;
   pending: boolean;
   onToggle: () => void;
+  
+  className?: string;
 }) {
   return (
     <button
@@ -62,6 +66,7 @@ function FavouriteButton({
           ? 'border-live/40 bg-live/10 text-live'
           : 'border-border bg-surface text-ink-3 hover:bg-surface-2 hover:text-ink',
         pending && 'cursor-wait opacity-60',
+        className,
       )}
     >
       <Heart aria-hidden="true" className={cn('size-4', active && 'fill-current')} />
@@ -82,26 +87,16 @@ function ReviewBoardThumb({ svg, topic }: { svg?: string; topic: string }) {
     <img
       src={src}
       alt={`${STR.review.boardPreview}: ${topic}`}
-      width={48}
-      height={48}
+      width={REVIEW_PREVIEW_PX}
+      height={REVIEW_PREVIEW_PX}
       loading="lazy"
-      className="hidden h-12 w-12 shrink-0 rounded-sm ring-1 ring-border sm:block"
+      className="block h-auto w-full bg-surface-2"
     />
   );
 }
 
 
-const ROW_CHIP_CLASS = 'self-start rounded-md border px-2 py-0.5 text-xs font-medium';
-
-
-const ROW_CLASS =
-  'group flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-surface py-2 pr-3 pl-2 transition-colors hover:bg-surface-2';
-
-
-function rowHref(item: ReviewItem): string | null {
-  if (item.positionId) return reviewPositionHref(item.positionId);
-  return item.drillKind ? drillKindHref(item.drillKind) : null;
-}
+const CHIP_CLASS = 'rounded-md border px-2 py-0.5 text-xs font-medium';
 
 
 function rowKey(item: ReviewItem): string {
@@ -109,7 +104,7 @@ function rowKey(item: ReviewItem): string {
 }
 
 
-const ReviewRowItem = memo(function ReviewRowItem({
+const ReviewPositionCard = memo(function ReviewPositionCard({
   item,
   pending,
   onToggleFavourite,
@@ -122,60 +117,57 @@ const ReviewRowItem = memo(function ReviewRowItem({
   const date = reviewDate(item);
   const badge = reviewBadge(item);
   const waiting = badge === 'WAITING' && date !== null;
-  const href = rowHref(item);
+  const target = reviewRowTarget(item);
   const positionId = item.positionId;
 
   const body = (
     <>
       <ReviewBoardThumb svg={item.boardSvg} topic={item.topic} />
       
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex flex-wrap items-center gap-1.5">
+      <div className="flex min-w-0 flex-col gap-2 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-1.5">
           <ReviewBadgeChip badge={badge} />
-          <span className={cn(ROW_CHIP_CLASS, STATUS_TONE[item.reviewStatus])}>
+          <span className={cn(CHIP_CLASS, STATUS_TONE[item.reviewStatus])}>
             {STR.review.status[item.reviewStatus]}
           </span>
           {item.drillKind ? (
-            <span className={cn(ROW_CHIP_CLASS, 'border-border bg-surface-2 text-ink-2')}>
+            <span className={cn(CHIP_CLASS, 'border-border bg-surface-2 text-ink-2')}>
               {STR.drills.kinds[item.drillKind]}
             </span>
           ) : null}
-        </span>
-        <span className="truncate text-sm font-medium text-ink">{item.topic}</span>
-        <span className="truncate text-xs text-ink-3">
+        </div>
+        <CardTitle className="line-clamp-2">{item.topic}</CardTitle>
+        <CardDescription className="text-ink-3">
           {item.category}
           {waiting ? ` · ${STR.review.waitingUntil} ${date}` : date ? ` · ${date}` : ''}
-        </span>
-      </span>
-      {href ? (
-        <ChevronRight
-          aria-hidden="true"
-          className="hidden size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2 sm:block"
-        />
-      ) : null}
+        </CardDescription>
+      </div>
     </>
   );
 
   return (
-    <li className="flex items-center gap-2">
-      {href ? (
-        <Link
-          href={href}
-          aria-label={positionId ? STR.review.openTask : STR.review.openDrill}
-          className={ROW_CLASS}
-        >
-          {body}
-        </Link>
-      ) : (
-        <div className={ROW_CLASS}>{body}</div>
-      )}
-      {positionId ? (
-        <FavouriteButton
-          active={item.savedByUser}
-          pending={pending}
-          onToggle={() => onToggleFavourite(positionId)}
-        />
-      ) : null}
+    <li className="min-w-0">
+      <Card className="relative overflow-hidden border-border transition-colors hover:border-border-strong hover:bg-surface-2">
+        {target ? (
+          <Link
+            href={target.href}
+            aria-label={`${target.label}: ${item.topic}`}
+            className="block focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none"
+          >
+            {body}
+          </Link>
+        ) : (
+          body
+        )}
+        {positionId ? (
+          <FavouriteButton
+            active={item.savedByUser}
+            pending={pending}
+            onToggle={() => onToggleFavourite(positionId)}
+            className="absolute top-2 right-2 shadow-[var(--shadow-1)]"
+          />
+        ) : null}
+      </Card>
     </li>
   );
 });
@@ -233,9 +225,10 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       ) : panel.rows.length === 0 ? (
         <p className="text-sm text-ink-2">{STR.review.empty}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
           {panel.rows.map((item) => (
-            <ReviewRowItem
+            <ReviewPositionCard
               key={rowKey(item)}
               item={item}
               pending={item.positionId !== null && panel.favouritePendingId === item.positionId}
@@ -272,7 +265,8 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 
 function ReviewListPanel({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
   return (
-    <Card className="max-w-3xl">
+    
+    <Card className="w-full">
       <CardContent className="pt-5">
         <ReviewPanelBody userId={userId} onStart={onStart} />
       </CardContent>
@@ -306,7 +300,11 @@ function ReviewSummaryRowItem({
         <p className="truncate text-sm font-medium text-ink">{row.position.topic}</p>
         <p className="text-xs text-ink-3">{row.position.category}</p>
       </div>
-      <FavouriteButton active={row.saved} pending={pending} onToggle={onToggleFavourite} />
+      <div className="flex shrink-0 items-center gap-1">
+        
+        <AnalyzeButton fen={row.position.fen} />
+        <FavouriteButton active={row.saved} pending={pending} onToggle={onToggleFavourite} />
+      </div>
     </li>
   );
 }

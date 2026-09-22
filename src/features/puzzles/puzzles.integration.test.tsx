@@ -14,8 +14,9 @@ import { puzzleRunHref } from './constants';
 
 
 const START_RATING = 1500;
-const MIX = STR.puzzles.startLabels.mix;
-const ENDGAME = STR.puzzles.startLabels.endgame;
+
+const MIX = STR.puzzles.angleLabels.mix;
+const ENDGAME = STR.puzzles.angleLabels.endgame;
 const NEXT = STR.puzzles.next;
 const PICK = STR.puzzles.toPick;
 const SKIP = STR.session.skip;
@@ -74,6 +75,9 @@ describe('Пазлы: хаб тренинг-рума', () => {
     await pickRating(START_RATING);
     expect(angleLink(MIX)).toHaveAttribute('href', puzzleRunHref('mix'));
     expect(angleLink(ENDGAME)).toHaveAttribute('href', puzzleRunHref('endgame'));
+    
+    expect(angleLink(MIX)).toHaveTextContent(STR.puzzles.angleHints.mix);
+    expect(angleLink(ENDGAME)).toHaveTextContent(STR.puzzles.angleHints.endgame);
   });
 
   it('витрина мотивов ищет по-русски и уводит на прогон выбранного мотива', async () => {
@@ -281,6 +285,59 @@ describe('Пазлы: страница прогона', () => {
     
     await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'Zx9Kp', win: false }]));
     expect(await screen.findByText(STR.puzzles.lossText)).toBeInTheDocument();
+  });
+
+  it('«Показать решение» играет всю линию: ответы соперника видны, ходим по истории', async () => {
+    
+    
+    
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref({ kind: 'theme', token: 'quietMove' }));
+    expect(await puzzleOnBoard('80MNJ')).toBeInTheDocument();
+    expect(hasPiece('b7')).toBe(true);
+    expect(screen.getByText(STR.board.turnBlack)).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
+
+    
+    
+    expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
+    await waitFor(() => expect(hasPiece('c3')).toBe(true));
+    expect(hasPiece('c5')).toBe(true);
+    expect(hasPiece('b7')).toBe(false);
+    expect(hasPiece('c4')).toBe(false);
+    expect(pieceCount()).toBe(6);
+    
+    expect(screen.queryByText(STR.board.turnBlack)).not.toBeInTheDocument();
+
+    
+    for (const san of ['c5', 'Kb6', 'c4', 'Kc5', 'c3']) {
+      expect(await screen.findByRole('button', { name: san })).toBeInTheDocument();
+    }
+
+    
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
+    await waitFor(() => expect(hasPiece('c3')).toBe(false));
+    expect(hasPiece('c4')).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.toStart }));
+    await waitFor(() => expect(hasPiece('b7')).toBe(true));
+    expect(hasPiece('c6')).toBe(true);
+
+    
+    await user.click(screen.getByRole('button', { name: 'Kb6' }));
+
+    
+    await waitFor(() => expect(hasPiece('b6')).toBe(true));
+    expect(hasPiece('c5')).toBe(true);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.toEnd }));
+
+    
+    await waitFor(() => expect(hasPiece('c3')).toBe(true));
+    expect(screen.getByRole('button', { name: STR.gameHistory.toEnd })).toBeDisabled();
   });
 
   it('когда пул угла исчерпан, показывает путь назад, а не пустую доску', async () => {

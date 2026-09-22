@@ -109,6 +109,14 @@ describe('План дня: оглавление на главной', () => {
     expect(screen.queryByText(DAILY.solvedToday)).not.toBeInTheDocument();
     expectDayCounter(0, 2);
     expect(screen.getByRole('button', { name: DAILY.startTasks })).toBeInTheDocument();
+
+    
+    
+    for (const title of [TASK.questionTitle, NEXT_TASK.questionTitle]) {
+      const card = screen.getByText(title).closest('li');
+      expect(card?.querySelector('img')).not.toBeNull();
+      expect(card?.querySelector('img')).toHaveAttribute('width', '240');
+    }
   });
 
   it('«Начать» в карточке плана ведёт в первую категорию с нерешёнными', async () => {

@@ -92,7 +92,9 @@ describe('Доступ по тирам: платные маршруты', () => 
     
     spy.stop();
     expect(spy.urls.filter((url) => url.includes('/review'))).toEqual([]);
-    expect(screen.queryAllByRole('link', { name: STR.review.openTask })).toHaveLength(0);
+    expect(screen.queryAllByRole('link', { name: new RegExp(STR.review.openTask) })).toHaveLength(
+      0,
+    );
   });
 
   it('FREE на /challenge получает такой же замок и не тянет челлендж', async () => {
@@ -118,7 +120,7 @@ describe('Доступ по тирам: платные маршруты', () => 
 
       
       expect(
-        (await screen.findAllByRole('link', { name: STR.review.openTask })).length,
+        (await screen.findAllByRole('link', { name: new RegExp(STR.review.openTask) })).length,
       ).toBeGreaterThan(0);
       expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
       view.unmount();

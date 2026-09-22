@@ -138,7 +138,8 @@ export function PuzzleRun({
   
   
   
-  const line = solutionFromCard(card);
+  
+  const line = useMemo(() => solutionFromCard(card), [card]);
   if (!line) {
     return (
       <div className="flex flex-col gap-4">

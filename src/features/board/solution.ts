@@ -230,6 +230,67 @@ function viewNode(node: PgnMove, children: SolutionNode[], seq: { value: number 
 }
 
 
+export function viewTreeFromSolution(line: SolutionLine): SolutionTree {
+  const seq = { value: 0 };
+  return { rootChildren: viewSolutionLevel(line.tree.rootChildren, line.fen, seq) };
+}
+
+
+function viewSolutionLevel(
+  nodes: readonly SolutionNode[],
+  fenBefore: string,
+  seq: { value: number },
+): SolutionNode[] {
+  return nodes.map((node) => viewSolutionNode(node, fenBefore, seq));
+}
+
+
+function viewSolutionNode(
+  node: SolutionNode,
+  fenBefore: string,
+  seq: { value: number },
+): SolutionNode {
+  const played = play(fenBefore, node.uciMove);
+  const fenAfter = played?.fen ?? fenBefore;
+  const replyUci = node.replyUci ?? null;
+  
+  const reply = replyUci === null ? null : play(fenAfter, replyUci);
+  const children = viewSolutionLevel(node.children ?? [], reply?.fen ?? fenAfter, seq);
+  seq.value += 1;
+  return {
+    id: `s${seq.value}`,
+    uciMove: node.uciMove,
+    san: played?.san ?? node.san ?? null,
+    acceptedAlternatives: [],
+    isDecisionPoint: false,
+    replyUci: null,
+    children:
+      replyUci !== null && reply !== null
+        ? [viewReplyNode(replyUci, reply.san, children, seq)]
+        : children,
+  };
+}
+
+
+function viewReplyNode(
+  uci: string,
+  san: string,
+  children: SolutionNode[],
+  seq: { value: number },
+): SolutionNode {
+  seq.value += 1;
+  return {
+    id: `s${seq.value}`,
+    uciMove: uci,
+    san,
+    acceptedAlternatives: [],
+    isDecisionPoint: false,
+    replyUci: null,
+    children,
+  };
+}
+
+
 export function solutionFromUci(
   fen: string,
   moves: string,

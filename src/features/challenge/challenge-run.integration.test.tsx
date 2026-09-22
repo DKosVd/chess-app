@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, delay, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/routes';
@@ -8,7 +8,7 @@ import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
-import { CHALLENGE_MAX_ERRORS, challengeRules, scoreLabel } from './constants';
+import { CHALLENGE_MAX_ERRORS, challengeRules, progressItemLabel, scoreLabel } from './constants';
 
 
 
@@ -27,6 +27,9 @@ const WRONG_MOVES = [
   ['a1', 'a2'],
   ['h2', 'h3'],
 ] as const;
+
+
+const SET_SIZE = 5;
 
 async function advanceTimers(ms: number) {
   await act(async () => {
@@ -48,6 +51,11 @@ function playMove(from: string, to: string) {
 
 function expectScore(correct: number, errors: number) {
   expect(screen.getByRole('status', { name: scoreLabel(correct, errors) })).toBeInTheDocument();
+}
+
+
+function progressList(): HTMLElement {
+  return screen.getByRole('list', { name: STR.challenge.progressLabel });
 }
 
 
@@ -90,6 +98,38 @@ describe('Челлендж: прохождение', () => {
     const announced = screen.getAllByRole('status').map((element) => element.textContent ?? '');
     expect(announced).toContain(STR.challenge.correctText);
     expectScore(1, 0);
+  });
+
+  it('прогресс прогона: галочка за верный пазл, крестик за ошибку, будущие — пустые', async () => {
+    
+    
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+
+    
+    
+    expect(within(progressList()).getAllByRole('listitem')).toHaveLength(SET_SIZE);
+    expect(within(progressList()).getByText(progressItemLabel(1, 'current'))).toBeInTheDocument();
+    expect(within(progressList()).getByText(progressItemLabel(2, 'pending'))).toBeInTheDocument();
+
+    
+    playMove('f7', 'g7');
+    await advanceTimers(RESULT_PAUSE_MS);
+
+    
+    expect(within(progressList()).getByText(progressItemLabel(1, 'correct'))).toBeInTheDocument();
+    expect(within(progressList()).getByText(progressItemLabel(2, 'current'))).toBeInTheDocument();
+
+    
+    playMove(...WRONG_MOVES[1]);
+    await advanceTimers(RESULT_PAUSE_MS);
+
+    
+    expect(within(progressList()).getByText(progressItemLabel(2, 'wrong'))).toBeInTheDocument();
+    expect(within(progressList()).getByText(progressItemLabel(3, 'current'))).toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   it('на неверный ход показывает ошибку и верный ход', async () => {
