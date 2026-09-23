@@ -201,6 +201,11 @@ export function useChallenge(userId: string | undefined) {
     finishRef.current?.('time');
   }, []);
 
+  
+  const reload = useCallback(() => {
+    void setQuery.refetch();
+  }, [setQuery]);
+
   return {
     phase,
     isLoading,
@@ -227,6 +232,7 @@ export function useChallenge(userId: string | undefined) {
     start,
     abort,
     expire,
+    reload,
     onPuzzleDone,
     retrySubmit,
   };

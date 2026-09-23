@@ -323,6 +323,36 @@ describe('Челлендж: прохождение', () => {
   });
 });
 
+describe('Челлендж: интро', () => {
+  it('называет числа словами и даёт одно главное действие', async () => {
+    
+    await renderApp(ROUTES.challenge);
+
+    
+    
+    expect(await screen.findByText(STR.challenge.limit)).toBeInTheDocument();
+    
+    expect(screen.getByText(challengeRules())).toBeInTheDocument();
+    
+    expect(screen.getByRole('button', { name: STR.challenge.start })).toBeInTheDocument();
+  });
+
+  it('лидерборд объясняет зачёт места и расшифровывает строку словами', async () => {
+    
+    await renderApp(ROUTES.challenge);
+
+    
+    expect(await screen.findByText(STR.challenge.leaderboardHint)).toBeInTheDocument();
+
+    
+    
+    const row = screen.getByText('Алексей').closest('li');
+    expect(row).toHaveTextContent(`${STR.challenge.runSolved} 8 ${STR.challenge.outOf} 8`);
+    expect(row).toHaveTextContent(`${STR.challenge.runErrors} 0`);
+    expect(row).toHaveTextContent(`${STR.challenge.timeText} 01:34`);
+  });
+});
+
 describe('Челлендж: состояния поверхности', () => {
   it('пустой сет не предлагает старт: говорим, что дня нет', async () => {
     
@@ -381,6 +411,54 @@ describe('Челлендж: состояния поверхности', () => {
 
     
     expect(await screen.findByText(STR.challenge.leaderboardError)).toBeInTheDocument();
+
+    
+    server.use(
+      http.get('/api/v1/challenge/leaderboard', () =>
+        HttpResponse.json([
+          {
+            userId: 'bbbbbbbb-0000-4000-8000-000000000009',
+            displayName: 'Алексей',
+            correct: 1,
+            errors: 0,
+            timeSpentSeconds: 10,
+            rank: 1,
+          },
+        ]),
+      ),
+    );
+    fireEvent.click(screen.getByRole('button', { name: STR.common.retry }));
+
+    
+    expect(await screen.findByText('Алексей')).toBeInTheDocument();
+    expect(screen.queryByText(STR.challenge.leaderboardError)).not.toBeInTheDocument();
+  });
+
+  it('сбой загрузки сета даёт повтор запроса, а не только «попробуй позже»', async () => {
+    
+    server.use(
+      http.get('/api/v1/challenge', () =>
+        HttpResponse.json({ message: 'set is down' }, { status: 500 }),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.challenge);
+
+    
+    expect(await screen.findByText(STR.challenge.error)).toBeInTheDocument();
+
+    
+    server.use(
+      http.get('/api/v1/challenge', () =>
+        HttpResponse.json({ date: '2026-02-06', puzzles: [TWO_MATE_CARD], timeLimitSeconds: 600 }),
+      ),
+    );
+    fireEvent.click(screen.getByRole('button', { name: STR.common.retry }));
+
+    
+    expect(await screen.findByRole('button', { name: STR.challenge.start })).toBeInTheDocument();
+    expect(screen.queryByText(STR.challenge.error)).not.toBeInTheDocument();
   });
 });
 

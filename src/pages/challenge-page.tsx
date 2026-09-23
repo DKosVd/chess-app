@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -54,93 +55,100 @@ function ChallengeHeader() {
 }
 
 
-function LeaderboardPanel({
-  entries,
-  error,
-  myUserId,
-}: {
-  entries: LeaderboardEntry[] | undefined;
-  
-  error?: boolean;
-  myUserId: string | undefined;
-}) {
-  if (error) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p role="alert" className="text-sm text-miss">
-            {STR.challenge.leaderboardError}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (entries === undefined) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (entries.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-ink-2">{STR.challenge.noResults}</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
+function LeaderboardCard({ children }: { children: ReactNode }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>{STR.challenge.leaderboardTitle}</CardTitle>
       </CardHeader>
-      <CardContent>
-        <ol aria-label={STR.challenge.leaderboardTitle} className="flex flex-col gap-1.5">
-          {entries.map((entry) => {
-            const isMe = entry.userId === myUserId;
-            return (
-              <li
-                key={entry.userId}
-                className={cn(
-                  'grid grid-cols-[1.75rem_1fr_auto] items-center gap-3 rounded-md border px-3 py-2 text-sm',
-                  isMe
-                    ? 'border-accent/50 bg-accent-soft text-ink'
-                    : 'border-border bg-surface text-ink',
-                )}
-              >
-                <span className="figure text-ink-3">{entry.rank}</span>
-                <span className="truncate">
-                  {entry.displayName}
-                  {isMe && (
-                    <span className="ml-2 text-[13px] text-accent">· {STR.challenge.myRow}</span>
-                  )}
-                </span>
-                <span className="figure text-[13px] text-ink-2">
-                  {entry.correct}/{entry.correct + entry.errors} ·{' '}
-                  {formatTime(entry.timeSpentSeconds)}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </CardContent>
+      <CardContent className="flex flex-col gap-3">{children}</CardContent>
     </Card>
+  );
+}
+
+
+function LeaderboardPanel({
+  entries,
+  error,
+  myUserId,
+  onRetry,
+}: {
+  entries: LeaderboardEntry[] | undefined;
+  
+  error?: boolean;
+  myUserId: string | undefined;
+  
+  onRetry: () => void;
+}) {
+  if (error) {
+    return (
+      <LeaderboardCard>
+        <p role="alert" className="text-sm text-miss">
+          {STR.challenge.leaderboardError}
+        </p>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry} className="self-start">
+          {STR.common.retry}
+        </Button>
+      </LeaderboardCard>
+    );
+  }
+
+  if (entries === undefined) {
+    return (
+      <LeaderboardCard>
+        <p className="text-sm text-ink-2">{STR.common.loading}</p>
+      </LeaderboardCard>
+    );
+  }
+
+  if (entries.length === 0) {
+    return (
+      <LeaderboardCard>
+        <p className="text-sm text-ink-2">{STR.challenge.noResults}</p>
+      </LeaderboardCard>
+    );
+  }
+
+  return (
+    <LeaderboardCard>
+      <p className="text-[13px] text-ink-3">{STR.challenge.leaderboardHint}</p>
+      <ol aria-label={STR.challenge.leaderboardTitle} className="flex flex-col gap-1.5">
+        {entries.map((entry) => {
+          const isMe = entry.userId === myUserId;
+          return (
+            <li
+              key={entry.userId}
+              className={cn(
+                'flex flex-col gap-0.5 rounded-md border px-3 py-2',
+                isMe
+                  ? 'border-accent/50 bg-accent-soft text-ink'
+                  : 'border-border bg-surface text-ink',
+              )}
+            >
+              
+              <span className="flex min-w-0 items-baseline gap-2 text-sm">
+                <span className="figure shrink-0 text-[13px] text-ink-3">{entry.rank}</span>
+                <span className="truncate">{entry.displayName}</span>
+                {isMe && (
+                  <span className="ml-auto shrink-0 text-[13px] text-accent">
+                    {STR.challenge.myRow}
+                  </span>
+                )}
+              </span>
+              
+              <span className="figure text-[13px] text-ink-3">
+                {STR.challenge.runSolved} {entry.correct} {STR.challenge.outOf}{' '}
+                {entry.correct + entry.errors}
+                <span aria-hidden="true"> · </span>
+                {STR.challenge.runErrors} {entry.errors}
+                <span aria-hidden="true"> · </span>
+                {STR.challenge.timeText} {formatTime(entry.timeSpentSeconds)}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </LeaderboardCard>
   );
 }
 
@@ -151,6 +159,7 @@ function ReadyPanel({
   onStart,
   leaderboard,
   leaderboardError,
+  onRetryLeaderboard,
   myUserId,
 }: {
   count: number;
@@ -158,25 +167,34 @@ function ReadyPanel({
   onStart: () => void;
   leaderboard: LeaderboardEntry[] | undefined;
   leaderboardError: boolean;
+  onRetryLeaderboard: () => void;
   myUserId: string | undefined;
 }) {
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <Card className="max-w-lg">
+      
+      <Card className="w-full">
         
-        <CardContent className="flex flex-col gap-5 pt-5">
-          <div className="flex flex-wrap gap-x-8 gap-y-4">
+        <CardContent className="flex flex-col gap-6 pt-5">
+          <div className="flex flex-wrap items-baseline gap-x-10 gap-y-4">
             <Figure value={count} label={pluralForm(count, STR.challenge.puzzleCount)} size="lg" />
             <Figure value={formatTime(timeLimit)} label={STR.challenge.limit} size="lg" />
           </div>
           
           <p className="max-w-[68ch] text-sm text-ink-2">{challengeRules()}</p>
-          <Button type="button" onClick={onStart} className="self-start">
+          
+          <Button type="button" size="lg" onClick={onStart} className="self-start">
             {STR.challenge.start}
+            <ArrowRight aria-hidden="true" />
           </Button>
         </CardContent>
       </Card>
-      <LeaderboardPanel entries={leaderboard} error={leaderboardError} myUserId={myUserId} />
+      <LeaderboardPanel
+        entries={leaderboard}
+        error={leaderboardError}
+        myUserId={myUserId}
+        onRetry={onRetryLeaderboard}
+      />
     </div>
   );
 }
@@ -575,6 +593,7 @@ function FinishedPanel({
   onRetry,
   leaderboard,
   leaderboardError,
+  onRetryLeaderboard,
   myUserId,
   containerRef,
 }: {
@@ -588,6 +607,7 @@ function FinishedPanel({
   onRetry: () => void;
   leaderboard: LeaderboardEntry[] | undefined;
   leaderboardError: boolean;
+  onRetryLeaderboard: () => void;
   myUserId: string | undefined;
   containerRef: RefObject<HTMLDivElement | null>;
 }) {
@@ -597,7 +617,8 @@ function FinishedPanel({
       tabIndex={-1}
       className="grid grid-cols-1 items-start gap-6 outline-none lg:grid-cols-[minmax(0,1fr)_340px]"
     >
-      <Card className="max-w-lg">
+      
+      <Card className="w-full">
         <CardHeader>
           <CardTitle>{STR.challenge.finishTitle}</CardTitle>
         </CardHeader>
@@ -644,7 +665,12 @@ function FinishedPanel({
           {results.length > 0 && <ChallengeReview results={results} />}
         </CardContent>
       </Card>
-      <LeaderboardPanel entries={leaderboard} error={leaderboardError} myUserId={myUserId} />
+      <LeaderboardPanel
+        entries={leaderboard}
+        error={leaderboardError}
+        myUserId={myUserId}
+        onRetry={onRetryLeaderboard}
+      />
     </div>
   );
 }
@@ -694,9 +720,15 @@ function ChallengeBody() {
     return (
       <div className="flex flex-col gap-6">
         <ChallengeHeader />
-        <p role="alert" className="max-w-xl text-sm text-miss">
-          {STR.challenge.error}
-        </p>
+        <div className="flex flex-col items-start gap-4">
+          
+          <p role="alert" className="max-w-xl text-sm text-miss">
+            {STR.challenge.error}
+          </p>
+          <Button type="button" variant="outline" size="sm" onClick={challenge.reload}>
+            {STR.common.retry}
+          </Button>
+        </div>
       </div>
     );
   }
@@ -723,6 +755,7 @@ function ChallengeBody() {
           onStart={challenge.start}
           leaderboard={leaderboard.data}
           leaderboardError={leaderboard.isError}
+          onRetryLeaderboard={leaderboard.refetch}
           myUserId={userId}
         />
       </div>
@@ -766,6 +799,7 @@ function ChallengeBody() {
           onRetry={challenge.retrySubmit}
           leaderboard={leaderboard.data}
           leaderboardError={leaderboard.isError}
+          onRetryLeaderboard={leaderboard.refetch}
           myUserId={userId}
         />
       </div>
