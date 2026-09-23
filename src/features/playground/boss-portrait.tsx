@@ -203,16 +203,7 @@ function Badge({ badge }: { badge: BossLook['badge'] }) {
 }
 
 
-export function BossPortrait({
-  boss,
-  muted = false,
-  className,
-}: {
-  boss: BossProfile;
-  
-  muted?: boolean;
-  className?: string;
-}) {
+export function BossPortrait({ boss, className }: { boss: BossProfile; className?: string }) {
   const { Shape, scale } = BODY[boss.look.piece];
   return (
     <svg
@@ -221,8 +212,7 @@ export function BossPortrait({
       focusable="false"
       data-portrait={boss.id}
       data-piece={boss.look.piece}
-      data-muted={muted ? 'true' : 'false'}
-      className={cn('size-20 shrink-0', muted && 'opacity-45', className)}
+      className={cn('size-20 shrink-0', className)}
     >
       <circle cx="60" cy="60" r="56" className="fill-surface-2 stroke-border" strokeWidth="1.5" />
       

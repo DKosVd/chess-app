@@ -17,9 +17,8 @@ import { NEUTRAL_TONE_CLASS, VERDICT_TONE_CLASS } from '@/ui/tone';
 import { BossPortrait } from './boss-portrait';
 import { bossHref, PLAYGROUND_HREF, START_FEN } from './constants';
 import { fightPgnOf } from './fight-record';
-import { nextBoss, type BossProfile } from './boss-profile';
+import { eloLabel, nextBoss, type BossProfile } from './boss-profile';
 import type { FightOutcome, FightReason } from './outcome';
-import { eloLabel } from './use-playground-hub';
 import { searchProblem, usePlaygroundFight, type PlaygroundFight } from './use-playground-fight';
 
 
@@ -34,9 +33,7 @@ function BossHeader({ boss }: { boss: BossProfile }) {
         <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
           {texts.name}
         </h1>
-        <p className="figure text-[13px] text-ink-3" title={STR.playground.footnote}>
-          {eloLabel(boss)}
-        </p>
+        <p className="figure text-[13px] text-ink-2">{eloLabel(boss)}</p>
         <p className="text-[13px] text-ink-2">{texts.challenge}</p>
       </div>
     </div>
@@ -90,19 +87,23 @@ function BossStatus({ fight }: { fight: PlaygroundFight }) {
     );
   }
 
-  if (fight.search.status !== 'searching') return null;
+  
+  
+  if (fight.phase !== 'fight' || fight.turn === fight.side) return null;
 
   return (
     <p role="status" className="text-[13px] text-ink-2">
       {STR.playground.thinking}
-      {fight.search.depth > 0 ? (
-        <>
-          {' · '}
-          <span className="figure">{STR.playground.thinkingDepth} </span>
-          <span className="figure tabular-nums text-ink">{fight.search.depth}</span>
-        </>
-      ) : null}
-      <span aria-hidden="true">…</span>
+      <span aria-hidden="true">
+        {fight.search.depth > 0 ? (
+          <>
+            {' · '}
+            <span className="figure">{STR.playground.thinkingDepth} </span>
+            <span className="figure tabular-nums text-ink">{fight.search.depth}</span>
+          </>
+        ) : null}
+        …
+      </span>
     </p>
   );
 }
@@ -135,7 +136,6 @@ function verdictText(outcome: FightOutcome): { headline: string; reason: string 
 
 
 function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () => void }) {
-  const [, navigate] = useLocation();
   if (!fight.outcome) return null;
 
   const { headline, reason } = verdictText(fight.outcome);
@@ -183,15 +183,6 @@ function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () =
       </div>
       
       {pgn ? <AnalyzeButton fen={fight.fen} pgn={pgn} className="self-start" /> : null}
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="self-start text-ink-2"
-        onClick={() => navigate(PLAYGROUND_HREF)}
-      >
-        {STR.playground.toLadderCta}
-      </Button>
     </div>
   );
 }
@@ -212,22 +203,45 @@ function FightActions({ fight }: { fight: PlaygroundFight }) {
         <Undo2 aria-hidden="true" />
         {STR.playground.undoCta}
       </Button>
-      <p className="text-[13px] text-ink-3" title={STR.playground.undoHint}>
-        {fight.boss.undoAllowed
-          ? fight.undoLeft > 0
-            ? STR.playground.undoHint
-            : STR.playground.undoUsed
-          : STR.playground.megaNoUndo}
+      <p className="text-[13px] text-ink-2">
+        {!fight.boss.undoAllowed
+          ? STR.playground.megaNoUndo
+          : fight.undone
+            ? STR.playground.undoUsed
+            : fight.undoLeft > 0
+              ? STR.playground.undoHint
+              : STR.playground.undoNothing}
       </p>
-      <Button
-        type="button"
-        variant="outline"
-        className="border-miss/35 text-miss hover:bg-miss/10 hover:text-miss"
-        onClick={fight.surrender}
-      >
-        <Flag aria-hidden="true" />
-        {STR.playground.surrenderCta}
-      </Button>
+      {fight.surrenderAsking ? (
+        <div className="flex flex-col gap-2">
+          <p role="status" className="text-[13px] font-medium text-ink-2">
+            {STR.playground.surrenderAsk}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="border-miss/35 text-miss hover:bg-miss/10 hover:text-miss"
+              onClick={fight.surrender}
+            >
+              {STR.playground.surrenderConfirm}
+            </Button>
+            <Button type="button" variant="ghost" onClick={fight.cancelSurrender}>
+              {STR.playground.surrenderCancel}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          className="border-miss/35 text-miss hover:bg-miss/10 hover:text-miss"
+          onClick={fight.askSurrender}
+        >
+          <Flag aria-hidden="true" />
+          {STR.playground.surrenderCta}
+        </Button>
+      )}
     </div>
   );
 }
@@ -266,24 +280,29 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
       }
       panel={
         <>
-          <GameHistoryNav
-            canPrev={history.canPrev}
-            canNext={history.canNext}
-            onStart={history.toStart}
-            onPrev={history.toPrev}
-            onNext={history.toNext}
-            onEnd={history.toEnd}
-          />
-          <MoveList
-            tokens={history.tokens}
-            currentId={history.currentId}
-            onJump={history.jumpTo}
-            empty={STR.gameHistory.empty}
-          />
-          {history.viewing ? (
-            <p role="status" className="text-[13px] text-hint">
-              {STR.playground.viewingHint}
-            </p>
+          
+          {fight.phase !== 'choose' ? (
+            <>
+              <GameHistoryNav
+                canPrev={history.canPrev}
+                canNext={history.canNext}
+                onStart={history.toStart}
+                onPrev={history.toPrev}
+                onNext={history.toNext}
+                onEnd={history.toEnd}
+              />
+              <MoveList
+                tokens={history.tokens}
+                currentId={history.currentId}
+                onJump={history.jumpTo}
+                empty={STR.gameHistory.empty}
+              />
+              {history.viewing ? (
+                <p role="status" className="text-[13px] text-hint">
+                  {STR.playground.viewingHint}
+                </p>
+              ) : null}
+            </>
           ) : null}
           {fight.phase === 'choose' ? <SideChoice onChoose={fight.chooseSide} /> : null}
           <BossStatus fight={fight} />

@@ -31,17 +31,4 @@ describe('Портрет босса', () => {
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
     expect(svg?.querySelector('title')).toBeNull();
   });
-
-  it('закрытый босс приглушён, открытый — нет', () => {
-    
-    const boss = BOSSES[1]!;
-
-    
-    const open = render(<BossPortrait boss={boss} />);
-    const locked = render(<BossPortrait boss={boss} muted />);
-
-    
-    expect(open.container.querySelector('svg')?.dataset.muted).toBe('false');
-    expect(locked.container.querySelector('svg')?.dataset.muted).toBe('true');
-  });
 });

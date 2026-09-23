@@ -7,7 +7,8 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { BossPortrait } from './boss-portrait';
 import { bossHref } from './constants';
-import { usePlaygroundHub, eloLabel, type BossEntry } from './use-playground-hub';
+import { eloLabel } from './boss-profile';
+import { usePlaygroundHub, type BossEntry } from './use-playground-hub';
 
 
 
@@ -21,25 +22,31 @@ function BossCard({ entry }: { entry: BossEntry }) {
   const { boss, taunt, href } = entry;
 
   return (
-    <li
-      data-boss={boss.id}
-      className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-border bg-surface-2 px-4 py-3"
-    >
-      <BossPortrait boss={boss} />
-      <div className="flex min-w-[12rem] flex-1 flex-col gap-1">
-        <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[15px] leading-tight font-semibold text-ink">
-            {STR.playground.bosses[boss.id].name}
-          </span>
-          <span className="figure text-[13px] text-ink-3" title={STR.playground.footnote}>
-            {eloLabel(boss)}
-          </span>
-        </p>
-        <p className="max-w-[52ch] text-[13px] text-ink-2">{taunt}</p>
-      </div>
-      <Link href={href} className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}>
-        <Play aria-hidden="true" />
-        {STR.playground.playCta}
+    <li>
+      <Link
+        href={href}
+        data-boss={boss.id}
+        className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-border bg-surface-2 px-4 py-3 transition-colors hover:border-border-strong hover:bg-surface-3"
+      >
+        <BossPortrait boss={boss} />
+        <div className="flex min-w-48 flex-1 flex-col gap-1">
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="text-[15px] leading-tight font-semibold text-ink">
+              {STR.playground.bosses[boss.id].name}
+            </span>
+            <span className="figure text-[13px] text-ink-2">{eloLabel(boss)}</span>
+          </p>
+          <p className="max-w-[52ch] text-[13px] text-ink-2">{taunt}</p>
+        </div>
+        <span
+          className={cn(
+            buttonVariants({ variant: 'secondary', size: 'sm' }),
+            'pointer-events-none',
+          )}
+        >
+          <Play aria-hidden="true" />
+          {STR.playground.playCta}
+        </span>
       </Link>
     </li>
   );
@@ -66,10 +73,13 @@ function BossList({ entries }: { entries: BossEntry[] }) {
 
 function ResumeFight({
   bossName,
+  moves,
   href,
   onDrop,
 }: {
   bossName: string;
+  
+  moves: number;
   href: string;
   onDrop: () => void;
 }) {
@@ -78,7 +88,7 @@ function ResumeFight({
       <CardHeader>
         <CardTitle>{STR.playground.resumeTitle}</CardTitle>
         <CardDescription>
-          {bossName}. {STR.playground.resumeHint}
+          {bossName} · {STR.playground.resumeMoves}: {moves}. {STR.playground.resumeHint}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -105,12 +115,13 @@ function PlaygroundBody() {
       {hub.fight && hub.fightBoss ? (
         <ResumeFight
           bossName={STR.playground.bosses[hub.fightBoss.id].name}
+          moves={hub.fight.moves.length}
           href={bossHref(hub.fightBoss.id)}
           onDrop={hub.dropFight}
         />
       ) : null}
       <BossList entries={hub.entries} />
-      <p className="text-[13px] text-ink-3">{STR.playground.footnote}</p>
+      <p className="text-[13px] text-ink-2">{STR.playground.footnote}</p>
     </div>
   );
 }

@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { START_FEN } from './constants';
-import {
-  fightPgnOf,
-  moveUciOf,
-  resumeMovesOf,
-  resumeSideOf,
-  snapshotOf,
-  uciLineOf,
-} from './fight-record';
+import { fightPgnOf, moveUciOf, resumeFightFor, snapshotOf, uciLineOf } from './fight-record';
 import type { FightSnapshot } from './fight-store';
 
 
@@ -56,12 +49,25 @@ describe('Снимок боя', () => {
     const fight: FightSnapshot = { bossId: 'cyclop-22', side: 'w', moves: ['e2e4'], undone: false };
 
     
-    expect(resumeMovesOf(fight, 'cyclop-22')).toEqual(['e2e4']);
-    expect(resumeSideOf(fight, 'cyclop-22')).toBe('w');
-    expect(resumeMovesOf(fight, 'gosha-gambit')).toEqual([]);
-    expect(resumeSideOf(fight, 'gosha-gambit')).toBeNull();
-    expect(resumeMovesOf(null, 'cyclop-22')).toEqual([]);
-    expect(resumeSideOf(null, 'cyclop-22')).toBeNull();
+    expect(resumeFightFor(fight, 'cyclop-22')).toEqual({
+      side: 'w',
+      moves: ['e2e4'],
+      undone: false,
+    });
+    expect(resumeFightFor(fight, 'gosha-gambit')).toEqual({ side: null, moves: [], undone: false });
+    expect(resumeFightFor(null, 'cyclop-22')).toEqual({ side: null, moves: [], undone: false });
+  });
+
+  it('линия продолжения копируется: правка записи не меняет бой', () => {
+    
+    const fight: FightSnapshot = { bossId: 'cyclop-22', side: 'b', moves: ['e2e4'], undone: true };
+
+    
+    const resume = resumeFightFor(fight, 'cyclop-22');
+    resume.moves.push('e7e5');
+
+    
+    expect(fight.moves).toEqual(['e2e4']);
   });
 });
 

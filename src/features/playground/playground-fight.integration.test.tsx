@@ -160,6 +160,24 @@ describe('Площадка: бой с боссом', () => {
     expect(screen.getByText(STR.playground.bosses['gosha-gambit'].resign)).toBeInTheDocument();
   });
 
+  it('ход назад выключен, пока не сделан свой ход, и объясняет почему', async () => {
+    
+    bossPlays();
+    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
+    await chooseWhite();
+
+    
+    expect(screen.getByRole('button', { name: STR.playground.undoCta })).toBeDisabled();
+    expect(screen.getByText(STR.playground.undoNothing)).toBeInTheDocument();
+
+    
+    await playAndWaitForBoss('e2', 'e4', 0);
+
+    
+    expect(screen.getByRole('button', { name: STR.playground.undoCta })).toBeEnabled();
+    expect(screen.getByText(STR.playground.undoHint)).toBeInTheDocument();
+  });
+
   it('ход назад откатывает пару ходов и тратится один раз', async () => {
     
     bossPlays();
@@ -186,6 +204,7 @@ describe('Площадка: бой с боссом', () => {
 
     
     await userEvent.click(screen.getByRole('button', { name: STR.playground.surrenderCta }));
+    await userEvent.click(screen.getByRole('button', { name: STR.playground.surrenderConfirm }));
 
     
     expect(await screen.findByText(STR.playground.surrenderText)).toBeInTheDocument();

@@ -73,8 +73,11 @@ export function useBossSearch({
       onProgress: (evaluation) => {
         if (!alive) return;
         
+        
         setState((prev) =>
-          prev.status === 'searching' ? { ...prev, depth: evaluation.depth } : prev,
+          prev.status === 'searching' && prev.depth !== evaluation.depth
+            ? { ...prev, depth: evaluation.depth }
+            : prev,
         );
       },
     });

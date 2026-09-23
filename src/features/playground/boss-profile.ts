@@ -1,4 +1,5 @@
 import type { EngineLimit } from '@/features/engine/uci';
+import { STR } from '@/ui/strings';
 import { MEGA_DEPTH, MEGA_ORDER, MEGA_THINK_SECONDS } from './constants';
 
 
@@ -232,4 +233,9 @@ export function isMegaBoss(boss: BossProfile): boolean {
 
 export function nextBoss(boss: BossProfile): BossProfile | null {
   return BOSSES.find((candidate) => candidate.order === boss.order + 1) ?? null;
+}
+
+
+export function eloLabel(boss: BossProfile): string {
+  return isMegaBoss(boss) ? STR.playground.megaElo : `${STR.playground.eloPrefix}${boss.elo}`;
 }

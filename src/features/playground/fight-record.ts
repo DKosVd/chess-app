@@ -44,13 +44,12 @@ export function snapshotOf(
 }
 
 
-export function resumeMovesOf(fight: FightSnapshot | null, bossId: BossId): string[] {
-  return fight && fight.bossId === bossId ? [...fight.moves] : [];
-}
-
-
-export function resumeSideOf(fight: FightSnapshot | null, bossId: BossId): Side | null {
-  return fight && fight.bossId === bossId ? fight.side : null;
+export function resumeFightFor(
+  fight: FightSnapshot | null,
+  bossId: BossId,
+): { side: Side | null; moves: string[]; undone: boolean } {
+  if (!fight || fight.bossId !== bossId) return { side: null, moves: [], undone: false };
+  return { side: fight.side, moves: [...fight.moves], undone: fight.undone };
 }
 
 

@@ -8,8 +8,8 @@ import type { MoveRecord } from '@/features/session/position-solver';
 import type { BossProfile } from './boss-profile';
 import { bossResigns, thinkDelayMs } from './boss-move';
 import { BOSS_THINK_MIN_MS, START_FEN, UNDO_LIMIT } from './constants';
-import { moveUciOf, resumeMovesOf, resumeSideOf, snapshotOf, uciLineOf } from './fight-record';
-import { useUnfinishedFight } from './fight-store';
+import { moveUciOf, resumeFightFor, snapshotOf, uciLineOf } from './fight-record';
+import { useFightStore } from './fight-store';
 import { outcomeOfLine, resignOutcome, type FightOutcome } from './outcome';
 import { useBossSearch, type BossSearch } from './use-boss-search';
 
@@ -40,8 +40,14 @@ export interface PlaygroundFight {
   flip: BoardFlipState;
   
   undoLeft: number;
+  
+  undone: boolean;
+  
+  surrenderAsking: boolean;
   chooseSide: (choice: SideChoice) => void;
   undo: () => void;
+  askSurrender: () => void;
+  cancelSurrender: () => void;
   surrender: () => void;
   
   restart: () => void;
@@ -63,18 +69,19 @@ export function searchProblem(search: BossSearch): BossSearchProblem | null {
 }
 
 export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
-  const { fight, setFight } = useUnfinishedFight();
+  
+  const setFight = useFightStore((state) => state.setFight);
 
   
-  const [initial] = useState(() => ({
-    side: resumeSideOf(fight, boss.id),
-    moves: resumeMovesOf(fight, boss.id),
-    undone: fight?.bossId === boss.id ? fight.undone : false,
-  }));
+  const [initial] = useState(() => {
+    const resume = resumeFightFor(useFightStore.getState().fight, boss.id);
+    return resume;
+  });
 
   const [side, setSide] = useState<Side | null>(initial.side);
   const [outcome, setOutcome] = useState<FightOutcome | null>(null);
   const [undone, setUndone] = useState(initial.undone);
+  const [surrenderAsking, setSurrenderAsking] = useState(false);
   const game = useChessGame(START_FEN, initial.moves);
   const flip = useBoardFlip();
 
@@ -90,11 +97,16 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
   const search = useBossSearch({ fen: game.fen, boss, enabled: bossTurn });
 
   
-  const finish = useCallback((result: FightOutcome) => {
-    if (finishedRef.current) return;
-    finishedRef.current = true;
-    setOutcome(result);
-  }, []);
+  const finish = useCallback(
+    (result: FightOutcome) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      setOutcome(result);
+      
+      setFight(null);
+    },
+    [setFight],
+  );
 
   
   const persist = useCallback(() => {
@@ -161,21 +173,33 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
   }, [bossTurn, finish, game, persist, search.move, search.score, search.status, side]);
 
   
+  const myPlies = useMemo(
+    () => (side === null ? 0 : game.moveHistory.filter((move) => move.color === side).length),
+    [game.moveHistory, side],
+  );
+
+  
   const undo = useCallback(() => {
     if (!boss.undoAllowed || undoneRef.current || phase !== 'fight' || side === null) return;
     const plies = game.moveHistory.length;
-    if (plies === 0) return;
+    
+    if (myPlies === 0 || plies === 0) return;
     game.cancelSequence();
     const back = Math.min(plies, game.turn === side ? 2 : 1);
     for (let index = 0; index < back; index += 1) game.revert();
     undoneRef.current = true;
     setUndone(true);
     persist();
-  }, [boss.undoAllowed, game, persist, phase, side]);
+  }, [boss.undoAllowed, game, myPlies, persist, phase, side]);
+
+  
+  const askSurrender = useCallback(() => setSurrenderAsking(true), []);
+  const cancelSurrender = useCallback(() => setSurrenderAsking(false), []);
 
   
   const surrender = useCallback(() => {
     if (phase !== 'fight') return;
+    setSurrenderAsking(false);
     finish({ kind: 'loss', reason: 'resign' });
   }, [finish, phase]);
 
@@ -188,6 +212,7 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     searchStartedRef.current = 0;
     setUndone(false);
     setOutcome(null);
+    setSurrenderAsking(false);
     setSide(null);
     game.setPosition(START_FEN);
   }, [game, setFight]);
@@ -219,9 +244,13 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     search,
     input,
     flip,
-    undoLeft: boss.undoAllowed && !undone && phase === 'fight' ? UNDO_LIMIT : 0,
+    undoLeft: boss.undoAllowed && !undone && phase === 'fight' && myPlies > 0 ? UNDO_LIMIT : 0,
+    undone,
+    surrenderAsking,
     chooseSide,
     undo,
+    askSurrender,
+    cancelSurrender,
     surrender,
     restart,
   };

@@ -55,10 +55,11 @@ describe('Площадка: список боссов', () => {
     
     for (const boss of BOSSES) {
       const card = bossCard(boss.id);
-      expect(within(card).getByRole('link')).toHaveAttribute('href', bossHref(boss.id));
+      expect(card).toHaveAttribute('href', bossHref(boss.id));
       expect(within(card).getByText(STR.playground.bosses[boss.id].name)).toBeInTheDocument();
       
       expect(within(card).getByText(STR.playground.bosses[boss.id].challenge)).toBeInTheDocument();
+      expect(within(card).getByText(STR.playground.playCta)).toBeInTheDocument();
     }
   });
 
