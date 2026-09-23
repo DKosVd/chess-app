@@ -43,7 +43,7 @@ describe('Каркас: падение страницы', () => {
 
     
     expect(screen.getByRole('link', { name: STR.nav.home })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.nav.trainingRoom })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.nav.trainingRoom })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.shell.profile })).toBeInTheDocument();
   });
 });

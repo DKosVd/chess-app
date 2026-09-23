@@ -68,10 +68,10 @@ function runHeaderRating(expected: number): void {
 describe('Пазлы: хаб тренинг-рума', () => {
   it('в выборе показывает рейтинг пазлов из профиля и ссылки на оба угла', async () => {
     
-    await renderApp(ROUTES.trainingRoom);
+    await renderApp(ROUTES.trainPuzzles);
 
     
-    expect(await screen.findByText(STR.puzzles.title)).toBeInTheDocument();
+    expect(await screen.findByText(STR.puzzles.lead)).toBeInTheDocument();
     await pickRating(START_RATING);
     expect(angleLink(MIX)).toHaveAttribute('href', puzzleRunHref('mix'));
     expect(angleLink(ENDGAME)).toHaveAttribute('href', puzzleRunHref('endgame'));
@@ -83,8 +83,9 @@ describe('Пазлы: хаб тренинг-рума', () => {
   it('витрина мотивов ищет по-русски и уводит на прогон выбранного мотива', async () => {
     
     const user = userEvent.setup();
-    await renderApp(ROUTES.trainingRoom);
-    await screen.findByText(STR.puzzles.title);
+    await renderApp(ROUTES.trainPuzzles);
+    
+    await screen.findByText(STR.puzzles.lead);
 
     
     await user.click(screen.getByText(STR.puzzles.motifsOpen));
@@ -106,8 +107,9 @@ describe('Пазлы: хаб тренинг-рума', () => {
   it('старт угла уводит на отдельную страницу прогона', async () => {
     
     const user = userEvent.setup();
-    await renderApp(ROUTES.trainingRoom);
-    await screen.findByText(STR.puzzles.title);
+    await renderApp(ROUTES.trainPuzzles);
+    
+    await screen.findByText(STR.puzzles.lead);
 
     
     await user.click(angleLink(MIX));
@@ -252,7 +254,7 @@ describe('Пазлы: страница прогона', () => {
 
     
     await user.click(screen.getByRole('link', { name: PICK }));
-    expect(window.location.pathname).toBe(ROUTES.trainingRoom);
+    expect(window.location.pathname).toBe(ROUTES.trainPuzzles);
     await pickRating(1512);
   });
 
@@ -300,7 +302,7 @@ describe('Пазлы: страница прогона', () => {
     await user.click(screen.getByRole('button', { name: PICK }));
 
     
-    await waitFor(() => expect(window.location.pathname).toBe(ROUTES.trainingRoom));
+    await waitFor(() => expect(window.location.pathname).toBe(ROUTES.trainPuzzles));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(completes.current).toHaveLength(0);
     await pickRating(START_RATING);
@@ -424,7 +426,7 @@ describe('Пазлы: страница прогона', () => {
     
     expect(await screen.findByText(STR.puzzles.emptyPool)).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: PICK }));
-    expect(window.location.pathname).toBe(ROUTES.trainingRoom);
+    expect(window.location.pathname).toBe(ROUTES.trainPuzzles);
     await pickRating(1488);
   });
 });

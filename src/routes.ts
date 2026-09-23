@@ -6,6 +6,10 @@ export const ROUTES = {
   onboardingFree: '/onboarding/free',
   trainingRoom: '/training-room',
   
+  trainDrills: '/training-room/drills',
+  trainPuzzles: '/training-room/puzzles',
+  trainPick: '/training-room/pick',
+  
   analysis: '/analysis',
   drillKind: '/drills/:kind',
   drillRun: '/drills/:kind/run',

@@ -1,12 +1,16 @@
 import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId } from '@/features/access/constants';
+import type { NavChildEntry } from '@/features/access/access';
 import type { ChromeKind } from '@/features/shell/chrome';
 import { ROUTES } from '@/routes';
 import {
   Activity,
   CreditCard,
+  Dumbbell,
   Home,
   Library,
+  ListChecks,
+  Puzzle,
   RotateCcw,
   Search,
   Settings,
@@ -27,7 +31,13 @@ export interface AppRouteEntry {
   
   chrome?: ChromeKind;
   
-  nav?: { id: AppNavId; label: string; icon: LucideIcon };
+  nav?: {
+    id: AppNavId;
+    label: string;
+    icon: LucideIcon;
+    
+    children?: readonly NavChildEntry[];
+  };
 }
 
 const HomePage = lazy(() => import('@/pages/home-page').then((m) => ({ default: m.HomePage })));
@@ -40,6 +50,15 @@ const OnboardingPage = lazy(() =>
 );
 const TrainingRoomPage = lazy(() =>
   import('@/pages/training-room-page').then((m) => ({ default: m.TrainingRoomPage })),
+);
+const TrainingDrillsPage = lazy(() =>
+  import('@/pages/training-drills-page').then((m) => ({ default: m.TrainingDrillsPage })),
+);
+const TrainingPuzzlesPage = lazy(() =>
+  import('@/pages/training-puzzles-page').then((m) => ({ default: m.TrainingPuzzlesPage })),
+);
+const TrainingPickPage = lazy(() =>
+  import('@/pages/training-pick-page').then((m) => ({ default: m.TrainingPickPage })),
 );
 const AnalysisPage = lazy(() =>
   import('@/pages/analysis-page').then((m) => ({ default: m.AnalysisPage })),
@@ -102,8 +121,56 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: TrainingRoomPage,
     layout: 'auth',
     feature: 'training',
+    nav: {
+      id: 'training',
+      label: STR.nav.trainingRoom,
+      icon: Target,
+      
+      children: [
+        {
+          id: 'trainDrills',
+          href: ROUTES.trainDrills,
+          label: STR.nav.trainDrills,
+          icon: Dumbbell,
+          feature: 'drills',
+        },
+        {
+          id: 'trainPuzzles',
+          href: ROUTES.trainPuzzles,
+          label: STR.nav.trainPuzzles,
+          icon: Puzzle,
+          feature: 'puzzles',
+        },
+        {
+          id: 'trainPick',
+          href: ROUTES.trainPick,
+          label: STR.nav.trainPick,
+          icon: ListChecks,
+          
+          feature: 'training',
+        },
+      ],
+    },
+  },
+  {
+    path: ROUTES.trainDrills,
+    Component: TrainingDrillsPage,
+    layout: 'auth',
+    feature: 'drills',
+  },
+  {
+    path: ROUTES.trainPuzzles,
+    Component: TrainingPuzzlesPage,
+    layout: 'auth',
+    feature: 'puzzles',
+  },
+  {
+    path: ROUTES.trainPick,
+    Component: TrainingPickPage,
+    layout: 'auth',
+    feature: 'training',
+    
     chrome: 'board',
-    nav: { id: 'training', label: STR.nav.trainingRoom, icon: Target },
   },
   {
     path: ROUTES.analysis,

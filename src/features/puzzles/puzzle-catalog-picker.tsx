@@ -1,6 +1,6 @@
+import { ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import type { PuzzleCatalogEntry } from '@/api/puzzles';
-import { buttonVariants } from '@/components/ui/button';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -15,19 +15,32 @@ const TASK_FORMS = {
 };
 
 
-function CatalogChip({ pool, name, count }: { pool: PuzzlePool; name: string; count: number }) {
+function CatalogCard({ pool, name, count }: { pool: PuzzlePool; name: string; count: number }) {
   const tasks = `${count} ${pluralForm(count, TASK_FORMS)}`;
   return (
-    <Link
-      href={puzzleRunHref(pool)}
-      aria-label={`${name}, ${tasks}`}
-      className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5')}
-    >
-      {name}
-      <span aria-hidden="true" className="text-[12px] tabular-nums text-ink-2">
-        {count}
-      </span>
-    </Link>
+    <li className="min-w-0">
+      <Link
+        href={puzzleRunHref(pool)}
+        aria-label={`${name}, ${tasks}`}
+        className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface-2 transition-colors hover:border-border-strong hover:bg-surface-3 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none"
+      >
+        <span aria-hidden="true" className="h-14 w-full border-b border-border bg-surface" />
+        <span className="flex min-w-0 flex-1 flex-col gap-2 p-3">
+          <span className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+            {name}
+          </span>
+          <span className="flex items-center justify-between gap-2">
+            <span className="figure rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">
+              {tasks}
+            </span>
+            <ChevronRight
+              aria-hidden="true"
+              className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
+            />
+          </span>
+        </span>
+      </Link>
+    </li>
   );
 }
 
@@ -47,15 +60,14 @@ function CatalogGroup({
   return (
     <div className="flex flex-col gap-2">
       <p className="text-[13px] font-medium text-ink-2">{title}</p>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
         {entries.map((entry) => (
-          <li key={poolKey({ kind, token: entry.key })}>
-            <CatalogChip
-              pool={{ kind, token: entry.key }}
-              name={nameOf(entry.key)}
-              count={entry.count}
-            />
-          </li>
+          <CatalogCard
+            key={poolKey({ kind, token: entry.key })}
+            pool={{ kind, token: entry.key }}
+            name={nameOf(entry.key)}
+            count={entry.count}
+          />
         ))}
       </ul>
     </div>

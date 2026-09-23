@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { LogOut } from 'lucide-react';
+import { ChevronDown, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sidebar,
@@ -14,7 +15,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { NavItem, NavMetrics } from '@/features/access/constants';
+import type { NavChild, NavItem, NavMetrics } from '@/features/access/constants';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { accountLabel } from '@/features/profile/account-label';
@@ -57,6 +58,8 @@ function AppSidebarNavBody({
   const [location] = useLocation();
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
+  
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
 
   return (
     <SidebarMenu>
@@ -65,47 +68,116 @@ function AppSidebarNavBody({
           item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);
         const metric = metrics?.[item.id];
         const Icon = item.icon;
+        const children = item.children ?? [];
+        const hasChildren = children.length > 0;
+        
+        const open = hasChildren && (toggled[item.id] ?? location.startsWith(item.href));
+        const submenuId = `sidebar-submenu-${item.id}`;
+        const tooltip = metric ? `${item.label} — ${metric.title}: ${metric.value}` : item.label;
+
+        const content = (
+          <>
+            <Icon aria-hidden="true" className="size-4 shrink-0" />
+            {collapsed ? (
+              metric ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 right-1 size-1.5 rounded-full bg-live"
+                />
+              ) : null
+            ) : (
+              <>
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                
+                {metric ? (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'figure rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold',
+                      isActive ? 'bg-surface text-ink' : 'bg-surface-3 text-ink-2',
+                    )}
+                  >
+                    {metric.value}
+                  </span>
+                ) : null}
+                {hasChildren ? (
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      'size-4 shrink-0 text-ink-3 transition-transform',
+                      open && 'rotate-180',
+                    )}
+                  />
+                ) : null}
+              </>
+            )}
+          </>
+        );
 
         return (
           <SidebarMenuItem key={item.id}>
-            <SidebarMenuButton
-              asChild
-              isActive={isActive}
-              
-              tooltip={metric ? `${item.label} — ${metric.title}: ${metric.value}` : item.label}
-            >
-              <Link href={item.href} aria-current={isActive ? 'page' : undefined}>
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
-                {collapsed ? (
-                  metric ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-1 right-1 size-1.5 rounded-full bg-live"
-                    />
-                  ) : null
-                ) : (
-                  <>
-                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    
-                    {metric ? (
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          'figure rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold',
-                          isActive ? 'bg-surface text-ink' : 'bg-surface-3 text-ink-2',
-                        )}
-                      >
-                        {metric.value}
-                      </span>
-                    ) : null}
-                  </>
-                )}
-              </Link>
-            </SidebarMenuButton>
+            {hasChildren && !collapsed ? (
+              <SidebarMenuButton
+                type="button"
+                isActive={isActive}
+                tooltip={tooltip}
+                aria-expanded={open}
+                aria-controls={submenuId}
+                onClick={() => setToggled((prev) => ({ ...prev, [item.id]: !open }))}
+              >
+                {content}
+              </SidebarMenuButton>
+            ) : (
+              <SidebarMenuButton
+                asChild
+                isActive={isActive}
+                
+                tooltip={tooltip}
+              >
+                <Link href={item.href} aria-current={!hasChildren && isActive ? 'page' : undefined}>
+                  {content}
+                </Link>
+              </SidebarMenuButton>
+            )}
+            {hasChildren && !collapsed && open ? (
+              <SidebarNavChildren id={submenuId} items={children} />
+            ) : null}
           </SidebarMenuItem>
         );
       })}
     </SidebarMenu>
+  );
+}
+
+
+function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChild[] }) {
+  const [location] = useLocation();
+
+  return (
+    <ul id={id} className="mt-0.5 mb-1 ml-4 flex flex-col gap-0.5 border-l border-border pl-2">
+      {items.map((child) => {
+        const isActive = location === child.href || location.startsWith(`${child.href}/`);
+        const ChildIcon = child.icon;
+
+        return (
+          <li key={child.id} className="list-none">
+            <Link
+              href={child.href}
+              aria-current={isActive ? 'page' : undefined}
+              className={cn(
+                'flex items-center gap-2 rounded-md py-1.5 pr-2 pl-2 text-[13px] transition-colors',
+                isActive
+                  ? 'bg-surface-2 font-medium text-ink'
+                  : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+              )}
+            >
+              <ChildIcon aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">{child.label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

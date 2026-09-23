@@ -309,7 +309,7 @@ describe('Дриллы: спринт', () => {
 describe('Дриллы: хаб', () => {
   it('показывает четыре вида карточками и открывает прогон по ссылке', async () => {
     
-    await renderApp(ROUTES.trainingRoom);
+    await renderApp(ROUTES.trainDrills);
 
     
     expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
@@ -330,7 +330,7 @@ describe('Дриллы: хаб', () => {
     recordDrillAttempt(PERSONAS.lite.userId, INTUITION_SECOND_ID, { correct: false });
 
     
-    await renderApp(ROUTES.trainingRoom);
+    await renderApp(ROUTES.trainDrills);
     const intuition = (await screen.findByText(STR.drills.kinds.INTUITION)).closest('a');
     const quiet = screen.getByText(STR.drills.kinds.QUIET).closest('a');
 

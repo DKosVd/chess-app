@@ -20,7 +20,7 @@ export function openingLabel(token: string): string {
 export const PUZZLE_ANGLES: readonly PuzzleAngle[] = ['mix', 'endgame'];
 
 
-export const PUZZLES_HUB_HREF = ROUTES.trainingRoom;
+export const PUZZLES_HUB_HREF = ROUTES.trainPuzzles;
 
 
 export function parsePuzzleAngle(value: string | undefined): PuzzleAngle | null {

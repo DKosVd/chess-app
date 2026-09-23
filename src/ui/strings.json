@@ -5,6 +5,9 @@
   "nav": {
     "home": "Главная",
     "trainingRoom": "Тренинг-рум",
+    "trainDrills": "Дриллы",
+    "trainPuzzles": "Пазлы",
+    "trainPick": "Что тренируем",
     "analysis": "Анализ",
     "stats": "Статистика",
     "catalog": "Каталог",
@@ -108,8 +111,7 @@
     }
   },
   "training": {
-    "title": "Тренинг-рум",
-    "stubText": "Сессионный плеер на SolutionTree появится на следующем шаге Фазы 1."
+    "title": "Тренинг-рум"
   },
   "session": {
     "pickTitle": "Что тренируем?",

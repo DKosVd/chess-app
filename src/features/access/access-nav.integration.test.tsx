@@ -41,9 +41,28 @@ describe('Доступ по тирам: навигация', () => {
     
     expect(linkCount(STR.nav.billing)).toBeGreaterThan(0);
     
-    for (const base of [STR.nav.trainingRoom, STR.nav.analysis, STR.nav.catalog, STR.nav.stats]) {
+    for (const base of [STR.nav.analysis, STR.nav.catalog, STR.nav.stats]) {
       expect(linkCount(base)).toBeGreaterThan(0);
     }
+    
+    
+    const group = screen.getByRole('button', { name: STR.nav.trainingRoom });
+    expect(group).toHaveAttribute('aria-expanded', 'false');
+    expect(linkCount(STR.nav.trainDrills)).toBe(0);
+    await userEvent.click(group);
+    expect(group).toHaveAttribute('aria-expanded', 'true');
+    for (const child of [STR.nav.trainDrills, STR.nav.trainPuzzles, STR.nav.trainPick]) {
+      expect(linkCount(child)).toBeGreaterThan(0);
+    }
+  });
+
+  it('адрес раздела без страницы уводит в первый подраздел, а не в пустоту', async () => {
+    
+    await renderApp(ROUTES.trainingRoom);
+
+    
+    await waitFor(() => expect(window.location.pathname).toBe(ROUTES.trainDrills));
+    expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
   });
 
   it('LITE видит ревью и челлендж', async () => {

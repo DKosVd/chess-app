@@ -31,7 +31,7 @@ async function startSession(
   server.use(http.post('/api/v1/training-room', () => HttpResponse.json(session)));
 
   const user = userEvent.setup();
-  await renderApp(ROUTES.trainingRoom);
+  await renderApp(ROUTES.trainPick);
   await screen.findByText(STR.session.pickTitle);
   await user.click(screen.getByRole('button', { name: STR.session.categoryLabels.TACTICS }));
   await user.click(screen.getByRole('button', { name: STR.session.start }));

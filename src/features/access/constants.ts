@@ -44,6 +44,9 @@ export type AccessLimit = keyof typeof LIMITS;
 export type AppNavId =
   | 'home'
   | 'training'
+  | 'trainDrills'
+  | 'trainPuzzles'
+  | 'trainPick'
   | 'analysis'
   | 'catalog'
   | 'review'
@@ -53,12 +56,22 @@ export type AppNavId =
   | 'settings';
 
 
+export interface NavChild {
+  id: AppNavId;
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+
 export interface NavItem {
   id: AppNavId;
   href: string;
   label: string;
   
   icon: LucideIcon;
+  
+  children?: readonly NavChild[];
 }
 
 

@@ -13,7 +13,7 @@ const VOLUME = STR.session.volumeLabel;
 
 
 async function openTraining(as: 'free' | 'lite') {
-  await renderApp(ROUTES.trainingRoom, { as });
+  await renderApp(ROUTES.trainPick, { as });
   await screen.findByText(STR.session.pickTitle);
   await screen.findByRole('button', { name: START });
 }

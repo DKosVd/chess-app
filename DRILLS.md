@@ -338,7 +338,7 @@ Attempt:
 
 | URL | Что | Файл |
 |---|---|---|
-| `/training-room` | витрина типов: 4 ссылки + точность вида | `features/drills/drill-panel.tsx` |
+| `/training-room/drills` | витрина типов: 4 ссылки + точность вида | `features/drills/drill-panel.tsx` |
 | `/drills/:kind` | экран типа: «что это / как играем / что тренируем», режим, настройки режима, «Начать» | `pages/drill-kind-page.tsx` |
 | `/drills/:kind/run?drillMode=single\|storm` | прогон | `pages/drill-run-page.tsx` → `features/drills/drill-runner.tsx` |
 

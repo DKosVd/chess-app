@@ -7,6 +7,7 @@ import {
   type AccessFeature,
   type AccessLimit,
   type AppNavId,
+  type NavChild,
   type NavItem,
 } from './constants';
 
@@ -89,7 +90,22 @@ export function isRouteAllowed(
  export interface NavEntry {
   path: string;
   feature?: AccessFeature;
-  nav?: { id: AppNavId; label: string; icon: LucideIcon };
+  nav?: {
+    id: AppNavId;
+    label: string;
+    icon: LucideIcon;
+    
+    children?: readonly NavChildEntry[];
+  };
+}
+
+
+export interface NavChildEntry {
+  id: AppNavId;
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  feature?: AccessFeature;
 }
 
 
@@ -99,10 +115,29 @@ export function navItemsOf<T extends NavEntry>(
 ): NavItem[] {
   return entries
     .filter((entry) => entry.nav && (!entry.feature || canAccess(entry.feature)))
-    .map((entry) => ({
-      id: entry.nav!.id,
-      href: entry.path,
-      label: entry.nav!.label,
-      icon: entry.nav!.icon,
+    .map((entry) => {
+      const children = navChildrenOf(entry.nav?.children, canAccess);
+      return {
+        id: entry.nav!.id,
+        href: entry.path,
+        label: entry.nav!.label,
+        icon: entry.nav!.icon,
+        ...(children.length > 0 ? { children } : null),
+      };
+    });
+}
+
+
+function navChildrenOf(
+  children: readonly NavChildEntry[] | undefined,
+  canAccess: (feature: AccessFeature) => boolean,
+): NavChild[] {
+  return (children ?? [])
+    .filter((child) => !child.feature || canAccess(child.feature))
+    .map((child) => ({
+      id: child.id,
+      href: child.href,
+      label: child.label,
+      icon: child.icon,
     }));
 }
