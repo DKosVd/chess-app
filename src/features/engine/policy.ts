@@ -1,5 +1,5 @@
 import { ENGINE_DEFAULT_THREADS } from './constants';
-import type { EngineLimit } from './uci';
+import { limitKey, type EngineLimit } from './uci';
 
 
 
@@ -60,6 +60,5 @@ export function depthOf(policy: EnginePolicy): number | null {
 
 
 export function policyKey(policy: EnginePolicy): string {
-  const limit = 'depth' in policy.limit ? `d${policy.limit.depth}` : `t${policy.limit.movetime}`;
-  return `${limit}|p${policy.multiPv}|h${policy.hashMb}|t${policy.threads}`;
+  return `${limitKey(policy.limit)}|p${policy.multiPv}|h${policy.hashMb}|t${policy.threads}`;
 }

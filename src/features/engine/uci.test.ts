@@ -4,12 +4,15 @@ import {
   UCI_LIMIT_GRACE_MS,
   UCI_MAX_DEPTH,
   UCI_MAX_MULTIPV,
+  UCI_MAX_NODES,
   UCI_MIN_MOVETIME_MS,
+  UCI_MIN_NODES,
   applyUciInfo,
   clampLimit,
   clampMultiPv,
   createUciLines,
   goCommand,
+  limitKey,
   parseInfoLine,
   positionCommand,
   safetyTimeoutMs,
@@ -101,6 +104,12 @@ describe('UCI: команды движку', () => {
     expect(goCommand({ movetime: 30000 })).toBe('go movetime 30000');
   });
 
+  it('бюджет узлов и связка лимитов уходят в `go` одной командой', () => {
+    
+    expect(goCommand({ nodes: 300 })).toBe('go nodes 300');
+    expect(goCommand({ depth: 22, movetime: 15000 })).toBe('go depth 22 movetime 15000');
+  });
+
   it.each([
     ['Hash', '16\nquit', 'setoption name Hash value 16 quit'],
     ['MultiPV\nquit', 3, 'setoption name MultiPV quit value 3'],
@@ -138,15 +147,43 @@ describe('UCI: границы лимитов', () => {
     expect(clampLimit({ movetime: 0 })).toEqual({ movetime: UCI_MIN_MOVETIME_MS });
   });
 
+  it('бюджет узлов ограничен снизу единицей и потолком', () => {
+    
+    expect(clampLimit({ nodes: 0 })).toEqual({ nodes: UCI_MIN_NODES });
+    expect(clampLimit({ nodes: 99_000_000 })).toEqual({ nodes: UCI_MAX_NODES });
+  });
+
+  it('связка «глубина + время» обрезается по обеим границам сразу', () => {
+    
+    expect(clampLimit({ depth: 99, movetime: 0 })).toEqual({
+      depth: UCI_MAX_DEPTH,
+      movetime: UCI_MIN_MOVETIME_MS,
+    });
+  });
+
   it('MultiPV — от 1 до потолка', () => {
     
     expect(clampMultiPv(9)).toBe(UCI_MAX_MULTIPV);
     expect(clampMultiPv(0)).toBe(1);
   });
 
-  it('страховка: время поиска плюс запас, глубина — общий таймаут', () => {
+  it('страховка: время поиска плюс запас, счёт (глубина, узлы) — общий таймаут', () => {
     
     expect(safetyTimeoutMs({ movetime: 30000 })).toBe(30000 + UCI_LIMIT_GRACE_MS);
     expect(safetyTimeoutMs({ depth: 18 })).toBe(UCI_DEPTH_TIMEOUT_MS);
+    expect(safetyTimeoutMs({ nodes: 300 })).toBe(UCI_DEPTH_TIMEOUT_MS);
+    
+    expect(safetyTimeoutMs({ depth: 22, movetime: 15000 })).toBe(15000 + UCI_LIMIT_GRACE_MS);
+  });
+
+  it('ключ лимита различает вид ограничения и не зависит от порядка частей', () => {
+    
+    expect(limitKey({ depth: 16 })).toBe('d16');
+    expect(limitKey({ movetime: 16 })).not.toBe(limitKey({ depth: 16 }));
+    expect(limitKey({ nodes: 16 })).not.toBe(limitKey({ depth: 16 }));
+    expect(limitKey({ depth: 22, movetime: 15000 })).toBe(
+      limitKey({ movetime: 15000, depth: 22 } as const),
+    );
+    expect(limitKey({ depth: 22, movetime: 15000 })).not.toBe(limitKey({ depth: 22 }));
   });
 });

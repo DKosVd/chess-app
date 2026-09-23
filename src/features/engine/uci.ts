@@ -10,6 +10,10 @@ export const UCI_MAX_MULTIPV = 5;
 export const UCI_MIN_MOVETIME_MS = 100;
 
 
+export const UCI_MIN_NODES = 1;
+export const UCI_MAX_NODES = 1_000_000;
+
+
 export const UCI_LIMIT_GRACE_MS = 5000;
 
 
@@ -42,7 +46,11 @@ export interface EngineEval {
 }
 
 
-export type EngineLimit = { depth: number } | { movetime: number };
+export type EngineLimit =
+  | { depth: number }
+  | { movetime: number }
+  | { nodes: number }
+  | { depth: number; movetime: number };
 
 
 export interface UciInfo {
@@ -132,15 +140,45 @@ export function positionCommand(fen: string): string {
 
 
 export function goCommand(limit: EngineLimit): string {
-  return 'movetime' in limit ? `go movetime ${limit.movetime}` : `go depth ${limit.depth}`;
+  const parts: string[] = [];
+  if ('depth' in limit) parts.push(`depth ${limit.depth}`);
+  if ('movetime' in limit) parts.push(`movetime ${limit.movetime}`);
+  if ('nodes' in limit) parts.push(`nodes ${limit.nodes}`);
+  return `go ${parts.join(' ')}`;
+}
+
+
+function clampDepth(depth: number): number {
+  return Math.min(Math.max(1, Math.round(depth)), UCI_MAX_DEPTH);
+}
+
+
+function clampMovetime(movetime: number): number {
+  return Math.max(UCI_MIN_MOVETIME_MS, Math.round(movetime));
+}
+
+
+function clampNodes(nodes: number): number {
+  return Math.min(Math.max(UCI_MIN_NODES, Math.round(nodes)), UCI_MAX_NODES);
 }
 
 
 export function clampLimit(limit: EngineLimit): EngineLimit {
-  if ('movetime' in limit) {
-    return { movetime: Math.max(UCI_MIN_MOVETIME_MS, Math.round(limit.movetime)) };
+  if ('nodes' in limit) return { nodes: clampNodes(limit.nodes) };
+  if ('depth' in limit && 'movetime' in limit) {
+    return { depth: clampDepth(limit.depth), movetime: clampMovetime(limit.movetime) };
   }
-  return { depth: Math.min(Math.max(1, Math.round(limit.depth)), UCI_MAX_DEPTH) };
+  if ('depth' in limit) return { depth: clampDepth(limit.depth) };
+  return { movetime: clampMovetime(limit.movetime) };
+}
+
+
+export function limitKey(limit: EngineLimit): string {
+  const parts: string[] = [];
+  if ('depth' in limit) parts.push(`d${limit.depth}`);
+  if ('movetime' in limit) parts.push(`t${limit.movetime}`);
+  if ('nodes' in limit) parts.push(`n${limit.nodes}`);
+  return parts.join('+');
 }
 
 
