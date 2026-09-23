@@ -111,7 +111,8 @@ function LeaderboardPanel({
 
   return (
     <LeaderboardCard>
-      <p className="text-[13px] text-ink-3">{STR.challenge.leaderboardHint}</p>
+      
+      <p className="text-[13px] text-ink-2">{STR.challenge.leaderboardHint}</p>
       <ol aria-label={STR.challenge.leaderboardTitle} className="flex flex-col gap-1.5">
         {entries.map((entry) => {
           const isMe = entry.userId === myUserId;
@@ -136,7 +137,7 @@ function LeaderboardPanel({
                 )}
               </span>
               
-              <span className="figure text-[13px] text-ink-3">
+              <span className="figure text-[13px] text-ink-2">
                 {STR.challenge.runSolved} {entry.correct} {STR.challenge.outOf}{' '}
                 {entry.correct + entry.errors}
                 <span aria-hidden="true"> · </span>
