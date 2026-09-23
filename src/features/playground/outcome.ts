@@ -1,4 +1,4 @@
-import type { Chess } from 'chess.js';
+import { Chess } from 'chess.js';
 import type { Side } from '@/features/board/chess-utils';
 
 
@@ -37,6 +37,18 @@ export function resignOutcome(): FightOutcome {
 }
 
 
-export function isWin(outcome: FightOutcome | null): boolean {
-  return outcome?.kind === 'win';
+export function outcomeOfLine(
+  startFen: string,
+  sans: readonly string[],
+  playerSide: Side,
+): FightOutcome | null {
+  const chess = new Chess(startFen);
+  for (const san of sans) {
+    try {
+      chess.move(san);
+    } catch {
+      return null;
+    }
+  }
+  return outcomeOf(chess, playerSide);
 }

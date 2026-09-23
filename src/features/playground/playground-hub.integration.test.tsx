@@ -1,18 +1,16 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { BOSSES, type BossId } from './boss-profile';
-import { PLAYGROUND_KEY, bossHref } from './constants';
-import { emptyProgress, readStoredProgress, usePlaygroundStore } from './progress-store';
+import { bossHref, FIGHT_KEY } from './constants';
+import { useFightStore, type FightSnapshot } from './fight-store';
 
 
 
 const TITLE = STR.playground.title;
-const RESET_CTA = STR.playground.resetCta;
-const RESET_CONFIRM = STR.playground.resetConfirm;
 const RESUME_CTA = STR.playground.resumeCta;
 const RESTART_CTA = STR.playground.restartCta;
 
@@ -24,19 +22,20 @@ function bossCard(bossId: BossId): HTMLElement {
 }
 
 
-function withWin(bossId: BossId, undone = false): void {
-  usePlaygroundStore
-    .getState()
-    .recordFight(bossId, { kind: 'win', reason: 'checkmate' }, undone, '2026-09-23');
-}
+const FIGHT: FightSnapshot = {
+  bossId: 'cyclop-22',
+  side: 'w',
+  moves: ['e2e4', 'e7e5'],
+  undone: false,
+};
 
-describe('Площадка: хаб лестницы', () => {
+describe('Площадка: список боссов', () => {
   beforeEach(() => {
-    usePlaygroundStore.setState({ progress: emptyProgress() });
+    useFightStore.setState({ fight: null });
     localStorage.clear();
   });
 
-  it('открывается из меню и показывает всю лестницу', async () => {
+  it('открывается из меню и показывает всех боссов', async () => {
     
     await renderApp(ROUTES.home, { as: 'free' });
 
@@ -48,131 +47,82 @@ describe('Площадка: хаб лестницы', () => {
     expect(document.querySelectorAll('[data-boss]')).toHaveLength(BOSSES.length);
   });
 
-  it('открыт только первый босс: у закрытых — замок вместо кнопки', async () => {
-    
-    await renderApp(ROUTES.playground, { as: 'free' });
-    await screen.findByRole('heading', { name: TITLE });
-
-    
-    const first = bossCard('gosha-gambit');
-    expect(first.dataset.state).toBe('open');
-    expect(within(first).getByRole('link')).toHaveAttribute('href', bossHref('gosha-gambit'));
-
-    
-    const second = bossCard('baba-zina');
-    expect(second.dataset.state).toBe('locked');
-    expect(within(second).queryByRole('link')).toBeNull();
-    
-    expect(within(second).getByText(STR.playground.bosses['baba-zina'].name)).toBeInTheDocument();
-  });
-
-  it('победа открывает следующего и показывает счёт против босса', async () => {
-    
-    withWin('gosha-gambit');
-
+  it('с каждым боссом можно играть сразу: закрытых боссов нет', async () => {
     
     await renderApp(ROUTES.playground, { as: 'lite' });
     await screen.findByRole('heading', { name: TITLE });
 
     
-    const first = bossCard('gosha-gambit');
-    expect(first.dataset.state).toBe('defeated');
-    expect(within(first).getByText(STR.playground.statusDefeated)).toBeInTheDocument();
-    expect(within(first).getByText('1 / 0 / 0')).toBeInTheDocument();
-    expect(within(first).getByText(STR.playground.rematchCta)).toBeInTheDocument();
-
-    const second = bossCard('baba-zina');
-    expect(second.dataset.state).toBe('open');
-    expect(within(second).getByRole('link')).toHaveAttribute('href', bossHref('baba-zina'));
+    for (const boss of BOSSES) {
+      const card = bossCard(boss.id);
+      expect(within(card).getByRole('link')).toHaveAttribute('href', bossHref(boss.id));
+      expect(within(card).getByText(STR.playground.bosses[boss.id].name)).toBeInTheDocument();
+      
+      expect(within(card).getByText(STR.playground.bosses[boss.id].challenge)).toBeInTheDocument();
+    }
   });
 
-  it('победа с ходом назад помечена на карточке', async () => {
-    
-    withWin('gosha-gambit', true);
-
+  it('честно оговаривает примерность оценки сложности', async () => {
     
     await renderApp(ROUTES.playground, { as: 'lite' });
     await screen.findByRole('heading', { name: TITLE });
 
     
-    expect(
-      within(bossCard('gosha-gambit')).getByText(STR.playground.undoneMark),
-    ).toBeInTheDocument();
+    expect(screen.getByText(STR.playground.footnote)).toBeInTheDocument();
   });
 
-  it('прогресс не уезжает «через голову»: победа над третьим второго не открывает', async () => {
+  it('адрес с опечаткой не начинает бой, а уводит к списку', async () => {
     
-    withWin('uncle-pat');
+    await renderApp(bossHref('gosha-gambit-net'), { as: 'lite' });
+
+    
+    expect(await screen.findByText(STR.playground.unknownBoss)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.playground.toLadderCta })).toBeInTheDocument();
+  });
+});
+
+describe('Площадка: неоконченная партия', () => {
+  beforeEach(() => {
+    useFightStore.setState({ fight: null });
+    localStorage.clear();
+  });
+
+  it('предлагает продолжить бой и ведёт к тому же боссу', async () => {
+    
+    useFightStore.setState({ fight: FIGHT });
 
     
     await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
 
     
-    expect(bossCard('uncle-pat').dataset.state).toBe('defeated');
-    expect(bossCard('baba-zina').dataset.state).toBe('locked');
-  });
-
-  it('сброс прогресса спрашивает подтверждение и возвращает пустую лестницу', async () => {
-    
-    withWin('gosha-gambit');
-    withWin('baba-zina');
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
-    expect(bossCard('baba-zina').dataset.state).toBe('defeated');
-
-    
-    await userEvent.click(screen.getByRole('button', { name: RESET_CTA }));
-
-    
-    expect(bossCard('baba-zina').dataset.state).toBe('defeated');
-    await userEvent.click(screen.getByRole('button', { name: RESET_CONFIRM }));
-
-    
-    await waitFor(() => expect(bossCard('baba-zina').dataset.state).toBe('locked'));
-    expect(bossCard('gosha-gambit').dataset.state).toBe('open');
-    expect(readStoredProgress().records).toEqual({});
-  });
-
-  it('отмена сброса ничего не трогает', async () => {
-    
-    withWin('gosha-gambit');
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
-
-    
-    await userEvent.click(screen.getByRole('button', { name: RESET_CTA }));
-    await userEvent.click(screen.getByRole('button', { name: STR.playground.resetCancel }));
-
-    
-    expect(bossCard('gosha-gambit').dataset.state).toBe('defeated');
-  });
-
-  it('незаконченный бой предлагается продолжить, а «Начать заново» его убирает', async () => {
-    
-    usePlaygroundStore.setState({
-      progress: {
-        ...emptyProgress(),
-        fight: { bossId: 'cyclop-22', side: 'w', moves: ['e2e4', 'e7e5'], undone: false },
-      },
-    });
-
-    
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByText(STR.playground.resumeTitle);
-
-    
+    expect(await screen.findByText(STR.playground.resumeTitle)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: RESUME_CTA })).toHaveAttribute(
       'href',
       bossHref('cyclop-22'),
     );
+  });
+
+  it('«Начать заново» убирает партию из хранилища', async () => {
+    
+    useFightStore.setState({ fight: FIGHT });
+    await renderApp(ROUTES.playground, { as: 'lite' });
+    await screen.findByText(STR.playground.resumeTitle);
 
     
     await userEvent.click(screen.getByRole('button', { name: RESTART_CTA }));
 
     
-    await waitFor(() => expect(screen.queryByText(STR.playground.resumeTitle)).toBeNull());
-    expect(readStoredProgress().fight).toBeNull();
-    expect(localStorage.getItem(PLAYGROUND_KEY)).not.toContain('cyclop-22');
+    expect(screen.queryByText(STR.playground.resumeTitle)).toBeNull();
+    expect(useFightStore.getState().fight).toBeNull();
+    expect(localStorage.getItem(FIGHT_KEY)).toBeNull();
+  });
+
+  it('без неоконченной партии блока «продолжить» нет вовсе', async () => {
+    
+    await renderApp(ROUTES.playground, { as: 'lite' });
+    await screen.findByRole('heading', { name: TITLE });
+
+    
+    expect(screen.queryByText(STR.playground.resumeTitle)).toBeNull();
   });
 });

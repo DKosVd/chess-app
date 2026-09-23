@@ -67,6 +67,9 @@ const AnalysisPage = lazy(() =>
 const PlaygroundPage = lazy(() =>
   import('@/pages/playground-page').then((m) => ({ default: m.PlaygroundPage })),
 );
+const PlaygroundBossPage = lazy(() =>
+  import('@/pages/playground-boss-page').then((m) => ({ default: m.PlaygroundBossPage })),
+);
 const ReviewPage = lazy(() =>
   import('@/pages/review-page').then((m) => ({ default: m.ReviewPage })),
 );
@@ -190,6 +193,14 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'playground',
     nav: { id: 'playground', label: STR.nav.playground, icon: Swords },
+  },
+  
+  {
+    path: ROUTES.playgroundBoss,
+    Component: PlaygroundBossPage,
+    layout: 'auth',
+    feature: 'playground',
+    chrome: 'board',
   },
   {
     path: ROUTES.catalog,

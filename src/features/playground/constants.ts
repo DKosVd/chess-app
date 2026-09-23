@@ -10,7 +10,7 @@ export function bossHref(bossId: string): string {
 }
 
 
-export const PLAYGROUND_KEY = 'ctp.playground.v1';
+export const FIGHT_KEY = 'ctp.playgroundFight.v1';
 
 
 export const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

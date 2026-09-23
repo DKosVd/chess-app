@@ -1,116 +1,51 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { STR } from '@/ui/strings';
 import { BOSSES, isMegaBoss, type BossProfile } from './boss-profile';
 import { bossHref } from './constants';
-import {
-  defeatedCount,
-  isDefeated,
-  isLadderComplete,
-  isUnlocked,
-  recordOf,
-  usePlaygroundProgress,
-  type BossRecord,
-  type FightSnapshot,
-} from './progress-store';
+import { useUnfinishedFight, type FightSnapshot } from './fight-store';
 
 
 
 
-export interface LadderEntry {
+export interface BossEntry {
   boss: BossProfile;
   
-  unlocked: boolean;
-  defeated: boolean;
-  record: BossRecord;
-  
   taunt: string;
-  status: string;
-  
-  href: string | null;
+  href: string;
 }
 
 export interface PlaygroundHub {
-  entries: LadderEntry[];
-  
-  defeated: number;
-  total: number;
-  
-  complete: boolean;
+  entries: BossEntry[];
   
   fight: FightSnapshot | null;
   
   fightBoss: BossProfile | null;
   
-  resetting: boolean;
-  askReset: () => void;
-  cancelReset: () => void;
-  confirmReset: () => void;
-  
   dropFight: () => void;
 }
 
-
-function tauntOf(boss: BossProfile, unlocked: boolean): string {
-  const texts = STR.playground.bosses[boss.id];
-  return unlocked ? texts.challenge : STR.playground.hiddenTaunt;
-}
-
-
-export function bossStatus(entry: { unlocked: boolean; defeated: boolean }): string {
-  if (entry.defeated) return STR.playground.statusDefeated;
-  return entry.unlocked ? STR.playground.statusOpen : STR.playground.statusLocked;
-}
-
 export function usePlaygroundHub(): PlaygroundHub {
-  const { progress, setFight, reset } = usePlaygroundProgress();
-  const [resetting, setResetting] = useState(false);
+  const { fight, setFight } = useUnfinishedFight();
 
   
-  const entries = useMemo<LadderEntry[]>(
+  const entries = useMemo<BossEntry[]>(
     () =>
-      BOSSES.map((boss) => {
-        const unlocked = isUnlocked(progress, boss.order);
-        const defeated = isDefeated(progress, boss.id);
-        return {
-          boss,
-          unlocked,
-          defeated,
-          record: recordOf(progress, boss.id),
-          taunt: tauntOf(boss, unlocked),
-          status: bossStatus({ unlocked, defeated }),
-          href: unlocked ? bossHref(boss.id) : null,
-        };
-      }),
-    [progress],
+      BOSSES.map((boss) => ({
+        boss,
+        taunt: STR.playground.bosses[boss.id].challenge,
+        href: bossHref(boss.id),
+      })),
+    [],
   );
 
-  const defeated = defeatedCount(progress);
   const fightBoss = useMemo(
-    () => (progress.fight ? (BOSSES.find((b) => b.id === progress.fight!.bossId) ?? null) : null),
-    [progress.fight],
+    () => (fight ? (BOSSES.find((candidate) => candidate.id === fight.bossId) ?? null) : null),
+    [fight],
   );
 
-  const askReset = useCallback(() => setResetting(true), []);
-  const cancelReset = useCallback(() => setResetting(false), []);
-  const confirmReset = useCallback(() => {
-    reset();
-    setResetting(false);
-  }, [reset]);
   const dropFight = useCallback(() => setFight(null), [setFight]);
 
-  return {
-    entries,
-    defeated,
-    total: BOSSES.length,
-    complete: isLadderComplete(progress),
-    fight: progress.fight,
-    fightBoss,
-    resetting,
-    askReset,
-    cancelReset,
-    confirmReset,
-    dropFight,
-  };
+  return { entries, fight, fightBoss, dropFight };
 }
 
 

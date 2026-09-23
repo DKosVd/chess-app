@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { isWin, outcomeOf, resignOutcome } from './outcome';
+import { START_FEN } from './constants';
+import { outcomeOf, outcomeOfLine, resignOutcome } from './outcome';
 
 
 
@@ -66,17 +67,38 @@ describe('Итог по позиции', () => {
 describe('Сдача босса', () => {
   it('сдача — победа игрока, а не ничья по правилам', () => {
     
-    const outcome = resignOutcome();
+    expect(resignOutcome()).toEqual({ kind: 'win', reason: 'resign' });
+  });
+});
 
+describe('Итог по линии партии', () => {
+  it('идущая партия — без итога', () => {
     
-    expect(outcome).toEqual({ kind: 'win', reason: 'resign' });
-    expect(isWin(outcome)).toBe(true);
+    expect(outcomeOfLine(START_FEN, ['e4', 'Nc6'], 'w')).toBeNull();
   });
 
-  it('победа — только победа: ничья и поражение лестницу не двигают', () => {
+  it('мат в линии виден: позиция собирается по ходам', () => {
     
-    expect(isWin({ kind: 'draw', reason: 'stalemate' })).toBe(false);
-    expect(isWin({ kind: 'loss', reason: 'checkmate' })).toBe(false);
-    expect(isWin(null)).toBe(false);
+    const outcome = outcomeOfLine(START_FEN, ['f3', 'e5', 'g4', 'Qh4#'], 'w');
+
+    
+    expect(outcome).toEqual({ kind: 'loss', reason: 'checkmate' });
+  });
+
+  it('повтор в линии виден — из одной позиции FEN его не собрать', () => {
+    
+    const outcome = outcomeOfLine(
+      START_FEN,
+      ['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1', 'Ng8'],
+      'w',
+    );
+
+    
+    expect(outcome).toEqual({ kind: 'draw', reason: 'repetition' });
+  });
+
+  it('битый ход в линии — итога нет: запись не закрывает бой', () => {
+    
+    expect(outcomeOfLine(START_FEN, ['e4', 'не ход'], 'w')).toBeNull();
   });
 });
