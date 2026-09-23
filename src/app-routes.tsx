@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Search,
   Settings,
+  Swords,
   Target,
   Trophy,
   type LucideIcon,
@@ -62,6 +63,9 @@ const TrainingPickPage = lazy(() =>
 );
 const AnalysisPage = lazy(() =>
   import('@/pages/analysis-page').then((m) => ({ default: m.AnalysisPage })),
+);
+const PlaygroundPage = lazy(() =>
+  import('@/pages/playground-page').then((m) => ({ default: m.PlaygroundPage })),
 );
 const ReviewPage = lazy(() =>
   import('@/pages/review-page').then((m) => ({ default: m.ReviewPage })),
@@ -179,6 +183,13 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'analysis',
     chrome: 'board',
     nav: { id: 'analysis', label: STR.nav.analysis, icon: Search },
+  },
+  {
+    path: ROUTES.playground,
+    Component: PlaygroundPage,
+    layout: 'auth',
+    feature: 'playground',
+    nav: { id: 'playground', label: STR.nav.playground, icon: Swords },
   },
   {
     path: ROUTES.catalog,

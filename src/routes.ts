@@ -31,5 +31,8 @@ export const ROUTES = {
   catalogGame: '/catalog/games/:id',
   stats: '/stats',
   
+  playground: '/playground',
+  playgroundBoss: '/playground/:bossId',
+  
   forbidden: '/403',
 } as const;

@@ -1,4 +1,13 @@
 
+import { ROUTES } from '@/routes';
+
+
+export const PLAYGROUND_HREF = ROUTES.playground;
+
+
+export function bossHref(bossId: string): string {
+  return ROUTES.playgroundBoss.replace(':bossId', encodeURIComponent(bossId));
+}
 
 
 export const PLAYGROUND_KEY = 'ctp.playground.v1';

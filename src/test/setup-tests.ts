@@ -8,6 +8,7 @@ import { useBoardAppearanceStore } from '@/features/board-prefs/appearance-store
 import { useSubscriptionStore } from '@/features/billing/subscription-store';
 import { useBoardSizeStore } from '@/features/board/board-size';
 import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
+import { emptyProgress, usePlaygroundStore } from '@/features/playground/progress-store';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { DEFAULT_CHROME } from '@/features/shell/chrome';
 import { openByChrome } from '@/features/shell/sidebar-mode';
@@ -81,6 +82,9 @@ afterEach(() => {
   useSubscriptionStore.setState({ userId: null, subscription: null });
   useOnboardingStatusStore.setState({ completedUserIds: [] });
   useEvalCacheStore.setState({ evals: new Map() });
+  
+  
+  usePlaygroundStore.setState({ progress: emptyProgress() });
   
   
   useBoardSizeStore.setState({ size: null });
