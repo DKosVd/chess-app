@@ -87,7 +87,7 @@ function AppSidebarNavBody({
               ) : null
             ) : (
               <>
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                <span className="flex min-w-0 flex-1 truncate">{item.label}</span>
                 
                 {metric ? (
                   <span
