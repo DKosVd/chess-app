@@ -413,6 +413,17 @@ describe('Решение из дампа Lichess (fen + UCI-строка)', () =
     expect(castle.replyUci ?? null).toBeNull();
   });
 
+  it('дамп знает только один мат: второй ответ приходит правилом режима', () => {
+    
+    
+    const line = lineOf(solutionFromUci('6k1/5ppp/8/8/8/8/1R6/R5K1 b - - 0 1', 'g8h8 a1a8'));
+
+    
+    
+    expect(chainOf(line.tree)).toEqual([{ id: 'n1', uci: 'a1a8', reply: null }]);
+    expect(nodeAt(line, 0).acceptedAlternatives).toEqual([]);
+  });
+
   it('лишние пробелы не обрывают линию, а мусор и пустая строка дают null', () => {
     
     const spaced = lineOf(solutionFromUci(DEFAULT_POSITION, '  e2e4  e7e5  '));

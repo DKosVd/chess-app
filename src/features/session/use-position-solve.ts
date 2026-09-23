@@ -11,18 +11,29 @@ import { pgnFromSans } from '@/lib/pgn';
 const SKIP_ADVANCE_MS = 900;
 
 
+export interface PositionSolvePolicy {
+  
+  engineAfter?: boolean;
+  
+  mateWins?: boolean;
+}
+
+
 export function usePositionSolve(
   line: SolutionLine,
   onAttempt: (attempt: SolvedAttempt) => void,
-  engineAfter = true,
+  policy: PositionSolvePolicy = {},
 ) {
+  const { engineAfter = true, mateWins = false } = policy;
   const [pending, setPending] = useState<SolvedAttempt | null>(null);
   const [engineOn, setEngineOn] = useState(false);
   
   const [revealed, setRevealed] = useState(false);
 
   const handleFinish = (attempt: SolvedAttempt) => setPending(attempt);
-  const solver = usePositionSolver(line, handleFinish);
+  
+  
+  const solver = usePositionSolver(line, handleFinish, { mateWins });
   
   const { clearSelection } = solver;
 

@@ -132,6 +132,7 @@ export function SolutionBoardBody({
   line,
   onAttempt,
   allowEngine = true,
+  mateWins = false,
   send,
   exit,
   onRevealNext,
@@ -141,6 +142,8 @@ export function SolutionBoardBody({
   line: SolutionLine;
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
+  
+  mateWins?: boolean;
   send?: BoardSendState;
   
   exit: TaskExit;
@@ -171,7 +174,7 @@ export function SolutionBoardBody({
     analysisEval,
     analyzeTarget,
     advanceNow,
-  } = usePositionSolve(line, onAttempt, allowEngine);
+  } = usePositionSolve(line, onAttempt, { engineAfter: allowEngine, mateWins });
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   

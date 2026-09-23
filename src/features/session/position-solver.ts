@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { PositionResult } from '@/api/session';
-import { parseUci } from '@/features/board/chess-utils';
+import { isMateMove, parseUci } from '@/features/board/chess-utils';
 import { BOARD_ANIMATION_MS, HINT } from '@/features/board/constants';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
@@ -53,7 +53,18 @@ function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined
 }
 
 
-export function usePositionSolver(line: SolutionLine, onFinish: (attempt: SolvedAttempt) => void) {
+
+export interface SolverPolicy {
+  
+  mateWins?: boolean;
+}
+
+export function usePositionSolver(
+  line: SolutionLine,
+  onFinish: (attempt: SolvedAttempt) => void,
+  policy: SolverPolicy = {},
+) {
+  const { mateWins = false } = policy;
   const game = useChessGame(line.fen);
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
   const [pieceHint, setPieceHint] = useState<readonly string[]>(NO_HINT_SQUARES);
@@ -77,7 +88,6 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
       revertRef.current = null;
     }
   }, []);
-
   
   useEffect(() => clearRevert, [clearRevert]);
 
@@ -114,12 +124,29 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
   );
 
   
+  const solvedResult = useCallback((): PositionResult => {
+    if (errorRef.current) return 'SOLVED_AFTER_ERROR';
+    if (pieceHintRef.current || moveHintRef.current) return 'SOLVED_WITH_HELP';
+    return 'SOLVED';
+  }, []);
+
+  
   const makeMove = useCallback(
     (source: string, target: string, promotion?: string): boolean => {
       if (finishedRef.current || revertRef.current !== null) return false;
       const uci = `${source}${target}${promotion ?? ''}`;
+      const fenBefore = game.fen;
       const node = matchNode(candidates(), uci);
       attemptsRef.current += 1;
+
+      
+      
+      
+      if (!node && mateWins && isMateMove(fenBefore, uci)) {
+        if (game.play(uci) === null) return false;
+        finish(solvedResult());
+        return true;
+      }
 
       if (!node) {
         errorRef.current = true;
@@ -152,12 +179,7 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
       const replyUci = node.replyUci ?? null;
 
       if (children.length === 0 && !replyUci) {
-        const result: PositionResult = errorRef.current
-          ? 'SOLVED_AFTER_ERROR'
-          : pieceHintRef.current || moveHintRef.current
-            ? 'SOLVED_WITH_HELP'
-            : 'SOLVED';
-        finish(result);
+        finish(solvedResult());
         return true;
       }
 
@@ -168,7 +190,7 @@ export function usePositionSolver(line: SolutionLine, onFinish: (attempt: Solved
       childrenRef.current = children;
       return true;
     },
-    [game, finish],
+    [game, finish, mateWins, solvedResult],
   );
 
   const input = useBoardInput({

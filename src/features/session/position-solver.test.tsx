@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it, vi } from 'vitest';
-import type { SolutionLine } from '@/features/board/solution';
+import { solutionFromUci, type SolutionLine } from '@/features/board/solution';
 import { BOARD_ANIMATION_MS, HINT } from '@/features/board/constants';
-import { usePositionSolver } from './position-solver';
+import { usePositionSolver, type SolverPolicy } from './position-solver';
 
 
 
@@ -27,9 +27,9 @@ const TWO_STEP: SolutionLine = {
 };
 
 
-function solverOf(line: SolutionLine = TWO_STEP) {
+function solverOf(line: SolutionLine = TWO_STEP, policy?: SolverPolicy) {
   const onFinish = vi.fn();
-  const view = renderHook(() => usePositionSolver(line, onFinish));
+  const view = renderHook(() => usePositionSolver(line, onFinish, policy));
   return { onFinish, ...view };
 }
 
@@ -293,5 +293,116 @@ describe('Сессия: решение по дереву', () => {
     
     expect(result.current.makeMove('e2', 'e4')).toBe(false);
     expect(result.current.fen).toBe(START_FEN);
+  });
+});
+
+
+describe('Пазлы: другой мат в конце линии', () => {
+  
+  const TWO_MATES_FEN = '6k1/5ppp/8/8/8/8/1R6/R5K1 b - - 0 1';
+  
+  const OTHER_MATE_FROM = 'b2';
+  const OTHER_MATE_TO = 'b8';
+
+  
+  function twoMatesLine(): SolutionLine {
+    const line = solutionFromUci(TWO_MATES_FEN, 'g8h8 a1a8');
+    if (!line) throw new Error('Линия дампа не собралась');
+    return line;
+  }
+
+  it('мат вне линии закрывает задачу победой, когда режим так судит', () => {
+    
+    const { result, onFinish } = solverOf(twoMatesLine(), { mateWins: true });
+
+    
+    act(() => {
+      result.current.makeMove(OTHER_MATE_FROM, OTHER_MATE_TO);
+    });
+
+    
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({
+      result: 'SOLVED',
+      hadError: false,
+      wrongMoves: [],
+      pathNodeIds: [],
+      hintPieceUsed: false,
+      hintMoveUsed: false,
+    });
+    expect(result.current.feedback).toBe('idle');
+    expect(result.current.moveHistory.map((move) => move.san)).toEqual(['Rb8#']);
+  });
+
+  it('мат после ошибки приходит как «решено после ошибки», а не как чистое решение', () => {
+    
+    vi.useFakeTimers();
+    const { result, onFinish } = solverOf(twoMatesLine(), { mateWins: true });
+    act(() => {
+      result.current.makeMove('b2', 'b3');
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    
+    act(() => {
+      result.current.makeMove(OTHER_MATE_FROM, OTHER_MATE_TO);
+    });
+    vi.useRealTimers();
+
+    
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({
+      result: 'SOLVED_AFTER_ERROR',
+      hadError: true,
+      wrongMoves: ['b2b3'],
+      attemptCount: 2,
+    });
+  });
+
+  it('мат с подсказкой помечает итог как «с помощью»', () => {
+    
+    const { result, onFinish } = solverOf(twoMatesLine(), { mateWins: true });
+    act(() => {
+      result.current.hintPiece();
+    });
+
+    
+    act(() => {
+      result.current.makeMove(OTHER_MATE_FROM, OTHER_MATE_TO);
+    });
+
+    
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({
+      result: 'SOLVED_WITH_HELP',
+      hintPieceUsed: true,
+      hadError: false,
+    });
+  });
+
+  it('без политики тот же мат — ошибка и откат: судейство сессии не размягчилось', () => {
+    
+    vi.useFakeTimers();
+    const line = twoMatesLine();
+    const { result, onFinish } = solverOf(line);
+
+    
+    act(() => {
+      result.current.makeMove(OTHER_MATE_FROM, OTHER_MATE_TO);
+    });
+
+    
+    expect(result.current.feedback).toBe('wrong');
+    expect(onFinish).not.toHaveBeenCalled();
+
+    
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    vi.useRealTimers();
+
+    
+    expect(result.current.fen).toBe(line.fen);
+    expect(result.current.moveHistory).toHaveLength(0);
   });
 });

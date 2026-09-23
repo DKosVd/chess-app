@@ -262,7 +262,7 @@ const input = useBoardInput({ fen: game.fen, onMove, targetsFor? });
 | `play(fen, uci)` | применить на копии → `{move,san,fen}\|null` |
 | `playOn(chess, uci)` | применить на живом инстансе (мутирует) |
 | `uciToSan(fen, uci)` | SAN или `null` |
-| `isMateMove(fen, uci)` | `true`, если ход даёт мат — правило Lichess «мат — победа» в челлендже (мат закрывает пазл до сверки с линией) |
+| `isMateMove(fen, uci)` | `true`, если ход даёт мат — правило Lichess «мат — победа»: в челлендже (`use-challenge-puzzle`) и в пазлах (политика `mateWins` общего решателя) мат закрывает задачу до сверки с линией |
 | `promotionFor(fen,from,to)` | `'q'` по умолчанию, если пешка дошла до края (интерактив — выбор фигуры: `needsPromotion` + пикер) |
 | `needsPromotion(fen,from,to)` | `true`, если ход — легальное превращение пешки (тогда ждём выбор Q/R/B/N) |
 | `legalMoveKinds(fen,from)` | `{клетка: 'move'\|'capture'}` — цели с типом (точка на «тихий», кольцо на взятие, вкл. en passant) |
@@ -328,7 +328,8 @@ const input = useBoardInput({ fen: game.fen, onMove, targetsFor? });
      режима, коммит через `game.play`, авто-ответы, завершение и колбэк итога.
      Правила решают, что считается верным ходом: совпадение с линией
      (`uciMove`/`acceptedAlternatives`), мат как победа (`isMateMove`, правило
-     Lichess в челлендже) или свободная игра (анализ);
+     Lichess в челлендже и в пазлах — политика `mateWins` общего решателя,
+     `SolverPolicy` в `usePositionSolver`) или свободная игра (анализ);
    - `useBoardInput({fen: game.fen, onMove, targetsFor?})` — `targetsFor` передавай
      только если кликабельны не все легальные ходы (например, режим спрашивает
      один конкретный ход). Решению по дереву он не нужен: цели, подсвеченные по

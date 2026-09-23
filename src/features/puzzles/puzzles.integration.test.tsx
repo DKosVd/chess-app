@@ -126,6 +126,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
 describe('Пазлы: страница прогона', () => {
   it('ходит только сторона хода: чужую фигуру не взять, а неверный ход откатывается', async () => {
     
+    const completes = captureCompletes();
     await renderApp(puzzleRunHref('mix'));
     expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
     const before = pieceCount();
@@ -155,6 +156,27 @@ describe('Пазлы: страница прогона', () => {
       expect(hasPiece('h6')).toBe(false);
     });
     expect(pieceCount()).toBe(before);
+
+    
+    expect(completes.current).toHaveLength(0);
+    expect(screen.queryByText(STR.puzzles.winText)).not.toBeInTheDocument();
+  });
+
+  it('второй мат в конце зачитывается победой: в дампе записан только один', async () => {
+    
+    const completes = captureCompletes();
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref('mix'));
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
+
+    
+    await playMoveAndWait('f7', 'f8');
+
+    
+    expect(await screen.findByText(SOLVED)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: ADVANCE }));
+    await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: true }]));
+    expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
   });
 
   it('решённый пазл уходит как win, рейтинг растёт, «Следующий» берёт другой пазл', async () => {

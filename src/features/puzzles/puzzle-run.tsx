@@ -162,6 +162,8 @@ export function PuzzleRun({
         line={line}
         onAttempt={onAttempt}
         allowEngine={false}
+        
+        mateWins
         header={<PuzzleRunHeader card={card} />}
         exit={exit}
         
