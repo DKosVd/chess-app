@@ -80,7 +80,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
     expect(angleLink(ENDGAME)).toHaveTextContent(STR.puzzles.angleHints.endgame);
   });
 
-  it('витрина мотивов ищет по-русски и уводит на прогон выбранного мотива', async () => {
+  it('витрина тем и дебютов видна сразу, ищет по-русски и уводит на прогон мотива', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.trainPuzzles);
@@ -88,15 +88,17 @@ describe('Пазлы: хаб тренинг-рума', () => {
     await screen.findByText(STR.puzzles.lead);
 
     
-    await user.click(screen.getByText(STR.puzzles.motifsOpen));
+    expect(await screen.findByRole('link', { name: /Мат в 1/ })).toBeInTheDocument();
+
+    
     await user.type(screen.getByLabelText(STR.puzzles.motifsSearchLabel), 'мат в 1');
-    const chip = await screen.findByRole('link', { name: /Мат в 1/ });
+    const card = await screen.findByRole('link', { name: /Мат в 1/ });
 
     
-    expect(chip).toHaveAccessibleName('Мат в 1, 412 задач');
+    expect(card).toHaveAccessibleName('Мат в 1, 412 задач');
 
     
-    await user.click(chip);
+    await user.click(card);
 
     
     expect(window.location.pathname).toBe('/puzzles/t-mateIn1');
