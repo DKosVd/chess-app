@@ -9,8 +9,13 @@ import type { PuzzlePool } from './constants';
 import { nextPuzzleQueryOptions } from './queries';
 
 
+export function isHintedAttempt(attempt: SolvedAttempt): boolean {
+  return attempt.hintPieceUsed || attempt.hintMoveUsed;
+}
+
+
 export function isPuzzleWin(attempt: SolvedAttempt): boolean {
-  return attempt.result !== 'SKIPPED';
+  return attempt.result !== 'SKIPPED' && !isHintedAttempt(attempt);
 }
 
 
@@ -18,6 +23,8 @@ export function usePuzzleRun(pool: PuzzlePool) {
   const [round, setRound] = useState(0);
   const [outcome, setOutcome] = useState<PuzzleCompleteResponse | null>(null);
   const [lastWin, setLastWin] = useState<boolean | null>(null);
+  
+  const [lastHinted, setLastHinted] = useState(false);
 
   const next = useQuery(nextPuzzleQueryOptions(pool, round));
 
@@ -34,24 +41,29 @@ export function usePuzzleRun(pool: PuzzlePool) {
   const puzzleId = next.data?.puzzleId ?? null;
 
   const send = useCallback(
-    (win: boolean) => {
+    (win: boolean, hinted: boolean) => {
       if (!puzzleId) return;
       setLastWin(win);
+      setLastHinted(hinted);
       mutate({ puzzleId, win });
     },
     [puzzleId, mutate],
   );
 
-  const submit = useCallback((attempt: SolvedAttempt) => send(isPuzzleWin(attempt)), [send]);
+  const submit = useCallback(
+    (attempt: SolvedAttempt) => send(isPuzzleWin(attempt), isHintedAttempt(attempt)),
+    [send],
+  );
 
   const retry = useCallback(() => {
-    if (lastWin !== null) send(lastWin);
-  }, [lastWin, send]);
+    if (lastWin !== null) send(lastWin, lastHinted);
+  }, [lastWin, lastHinted, send]);
 
   const nextPuzzle = useCallback(() => {
     setRound((value) => value + 1);
     setOutcome(null);
     setLastWin(null);
+    setLastHinted(false);
   }, []);
 
   return {
@@ -64,6 +76,8 @@ export function usePuzzleRun(pool: PuzzlePool) {
     card: next.data ?? null,
     reload: next.refetch,
     outcome,
+    
+    hinted: lastHinted,
     sending: isPending,
     sendError: isError,
     submit,

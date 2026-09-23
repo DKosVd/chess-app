@@ -179,6 +179,49 @@ describe('Пазлы: страница прогона', () => {
     expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
   });
 
+  it('«Показать ход» снимает зачёт: пазл доигрывается, но уходит нерешённым', async () => {
+    
+    const completes = captureCompletes();
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref('mix'));
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
+
+    
+    expect(await screen.findByText(STR.puzzles.hintNotice)).toBeInTheDocument();
+
+    
+    await playMoveAndWait('f7', 'g7');
+    expect(await screen.findByText(SOLVED)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: ADVANCE }));
+
+    
+    await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: false }]));
+    expect(await screen.findByText(STR.puzzles.hintLossText)).toBeInTheDocument();
+    expect(screen.queryByText(STR.puzzles.winText)).not.toBeInTheDocument();
+  });
+
+  it('«Подсказка: фигура» тоже снимает зачёт', async () => {
+    
+    const completes = captureCompletes();
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref('mix'));
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.hintPiece }));
+    expect(await screen.findByText(STR.puzzles.hintNotice)).toBeInTheDocument();
+    await playMoveAndWait('f7', 'g7');
+    expect(await screen.findByText(SOLVED)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: ADVANCE }));
+
+    
+    await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: false }]));
+    expect(await screen.findByText(STR.puzzles.hintLossText)).toBeInTheDocument();
+  });
+
   it('решённый пазл уходит как win, рейтинг растёт, «Следующий» берёт другой пазл', async () => {
     
     const completes = captureCompletes();

@@ -25,6 +25,7 @@ function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {
     <PuzzleRun
       card={run.card}
       outcome={run.outcome}
+      hinted={run.hinted}
       sending={run.sending}
       sendError={run.sendError}
       onAttempt={run.submit}

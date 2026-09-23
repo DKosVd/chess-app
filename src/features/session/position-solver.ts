@@ -69,6 +69,8 @@ export function usePositionSolver(
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
   const [pieceHint, setPieceHint] = useState<readonly string[]>(NO_HINT_SQUARES);
   const [moveHint, setMoveHint] = useState<string | null>(null);
+  
+  const [hintUsed, setHintUsed] = useState(false);
 
   const childrenRef = useRef<SolutionNode[]>(line.tree.rootChildren);
   const pathRef = useRef<string[]>([]);
@@ -202,6 +204,7 @@ export function usePositionSolver(
   const hintPiece = useCallback(() => {
     if (finishedRef.current) return;
     pieceHintRef.current = true;
+    setHintUsed(true);
     const squares = hintPieceSquares();
     if (squares.length > 0) {
       setPieceHint(squares);
@@ -213,6 +216,7 @@ export function usePositionSolver(
   const hintMove = useCallback(() => {
     if (finishedRef.current) return;
     moveHintRef.current = true;
+    setHintUsed(true);
     const uci = hintCandidateUci();
     if (uci) setMoveHint(uci);
   }, []);
@@ -254,6 +258,8 @@ export function usePositionSolver(
     feedback,
     pieceHint,
     moveHint,
+    
+    hintUsed,
     moveHistory,
     selectedFrom: input.selectedFrom,
     squareStyles,

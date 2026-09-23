@@ -43,11 +43,22 @@ function PuzzleRunHeader({ card }: { card: PuzzleNextResponse }) {
 
 function PuzzleOutcome({
   outcome,
+  hinted,
   onNext,
 }: {
   outcome: PuzzleCompleteResponse;
+  
+  hinted: boolean;
   onNext: () => void;
 }) {
+  
+  
+  const verdict = outcome.win
+    ? STR.puzzles.winText
+    : hinted
+      ? STR.puzzles.hintLossText
+      : STR.puzzles.lossText;
+
   return (
     <div className="flex flex-col gap-3">
       <p
@@ -57,7 +68,7 @@ function PuzzleOutcome({
           outcome.win ? VERDICT_TONE_CLASS.success : VERDICT_TONE_CLASS.danger,
         )}
       >
-        {outcome.win ? STR.puzzles.winText : STR.puzzles.lossText}
+        {verdict}
       </p>
       <p className="text-sm text-ink-2">
         {STR.puzzles.ratingLabel}:{' '}
@@ -110,6 +121,7 @@ export function PuzzleLoadError({
 export function PuzzleRun({
   card,
   outcome,
+  hinted,
   sending,
   sendError,
   onAttempt,
@@ -118,6 +130,8 @@ export function PuzzleRun({
 }: {
   card: PuzzleNextResponse;
   outcome: PuzzleCompleteResponse | null;
+  
+  hinted: boolean;
   sending: boolean;
   sendError: boolean;
   onAttempt: (attempt: SolvedAttempt) => void;
@@ -164,6 +178,8 @@ export function PuzzleRun({
         allowEngine={false}
         
         mateWins
+        
+        hintNotice={STR.puzzles.hintNotice}
         header={<PuzzleRunHeader card={card} />}
         exit={exit}
         
@@ -184,7 +200,7 @@ export function PuzzleRun({
         </div>
       ) : null}
 
-      {outcome ? <PuzzleOutcome outcome={outcome} onNext={onNext} /> : null}
+      {outcome ? <PuzzleOutcome outcome={outcome} hinted={hinted} onNext={onNext} /> : null}
     </div>
   );
 }

@@ -127,6 +127,16 @@ export function PositionBoardBody({
 }
 
 
+function HintNotice({ text }: { text?: string }) {
+  if (!text) return null;
+  return (
+    <p role="status" className="text-[13px] text-hint">
+      {text}
+    </p>
+  );
+}
+
+
 export function SolutionBoardBody({
   header,
   line,
@@ -137,6 +147,7 @@ export function SolutionBoardBody({
   exit,
   onRevealNext,
   revealSkip = true,
+  hintNotice,
 }: {
   header?: ReactNode;
   line: SolutionLine;
@@ -151,6 +162,8 @@ export function SolutionBoardBody({
   onRevealNext?: () => void;
   
   revealSkip?: boolean;
+  
+  hintNotice?: string;
 }) {
   const {
     fen,
@@ -158,6 +171,7 @@ export function SolutionBoardBody({
     pending,
     revealed,
     reveal,
+    hintUsed,
     moveHistory,
     makeDrop,
     selectSquare,
@@ -274,6 +288,8 @@ export function SolutionBoardBody({
                   {STR.session.hintMove}
                 </Button>
                 
+                <HintNotice text={hintUsed ? hintNotice : undefined} />
+                
                 <TaskActions onSkip={skip} onReveal={reveal} exit={exit} />
               </>
             ) : solved ? (
@@ -285,6 +301,8 @@ export function SolutionBoardBody({
                 >
                   {STR.session.solvedText}
                 </p>
+                
+                <HintNotice text={hintUsed ? hintNotice : undefined} />
                 
                 {send && send.status !== 'idle' ? (
                   send.status === 'sending' ? (
