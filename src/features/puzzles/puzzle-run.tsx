@@ -148,7 +148,29 @@ export function PuzzleRun({
     [navigate],
   );
   
-  const advanceAfterReveal = useCallback(() => onAttempt(shownSolutionAttempt()), [onAttempt]);
+  const closeWithShownSolution = useCallback(() => onAttempt(shownSolutionAttempt()), [onAttempt]);
+
+  
+  const panelExtra = (
+    <>
+      {sending ? (
+        <p role="status" className="text-sm text-ink-2">
+          {STR.puzzles.sending}
+        </p>
+      ) : null}
+      {sendError ? (
+        <div className="flex flex-col items-start gap-3">
+          <p role="alert" className="text-sm text-miss">
+            {STR.puzzles.sendError}
+          </p>
+          <Button variant="outline" onClick={onRetry}>
+            {STR.common.retry}
+          </Button>
+        </div>
+      ) : null}
+      {outcome ? <PuzzleOutcome outcome={outcome} hinted={hinted} onNext={onNext} /> : null}
+    </>
+  );
   
   
   
@@ -183,24 +205,11 @@ export function PuzzleRun({
         header={<PuzzleRunHeader card={card} />}
         exit={exit}
         
-        onRevealNext={advanceAfterReveal}
+        onRevealSolved={closeWithShownSolution}
         revealSkip={false}
+        
+        panelExtra={panelExtra}
       />
-
-      {sending ? <p className="text-sm text-ink-2">{STR.puzzles.sending}</p> : null}
-
-      {sendError ? (
-        <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="text-sm text-miss">
-            {STR.puzzles.sendError}
-          </p>
-          <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-            {STR.common.retry}
-          </Button>
-        </div>
-      ) : null}
-
-      {outcome ? <PuzzleOutcome outcome={outcome} hinted={hinted} onNext={onNext} /> : null}
     </div>
   );
 }

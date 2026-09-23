@@ -63,7 +63,16 @@ describe('Рисование: метка на клетке', () => {
 });
 
 describe('Рисование: слои стилей', () => {
-  it('складывает кольца одной клетки, а не затирает их', () => {
+  it('шах заливает клетку целиком, а не обводит её кольцом', () => {
+    
+    const style = checkSquareStyle();
+
+    
+    expect(style.backgroundColor).toBe(HIGHLIGHT.check);
+    expect(style.boxShadow).toBeUndefined();
+  });
+
+  it('заливка шаха идёт верхним слоем, а метка игрока не теряется', () => {
     
     const merged = mergeSquareStyles(
       { e4: { backgroundColor: 'var(--board-active)' } },
@@ -72,9 +81,8 @@ describe('Рисование: слои стилей', () => {
     );
 
     
-    expect(merged.e4?.backgroundColor).toBe('var(--board-active)');
+    expect(merged.e4?.backgroundColor).toBe(HIGHLIGHT.check);
     expect(merged.e4?.boxShadow).toContain(ARROW_COLORS.danger);
-    expect(merged.e4?.boxShadow).toContain(HIGHLIGHT.check);
   });
 
   it('берёт прочие свойства из верхнего слоя и пропускает пустые', () => {

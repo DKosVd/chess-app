@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import type { SolutionTree } from '@/api/session';
 import { turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
@@ -117,14 +116,10 @@ export function TreeViewer({
 }) {
   const state = useTreeViewer(tree, startFen);
   return (
-    <Card className="w-full">
-      <CardContent className="flex flex-col gap-4 pt-6">
-        <TreeViewerBody
-          state={state}
-          onExit={onExit}
-          header={<TreeViewerHeader title={title} description={description} back={back} />}
-        />
-      </CardContent>
-    </Card>
+    <TreeViewerBody
+      state={state}
+      onExit={onExit}
+      header={<TreeViewerHeader title={title} description={description} back={back} />}
+    />
   );
 }

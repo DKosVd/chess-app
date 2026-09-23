@@ -306,7 +306,7 @@ describe('Пазлы: страница прогона', () => {
     await pickRating(START_RATING);
   });
 
-  it('«Показать решение» показывает конечное положение и даёт «Дальше»', async () => {
+  it('«Показать решение» показывает конечное положение и сразу закрывает пазл', async () => {
     
     const completes = captureCompletes();
     const user = userEvent.setup();
@@ -329,8 +329,17 @@ describe('Пазлы: страница прогона', () => {
     }
 
     
-    expect(completes.current).toHaveLength(0);
+    
+    
+    await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'Zx9Kp', win: false }]));
     expect(screen.queryByRole('button', { name: SKIP })).not.toBeInTheDocument();
+
+    
+    
+    const panel = document.querySelector('[data-play-panel]');
+    expect(panel).not.toBeNull();
+    expect(within(panel as HTMLElement).getByText(STR.puzzles.lossText)).toBeInTheDocument();
+    expect(within(panel as HTMLElement).getByRole('button', { name: NEXT })).toBeInTheDocument();
 
     
     await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
@@ -341,15 +350,10 @@ describe('Пазлы: страница прогона', () => {
     expect(hasPiece('g7')).toBe(true);
 
     
-    await user.click(screen.getByRole('button', { name: STR.gameHistory.toEnd }));
-    await waitFor(() => expect(hasPiece('g8')).toBe(true));
+    await user.click(within(panel as HTMLElement).getByRole('button', { name: NEXT }));
 
     
-    await user.click(screen.getByRole('button', { name: ADVANCE }));
-
-    
-    await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'Zx9Kp', win: false }]));
-    expect(await screen.findByText(STR.puzzles.lossText)).toBeInTheDocument();
+    expect(await screen.findByText(STR.puzzles.emptyPool)).toBeInTheDocument();
   });
 
   it('«Показать решение» играет всю линию: ответы соперника видны, ходим по истории', async () => {

@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
@@ -12,6 +13,7 @@ export function SolutionRevealPanel({
   exit,
   onSkip,
   onNext,
+  extra,
 }: {
   
   viewer: TreeViewerState;
@@ -21,6 +23,8 @@ export function SolutionRevealPanel({
   onSkip?: () => void;
   
   onNext?: () => void;
+  
+  extra?: ReactNode;
 }) {
   return (
     <>
@@ -44,10 +48,13 @@ export function SolutionRevealPanel({
       </p>
 
       {onNext ? (
-        <Button type="button" variant="outline" size="sm" onClick={onNext} className="self-start">
+        <Button type="button" className="self-start" onClick={onNext}>
           {STR.session.next}
         </Button>
       ) : null}
+
+      
+      {extra}
 
       <TaskActions onSkip={onSkip} exit={exit} />
     </>

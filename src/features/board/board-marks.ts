@@ -79,5 +79,5 @@ export function mergeSquareStyles(
 
 
 export function checkSquareStyle(): CSSProperties {
-  return { boxShadow: `inset 0 0 0 4px ${HIGHLIGHT.check}` };
+  return { backgroundColor: HIGHLIGHT.check };
 }

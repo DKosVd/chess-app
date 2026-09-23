@@ -16,18 +16,18 @@ export interface TaskActionsProps {
 
 export function TaskActions({ onSkip, onReveal, exit, disabled = false }: TaskActionsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {onSkip ? (
-        <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={onSkip}>
-          {TASK_ACTIONS.skip}
-        </Button>
-      ) : null}
+    <div className="grid gap-2">
       {onReveal ? (
-        <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onReveal}>
+        <Button type="button" variant="secondary" disabled={disabled} onClick={onReveal}>
           {TASK_ACTIONS.reveal}
         </Button>
       ) : null}
-      <Button type="button" variant="ghost" size="sm" onClick={exit.onExit}>
+      {onSkip ? (
+        <Button type="button" variant="outline" disabled={disabled} onClick={onSkip}>
+          {TASK_ACTIONS.skip}
+        </Button>
+      ) : null}
+      <Button type="button" variant="outline" onClick={exit.onExit}>
         {exit.label}
       </Button>
     </div>

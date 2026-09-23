@@ -42,7 +42,7 @@ export const NOTATION: {
 
 export const HIGHLIGHT = {
   
-  check: 'rgba(207, 59, 50, 0.85)',
+  check: 'rgba(207, 59, 50, 0.55)',
 } as const;
 
 

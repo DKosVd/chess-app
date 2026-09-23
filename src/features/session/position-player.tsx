@@ -91,6 +91,8 @@ export function PositionBoardBody({
   exit,
   onRevealNext,
   revealSkip,
+  onRevealSolved,
+  panelExtra,
 }: {
   
   header?: ReactNode;
@@ -105,6 +107,10 @@ export function PositionBoardBody({
   onRevealNext?: () => void;
   
   revealSkip?: boolean;
+  
+  onRevealSolved?: () => void;
+  
+  panelExtra?: ReactNode;
 }) {
   
   
@@ -122,6 +128,8 @@ export function PositionBoardBody({
       exit={exit}
       onRevealNext={onRevealNext}
       revealSkip={revealSkip}
+      onRevealSolved={onRevealSolved}
+      panelExtra={panelExtra}
     />
   );
 }
@@ -148,6 +156,8 @@ export function SolutionBoardBody({
   onRevealNext,
   revealSkip = true,
   hintNotice,
+  onRevealSolved,
+  panelExtra,
 }: {
   header?: ReactNode;
   line: SolutionLine;
@@ -164,6 +174,10 @@ export function SolutionBoardBody({
   revealSkip?: boolean;
   
   hintNotice?: string;
+  
+  onRevealSolved?: () => void;
+  
+  panelExtra?: ReactNode;
 }) {
   const {
     fen,
@@ -213,6 +227,14 @@ export function SolutionBoardBody({
     toEnd();
   }, [revealed, toEnd]);
 
+  
+  const revealSolvedRef = useRef(false);
+  useEffect(() => {
+    if (!revealed || revealSolvedRef.current) return;
+    revealSolvedRef.current = true;
+    onRevealSolved?.();
+  }, [revealed, onRevealSolved]);
+
   const solved = pending !== null && pending.result !== 'SKIPPED';
   
   const frozen = history.viewing || revealed;
@@ -252,6 +274,7 @@ export function SolutionBoardBody({
             exit={exit}
             onSkip={revealSkip ? skip : undefined}
             onNext={onRevealNext}
+            extra={panelExtra}
           />
         ) : (
           <>
@@ -340,12 +363,7 @@ export function SolutionBoardBody({
                         onNext={advanceNow}
                       />
                     ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={advanceNow}
-                        className="self-start"
-                      >
+                      <Button onClick={advanceNow} className="self-start">
                         {STR.session.next}
                       </Button>
                     )}
@@ -365,6 +383,8 @@ export function SolutionBoardBody({
                 {STR.session.skippedText}
               </p>
             )}
+            
+            {panelExtra}
           </>
         )
       }
@@ -383,6 +403,8 @@ function PositionBoard({
   exit,
   onRevealNext,
   revealSkip,
+  onRevealSolved,
+  panelExtra,
 }: {
   position: Position;
   index: number;
@@ -397,6 +419,10 @@ function PositionBoard({
   onRevealNext?: () => void;
   
   revealSkip?: boolean;
+  
+  onRevealSolved?: () => void;
+  
+  panelExtra?: ReactNode;
 }) {
   return (
     <PositionBoardBody
@@ -406,6 +432,8 @@ function PositionBoard({
       exit={exit}
       onRevealNext={onRevealNext}
       revealSkip={revealSkip}
+      onRevealSolved={onRevealSolved}
+      panelExtra={panelExtra}
       header={
         <PositionBoardHeader position={position} index={index} total={total} pageMeta={pageMeta} />
       }
