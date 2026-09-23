@@ -78,7 +78,13 @@ export const GameHistoryNav = memo(function GameHistoryNav({
   className,
 }: GameHistoryNavProps) {
   return (
-    <div className={cn('flex flex-wrap items-center gap-1.5', className)}>
+    
+    <div
+      className={cn(
+        'flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-surface-2 p-1.5',
+        className,
+      )}
+    >
       {onStart ? (
         <NavButton
           label={STR.gameHistory.toStart}

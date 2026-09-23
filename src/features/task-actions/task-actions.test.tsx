@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { STR } from '@/ui/strings';
 import { TaskActions } from './task-actions';
 import { TASK_ACTIONS, type TaskExit } from './constants';
 
@@ -65,5 +66,40 @@ describe('Действия задачи', () => {
     expect(screen.getByRole('button', { name: TASK_ACTIONS.skip })).toBeDisabled();
     expect(screen.getByRole('button', { name: TASK_ACTIONS.reveal })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'К списку задач' })).toBeEnabled();
+  });
+
+  it('роли кнопок различаются: иконка, вес и подпись группы', () => {
+    
+    render(<TaskActions onSkip={vi.fn()} onReveal={vi.fn()} exit={exitOf()} />);
+
+    const reveal = screen.getByRole('button', { name: TASK_ACTIONS.reveal });
+    const skip = screen.getByRole('button', { name: TASK_ACTIONS.skip });
+    const exit = screen.getByRole('button', { name: 'К списку задач' });
+
+    
+    
+    for (const button of [reveal, skip, exit]) {
+      expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    }
+
+    
+    
+    expect(reveal).toHaveClass('bg-surface-2');
+    expect(skip).toHaveClass('text-miss');
+    expect(exit).toHaveClass('text-ink-2');
+
+    
+    
+    expect(screen.getByText(STR.taskActions.title)).toBeInTheDocument();
+    expect(exit.parentElement).toHaveClass('border-t');
+  });
+
+  it('без действий нет и подписи группы — поверхность с одним выходом чистая', () => {
+    
+    render(<TaskActions exit={exitOf()} />);
+
+    
+    expect(screen.queryByText(STR.taskActions.title)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'К списку задач' })).toBeInTheDocument();
   });
 });

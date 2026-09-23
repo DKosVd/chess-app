@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { ArrowRight, Lightbulb, MoveUpRight } from 'lucide-react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { RouteLoading } from '@/components/route-loading';
@@ -304,14 +305,20 @@ export function SolutionBoardBody({
                     {STR.session.wrongText}
                   </p>
                 )}
-                <Button variant="outline" size="sm" onClick={hintPiece}>
-                  {STR.session.hintPiece}
-                </Button>
-                <Button variant="outline" size="sm" onClick={hintMove}>
-                  {STR.session.hintMove}
-                </Button>
                 
-                <HintNotice text={hintUsed ? hintNotice : undefined} />
+                <div className="flex flex-col gap-2 border-t border-border pt-3">
+                  <p className="text-[13px] font-medium text-ink-3">{STR.session.hintsTitle}</p>
+                  <Button variant="outline" onClick={hintPiece}>
+                    <Lightbulb aria-hidden="true" />
+                    {STR.session.hintPiece}
+                  </Button>
+                  <Button variant="outline" onClick={hintMove}>
+                    <MoveUpRight aria-hidden="true" />
+                    {STR.session.hintMove}
+                  </Button>
+                  
+                  <HintNotice text={hintUsed ? hintNotice : undefined} />
+                </div>
                 
                 <TaskActions onSkip={skip} onReveal={reveal} exit={exit} />
               </>
@@ -363,7 +370,8 @@ export function SolutionBoardBody({
                         onNext={advanceNow}
                       />
                     ) : (
-                      <Button onClick={advanceNow} className="self-start">
+                      <Button onClick={advanceNow}>
+                        <ArrowRight aria-hidden="true" />
                         {STR.session.next}
                       </Button>
                     )}

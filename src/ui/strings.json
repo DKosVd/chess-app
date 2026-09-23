@@ -123,6 +123,7 @@
     "skippedText": "Пропущено",
     "hintPiece": "Подсказка: фигура",
     "hintMove": "Показать ход",
+    "hintsTitle": "Подсказки",
     "skip": "Пропустить",
     "loadError": "Не удалось загрузить позицию.",
     "summaryTitle": "Сессия завершена",
@@ -167,6 +168,7 @@
     "moveRemove": "Удалить ветку"
   },
   "taskActions": {
+    "title": "Действия",
     "reveal": "Показать решение"
   },
   "analysis": {

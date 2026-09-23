@@ -1,4 +1,6 @@
+import { ArrowLeft, Eye, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { STR } from '@/ui/strings';
 import { TASK_ACTIONS, type TaskExit } from './constants';
 
 
@@ -15,21 +17,40 @@ export interface TaskActionsProps {
 
 
 export function TaskActions({ onSkip, onReveal, exit, disabled = false }: TaskActionsProps) {
+  const hasActions = Boolean(onSkip || onReveal);
+
   return (
-    <div className="grid gap-2">
-      {onReveal ? (
-        <Button type="button" variant="secondary" disabled={disabled} onClick={onReveal}>
-          {TASK_ACTIONS.reveal}
-        </Button>
+    <div className="flex flex-col gap-3">
+      {hasActions ? (
+        <div className="flex flex-col gap-2 border-t border-border pt-3">
+          <p className="text-[13px] font-medium text-ink-3">{STR.taskActions.title}</p>
+          {onReveal ? (
+            <Button type="button" variant="secondary" disabled={disabled} onClick={onReveal}>
+              <Eye aria-hidden="true" />
+              {TASK_ACTIONS.reveal}
+            </Button>
+          ) : null}
+          {onSkip ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="border-miss/35 text-miss hover:bg-miss/10 hover:text-miss"
+              disabled={disabled}
+              onClick={onSkip}
+            >
+              <SkipForward aria-hidden="true" />
+              {TASK_ACTIONS.skip}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
-      {onSkip ? (
-        <Button type="button" variant="outline" disabled={disabled} onClick={onSkip}>
-          {TASK_ACTIONS.skip}
+      
+      <div className="border-t border-border pt-3">
+        <Button type="button" variant="ghost" className="text-ink-2" onClick={exit.onExit}>
+          <ArrowLeft aria-hidden="true" />
+          {exit.label}
         </Button>
-      ) : null}
-      <Button type="button" variant="outline" onClick={exit.onExit}>
-        {exit.label}
-      </Button>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
@@ -48,7 +49,8 @@ export function SolutionRevealPanel({
       </p>
 
       {onNext ? (
-        <Button type="button" className="self-start" onClick={onNext}>
+        <Button type="button" onClick={onNext}>
+          <ArrowRight aria-hidden="true" />
           {STR.session.next}
         </Button>
       ) : null}
