@@ -107,7 +107,7 @@ function PresetPicker({
   onPick: (preset: BoardAppearance) => void;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       {BOARD_PRESETS.map((preset) => {
         
         
@@ -121,14 +121,14 @@ function PresetPicker({
             aria-pressed={selected}
             onClick={() => onPick(preset)}
             className={cn(
-              'flex items-center gap-3 rounded-md border bg-surface-2 px-2 py-1.5 text-left text-sm transition-colors',
+              'flex items-center gap-2.5 rounded-md border bg-surface-2 px-2 py-1 text-left text-sm transition-colors',
               selected
                 ? 'border-accent/60 text-ink'
                 : 'border-border text-ink-2 hover:border-border-strong hover:text-ink',
             )}
           >
             
-            <span className="grid h-6 w-10 shrink-0 grid-cols-2 overflow-hidden rounded-[4px] ring-1 ring-border-strong">
+            <span className="grid h-5 w-8 shrink-0 grid-cols-2 overflow-hidden rounded-[4px] ring-1 ring-border-strong">
               <span style={{ backgroundColor: cells.light }} />
               <span style={{ backgroundColor: cells.dark }} />
             </span>
@@ -207,7 +207,7 @@ function SettingsBody() {
           label={STR.settings.cellsTitle}
           options={CELL_ORDER}
           active={prefs.appearance.themeId}
-          labelOf={(id) => STR.settings.cells[id]}
+          labelOf={(id) => STR.settings.presets[id]}
           onPick={(id) => patchAppearance({ themeId: id })}
         />
       </SettingCard>

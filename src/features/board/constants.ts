@@ -22,22 +22,24 @@ export const NOTATION: {
   alpha: CSSProperties;
   
   numeric: CSSProperties;
+} = {
+  alpha: { ...NOTATION_BASE, bottom: 0, right: 3 },
+  numeric: { ...NOTATION_BASE, top: 0, left: 3 },
+};
+
+
+export function notationStylesOf(cells: { light: string; dark: string }): {
   
   onLight: CSSProperties;
   
   onDark: CSSProperties;
-} = {
-  alpha: { ...NOTATION_BASE, bottom: 0, right: 3 },
-  numeric: { ...NOTATION_BASE, top: 0, left: 3 },
-  onLight: {
-    color: BOARD_DARK_SQUARE,
-    textShadow: `0 0 3px ${BOARD_LIGHT_SQUARE}, 0 0 3px ${BOARD_LIGHT_SQUARE}`,
-  },
-  onDark: {
-    color: BOARD_LIGHT_SQUARE,
-    textShadow: `0 0 3px ${BOARD_DARK_SQUARE}, 0 0 3px ${BOARD_DARK_SQUARE}`,
-  },
-};
+} {
+  const halo = (color: string): string => `0 0 3px ${color}, 0 0 3px ${color}`;
+  return {
+    onLight: { color: cells.dark, textShadow: halo(cells.light) },
+    onDark: { color: cells.light, textShadow: halo(cells.dark) },
+  };
+}
 
 
 export const HIGHLIGHT = {

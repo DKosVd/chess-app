@@ -110,7 +110,7 @@ describe('Настройки доски: применение', () => {
     await openSettings();
 
     
-    fireEvent.click(option(STR.settings.cellsTitle, STR.settings.cells.night));
+    fireEvent.click(option(STR.settings.cellsTitle, STR.settings.presets.night));
     fireEvent.click(option(STR.settings.activeTitle, STR.settings.accents.violet));
     fireEvent.click(option(STR.settings.dotsTitle, STR.settings.accents.rose));
     fireEvent.click(option(STR.settings.shadowTitle, STR.settings.shadows.strong));

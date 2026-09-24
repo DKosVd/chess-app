@@ -14,6 +14,7 @@ import {
   DRAGGING_PIECE_STYLE,
   DROP_SQUARE_STYLE,
   NOTATION,
+  notationStylesOf,
 } from './constants';
 import { checkSquareStyle, mergeSquareStyles } from './board-marks';
 import { lastMoveSquareStyles, targetSquareStyles, type LastMove } from './move-targets';
@@ -153,6 +154,17 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   const lookVars = useMemo(() => boardLookVars(look) as CSSProperties, [look]);
 
   
+  
+  const notationStyles = useMemo(
+    () => ({
+      darkSquareNotationStyle: notationStylesOf(look).onDark,
+      lightSquareNotationStyle: notationStylesOf(look).onLight,
+      alphaNotationStyle: NOTATION.alpha,
+      numericNotationStyle: NOTATION.numeric,
+    }),
+    [look],
+  );
+  
   const options = useMemo<ChessboardOptions>(
     () => ({
       position: fen,
@@ -188,10 +200,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       onPieceDragCancel: () => setDragFrom(null),
       ...squareColors,
       
-      darkSquareNotationStyle: NOTATION.onDark,
-      lightSquareNotationStyle: NOTATION.onLight,
-      alphaNotationStyle: NOTATION.alpha,
-      numericNotationStyle: NOTATION.numeric,
+      
+      ...notationStyles,
       onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
         targetSquare && onPieceDrop
           ? 

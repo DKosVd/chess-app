@@ -137,6 +137,28 @@ describe('Пресеты внешнего вида', () => {
     expect(new Set(palettes).size).toBe(BOARD_PRESETS.length);
   });
 
+  it('номера палитр уникальны и не меняются у уже выпущенных', () => {
+    
+    const numbers = Object.entries(BOARD_THEME_NUMBER);
+
+    
+    
+    expect(new Set(numbers.map(([, number]) => number)).size).toBe(numbers.length);
+    expect(numbers.every(([, number]) => Number.isInteger(number) && number > 0)).toBe(true);
+    expect(BOARD_THEME_NUMBER).toMatchObject({
+      slate: 1,
+      brown: 2,
+      green: 3,
+      contrast: 4,
+      night: 5,
+      wood: 6,
+      wood4: 7,
+      blue: 8,
+      grey: 9,
+      marble: 10,
+    });
+  });
+
   it('каждый пресет едет в профиль одним номером и возвращается своим набором', () => {
     
     for (const preset of BOARD_PRESETS) {

@@ -57,6 +57,26 @@ describe('Доска: координаты клеток', () => {
     expect(notation('a1').style.color).toBe(rgb(BOARD_LIGHT_SQUARE));
   });
 
+  it('координаты перекрашиваются вместе с палитрой, а не остаются темой', () => {
+    
+    const grey = {
+      light: '#ffffff',
+      dark: '#c4c4c4',
+      active: 'rgba(15, 158, 106, 0.45)',
+      activeSoft: 'rgba(15, 158, 106, 0.3)',
+      dot: 'rgba(15, 158, 106, 0.7)',
+      shadow: 'none',
+      size: 1,
+    };
+    render(<InteractiveBoard fen={START_FEN} look={grey} />);
+
+    
+    expect(notation('h1').style.color).toBe(rgb('#c4c4c4'));
+    expect(notation('a1').style.color).toBe(rgb('#ffffff'));
+    
+    expect(notation('a1').style.textShadow).toContain('#c4c4c4');
+  });
+
   it('глиф меньше библиотечного и поднят над фигурой', () => {
     
     render(<InteractiveBoard fen={START_FEN} />);

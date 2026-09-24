@@ -4,7 +4,17 @@ import type { DrillKindStats } from '@/api/drills';
 
 
 
-export type CellPaletteId = 'slate' | 'brown' | 'green' | 'contrast' | 'night';
+export type CellPaletteId =
+  | 'slate'
+  | 'brown'
+  | 'wood'
+  | 'wood4'
+  | 'green'
+  | 'blue'
+  | 'grey'
+  | 'marble'
+  | 'contrast'
+  | 'night';
 
 
 export type AccentId = 'blue' | 'green' | 'amber' | 'violet' | 'rose';
@@ -28,46 +38,88 @@ export interface BoardAppearance {
 }
 
 
-export const BOARD_PRESETS: readonly BoardAppearance[] = [
-  {
-    themeId: 'brown',
-    active: 'green',
-    dots: 'green',
-    shadow: 'soft',
-    size: 'm',
-  },
-  {
-    themeId: 'green',
-    active: 'amber',
-    dots: 'green',
-    shadow: 'soft',
-    size: 'm',
-  },
-  {
-    themeId: 'slate',
-    active: 'blue',
-    dots: 'green',
-    shadow: 'none',
-    size: 'm',
-  },
-  {
-    themeId: 'contrast',
-    active: 'amber',
-    dots: 'blue',
-    shadow: 'strong',
-    size: 'l',
-  },
-  {
-    themeId: 'night',
-    active: 'blue',
-    dots: 'violet',
-    shadow: 'soft',
-    size: 'm',
-  },
-];
+const DEFAULT_APPEARANCE: BoardAppearance = Object.freeze({
+  themeId: 'slate',
+  active: 'blue',
+  dots: 'green',
+  shadow: 'none',
+  size: 'm',
+});
 
 
-export const DEFAULT_BOARD_APPEARANCE: BoardAppearance = BOARD_PRESETS[2]!;
+export const BOARD_PRESETS: readonly BoardAppearance[] = Object.freeze(
+  (
+    [
+      {
+        themeId: 'brown',
+        active: 'green',
+        dots: 'green',
+        shadow: 'soft',
+        size: 'm',
+      },
+      {
+        themeId: 'wood',
+        active: 'green',
+        dots: 'green',
+        shadow: 'soft',
+        size: 'm',
+      },
+      {
+        themeId: 'wood4',
+        active: 'green',
+        dots: 'green',
+        shadow: 'soft',
+        size: 'm',
+      },
+      {
+        themeId: 'green',
+        active: 'amber',
+        dots: 'green',
+        shadow: 'soft',
+        size: 'm',
+      },
+      {
+        themeId: 'blue',
+        active: 'green',
+        dots: 'green',
+        shadow: 'soft',
+        size: 'm',
+      },
+      DEFAULT_APPEARANCE,
+      {
+        themeId: 'marble',
+        active: 'green',
+        dots: 'green',
+        shadow: 'soft',
+        size: 'm',
+      },
+      {
+        themeId: 'grey',
+        active: 'green',
+        dots: 'green',
+        shadow: 'soft',
+        size: 'm',
+      },
+      {
+        themeId: 'contrast',
+        active: 'amber',
+        dots: 'blue',
+        shadow: 'strong',
+        size: 'l',
+      },
+      {
+        themeId: 'night',
+        active: 'blue',
+        dots: 'violet',
+        shadow: 'soft',
+        size: 'm',
+      },
+    ] satisfies BoardAppearance[]
+  ).map((preset) => Object.freeze(preset)),
+);
+
+
+export const DEFAULT_BOARD_APPEARANCE: BoardAppearance = DEFAULT_APPEARANCE;
 
 
 export function presetOfAppearance(themeId: CellPaletteId): BoardAppearance {
@@ -114,10 +166,16 @@ const PALETTE_NUMBER: Record<CellPaletteId, number> = {
   green: 3,
   contrast: 4,
   night: 5,
+  wood: 6,
+  wood4: 7,
+  blue: 8,
+  grey: 9,
+  marble: 10,
 };
 
 
-export const BOARD_THEME_NUMBER: Record<CellPaletteId, number> = PALETTE_NUMBER;
+export const BOARD_THEME_NUMBER: Readonly<Record<CellPaletteId, number>> =
+  Object.freeze(PALETTE_NUMBER);
 
 
 function paletteOfNumber(raw: unknown, fallback: CellPaletteId): CellPaletteId {

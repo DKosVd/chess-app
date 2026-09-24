@@ -19,7 +19,19 @@ export const CELL_PALETTES: Record<CellPaletteId, { light: string; dark: string 
   
   brown: { light: '#f0d9b5', dark: '#b58863' },
   
+  
+  wood: { light: '#f4dfb8', dark: '#b1793f' },
+  
+  wood4: { light: '#d8b183', dark: '#7a5230' },
+  
   green: { light: '#ebecd0', dark: '#739552' },
+  
+  blue: { light: '#dee3e6', dark: '#8ca2ad' },
+  
+  
+  grey: { light: '#ffffff', dark: '#c4c4c4' },
+  
+  marble: { light: '#e9e8e3', dark: '#8d9c8c' },
   
   contrast: { light: '#eef1f5', dark: '#2f3a46' },
   
@@ -52,8 +64,13 @@ export const PIECE_SIZES: Record<PieceSizeId, number> = {
 
 export const CELL_ORDER: readonly CellPaletteId[] = [
   'brown',
+  'wood',
+  'wood4',
   'green',
+  'blue',
   'slate',
+  'marble',
+  'grey',
   'contrast',
   'night',
 ];

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD_PRESETS, DEFAULT_BOARD_APPEARANCE } from '@/api/profile';
+import { BOARD_PRESETS, BOARD_THEME_NUMBER, DEFAULT_BOARD_APPEARANCE } from '@/api/profile';
+import { STR } from '@/ui/strings';
 import {
   ACCENT_ORDER,
   ACCENTS,
-  ACCENT_ORDER as ACCENTS_UI,
   CELL_ORDER,
   CELL_PALETTES,
   DEFAULT_BOARD_LOOK,
@@ -18,6 +18,24 @@ import {
 
 
 
+
+function luminance(hex: string): number {
+  const value = Number.parseInt(hex.slice(1), 16);
+  const channels = [(value >> 16) & 255, (value >> 8) & 255, value & 255].map((channel) => {
+    const part = channel / 255;
+    return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+}
+
+
+function contrastOf(light: string, dark: string): number {
+  const a = luminance(light);
+  const b = luminance(dark);
+  const [max, min] = a > b ? [a, b] : [b, a];
+  return (max + 0.05) / (min + 0.05);
+}
+
 describe('Внешний вид доски: словарь', () => {
   it('все варианты шкал описаны в таблицах и в порядке интерфейса', () => {
     
@@ -25,7 +43,26 @@ describe('Внешний вид доски: словарь', () => {
     expect(ACCENT_ORDER.every((id) => id in ACCENTS)).toBe(true);
     expect(SHADOW_ORDER.every((id) => id in PIECE_SHADOWS)).toBe(true);
     expect(SIZE_ORDER.every((id) => id in PIECE_SIZES)).toBe(true);
-    expect(ACCENTS_UI).toEqual(ACCENT_ORDER);
+    
+    expect([...ACCENT_ORDER].sort()).toEqual(Object.keys(ACCENTS).sort());
+  });
+
+  it('каждой палитре есть пресет, подпись и пара клеток', () => {
+    
+    
+    
+    expect(BOARD_PRESETS.map((preset) => preset.themeId).sort()).toEqual(
+      Object.keys(CELL_PALETTES).sort(),
+    );
+    expect(Object.keys(STR.settings.presets).sort()).toEqual(Object.keys(CELL_PALETTES).sort());
+  });
+
+  it('палитры попарно различны: две одинаковые пары — это один выбор под двумя именами', () => {
+    
+    const pairs = Object.values(CELL_PALETTES).map((palette) => `${palette.light}/${palette.dark}`);
+
+    
+    expect(new Set(pairs).size).toBe(pairs.length);
   });
 
   it('пресеты собраны только из существующих вариантов', () => {
@@ -43,6 +80,32 @@ describe('Внешний вид доски: словарь', () => {
     
     expect(CELL_PALETTES.brown).toEqual({ light: '#f0d9b5', dark: '#b58863' });
     expect(CELL_PALETTES.green).toEqual({ light: '#ebecd0', dark: '#739552' });
+  });
+
+  it('дерево и спокойные палитры — тона lichess, а не выдуманные цвета', () => {
+    
+    
+    
+    expect(CELL_PALETTES.wood).toEqual({ light: '#f4dfb8', dark: '#b1793f' });
+    expect(CELL_PALETTES.wood4).toEqual({ light: '#d8b183', dark: '#7a5230' });
+    expect(CELL_PALETTES.blue).toEqual({ light: '#dee3e6', dark: '#8ca2ad' });
+    expect(CELL_PALETTES.grey).toEqual({ light: '#ffffff', dark: '#c4c4c4' });
+    expect(CELL_PALETTES.marble).toEqual({ light: '#e9e8e3', dark: '#8d9c8c' });
+  });
+
+  it('светлая и тёмная клетки каждой палитры различимы', () => {
+    
+    
+    
+    for (const [id, palette] of Object.entries(CELL_PALETTES)) {
+      expect(contrastOf(palette.light, palette.dark), `палитра ${id}`).toBeGreaterThanOrEqual(1.5);
+    }
+  });
+
+  it('каждой палитре в интерфейсе есть порядок и номер контракта', () => {
+    
+    expect([...CELL_ORDER].sort()).toEqual(Object.keys(CELL_PALETTES).sort());
+    expect(Object.keys(BOARD_THEME_NUMBER).sort()).toEqual(Object.keys(CELL_PALETTES).sort());
   });
 });
 
