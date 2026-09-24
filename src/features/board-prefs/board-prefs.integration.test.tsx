@@ -216,6 +216,32 @@ describe('Настройки доски: сохранение', () => {
     expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0);
   });
 
+  it('смена набора заменяет фигуры доски, а не рисует два набора сразу', async () => {
+    
+    await openSettings();
+    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.minimal));
+    await waitFor(() =>
+      expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0),
+    );
+
+    
+    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.funny));
+
+    
+    await waitFor(() =>
+      expect(document.querySelectorAll('svg[data-piece-set="funny"]').length).toBeGreaterThan(0),
+    );
+    expect(document.querySelectorAll('svg[data-piece-set="minimal"]')).toHaveLength(0);
+    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(3));
+
+    
+    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.classic));
+
+    
+    await waitFor(() => expect(document.querySelectorAll('svg[data-piece-set]')).toHaveLength(0));
+    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(1));
+  });
+
   it('тонкая настройка переживает перезагрузку и не трогает профиль', async () => {
     
     await openSettings();

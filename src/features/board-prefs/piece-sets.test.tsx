@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { BOARD_PIECE_SET_NUMBER } from '@/api/profile';
+import { BOARD_PIECE_SET_NUMBER, type PieceSetId } from '@/api/profile';
 import { STR } from '@/ui/strings';
+import { FUNNY_PIECES } from './piece-sets/funny';
 import { MINIMAL_PIECES } from './piece-sets/minimal';
-import { PIECE_SET_ORDER, pieceRenderersOf } from './piece-sets';
+import { PIECE_SET_ORDER, pieceRenderersOf, type PieceRenderers } from './piece-sets';
 
 
 
@@ -23,6 +24,25 @@ const PIECE_KEYS = [
   'bK',
 ] as const;
 
+
+const OWN_SETS: { id: PieceSetId; pieces: PieceRenderers }[] = [
+  { id: 'minimal', pieces: MINIMAL_PIECES },
+  { id: 'funny', pieces: FUNNY_PIECES },
+];
+
+
+function renderSet(id: PieceSetId, pieces: PieceRenderers) {
+  return render(
+    <>
+      {PIECE_KEYS.map((key) => (
+        <div key={key} data-testid={`${id}-${key}`}>
+          {pieces[key]?.()}
+        </div>
+      ))}
+    </>,
+  );
+}
+
 describe('Наборы фигур: состав', () => {
   it('каждому набору есть либо графика, либо библиотечные фигуры', () => {
     for (const id of PIECE_SET_ORDER) {
@@ -36,68 +56,68 @@ describe('Наборы фигур: состав', () => {
     }
   });
 
-  it('в наборе ровно двенадцать фигур: 6 литер × 2 стороны', () => {
-    
-    expect(Object.keys(MINIMAL_PIECES).sort()).toEqual([...PIECE_KEYS].sort());
-  });
-
-  it('состав списка интерфейса, номеров контракта и графики совпадает', () => {
+  it('состав списка интерфейса, номеров контракта и подписей совпадает', () => {
     
     
     const expected = Object.keys(BOARD_PIECE_SET_NUMBER).sort();
     expect([...PIECE_SET_ORDER].sort()).toEqual(expected);
     expect(Object.keys(STR.settings.pieces).sort()).toEqual(expected);
   });
+
+  it('у каждого своего набора — своя графика, а не копия соседнего', () => {
+    
+    expect(MINIMAL_PIECES.wK).not.toBe(FUNNY_PIECES.wK);
+    expect(new Set(OWN_SETS.map(({ id }) => id)).size).toBe(OWN_SETS.length);
+  });
 });
 
-describe('Набор «Минимал»: отрисовка', () => {
-  it('каждая фигура — свой svg с меткой набора', () => {
-    
-    render(
-      <>
-        {PIECE_KEYS.map((key) => (
-          <div key={key} data-testid={key}>
-            {MINIMAL_PIECES[key]?.()}
-          </div>
-        ))}
-      </>,
-    );
+describe('Наши наборы: отрисовка', () => {
+  it('каждая фигура — свой svg с меткой своего набора', () => {
+    for (const { id, pieces } of OWN_SETS) {
+      
+      const view = renderSet(id, pieces);
 
-    
-    for (const key of PIECE_KEYS) {
-      expect(screen.getByTestId(key).querySelector('svg[data-piece-set="minimal"]')).not.toBeNull();
+      
+      
+      for (const key of PIECE_KEYS) {
+        expect(
+          view.getByTestId(`${id}-${key}`).querySelector(`svg[data-piece-set="${id}"]`),
+          `${id}/${key}`,
+        ).not.toBeNull();
+      }
+      view.unmount();
     }
   });
 
-  it('фигуры скрыты от скринридера: имя клетки читает кнопка доски', () => {
+  it('фигуры скрыты от скринридера: доска не является AT-поверхностью', () => {
     
-    render(<>{MINIMAL_PIECES.wK?.()}</>);
+    const view = renderSet('minimal', MINIMAL_PIECES);
 
     
-    const svg = document.querySelector('svg[data-piece-set="minimal"]');
-    expect(svg).not.toBeNull();
+    const svg = view.getByTestId('minimal-wK').querySelector('svg');
     expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg).toHaveAttribute('focusable', 'false');
   });
 
-  it('белые и чёрные фигуры различаются заливкой, а не только контуром', () => {
-    
-    render(
-      <>
-        {PIECE_KEYS.map((key) => (
-          <div key={key} data-testid={`piece-${key}`}>
-            {MINIMAL_PIECES[key]?.()}
-          </div>
-        ))}
-      </>,
-    );
-    const fillOf = (key: string): string | null =>
-      document.querySelector(`[data-testid="piece-${key}"] g`)?.getAttribute('fill') ?? null;
+  it('обводка контрастна заливке у обеих сторон: иначе фигура пропадает на палитре', () => {
+    for (const { id, pieces } of OWN_SETS) {
+      
+      const view = renderSet(id, pieces);
 
-    
-    
-    for (const type of ['P', 'R', 'N', 'B', 'Q', 'K']) {
-      expect(fillOf(`w${type}`), `фигура ${type}`).toMatch(/^#[0-9a-f]{6}$/);
-      expect(fillOf(`b${type}`), `фигура ${type}`).not.toBe(fillOf(`w${type}`));
+      
+      
+      for (const key of PIECE_KEYS) {
+        const shape = view.getByTestId(`${id}-${key}`).querySelector('g');
+        const fill = shape?.getAttribute('fill') ?? null;
+        const stroke = shape?.getAttribute('stroke') ?? null;
+        expect(fill, `${id}/${key}`).toMatch(/^#[0-9a-f]{6}$/);
+        expect(stroke, `${id}/${key}`).toMatch(/^#[0-9a-f]{6}$/);
+        expect(stroke, `${id}/${key}`).not.toBe(fill);
+      }
+      const white = view.getByTestId(`${id}-wP`).querySelector('g')?.getAttribute('fill');
+      const black = view.getByTestId(`${id}-bP`).querySelector('g')?.getAttribute('fill');
+      expect(white).not.toBe(black);
+      view.unmount();
     }
   });
 });

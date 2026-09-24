@@ -1,5 +1,6 @@
 import type { CSSProperties, JSX } from 'react';
 import type { PieceSetId } from '@/api/profile';
+import { FUNNY_PIECES } from './piece-sets/funny';
 import { MINIMAL_PIECES } from './piece-sets/minimal';
 
 
@@ -11,12 +12,13 @@ export type PieceRenderers = Record<
 >;
 
 
-export const PIECE_SET_ORDER: readonly PieceSetId[] = ['classic', 'minimal'];
+export const PIECE_SET_ORDER: readonly PieceSetId[] = ['classic', 'minimal', 'funny'];
 
 
 const PIECE_RENDERERS: Record<PieceSetId, PieceRenderers | undefined> = {
   classic: undefined,
   minimal: MINIMAL_PIECES,
+  funny: FUNNY_PIECES,
 };
 
 

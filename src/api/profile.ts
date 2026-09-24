@@ -26,7 +26,7 @@ export type ShadowId = 'none' | 'soft' | 'strong';
 export type PieceSizeId = 's' | 'm' | 'l';
 
 
-export type PieceSetId = 'classic' | 'minimal';
+export type PieceSetId = 'classic' | 'minimal' | 'funny';
 
 
 export interface BoardAppearance {
@@ -187,6 +187,7 @@ export const BOARD_THEME_NUMBER: Readonly<Record<CellPaletteId, number>> =
 const PIECE_SET_NUMBER: Record<PieceSetId, number> = {
   classic: 1,
   minimal: 2,
+  funny: 3,
 };
 
 
