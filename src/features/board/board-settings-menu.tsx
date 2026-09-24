@@ -1,9 +1,73 @@
-import { Check, FlipVertical2, MoreVertical } from 'lucide-react';
+import { Check, FlipVertical2, MoreVertical, Volume2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import { useBoardSoundSetting, useBoardSoundStore } from './sound-store';
 import { useBoardSettingsMenu } from './use-board-settings-menu';
+
+
+
+
+function MenuRow({
+  icon,
+  label,
+  hint,
+  active,
+  onClick,
+}: {
+  icon: ReactNode;
+  label: string;
+  hint: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      title={hint}
+      className={cn(
+        'flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-ink transition-colors',
+        'hover:bg-surface-3 focus-visible:bg-surface-3 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
+      )}
+    >
+      {icon}
+      <span className="min-w-0 flex-1">{label}</span>
+      {active ? <Check aria-hidden="true" className="size-4 shrink-0 text-accent" /> : null}
+    </button>
+  );
+}
+
+
+function FlipItem({ flipped, onFlip }: { flipped: boolean; onFlip: () => void }) {
+  return (
+    <MenuRow
+      icon={<FlipVertical2 aria-hidden="true" className="size-4 shrink-0 text-ink-2" />}
+      label={STR.board.flip}
+      hint={STR.board.flipHint}
+      active={flipped}
+      onClick={onFlip}
+    />
+  );
+}
+
+
+function SoundItem() {
+  const { enabled, setEnabled } = useBoardSoundSetting();
+
+  return (
+    <MenuRow
+      icon={<Volume2 aria-hidden="true" className="size-4 shrink-0 text-ink-2" />}
+      label={STR.board.sound}
+      hint={STR.board.soundHint}
+      active={enabled}
+      onClick={() => setEnabled(!useBoardSoundStore.getState().enabled)}
+    />
+  );
+}
 
 
 export function BoardSettingsMenu({
@@ -11,9 +75,9 @@ export function BoardSettingsMenu({
   onFlip,
 }: {
   
-  flipped: boolean;
+  flipped?: boolean;
   
-  onFlip: () => void;
+  onFlip?: () => void;
 }) {
   const { open, setOpen } = useBoardSettingsMenu();
 
@@ -36,21 +100,8 @@ export function BoardSettingsMenu({
         aria-label={STR.board.settingsMenu}
         className="w-60 p-2"
       >
-        <button
-          type="button"
-          onClick={onFlip}
-          aria-pressed={flipped}
-          title={STR.board.flipHint}
-          className={cn(
-            'flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-ink transition-colors',
-            'hover:bg-surface-3 focus-visible:bg-surface-3 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
-          )}
-        >
-          <FlipVertical2 aria-hidden="true" className="size-4 shrink-0 text-ink-2" />
-          <span className="min-w-0 flex-1">{STR.board.flip}</span>
-          
-          {flipped ? <Check aria-hidden="true" className="size-4 shrink-0 text-accent" /> : null}
-        </button>
+        {onFlip ? <FlipItem flipped={flipped ?? false} onFlip={onFlip} /> : null}
+        <SoundItem />
       </PopoverContent>
     </Popover>
   );

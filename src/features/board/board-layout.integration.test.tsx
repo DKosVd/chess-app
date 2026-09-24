@@ -149,9 +149,11 @@ describe('Каркас доски: метаинформация рядом с д
     expect(within(menu).getByRole('button', { name: STR.board.flip })).toBeInTheDocument();
 
     
+    expect(within(menu).getByRole('button', { name: STR.board.sound })).toBeInTheDocument();
+
+    
     
     expect(within(menu).queryByRole('link')).toBeNull();
-    expect(within(menu).getAllByRole('button')).toHaveLength(1);
   });
 
   it('на прогоне челленджа туда же уходит шапка страницы и сам пазл', async () => {

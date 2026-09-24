@@ -62,7 +62,8 @@ export function BoardLayout({
           
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">{header}</div>
-            {flip ? <BoardSettingsMenu flipped={flip.flipped} onFlip={flip.flip} /> : null}
+            
+            <BoardSettingsMenu flipped={flip?.flipped} onFlip={flip?.flip} />
           </div>
           {turn ? <TurnHint turn={turn} /> : null}
         </div>

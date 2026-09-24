@@ -69,11 +69,21 @@ export const useBoardSoundStore = create<BoardSoundState>()(
 );
 
 
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (event) => {
-    if (event.key !== null && event.key !== BOARD_SOUND_KEY) return;
-    useBoardSoundStore.setState({ enabled: readStoredBoardSound() });
-  });
+function syncFromStorage(event: StorageEvent): void {
+  if (event.key !== null && event.key !== BOARD_SOUND_KEY) return;
+  useBoardSoundStore.setState({ enabled: readStoredBoardSound() });
+}
+
+
+const WIRED_ON_WINDOW = '__ctpBoardSoundWired';
+
+
+type SoundWindow = Window & { [WIRED_ON_WINDOW]?: boolean };
+
+
+if (typeof window !== 'undefined' && !(window as SoundWindow)[WIRED_ON_WINDOW]) {
+  (window as SoundWindow)[WIRED_ON_WINDOW] = true;
+  window.addEventListener('storage', syncFromStorage);
 }
 
 
