@@ -6,6 +6,7 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { useBoardInput } from '@/features/board/use-board-input';
+import { useBoardSoundSetting } from '@/features/board/sound-store';
 import {
   ACCENTS,
   ACCENT_ORDER,
@@ -25,6 +26,9 @@ import { STR } from '@/ui/strings';
 
 
 const PREVIEW_FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
+
+
+const REJECT_MOVE = () => false;
 
 
 function SettingsHeader() {
@@ -142,40 +146,46 @@ function PresetPicker({
 }
 
 
-function ToggleRow({
+function ToggleCard({
   title,
-  text,
+  hint,
   checked,
   onChange,
 }: {
   title: string;
-  text: string;
+  hint: string;
   checked: boolean;
   onChange: (next: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-3 select-none">
-      <span className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium text-ink">{title}</span>
-        <span className="text-xs text-ink-2">{text}</span>
-      </span>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-accent"
-      />
-    </label>
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <label className="flex cursor-pointer items-start justify-between gap-3 select-none">
+          <span className="text-xs text-ink-2">{hint}</span>
+          <input
+            type="checkbox"
+            aria-label={title}
+            checked={checked}
+            onChange={(e) => onChange(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+          />
+        </label>
+      </CardContent>
+    </Card>
   );
 }
 
 
 function SettingsBody() {
   const { prefs, setPrefs } = useBoardPrefs();
+  const sound = useBoardSoundSetting();
   const flip = useBoardFlip();
   const look = useBoardLook();
   
-  const input = useBoardInput({ fen: PREVIEW_FEN, onMove: () => false });
+  const input = useBoardInput({ fen: PREVIEW_FEN, onMove: REJECT_MOVE });
 
   const patchAppearance = (patch: Partial<BoardAppearance>) =>
     setPrefs({ appearance: { ...prefs.appearance, ...patch } });
@@ -242,19 +252,20 @@ function SettingsBody() {
         />
       </SettingCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{STR.settings.notationTitle}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ToggleRow
-            title={STR.settings.notationTitle}
-            text={STR.settings.notationText}
-            checked={prefs.showNotation}
-            onChange={(showNotation) => setPrefs({ showNotation })}
-          />
-        </CardContent>
-      </Card>
+      <ToggleCard
+        title={STR.settings.notationTitle}
+        hint={STR.settings.notationText}
+        checked={prefs.showNotation}
+        onChange={(showNotation) => setPrefs({ showNotation })}
+      />
+
+      
+      <ToggleCard
+        title={STR.settings.soundTitle}
+        hint={STR.settings.soundText}
+        checked={sound.enabled}
+        onChange={sound.setEnabled}
+      />
 
       <p className="px-1 text-xs text-ink-3">{STR.settings.savedNote}</p>
     </>

@@ -256,4 +256,30 @@ describe('Доска: переход между позициями (для ан�
     expect(moveBetween(START, 'мусор')).toBeNull();
     expect(moveBetween(START, '')).toBeNull();
   });
+
+  it('та же пара позиций разбирается один раз: её спрашивают анимация и звук', () => {
+    
+    const afterE4 = play(START, 'e2e4')!.fen;
+
+    
+    const first = moveBetween(START, afterE4);
+    const second = moveBetween(START, afterE4);
+
+    
+    expect(second).toBe(first);
+  });
+
+  it('другая пара позиций считается заново (кэш не «последний ответ на всё»)', () => {
+    
+    const afterE4 = play(START, 'e2e4')!.fen;
+    const afterE5 = play(afterE4, 'e7e5')!.fen;
+
+    
+    const first = moveBetween(START, afterE4);
+    const second = moveBetween(afterE4, afterE5);
+
+    
+    expect(second).not.toBe(first);
+    expect(second).toMatchObject({ from: 'e7', to: 'e5', direction: 'forward' });
+  });
 });

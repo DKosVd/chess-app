@@ -12,6 +12,8 @@ const COVERED_CORES = [
   'src/features/board/board-marks.ts',
   'src/features/board/board-size.ts',
   'src/features/board/solution.ts',
+  'src/features/board/sound-store.ts',
+  'src/features/board/sound.ts',
   'src/features/board-prefs/appearance.ts',
   'src/features/catalog/course-line.ts',
   'src/features/catalog/tree-line.ts',

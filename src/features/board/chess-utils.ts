@@ -50,6 +50,20 @@ function moveTo(fen: string, target: string): Move | null {
 
 
 export function moveBetween(before: string, after: string): PositionMove | null {
+  const key = `${before}|${after}`;
+  const cached = moveBetweenCache;
+  if (cached && cached.key === key) return cached.move;
+
+  const move = computeMoveBetween(before, after);
+  moveBetweenCache = { key, move };
+  return move;
+}
+
+
+let moveBetweenCache: { key: string; move: PositionMove | null } | null = null;
+
+
+function computeMoveBetween(before: string, after: string): PositionMove | null {
   const target = normalizeFen(after);
   const source = normalizeFen(before);
   if (!target || !source || source === target) return null;

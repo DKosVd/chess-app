@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ARROW_COLORS,
   BOARD_ANIMATION_MS,
@@ -8,6 +8,7 @@ import {
   CAPTURE_FADE_OPACITY,
 } from './constants';
 import { InteractiveBoard } from './interactive-board';
+import { resetBoardSounds } from './sound';
 
 
 
@@ -289,6 +290,61 @@ describe('Доска: анимации движения фигур', () => {
       
       expect(squareLayer('d5').style.opacity).toBe('');
       expect(boardLayer().style.animation).toBe('');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('Доска: звук хода', () => {
+  
+  const CAPTURE_FEN = 'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+  const AFTER_CAPTURE = 'rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2';
+
+  
+  class StubAudio {
+    static played: string[] = [];
+    src: string;
+    volume = 1;
+    muted = false;
+    ended = false;
+    paused = true;
+    preload = '';
+    currentTime = 0;
+
+    constructor(src: string) {
+      this.src = src;
+    }
+
+    play(): Promise<void> {
+      StubAudio.played.push(this.src);
+      return Promise.resolve();
+    }
+
+    pause(): void {
+      this.paused = true;
+    }
+  }
+
+  
+  
+  beforeEach(() => {
+    StubAudio.played = [];
+    resetBoardSounds();
+  });
+
+  it('любая доска звучит сама: ход и взятие слышно без участия экрана', () => {
+    
+    vi.stubGlobal('Audio', StubAudio);
+
+    try {
+      const { rerender } = render(<InteractiveBoard fen={CAPTURE_FEN} />);
+
+      
+      rerender(<InteractiveBoard fen={AFTER_CAPTURE} />);
+
+      
+      expect(StubAudio.played).toEqual(['/sounds/capture.aac']);
     } finally {
       vi.unstubAllGlobals();
     }

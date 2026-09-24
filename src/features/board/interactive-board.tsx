@@ -19,6 +19,7 @@ import { checkSquareStyle, mergeSquareStyles } from './board-marks';
 import { lastMoveSquareStyles, targetSquareStyles, type LastMove } from './move-targets';
 import { useBoardAnimation } from './use-board-animation';
 import { useBoardMarks } from './use-board-marks';
+import { useBoardSound } from './use-board-sound';
 import { useReducedMotion } from './use-reduced-motion';
 import {
   DEFAULT_BOARD_LOOK,
@@ -98,6 +99,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
 }: InteractiveBoardProps) {
   
   const marks = useBoardMarks(fen);
+  
+  
+  useBoardSound(fen);
   
   const turn = turnOf(fen);
   const animation = useBoardAnimation(fen);

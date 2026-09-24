@@ -7,6 +7,8 @@ import { useEvalCacheStore } from '@/features/analysis/eval-cache';
 import { useBoardAppearanceStore } from '@/features/board-prefs/appearance-store';
 import { useSubscriptionStore } from '@/features/billing/subscription-store';
 import { useBoardSizeStore } from '@/features/board/board-size';
+import { resetBoardSounds } from '@/features/board/sound';
+import { readStoredBoardSound, useBoardSoundStore } from '@/features/board/sound-store';
 import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
 import { useFightStore } from '@/features/playground/fight-store';
 import { useProfileStore } from '@/features/profile/profile-store';
@@ -48,6 +50,10 @@ Element.prototype.getBoundingClientRect = function getBoundingClientRect(): DOMR
 };
 
 
+HTMLMediaElement.prototype.play = () => Promise.resolve();
+HTMLMediaElement.prototype.pause = () => {};
+
+
 Element.prototype.scrollIntoView ??= () => {};
 
 
@@ -69,6 +75,14 @@ afterEach(() => {
   
   useBoardAppearanceStore.setState({ appearance: {} });
   localStorage.clear();
+  
+  
+  
+  useBoardSoundStore.setState({ enabled: readStoredBoardSound() });
+  
+  
+  
+  resetBoardSounds();
   
   
   
