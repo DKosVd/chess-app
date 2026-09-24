@@ -192,6 +192,30 @@ describe('Настройки доски: сохранение', () => {
     ]);
   });
 
+  it('набор фигур сохраняется в профиль, применяется на доске и не зависит от пресета', async () => {
+    
+    await openSettings();
+    expect(document.querySelectorAll('svg[data-piece-set="minimal"]')).toHaveLength(0);
+
+    
+    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.minimal));
+
+    
+    await waitFor(() =>
+      expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0),
+    );
+    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(2));
+
+    
+    fireEvent.click(
+      screen.getByRole('button', { name: STR.settings.presets[otherPreset.themeId] }),
+    );
+
+    
+    expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(2);
+    expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0);
+  });
+
   it('тонкая настройка переживает перезагрузку и не трогает профиль', async () => {
     
     await openSettings();

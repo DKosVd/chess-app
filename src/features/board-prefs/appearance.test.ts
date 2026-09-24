@@ -147,6 +147,17 @@ describe('Внешний вид доски: значения для отрисо
     expect(sameAppearance(preset, tweaked)).toBe(false);
   });
 
+  it('набор фигур попадает в вид доски, а библиотечный — нет', () => {
+    
+    const minimal = boardLookOf(DEFAULT_BOARD_APPEARANCE, 'minimal');
+    const classic = boardLookOf(DEFAULT_BOARD_APPEARANCE);
+
+    
+    
+    expect(Object.keys(minimal.pieces ?? {})).toHaveLength(12);
+    expect('pieces' in classic).toBe(false);
+  });
+
   it('CSS-переменные покрывают всё, что читают слои доски', () => {
     
     const vars = boardLookVars(boardLookOf(DEFAULT_BOARD_APPEARANCE));

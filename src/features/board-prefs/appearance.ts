@@ -4,13 +4,15 @@ import {
   type AccentId,
   type BoardAppearance,
   type CellPaletteId,
+  type PieceSetId,
   type PieceSizeId,
   type ShadowId,
 } from '@/api/profile';
+import { pieceRenderersOf, type PieceRenderers } from './piece-sets';
 
 
 
-export type { AccentId, BoardAppearance, CellPaletteId, PieceSizeId, ShadowId };
+export type { AccentId, BoardAppearance, CellPaletteId, PieceSetId, PieceSizeId, ShadowId };
 
 
 export const CELL_PALETTES: Record<CellPaletteId, { light: string; dark: string }> = {
@@ -92,13 +94,19 @@ export interface BoardLook {
   shadow: string;
   
   size: number;
+  
+  pieces?: PieceRenderers;
 }
 
 
-export function boardLookOf(appearance: BoardAppearance): BoardLook {
+export function boardLookOf(
+  appearance: BoardAppearance,
+  pieceSet: PieceSetId = 'classic',
+): BoardLook {
   const cells = CELL_PALETTES[appearance.themeId];
   const active = ACCENTS[appearance.active];
   const dots = ACCENTS[appearance.dots];
+  const pieces = pieceRenderersOf(pieceSet);
   return {
     light: cells.light,
     dark: cells.dark,
@@ -107,6 +115,8 @@ export function boardLookOf(appearance: BoardAppearance): BoardLook {
     dot: `rgba(${dots}, 0.7)`,
     shadow: PIECE_SHADOWS[appearance.shadow],
     size: PIECE_SIZES[appearance.size],
+    
+    ...(pieces ? { pieces } : {}),
   };
 }
 

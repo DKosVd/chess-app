@@ -9,6 +9,8 @@ import {
 } from './constants';
 import { InteractiveBoard } from './interactive-board';
 import { resetBoardSounds } from './sound';
+import { DEFAULT_BOARD_APPEARANCE } from '@/api/profile';
+import { boardLookOf } from '@/features/board-prefs/appearance';
 
 
 
@@ -75,6 +77,16 @@ describe('Доска: координаты клеток', () => {
     expect(notation('a1').style.color).toBe(rgb('#ffffff'));
     
     expect(notation('a1').style.textShadow).toContain('#c4c4c4');
+  });
+
+  it('фигуры выбранного набора доходят до доски', () => {
+    
+    render(
+      <InteractiveBoard fen={START_FEN} look={boardLookOf(DEFAULT_BOARD_APPEARANCE, 'minimal')} />,
+    );
+
+    
+    expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0);
   });
 
   it('глиф меньше библиотечного и поднят над фигурой', () => {

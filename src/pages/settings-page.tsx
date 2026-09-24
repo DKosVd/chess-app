@@ -19,6 +19,7 @@ import {
 } from '@/features/board-prefs/appearance';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { PIECE_SET_ORDER } from '@/features/board-prefs/piece-sets';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -249,6 +250,17 @@ function SettingsBody() {
           active={prefs.appearance.size}
           labelOf={(id) => `${STR.settings.sizes[id]} · ${Math.round(PIECE_SIZES[id] * 100)}%`}
           onPick={(id) => patchAppearance({ size: id })}
+        />
+      </SettingCard>
+
+      
+      <SettingCard title={STR.settings.piecesTitle} hint={STR.settings.piecesHint}>
+        <OptionRow
+          label={STR.settings.piecesTitle}
+          options={PIECE_SET_ORDER}
+          active={prefs.pieceSet}
+          labelOf={(id) => STR.settings.pieces[id]}
+          onPick={(pieceSet) => setPrefs({ pieceSet })}
         />
       </SettingCard>
 

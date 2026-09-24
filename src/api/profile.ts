@@ -26,6 +26,9 @@ export type ShadowId = 'none' | 'soft' | 'strong';
 export type PieceSizeId = 's' | 'm' | 'l';
 
 
+export type PieceSetId = 'classic' | 'minimal';
+
+
 export interface BoardAppearance {
   
   themeId: CellPaletteId;
@@ -132,6 +135,8 @@ export interface BoardPrefs {
   themeId: CellPaletteId;
   
   appearance: BoardAppearance;
+  
+  pieceSet: PieceSetId;
   showNotation: boolean;
   
   boardOrientation: 'white' | 'black';
@@ -140,6 +145,7 @@ export interface BoardPrefs {
 export const DEFAULT_BOARD_PREFS: BoardPrefs = {
   themeId: DEFAULT_BOARD_APPEARANCE.themeId,
   appearance: DEFAULT_BOARD_APPEARANCE,
+  pieceSet: 'classic',
   showNotation: true,
   boardOrientation: 'white',
 };
@@ -178,6 +184,25 @@ export const BOARD_THEME_NUMBER: Readonly<Record<CellPaletteId, number>> =
   Object.freeze(PALETTE_NUMBER);
 
 
+const PIECE_SET_NUMBER: Record<PieceSetId, number> = {
+  classic: 1,
+  minimal: 2,
+};
+
+
+export const BOARD_PIECE_SET_NUMBER: Readonly<Record<PieceSetId, number>> =
+  Object.freeze(PIECE_SET_NUMBER);
+
+
+function pieceSetOfNumber(raw: unknown, fallback: PieceSetId): PieceSetId {
+  if (typeof raw !== 'number') return fallback;
+  const found = (Object.keys(PIECE_SET_NUMBER) as PieceSetId[]).find(
+    (key) => PIECE_SET_NUMBER[key] === raw,
+  );
+  return found ?? fallback;
+}
+
+
 function paletteOfNumber(raw: unknown, fallback: CellPaletteId): CellPaletteId {
   if (typeof raw !== 'number') return fallback;
   const found = (Object.keys(PALETTE_NUMBER) as CellPaletteId[]).find(
@@ -190,7 +215,7 @@ function paletteOfNumber(raw: unknown, fallback: CellPaletteId): CellPaletteId {
 export function boardPrefsToDto(prefs: BoardPrefs): BoardSettingsDto {
   return {
     boardTheme: PALETTE_NUMBER[prefs.appearance.themeId],
-    pieceSet: 1,
+    pieceSet: PIECE_SET_NUMBER[prefs.pieceSet],
     flipBoard: prefs.boardOrientation === 'black',
     showCoordinates: prefs.showNotation,
   };
@@ -216,6 +241,8 @@ export function boardSettingsToPrefs(
   return {
     themeId: appearance.themeId,
     appearance,
+    
+    pieceSet: pieceSetOfNumber(dto.pieceSet, DEFAULT_BOARD_PREFS.pieceSet),
     showNotation: dto.showCoordinates,
     boardOrientation: dto.flipBoard ? 'black' : 'white',
   };

@@ -187,6 +187,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       squareStyles: mergedSquareStyles,
       
       
+      pieces: look.pieces,
+      
+      
       
       
       arrows,
@@ -233,6 +236,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       mergedSquareStyles,
       arrows,
       squareColors,
+      
+      
+      look.pieces,
       onPieceDrop,
       onSquareClick,
       animation.viaDrag,
@@ -268,6 +274,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       {promotion && onPromotionPick ? (
         <PromotionPicker
           color={promotion.color}
+          
+          pieces={look.pieces}
           onPick={onPromotionPick}
           onCancel={onPromotionCancel ?? (() => undefined)}
         />

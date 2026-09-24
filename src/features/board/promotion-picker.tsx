@@ -1,11 +1,14 @@
 import { defaultPieces } from 'react-chessboard';
 import type { PromotionPiece, Side } from './chess-utils';
 import { cn } from '@/lib/cn';
+import type { PieceRenderers } from '@/features/board-prefs/piece-sets';
 import { STR } from '@/ui/strings';
 
 
 export interface PromotionPickerProps {
   color: Side;
+  
+  pieces?: PieceRenderers;
   onPick: (piece: PromotionPiece) => void;
   onCancel: () => void;
 }
@@ -17,7 +20,7 @@ const PIECES: { piece: PromotionPiece; label: string }[] = [
   { piece: 'n', label: STR.board.promotionKnight },
 ];
 
-export function PromotionPicker({ color, onPick, onCancel }: PromotionPickerProps) {
+export function PromotionPicker({ color, pieces, onPick, onCancel }: PromotionPickerProps) {
   return (
     <div
       role="dialog"
@@ -34,7 +37,9 @@ export function PromotionPicker({ color, onPick, onCancel }: PromotionPickerProp
       >
         <div className="flex gap-2">
           {PIECES.map(({ piece, label }) => {
-            const render = defaultPieces[`${color}${piece.toUpperCase()}`];
+            const key = `${color}${piece.toUpperCase()}`;
+            
+            const render = pieces?.[key] ?? defaultPieces[key];
             return (
               <button
                 key={piece}

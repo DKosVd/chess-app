@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { MINIMAL_PIECES } from '@/features/board-prefs/piece-sets/minimal';
 import { STR } from '@/ui/strings';
 import { PromotionPicker } from './promotion-picker';
 
@@ -14,6 +15,24 @@ function picker(color: 'w' | 'b' = 'w') {
 }
 
 describe('Доска: панель превращения', () => {
+  it('рисует фигуры набора доски, а без него — библиотечные', () => {
+    
+    const { unmount } = render(
+      <PromotionPicker color="w" pieces={MINIMAL_PIECES} onPick={vi.fn()} onCancel={vi.fn()} />,
+    );
+
+    
+    expect(document.querySelectorAll('svg[data-piece-set="minimal"]')).toHaveLength(4);
+    unmount();
+
+    
+    render(<PromotionPicker color="w" onPick={vi.fn()} onCancel={vi.fn()} />);
+
+    
+    expect(document.querySelectorAll('svg[data-piece-set="minimal"]')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: STR.board.promotionQueen })).toBeInTheDocument();
+  });
+
   it('предлагает все четыре фигуры и подписана для скринридера', () => {
     
     picker();

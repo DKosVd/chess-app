@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOARD_PIECE_SET_NUMBER,
   BOARD_PRESETS,
   BOARD_THEME_NUMBER,
   DEFAULT_BOARD_APPEARANCE,
@@ -125,6 +126,30 @@ describe('Настройки доски: контракт', () => {
   });
 });
 
+describe('Набор фигур', () => {
+  it('выбор едет в профиль номером и возвращается набором', () => {
+    
+    const dto = boardPrefsToDto({ ...DEFAULT_BOARD_PREFS, pieceSet: 'minimal' });
+    const back = boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 2 });
+
+    
+    expect(dto.pieceSet).toBe(2);
+    expect(back.pieceSet).toBe('minimal');
+  });
+
+  it('номера наборов уникальны, а чужой номер — это библиотечный набор', () => {
+    
+    const numbers = Object.values(BOARD_PIECE_SET_NUMBER);
+
+    
+    expect(new Set(numbers).size).toBe(numbers.length);
+    expect(BOARD_PIECE_SET_NUMBER).toEqual({ classic: 1, minimal: 2 });
+    expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 99 }).pieceSet).toBe(
+      'classic',
+    );
+  });
+});
+
 describe('Пресеты внешнего вида', () => {
   it('пресетов не меньше пяти, и среди них есть дерево и зелень', () => {
     
@@ -140,7 +165,6 @@ describe('Пресеты внешнего вида', () => {
   it('номера палитр уникальны и не меняются у уже выпущенных', () => {
     
     const numbers = Object.entries(BOARD_THEME_NUMBER);
-
     
     
     expect(new Set(numbers.map(([, number]) => number)).size).toBe(numbers.length);
