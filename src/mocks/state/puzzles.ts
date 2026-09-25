@@ -141,11 +141,64 @@ const CATALOG_OPENINGS: readonly PuzzleCatalogEntry[] = [
 ];
 
 
+const PUZZLE_SEED_TAGS: readonly PuzzleTagRating[] = [
+  { kind: 'theme', tag: 'endgame', rating: 2311, deviation: 58, volatility: 0.06, games: 48 },
+  { kind: 'theme', tag: 'mateIn1', rating: 1470, deviation: 74, volatility: 0.06, games: 21 },
+  { kind: 'theme', tag: 'fork', rating: 1405, deviation: 157, volatility: 0.06, games: 5 },
+  { kind: 'theme', tag: 'backRankMate', rating: 1380, deviation: 193, volatility: 0.06, games: 3 },
+  { kind: 'theme', tag: 'promotion', rating: 1480, deviation: 210, volatility: 0.06, games: 3 },
+  { kind: 'theme', tag: 'quietMove', rating: 1485, deviation: 335, volatility: 0.06, games: 3 },
+  {
+    kind: 'opening',
+    tag: 'Italian_Game',
+    rating: 1560,
+    deviation: 120,
+    volatility: 0.06,
+    games: 9,
+  },
+  {
+    kind: 'opening',
+    tag: 'Sicilian_Defense',
+    rating: 1620,
+    deviation: 90,
+    volatility: 0.06,
+    games: 12,
+  },
+];
+
+
+export const PUZZLE_SEED_GAMES = PUZZLE_SEED_TAGS.reduce((sum, row) => sum + row.games, 0);
+
+
+function tagKey(kind: string, tag: string): string {
+  return `${kind}:${tag}`;
+}
+
+
+function seededRow(tag: string, kind: string): PuzzleTagRating | undefined {
+  return PUZZLE_SEED_TAGS.find((row) => row.tag === tag && row.kind === kind);
+}
+
+
 export function puzzleCatalog(q = ''): PuzzleCatalogResponse {
   const term = q.trim().toLowerCase();
+  
+  
   const keep = (entries: readonly PuzzleCatalogEntry[]) =>
-    term ? entries.filter((entry) => entry.key.toLowerCase().includes(term)) : [...entries];
-  return { themes: keep(CATALOG_THEMES), openings: keep(CATALOG_OPENINGS) };
+    entries.map((entry) => {
+      const row = seededRow(entry.key, 'theme') ?? seededRow(entry.key, 'opening');
+      return row
+        ? {
+            ...entry,
+            rating: row.rating,
+            ratingDeviation: row.deviation,
+            games: row.games,
+          }
+        : entry;
+    });
+  const byTerm = (entries: readonly PuzzleCatalogEntry[]) =>
+    term ? entries.filter((entry) => entry.key.toLowerCase().includes(term)) : entries;
+  return { themes: keep(byTerm(CATALOG_THEMES)), openings: keep(byTerm(CATALOG_OPENINGS)) };
 }
 
 
@@ -177,7 +230,10 @@ export function puzzleRating(userId: string): number {
 
 export function puzzleProfile(userId: string): { puzzles: PuzzleRatings } {
   const games = played.get(userId) ?? new Map<string, boolean>();
-  const byTag = new Map<string, PuzzleTagRating>();
+  
+  const byTag = new Map<string, PuzzleTagRating>(
+    PUZZLE_SEED_TAGS.map((row) => [tagKey(row.kind, row.tag), { ...row }]),
+  );
 
   for (const [puzzleId, win] of games) {
     const puzzle = POOL.find((item) => item.id === puzzleId);
@@ -186,7 +242,7 @@ export function puzzleProfile(userId: string): { puzzles: PuzzleRatings } {
       ['theme', puzzle.theme],
       ['opening', puzzle.opening],
     ] as const) {
-      const row = byTag.get(`${kind}:${tag}`) ?? {
+      const row = byTag.get(tagKey(kind, tag)) ?? {
         kind,
         tag,
         rating: PUZZLE_START_RATING,
@@ -194,7 +250,7 @@ export function puzzleProfile(userId: string): { puzzles: PuzzleRatings } {
         volatility: 0.06,
         games: 0,
       };
-      byTag.set(`${kind}:${tag}`, {
+      byTag.set(tagKey(kind, tag), {
         ...row,
         rating: row.rating + (win ? PUZZLE_RATING_STEP : -PUZZLE_RATING_STEP),
         games: row.games + 1,
@@ -206,16 +262,13 @@ export function puzzleProfile(userId: string): { puzzles: PuzzleRatings } {
   const tags = [...byTag.values()].sort(
     (a, b) => b.games - a.games || a.tag.localeCompare(b.tag) || a.kind.localeCompare(b.kind),
   );
-  const totalGames = tags.reduce((sum, row) => sum + row.games, 0);
-  const weighted = totalGames
-    ? Math.round(tags.reduce((sum, row) => sum + row.rating * row.games, 0) / totalGames)
-    : PUZZLE_START_RATING;
 
   return {
     puzzles: {
-      rating: totalGames ? weighted : puzzleRating(userId),
+      rating: puzzleRating(userId),
       ratingDeviation: PUZZLE_RATING_DEVIATION,
-      games: games.size,
+      
+      games: PUZZLE_SEED_GAMES + games.size,
       tags,
     },
   };
@@ -233,7 +286,7 @@ export function nextPuzzle(
 
   const current = pool.find((puzzle) => puzzle.id === cursors.get(key));
   if (current && !seen?.has(current.id)) {
-    return toResponse(current, poolKeyOf(angle, filter));
+    return toResponse(current, poolKeyOf(angle, filter), userId);
   }
 
   const fresh = pool.find((puzzle) => !seen?.has(puzzle.id));
@@ -242,14 +295,31 @@ export function nextPuzzle(
     return null;
   }
   cursors.set(key, fresh.id);
-  return toResponse(fresh, poolKeyOf(angle, filter));
+  return toResponse(fresh, poolKeyOf(angle, filter), userId);
 }
 
-function toResponse(puzzle: MockPuzzle, angle: string): PuzzleNextResponse {
+
+function pathRating(userId: string, poolKeyValue: string): number {
+  const tags = puzzleProfile(userId).puzzles.tags;
+  const pick = (tag: string, kind: string) =>
+    tags.find((row) => row.tag === tag && row.kind === kind)?.rating;
+  if (poolKeyValue.startsWith('t:')) {
+    return pick(poolKeyValue.slice(2), 'theme') ?? puzzleRating(userId);
+  }
+  if (poolKeyValue.startsWith('o:')) {
+    return pick(poolKeyValue.slice(2), 'opening') ?? puzzleRating(userId);
+  }
+  return poolKeyValue === 'endgame'
+    ? (pick('endgame', 'theme') ?? puzzleRating(userId))
+    : puzzleRating(userId);
+}
+
+function toResponse(puzzle: MockPuzzle, angle: string, userId: string): PuzzleNextResponse {
   return {
     puzzleId: puzzle.id,
     angle,
-    puzzleRating: puzzle.rating,
+    
+    puzzleRating: pathRating(userId, angle),
     puzzleRatingDeviation: PUZZLE_RATING_DEVIATION,
     fen: puzzle.fen,
     
@@ -271,12 +341,17 @@ export function completePuzzle(
 
   const seen = played.get(userId) ?? new Map<string, boolean>();
   if (seen.has(puzzleId)) {
+    const puzzle = POOL.find((item) => item.id === puzzleId)!;
     return {
       applied: false,
       win,
       puzzleId,
       puzzleRating: puzzleRating(userId),
       ratingDelta: null,
+      ratingKind: 'theme',
+      ratingTag: puzzle.theme,
+      tagRating: puzzleProfile(userId).puzzles.tags.find((row) => row.tag === puzzle.theme)?.rating,
+      tagRatingDelta: null,
     };
   }
 
@@ -285,8 +360,23 @@ export function completePuzzle(
   const ratingDelta = win ? PUZZLE_RATING_STEP : -PUZZLE_RATING_STEP;
   const rating = puzzleRating(userId) + ratingDelta;
   ratings.set(userId, rating);
+  
+  const puzzle = POOL.find((item) => item.id === puzzleId)!;
+  const tagRating = puzzleProfile(userId).puzzles.tags.find(
+    (row) => row.tag === puzzle.theme && row.kind === 'theme',
+  )?.rating;
 
-  return { applied: true, win, puzzleId, puzzleRating: rating, ratingDelta };
+  return {
+    applied: true,
+    win,
+    puzzleId,
+    puzzleRating: rating,
+    ratingDelta,
+    ratingKind: 'theme',
+    ratingTag: puzzle.theme,
+    tagRating,
+    tagRatingDelta: ratingDelta,
+  };
 }
 
 

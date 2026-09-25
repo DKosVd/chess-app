@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { puzzlesApi, type PuzzleCompleteResponse } from '@/api/puzzles';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { useProfileStore } from '@/features/profile/profile-store';
 import type { SolvedAttempt } from '@/features/session/position-solver';
 import type { PuzzlePool } from './constants';
-import { nextPuzzleQueryOptions } from './queries';
+import { nextPuzzleQueryOptions, puzzleKeys } from './queries';
 
 
 export function isHintedAttempt(attempt: SolvedAttempt): boolean {
@@ -25,6 +25,7 @@ export function usePuzzleRun(pool: PuzzlePool) {
   const [lastWin, setLastWin] = useState<boolean | null>(null);
   
   const [lastHinted, setLastHinted] = useState(false);
+  const queryClient = useQueryClient();
 
   const next = useQuery(nextPuzzleQueryOptions(pool, round));
 
@@ -33,7 +34,16 @@ export function usePuzzleRun(pool: PuzzlePool) {
       puzzlesApi.complete(puzzleId, win),
     onSuccess: (data) => {
       
-      if (data.applied) useProfileStore.getState().patchPuzzleRating(data.puzzleRating);
+      if (data.applied) {
+        const profile = useProfileStore.getState();
+        profile.patchPuzzleRating(data.puzzleRating);
+        
+        
+        if (data.ratingTag && data.tagRating != null) {
+          profile.patchPuzzleTagRating(data.ratingKind, data.ratingTag, data.tagRating);
+        }
+        void queryClient.invalidateQueries({ queryKey: puzzleKeys.catalog() });
+      }
       setOutcome(data);
     },
   });

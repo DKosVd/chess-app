@@ -55,14 +55,23 @@ async function pickRating(expected: number) {
 
 function angleLink(name: string): HTMLElement {
   const group = screen.getByRole('navigation', { name: STR.puzzles.angleLabel });
-  return within(group).getByRole('link', { name });
+  return within(group).getByRole('link', { name: new RegExp(`^${name}`) });
 }
 
 
-function runHeaderRating(expected: number): void {
-  
-  const line = screen.getByText(STR.puzzles.puzzleRatingLabel, { exact: false });
-  expect(within(line.closest('p') as HTMLElement).getByText(String(expected))).toBeInTheDocument();
+function runRatingRow(label: string): string {
+  const row = screen.getByText(label).closest('div');
+  if (!row) throw new Error(`Строка рейтинга «${label}» не найдена`);
+  return row.textContent ?? '';
+}
+
+
+function outcomeLine(start: string): string {
+  const line = screen.getByText(
+    (_content, element) =>
+      element?.tagName === 'P' && (element.textContent ?? '').startsWith(`${start}: `),
+  );
+  return line.textContent ?? '';
 }
 
 describe('Пазлы: хаб тренинг-рума', () => {
@@ -80,6 +89,28 @@ describe('Пазлы: хаб тренинг-рума', () => {
     expect(angleLink(ENDGAME)).toHaveTextContent(STR.puzzles.angleHints.endgame);
   });
 
+  it('витрина и углы показывают рейтинг своей категории', async () => {
+    
+    await renderApp(ROUTES.trainPuzzles);
+    
+    await screen.findByText(STR.puzzles.lead);
+
+    
+    const motif = await screen.findByRole('link', { name: /^Мат в 1,/ });
+    expect(motif).toHaveTextContent(`${STR.puzzles.cardRatingLabel}: 1470`);
+    expect(motif).toHaveAccessibleName(/Мой рейтинг: 1470/);
+
+    
+    expect(angleLink(MIX)).toHaveTextContent(`${STR.puzzles.cardRatingLabel}: ${START_RATING}`);
+    expect(angleLink(ENDGAME)).toHaveTextContent(`${STR.puzzles.cardRatingLabel}: 2311`);
+    
+    expect(angleLink(MIX)).toHaveAccessibleName(
+      new RegExp(
+        `^${STR.puzzles.angleLabels.mix}.*${STR.puzzles.angleHints.mix.replace(/\.$/, '')}$`,
+      ),
+    );
+  });
+
   it('витрина тем и дебютов видна сразу, ищет по-русски и уводит на прогон мотива', async () => {
     
     const user = userEvent.setup();
@@ -95,7 +126,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
     const card = await screen.findByRole('link', { name: /Мат в 1/ });
 
     
-    expect(card).toHaveAccessibleName('Мат в 1, 412 задач');
+    expect(card).toHaveAccessibleName('Мат в 1, 412 задач, Мой рейтинг: 1470');
 
     
     await user.click(card);
@@ -234,7 +265,10 @@ describe('Пазлы: страница прогона', () => {
 
     
     expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
-    runHeaderRating(1520);
+    
+    expect(runRatingRow(STR.puzzles.categoryRatingLabel)).toContain('Мат в 1');
+    expect(runRatingRow(STR.puzzles.categoryRatingLabel)).toContain('1470');
+    expect(runRatingRow(STR.puzzles.overallRatingLabel)).toContain(String(START_RATING));
 
     
     await playMoveAndWait('f7', 'g7');
@@ -244,8 +278,16 @@ describe('Пазлы: страница прогона', () => {
     
     await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: true }]));
     expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
-    expect(screen.getByText('1512')).toBeInTheDocument();
-    expect(screen.getByText('+12')).toBeInTheDocument();
+    
+    
+    await screen.findByText(STR.puzzles.winText);
+    expect(outcomeLine('Мат в 1')).toBe('Мат в 1: было 1470 → стало 1482 +12');
+    expect(outcomeLine(STR.puzzles.overallRatingLabel)).toBe(
+      'Общий рейтинг: было 1500 → стало 1512 +12',
+    );
+    
+    expect(runRatingRow(STR.puzzles.categoryRatingLabel)).toContain('1482');
+    expect(runRatingRow(STR.puzzles.overallRatingLabel)).toContain('1512');
 
     
     await user.click(screen.getByRole('button', { name: NEXT }));
@@ -290,7 +332,11 @@ describe('Пазлы: страница прогона', () => {
     
     await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'Zx9Kp', win: false }]));
     expect(await screen.findByText(STR.puzzles.lossText)).toBeInTheDocument();
-    expect(screen.getByText('1488')).toBeInTheDocument();
+    
+    expect(outcomeLine(STR.puzzles.overallRatingLabel)).toBe(
+      'Общий рейтинг: было 1500 → стало 1488 −12',
+    );
+    expect(runRatingRow(STR.puzzles.overallRatingLabel)).toContain('1488');
   });
 
   it('выход в хаб: подтверждение, возврат к выбору и ноль итогов на сервере', async () => {

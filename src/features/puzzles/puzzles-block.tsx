@@ -1,10 +1,12 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
+import type { PuzzleTagRating } from '@/api/profile';
 import { useAccess } from '@/features/access/use-access';
 import { STR } from '@/ui/strings';
 import { PUZZLE_ANGLES, puzzleRunHref } from './constants';
 import { PuzzleCard } from './puzzle-card';
 import { PuzzleCatalogPicker } from './puzzle-catalog-picker';
+import { categoryRatingOf } from './puzzle-ratings';
 import { usePuzzleStats } from './use-puzzle-stats';
 
 
@@ -18,7 +20,15 @@ function PuzzlesHeader() {
 }
 
 
-function PuzzlePick({ rating, games }: { rating: number | null; games: number }) {
+function PuzzlePick({
+  rating,
+  games,
+  tags,
+}: {
+  rating: number | null;
+  games: number;
+  tags: readonly PuzzleTagRating[] | undefined;
+}) {
   return (
     <div className="flex flex-col gap-5">
       <Card className="max-w-lg">
@@ -37,14 +47,19 @@ function PuzzlePick({ rating, games }: { rating: number | null; games: number })
 
       <nav aria-label={STR.puzzles.angleLabel} className="flex flex-col gap-2">
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
-          {PUZZLE_ANGLES.map((angle) => (
-            <PuzzleCard
-              key={angle}
-              href={puzzleRunHref(angle)}
-              label={STR.puzzles.angleLabels[angle]}
-              hint={STR.puzzles.angleHints[angle]}
-            />
-          ))}
+          {PUZZLE_ANGLES.map((angle) => {
+            const row = angle === 'mix' ? null : categoryRatingOf(tags, 'theme', angle);
+            const value = angle === 'mix' ? rating : (row?.rating ?? null);
+            return (
+              <PuzzleCard
+                key={angle}
+                href={puzzleRunHref(angle)}
+                label={STR.puzzles.angleLabels[angle]}
+                hint={STR.puzzles.angleHints[angle]}
+                rating={value != null ? String(value) : null}
+              />
+            );
+          })}
         </ul>
       </nav>
 
@@ -59,12 +74,12 @@ function PuzzlePick({ rating, games }: { rating: number | null; games: number })
 
 function PuzzlesBody() {
   const access = useAccess();
-  const { rating, games } = usePuzzleStats();
+  const { rating, games, tags } = usePuzzleStats();
 
   
   if (!access.canAccess('puzzles')) return null;
 
-  return <PuzzlePick rating={rating} games={games} />;
+  return <PuzzlePick rating={rating} games={games} tags={tags} />;
 }
 
 

@@ -9,12 +9,31 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { VERDICT_TONE_CLASS } from '@/ui/tone';
 import { PUZZLES_HUB_HREF, formatRatingDelta, poolLabel } from './constants';
+import {
+  categoryNameOf,
+  ratingChangeOf,
+  ratingDeltaSign,
+  type PuzzleRatingsView,
+} from './puzzle-ratings';
 
 
-function PuzzleRunHeader({ card }: { card: PuzzleNextResponse }) {
+const RATING_DELTA_TONE_CLASS: Record<ReturnType<typeof ratingDeltaSign>, string> = {
+  good: 'text-good',
+  miss: 'text-miss',
+  flat: 'text-ink-3',
+};
+
+
+function PuzzleRunHeader({
+  card,
+  ratings,
+}: {
+  card: PuzzleNextResponse;
+  ratings: PuzzleRatingsView;
+}) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-      <div>
+      <div className="flex flex-col gap-1">
         <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
           {STR.puzzles.cardKicker}
         </h1>
@@ -22,10 +41,24 @@ function PuzzleRunHeader({ card }: { card: PuzzleNextResponse }) {
           №{card.puzzleId}
           <span aria-hidden="true"> · </span>
           {poolLabel(card.angle)}
-          <span aria-hidden="true"> · </span>
-          {STR.puzzles.puzzleRatingLabel}{' '}
-          <span className="font-medium tabular-nums text-ink">{card.puzzleRating}</span>
         </p>
+        <dl className="flex flex-col gap-0.5 text-[13px] text-ink-3">
+          {ratings.category ? (
+            <div className="flex flex-wrap items-baseline gap-x-1.5">
+              <dt>{STR.puzzles.categoryRatingLabel}</dt>
+              <dd className="text-ink-2">{ratings.category.name}</dd>
+              <dd className="font-medium tabular-nums text-ink">
+                {ratings.category.rating?.rating ?? STR.puzzles.categoryRatingNone}
+              </dd>
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-baseline gap-x-1.5">
+            <dt>{STR.puzzles.overallRatingLabel}</dt>
+            <dd className="font-medium tabular-nums text-ink">
+              {ratings.overall ?? STR.puzzles.ratingUnknown}
+            </dd>
+          </div>
+        </dl>
       </div>
       <div className="flex items-center gap-3">
         
@@ -37,6 +70,45 @@ function PuzzleRunHeader({ card }: { card: PuzzleNextResponse }) {
         </Link>
       </div>
     </div>
+  );
+}
+
+
+function RatingLine({
+  title,
+  after,
+  delta,
+}: {
+  
+  title: string;
+  after: number | null | undefined;
+  delta: number | null | undefined;
+}) {
+  const change = ratingChangeOf(after, delta);
+  return (
+    <p className="text-sm text-ink-2">
+      {title}:{' '}
+      
+      {change ? (
+        <span className="whitespace-nowrap">
+          {STR.puzzles.ratingBefore} {change.before} <span aria-hidden="true">→</span>{' '}
+          {STR.puzzles.ratingAfter}
+        </span>
+      ) : null}{' '}
+      
+      <span className="whitespace-nowrap">
+        <span className="font-medium tabular-nums text-ink">
+          {after ?? STR.puzzles.ratingUnknown}
+        </span>{' '}
+        {change ? (
+          <span
+            className={cn('tabular-nums', RATING_DELTA_TONE_CLASS[ratingDeltaSign(change.delta)])}
+          >
+            {formatRatingDelta(change.delta)}
+          </span>
+        ) : null}
+      </span>
+    </p>
   );
 }
 
@@ -70,16 +142,19 @@ function PuzzleOutcome({
       >
         {verdict}
       </p>
-      <p className="text-sm text-ink-2">
-        {STR.puzzles.ratingLabel}:{' '}
-        <span className="font-medium tabular-nums text-ink">{outcome.puzzleRating}</span>{' '}
-        <span
-          className={cn('tabular-nums', outcome.win ? 'text-good' : 'text-miss')}
-          title={STR.puzzles.deltaLabel}
-        >
-          {formatRatingDelta(outcome.ratingDelta)}
-        </span>
-      </p>
+      
+      {outcome.ratingTag && outcome.tagRating != null ? (
+        <RatingLine
+          title={categoryNameOf(outcome.ratingKind, outcome.ratingTag)}
+          after={outcome.tagRating}
+          delta={outcome.tagRatingDelta}
+        />
+      ) : null}
+      <RatingLine
+        title={STR.puzzles.overallRatingLabel}
+        after={outcome.puzzleRating}
+        delta={outcome.ratingDelta}
+      />
       <div>
         <Button type="button" onClick={onNext}>
           {STR.puzzles.next}
@@ -120,6 +195,7 @@ export function PuzzleLoadError({
 
 export function PuzzleRun({
   card,
+  ratings,
   outcome,
   hinted,
   sending,
@@ -129,6 +205,8 @@ export function PuzzleRun({
   onRetry,
 }: {
   card: PuzzleNextResponse;
+  
+  ratings: PuzzleRatingsView;
   outcome: PuzzleCompleteResponse | null;
   
   hinted: boolean;
@@ -179,7 +257,10 @@ export function PuzzleRun({
   if (!line) {
     return (
       <div className="flex flex-col gap-4">
-        <PositionNotice header={<PuzzleRunHeader card={card} />} text={STR.common.noSolution} />
+        <PositionNotice
+          header={<PuzzleRunHeader card={card} ratings={ratings} />}
+          text={STR.common.noSolution}
+        />
         <Link
           href={PUZZLES_HUB_HREF}
           className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'self-start')}
@@ -202,7 +283,7 @@ export function PuzzleRun({
         mateWins
         
         hintNotice={STR.puzzles.hintNotice}
-        header={<PuzzleRunHeader card={card} />}
+        header={<PuzzleRunHeader card={card} ratings={ratings} />}
         exit={exit}
         
         onRevealSolved={closeWithShownSolution}

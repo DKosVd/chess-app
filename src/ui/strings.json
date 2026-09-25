@@ -755,6 +755,10 @@
     "lead": "Тренажёр пазлов: подбор под твой рейтинг. Решил — рейтинг растёт, сдался — падает.",
     "ratingLabel": "Рейтинг пазлов",
     "ratingUnknown": "—",
+    "cardRatingLabel": "Мой рейтинг",
+    "categoryRatingLabel": "Рейтинг в категории",
+    "categoryRatingNone": "партий ещё нет",
+    "overallRatingLabel": "Общий рейтинг",
     "gamesLabel": "Партий",
     "angleLabel": "Угол",
     "angleLabels": {
@@ -876,18 +880,18 @@
     "tasksFew": "задачи",
     "tasksMany": "задач",
     "cardKicker": "Пазл",
-    "puzzleRatingLabel": "рейтинг задачи",
     "sending": "Отправляем результат…",
     "winText": "Пазл зачтён.",
     "lossText": "Пазл не зачтён — сдался.",
     "hintLossText": "Пазл не зачтён — использована подсказка.",
     "hintNotice": "Подсказка использована: пазл не будет зачтён. Доиграть до конца можно — для практики.",
-    "deltaLabel": "изменение рейтинга пазлов",
     "next": "Следующий",
     "toPick": "К выбору",
     "loadError": "Не удалось получить пазл.",
     "emptyPool": "В этом пуле задач нет — выбери другой мотив или угол.",
-    "sendError": "Не удалось отправить результат."
+    "sendError": "Не удалось отправить результат.",
+    "ratingBefore": "было",
+    "ratingAfter": "стало"
   },
   "trainer": {
     "kicker": "MoveTrainer",

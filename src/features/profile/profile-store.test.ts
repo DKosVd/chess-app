@@ -128,6 +128,77 @@ describe('Профиль: снимок сессии', () => {
     });
   });
 
+  it('попытка пазла правит рейтинг своей категории, не создавая строк', () => {
+    
+    useProfileStore.getState().setProfile(
+      profileWith({
+        puzzles: {
+          rating: 1500,
+          ratingDeviation: 350,
+          games: 3,
+          tags: [
+            {
+              kind: 'theme',
+              tag: 'mateIn1',
+              rating: 1470,
+              deviation: 74,
+              volatility: 0.06,
+              games: 21,
+            },
+            {
+              kind: 'theme',
+              tag: 'fork',
+              rating: 1405,
+              deviation: 157,
+              volatility: 0.06,
+              games: 5,
+            },
+          ],
+        },
+      }),
+    );
+
+    
+    useProfileStore.getState().patchPuzzleTagRating('theme', 'mateIn1', 1482);
+
+    
+    expect(useProfileStore.getState().profile?.puzzles.tags).toEqual([
+      { kind: 'theme', tag: 'mateIn1', rating: 1482, deviation: 74, volatility: 0.06, games: 21 },
+      { kind: 'theme', tag: 'fork', rating: 1405, deviation: 157, volatility: 0.06, games: 5 },
+    ]);
+  });
+
+  it('рейтинг неизвестной категории ничего не создаёт', () => {
+    
+    useProfileStore.getState().setProfile(
+      profileWith({
+        puzzles: {
+          rating: 1500,
+          ratingDeviation: 350,
+          games: 3,
+          tags: [
+            {
+              kind: 'theme',
+              tag: 'mateIn1',
+              rating: 1470,
+              deviation: 74,
+              volatility: 0.06,
+              games: 21,
+            },
+          ],
+        },
+      }),
+    );
+
+    
+    useProfileStore.getState().patchPuzzleTagRating('theme', 'promotion', 1482);
+    useProfileStore.getState().patchPuzzleTagRating(null, 'promotion', 1490);
+
+    
+    expect(useProfileStore.getState().profile?.puzzles.tags).toHaveLength(1);
+    expect(useProfileStore.getState().profile?.puzzles.tags[0].rating).toBe(1470);
+  });
+
   it('выбор тем заменяет только `trackedThemeIds`', () => {
     
     useProfileStore.getState().setProfile(profileWith({ trackedThemeIds: ['a-1'] }));
