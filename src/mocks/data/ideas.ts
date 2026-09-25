@@ -1,4 +1,5 @@
 ﻿import type { Idea } from '@/api/catalog';
+import { DEMO_VIDEO_URL } from './videos';
 
 
 
@@ -12,6 +13,8 @@ const IDEA_F7: Idea = {
   fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
   pgn: '1... Bc5 (1... Nf6) 2. Ng5 d5',
   status: 'PUBLISHED',
+  
+  videoId: DEMO_VIDEO_URL,
 };
 
 

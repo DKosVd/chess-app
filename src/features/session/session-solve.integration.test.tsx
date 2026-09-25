@@ -1,9 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
+import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
 import { completeSession, createSession } from '@/mocks/state/sessions';
 import { ROUTES } from '@/routes';
 import { clickSquare, hasPiece, playMoveAndWait } from '@/test/board';
@@ -11,6 +12,9 @@ import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
+
+
+vi.mock('react-player', () => import('@/test/video-player-mock'));
 
 
 
@@ -350,5 +354,17 @@ describe('Сессия: решение позиций', () => {
     
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.session.loadError);
     expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
+  });
+
+  it('после решения показывает видео разбора: ссылка пришла в карточке позиции', async () => {
+    
+    await startSession();
+
+    
+    await solveMate();
+
+    
+    expect(await screen.findByText(STR.video.titles.position)).toBeInTheDocument();
+    expect(await screen.findByTestId('video-player')).toHaveAttribute('data-src', DEMO_VIDEO_URL);
   });
 });

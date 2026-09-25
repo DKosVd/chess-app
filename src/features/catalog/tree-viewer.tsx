@@ -44,12 +44,15 @@ function TreeViewerBody({
   header,
   state,
   onExit,
+  video,
 }: {
   
   header?: ReactNode;
   state: TreeViewerState;
   
   onExit?: () => void;
+  
+  video?: ReactNode;
 }) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -84,6 +87,8 @@ function TreeViewerBody({
           
           <MoveList tokens={state.tokens} currentId={state.currentNodeId} onJump={state.goToNode} />
 
+          {video}
+
           {onExit ? (
             <div className="flex items-center gap-2 border-t border-border pt-3">
               <Button variant="ghost" size="sm" type="button" onClick={onExit}>
@@ -105,6 +110,7 @@ export function TreeViewer({
   startFen,
   onExit,
   back,
+  video,
 }: {
   title: string;
   description?: string | null;
@@ -113,12 +119,15 @@ export function TreeViewer({
   onExit?: () => void;
   
   back?: ReactNode;
+  
+  video?: ReactNode;
 }) {
   const state = useTreeViewer(tree, startFen);
   return (
     <TreeViewerBody
       state={state}
       onExit={onExit}
+      video={video}
       header={<TreeViewerHeader title={title} description={description} back={back} />}
     />
   );

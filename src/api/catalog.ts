@@ -61,6 +61,8 @@ export interface CourseCard {
   variationCount: number;
   progressPercent: number;
   status: string;
+  
+  videoId?: string | null;
 }
 
 
@@ -109,6 +111,8 @@ export interface Idea {
   fen: string;
   pgn: string;
   status: string;
+  
+  videoId?: string | null;
 }
 
 
@@ -118,6 +122,8 @@ export interface MasterGameSummary {
   theme: string;
   durationMinutes: number;
   status: string;
+  
+  videoId?: string | null;
 }
 
 

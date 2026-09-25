@@ -1,4 +1,5 @@
 import type { CourseCard, CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
+import { DEMO_VIDEO_URL } from './videos';
 
 
 
@@ -11,6 +12,7 @@ function courseVariation(
   pgn: string,
   text: string,
   fen?: string,
+  videoId: string | null = null,
 ): CourseVariation {
   return {
     id,
@@ -19,7 +21,7 @@ function courseVariation(
     fen: fen ?? null,
     sideToMove: null,
     text,
-    videoId: null,
+    videoId,
   };
 }
 
@@ -43,11 +45,14 @@ const COURSE_1111: CoursePage = {
   variationCount: 3,
   progressPercent: 0,
   status: 'PUBLISHED',
+  
+  videoId: DEMO_VIDEO_URL,
   chapters: [
     {
       id: '11111111-1111-4111-8111-111111111101',
       title: 'Вилки конём',
       description: 'Конь с шахом нападает сразу на две фигуры.',
+      videoId: DEMO_VIDEO_URL,
       variations: [
         courseVariation(
           '11111111-1111-4111-8111-111111111111',
@@ -55,6 +60,8 @@ const COURSE_1111: CoursePage = {
           '[FEN "r3k3/8/8/3N4/8/8/8/6K1 w - - 0 1"]\n\n1. Nc7+ {Вилка: ладья a8 не защищена — чёрные теряют её.}',
           'Конь прыгает на c7 с шахом: король e8 и ладья a8 под ударом.',
           'r3k3/8/8/3N4/8/8/8/6K1 w - - 0 1',
+          
+          DEMO_VIDEO_URL,
         ),
         courseVariation(
           '11111111-1111-4111-8111-111111111112',

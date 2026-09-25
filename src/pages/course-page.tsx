@@ -10,6 +10,8 @@ import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
 import { useCourse } from '@/features/catalog/use-course';
 import { useCourseChapters } from '@/features/catalog/use-course-chapters';
+import { VideoPlayer } from '@/features/video/video-player';
+import { videoUrlOf } from '@/features/video/video-source';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -295,6 +297,9 @@ function CourseVariations({
             ) : null}
           </div>
 
+          
+          <VideoPlayer url={videoUrlOf(chapter)} title={STR.video.titles.chapter} />
+
           {lines.isLoading ? (
             <RouteLoading />
           ) : lines.isError ? (
@@ -389,6 +394,8 @@ function CourseBody() {
             <div className="flex flex-col gap-3">
               <CourseBackLink />
               <CourseHero course={course} layout="board" />
+              
+              <VideoPlayer url={videoUrlOf(activeVariation)} title={STR.video.titles.line} />
             </div>
           }
           
@@ -402,6 +409,8 @@ function CourseBody() {
         <>
           <CourseBackLink />
           <CourseHero course={course} />
+          
+          <VideoPlayer url={videoUrlOf(course)} title={STR.video.titles.course} />
           <CourseVariations
             course={course}
             courseProgress={progressByVariation}

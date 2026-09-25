@@ -10,6 +10,7 @@ import { CatalogTree } from '@/features/catalog/catalog-tree';
 import { isCatalogId } from '@/features/catalog/constants';
 import { useMasterGameAccess } from '@/features/catalog/use-master-games';
 import { ROUTES } from '@/routes';
+import { STR } from '@/ui/strings';
 
 
 
@@ -28,6 +29,7 @@ function CatalogGameBody({ id }: { id: string }) {
       source={game.game}
       title={game.game.title}
       description={game.game.theme}
+      videoTitle={STR.video.titles.game}
       back={<CatalogBackLink tab="games" />}
     />
   );

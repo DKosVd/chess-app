@@ -1,9 +1,13 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
+import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { courseHref } from './constants';
+
+
+vi.mock('react-player', () => import('@/test/video-player-mock'));
 
 
 
@@ -12,6 +16,10 @@ if (!multiChapterCourse) throw new Error('В сидах нет курса с н�
 
 const [firstChapter, secondChapter] = multiChapterCourse.chapters;
 if (!firstChapter || !secondChapter) throw new Error('У курса меньше двух глав');
+
+
+const courseWithoutVideo = COURSE_PAGES.find((page) => !page.videoId);
+if (!courseWithoutVideo) throw new Error('В сидах все курсы с видео');
 
 
 const chapterTab = (title: string) => screen.getByRole('button', { name: new RegExp(title) });
@@ -113,5 +121,31 @@ describe('Страница курса: главы и линии', () => {
         screen.getByRole('heading', { name: secondChapter.variations[0].title }),
       ),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('показывает видео курса и открытой главы, когда контракт дал ссылки', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+
+    
+    expect(await screen.findByText(STR.video.titles.course)).toBeInTheDocument();
+    expect(await screen.findByText(STR.video.titles.chapter)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.getAllByTestId('video-player').map((el) => el.getAttribute('data-src')),
+      ).toEqual([DEMO_VIDEO_URL, DEMO_VIDEO_URL]),
+    );
+  });
+
+  it('у курса без ссылки плеера нет: пустого блока «видео» не бывает', async () => {
+    
+    await renderApp(courseHref(courseWithoutVideo.id));
+
+    
+    expect(
+      await screen.findByRole('heading', { name: courseWithoutVideo.title }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(STR.video.titles.course)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('video-player')).not.toBeInTheDocument();
   });
 });

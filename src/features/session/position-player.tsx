@@ -17,6 +17,8 @@ import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { SolvedAttempt } from '@/features/session/position-solver';
+import { VideoPlayer } from '@/features/video/video-player';
+import { videoUrlOf } from '@/features/video/video-source';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
 import { useTreeViewer } from '@/features/board/use-tree-viewer';
@@ -131,6 +133,8 @@ export function PositionBoardBody({
       revealSkip={revealSkip}
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
+      
+      video={<VideoPlayer url={videoUrlOf(position)} title={STR.video.titles.position} />}
     />
   );
 }
@@ -159,6 +163,7 @@ export function SolutionBoardBody({
   hintNotice,
   onRevealSolved,
   panelExtra,
+  video,
 }: {
   header?: ReactNode;
   line: SolutionLine;
@@ -179,6 +184,8 @@ export function SolutionBoardBody({
   onRevealSolved?: () => void;
   
   panelExtra?: ReactNode;
+  
+  video?: ReactNode;
 }) {
   const {
     fen,
@@ -381,6 +388,8 @@ export function SolutionBoardBody({
                 {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}
                 
                 <TaskActions exit={exit} />
+                
+                {video}
               </>
             ) : (
               <p

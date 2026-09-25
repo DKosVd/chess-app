@@ -10,6 +10,7 @@ import { CatalogTree } from '@/features/catalog/catalog-tree';
 import { isCatalogId } from '@/features/catalog/constants';
 import { useCatalogIdea } from '@/features/catalog/use-catalog-ideas';
 import { ROUTES } from '@/routes';
+import { STR } from '@/ui/strings';
 
 
 
@@ -28,6 +29,7 @@ function CatalogIdeaBody({ id }: { id: string }) {
       source={idea.idea}
       title={idea.idea.title}
       description={idea.idea.body}
+      videoTitle={STR.video.titles.idea}
       back={<CatalogBackLink tab="ideas" />}
     />
   );

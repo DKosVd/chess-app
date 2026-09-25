@@ -1,16 +1,20 @@
 import { HttpResponse, http } from 'msw';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import { viewTreeFromPgn } from '@/features/board/solution';
 import { withStartTag } from '@/features/catalog/course-line';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
+import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { todayIso } from './use-catalog-ideas';
+
+
+vi.mock('react-player', () => import('@/test/video-player-mock'));
 
 
 
@@ -201,5 +205,20 @@ describe('Каталог: просмотр мастер-партии', () => {
     
     expect(stepButton(sideMove)).toHaveAttribute('aria-current', 'step');
     expect(stepButton(passed[0])).toBeInTheDocument();
+  });
+
+  it('видео идеи показывается плеером, когда контракт дал ссылку', async () => {
+    
+    const idea = await publishIdeaToday({ videoId: DEMO_VIDEO_URL });
+
+    
+    await renderApp(ROUTES.catalog);
+    await openCatalogTab(STR.catalog.ideasTitle);
+    await screen.findAllByText(idea.title);
+    fireEvent.click(screen.getAllByRole('link', { name: STR.catalog.ideaDay.open })[0]);
+
+    
+    expect(await screen.findByText(STR.video.titles.idea)).toBeInTheDocument();
+    expect(await screen.findByTestId('video-player')).toHaveAttribute('data-src', DEMO_VIDEO_URL);
   });
 });
