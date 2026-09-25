@@ -1,13 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
 import { renderApp } from '@/test/render-app';
+import { videoSrcs } from '@/test/video';
 import { STR } from '@/ui/strings';
 import { courseHref } from './constants';
-
-
-vi.mock('react-player', () => import('@/test/video-player-mock'));
 
 
 
@@ -130,11 +128,8 @@ describe('Страница курса: главы и линии', () => {
     
     expect(await screen.findByText(STR.video.titles.course)).toBeInTheDocument();
     expect(await screen.findByText(STR.video.titles.chapter)).toBeInTheDocument();
-    await waitFor(() =>
-      expect(
-        screen.getAllByTestId('video-player').map((el) => el.getAttribute('data-src')),
-      ).toEqual([DEMO_VIDEO_URL, DEMO_VIDEO_URL]),
-    );
+    
+    await waitFor(() => expect(videoSrcs()).toEqual([DEMO_VIDEO_URL, DEMO_VIDEO_URL]));
   });
 
   it('у курса без ссылки плеера нет: пустого блока «видео» не бывает', async () => {
@@ -146,6 +141,6 @@ describe('Страница курса: главы и линии', () => {
       await screen.findByRole('heading', { name: courseWithoutVideo.title }),
     ).toBeInTheDocument();
     expect(screen.queryByText(STR.video.titles.course)).not.toBeInTheDocument();
-    expect(screen.queryByTestId('video-player')).not.toBeInTheDocument();
+    expect(videoSrcs()).toEqual([]);
   });
 });

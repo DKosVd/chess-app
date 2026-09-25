@@ -1,6 +1,6 @@
 import { HttpResponse, http } from 'msw';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import { viewTreeFromPgn } from '@/features/board/solution';
 import { withStartTag } from '@/features/catalog/course-line';
@@ -10,11 +10,9 @@ import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
+import { videoSrcs } from '@/test/video';
 import { STR } from '@/ui/strings';
 import { todayIso } from './use-catalog-ideas';
-
-
-vi.mock('react-player', () => import('@/test/video-player-mock'));
 
 
 
@@ -219,6 +217,6 @@ describe('Каталог: просмотр мастер-партии', () => {
 
     
     expect(await screen.findByText(STR.video.titles.idea)).toBeInTheDocument();
-    expect(await screen.findByTestId('video-player')).toHaveAttribute('data-src', DEMO_VIDEO_URL);
+    expect(videoSrcs()).toEqual([DEMO_VIDEO_URL]);
   });
 });

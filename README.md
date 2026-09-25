@@ -16,7 +16,7 @@ UI — русский; тёмная тема «в духе Aimchess» на CSS-�
 | `openapi.yaml` | контракт API (схемы) |
 | `msw.md` | как работают dev-моки (MSW) |
 | `board-engine.md` | единый модуль доски и политики режимов решения |
-| `video.md` | видео-плеер (`react-player`): зачем, какие пропсы, ленивая загрузка, CSP |
+| `video.md` | видео-плеер (свой компонент над `<video>`): почему без библиотеки, какие атрибуты, CSP |
 | `TESTING.md` | канон тестов: пропорции, критичные ядра, изоляция, как писать и запускать |
 | `security.md` | план безопасности на прод (CSP, токены, заголовки) — пока не реализован |
 | `AGENTS.md` | процессные правила разработки |
@@ -26,7 +26,7 @@ UI — русский; тёмная тема «в духе Aimchess» на CSS-�
 
 React 19 + Vite 6 (ESM, TypeScript strict) · `wouter` (роутер) · `@tanstack/react-query` v5
 (серверное состояние, `queryOptions`-фабрики по фичам) · `zustand` (локальное состояние,
-только auth) · `react-chessboard` + `chess.js` · stockfish wasm · `react-player` (видео) ·
+только auth) · `react-chessboard` + `chess.js` · stockfish wasm · нативный `<video>` (видео) ·
 `react-hook-form` · shadcn/ui + Tailwind CSS v4 · MSW (dev-моки) · качество: **oxc** —
 `oxlint` + `oxfmt`.
 

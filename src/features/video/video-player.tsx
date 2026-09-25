@@ -1,8 +1,7 @@
-import { Suspense, lazy, useState } from 'react';
+import { useState } from 'react';
 import { STR } from '@/ui/strings';
 
 
-const ReactPlayer = lazy(() => import('react-player'));
 
 
 function VideoPlayerHeader({ title }: { title: string }) {
@@ -29,31 +28,27 @@ function VideoPlayerFallback({ url }: { url: string }) {
 }
 
 
-function VideoPlayerBody({ url }: { url: string }) {
+function VideoPlayerBody({ url, title }: { url: string; title: string }) {
   const [failed, setFailed] = useState(false);
 
   if (failed) return <VideoPlayerFallback url={url} />;
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3">
-      
-      <Suspense
-        fallback={
-          <p className="absolute inset-0 grid place-items-center text-[13px] text-ink-3">
-            {STR.video.loading}
-          </p>
-        }
+    <div className="aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3">
+      <video
+        
+        
+        aria-label={title}
+        className="h-full w-full"
+        src={url}
+        controls
+        playsInline
+        preload="metadata"
+        onError={() => setFailed(true)}
       >
-        <ReactPlayer
-          src={url}
-          controls
-          playsInline
-          preload="metadata"
-          width="100%"
-          height="100%"
-          onError={() => setFailed(true)}
-        />
-      </Suspense>
+        
+        {STR.video.unsupported}
+      </video>
     </div>
   );
 }
@@ -65,7 +60,7 @@ export function VideoPlayer({ url, title }: { url: string | null; title: string 
   return (
     <section className="flex w-full max-w-2xl flex-col gap-2">
       <VideoPlayerHeader title={title} />
-      <VideoPlayerBody url={url} />
+      <VideoPlayerBody url={url} title={title} />
     </section>
   );
 }
