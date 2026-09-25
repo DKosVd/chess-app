@@ -48,14 +48,15 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/board/board-marks.ts` | рисование правой кнопкой: роль по модификатору, повторный клик снимает метку, слои колец одной клетки складываются, пустой слой — общая ссылка (иначе ломается мемо доски) |
 | `features/board/board-size.ts` | размер доски (ручка у угла): шкала px и её границы, мусор из localStorage → размер раскладки, значение вне шкалы — по границе, запись держит шкалу |
 | `features/board/solution.ts` | решение из линии контракта: PGN (главная линия + саб-линии как альтернативы) и дамп Lichess (`fen` + UCI, первый полуход — вводный), рокировка в двух записях, мусор → `null` |
-| `features/board-prefs/appearance.ts` | внешний вид доски: словарь палитр/акцентов/теней/размеров, пресеты собраны только из существующих вариантов, акценты с прозрачностью слоя (заливка мягче точки), CSS-переменные для слоёв доски, вид по умолчанию — тема приложения |
+| `features/board-prefs/appearance.ts` | внешний вид доски: словарь палитр/акцентов/теней, пресеты собраны только из существующих вариантов, заливки ролей с прозрачностью слоя (одно правило для доски и свотчей настроек), шкала размера фигур (границы 80–130, шаг 2, перевод старых `s`/`m`/`l`, мусор → «как в пресете»), CSS-переменные для слоёв доски, вид по умолчанию — тема приложения |
 | `features/catalog/course-line.ts` | линия курса из `pgn` вариации: старт (тег `[FEN]` → присланный `fen` → начало), сторона ученика по цвету курса, «ключевые» — все ходы своей стороны, пустая/битая/слишком длинная (`CATALOG_PGN_MAX_CHARS`) линия → `null` |
 | `features/catalog/tree-line.ts` | линия просмотра каталога (идея, партия) из `pgn`: ходы обеих сторон — узлы дерева (не решение), саб-линии — боковые ветки, старт из тега/поля `fen`, пустой/битый/длинный дамп → `null` |
 | `features/analysis/constants.ts` | deep-link разбора: приоритет `?pgn=` над `?fen=`, откат мусора к стартовой позиции |
 | `features/analysis/analysis-settings.ts` | настройки движка: localStorage — недоверенный вход, мусор → значения по умолчанию |
 | `features/analysis/eval-cache.ts` | ключ кэша по FEN **и политике поиска**, лимит записей, только `complete` |
 | `features/auth/auth-store.ts` | сессия: `bootstrapAuth` (401 → гость), выход срабатывает при сбое сервера, профиль — отдельный источник |
-| `features/stats/stats-utils.ts` | локальные даты статистики: понедельник недели, короткая дата, дельта со знаком |
+| `features/stats/stats-utils.ts` | локальные даты статистики: понедельник недели, короткая дата |
+| `features/stats/weekly-metrics.ts` | доли недельных попыток: «решено верно» (сам + с ошибкой + с подсказкой) и «решено самостоятельно» (`independent`), потолок 100 % и пол 0 % при спорящих счётчиках, пустая неделя без деления на ноль |
 | `features/stats/learning-queue.ts` | очередь повторения из `/progress`: разделение по `playNow` (сервер), порядок разбора `ошибки → подсказки → id`, «не далась» = ошибки + подсказки, пустая очередь — не сбой |
 | `features/stats/rating-chart.tsx` | геометрия графика рейтинга: точки из истории, масштаб без деления на ноль |
 | `features/engine/use-engine-analysis.ts` | анализ по смене FEN: статусы (idle/loading/ready/unsupported/error) и отмена прежнего поиска |
@@ -220,7 +221,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Доступ по тирам | `src/features/access/FEATURE.md` | `access.test.ts`, `access-matrix.test.ts`, `use-access.test.tsx`, `access-discipline.test.ts` + `access-nav.integration.test.tsx` |
 | Сессия тренировки | `src/features/session/FEATURE.md` | `session-pick.integration.test.tsx`, `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
 | План на день и тема дня | `src/features/plan/FEATURE.md` | `use-theme-tasks.test.ts` (ядро) + `theme-page.integration.test.tsx` |
-| Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
+| Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `weekly-metrics.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
 | Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
 | Профиль сессии | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро) |
 | Доска (общий модуль) | `board-engine.md` | `chess-utils.test.ts`, `use-chess-game.test.tsx`, `use-board-input.test.tsx`, `use-board-marks.test.tsx`, `promotion-picker.test.tsx`, `board-props.integration.test.tsx` + режимы поверх: `session-solve.integration.test.tsx`, `drills-run.integration.test.tsx`, `review-flow.integration.test.tsx`, `challenge-run.integration.test.tsx`, `move-trainer.integration.test.tsx` |

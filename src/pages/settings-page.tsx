@@ -7,19 +7,16 @@ import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { useBoardInput } from '@/features/board/use-board-input';
 import { useBoardSoundSetting } from '@/features/board/sound-store';
+import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/appearance';
 import {
-  ACCENTS,
-  ACCENT_ORDER,
-  CELL_ORDER,
-  CELL_PALETTES,
-  PIECE_SIZES,
-  SHADOW_ORDER,
-  SIZE_ORDER,
-  sameAppearance,
-} from '@/features/board-prefs/appearance';
+  AccentSwatches,
+  PieceSetPicker,
+  PieceSizeSlider,
+  ShadowPicker,
+} from '@/features/board-prefs/appearance-controls';
+import { piecePreviewOf } from '@/features/board-prefs/piece-sets';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { PIECE_SET_ORDER } from '@/features/board-prefs/piece-sets';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -52,50 +49,11 @@ function SettingCard({
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="mb-2 text-xs text-ink-3">{hint}</p>
+        
+        <p className="mb-2 text-xs text-ink-2">{hint}</p>
         {children}
       </CardContent>
     </Card>
-  );
-}
-
-
-function OptionRow<T extends string>({
-  label,
-  options,
-  active,
-  labelOf,
-  onPick,
-}: {
-  label: string;
-  options: readonly T[];
-  active: T;
-  labelOf: (option: T) => string;
-  onPick: (option: T) => void;
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
-      {options.map((option) => {
-        const selected = option === active;
-        return (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={selected}
-            aria-label={`${label}: ${labelOf(option)}`}
-            onClick={() => onPick(option)}
-            className={cn(
-              'rounded-md border px-2 py-1 text-[13px] transition-colors',
-              selected
-                ? 'border-accent bg-accent text-accent-ink'
-                : 'border-border-strong bg-surface-3 text-ink-2 hover:text-ink',
-            )}
-          >
-            {labelOf(option)}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 
@@ -109,6 +67,13 @@ function PresetPicker({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
+      <p className="text-xs text-ink-2">
+        {STR.settings.paletteNow}:{' '}
+        <span className="text-ink">{STR.settings.presets[active.themeId]}</span>
+        {BOARD_PRESETS.some((preset) => sameAppearance(preset, active))
+          ? null
+          : ` · ${STR.settings.ownLook}`}
+      </p>
       {BOARD_PRESETS.map((preset) => {
         
         
@@ -191,11 +156,16 @@ function SettingsBody() {
   const patchAppearance = (patch: Partial<BoardAppearance>) =>
     setPrefs({ appearance: { ...prefs.appearance, ...patch } });
 
+  
+  
+  const cells = CELL_PALETTES[prefs.appearance.themeId];
+
   const panel: ReactNode = (
     <>
       
-      <p className="px-1 text-xs text-ink-3">{STR.settings.previewHint}</p>
+      <p className="px-1 text-xs text-ink-2">{STR.settings.previewHint}</p>
 
+      
       <SettingCard title={STR.settings.themeTitle} hint={STR.settings.themeHint}>
         <PresetPicker
           active={prefs.appearance}
@@ -203,63 +173,48 @@ function SettingsBody() {
         />
       </SettingCard>
 
-      <SettingCard title={STR.settings.cellsTitle} hint={STR.settings.cellsHint}>
-        <OptionRow
-          label={STR.settings.cellsTitle}
-          options={CELL_ORDER}
-          active={prefs.appearance.themeId}
-          labelOf={(id) => STR.settings.presets[id]}
-          onPick={(id) => patchAppearance({ themeId: id })}
-        />
-      </SettingCard>
-
       <SettingCard title={STR.settings.activeTitle} hint={STR.settings.activeHint}>
-        <OptionRow
+        <AccentSwatches
           label={STR.settings.activeTitle}
-          options={ACCENT_ORDER}
+          role="active"
+          cells={cells}
           active={prefs.appearance.active}
-          labelOf={(id) => STR.settings.accents[id]}
-          onPick={(id) => patchAppearance({ active: id })}
+          onPick={(active) => patchAppearance({ active })}
         />
       </SettingCard>
 
       <SettingCard title={STR.settings.dotsTitle} hint={STR.settings.dotsHint}>
-        <OptionRow
+        <AccentSwatches
           label={STR.settings.dotsTitle}
-          options={ACCENT_ORDER}
+          role="dot"
+          cells={cells}
           active={prefs.appearance.dots}
-          labelOf={(id) => STR.settings.accents[id]}
-          onPick={(id) => patchAppearance({ dots: id })}
+          onPick={(dots) => patchAppearance({ dots })}
         />
       </SettingCard>
 
       <SettingCard title={STR.settings.shadowTitle} hint={STR.settings.shadowHint}>
-        <OptionRow
+        <ShadowPicker
           label={STR.settings.shadowTitle}
-          options={SHADOW_ORDER}
+          pieces={piecePreviewOf(prefs.pieceSet)}
           active={prefs.appearance.shadow}
-          labelOf={(id) => STR.settings.shadows[id]}
-          onPick={(id) => patchAppearance({ shadow: id })}
+          onPick={(shadow) => patchAppearance({ shadow })}
         />
       </SettingCard>
 
       <SettingCard title={STR.settings.sizeTitle} hint={STR.settings.sizeHint}>
-        <OptionRow
-          label={STR.settings.sizeTitle}
-          options={SIZE_ORDER}
-          active={prefs.appearance.size}
-          labelOf={(id) => `${STR.settings.sizes[id]} · ${Math.round(PIECE_SIZES[id] * 100)}%`}
-          onPick={(id) => patchAppearance({ size: id })}
+        <PieceSizeSlider
+          value={prefs.appearance.size}
+          onChange={(size) => patchAppearance({ size })}
         />
       </SettingCard>
 
       
       <SettingCard title={STR.settings.piecesTitle} hint={STR.settings.piecesHint}>
-        <OptionRow
+        <PieceSetPicker
           label={STR.settings.piecesTitle}
-          options={PIECE_SET_ORDER}
+          cells={cells}
           active={prefs.pieceSet}
-          labelOf={(id) => STR.settings.pieces[id]}
           onPick={(pieceSet) => setPrefs({ pieceSet })}
         />
       </SettingCard>
@@ -279,7 +234,7 @@ function SettingsBody() {
         onChange={sound.setEnabled}
       />
 
-      <p className="px-1 text-xs text-ink-3">{STR.settings.savedNote}</p>
+      <p className="px-1 text-xs text-ink-2">{STR.settings.savedNote}</p>
     </>
   );
 

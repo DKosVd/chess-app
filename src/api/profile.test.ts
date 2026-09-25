@@ -19,7 +19,7 @@ const CUSTOM = {
   active: 'rose',
   dots: 'violet',
   shadow: 'strong',
-  size: 'l',
+  size: 112,
 } as const;
 
 describe('Настройки доски: контракт', () => {

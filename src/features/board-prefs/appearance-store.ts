@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 import type { BoardAppearancePatch } from '@/api/profile';
-import { ACCENT_ORDER, SHADOW_ORDER, SIZE_ORDER } from './appearance';
+import { ACCENT_ORDER, SHADOW_ORDER, normalizePieceSize } from './appearance';
 
 
 
@@ -21,12 +21,14 @@ export function sanitizeBoardAppearancePatch(raw: unknown): Partial<BoardAppeara
   const active = pick(ACCENT_ORDER, source.active);
   const dots = pick(ACCENT_ORDER, source.dots);
   const shadow = pick(SHADOW_ORDER, source.shadow);
-  const size = pick(SIZE_ORDER, source.size);
+  
+  
+  const size = normalizePieceSize(source.size);
   return {
     ...(active ? { active } : {}),
     ...(dots ? { dots } : {}),
     ...(shadow ? { shadow } : {}),
-    ...(size ? { size } : {}),
+    ...(size !== undefined ? { size } : {}),
   };
 }
 

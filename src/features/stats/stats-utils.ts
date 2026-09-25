@@ -20,10 +20,3 @@ export function shortDate(iso: string): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   return `${day}.${m}`;
 }
-
-
-export function formatDelta(delta: number): string {
-  const rounded = Math.round(delta);
-  if (rounded > 0) return `+${rounded}`;
-  return `${rounded}`;
-}

@@ -23,9 +23,6 @@ export type AccentId = 'blue' | 'green' | 'amber' | 'violet' | 'rose';
 export type ShadowId = 'none' | 'soft' | 'strong';
 
 
-export type PieceSizeId = 's' | 'm' | 'l';
-
-
 export type PieceSetId = 'classic' | 'minimal' | 'funny';
 
 
@@ -37,7 +34,8 @@ export interface BoardAppearance {
   
   dots: AccentId;
   shadow: ShadowId;
-  size: PieceSizeId;
+  
+  size: number;
 }
 
 
@@ -46,7 +44,7 @@ const DEFAULT_APPEARANCE: BoardAppearance = Object.freeze({
   active: 'blue',
   dots: 'green',
   shadow: 'none',
-  size: 'm',
+  size: 100,
 });
 
 
@@ -58,35 +56,35 @@ export const BOARD_PRESETS: readonly BoardAppearance[] = Object.freeze(
         active: 'green',
         dots: 'green',
         shadow: 'soft',
-        size: 'm',
+        size: 100,
       },
       {
         themeId: 'wood',
         active: 'green',
         dots: 'green',
         shadow: 'soft',
-        size: 'm',
+        size: 100,
       },
       {
         themeId: 'wood4',
         active: 'green',
         dots: 'green',
         shadow: 'soft',
-        size: 'm',
+        size: 100,
       },
       {
         themeId: 'green',
         active: 'amber',
         dots: 'green',
         shadow: 'soft',
-        size: 'm',
+        size: 100,
       },
       {
         themeId: 'blue',
         active: 'green',
         dots: 'green',
         shadow: 'soft',
-        size: 'm',
+        size: 100,
       },
       DEFAULT_APPEARANCE,
       {
@@ -94,28 +92,29 @@ export const BOARD_PRESETS: readonly BoardAppearance[] = Object.freeze(
         active: 'green',
         dots: 'green',
         shadow: 'soft',
-        size: 'm',
+        size: 100,
       },
       {
         themeId: 'grey',
         active: 'green',
         dots: 'green',
         shadow: 'soft',
-        size: 'm',
+        size: 100,
       },
       {
         themeId: 'contrast',
         active: 'amber',
         dots: 'blue',
         shadow: 'strong',
-        size: 'l',
+        
+        size: 112,
       },
       {
         themeId: 'night',
         active: 'blue',
         dots: 'violet',
         shadow: 'soft',
-        size: 'm',
+        size: 100,
       },
     ] satisfies BoardAppearance[]
   ).map((preset) => Object.freeze(preset)),

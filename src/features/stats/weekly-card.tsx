@@ -6,22 +6,10 @@ import { useWeeklyReview } from '@/features/stats/use-stats';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { formatDelta } from './stats-utils';
+import { independentPercent, solvedPercent } from './weekly-metrics';
 
 
-function solvedPercent(w: {
-  positionsAttempted: number;
-  independent: number;
-  withError: number;
-  withHelp: number;
-}): number {
-  if (w.positionsAttempted <= 0) return 0;
-  const solved = w.independent + w.withError + w.withHelp;
-  return Math.round((Math.min(solved, w.positionsAttempted) / w.positionsAttempted) * 100);
-}
-
-
-export function WeeklyCard({ userId }: { userId?: string }) {
+export function WeeklyCard({ userId, toStats = true }: { userId?: string; toStats?: boolean }) {
   const { data, isLoading, isError } = useWeeklyReview(userId);
 
   const isEmpty = data !== undefined && data.positionsAttempted === 0 && data.trainingDays === 0;
@@ -34,7 +22,8 @@ export function WeeklyCard({ userId }: { userId?: string }) {
           <CardTitle>{STR.weekly.title}</CardTitle>
           <p className="text-[13px] text-ink-2">{STR.weekly.lead}</p>
         </div>
-        {hasFigures ? (
+        
+        {hasFigures && toStats ? (
           <Link
             href={ROUTES.stats}
             className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'shrink-0')}
@@ -57,11 +46,7 @@ export function WeeklyCard({ userId }: { userId?: string }) {
             <Figure value={data.trainingDays} label={STR.weekly.trainingDays} />
             <Figure value={data.positionsAttempted} label={STR.weekly.positionsDone} />
             <Figure value={`${solvedPercent(data)}%`} label={STR.weekly.solvedPercent} />
-            <Figure
-              value={formatDelta(data.ratingDelta)}
-              tone={data.ratingDelta >= 0 ? 'good' : 'miss'}
-              label={STR.weekly.ratingDelta}
-            />
+            <Figure value={`${independentPercent(data)}%`} label={STR.weekly.independentPercent} />
           </div>
         )}
       </CardContent>

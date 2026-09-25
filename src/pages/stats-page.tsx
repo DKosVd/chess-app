@@ -124,7 +124,7 @@ function StatsBody() {
 
       <CategoryCurvesCard userId={userId} />
 
-      <WeeklyCard userId={userId} />
+      <WeeklyCard userId={userId} toStats={false} />
     </div>
   );
 }

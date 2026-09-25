@@ -10,15 +10,22 @@ import {
 describe('Тонкий вид доски: нормализация', () => {
   it('известные значения шкал проходят как есть', () => {
     
-    const patch = { active: 'violet', dots: 'rose', shadow: 'strong', size: 'l' } as const;
+    const patch = { active: 'violet', dots: 'rose', shadow: 'strong', size: 112 } as const;
 
     
     expect(sanitizeBoardAppearancePatch(patch)).toEqual(patch);
   });
 
+  it('старые ступени размера переводятся в проценты, а не теряются', () => {
+    
+    
+    expect(sanitizeBoardAppearancePatch({ size: 'l' })).toEqual({ size: 112 });
+    expect(sanitizeBoardAppearancePatch({ size: 's' })).toEqual({ size: 86 });
+  });
+
   it('мусор выбрасывается, а не подменяется дефолтом', () => {
     
-    const garbage = { active: 'синий', dots: '-1', shadow: 9, size: 101, boardTheme: 3 };
+    const garbage = { active: 'синий', dots: '-1', shadow: 9, size: 200, boardTheme: 3 };
 
     
     expect(sanitizeBoardAppearancePatch(garbage)).toEqual({});
@@ -28,10 +35,10 @@ describe('Тонкий вид доски: нормализация', () => {
 
   it('частичная настройка остаётся частичной', () => {
     
-    const patch = sanitizeBoardAppearancePatch({ shadow: 'none', size: 'm', evil: 'x' });
+    const patch = sanitizeBoardAppearancePatch({ shadow: 'none', size: 100, evil: 'x' });
 
     
-    expect(patch).toEqual({ shadow: 'none', size: 'm' });
+    expect(patch).toEqual({ shadow: 'none', size: 100 });
   });
 });
 
@@ -48,10 +55,10 @@ describe('Тонкий вид доски: хранилище', () => {
 
   it('сохранённая настройка возвращается после перезагрузки', async () => {
     
-    const { useBoardAppearanceStore: store } = await loadAppearance({ active: 'amber', size: 'l' });
+    const { useBoardAppearanceStore: store } = await loadAppearance({ active: 'amber', size: 112 });
 
     
-    expect(store.getState().appearance).toEqual({ active: 'amber', size: 'l' });
+    expect(store.getState().appearance).toEqual({ active: 'amber', size: 112 });
   });
 
   it('испорченное хранилище не навязывает вид', async () => {
@@ -69,13 +76,13 @@ describe('Тонкий вид доски: хранилище', () => {
     
     useBoardAppearanceStore
       .getState()
-      .setAppearance({ active: 'rose', dots: 'старый', shadow: 'soft', size: 's' } as never);
+      .setAppearance({ active: 'rose', dots: 'старый', shadow: 'soft', size: 130 } as never);
 
     
     expect(useBoardAppearanceStore.getState().appearance).toEqual({
       active: 'rose',
       shadow: 'soft',
-      size: 's',
+      size: 130,
     });
   });
 });

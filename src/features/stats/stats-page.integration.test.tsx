@@ -143,7 +143,7 @@ describe('Статистика: показатели', () => {
 });
 
 describe('Статистика: неделя и режимы', () => {
-  it('недельный итог считает долю решённых и показывает дельту со знаком', async () => {
+  it('недельный итог считает доли попыток: решённые и самостоятельные', async () => {
     
     const weekly = weeklyWith();
     server.use(http.get('/api/v1/progress/weekly-review', () => HttpResponse.json(weekly)));
@@ -156,12 +156,9 @@ describe('Статистика: неделя и режимы', () => {
     expect(metric(STR.weekly.trainingDays)).toBe(`${weekly.trainingDays}`);
     expect(metric(STR.weekly.positionsDone)).toBe(`${weekly.positionsAttempted}`);
     expect(metric(STR.weekly.solvedPercent)).toBe('100%');
-    expect(metric(STR.weekly.ratingDelta)).toBe('+12');
+    expect(metric(STR.weekly.independentPercent)).toBe('78%');
     
-    expect(screen.getByRole('link', { name: STR.weekly.toStats })).toHaveAttribute(
-      'href',
-      ROUTES.stats,
-    );
+    expect(screen.queryByRole('link', { name: STR.weekly.toStats })).not.toBeInTheDocument();
   });
 
   it('доля решённых не превышает 100 %, даже если счётчики спорят', async () => {

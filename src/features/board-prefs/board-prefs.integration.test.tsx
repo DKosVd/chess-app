@@ -48,6 +48,16 @@ function firstSquare(): string | null {
 }
 
 
+function boardPieceSets(setId: string): NodeListOf<Element> {
+  return document.querySelectorAll(`[data-board] svg[data-piece-set="${setId}"]`);
+}
+
+
+function pressSizeKey(key: 'Home' | 'End' | 'ArrowRight' | 'ArrowLeft') {
+  fireEvent.keyDown(screen.getByRole('slider', { name: STR.settings.sizeTitle }), { key });
+}
+
+
 function notationLabels(): string[] {
   return Array.from(document.querySelectorAll('[data-square] span'))
     .map((element) => element.textContent?.trim() ?? '')
@@ -105,27 +115,55 @@ describe('Настройки доски: применение', () => {
     );
   });
 
-  it('тонкая настройка меняет только своё: цвет клеток, акценты, тени, размер', async () => {
+  it('тонкая настройка меняет только своё: акценты, тени, размер', async () => {
     
     await openSettings();
 
     
-    fireEvent.click(option(STR.settings.cellsTitle, STR.settings.presets.night));
     fireEvent.click(option(STR.settings.activeTitle, STR.settings.accents.violet));
     fireEvent.click(option(STR.settings.dotsTitle, STR.settings.accents.rose));
+    
+    expect(
+      option(STR.settings.shadowTitle, STR.settings.shadows.strong).querySelector('svg'),
+    ).not.toBeNull();
     fireEvent.click(option(STR.settings.shadowTitle, STR.settings.shadows.strong));
 
     
     expect(boardVars().getPropertyValue('--board-active')).toBe(`rgba(${ACCENTS.violet}, 0.45)`);
     expect(boardVars().getPropertyValue('--board-dot')).toBe(`rgba(${ACCENTS.rose}, 0.7)`);
     expect(boardVars().getPropertyValue('--board-piece-shadow')).toContain('drop-shadow');
-    expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES.night.dark));
+    
+    expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[seeded.themeId].dark));
 
     
-    fireEvent.click(option(STR.settings.sizeTitle, `${STR.settings.sizes.l} · 112%`));
+    pressSizeKey('End');
 
     
-    expect(boardVars().getPropertyValue('--board-piece-scale')).toBe('1.12');
+    expect(boardVars().getPropertyValue('--board-piece-scale')).toBe('1.3');
+    expect(screen.getByText('130%')).toBeInTheDocument();
+  });
+
+  it('свотчи акцентов показывают цвет, а выбранный обведён', async () => {
+    
+    await openSettings();
+
+    
+    expect(screen.getByRole('group', { name: STR.settings.activeTitle })).toBeInTheDocument();
+    const violet = option(STR.settings.activeTitle, STR.settings.accents.violet);
+    
+    const seededActive = option(
+      STR.settings.activeTitle,
+      STR.settings.accents[seeded.appearance.active],
+    );
+    expect(seededActive).toHaveAttribute('aria-pressed', 'true');
+    expect(violet).toHaveAttribute('aria-pressed', 'false');
+
+    
+    fireEvent.click(violet);
+
+    
+    expect(violet).toHaveAttribute('aria-pressed', 'true');
+    expect(boardVars().getPropertyValue('--board-active')).toBe(`rgba(${ACCENTS.violet}, 0.45)`);
   });
 
   it('настройка с сервера действует на доске другой фичи', async () => {
@@ -195,15 +233,15 @@ describe('Настройки доски: сохранение', () => {
   it('набор фигур сохраняется в профиль, применяется на доске и не зависит от пресета', async () => {
     
     await openSettings();
-    expect(document.querySelectorAll('svg[data-piece-set="minimal"]')).toHaveLength(0);
+    expect(boardPieceSets('minimal')).toHaveLength(0);
+    
+    expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0);
 
     
     fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.minimal));
 
     
-    await waitFor(() =>
-      expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0),
-    );
+    await waitFor(() => expect(boardPieceSets('minimal').length).toBeGreaterThan(0));
     await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(2));
 
     
@@ -213,32 +251,30 @@ describe('Настройки доски: сохранение', () => {
 
     
     expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(2);
-    expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0);
+    expect(boardPieceSets('minimal').length).toBeGreaterThan(0);
   });
 
   it('смена набора заменяет фигуры доски, а не рисует два набора сразу', async () => {
     
     await openSettings();
     fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.minimal));
-    await waitFor(() =>
-      expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0),
-    );
+    await waitFor(() => expect(boardPieceSets('minimal').length).toBeGreaterThan(0));
 
     
     fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.funny));
 
     
-    await waitFor(() =>
-      expect(document.querySelectorAll('svg[data-piece-set="funny"]').length).toBeGreaterThan(0),
-    );
-    expect(document.querySelectorAll('svg[data-piece-set="minimal"]')).toHaveLength(0);
+    await waitFor(() => expect(boardPieceSets('funny').length).toBeGreaterThan(0));
+    expect(boardPieceSets('minimal')).toHaveLength(0);
     await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(3));
 
     
     fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.classic));
 
     
-    await waitFor(() => expect(document.querySelectorAll('svg[data-piece-set]')).toHaveLength(0));
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-board] svg[data-piece-set]')).toHaveLength(0),
+    );
     await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(1));
   });
 
@@ -250,7 +286,7 @@ describe('Настройки доски: сохранение', () => {
     fireEvent.click(option(STR.settings.activeTitle, STR.settings.accents.violet));
     fireEvent.click(option(STR.settings.dotsTitle, STR.settings.accents.rose));
     fireEvent.click(option(STR.settings.shadowTitle, STR.settings.shadows.strong));
-    fireEvent.click(option(STR.settings.sizeTitle, `${STR.settings.sizes.l} · 112%`));
+    pressSizeKey('End');
 
     
     expect(boardVars().getPropertyValue('--board-active')).toBe(`rgba(${ACCENTS.violet}, 0.45)`);
@@ -271,7 +307,7 @@ describe('Настройки доски: сохранение', () => {
     await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[seeded.themeId].dark)));
     expect(boardVars().getPropertyValue('--board-active')).toBe(`rgba(${ACCENTS.violet}, 0.45)`);
     expect(boardVars().getPropertyValue('--board-dot')).toBe(`rgba(${ACCENTS.rose}, 0.7)`);
-    expect(boardVars().getPropertyValue('--board-piece-scale')).toBe('1.12');
+    expect(boardVars().getPropertyValue('--board-piece-scale')).toBe('1.3');
   });
 
   it('переворот доски из меню — только эта доска и не трогает профиль', async () => {

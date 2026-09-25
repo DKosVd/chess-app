@@ -5,14 +5,13 @@ import {
   type BoardAppearance,
   type CellPaletteId,
   type PieceSetId,
-  type PieceSizeId,
   type ShadowId,
 } from '@/api/profile';
 import { pieceRenderersOf, type PieceRenderers } from './piece-sets';
 
 
 
-export type { AccentId, BoardAppearance, CellPaletteId, PieceSetId, PieceSizeId, ShadowId };
+export type { AccentId, BoardAppearance, CellPaletteId, PieceSetId, ShadowId };
 
 
 export const CELL_PALETTES: Record<CellPaletteId, { light: string; dark: string }> = {
@@ -57,28 +56,42 @@ export const PIECE_SHADOWS: Record<ShadowId, string> = {
 };
 
 
-export const PIECE_SIZES: Record<PieceSizeId, number> = {
-  s: 0.86,
-  m: 1,
-  l: 1.12,
-};
+export const PIECE_SIZE_MIN = 80;
+export const PIECE_SIZE_MAX = 130;
+export const PIECE_SIZE_STEP = 2;
 
 
-export const CELL_ORDER: readonly CellPaletteId[] = [
-  'brown',
-  'wood',
-  'wood4',
-  'green',
-  'blue',
-  'slate',
-  'marble',
-  'grey',
-  'contrast',
-  'night',
-];
+const LEGACY_PIECE_SIZES: Record<string, number> = { s: 86, m: 100, l: 112 };
+
+
+export function normalizePieceSize(raw: unknown): number | undefined {
+  if (typeof raw === 'string' && raw in LEGACY_PIECE_SIZES) return LEGACY_PIECE_SIZES[raw];
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return undefined;
+  if (raw < PIECE_SIZE_MIN || raw > PIECE_SIZE_MAX) return undefined;
+  return Math.round(raw / PIECE_SIZE_STEP) * PIECE_SIZE_STEP;
+}
+
+
+export function pieceScaleOf(size: number): number {
+  return size / 100;
+}
+
+
+export function activeFillOf(accent: AccentId): string {
+  return `rgba(${ACCENTS[accent]}, 0.45)`;
+}
+
+export function activeSoftFillOf(accent: AccentId): string {
+  return `rgba(${ACCENTS[accent]}, 0.3)`;
+}
+
+export function dotFillOf(accent: AccentId): string {
+  return `rgba(${ACCENTS[accent]}, 0.7)`;
+}
+
+
 export const ACCENT_ORDER: readonly AccentId[] = ['blue', 'green', 'amber', 'violet', 'rose'];
 export const SHADOW_ORDER: readonly ShadowId[] = ['none', 'soft', 'strong'];
-export const SIZE_ORDER: readonly PieceSizeId[] = ['s', 'm', 'l'];
 
 
 export interface BoardLook {
@@ -104,17 +117,15 @@ export function boardLookOf(
   pieceSet: PieceSetId = 'classic',
 ): BoardLook {
   const cells = CELL_PALETTES[appearance.themeId];
-  const active = ACCENTS[appearance.active];
-  const dots = ACCENTS[appearance.dots];
   const pieces = pieceRenderersOf(pieceSet);
   return {
     light: cells.light,
     dark: cells.dark,
-    active: `rgba(${active}, 0.45)`,
-    activeSoft: `rgba(${active}, 0.3)`,
-    dot: `rgba(${dots}, 0.7)`,
+    active: activeFillOf(appearance.active),
+    activeSoft: activeSoftFillOf(appearance.active),
+    dot: dotFillOf(appearance.dots),
     shadow: PIECE_SHADOWS[appearance.shadow],
-    size: PIECE_SIZES[appearance.size],
+    size: pieceScaleOf(appearance.size),
     
     ...(pieces ? { pieces } : {}),
   };

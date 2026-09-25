@@ -1,4 +1,5 @@
 import type { CSSProperties, JSX } from 'react';
+import { defaultPieces } from 'react-chessboard';
 import type { PieceSetId } from '@/api/profile';
 import { FUNNY_PIECES } from './piece-sets/funny';
 import { MINIMAL_PIECES } from './piece-sets/minimal';
@@ -24,4 +25,9 @@ const PIECE_RENDERERS: Record<PieceSetId, PieceRenderers | undefined> = {
 
 export function pieceRenderersOf(setId: PieceSetId): PieceRenderers | undefined {
   return PIECE_RENDERERS[setId];
+}
+
+
+export function piecePreviewOf(setId: PieceSetId): PieceRenderers {
+  return PIECE_RENDERERS[setId] ?? defaultPieces;
 }

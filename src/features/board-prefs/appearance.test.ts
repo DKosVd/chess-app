@@ -4,15 +4,20 @@ import { STR } from '@/ui/strings';
 import {
   ACCENT_ORDER,
   ACCENTS,
-  CELL_ORDER,
   CELL_PALETTES,
   DEFAULT_BOARD_LOOK,
   PIECE_SHADOWS,
-  PIECE_SIZES,
+  PIECE_SIZE_MAX,
+  PIECE_SIZE_MIN,
+  PIECE_SIZE_STEP,
   SHADOW_ORDER,
-  SIZE_ORDER,
+  activeFillOf,
+  activeSoftFillOf,
   boardLookOf,
   boardLookVars,
+  dotFillOf,
+  normalizePieceSize,
+  pieceScaleOf,
   sameAppearance,
 } from './appearance';
 
@@ -37,14 +42,15 @@ function contrastOf(light: string, dark: string): number {
 }
 
 describe('Внешний вид доски: словарь', () => {
-  it('все варианты шкал описаны в таблицах и в порядке интерфейса', () => {
+  it('все варианты шкал описаны в таблицах, а шкала размера — с целыми границами', () => {
     
-    expect(CELL_ORDER.every((id) => id in CELL_PALETTES)).toBe(true);
     expect(ACCENT_ORDER.every((id) => id in ACCENTS)).toBe(true);
     expect(SHADOW_ORDER.every((id) => id in PIECE_SHADOWS)).toBe(true);
-    expect(SIZE_ORDER.every((id) => id in PIECE_SIZES)).toBe(true);
     
     expect([...ACCENT_ORDER].sort()).toEqual(Object.keys(ACCENTS).sort());
+    
+    expect(PIECE_SIZE_MIN).toBeLessThan(PIECE_SIZE_MAX);
+    expect((PIECE_SIZE_MAX - PIECE_SIZE_MIN) % PIECE_SIZE_STEP).toBe(0);
   });
 
   it('каждой палитре есть пресет, подпись и пара клеток', () => {
@@ -72,7 +78,9 @@ describe('Внешний вид доски: словарь', () => {
       expect(ACCENTS[preset.active]).toBeDefined();
       expect(ACCENTS[preset.dots]).toBeDefined();
       expect(PIECE_SHADOWS[preset.shadow]).toBeDefined();
-      expect(PIECE_SIZES[preset.size]).toBeDefined();
+      
+      expect(preset.size).toBeGreaterThanOrEqual(PIECE_SIZE_MIN);
+      expect(preset.size).toBeLessThanOrEqual(PIECE_SIZE_MAX);
     }
   });
 
@@ -102,9 +110,8 @@ describe('Внешний вид доски: словарь', () => {
     }
   });
 
-  it('каждой палитре в интерфейсе есть порядок и номер контракта', () => {
+  it('каждой палитре в интерфейсе есть номер контракта', () => {
     
-    expect([...CELL_ORDER].sort()).toEqual(Object.keys(CELL_PALETTES).sort());
     expect(Object.keys(BOARD_THEME_NUMBER).sort()).toEqual(Object.keys(CELL_PALETTES).sort());
   });
 });
@@ -118,15 +125,35 @@ describe('Внешний вид доски: значения для отрисо
     expect(look.active).toBe(`rgba(${ACCENTS.amber}, 0.45)`);
     expect(look.activeSoft).toBe(`rgba(${ACCENTS.amber}, 0.3)`);
     expect(look.dot).toBe(`rgba(${ACCENTS.rose}, 0.7)`);
+    
+    expect(activeFillOf('amber')).toBe(look.active);
+    expect(activeSoftFillOf('amber')).toBe(look.activeSoft);
+    expect(dotFillOf('rose')).toBe(look.dot);
   });
 
-  it('тень и размер приходят из таблиц, а не считаются в компоненте', () => {
+  it('размер фигур судится одним правилом: границы, шаг и старое хранилище', () => {
     
-    const look = boardLookOf({ ...DEFAULT_BOARD_APPEARANCE, shadow: 'strong', size: 'l' });
+    expect(normalizePieceSize('l')).toBe(112);
+    expect(normalizePieceSize('s')).toBe(86);
+    
+    expect(normalizePieceSize(102)).toBe(102);
+    expect(normalizePieceSize(101)).toBe(102);
+    
+    expect(normalizePieceSize(10)).toBeUndefined();
+    expect(normalizePieceSize(200)).toBeUndefined();
+    expect(normalizePieceSize('huge')).toBeUndefined();
+    expect(normalizePieceSize(null)).toBeUndefined();
+    
+    expect(pieceScaleOf(PIECE_SIZE_MAX)).toBeCloseTo(1.3);
+  });
+
+  it('масштаб и тень приходят из шкал, а не считаются в компоненте', () => {
+    
+    const look = boardLookOf({ ...DEFAULT_BOARD_APPEARANCE, shadow: 'strong', size: 112 });
 
     
     expect(look.shadow).toBe(PIECE_SHADOWS.strong);
-    expect(look.size).toBe(PIECE_SIZES.l);
+    expect(look.size).toBeCloseTo(1.12);
   });
 
   it('вид по умолчанию — тема приложения: графит, синий акцент, без тени', () => {
@@ -134,7 +161,7 @@ describe('Внешний вид доски: значения для отрисо
     expect(DEFAULT_BOARD_LOOK.light).toBe(CELL_PALETTES.slate.light);
     expect(DEFAULT_BOARD_LOOK.active).toBe(`rgba(${ACCENTS.blue}, 0.45)`);
     expect(DEFAULT_BOARD_LOOK.shadow).toBe(PIECE_SHADOWS.none);
-    expect(DEFAULT_BOARD_LOOK.size).toBe(PIECE_SIZES.m);
+    expect(DEFAULT_BOARD_LOOK.size).toBe(1);
   });
 
   it('наборы сравниваются по всем пяти настройкам', () => {

@@ -4,7 +4,12 @@ import { BOARD_PIECE_SET_NUMBER, type PieceSetId } from '@/api/profile';
 import { STR } from '@/ui/strings';
 import { FUNNY_PIECES } from './piece-sets/funny';
 import { MINIMAL_PIECES } from './piece-sets/minimal';
-import { PIECE_SET_ORDER, pieceRenderersOf, type PieceRenderers } from './piece-sets';
+import {
+  PIECE_SET_ORDER,
+  piecePreviewOf,
+  pieceRenderersOf,
+  type PieceRenderers,
+} from './piece-sets';
 
 
 
@@ -68,6 +73,17 @@ describe('Наборы фигур: состав', () => {
     
     expect(MINIMAL_PIECES.wK).not.toBe(FUNNY_PIECES.wK);
     expect(new Set(OWN_SETS.map(({ id }) => id)).size).toBe(OWN_SETS.length);
+  });
+
+  it('превью настроек есть у каждого набора: классике достаются библиотечные фигуры', () => {
+    for (const id of PIECE_SET_ORDER) {
+      
+      expect(piecePreviewOf(id).wN, id).toBeTypeOf('function');
+      expect(piecePreviewOf(id).bN, id).toBeTypeOf('function');
+    }
+    
+    expect(piecePreviewOf('classic')).not.toBe(MINIMAL_PIECES);
+    expect(piecePreviewOf('minimal')).toBe(MINIMAL_PIECES);
   });
 });
 
