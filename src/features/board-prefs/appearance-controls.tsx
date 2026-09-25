@@ -89,7 +89,6 @@ export function PieceSizeSlider({
   value: number;
   onChange: (size: number) => void;
 }) {
-  const normal = Math.round(value) === 100;
   return (
     <div className="flex items-center gap-3">
       <Slider
@@ -103,7 +102,7 @@ export function PieceSizeSlider({
         className="max-w-64"
       />
       <output aria-hidden="true" className="text-[13px] tabular-nums text-ink-2">
-        {value}%{normal ? ` · ${STR.settings.sizeNormal}` : ''}
+        {value}%
       </output>
     </div>
   );
@@ -133,16 +132,19 @@ export function PieceSetPicker({
             aria-pressed={selected}
             aria-label={`${label}: ${STR.settings.pieces[setId]}`}
             onClick={() => onPick(setId)}
-            className={optionClass(selected, 'flex items-center gap-2 px-2 py-1.5')}
+            className={optionClass(
+              selected,
+              'flex min-w-[7rem] flex-1 flex-col items-center gap-1 px-2 py-2',
+            )}
           >
             
             <span
               aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center gap-0.5 overflow-hidden rounded-[5px]"
+              className="flex h-14 w-full items-center justify-center gap-1 overflow-hidden rounded-[5px]"
               style={{ backgroundColor: cells.dark }}
             >
-              <span className="size-5">{pieces.wN?.({})}</span>
-              <span className="size-5">{pieces.bN?.({})}</span>
+              <span className="size-10">{pieces.wN?.({})}</span>
+              <span className="size-10">{pieces.bN?.({})}</span>
             </span>
             <span className={cn('text-[13px]', selected ? 'text-ink' : 'text-ink-2')}>
               {STR.settings.pieces[setId]}
