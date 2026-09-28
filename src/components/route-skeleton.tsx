@@ -18,6 +18,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DIVIDER_ROW, LIST_ROW_WRAP } from '@/components/ui/list-row';
 import { BoardSkeleton } from '@/features/board/board-skeleton';
+import { CourseSkeleton } from '@/features/catalog/course-skeleton';
+import { ThemeTasksSkeleton } from '@/features/plan/theme-skeleton';
 import { DEFAULT_SKELETON, skeletonOf, type SkeletonKind } from '@/features/shell/skeletons';
 
 
@@ -171,34 +173,6 @@ function HubPageSkeleton() {
 }
 
 
-function CoursePageSkeleton() {
-  return (
-    <SkeletonStatus className="flex flex-col gap-5">
-      <SkeletonText textClass="text-[13px]" className="w-28" />
-      <SkeletonPageHeader />
-      <SkeletonChips count={3} />
-      <ul className="flex flex-col gap-2">
-        {Array.from({ length: 4 }, (_, index) => (
-          <li
-            key={index}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5"
-          >
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <SkeletonText textClass="text-sm font-medium" className="w-40" />
-              <SkeletonText textClass="text-[13px]" className="w-56" />
-            </div>
-            <div className="flex shrink-0 items-center gap-3">
-              <Skeleton className="h-5 w-20 rounded-full" />
-              <SkeletonButton />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </SkeletonStatus>
-  );
-}
-
-
 function PickPageSkeleton() {
   return (
     <SkeletonStatus className="flex flex-col gap-6">
@@ -267,7 +241,10 @@ const SHAPES: Record<SkeletonKind, () => React.JSX.Element> = {
   stats: StatsPageSkeleton,
   review: ReviewPageSkeleton,
   catalog: CatalogPageSkeleton,
-  course: CoursePageSkeleton,
+  
+  
+  course: CourseSkeleton,
+  theme: ThemeTasksSkeleton,
   pick: PickPageSkeleton,
   challenge: ChallengePageSkeleton,
   hub: HubPageSkeleton,

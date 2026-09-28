@@ -357,7 +357,8 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   
   {
     path: ROUTES.theme,
-    skeleton: 'board',
+    
+    skeleton: 'theme',
     Component: ThemePage,
     layout: 'auth',
     feature: 'plan',

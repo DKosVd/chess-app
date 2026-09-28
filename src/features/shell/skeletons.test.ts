@@ -27,7 +27,8 @@ describe('Форма ожидания страницы', () => {
   it('параметрические адреса берут форму своего маршрута', () => {
     
     const theme = ROUTES.theme.replace(':themeId', 'abc');
-    expect(skeletonOf(APP_ROUTES, matchesFor(theme))).toBe('board');
+    expect(skeletonOf(APP_ROUTES, matchesFor(theme))).toBe('theme');
+    expect(skeletonOf(APP_ROUTES, matchesFor('/playground/boss-1'))).toBe('board');
   });
 
   it('у каждой страницы таблицы есть своя форма ожидания', () => {
@@ -41,7 +42,8 @@ describe('Форма ожидания страницы', () => {
     
     
     
-    const exceptions: string[] = [ROUTES.challenge, ROUTES.trainPick, ROUTES.course];
+    
+    const exceptions: string[] = [ROUTES.challenge, ROUTES.trainPick, ROUTES.course, ROUTES.theme];
     const boards = APP_ROUTES.filter(
       (entry) => entry.chrome === 'board' && !exceptions.includes(entry.path),
     );
@@ -54,6 +56,7 @@ describe('Форма ожидания страницы', () => {
     expect(shapeOf(ROUTES.challenge)).toBe('challenge');
     expect(shapeOf(ROUTES.trainPick)).toBe('pick');
     expect(shapeOf(ROUTES.course)).toBe('course');
+    expect(shapeOf(ROUTES.theme)).toBe('theme');
   });
 
   it('незнакомый адрес получает форму по умолчанию', () => {

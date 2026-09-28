@@ -154,18 +154,45 @@ export function SkeletonIconButton({
 }
 
 
-export function SkeletonButton({ className }: { className?: string }) {
-  return <Skeleton className={cn('h-8 w-32 rounded-md', className)} />;
+
+export function SkeletonButton({
+  className,
+  size = 'sm',
+}: {
+  className?: string;
+  size?: 'sm' | 'default';
+}) {
+  return <Skeleton className={cn(size === 'sm' ? 'h-8' : 'h-10', 'w-32 rounded-md', className)} />;
 }
 
 
-export function SkeletonChips({ count = 4, className }: { count?: number; className?: string }) {
+export function SkeletonChips({
+  count = 4,
+  className,
+  itemClass = 'min-h-11 w-32 rounded-md',
+}: {
+  count?: number;
+  className?: string;
+  itemClass?: string;
+}) {
   return (
     <div className={cn('flex flex-wrap gap-2', className)}>
       {Array.from({ length: count }, (_, index) => (
-        <Skeleton key={index} className="min-h-11 w-32 rounded-md" />
+        <Skeleton key={index} className={itemClass} />
       ))}
     </div>
+  );
+}
+
+
+export function SkeletonVideo({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        'aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3',
+        className,
+      )}
+    />
   );
 }
 
@@ -189,10 +216,12 @@ export function SkeletonPositionTiles({
   count = 6,
   className,
   action = false,
+  badge = false,
 }: {
   count?: number;
   className?: string;
   action?: boolean;
+  badge?: boolean;
 }) {
   return (
     <ul className={cn('grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4', className)}>
@@ -200,6 +229,7 @@ export function SkeletonPositionTiles({
         <li key={index} className="min-w-0">
           <Card className="relative overflow-hidden">
             <Skeleton className="aspect-square w-full rounded-none" />
+            {badge ? <Skeleton className="absolute top-2 left-2 h-6 w-8 rounded-md" /> : null}
             {action ? <Skeleton className="absolute top-2 right-2 size-8 rounded-md" /> : null}
             <div className="flex min-w-0 flex-col gap-2 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">

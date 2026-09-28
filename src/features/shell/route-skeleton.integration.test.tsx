@@ -59,13 +59,24 @@ describe('Ожидание по адресу', () => {
     expect(document.querySelector('[data-board-skeleton]')).toBeNull();
   });
 
-  it('курс ждёт шапкой и списком линий, а не доской', () => {
+  it('курс ждёт своей страницей: возврат, шапка, видео и строки линий', () => {
     
     renderWaiting(ROUTES.course);
 
     
-    expect(document.querySelector('header')).not.toBeNull();
-    expect(document.querySelectorAll('div[class*="min-h-11"]').length).toBeGreaterThan(0);
+    expect(document.querySelector('div[class*="aspect-video"]')).not.toBeNull();
+    expect(document.querySelectorAll('li[class*="border-border"]').length).toBeGreaterThan(2);
+    expect(document.querySelector('[data-board-skeleton]')).toBeNull();
+    expect(document.querySelector('div[class*="aspect-square"]')).toBeNull();
+  });
+
+  it('тема дня ждёт шапкой со счётчиком и плитками задач, а не доской', () => {
+    
+    renderWaiting(ROUTES.theme.replace(':themeId', 'abc'));
+
+    
+    expect(document.querySelector('div[class*="aspect-square"]')).not.toBeNull();
+    expect(document.querySelector('div[class*="top-2 left-2"]')).not.toBeNull();
     expect(document.querySelector('[data-board-skeleton]')).toBeNull();
   });
 

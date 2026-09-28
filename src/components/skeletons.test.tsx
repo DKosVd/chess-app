@@ -18,6 +18,7 @@ import {
   SkeletonStatus,
   SkeletonText,
   SkeletonTiles,
+  SkeletonVideo,
 } from './skeletons';
 
 
@@ -123,6 +124,39 @@ describe('Заглушки: один в один с настоящим блок�
     const meterClass = meter.container.firstElementChild?.firstElementChild?.className ?? '';
     expect(meterClass).toContain('h-1.5');
     expect(chips.container.firstElementChild?.firstElementChild?.className).toContain('min-h-11');
+  });
+
+  it('кнопка берёт высоту там же, где её берёт `Button`: h-8 у sm, h-10 у default', () => {
+    
+    const main = render(<SkeletonButton size="default" />);
+    const secondary = render(<SkeletonButton size="sm" />);
+
+    
+    expect(main.container.firstElementChild?.className).toContain('h-10');
+    expect(secondary.container.firstElementChild?.className).toContain('h-8');
+  });
+
+  it('чипы принимают вид своей поверхности, а плитки — номер задачи', () => {
+    
+    const chips = render(<SkeletonChips count={3} itemClass="h-8 w-24 rounded-md" />);
+    const tiles = render(<SkeletonPositionTiles count={1} badge />);
+
+    
+    const items = [...(chips.container.firstElementChild?.children ?? [])];
+    expect(items).toHaveLength(3);
+    expect(items[0]?.className).toContain('h-8');
+    expect(tiles.container.querySelector('div[class*="top-2 left-2"]')).not.toBeNull();
+  });
+
+  it('видео — та же плита плеера, а не пульсирующая полоса', () => {
+    
+    const video = render(<SkeletonVideo />);
+
+    
+    const plate = video.container.firstElementChild;
+    expect(plate?.className).toContain('aspect-video');
+    expect(plate?.className).toContain('bg-surface-3');
+    expect(plate?.className).not.toContain('animate-pulse');
   });
 });
 

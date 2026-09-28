@@ -14,7 +14,11 @@ import { STR } from '@/ui/strings';
 
 
 
-const NAV_BUTTON = 'h-11 w-11 shrink-0';
+export const NAV_BUTTON = 'h-11 w-11 shrink-0';
+
+
+export const NAV_TRACK =
+  'flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-surface-2 p-1.5';
 
 
 function NavButton({
@@ -79,12 +83,7 @@ export const GameHistoryNav = memo(function GameHistoryNav({
 }: GameHistoryNavProps) {
   return (
     
-    <div
-      className={cn(
-        'flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-surface-2 p-1.5',
-        className,
-      )}
-    >
+    <div className={cn(NAV_TRACK, className)}>
       {onStart ? (
         <NavButton
           label={STR.gameHistory.toStart}

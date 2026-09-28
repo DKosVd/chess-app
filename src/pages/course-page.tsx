@@ -6,7 +6,7 @@ import { Meter } from '@/components/ui/meter';
 import { Pager } from '@/components/ui/pager';
 import { SkeletonButton, SkeletonStatus, SkeletonText } from '@/components/skeletons';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BoardSkeleton } from '@/features/board/board-skeleton';
+import { CourseSkeleton } from '@/features/catalog/course-skeleton';
 import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
@@ -388,7 +388,7 @@ function CourseBody() {
     setChapterId(null);
   }, [courseId]);
 
-  if (isLoading) return <BoardSkeleton />;
+  if (isLoading) return <CourseSkeleton />;
 
   if (isError) {
     return (

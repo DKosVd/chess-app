@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 
 
 
-const BOARD_COLUMN = 'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_19.5rem))_18rem]';
+export const BOARD_COLUMN = 'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_19.5rem))_18rem]';
 
 
 export const BOARD_GRID =
