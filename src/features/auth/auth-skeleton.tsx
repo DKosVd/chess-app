@@ -30,9 +30,9 @@ function AuthSkeleton({ fields, withHint = false }: { fields: number; withHint?:
         </Card>
       </SkeletonStatus>
       
-      <p className="mt-0 w-full max-w-sm text-center">
-        <SkeletonText textClass="text-sm" className="mx-auto w-40" />
-      </p>
+      <div className="mt-5 flex w-full max-w-sm justify-center">
+        <SkeletonText textClass="text-sm" className="w-40" />
+      </div>
     </div>
   );
 }
