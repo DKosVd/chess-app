@@ -208,6 +208,9 @@ describe('Настройки доски: сохранение', () => {
     );
 
     
+    expect(await screen.findByText(STR.settings.saved)).toHaveAttribute('role', 'status');
+
+    
     await reloadTab();
 
     
@@ -346,5 +349,8 @@ describe('Настройки доски: сохранение', () => {
 
     
     await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[seeded.themeId].dark)));
+
+    
+    expect(await screen.findByText(STR.settings.saveError)).toHaveAttribute('role', 'alert');
   });
 });

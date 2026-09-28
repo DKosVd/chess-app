@@ -68,6 +68,7 @@
 | FREE видит план и «Активировать LITE»; после активации — «Подтвердить» и статус «Пробный LITE» | integration | `billing-flow.integration.test.tsx` |
 | Подтверждение переводит подписку в «LITE активен» | integration | `billing-flow.integration.test.tsx` |
 | После активации LITE пункты «Ревью» и «Челлендж» появляются в навигации без перезагрузки | integration | `billing-flow.integration.test.tsx` |
+| Статус плана — live-регион (успех объявляется, а не молчит), PRO не видит карточку «что даёт LITE» | integration | `account-surfaces.integration.test.tsx` |
 | Повторный пробный период (409) объясняется как «подписка уже оформлена» | integration | `billing-flow.integration.test.tsx` |
 | PRO видит «PRO активен» и не получает кнопок подписки | integration | `billing-flow.integration.test.tsx` |
 | Статус подписки нигде не сохраняется: после `trial` в `localStorage` пусто | integration | `billing-flow.integration.test.tsx` |

@@ -35,7 +35,7 @@ function AccountCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.profile.identityTitle}</CardTitle>
+        <CardTitle as="h2">{STR.profile.identityTitle}</CardTitle>
         <CardDescription>{STR.profile.identityHint}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -58,7 +58,7 @@ function PlanCard({ tier }: { tier: string | null }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.profile.planTitle}</CardTitle>
+        <CardTitle as="h2">{STR.profile.planTitle}</CardTitle>
         <CardDescription>{STR.profile.planHint}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-3">
@@ -85,7 +85,7 @@ function SettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.profile.settingsTitle}</CardTitle>
+        <CardTitle as="h2">{STR.profile.settingsTitle}</CardTitle>
         <CardDescription>{STR.profile.settingsHint}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -117,7 +117,7 @@ function RatingCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.profile.ratingTitle}</CardTitle>
+        <CardTitle as="h2">{STR.profile.ratingTitle}</CardTitle>
         <CardDescription>{STR.profile.ratingHint}</CardDescription>
       </CardHeader>
       <CardContent>

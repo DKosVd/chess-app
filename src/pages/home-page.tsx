@@ -88,9 +88,7 @@ function PlanCard({
             {STR.home.errorLoad}
           </p>
         ) : !plan.data ? (
-          <p role="alert" className="text-sm text-ink-2">
-            {STR.home.planEmpty}
-          </p>
+          <p className="text-sm text-ink-2">{STR.home.planEmpty}</p>
         ) : (
           <>
             <Meter
@@ -260,18 +258,8 @@ export function HomePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title={STR.home.title}
-        description={STR.home.lead}
-        meta={meta || undefined}
-        actions={
-          hasPlan ? null : (
-            <Link href={ROUTES.trainingRoom} className={cn(buttonVariants())}>
-              {STR.home.planStart}
-            </Link>
-          )
-        }
-      />
+      
+      <PageHeader title={STR.home.title} description={STR.home.lead} meta={meta || undefined} />
 
       {showOnboardingPin ? <OnboardingPin /> : null}
 

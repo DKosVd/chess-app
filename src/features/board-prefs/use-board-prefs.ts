@@ -18,6 +18,8 @@ export function useBoardPrefs(): {
   loading: boolean;
   
   canSave: boolean;
+  
+  saveState: BoardSaveState;
   setPrefs: (patch: Partial<BoardPrefs>) => void;
 } {
   const userId = useAuthStore((s) => s.user?.id ?? null);
@@ -32,7 +34,7 @@ export function useBoardPrefs(): {
     [profile, appearance],
   );
 
-  const { mutate } = useMutation({
+  const { mutate, isPending, isError, isSuccess } = useMutation({
     mutationFn: (settings: BoardSettingsDto) => profileApi.updateBoardSettings(settings),
     onError: () => {
       
@@ -64,5 +66,22 @@ export function useBoardPrefs(): {
     [userId, profile, appearance, patchBoardSettings, setAppearance, mutate],
   );
 
-  return { prefs, loading: false, canSave: userId !== null && profile !== null, setPrefs };
+  return {
+    prefs,
+    loading: false,
+    canSave: userId !== null && profile !== null,
+    
+    saveState: saveState(isPending, isError, isSuccess),
+    setPrefs,
+  };
+}
+
+
+export type BoardSaveState = 'idle' | 'saving' | 'saved' | 'error';
+
+function saveState(pending: boolean, error: boolean, success: boolean): BoardSaveState {
+  if (pending) return 'saving';
+  if (error) return 'error';
+  if (success) return 'saved';
+  return 'idle';
 }

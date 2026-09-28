@@ -21,8 +21,12 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
-function SectionTitle({ children }: { children: ReactNode }) {
-  return <p className="text-sm font-medium text-ink">{children}</p>;
+function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="text-sm font-medium text-ink">
+      {children}
+    </h2>
+  );
 }
 
 
@@ -41,7 +45,7 @@ function OptionChip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
+        'inline-flex min-h-11 items-center rounded-md border px-3.5 text-sm font-medium transition-colors',
         selected
           ? 'border-accent bg-accent text-accent-ink'
           : 'border-border-strong bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink',
@@ -52,9 +56,10 @@ function OptionChip({
   );
 }
 
-function FieldError({ children }: { children: ReactNode }) {
+
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p role="alert" className="text-sm text-miss">
+    <p id={id} role="alert" className="text-sm text-miss">
       {children}
     </p>
   );
@@ -82,7 +87,7 @@ function OnboardingBody() {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-7">
       
       <section className="flex flex-col gap-3" aria-labelledby="ob-rating-title">
-        <SectionTitle>{STR.onboarding.ratingTitle}</SectionTitle>
+        <SectionTitle id="ob-rating-title">{STR.onboarding.ratingTitle}</SectionTitle>
         <p className="-mt-1 text-sm text-ink-2">{STR.onboarding.ratingHint}</p>
 
         <label className="flex w-fit items-center gap-2 text-sm text-ink-2">
@@ -107,15 +112,20 @@ function OnboardingBody() {
                 step={1}
                 placeholder={STR.onboarding.ratingPlaceholder}
                 aria-invalid={ratingError ? true : undefined}
+                aria-describedby={ratingError ? 'ob-rating-error' : undefined}
                 className="figure"
                 {...register('reportedRating')}
               />
-              {ratingError && <FieldError>{ratingError}</FieldError>}
+              {ratingError && <FieldError id="ob-rating-error">{ratingError}</FieldError>}
             </div>
 
             <div className="flex flex-col gap-1.5">
               <Label>{STR.onboarding.sourceLabel}</Label>
-              <div className="flex flex-wrap gap-2">
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-label={STR.onboarding.sourceLabel}
+              >
                 {RATING_SOURCES.map((source) => (
                   <OptionChip
                     key={source}
@@ -126,7 +136,7 @@ function OnboardingBody() {
                   </OptionChip>
                 ))}
               </div>
-              {sourceError && <FieldError>{sourceError}</FieldError>}
+              {sourceError && <FieldError id="ob-source-error">{sourceError}</FieldError>}
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -149,8 +159,8 @@ function OnboardingBody() {
 
       
       <section className="flex flex-col gap-2.5" aria-labelledby="ob-budget-title">
-        <SectionTitle>{STR.onboarding.budgetTitle}</SectionTitle>
-        <div className="flex flex-wrap gap-2">
+        <SectionTitle id="ob-budget-title">{STR.onboarding.budgetTitle}</SectionTitle>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={STR.onboarding.budgetTitle}>
           {TIME_BUDGETS.map((budget) => (
             <OptionChip
               key={budget}
@@ -161,13 +171,15 @@ function OnboardingBody() {
             </OptionChip>
           ))}
         </div>
-        {errors.timeBudget?.message && <FieldError>{errors.timeBudget.message}</FieldError>}
+        {errors.timeBudget?.message && (
+          <FieldError id="ob-budget-error">{errors.timeBudget.message}</FieldError>
+        )}
       </section>
 
       
       <section className="flex flex-col gap-2.5" aria-labelledby="ob-goal-title">
-        <SectionTitle>{STR.onboarding.goalTitle}</SectionTitle>
-        <div className="flex flex-wrap gap-2">
+        <SectionTitle id="ob-goal-title">{STR.onboarding.goalTitle}</SectionTitle>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={STR.onboarding.goalTitle}>
           {GOAL_PRESETS.map((goal) => (
             <OptionChip
               key={goal}
@@ -188,15 +200,18 @@ function OnboardingBody() {
           <Input
             placeholder={STR.onboarding.goalCustomPlaceholder}
             aria-invalid={errors.goalText ? true : undefined}
+            aria-describedby={errors.goalText ? 'ob-goal-error' : undefined}
             {...register('goalText')}
           />
         )}
-        {errors.goalText?.message && <FieldError>{errors.goalText.message}</FieldError>}
+        {errors.goalText?.message && (
+          <FieldError id="ob-goal-error">{errors.goalText.message}</FieldError>
+        )}
       </section>
 
       
       <section className="flex flex-col gap-2.5" aria-labelledby="ob-nicks-title">
-        <SectionTitle>{STR.onboarding.nicksTitle}</SectionTitle>
+        <SectionTitle id="ob-nicks-title">{STR.onboarding.nicksTitle}</SectionTitle>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="ob-chesscom">{STR.onboarding.chessComNickLabel}</Label>
@@ -204,7 +219,7 @@ function OnboardingBody() {
               id="ob-chesscom"
               type="text"
               autoComplete="off"
-              placeholder="mashachess"
+              placeholder={STR.onboarding.chessComNickPlaceholder}
               {...register('chessComNick')}
             />
           </div>
@@ -214,14 +229,14 @@ function OnboardingBody() {
               id="ob-lichess"
               type="text"
               autoComplete="off"
-              placeholder="masha"
+              placeholder={STR.onboarding.lichessNickPlaceholder}
               {...register('lichessNick')}
             />
           </div>
         </div>
       </section>
 
-      {serverError && <FieldError>{serverError}</FieldError>}
+      {serverError && <FieldError id="ob-server-error">{serverError}</FieldError>}
 
       <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={isSubmitting}>
         {isSubmitting ? STR.common.loading : STR.onboarding.submit}

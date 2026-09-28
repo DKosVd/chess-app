@@ -16,7 +16,7 @@ import {
 } from '@/features/board-prefs/appearance-controls';
 import { piecePreviewOf } from '@/features/board-prefs/piece-sets';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
-import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { useBoardPrefs, type BoardSaveState } from '@/features/board-prefs/use-board-prefs';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -46,7 +46,7 @@ function SettingCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle as="h2">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         
@@ -126,7 +126,7 @@ function ToggleCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle as="h2">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         <label className="flex cursor-pointer items-start justify-between gap-3 select-none">
@@ -145,8 +145,25 @@ function ToggleCard({
 }
 
 
+
+function SettingsSaveStatus({ state }: { state: BoardSaveState }) {
+  if (state === 'idle') return null;
+  if (state === 'error') {
+    return (
+      <p role="alert" className="px-1 text-xs text-miss">
+        {STR.settings.saveError}
+      </p>
+    );
+  }
+  return (
+    <p role="status" className="px-1 text-xs text-ink-2">
+      {state === 'saving' ? STR.settings.saving : STR.settings.saved}
+    </p>
+  );
+}
+
 function SettingsBody() {
-  const { prefs, setPrefs } = useBoardPrefs();
+  const { prefs, setPrefs, saveState } = useBoardPrefs();
   const sound = useBoardSoundSetting();
   const flip = useBoardFlip();
   const look = useBoardLook();
@@ -164,6 +181,9 @@ function SettingsBody() {
     <>
       
       <p className="px-1 text-xs text-ink-2">{STR.settings.previewHint}</p>
+
+      
+      <SettingsSaveStatus state={saveState} />
 
       
       <SettingCard title={STR.settings.themeTitle} hint={STR.settings.themeHint}>

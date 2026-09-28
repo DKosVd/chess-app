@@ -77,6 +77,7 @@
 | Сбой сервера объясняется, форма не теряется; успех ведёт на главную и убирает приглашение | integration | `onboarding-form.integration.test.tsx` |
 | Признак «пройден»: повторная отметка не плодит записи, у пользователей свои отметки | unit | `onboarding-status.test.ts` |
 | Подсказка на главной: FREE видит приглашение, LITE — нет | integration | `onboarding-pin.integration.test.tsx` |
+| Секции формы — области с доступным именем (заголовок `h2` + `aria-labelledby`) | integration | `account-surfaces.integration.test.tsx` |
 
 ## Что не входит
 
