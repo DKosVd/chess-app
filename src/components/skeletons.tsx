@@ -24,6 +24,29 @@ export function SkeletonStatus({
 }
 
 
+export function SkeletonPageHeader({
+  actions = false,
+  className,
+}: {
+  
+  actions?: boolean;
+  className?: string;
+}) {
+  return (
+    <header className={cn('flex flex-wrap items-start justify-between gap-x-6 gap-y-3', className)}>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <SkeletonText
+          textClass="text-[26px] leading-tight tracking-[-0.02em]"
+          className="w-64 max-w-full"
+        />
+        <SkeletonText textClass="text-sm" className="w-80 max-w-full" />
+      </div>
+      {actions ? <SkeletonButton className="shrink-0" /> : null}
+    </header>
+  );
+}
+
+
 export function SkeletonText({
   textClass = 'text-sm',
   className,

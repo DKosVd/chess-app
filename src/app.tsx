@@ -3,7 +3,7 @@ import { Route, Switch } from 'wouter';
 import { useAppChrome } from '@/app-chrome';
 import { APP_ROUTES, type AppRouteEntry } from '@/app-routes';
 import { AppShell } from '@/components/app-shell';
-import { PageSkeleton } from '@/components/page-skeleton';
+import { RouteSkeleton } from '@/components/route-skeleton';
 import { AccessGate } from '@/features/access/access-gate';
 import { isRouteAllowed } from '@/features/access/access';
 import { ProfileError } from '@/features/access/profile-error';
@@ -21,7 +21,7 @@ export function App() {
 
   return (
     <AppShell chrome={chrome}>
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<RouteSkeleton />}>
         <Switch>
           {APP_ROUTES.map((entry) => (
             <Route key={entry.path} path={entry.path}>
@@ -49,7 +49,7 @@ function RouteAccess({ entry }: { entry: AppRouteEntry }) {
   if (access.status === 'loading') {
     return (
       <RequireAuth>
-        <PageSkeleton />
+        <RouteSkeleton />
       </RequireAuth>
     );
   }
