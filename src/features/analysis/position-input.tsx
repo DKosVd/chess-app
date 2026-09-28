@@ -61,7 +61,7 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
               aria-label={STR.analysisBoard.loadFen}
               onClick={position.loadFen}
             >
-              {STR.analysisBoard.load}
+              {STR.analysisBoard.loadFen}
             </Button>
           </div>
 
@@ -86,7 +86,7 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
               aria-label={STR.analysisBoard.loadPgn}
               onClick={position.loadPgn}
             >
-              {STR.analysisBoard.load}
+              {STR.analysisBoard.loadPgn}
             </Button>
           </div>
 

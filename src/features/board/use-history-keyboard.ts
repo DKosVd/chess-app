@@ -30,6 +30,17 @@ export function useHistoryKeyboard({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       
+      
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest(
+          '[role="dialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper]',
+        )
+      ) {
+        return;
+      }
+      
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (isTypingTarget(event.target)) return;
 

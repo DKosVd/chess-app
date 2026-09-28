@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useId, useMemo, useState, type CSSProperties } from 'react';
 import {
   Chessboard,
   ChessboardProvider,
@@ -28,6 +28,7 @@ import {
   type BoardLook,
 } from '@/features/board-prefs/appearance';
 import { cn } from '@/lib/cn';
+import { STR } from '@/ui/strings';
 
 
 export type BoardArrow = Arrow;
@@ -105,6 +106,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   useBoardSound(fen);
   
   const turn = turnOf(fen);
+  
+  
+  const describeId = useId();
   const animation = useBoardAnimation(fen);
   
   const reducedMotion = useReducedMotion();
@@ -251,6 +255,10 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   return (
     <div
       data-board=""
+      
+      role="group"
+      aria-label={STR.board.boardAria}
+      aria-describedby={describeId}
       style={lookVars}
       className={cn(
         
@@ -269,6 +277,11 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       >
         <BoardSurface options={options} />
       </div>
+
+      
+      <p id={describeId} className="sr-only">
+        {turn === 'b' ? STR.board.turnBlack : STR.board.turnWhite} · {fen}
+      </p>
 
       
       {promotion && onPromotionPick ? (

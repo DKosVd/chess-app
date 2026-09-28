@@ -125,6 +125,18 @@ describe('Каркас доски: метаинформация рядом с д
     expect(layout).toContainElement(boardCell);
   });
 
+  it('доска носит имя и описывает позицию словами', async () => {
+    
+    await renderApp(ROUTES.analysis, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+
+    
+    const board = screen.getByRole('group', { name: STR.board.boardAria });
+    
+    
+    expect(board).toHaveAccessibleDescription(new RegExp(STR.board.turnWhite));
+  });
+
   it('меню действий у доски есть и у разбора — как у всех режимов с доской', async () => {
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
