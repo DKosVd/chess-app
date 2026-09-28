@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
 import type { LearningQueueItem } from '@/api/progress';
+import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { reviewPositionHref } from '@/features/review/constants';
@@ -88,7 +89,9 @@ function LearningQueueBody({ userId }: { userId?: string }) {
   if (isLoading) {
     return (
       <CardContent>
-        <p className="text-sm text-ink-2">{STR.common.loading}</p>
+        <SkeletonStatus>
+          <SkeletonRows rows={3} />
+        </SkeletonStatus>
       </CardContent>
     );
   }

@@ -1,7 +1,7 @@
 import { Link, useLocation, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
-import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import { ReviewTaskPlayer } from '@/features/review/review-task-player';
 import { usePosition } from '@/features/session/use-position';
 import { cn } from '@/lib/cn';
@@ -40,7 +40,7 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
     );
   }
 
-  if (isLoading || !position) return <RouteLoading />;
+  if (isLoading || !position) return <BoardSkeleton />;
 
   return (
     <ReviewTaskPlayer

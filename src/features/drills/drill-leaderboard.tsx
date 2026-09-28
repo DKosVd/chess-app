@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DrillKind } from '@/api/drills';
 import { cn } from '@/lib/cn';
@@ -19,7 +20,13 @@ function DrillLeaderboardHeader() {
 function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: string }) {
   const query = useQuery(drillStormLeaderboardQueryOptions(kind));
 
-  if (query.isPending) return <p className="text-sm text-ink-2">{STR.common.loading}</p>;
+  if (query.isPending) {
+    return (
+      <SkeletonStatus>
+        <SkeletonRows rows={5} />
+      </SkeletonStatus>
+    );
+  }
   if (query.isError) {
     return (
       <p role="alert" className="text-sm text-miss">

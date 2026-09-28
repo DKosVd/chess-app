@@ -1,4 +1,5 @@
 import { Link } from 'wouter';
+import { SkeletonFigures, SkeletonStatus } from '@/components/skeletons';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -34,7 +35,9 @@ export function WeeklyCard({ userId, toStats = true }: { userId?: string; toStat
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus>
+            <SkeletonFigures count={4} />
+          </SkeletonStatus>
         ) : isError || !data ? (
           <p role="alert" className="text-sm text-miss">
             {STR.weekly.error}

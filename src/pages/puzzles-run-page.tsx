@@ -1,5 +1,6 @@
 import { useRoute } from 'wouter';
 import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import { ROUTES } from '@/routes';
 import {
   DEFAULT_PUZZLE_POOL,
@@ -25,7 +26,7 @@ function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {
     run.card?.ratingTag,
   );
 
-  if (run.loading) return <RouteLoading />;
+  if (run.loading) return <BoardSkeleton />;
 
   
   if (run.error || !run.card) {

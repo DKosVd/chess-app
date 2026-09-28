@@ -1,5 +1,5 @@
 import { PageHeader } from '@/components/ui/page-header';
-import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import { useAccess } from '@/features/access/use-access';
 import { PickPanel } from '@/features/session/pick-panel';
 import { PositionPlayer } from '@/features/session/position-player';
@@ -16,7 +16,7 @@ export function TrainingPickPage() {
     ? TRAINING_CATEGORIES
     : FREE_TRAINING_CATEGORIES;
 
-  if (flow.phase === 'starting') return <RouteLoading />;
+  if (flow.phase === 'starting') return <BoardSkeleton />;
 
   if (flow.phase === 'running' && flow.session) {
     return (

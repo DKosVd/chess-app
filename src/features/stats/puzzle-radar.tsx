@@ -1,3 +1,4 @@
+import { SkeletonChips, SkeletonRadar, SkeletonStatus } from '@/components/skeletons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -118,9 +119,10 @@ function PuzzleRadarBody() {
   if (status === 'loading') {
     return (
       <CardContent>
-        <p role="status" className="text-sm text-ink-2">
-          {STR.common.loading}
-        </p>
+        <SkeletonStatus className="flex flex-col gap-4">
+          <SkeletonRadar />
+          <SkeletonChips count={4} />
+        </SkeletonStatus>
       </CardContent>
     );
   }

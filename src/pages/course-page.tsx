@@ -4,7 +4,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import { Pager } from '@/components/ui/pager';
-import { RouteLoading } from '@/components/route-loading';
+import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
@@ -301,7 +302,9 @@ function CourseVariations({
           <VideoPlayer url={videoUrlOf(chapter)} title={STR.video.titles.chapter} />
 
           {lines.isLoading ? (
-            <RouteLoading />
+            <SkeletonStatus>
+              <SkeletonRows rows={3} />
+            </SkeletonStatus>
           ) : lines.isError ? (
             <p role="alert" className="text-sm text-miss">
               {STR.course.errorLoad}
@@ -364,7 +367,7 @@ function CourseBody() {
     setChapterId(null);
   }, [courseId]);
 
-  if (isLoading) return <RouteLoading />;
+  if (isLoading) return <BoardSkeleton />;
 
   if (isError) {
     return (

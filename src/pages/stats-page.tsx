@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
-import { RouteLoading } from '@/components/route-loading';
+import { SkeletonChart, SkeletonFigures, SkeletonStatus } from '@/components/skeletons';
 import { useAuth } from '@/features/auth/use-auth';
 import { useProgress } from '@/features/progress/use-progress';
 import { DrillRatingsCard } from '@/features/stats/drill-ratings-card';
@@ -20,7 +20,13 @@ function StatsHeader() {
 function OverviewCards({ userId }: { userId?: string }) {
   const { data, isLoading, isError } = useProgress(userId);
 
-  if (isLoading) return <RouteLoading />;
+  if (isLoading) {
+    return (
+      <SkeletonStatus>
+        <SkeletonFigures count={5} />
+      </SkeletonStatus>
+    );
+  }
 
   if (isError || !data) {
     return (
@@ -55,7 +61,9 @@ function RatingCard({ userId }: { userId?: string }) {
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus>
+            <SkeletonChart />
+          </SkeletonStatus>
         ) : isError || !data ? (
           <p role="alert" className="text-sm text-miss">
             {STR.stats.errorLoad}
@@ -84,7 +92,10 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus className="flex flex-col gap-5">
+            <SkeletonChart />
+            <SkeletonChart />
+          </SkeletonStatus>
         ) : isError ? (
           
           <p role="alert" className="text-sm text-miss">

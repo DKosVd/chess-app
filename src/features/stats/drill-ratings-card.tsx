@@ -1,3 +1,4 @@
+import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { STR } from '@/ui/strings';
@@ -56,9 +57,9 @@ function DrillRatingsBody() {
   if (status === 'loading') {
     return (
       <CardContent>
-        <p role="status" className="text-sm text-ink-2">
-          {STR.common.loading}
-        </p>
+        <SkeletonStatus>
+          <SkeletonRows rows={4} />
+        </SkeletonStatus>
       </CardContent>
     );
   }

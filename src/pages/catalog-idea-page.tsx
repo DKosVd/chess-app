@@ -1,5 +1,5 @@
 import { useRoute } from 'wouter';
-import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import { CatalogBackLink } from '@/features/catalog/catalog-back-link';
 import {
   CatalogLimitGate,
@@ -18,7 +18,7 @@ import { STR } from '@/ui/strings';
 function CatalogIdeaBody({ id }: { id: string }) {
   const idea = useCatalogIdea(id);
 
-  if (idea.isLoading) return <RouteLoading />;
+  if (idea.isLoading) return <BoardSkeleton />;
   if (idea.isError) return <CatalogLoadError tab="ideas" onRetry={idea.refetch} />;
   
   if (idea.locked) return <CatalogLimitGate />;

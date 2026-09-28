@@ -8,6 +8,7 @@ import { usePuzzleStats } from './use-puzzle-stats';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import { SkeletonStatus, SkeletonTiles } from '@/components/skeletons';
 
 
 const TASK_FORMS = {
@@ -87,9 +88,9 @@ export function PuzzleCatalogPicker() {
           {STR.puzzles.motifsError}
         </p>
       ) : catalog.loading ? (
-        <p role="status" className="text-sm text-ink-2">
-          {STR.common.loading}
-        </p>
+        <SkeletonStatus>
+          <SkeletonTiles count={4} />
+        </SkeletonStatus>
       ) : catalog.empty ? (
         <p className="text-sm text-ink-2">{STR.puzzles.motifsEmpty}</p>
       ) : (

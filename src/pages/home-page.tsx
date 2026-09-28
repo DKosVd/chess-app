@@ -6,6 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Figure } from '@/components/ui/figure';
 import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
+import {
+  SkeletonFigure,
+  SkeletonFigures,
+  SkeletonRows,
+  SkeletonStatus,
+} from '@/components/skeletons';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { themeHref } from '@/features/plan/constants';
@@ -82,7 +88,9 @@ function PlanCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {plan.isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus>
+            <SkeletonRows rows={2} />
+          </SkeletonStatus>
         ) : plan.isError ? (
           <p role="alert" className="text-sm text-miss">
             {STR.home.errorLoad}
@@ -152,7 +160,9 @@ function ReviewCard({
       </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-4">
         {progress.isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus>
+            <SkeletonFigure />
+          </SkeletonStatus>
         ) : due === 0 ? (
           <p className="text-sm text-ink-2">{STR.home.reviewEmpty}</p>
         ) : (
@@ -196,7 +206,9 @@ function ProgressCard({
       </CardHeader>
       <CardContent>
         {progress.isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus>
+            <SkeletonFigures count={5} />
+          </SkeletonStatus>
         ) : progress.isError || !progress.data ? (
           <p role="alert" className="text-sm text-miss">
             {STR.home.errorLoad}

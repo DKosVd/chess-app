@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, delay, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { ProgressSnapshot } from '@/api/progress';
 import type { WeeklyReview } from '@/api/rating';
@@ -92,6 +92,25 @@ describe('Статистика: показатели', () => {
     
     const chart = screen.getByRole('img', { name: STR.stats.chartAria });
     expect(within(chart).getByText('1500')).toBeInTheDocument();
+  });
+
+  it('пока прогресс грузится, место держит форма, а не строка «Загрузка…»', async () => {
+    
+    server.use(
+      http.get('/api/v1/progress', async () => {
+        await delay(200);
+        return HttpResponse.json(progressWith());
+      }),
+    );
+
+    
+    await renderApp(ROUTES.stats);
+
+    
+    
+    const statuses = await screen.findAllByRole('status');
+    expect(statuses[0]).toHaveTextContent(STR.common.loading);
+    expect(document.querySelector('div[aria-hidden="true"]')).not.toBeNull();
   });
 
   it('одна точка истории — не график: объясняем, что линия появится позже', async () => {

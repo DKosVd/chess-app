@@ -1,12 +1,13 @@
 import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
+import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
-import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import type { ReviewItem, ReviewKind, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
@@ -223,9 +224,9 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       ) : null}
 
       {panel.isLoading ? (
-        <p role="status" className="text-sm text-ink-2">
-          {STR.common.loading}
-        </p>
+        <SkeletonStatus>
+          <SkeletonRows rows={4} />
+        </SkeletonStatus>
       ) : panel.isError ? (
         
         <div className="flex flex-col items-start gap-2">
@@ -368,7 +369,9 @@ function ReviewSummaryPanel({
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus>
+            <SkeletonRows rows={3} />
+          </SkeletonStatus>
         ) : rows.length === 0 ? null : (
           <ul className="flex flex-col gap-2">
             {rows.map((row) => (
@@ -416,7 +419,7 @@ function ReviewBody() {
     );
   }
 
-  if (flow.phase === 'starting') return <RouteLoading />;
+  if (flow.phase === 'starting') return <BoardSkeleton />;
 
   if (flow.phase === 'running' && flow.session) {
     return (

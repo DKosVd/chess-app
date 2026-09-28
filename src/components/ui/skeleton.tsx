@@ -7,7 +7,7 @@ const Skeleton = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(
     <div
       ref={ref}
       aria-hidden="true"
-      className={cn('animate-pulse rounded-md bg-surface-3', className)}
+      className={cn('motion-safe:animate-pulse rounded-md bg-surface-3', className)}
       {...props}
     />
   ),
