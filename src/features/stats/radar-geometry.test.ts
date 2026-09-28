@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
+  RADAR_COLORS,
   RADAR_MAX_AXES,
   RADAR_SIZE,
   radarAxesOf,
+  radarColorAt,
   radarGeometry,
   type RadarInput,
 } from './radar-geometry';
 
 
 function axesOf(...values: number[]): RadarInput[] {
-  return values.map((value, index) => ({ label: `ось ${index + 1}`, value }));
+  return values.map((value, index) => ({
+    label: `ось ${index + 1}`,
+    value,
+    color: radarColorAt(index),
+  }));
 }
 
 describe('Геометрия многогранника', () => {
@@ -68,19 +74,22 @@ describe('Геометрия многогранника', () => {
     expect(geometry?.rings[0]).not.toEqual(geometry?.rings[1]);
   });
 
-  it('подписи осей разведены по сторонам канвы', () => {
+  it('спицы стоят на тех же местах, что вершины, и несут цвет оси', () => {
     
-    const geometry = radarGeometry(axesOf(1500, 1600, 1700, 1800));
-    const vertices = geometry?.vertices ?? [];
-    const anchors = vertices.map((vertex) => vertex.anchor);
+    const geometry = radarGeometry(axesOf(1500, 1600, 1700));
 
     
-    expect(anchors).toEqual(['middle', 'start', 'middle', 'end']);
+    expect(geometry?.spokes).toHaveLength(3);
+    expect(geometry?.spokes.map((spoke) => spoke.color)).toEqual([
+      radarColorAt(0),
+      radarColorAt(1),
+      radarColorAt(2),
+    ]);
+    
     const center = RADAR_SIZE / 2;
-    const away = (x: number, y: number) => Math.hypot(x - center, y - center);
-    expect(
-      vertices.every((vertex) => away(vertex.labelX, vertex.labelY) > away(vertex.x, vertex.y)),
-    ).toBe(true);
+    expect(geometry?.spokes[0]?.x).toBeCloseTo(center, 1);
+    const spokeEnd = geometry?.spokes[0]?.y ?? 0;
+    expect(spokeEnd).toBeLessThan(geometry?.vertices[0]?.y ?? 0);
   });
 
   it('многогранник описан точками всех вершин', () => {
@@ -92,6 +101,22 @@ describe('Геометрия многогранника', () => {
     expect(geometry?.polygon).toBe(
       geometry?.vertices.map((vertex) => `${vertex.x},${vertex.y}`).join(' '),
     );
+  });
+});
+
+describe('Цвета осей', () => {
+  it('цветов столько же, сколько осей рисуем: повторов на фигуре нет', () => {
+    
+    expect(RADAR_COLORS).toHaveLength(RADAR_MAX_AXES);
+    expect(new Set(RADAR_COLORS).size).toBe(RADAR_MAX_AXES);
+  });
+
+  it('цвет выдаётся по месту оси и не зависит от набора выбранных', () => {
+    
+    expect(radarColorAt(0)).toBe(RADAR_COLORS[0]);
+    expect(radarColorAt(RADAR_MAX_AXES - 1)).toBe(RADAR_COLORS[RADAR_MAX_AXES - 1]);
+    
+    expect(radarColorAt(RADAR_MAX_AXES)).toBe(RADAR_COLORS[0]);
   });
 });
 
@@ -113,6 +138,20 @@ describe('Оси многогранника', () => {
     
     expect(axes.map((axis) => axis.tag)).toEqual(['pin', 'fork']);
     expect(axes[0]?.label).toBe('PIN');
+  });
+
+  it('ось получает цвет по своему месту в списке', () => {
+    
+    const axes = radarAxesOf(
+      [
+        { kind: 'theme', tag: 'fork', rating: 1500, deviation: 100, volatility: 0.06, games: 3 },
+        { kind: 'theme', tag: 'pin', rating: 1600, deviation: 90, volatility: 0.06, games: 9 },
+      ],
+      nameOf,
+    );
+
+    
+    expect(axes.map((axis) => axis.color)).toEqual([radarColorAt(0), radarColorAt(1)]);
   });
 
   it('пустой профиль не даёт осей', () => {

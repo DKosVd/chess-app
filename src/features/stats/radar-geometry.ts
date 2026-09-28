@@ -8,14 +8,33 @@ export const RADAR_MIN_AXES = 3;
 
 export const RADAR_SIZE = 240;
 
-export const RADAR_LABEL_PAD = 46;
+export const RADAR_INSET = 14;
 
 export const RADAR_MIN_SPAN = 80;
+
+
+export const RADAR_COLORS = [
+  'var(--series-1)',
+  'var(--series-2)',
+  'var(--series-3)',
+  'var(--series-4)',
+  'var(--series-5)',
+  'var(--series-6)',
+  'var(--series-7)',
+  'var(--series-8)',
+] as const;
+
+
+export function radarColorAt(index: number): string {
+  return RADAR_COLORS[index % RADAR_COLORS.length]!;
+}
 
 
 export interface RadarInput {
   label: string;
   value: number;
+  
+  color: string;
 }
 
 
@@ -28,14 +47,14 @@ export interface RadarAxis extends RadarInput {
 export interface RadarVertex {
   x: number;
   y: number;
-  
-  labelX: number;
-  labelY: number;
-  
-  anchor: 'start' | 'middle' | 'end';
-  
-  dy: number;
   axis: RadarInput;
+}
+
+
+export interface RadarSpoke {
+  x: number;
+  y: number;
+  color: string;
 }
 
 export interface RadarGeometry {
@@ -44,6 +63,8 @@ export interface RadarGeometry {
   polygon: string;
   
   rings: string[];
+  
+  spokes: RadarSpoke[];
   
   lo: number;
   hi: number;
@@ -78,7 +99,7 @@ export function radarGeometry(
   if (axes.length < RADAR_MIN_AXES) return null;
 
   const center = size / 2;
-  const radius = center - RADAR_LABEL_PAD;
+  const radius = center - RADAR_INSET;
   const values = axes.map((axis) => axis.value);
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -88,20 +109,7 @@ export function radarGeometry(
 
   const vertices = axes.map((axis, index) => {
     const value = ((axis.value - lo) / (hi - lo)) * radius;
-    const point = pointAt(index, axes.length, value, center);
-    const label = pointAt(index, axes.length, radius + RADAR_LABEL_PAD * 0.45, center);
-    
-    
-    const anchor: RadarVertex['anchor'] =
-      label.x < center - 4 ? 'end' : label.x > center + 4 ? 'start' : 'middle';
-    return {
-      ...point,
-      labelX: label.x,
-      labelY: label.y,
-      anchor,
-      dy: label.y < center - 4 ? 3 : label.y > center + 4 ? -2 : 4,
-      axis,
-    };
+    return { ...pointAt(index, axes.length, value, center), axis };
   });
 
   return {
@@ -111,6 +119,10 @@ export function radarGeometry(
       ringPoints(axes.length, radius, center),
       ringPoints(axes.length, radius * 0.62, center),
     ],
+    spokes: axes.map((axis, index) => ({
+      ...pointAt(index, axes.length, radius, center),
+      color: axis.color,
+    })),
     lo,
     hi,
   };
@@ -126,10 +138,11 @@ export function radarAxesOf(
     .filter((tag) => tag.games > 0)
     .sort((a, b) => b.games - a.games)
     .slice(0, limit)
-    .map((tag) => ({
+    .map((tag, index) => ({
       tag: tag.tag,
       kind: tag.kind,
       label: nameOf(tag.kind, tag.tag),
       value: tag.rating,
+      color: radarColorAt(index),
     }));
 }

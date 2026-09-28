@@ -5,6 +5,7 @@ import type { ProfileResponse, PuzzleTagRating } from '@/api/profile';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { categoryNameOf } from '@/features/puzzles/puzzle-ratings';
 import { STR } from '@/ui/strings';
+import { radarColorAt } from './radar-geometry';
 import { PuzzleRadarCard } from './puzzle-radar';
 
 
@@ -28,10 +29,15 @@ function labelOf(tag: string): string {
 }
 
 
-function axisButtons(): HTMLElement[] {
+function legendButtons(): HTMLElement[] {
   return within(screen.getByRole('group', { name: STR.stats.radarToggleLabel })).getAllByRole(
     'button',
   );
+}
+
+
+function legendButton(label: string): HTMLElement {
+  return screen.getByRole('button', { name: new RegExp(label) });
 }
 
 
@@ -40,7 +46,7 @@ afterEach(() => {
 });
 
 describe('Статистика: многогранник по мотивам', () => {
-  it('оси — мотивы с партиями, а форма нарисована', () => {
+  it('легенда — имена мотивов с партиями и их числа, фигура — цветные вершины', () => {
     
     seedProfile(
       [
@@ -56,20 +62,31 @@ describe('Статистика: многогранник по мотивам', (
     render(<PuzzleRadarCard />);
 
     
-    const labels = axisButtons().map((button) => button.textContent);
-    expect(labels).toEqual([labelOf('fork'), labelOf('mateIn1'), labelOf('endgame')]);
+    const labels = legendButtons().map((button) => button.textContent);
+    expect(labels).toEqual([
+      `${labelOf('fork')}1520`,
+      `${labelOf('mateIn1')}1480`,
+      `${labelOf('endgame')}1600`,
+    ]);
 
     
-    expect(axisButtons().every((button) => button.getAttribute('aria-pressed') === 'true')).toBe(
+    expect(legendButtons().every((button) => button.getAttribute('aria-pressed') === 'true')).toBe(
       true,
     );
     const chart = screen.getByRole('img', { name: STR.stats.radarAria });
-    
     expect(chart.querySelectorAll('polygon')).toHaveLength(3);
-    expect(within(chart).getByText(labelOf('fork'))).toBeInTheDocument();
+    
+    expect(chart.querySelectorAll('line')).toHaveLength(3);
+    const dots = [...chart.querySelectorAll('circle')];
+    expect(dots).toHaveLength(3);
+    expect(dots.map((dot) => dot.getAttribute('fill'))).toEqual([
+      radarColorAt(0),
+      radarColorAt(1),
+      radarColorAt(2),
+    ]);
   });
 
-  it('ось можно выключить и вернуть: форма перестраивается', async () => {
+  it('выключенная ось гаснет в легенде и уходит с фигуры', async () => {
     
     const user = userEvent.setup();
     seedProfile(
@@ -84,23 +101,19 @@ describe('Статистика: многогранник по мотивам', (
     render(<PuzzleRadarCard />);
 
     
-    await user.click(screen.getByRole('button', { name: labelOf('pin') }));
+    await user.click(legendButton(labelOf('pin')));
 
     
-    expect(screen.getByRole('button', { name: labelOf('pin') })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    expect(screen.getByRole('img', { name: STR.stats.radarAria })).toBeInTheDocument();
+    expect(legendButton(labelOf('pin'))).toHaveAttribute('aria-pressed', 'false');
+    const chart = screen.getByRole('img', { name: STR.stats.radarAria });
+    expect(chart.querySelectorAll('circle')).toHaveLength(3);
 
     
-    await user.click(screen.getByRole('button', { name: labelOf('pin') }));
+    await user.click(legendButton(labelOf('pin')));
 
     
-    expect(screen.getByRole('button', { name: labelOf('pin') })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(legendButton(labelOf('pin'))).toHaveAttribute('aria-pressed', 'true');
+    expect(chart.querySelectorAll('circle')).toHaveLength(4);
   });
 
   it('меньше трёх включённых осей — вместо формы объяснение', async () => {
@@ -113,7 +126,7 @@ describe('Статистика: многогранник по мотивам', (
     render(<PuzzleRadarCard />);
 
     
-    await user.click(screen.getByRole('button', { name: labelOf('endgame') }));
+    await user.click(legendButton(labelOf('endgame')));
 
     
     expect(screen.queryByRole('img', { name: STR.stats.radarAria })).not.toBeInTheDocument();
