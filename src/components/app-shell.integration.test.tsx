@@ -71,6 +71,16 @@ describe('Каркас: меню вместо шапки', () => {
     expect(screen.getByRole('button', { name: STR.auth.loginSubmit })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.auth.toRegister })).toBeInTheDocument();
   });
+
+  it('гостевой экран подписан продуктом и даёт выбрать тему', async () => {
+    
+    await renderApp(ROUTES.login, { as: null });
+    await screen.findByRole('heading', { level: 1, name: STR.auth.loginTitle });
+
+    
+    expect(screen.getByText(STR.appNameShort)).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: STR.theme.label })).toBeInTheDocument();
+  });
 });
 
 describe('Каркас: раскрытость меню', () => {

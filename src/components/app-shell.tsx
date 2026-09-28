@@ -9,6 +9,8 @@ import { useAuth } from '@/features/auth/use-auth';
 import { AppSidebar } from '@/features/shell/app-sidebar';
 import type { ChromeKind } from '@/features/shell/chrome';
 import { useSidebarStore } from '@/features/shell/sidebar-store';
+import { useDocumentTitle } from '@/features/shell/use-document-title';
+import { ThemeSwitch } from '@/features/theme/theme-switch';
 import { useTheme } from '@/features/theme/use-theme';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -18,6 +20,8 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
   const { status, user } = useAuth();
   const access = useAccess();
   useTheme();
+  
+  useDocumentTitle();
 
   const open = useSidebarStore((state) => state.open);
   const setOpen = useSidebarStore((state) => state.setOpen);
@@ -46,14 +50,23 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
               <SidebarTrigger label={STR.shell.open} className="size-11" />
               <span className="text-sm font-semibold text-ink">{STR.appNameShort}</span>
             </div>
-          ) : null}
+          ) : (
+            
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-6">
+              <span className="text-sm font-semibold text-ink">{STR.appNameShort}</span>
+              <ThemeSwitch />
+            </div>
+          )}
 
           <main
             className={cn(
               'min-w-0 flex-1',
               chrome === 'board'
                 ? 'px-3 py-3 sm:px-4 sm:py-4'
-                : 'mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8',
+                : showMenu
+                  ? 'mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8'
+                  : 
+                    'flex w-full flex-col items-center justify-center px-4 py-8',
             )}
           >
             

@@ -32,6 +32,8 @@ export interface AppRouteEntry {
   
   chrome?: ChromeKind;
   
+  title?: string;
+  
   nav?: {
     id: AppNavId;
     label: string;
@@ -114,15 +116,25 @@ const ThemePage = lazy(() => import('@/pages/theme-page').then((m) => ({ default
 
 
 export const APP_ROUTES: readonly AppRouteEntry[] = [
-  { path: ROUTES.login, Component: LoginPage, layout: 'guest' },
-  { path: ROUTES.register, Component: RegisterPage, layout: 'guest' },
+  { path: ROUTES.login, Component: LoginPage, layout: 'guest', title: STR.auth.loginTitle },
+  {
+    path: ROUTES.register,
+    Component: RegisterPage,
+    layout: 'guest',
+    title: STR.auth.registerTitle,
+  },
   {
     path: ROUTES.home,
     Component: HomePage,
     layout: 'auth',
     nav: { id: 'home', label: STR.nav.home, icon: Home },
   },
-  { path: ROUTES.onboardingFree, Component: OnboardingPage, layout: 'auth' },
+  {
+    path: ROUTES.onboardingFree,
+    Component: OnboardingPage,
+    layout: 'auth',
+    title: STR.onboarding.title,
+  },
   {
     path: ROUTES.trainingRoom,
     Component: TrainingRoomPage,
@@ -164,18 +176,21 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: TrainingDrillsPage,
     layout: 'auth',
     feature: 'drills',
+    title: STR.nav.trainDrills,
   },
   {
     path: ROUTES.trainPuzzles,
     Component: TrainingPuzzlesPage,
     layout: 'auth',
     feature: 'puzzles',
+    title: STR.nav.trainPuzzles,
   },
   {
     path: ROUTES.trainPick,
     Component: TrainingPickPage,
     layout: 'auth',
     feature: 'training',
+    title: STR.nav.trainPick,
     
     chrome: 'board',
   },
@@ -201,6 +216,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'playground',
     chrome: 'board',
+    title: STR.playground.title,
   },
   {
     path: ROUTES.catalog,
@@ -245,6 +261,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: ProfilePage,
     layout: 'auth',
     feature: 'profile',
+    title: STR.profile.title,
   },
   {
     path: ROUTES.settings,
@@ -261,6 +278,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'review',
     chrome: 'board',
+    title: STR.nav.review,
   },
   {
     path: ROUTES.course,
@@ -268,6 +286,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'catalog',
     chrome: 'board',
+    title: STR.catalog.title,
   },
   {
     path: ROUTES.catalogIdea,
@@ -276,6 +295,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'catalog',
     
     chrome: 'board',
+    title: STR.catalog.title,
   },
   {
     path: ROUTES.catalogGame,
@@ -283,14 +303,22 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'catalog',
     chrome: 'board',
+    title: STR.catalog.title,
   },
-  { path: ROUTES.drillKind, Component: DrillKindPage, layout: 'auth', feature: 'drills' },
+  {
+    path: ROUTES.drillKind,
+    Component: DrillKindPage,
+    layout: 'auth',
+    feature: 'drills',
+    title: STR.nav.trainDrills,
+  },
   {
     path: ROUTES.drillRun,
     Component: DrillRunPage,
     layout: 'auth',
     feature: 'drills',
     chrome: 'board',
+    title: STR.nav.trainDrills,
   },
   {
     path: ROUTES.puzzlesRun,
@@ -298,6 +326,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'puzzles',
     chrome: 'board',
+    title: STR.nav.trainPuzzles,
   },
   
   
@@ -307,5 +336,6 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'plan',
     chrome: 'board',
+    title: STR.nav.dailyPlan,
   },
 ];

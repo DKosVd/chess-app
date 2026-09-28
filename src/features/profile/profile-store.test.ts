@@ -64,6 +64,7 @@ describe('Профиль: снимок сессии', () => {
       percentCorrect: 67,
     });
     useProfileStore.getState().patchPuzzleRating(1520);
+    useProfileStore.getState().patchPuzzleTagRating('theme', 'mateIn1', 1482);
     useProfileStore.getState().patchTrackedThemes(['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1']);
 
     
