@@ -6,6 +6,7 @@ import { Figure } from '@/components/ui/figure';
 import { TrackedThemesCard } from '@/features/profile/tracked-themes-card';
 import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SkeletonFigure, SkeletonStatus } from '@/components/skeletons';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { useProfileScreen } from '@/features/profile/use-profile-screen';
@@ -122,10 +123,12 @@ function RatingCard({
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className="flex flex-wrap gap-x-8 gap-y-4">
-            <Skeleton className="h-10 w-24" />
-            <Skeleton className="h-10 w-24" />
-          </div>
+          <SkeletonStatus>
+            <div className="flex flex-wrap gap-x-8 gap-y-4">
+              <SkeletonFigure />
+              <SkeletonFigure />
+            </div>
+          </SkeletonStatus>
         ) : (
           <div className="flex flex-wrap gap-x-8 gap-y-4">
             <Figure value={rating ?? '—'} label={STR.profile.labels.rating} />
