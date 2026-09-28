@@ -74,8 +74,9 @@ export function PositionNotice({ header, text }: { header?: ReactNode; text: str
   return (
     <div className="flex flex-col gap-3">
       {header}
+      
       <p
-        role="alert"
+        role="status"
         className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-ink-2"
       >
         {text}

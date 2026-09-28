@@ -286,7 +286,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'catalog',
     chrome: 'board',
-    title: STR.catalog.title,
+    title: STR.catalog.tabTitles.course,
   },
   {
     path: ROUTES.catalogIdea,
@@ -295,7 +295,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'catalog',
     
     chrome: 'board',
-    title: STR.catalog.title,
+    title: STR.catalog.tabTitles.idea,
   },
   {
     path: ROUTES.catalogGame,
@@ -303,7 +303,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'catalog',
     chrome: 'board',
-    title: STR.catalog.title,
+    title: STR.catalog.tabTitles.game,
   },
   {
     path: ROUTES.drillKind,

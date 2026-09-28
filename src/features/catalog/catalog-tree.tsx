@@ -4,7 +4,7 @@ import { PositionNotice } from '@/features/session/position-player';
 import { VideoPlayer } from '@/features/video/video-player';
 import { videoUrlOf } from '@/features/video/video-source';
 import { STR } from '@/ui/strings';
-import { TreeViewer } from './tree-viewer';
+import { TreeViewer, TreeViewerHeader } from './tree-viewer';
 import { useTreeLine } from './use-tree-line';
 
 
@@ -28,7 +28,8 @@ export function CatalogTree({
   if (!line) {
     return (
       <div className="flex flex-col items-start gap-3">
-        {back}
+        
+        <TreeViewerHeader title={title} description={description} back={back} />
         <PositionNotice text={STR.treeViewer.noLine} />
       </div>
     );

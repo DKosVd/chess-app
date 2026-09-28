@@ -216,7 +216,7 @@ function VariationRowItem({
           {trained ? STR.course.statusTrained : STR.course.statusNew}
           {trained && progress ? ` · ${progress.trainedCount}` : ''}
         </span>
-        <Button size="sm" type="button" onClick={onTrain}>
+        <Button variant="outline" size="sm" type="button" onClick={onTrain}>
           {STR.course.train}
         </Button>
       </div>
@@ -306,6 +306,9 @@ function CourseVariations({
             <p role="alert" className="text-sm text-miss">
               {STR.course.errorLoad}
             </p>
+          ) : lines.variations.length === 0 ? (
+            
+            <p className="text-sm text-ink-2">{STR.course.emptyVariations}</p>
           ) : (
             <ul
               aria-busy={lines.isFetching}
@@ -332,7 +335,10 @@ function CourseVariations({
             onNext={() => lines.setPage(lines.page + 1)}
           />
         </section>
-      ) : null}
+      ) : (
+        
+        <p className="text-sm text-ink-2">{STR.course.emptyChapters}</p>
+      )}
     </div>
   );
 }
