@@ -96,11 +96,11 @@ export function DrillKindSkeleton() {
             ))}
           </div>
           
-          <div className="flex flex-col gap-2.5">
+          <form className="flex flex-col gap-2.5">
             <SkeletonText textClass="text-sm font-medium" className="w-28" />
             <Skeleton className="h-10 w-full max-w-md rounded-md" />
             <SkeletonText textClass="text-xs" className="w-72 max-w-full" />
-          </div>
+          </form>
           
           <div className="flex items-center gap-3">
             <SkeletonButton size="default" />

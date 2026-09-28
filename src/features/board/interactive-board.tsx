@@ -255,6 +255,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   return (
     <div
       data-board=""
+      data-shape="board"
       
       role="group"
       aria-label={STR.board.boardAria}

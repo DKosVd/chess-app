@@ -6,6 +6,9 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
+      
+      
+      data-shape="card"
       className={cn(
         'rounded-lg border border-border bg-surface text-ink shadow-[var(--shadow-1)]',
         className,

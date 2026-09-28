@@ -83,7 +83,7 @@ export const GameHistoryNav = memo(function GameHistoryNav({
 }: GameHistoryNavProps) {
   return (
     
-    <div className={cn(NAV_TRACK, className)}>
+    <div data-shape="nav" className={cn(NAV_TRACK, className)}>
       {onStart ? (
         <NavButton
           label={STR.gameHistory.toStart}

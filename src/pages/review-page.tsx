@@ -190,7 +190,12 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="group" aria-label={STR.review.filtersLabel} className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label={STR.review.filtersLabel}
+        data-shape="chips"
+        className="flex flex-wrap gap-2"
+      >
         {REVIEW_FILTERS.map((filter) => (
           <button
             key={filter}

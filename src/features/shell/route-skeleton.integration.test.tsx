@@ -76,8 +76,11 @@ describe('Ожидание по адресу', () => {
     renderWaiting(ROUTES.analysis);
 
     
+    
     expect(document.querySelector('[data-board-skeleton]')).not.toBeNull();
-    expect(document.querySelector('header')).toBeNull();
+    const header = document.querySelector('header');
+    expect(header?.querySelector('span[class*="text-[17px]"]')).not.toBeNull();
+    expect(document.querySelector('[data-shape="nav"]')).not.toBeNull();
   });
 
   it('выбор сессии ждёт карточкой выбора, а не доской', () => {

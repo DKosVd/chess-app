@@ -17,7 +17,7 @@ function AuthSkeleton({ fields, withHint = false }: { fields: number; withHint?:
             <SkeletonText textClass="text-[13px]" className="w-56 max-w-full" />
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col gap-4">
+            <form className="flex flex-col gap-4">
               {Array.from({ length: fields }, (_, index) => (
                 <div key={index} className="flex flex-col gap-1.5">
                   <SkeletonText textClass="text-sm font-medium" className="w-24" />
@@ -25,7 +25,7 @@ function AuthSkeleton({ fields, withHint = false }: { fields: number; withHint?:
                 </div>
               ))}
               <Skeleton className="h-10 w-full rounded-md" />
-            </div>
+            </form>
           </CardContent>
         </Card>
       </SkeletonStatus>

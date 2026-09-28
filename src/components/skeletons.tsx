@@ -27,22 +27,32 @@ export function SkeletonStatus({
 export function SkeletonPageHeader({
   actions = false,
   meta = false,
+  compact = false,
   className,
 }: {
   
   actions?: boolean;
   
   meta?: boolean;
+  
+  compact?: boolean;
   className?: string;
 }) {
   return (
     <header className={cn('flex flex-wrap items-start justify-between gap-x-6 gap-y-3', className)}>
       <div className="flex min-w-0 flex-col gap-1.5">
         <SkeletonText
-          textClass="text-[26px] leading-tight tracking-[-0.02em]"
+          textClass={
+            compact
+              ? 'text-[17px] leading-tight tracking-[-0.01em]'
+              : 'text-[26px] leading-tight tracking-[-0.02em]'
+          }
           className="w-64 max-w-full"
         />
-        <SkeletonText textClass="text-sm" className="w-80 max-w-full" />
+        <SkeletonText
+          textClass={compact ? 'line-clamp-2 text-[13px]' : 'text-sm'}
+          className="w-80 max-w-full"
+        />
         {meta ? <SkeletonText textClass="figure text-[13px]" className="w-40" /> : null}
       </div>
       {actions ? <SkeletonButton className="shrink-0" /> : null}
@@ -114,13 +124,14 @@ export function SkeletonFigures({ count = 4, className }: { count?: number; clas
 
 
 export function SkeletonChart({ className }: { className?: string }) {
-  return <Skeleton className={cn('aspect-[320/120] w-full', className)} />;
+  return <Skeleton data-shape="chart" className={cn('aspect-[320/120] w-full', className)} />;
 }
 
 
 export function SkeletonRadar({ className }: { className?: string }) {
   return (
     <Skeleton
+      data-shape="radar"
       className={cn('mx-auto aspect-square w-full max-w-[300px] rounded-full', className)}
     />
   );
@@ -135,7 +146,7 @@ export function SkeletonMeter({
   className?: string;
 }) {
   return (
-    <div className={cn('flex items-center gap-3', className)}>
+    <div data-shape="meter" className={cn('flex items-center gap-3', className)}>
       <Skeleton className="h-1.5 flex-1 rounded-full" />
       {showValue ? <Skeleton className="h-3.5 w-9 shrink-0" /> : null}
     </div>
@@ -194,6 +205,7 @@ export function SkeletonChips({
 export function SkeletonVideo({ className }: { className?: string }) {
   return (
     <div
+      data-shape="video"
       className={cn(
         'aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3',
         className,

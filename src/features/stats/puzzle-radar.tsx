@@ -11,6 +11,7 @@ function RadarChart({ geometry }: { geometry: RadarGeometry }) {
 
   return (
     <svg
+      data-shape="radar"
       viewBox={`0 0 ${RADAR_SIZE} ${RADAR_SIZE}`}
       role="img"
       aria-label={STR.stats.radarAria}

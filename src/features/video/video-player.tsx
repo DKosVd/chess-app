@@ -33,8 +33,12 @@ function VideoPlayerBody({ url, title }: { url: string; title: string }) {
 
   if (failed) return <VideoPlayerFallback url={url} />;
 
+  
   return (
-    <div className="aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3">
+    <div
+      data-shape="video"
+      className="aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3"
+    >
       <video
         
         

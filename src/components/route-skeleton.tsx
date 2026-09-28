@@ -117,7 +117,7 @@ function ReviewPageSkeleton() {
         <CardContent className="pt-5">
           <div className="flex flex-col gap-5">
             
-            <div className="flex flex-wrap gap-2">
+            <div data-shape="chips" className="flex flex-wrap gap-2">
               {Array.from({ length: 9 }, (_, index) => (
                 <Skeleton key={index} className="min-h-11 w-24 rounded-md" />
               ))}
