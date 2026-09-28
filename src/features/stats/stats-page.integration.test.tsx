@@ -23,7 +23,7 @@ function metric(label: string): string {
 
 
 function cardOf(title: string): HTMLElement {
-  const card = screen.getByText(title).closest('div')?.parentElement;
+  const card = screen.getByText(title).closest<HTMLElement>('div.rounded-lg');
   if (!card) throw new Error(`Карточка «${title}» не найдена`);
   return card;
 }
@@ -94,7 +94,7 @@ describe('Статистика: показатели', () => {
     expect(within(chart).getByText('1500')).toBeInTheDocument();
   });
 
-  it('пока прогресс грузится, место держит форма, а не строка «Загрузка…»', async () => {
+  it('пока прогресс грузится, место держат формы блоков, а не строка текста', async () => {
     
     server.use(
       http.get('/api/v1/progress', async () => {
@@ -110,7 +110,12 @@ describe('Статистика: показатели', () => {
     
     const statuses = await screen.findAllByRole('status');
     expect(statuses[0]).toHaveTextContent(STR.common.loading);
-    expect(document.querySelector('div[aria-hidden="true"]')).not.toBeNull();
+    const queue = cardOf(STR.stats.queueTitle);
+    const rows = [...queue.querySelectorAll('li')];
+    
+    
+    expect(rows).toHaveLength(3);
+    expect(rows[0]?.querySelectorAll('div[aria-hidden="true"]')).toHaveLength(4);
   });
 
   it('одна точка истории — не график: объясняем, что линия появится позже', async () => {
