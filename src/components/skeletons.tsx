@@ -26,10 +26,13 @@ export function SkeletonStatus({
 
 export function SkeletonPageHeader({
   actions = false,
+  meta = false,
   className,
 }: {
   
   actions?: boolean;
+  
+  meta?: boolean;
   className?: string;
 }) {
   return (
@@ -40,6 +43,7 @@ export function SkeletonPageHeader({
           className="w-64 max-w-full"
         />
         <SkeletonText textClass="text-sm" className="w-80 max-w-full" />
+        {meta ? <SkeletonText textClass="figure text-[13px]" className="w-40" /> : null}
       </div>
       {actions ? <SkeletonButton className="shrink-0" /> : null}
     </header>

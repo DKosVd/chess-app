@@ -138,6 +138,7 @@
 | Длинная очередь: показываем не больше `QUEUE_PREVIEW` и говорим об этом | integration | `learning-queue.integration.test.tsx` |
 | Пустая очередь — «всё разобрано», а не ошибка с нулями | integration | `learning-queue.integration.test.tsx` |
 | Сбой загрузки не выглядит как «данных нет»; карточки статистики — заголовки h2 | integration | `review-challenge-stats.integration.test.tsx` |
+| Ожидание показывает **все шесть** карточек и объявляет загрузку один раз на страницу | dom | `stats-skeleton.test.tsx` |
 | Оси многогранника: только мотивы с партиями, по убыванию партий, не больше предела | unit | `radar-geometry.test.ts` |
 | Геометрия многогранника: первая ось сверху, равные значения не схлопывают форму, спицы до внешнего кольца | unit | `radar-geometry.test.ts` |
 | Цвета осей: ровно столько, сколько осей, без повторов; цвет привязан к месту оси | unit | `radar-geometry.test.ts` |

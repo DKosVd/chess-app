@@ -17,6 +17,20 @@ function renderWaiting(path: string) {
 }
 
 describe('Ожидание по адресу', () => {
+  it('главная ждёт своими карточками: план, ревью, неделя и прогресс', () => {
+    
+    renderWaiting(ROUTES.home);
+
+    
+    expect(document.querySelectorAll('header').length).toBe(1);
+    const left = document.querySelector('div[class*="lg:grid-cols-[minmax(0,1fr)_20rem]"]');
+    expect(left).not.toBeNull();
+    expect(left?.querySelectorAll('div[class*="rounded-lg"][class*="bg-surface"]').length).toBe(4);
+    
+    expect(left?.querySelector('div[class*="h-1.5"]')).not.toBeNull();
+    expect(left?.querySelectorAll('span[class*="text-[1.75rem]"]').length).toBe(2);
+  });
+
   it('статистика ждёт показателями, графиком и списками', () => {
     
     renderWaiting(ROUTES.stats);
@@ -27,7 +41,11 @@ describe('Ожидание по адресу', () => {
     expect(document.querySelector('div[class*="aspect-[320/120]"]')).not.toBeNull();
     expect(document.querySelector('div[class*="last:border-b-0"]')).not.toBeNull();
     
-    expect(document.querySelector('div[class*="aspect-square"]')).toBeNull();
+    
+    expect(document.querySelector('div[class*="aspect-square"][class*="rounded-none"]')).toBeNull();
+    expect(
+      document.querySelector('div[class*="aspect-square"][class*="rounded-full"]'),
+    ).not.toBeNull();
   });
 
   it('ревью ждёт плитками позиций с превью', () => {
@@ -35,9 +53,22 @@ describe('Ожидание по адресу', () => {
     renderWaiting(ROUTES.review);
 
     
-    expect(document.querySelector('div[class*="aspect-square"]')).not.toBeNull();
-    expect(document.querySelector('div[class*="min-h-11"]')).not.toBeNull();
+    expect(
+      document.querySelector('div[class*="aspect-square"][class*="rounded-none"]'),
+    ).not.toBeNull();
+    expect(document.querySelectorAll('div[class*="min-h-11"]').length).toBe(9);
     expect(document.querySelector('div[class*="aspect-[320/120]"]')).toBeNull();
+  });
+
+  it('каталог ждёт дорожкой вкладок и разделом со своими материалами', () => {
+    
+    renderWaiting(ROUTES.catalog);
+
+    
+    const track = document.querySelector('div[class*="bg-surface-2"][class*="rounded-lg"]');
+    expect(track).not.toBeNull();
+    expect(track?.querySelectorAll('div[class*="h-8"]').length).toBe(3);
+    expect(document.querySelectorAll('ul[class*="lg:grid-cols-3"] li').length).toBe(3);
   });
 
   it('игровая поверхность ждёт доской на сетке каркаса', () => {
