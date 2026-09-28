@@ -13,7 +13,7 @@ import { usePuzzleStats } from './use-puzzle-stats';
 function PuzzlesHeader() {
   return (
     <CardHeader>
-      <CardTitle>{STR.puzzles.title}</CardTitle>
+      <CardTitle as="h1">{STR.puzzles.title}</CardTitle>
       <CardDescription>{STR.puzzles.lead}</CardDescription>
     </CardHeader>
   );
@@ -33,11 +33,11 @@ function PuzzlePick({
     <div className="flex flex-col gap-5">
       <Card className="max-w-lg">
         <CardContent className="flex flex-col gap-1 pt-5">
+          
           <Figure
             value={rating ?? STR.puzzles.ratingUnknown}
             label={STR.puzzles.ratingLabel}
             size="lg"
-            tone="accent"
           />
           <p className="text-sm text-ink-2">
             {STR.puzzles.gamesLabel}: <span className="tabular-nums text-ink">{games}</span>

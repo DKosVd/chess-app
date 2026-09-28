@@ -164,6 +164,7 @@ LITE), LITE и PRO — все пять. Сессию ведёт один и то
 | Позиция не загрузилась — ошибка с «Повторить» | integration | `session-solve.integration.test.tsx` |
 | Шапка страницы режима стоит в столбце метаинформации рядом с доской, а не над ней | integration | `session-solve.integration.test.tsx`, `board-layout.integration.test.tsx` |
 | Задача без линии решения: объяснение вместо доски, страница и каркас живы | integration | `position-no-line.integration.test.tsx` |
+| `revealNotice` выводит цену показа решения перед кнопками (режимы с необратимой сдачей) | integration | `training-surfaces.integration.test.tsx` |
 
 ## Что не входит
 

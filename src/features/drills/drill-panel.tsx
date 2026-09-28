@@ -46,7 +46,7 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
 function DrillPanelHeader() {
   return (
     <CardHeader>
-      <CardTitle>{STR.drills.title}</CardTitle>
+      <CardTitle as="h1">{STR.drills.title}</CardTitle>
       <CardDescription>{STR.drills.lead}</CardDescription>
     </CardHeader>
   );

@@ -289,6 +289,8 @@ export function PuzzleRun({
         onRevealSolved={closeWithShownSolution}
         revealSkip={false}
         
+        revealNotice={STR.puzzles.revealPrice}
+        
         panelExtra={panelExtra}
       />
     </div>

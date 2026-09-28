@@ -214,6 +214,7 @@
 | Под фильтр ничего не подходит → говорим про фильтр и даём «Искать без фильтра» | integration | `drills-run.integration.test.tsx` |
 | GUESS: счётчики и итог партии при ответах движка-заглушки | integration | `drills-guess.integration.test.tsx` |
 | Точность вида обновляется в хабе и статистике после попытки | integration | `drills-run.integration.test.tsx` |
+| Витрина называет страницу заголовком первого уровня | integration | `training-surfaces.integration.test.tsx` |
 
 ## Что не входит
 

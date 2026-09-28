@@ -96,7 +96,7 @@ function EvalChoices({
             <span className="text-sm">
               <span className="font-mono">{shown.symbol}</span> {label}
             </span>
-            <span className="figure font-mono text-[11px] text-ink-3">{shown.rangeLabel}</span>
+            <span className="figure font-mono text-[13px] text-ink-2">{shown.rangeLabel}</span>
           </button>
         );
       })}
@@ -132,7 +132,7 @@ function EvalSliderControl({ control }: { control: EvalAnswerControl }) {
         aria-valuetext={control.valueLabel}
         onValueChange={([next]) => control.setPa(next)}
       />
-      <p className="text-[11px] text-ink-3">{STR.drills.evalSliderHint}</p>
+      <p className="text-[13px] text-ink-2">{STR.drills.evalSliderHint}</p>
       <div className="flex items-end gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <label htmlFor={inputId} className="text-xs text-ink-3">

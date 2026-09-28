@@ -161,6 +161,7 @@ export function SolutionBoardBody({
   onRevealNext,
   revealSkip = true,
   hintNotice,
+  revealNotice,
   onRevealSolved,
   panelExtra,
   video,
@@ -180,6 +181,8 @@ export function SolutionBoardBody({
   revealSkip?: boolean;
   
   hintNotice?: string;
+  
+  revealNotice?: string;
   
   onRevealSolved?: () => void;
   
@@ -327,6 +330,7 @@ export function SolutionBoardBody({
                   <HintNotice text={hintUsed ? hintNotice : undefined} />
                 </div>
                 
+                {revealNotice ? <p className="text-[13px] text-ink-2">{revealNotice}</p> : null}
                 <TaskActions onSkip={skip} onReveal={reveal} exit={exit} />
               </>
             ) : solved ? (
