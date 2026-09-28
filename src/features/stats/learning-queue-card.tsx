@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import type { LearningQueueItem } from '@/api/progress';
 import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
+import { LIST_ROW_WRAP } from '@/components/ui/list-row';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { reviewPositionHref } from '@/features/review/constants';
@@ -38,7 +39,7 @@ function QueueRow({ row, index }: { row: LearningQueueRow; index: number }) {
   const labelId = `queue-label-${item.positionId}`;
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+    <li className={LIST_ROW_WRAP}>
       <span className="flex min-w-0 flex-col gap-1">
         <span id={labelId} className="text-sm font-medium text-ink">
           {STR.stats.queuePosition} {index + 1}
@@ -90,7 +91,7 @@ function LearningQueueBody({ userId }: { userId?: string }) {
     return (
       <CardContent>
         <SkeletonStatus>
-          <SkeletonRows rows={3} />
+          <SkeletonRows rows={3} wrap />
         </SkeletonStatus>
       </CardContent>
     );

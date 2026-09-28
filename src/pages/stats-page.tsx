@@ -23,7 +23,10 @@ function OverviewCards({ userId }: { userId?: string }) {
   if (isLoading) {
     return (
       <SkeletonStatus>
-        <SkeletonFigures count={5} />
+        <SkeletonFigures
+          count={5}
+          className="grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5"
+        />
       </SkeletonStatus>
     );
   }

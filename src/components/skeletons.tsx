@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { FIGURE_CLASS, FIGURE_SIZE } from '@/components/ui/figure';
+import { DIVIDER_ROW, LIST_ROW, LIST_ROW_WRAP } from '@/components/ui/list-row';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -22,8 +25,27 @@ export function SkeletonStatus({
 }
 
 
+export function SkeletonText({
+  textClass = 'text-sm',
+  className,
+}: {
+  
+  textClass?: string;
+  
+  className?: string;
+}) {
+  return (
+    <Skeleton className={cn('h-auto', className)}>
+      <span className={cn(textClass, 'invisible')} aria-hidden="true">
+        Загрузка
+      </span>
+    </Skeleton>
+  );
+}
+
+
 export function SkeletonLine({ className }: { className?: string }) {
-  return <Skeleton className={cn('h-4 w-full', className)} />;
+  return <SkeletonText className={cn('w-full', className)} />;
 }
 
 
@@ -31,18 +53,24 @@ export function SkeletonLines({ count = 3, className }: { count?: number; classN
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       {Array.from({ length: count }, (_, index) => (
-        <Skeleton key={index} className={cn('h-4', index === count - 1 ? 'w-2/3' : 'w-full')} />
+        <SkeletonLine key={index} className={index === count - 1 ? 'w-2/3' : undefined} />
       ))}
     </div>
   );
 }
 
 
-export function SkeletonFigure({ className }: { className?: string }) {
+export function SkeletonFigure({
+  size = 'md',
+  className,
+}: {
+  size?: keyof typeof FIGURE_SIZE;
+  className?: string;
+}) {
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
-      <Skeleton className="h-7 w-16" />
-      <Skeleton className="h-3 w-24" />
+    <div className={cn(FIGURE_CLASS.box, className)}>
+      <SkeletonText textClass={cn(FIGURE_CLASS.value, FIGURE_SIZE[size])} className="w-16" />
+      <SkeletonText textClass={FIGURE_CLASS.label} className="w-24" />
     </div>
   );
 }
@@ -50,7 +78,7 @@ export function SkeletonFigure({ className }: { className?: string }) {
 
 export function SkeletonFigures({ count = 4, className }: { count?: number; className?: string }) {
   return (
-    <div className={cn('grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4', className)}>
+    <div className={cn('grid', className)}>
       {Array.from({ length: count }, (_, index) => (
         <SkeletonFigure key={index} />
       ))}
@@ -59,16 +87,25 @@ export function SkeletonFigures({ count = 4, className }: { count?: number; clas
 }
 
 
-export function SkeletonRows({ rows = 4, className }: { rows?: number; className?: string }) {
+export function SkeletonRows({
+  rows = 4,
+  wrap = false,
+  divider = false,
+  className,
+}: {
+  rows?: number;
+  
+  wrap?: boolean;
+  
+  divider?: boolean;
+  className?: string;
+}) {
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex flex-col', divider ? undefined : 'gap-2', className)}>
       {Array.from({ length: rows }, (_, index) => (
-        <div
-          key={index}
-          className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2 px-3 py-2.5"
-        >
-          <Skeleton className="h-4 w-2/5" />
-          <Skeleton className="h-4 w-14 shrink-0" />
+        <div key={index} className={divider ? DIVIDER_ROW : wrap ? LIST_ROW_WRAP : LIST_ROW}>
+          <SkeletonText className="w-2/5" />
+          <SkeletonText className="w-14 shrink-0" />
         </div>
       ))}
     </div>
@@ -77,7 +114,7 @@ export function SkeletonRows({ rows = 4, className }: { rows?: number; className
 
 
 export function SkeletonChart({ className }: { className?: string }) {
-  return <Skeleton className={cn('h-[120px] w-full', className)} />;
+  return <Skeleton className={cn('aspect-[320/120] w-full', className)} />;
 }
 
 
@@ -90,11 +127,16 @@ export function SkeletonRadar({ className }: { className?: string }) {
 }
 
 
+export function SkeletonButton({ className }: { className?: string }) {
+  return <Skeleton className={cn('h-8 w-32 rounded-md', className)} />;
+}
+
+
 export function SkeletonChips({ count = 4, className }: { count?: number; className?: string }) {
   return (
     <div className={cn('flex flex-wrap gap-2', className)}>
       {Array.from({ length: count }, (_, index) => (
-        <Skeleton key={index} className="h-11 w-32 rounded-md" />
+        <Skeleton key={index} className="min-h-11 w-32 rounded-md" />
       ))}
     </div>
   );
@@ -103,35 +145,36 @@ export function SkeletonChips({ count = 4, className }: { count?: number; classN
 
 export function SkeletonCard({ lines = 3, className }: { lines?: number; className?: string }) {
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-4 rounded-lg border border-border bg-surface p-5',
-        className,
-      )}
-    >
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-3 w-64 max-w-full" />
-      </div>
-      <SkeletonLines count={lines} />
-    </div>
+    <Card className={className}>
+      <CardHeader>
+        <SkeletonText textClass="text-[15px] leading-tight" className="w-40" />
+        <SkeletonText textClass="text-[13px]" className="w-64 max-w-full" />
+      </CardHeader>
+      <CardContent>
+        <SkeletonLines count={lines} />
+      </CardContent>
+    </Card>
   );
 }
 
 
 export function SkeletonTiles({ count = 3, className }: { count?: number; className?: string }) {
   return (
-    <div className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
+    <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
       {Array.from({ length: count }, (_, index) => (
-        <div
-          key={index}
-          className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4"
-        >
-          <Skeleton className="h-5 w-3/4" />
-          <Skeleton className="h-3 w-1/2" />
-          <Skeleton className="h-20 w-full" />
-        </div>
+        <li key={index} className="min-w-0">
+          <Card className="flex flex-col">
+            <CardHeader>
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <SkeletonText textClass="text-[15px]" className="w-3/4" />
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <Skeleton className="h-20 w-full" />
+              <SkeletonLines count={2} />
+            </CardContent>
+          </Card>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

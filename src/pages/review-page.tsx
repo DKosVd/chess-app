@@ -2,6 +2,7 @@ import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
 import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
+import { LIST_ROW } from '@/components/ui/list-row';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -325,7 +326,7 @@ function ReviewSummaryRowItem({
   onToggleFavourite: () => void;
 }) {
   return (
-    <li className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
+    <li className={LIST_ROW}>
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="truncate text-sm font-medium text-ink">{row.position.topic}</p>
         <p className="text-xs text-ink-3">{row.position.category}</p>

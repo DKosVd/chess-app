@@ -1,0 +1,12 @@
+
+
+
+export const LIST_ROW =
+  'flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2';
+
+
+export const LIST_ROW_WRAP = `${LIST_ROW} flex-wrap`;
+
+
+export const DIVIDER_ROW =
+  'flex items-center justify-between gap-3 border-b border-border px-0.5 py-2 last:border-b-0';

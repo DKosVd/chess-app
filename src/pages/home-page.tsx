@@ -7,8 +7,8 @@ import { Figure } from '@/components/ui/figure';
 import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
 import {
+  SkeletonButton,
   SkeletonFigure,
-  SkeletonFigures,
   SkeletonRows,
   SkeletonStatus,
 } from '@/components/skeletons';
@@ -160,8 +160,9 @@ function ReviewCard({
       </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-4">
         {progress.isLoading ? (
-          <SkeletonStatus>
-            <SkeletonFigure />
+          <SkeletonStatus className="flex flex-wrap items-center justify-between gap-4">
+            <SkeletonFigure size="lg" />
+            <SkeletonButton />
           </SkeletonStatus>
         ) : due === 0 ? (
           <p className="text-sm text-ink-2">{STR.home.reviewEmpty}</p>
@@ -207,7 +208,15 @@ function ProgressCard({
       <CardContent>
         {progress.isLoading ? (
           <SkeletonStatus>
-            <SkeletonFigures count={5} />
+            <div className="flex flex-col gap-5">
+              <SkeletonFigure size="lg" />
+              <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-border pt-5">
+                <SkeletonFigure />
+                <SkeletonFigure />
+                <SkeletonFigure />
+                <SkeletonFigure />
+              </div>
+            </div>
           </SkeletonStatus>
         ) : progress.isError || !progress.data ? (
           <p role="alert" className="text-sm text-miss">

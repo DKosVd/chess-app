@@ -1,25 +1,31 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { Figure } from '@/components/ui/figure';
+import { DIVIDER_ROW, LIST_ROW, LIST_ROW_WRAP } from '@/components/ui/list-row';
 import { STR } from '@/ui/strings';
 import {
+  SkeletonButton,
   SkeletonCard,
   SkeletonChart,
   SkeletonChips,
   SkeletonFigure,
-  SkeletonFigures,
   SkeletonLine,
   SkeletonLines,
   SkeletonRadar,
   SkeletonRows,
   SkeletonStatus,
+  SkeletonText,
   SkeletonTiles,
 } from './skeletons';
 
 
 
 
-function shapes(container: HTMLElement): Element[] {
-  return [...container.querySelectorAll('div[aria-hidden="true"]')];
+function textClasses(el: Element | null): string[] {
+  if (!el) return [];
+  return [...el.querySelectorAll('span')]
+    .filter((span) => span.className.includes('invisible'))
+    .map((span) => span.className);
 }
 
 describe('Заглушки: обёртка состояния', () => {
@@ -34,69 +40,112 @@ describe('Заглушки: обёртка состояния', () => {
     
     expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('status')).toHaveTextContent(STR.common.loading);
-    expect(shapes(container).length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('div[aria-hidden="true"]').length).toBeGreaterThan(0);
   });
 });
 
-describe('Заглушки: формы', () => {
-  it('строка текста и абзац: последняя строка короче', () => {
+describe('Заглушки: один в один с настоящим блоком', () => {
+  it('метрика берёт кегль значения и подпись у `Figure`', () => {
     
-    const { container } = render(<SkeletonLines count={3} />);
+    const real = render(<Figure value="1500" label={STR.stats.labels.streak} size="lg" />);
+    const realText = [...real.container.querySelectorAll('span')].map((span) => span.className);
+    const skeleton = render(<SkeletonFigure size="lg" />);
 
     
-    const lines = shapes(container);
-    expect(lines).toHaveLength(3);
-    expect(lines[2]?.className).toContain('w-2/3');
+    
+    const tokens = (cls: string) =>
+      new Set(cls.split(' ').filter((token) => token && token !== 'invisible'));
+    const skeletonValue = tokens(textClasses(skeleton.container)[0] ?? '');
+    const realValue = tokens(realText[0] ?? '');
+    
+    expect([...skeletonValue].filter((token) => !realValue.has(token))).toEqual([]);
+    expect([...realValue].filter((token) => !skeletonValue.has(token))).toEqual(['text-ink']);
+    
+    expect(skeletonValue.has('text-[1.75rem]')).toBe(true);
+    const skeletonLabel = tokens(textClasses(skeleton.container)[1] ?? '');
+    const realLabel = tokens(realText[1] ?? '');
+    expect([...skeletonLabel].every((token) => realLabel.has(token))).toBe(true);
+    
+    expect(skeleton.container.firstElementChild?.className).toBe(
+      real.container.firstElementChild?.className,
+    );
   });
 
-  it('число с подписью и сетка чисел', () => {
+  it('строка списка берёт коробку у настоящей строки', () => {
     
-    const single = render(<SkeletonFigure />);
-    const grid = render(<SkeletonFigures count={5} />);
+    const plain = render(<SkeletonRows rows={1} />);
+    const wrap = render(<SkeletonRows rows={1} wrap />);
+    const divider = render(<SkeletonRows rows={1} divider />);
 
     
-    expect(shapes(single.container)).toHaveLength(2);
-    expect(shapes(grid.container)).toHaveLength(10);
+    const rowOf = (container: HTMLElement) =>
+      container.firstElementChild?.firstElementChild?.className;
+    expect(rowOf(plain.container)).toBe(LIST_ROW);
+    expect(rowOf(wrap.container)).toBe(LIST_ROW_WRAP);
+    expect(rowOf(divider.container)).toBe(DIVIDER_ROW);
   });
 
-  it('строки списка: подпись и значение в каждой строке', () => {
-    
-    const { container } = render(<SkeletonRows rows={3} />);
-
-    
-    expect(shapes(container)).toHaveLength(6);
-  });
-
-  it('график и радиальная диаграмма держат свою высоту и форму', () => {
+  it('график держит пропорцию настоящей канвы, многогранник — квадрат', () => {
     
     const chart = render(<SkeletonChart />);
     const radar = render(<SkeletonRadar />);
 
     
-    expect(shapes(chart.container)[0]?.className).toContain('h-[120px]');
-    expect(shapes(radar.container)[0]?.className).toContain('rounded-full');
+    const chartClass = chart.container.querySelector('div')?.className ?? '';
+    expect(chartClass).toContain('aspect-[320/120]');
+    expect(chartClass).toContain('w-full');
+    const radarClass = radar.container.querySelector('div')?.className ?? '';
+    expect(radarClass).toContain('aspect-square');
+    expect(radarClass).toContain('max-w-[300px]');
   });
 
-  it('карточка, плитки каталога и легенда переключателей — цели по 44px', () => {
+  it('карточка и плитка собираются из настоящего `Card`', () => {
     
     const card = render(<SkeletonCard lines={2} />);
-    const tiles = render(<SkeletonTiles count={3} />);
+    const tiles = render(<SkeletonTiles count={1} />);
+
+    
+    const cardBox = card.container.querySelector('div');
+    expect(cardBox?.className).toContain('rounded-lg');
+    expect(cardBox?.className).toContain('border-border');
+    expect(cardBox?.className).toContain('bg-surface');
+    
+    expect(tiles.container.querySelector('ul')?.className).toContain('lg:grid-cols-3');
+    expect(tiles.container.querySelector('li')).not.toBeNull();
+  });
+
+  it('кнопка и чипы держат высоту настоящих элементов', () => {
+    
+    const button = render(<SkeletonButton />);
     const chips = render(<SkeletonChips count={2} />);
 
     
-    expect(shapes(card.container)).toHaveLength(4);
-    expect(shapes(tiles.container)).toHaveLength(9);
+    expect(button.container.firstElementChild?.className).toContain('h-8');
+    expect(chips.container.firstElementChild?.firstElementChild?.className).toContain('min-h-11');
+  });
+});
+
+describe('Заглушки: строки текста', () => {
+  it('высоту строки задаёт кегль настоящего текста, а не число в пикселях', () => {
     
-    const chip = shapes(chips.container)[0];
-    expect(chip?.className).toContain('h-11');
+    const title = render(<SkeletonText textClass="text-[15px] leading-tight" />);
+
+    
+    const span = title.container.querySelector('span');
+    expect(span?.className).toContain('text-[15px]');
+    expect(span?.className).toContain('leading-tight');
+    expect(span?.className).toContain('invisible');
   });
 
-  it('одиночная строка не тянется на всю ширину блока-заголовка', () => {
+  it('строка тянется по ширине блока, абзац заканчивается короткой строкой', () => {
     
-    const { container } = render(<SkeletonLine className="w-24" />);
+    const line = render(<SkeletonLine />);
+    const lines = render(<SkeletonLines count={3} />);
 
     
-    expect(shapes(container)[0]?.className).toContain('w-24');
-    expect(shapes(container)[0]?.className).toContain('h-4');
+    expect(line.container.firstElementChild?.className).toContain('w-full');
+    const boxes = [...(lines.container.firstElementChild?.children ?? [])];
+    expect(boxes).toHaveLength(3);
+    expect(boxes[2]?.className).toContain('w-2/3');
   });
 });

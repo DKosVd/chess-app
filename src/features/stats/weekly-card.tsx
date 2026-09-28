@@ -36,7 +36,7 @@ export function WeeklyCard({ userId, toStats = true }: { userId?: string; toStat
       <CardContent>
         {isLoading ? (
           <SkeletonStatus>
-            <SkeletonFigures count={4} />
+            <SkeletonFigures count={4} className="grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4" />
           </SkeletonStatus>
         ) : isError || !data ? (
           <p role="alert" className="text-sm text-miss">
