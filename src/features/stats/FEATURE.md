@@ -109,6 +109,7 @@
 | Карточка очереди: счётчики, порядок строк, бейджи, ссылка в разбор позиции | integration | `learning-queue.integration.test.tsx` |
 | Длинная очередь: показываем не больше `QUEUE_PREVIEW` и говорим об этом | integration | `learning-queue.integration.test.tsx` |
 | Пустая очередь — «всё разобрано», а не ошибка с нулями | integration | `learning-queue.integration.test.tsx` |
+| Сбой загрузки не выглядит как «данных нет»; карточки статистики — заголовки h2 | integration | `review-challenge-stats.integration.test.tsx` |
 
 ## Что не входит
 

@@ -49,7 +49,7 @@ function RatingCard({ userId }: { userId?: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.stats.ratingTitle}</CardTitle>
+        <CardTitle as="h2">{STR.stats.ratingTitle}</CardTitle>
         <CardDescription>{STR.stats.ratingHint}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -71,19 +71,24 @@ function RatingCard({ userId }: { userId?: string }) {
 
 
 function CategoryCurvesCard({ userId }: { userId?: string }) {
-  const { data, isLoading } = useProgress(userId);
+  const { data, isLoading, isError } = useProgress(userId);
   const categories = (data?.categories ?? []).filter((c) => c.history.length >= 2);
   const labels = STR.session.categoryLabels as Record<string, string>;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.stats.categoriesTitle}</CardTitle>
+        <CardTitle as="h2">{STR.stats.categoriesTitle}</CardTitle>
         <CardDescription>{STR.stats.categoriesLead}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
           <p className="text-sm text-ink-2">{STR.common.loading}</p>
+        ) : isError ? (
+          
+          <p role="alert" className="text-sm text-miss">
+            {STR.stats.errorLoad}
+          </p>
         ) : categories.length === 0 ? (
           <p className="text-sm text-ink-2">{STR.stats.categoriesEmpty}</p>
         ) : (

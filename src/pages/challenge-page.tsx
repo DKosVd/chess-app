@@ -184,10 +184,14 @@ function ReadyPanel({
           
           <p className="max-w-[68ch] text-sm text-ink-2">{challengeRules()}</p>
           
-          <Button type="button" size="lg" onClick={onStart} className="self-start">
-            {STR.challenge.start}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          <div className="flex flex-col items-start gap-1.5">
+            
+            <p className="text-[13px] text-ink-2">{STR.challenge.startPrice}</p>
+            <Button type="button" size="lg" onClick={onStart}>
+              {STR.challenge.start}
+              <ArrowRight aria-hidden="true" />
+            </Button>
+          </div>
         </CardContent>
       </Card>
       <LeaderboardPanel

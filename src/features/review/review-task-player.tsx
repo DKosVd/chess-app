@@ -127,6 +127,7 @@ function ReviewTaskBoard({
             </>
           ) : attempt.isSuccess ? (
             <p
+              role="status"
               className={cn(
                 'rounded-md border border-good/30 px-3 py-2 text-sm font-medium bg-good/10 text-good',
               )}
@@ -136,6 +137,7 @@ function ReviewTaskBoard({
           ) : (
             <>
               <p
+                role="status"
                 className={cn(
                   'rounded-md border border-border-strong px-3 py-2 text-sm font-medium',
                   solved ? 'bg-good/10 text-good' : 'text-ink-2',

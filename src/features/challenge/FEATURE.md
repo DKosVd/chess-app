@@ -199,6 +199,7 @@
 | Ссылка «Анализировать» ведёт на позицию −1: последний ход в неё не идёт, база — старт пазла | unit | `use-challenge-review.test.ts` |
 | В разборе все строки — ссылки на анализ без линии, если ход один | integration | `challenge-run.integration.test.tsx` |
 | Бесплатный тариф видит мягкий гейт вместо сета | integration | `challenge-run.integration.test.tsx` |
+| Цена единственной попытки стоит в разметке перед кнопкой старта | integration | `review-challenge-stats.integration.test.tsx` |
 
 ## Что не входит
 

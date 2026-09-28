@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useProfileStore } from '@/features/profile/profile-store';
 import { STR } from '@/ui/strings';
 import { useModeAccuracy, type ModeAccuracy } from './use-mode-accuracy';
 
@@ -41,7 +42,7 @@ function PuzzleRow({ rating, games }: { rating: number; games: number }) {
 function DrillRatingsHeader() {
   return (
     <CardHeader>
-      <CardTitle>{STR.stats.modesTitle}</CardTitle>
+      <CardTitle as="h2">{STR.stats.modesTitle}</CardTitle>
       <CardDescription>{STR.stats.modesLead}</CardDescription>
     </CardHeader>
   );
@@ -50,6 +51,27 @@ function DrillRatingsHeader() {
 
 function DrillRatingsBody() {
   const { modes, puzzle } = useModeAccuracy();
+  
+  const status = useProfileStore((state) => state.status);
+  if (status === 'loading') {
+    return (
+      <CardContent>
+        <p role="status" className="text-sm text-ink-2">
+          {STR.common.loading}
+        </p>
+      </CardContent>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <CardContent>
+        <p role="alert" className="text-sm text-miss">
+          {STR.stats.errorLoad}
+        </p>
+      </CardContent>
+    );
+  }
 
   return (
     <CardContent className="flex flex-col gap-2">

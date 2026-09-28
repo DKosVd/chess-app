@@ -109,7 +109,9 @@ describe('Ревью: очередь повторений', () => {
     await user.click(screen.getAllByRole('button', { name: STR.review.favouriteOn })[0]);
 
     
-    expect(await screen.findByText(STR.review.empty)).toBeInTheDocument();
+    expect(await screen.findByText(STR.review.emptyFiltered)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.review.resetFilter })).toBeInTheDocument();
+    expect(screen.queryByText(STR.review.empty)).not.toBeInTheDocument();
   });
 
   it('в общем логе drill-строка ведёт в разбор по своему FEN, а не в позицию', async () => {

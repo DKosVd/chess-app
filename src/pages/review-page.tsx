@@ -12,7 +12,12 @@ import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
-import { REVIEW_FILTERS, REVIEW_KIND_OPTIONS, reviewRowTarget } from '@/features/review/constants';
+import {
+  REVIEW_DEFAULT_FILTER,
+  REVIEW_FILTERS,
+  REVIEW_KIND_OPTIONS,
+  reviewRowTarget,
+} from '@/features/review/constants';
 import { ReviewBadgeChip } from '@/features/review/review-badge-chip';
 import { reviewBadge } from '@/features/review/review-badge';
 import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
@@ -178,7 +183,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="group" aria-label={STR.review.title} className="flex flex-wrap gap-2">
+      <div role="group" aria-label={STR.review.filtersLabel} className="flex flex-wrap gap-2">
         {REVIEW_FILTERS.map((filter) => (
           <button
             key={filter}
@@ -186,7 +191,8 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
             aria-pressed={panel.filter === filter}
             onClick={() => panel.setFilter(filter)}
             className={cn(
-              'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
+              
+              'inline-flex min-h-11 items-center rounded-md border px-3.5 text-sm font-medium transition-colors',
               panel.filter === filter
                 ? 'border-accent bg-accent text-accent-ink'
                 : 'border-border-strong bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink',
@@ -217,13 +223,36 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       ) : null}
 
       {panel.isLoading ? (
-        <p className="text-sm text-ink-2">{STR.common.loading}</p>
-      ) : panel.isError ? (
-        <p role="alert" className="text-sm text-miss">
-          {STR.review.errorLoad}
+        <p role="status" className="text-sm text-ink-2">
+          {STR.common.loading}
         </p>
+      ) : panel.isError ? (
+        
+        <div className="flex flex-col items-start gap-2">
+          <p role="alert" className="text-sm text-miss">
+            {STR.review.errorLoad}
+          </p>
+          <Button type="button" variant="outline" size="sm" onClick={() => panel.refetch()}>
+            {STR.common.retry}
+          </Button>
+        </div>
       ) : panel.rows.length === 0 ? (
-        <p className="text-sm text-ink-2">{STR.review.empty}</p>
+        
+        panel.filter === REVIEW_DEFAULT_FILTER ? (
+          <p className="text-sm text-ink-2">{STR.review.empty}</p>
+        ) : (
+          <div className="flex flex-col items-start gap-2">
+            <p className="text-sm text-ink-2">{STR.review.emptyFiltered}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => panel.setFilter(REVIEW_DEFAULT_FILTER)}
+            >
+              {STR.review.resetFilter}
+            </Button>
+          </div>
+        )
       ) : (
         
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
@@ -376,6 +405,12 @@ function ReviewBody() {
     return (
       <div className="flex flex-col gap-6">
         <ReviewHeader />
+        
+        {flow.startError ? (
+          <p role="alert" className="text-sm text-miss">
+            {flow.startError}
+          </p>
+        ) : null}
         <ReviewListPanel userId={userId} onStart={() => void flow.startReview()} />
       </div>
     );
