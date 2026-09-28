@@ -49,6 +49,26 @@ describe('Ожидание по адресу', () => {
     expect(document.querySelector('header')).toBeNull();
   });
 
+  it('выбор сессии ждёт карточкой выбора, а не доской', () => {
+    
+    renderWaiting(ROUTES.trainPick);
+
+    
+    expect(document.querySelector('header')).not.toBeNull();
+    expect(document.querySelectorAll('div[class*="min-h-11"]').length).toBeGreaterThan(4);
+    expect(document.querySelector('[data-board-skeleton]')).toBeNull();
+  });
+
+  it('курс ждёт шапкой и списком линий, а не доской', () => {
+    
+    renderWaiting(ROUTES.course);
+
+    
+    expect(document.querySelector('header')).not.toBeNull();
+    expect(document.querySelectorAll('div[class*="min-h-11"]').length).toBeGreaterThan(0);
+    expect(document.querySelector('[data-board-skeleton]')).toBeNull();
+  });
+
   it('незнакомый адрес ждёт формой по умолчанию, а не падает', () => {
     
     renderWaiting('/unknown-address');

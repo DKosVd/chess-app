@@ -171,12 +171,68 @@ function HubPageSkeleton() {
 }
 
 
+function CoursePageSkeleton() {
+  return (
+    <SkeletonStatus className="flex flex-col gap-5">
+      <SkeletonText textClass="text-[13px]" className="w-28" />
+      <SkeletonPageHeader />
+      <SkeletonChips count={3} />
+      <ul className="flex flex-col gap-2">
+        {Array.from({ length: 4 }, (_, index) => (
+          <li
+            key={index}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5"
+          >
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <SkeletonText textClass="text-sm font-medium" className="w-40" />
+              <SkeletonText textClass="text-[13px]" className="w-56" />
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <SkeletonButton />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </SkeletonStatus>
+  );
+}
+
+
+function PickPageSkeleton() {
+  return (
+    <SkeletonStatus className="flex flex-col gap-6">
+      <SkeletonPageHeader />
+      <div className="max-w-4xl">
+        <Card>
+          <CardHeader>
+            <SkeletonText textClass="text-[15px] leading-tight" className="w-40" />
+            <SkeletonText textClass="text-[13px]" className="w-72 max-w-full" />
+          </CardHeader>
+          <CardContent className="flex flex-col gap-5">
+            {Array.from({ length: 2 }, (_, index) => (
+              <div key={index} className="flex flex-col gap-2.5">
+                <SkeletonText textClass="text-sm font-medium" className="w-28" />
+                <SkeletonChips count={4} />
+              </div>
+            ))}
+            <SkeletonButton />
+          </CardContent>
+        </Card>
+      </div>
+    </SkeletonStatus>
+  );
+}
+
+
 function CardsPageSkeleton() {
   return (
     <SkeletonStatus className="flex flex-col gap-6">
       <SkeletonPageHeader />
       <SkeletonCard lines={2} />
+      <SkeletonCard lines={2} />
       <SkeletonCard lines={3} />
+      <SkeletonCard lines={2} />
     </SkeletonStatus>
   );
 }
@@ -211,6 +267,8 @@ const SHAPES: Record<SkeletonKind, () => React.JSX.Element> = {
   stats: StatsPageSkeleton,
   review: ReviewPageSkeleton,
   catalog: CatalogPageSkeleton,
+  course: CoursePageSkeleton,
+  pick: PickPageSkeleton,
   challenge: ChallengePageSkeleton,
   hub: HubPageSkeleton,
   cards: CardsPageSkeleton,

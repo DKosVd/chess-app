@@ -13,6 +13,10 @@ export const SKELETON_KINDS = [
   
   'catalog',
   
+  'course',
+  
+  'pick',
+  
   'challenge',
   
   'hub',

@@ -39,14 +39,21 @@ describe('Форма ожидания страницы', () => {
   it('поверхности, которые открываются доской, и ждут доской', () => {
     
     
+    
+    
+    const exceptions: string[] = [ROUTES.challenge, ROUTES.trainPick, ROUTES.course];
     const boards = APP_ROUTES.filter(
-      (entry) => entry.chrome === 'board' && entry.path !== ROUTES.challenge,
+      (entry) => entry.chrome === 'board' && !exceptions.includes(entry.path),
     );
 
     
-    expect(boards.length).toBeGreaterThan(8);
+    expect(boards.length).toBeGreaterThan(6);
     expect(boards.every((entry) => entry.skeleton === 'board')).toBe(true);
-    expect(APP_ROUTES.find((entry) => entry.path === ROUTES.challenge)?.skeleton).toBe('challenge');
+    
+    const shapeOf = (path: string) => APP_ROUTES.find((entry) => entry.path === path)?.skeleton;
+    expect(shapeOf(ROUTES.challenge)).toBe('challenge');
+    expect(shapeOf(ROUTES.trainPick)).toBe('pick');
+    expect(shapeOf(ROUTES.course)).toBe('course');
   });
 
   it('незнакомый адрес получает форму по умолчанию', () => {

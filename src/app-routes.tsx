@@ -194,7 +194,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.trainPick,
-    skeleton: 'board',
+    skeleton: 'pick',
     Component: TrainingPickPage,
     layout: 'auth',
     feature: 'training',
@@ -301,7 +301,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.course,
-    skeleton: 'board',
+    skeleton: 'course',
     Component: CoursePage,
     layout: 'auth',
     feature: 'catalog',
