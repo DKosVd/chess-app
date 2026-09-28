@@ -120,14 +120,14 @@ const ThemePage = lazy(() => import('@/pages/theme-page').then((m) => ({ default
 export const APP_ROUTES: readonly AppRouteEntry[] = [
   {
     path: ROUTES.login,
-    skeleton: 'form',
+    skeleton: 'login',
     Component: LoginPage,
     layout: 'guest',
     title: STR.auth.loginTitle,
   },
   {
     path: ROUTES.register,
-    skeleton: 'form',
+    skeleton: 'register',
     Component: RegisterPage,
     layout: 'guest',
     title: STR.auth.registerTitle,
@@ -141,14 +141,14 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.onboardingFree,
-    skeleton: 'form',
+    skeleton: 'onboarding',
     Component: OnboardingPage,
     layout: 'auth',
     title: STR.onboarding.title,
   },
   {
     path: ROUTES.trainingRoom,
-    skeleton: 'hub',
+    skeleton: 'drills',
     Component: TrainingRoomPage,
     layout: 'auth',
     feature: 'training',
@@ -178,7 +178,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.trainDrills,
-    skeleton: 'hub',
+    skeleton: 'drills',
     Component: TrainingDrillsPage,
     layout: 'auth',
     feature: 'drills',
@@ -186,7 +186,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.trainPuzzles,
-    skeleton: 'hub',
+    skeleton: 'puzzles',
     Component: TrainingPuzzlesPage,
     layout: 'auth',
     feature: 'puzzles',
@@ -213,7 +213,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.playground,
-    skeleton: 'hub',
+    skeleton: 'playground',
     Component: PlaygroundPage,
     layout: 'auth',
     feature: 'playground',
@@ -256,7 +256,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.billing,
-    skeleton: 'cards',
+    skeleton: 'billing',
     Component: BillingPage,
     layout: 'auth',
     feature: 'billing',
@@ -274,7 +274,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   
   {
     path: ROUTES.profile,
-    skeleton: 'cards',
+    skeleton: 'profile',
     Component: ProfilePage,
     layout: 'auth',
     feature: 'profile',
@@ -329,7 +329,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.drillKind,
-    skeleton: 'hub',
+    skeleton: 'drillKind',
     Component: DrillKindPage,
     layout: 'auth',
     feature: 'drills',

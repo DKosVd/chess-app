@@ -90,6 +90,7 @@
 | Гварды: гость → `/login`, авторизованный на `/login` → главная | integration | `guards.integration.test.tsx` |
 | Выход: гасит куки, чистит профиль и срабатывает даже при сбое сервера | integration | `session.integration.test.tsx` |
 | Сессия не зависит от профиля: сломаный `GET /profile` не выкидывает из аккаунта | integration | `session.integration.test.tsx` |
+| Ожидание показывает **первый экран** своей страницы (свои блоки), а не общую витрину карточек | dom | `../shell/route-skeleton-shapes.integration.test.tsx` |
 
 ## Что не входит
 

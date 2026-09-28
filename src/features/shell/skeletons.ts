@@ -21,17 +21,29 @@ export const SKELETON_KINDS = [
   
   'challenge',
   
-  'hub',
+  'playground',
   
-  'cards',
+  'drills',
   
-  'form',
+  'drillKind',
+  
+  'puzzles',
+  
+  'billing',
+  
+  'profile',
+  
+  'login',
+  
+  'register',
+  
+  'onboarding',
 ] as const;
 
 export type SkeletonKind = (typeof SKELETON_KINDS)[number];
 
 
-export const DEFAULT_SKELETON: SkeletonKind = 'cards';
+export const DEFAULT_SKELETON: SkeletonKind = 'home';
 
 
 export interface SkeletonEntry {

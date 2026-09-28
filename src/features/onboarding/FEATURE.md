@@ -78,6 +78,7 @@
 | Признак «пройден»: повторная отметка не плодит записи, у пользователей свои отметки | unit | `onboarding-status.test.ts` |
 | Подсказка на главной: FREE видит приглашение, LITE — нет | integration | `onboarding-pin.integration.test.tsx` |
 | Секции формы — области с доступным именем (заголовок `h2` + `aria-labelledby`) | integration | `account-surfaces.integration.test.tsx` |
+| Ожидание показывает **первый экран** своей страницы (свои блоки), а не общую витрину карточек | dom | `../shell/route-skeleton-shapes.integration.test.tsx` |
 
 ## Что не входит
 

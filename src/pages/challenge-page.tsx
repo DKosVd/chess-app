@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
 import { BoardSkeleton } from '@/features/board/board-skeleton';
+import { ChallengeSkeleton } from '@/features/challenge/challenge-skeleton';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { GameHistoryNav } from '@/features/board/game-history';
@@ -40,7 +41,7 @@ import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
 import { pluralForm } from '@/lib/plural';
-import { SkeletonCard, SkeletonStatus, SkeletonText } from '@/components/skeletons';
+import { SkeletonStatus, SkeletonText } from '@/components/skeletons';
 import { STR } from '@/ui/strings';
 
 
@@ -53,16 +54,6 @@ function secondsLeft(startedAt: number | null, timeLimit: number): number {
 
 function ChallengeHeader() {
   return <PageHeader title={STR.challenge.title} description={STR.challenge.lead} />;
-}
-
-
-function ChallengeSkeleton() {
-  return (
-    <SkeletonStatus className="max-w-3xl">
-      <SkeletonCard lines={2} />
-      <SkeletonCard lines={4} />
-    </SkeletonStatus>
-  );
 }
 
 

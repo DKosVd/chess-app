@@ -20,7 +20,7 @@ describe('Форма ожидания страницы', () => {
     expect(skeletonOf(APP_ROUTES, matchesFor(ROUTES.stats))).toBe('stats');
     expect(skeletonOf(APP_ROUTES, matchesFor(ROUTES.home))).toBe('home');
     expect(skeletonOf(APP_ROUTES, matchesFor(ROUTES.review))).toBe('review');
-    expect(skeletonOf(APP_ROUTES, matchesFor(ROUTES.login))).toBe('form');
+    expect(skeletonOf(APP_ROUTES, matchesFor(ROUTES.login))).toBe('login');
     expect(skeletonOf(APP_ROUTES, matchesFor('/analysis'))).toBe('board');
   });
 
@@ -59,20 +59,38 @@ describe('Форма ожидания страницы', () => {
     expect(shapeOf(ROUTES.theme)).toBe('theme');
   });
 
+  it('каждая поверхность получает форму по своему первому экрану', () => {
+    
+    
+    const shapeOf = (path: string) => skeletonOf(APP_ROUTES, matchesFor(path));
+    expect(shapeOf(ROUTES.trainDrills)).toBe('drills');
+    expect(shapeOf(ROUTES.trainPuzzles)).toBe('puzzles');
+    expect(shapeOf(ROUTES.drillKind.replace(':kind', 'intuition'))).toBe('drillKind');
+    expect(shapeOf(ROUTES.playground)).toBe('playground');
+    expect(shapeOf(ROUTES.billing)).toBe('billing');
+    expect(shapeOf(ROUTES.profile)).toBe('profile');
+    expect(shapeOf(ROUTES.login)).toBe('login');
+    expect(shapeOf(ROUTES.register)).toBe('register');
+    expect(shapeOf(ROUTES.onboardingFree)).toBe('onboarding');
+    
+    expect(shapeOf(ROUTES.trainingRoom)).toBe('drills');
+  });
+
   it('незнакомый адрес получает форму по умолчанию', () => {
     
     expect(skeletonOf(APP_ROUTES, matchesFor('/nope'))).toBe(DEFAULT_SKELETON);
+    expect(DEFAULT_SKELETON).toBe('home');
   });
 
   it('первое совпадение в порядке таблицы побеждает', () => {
     
     const entries: SkeletonEntry[] = [
       { path: '/training-room/:id', skeleton: 'board' },
-      { path: '/training-room', skeleton: 'hub' },
+      { path: '/training-room', skeleton: 'drills' },
     ];
 
     
     expect(skeletonOf(entries, matchesFor('/training-room/abc'))).toBe('board');
-    expect(skeletonOf(entries, matchesFor('/training-room'))).toBe('hub');
+    expect(skeletonOf(entries, matchesFor('/training-room'))).toBe('drills');
   });
 });

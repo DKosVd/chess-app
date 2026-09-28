@@ -209,6 +209,7 @@
 | В разборе все строки — ссылки на анализ без линии, если ход один | integration | `challenge-run.integration.test.tsx` |
 | Бесплатный тариф видит мягкий гейт вместо сета | integration | `challenge-run.integration.test.tsx` |
 | Цена единственной попытки стоит в разметке перед кнопкой старта | integration | `review-challenge-stats.integration.test.tsx` |
+| Ожидание показывает **первый экран** своей страницы (свои блоки), а не общую витрину карточек | dom | `../shell/route-skeleton-shapes.integration.test.tsx` |
 
 ## Что не входит
 

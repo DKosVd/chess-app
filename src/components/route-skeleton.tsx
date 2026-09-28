@@ -3,7 +3,6 @@ import { matchRoute, useLocation, useRouter } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import {
   SkeletonButton,
-  SkeletonCard,
   SkeletonChips,
   SkeletonFigure,
   SkeletonFigures,
@@ -16,7 +15,15 @@ import {
 } from '@/components/skeletons';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { LoginSkeleton, RegisterSkeleton } from '@/features/auth/auth-skeleton';
+import { BillingSkeleton } from '@/features/billing/billing-skeleton';
 import { BoardSkeleton } from '@/features/board/board-skeleton';
+import { ChallengeSkeleton } from '@/features/challenge/challenge-skeleton';
+import { DrillKindSkeleton, DrillsHubSkeleton } from '@/features/drills/drills-skeleton';
+import { OnboardingSkeleton } from '@/features/onboarding/onboarding-skeleton';
+import { PlaygroundSkeleton } from '@/features/playground/playground-skeleton';
+import { ProfileSkeleton } from '@/features/profile/profile-skeleton';
+import { PuzzlesSkeleton } from '@/features/puzzles/puzzles-skeleton';
 import { CourseSkeleton } from '@/features/catalog/course-skeleton';
 import { ThemeTasksSkeleton } from '@/features/plan/theme-skeleton';
 import { StatsPageSkeleton } from '@/features/stats/stats-skeleton';
@@ -155,27 +162,6 @@ function CatalogPageSkeleton() {
 }
 
 
-function ChallengePageSkeleton() {
-  return (
-    <SkeletonStatus className="flex max-w-3xl flex-col gap-6">
-      <SkeletonPageHeader />
-      <SkeletonCard lines={2} />
-      <SkeletonCard lines={4} />
-    </SkeletonStatus>
-  );
-}
-
-
-function HubPageSkeleton() {
-  return (
-    <SkeletonStatus className="flex flex-col gap-6">
-      <SkeletonPageHeader />
-      <SkeletonTiles count={4} />
-    </SkeletonStatus>
-  );
-}
-
-
 function PickPageSkeleton() {
   return (
     <SkeletonStatus className="flex flex-col gap-6">
@@ -186,53 +172,19 @@ function PickPageSkeleton() {
             <SkeletonText textClass="text-[15px] leading-tight" className="w-40" />
             <SkeletonText textClass="text-[13px]" className="w-72 max-w-full" />
           </CardHeader>
-          <CardContent className="flex flex-col gap-5">
-            {Array.from({ length: 2 }, (_, index) => (
-              <div key={index} className="flex flex-col gap-2.5">
-                <SkeletonText textClass="text-sm font-medium" className="w-28" />
-                <SkeletonChips count={4} />
-              </div>
-            ))}
-            <SkeletonButton />
+          <CardContent>
+            <div className="flex flex-col gap-5">
+              {Array.from({ length: 2 }, (_, index) => (
+                <div key={index} className="flex flex-col gap-2">
+                  <SkeletonText textClass="text-[13px] font-medium" className="mb-2 w-28" />
+                  <SkeletonChips count={index === 0 ? 5 : 3} itemClass="min-h-11 w-24 rounded-md" />
+                </div>
+              ))}
+              <SkeletonButton size="default" className="self-start" />
+            </div>
           </CardContent>
         </Card>
       </div>
-    </SkeletonStatus>
-  );
-}
-
-
-function CardsPageSkeleton() {
-  return (
-    <SkeletonStatus className="flex flex-col gap-6">
-      <SkeletonPageHeader />
-      <SkeletonCard lines={2} />
-      <SkeletonCard lines={2} />
-      <SkeletonCard lines={3} />
-      <SkeletonCard lines={2} />
-    </SkeletonStatus>
-  );
-}
-
-
-function FormPageSkeleton() {
-  return (
-    <SkeletonStatus className="flex max-w-xl flex-col gap-6">
-      <SkeletonPageHeader />
-      <Card>
-        <CardHeader>
-          <SkeletonText textClass="text-[15px] leading-tight" className="w-40" />
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {Array.from({ length: 2 }, (_, index) => (
-            <div key={index} className="flex flex-col gap-1.5">
-              <SkeletonText textClass="text-[13px]" className="w-20" />
-              <Skeleton className="h-10 w-full rounded-md" />
-            </div>
-          ))}
-          <SkeletonButton className="w-full" />
-        </CardContent>
-      </Card>
     </SkeletonStatus>
   );
 }
@@ -244,15 +196,20 @@ const SHAPES: Record<SkeletonKind, () => React.JSX.Element> = {
   review: ReviewPageSkeleton,
   catalog: CatalogPageSkeleton,
   
-  
+  stats: StatsPageSkeleton,
   course: CourseSkeleton,
   theme: ThemeTasksSkeleton,
-  stats: StatsPageSkeleton,
   pick: PickPageSkeleton,
-  challenge: ChallengePageSkeleton,
-  hub: HubPageSkeleton,
-  cards: CardsPageSkeleton,
-  form: FormPageSkeleton,
+  challenge: ChallengeSkeleton,
+  playground: PlaygroundSkeleton,
+  drills: DrillsHubSkeleton,
+  drillKind: DrillKindSkeleton,
+  puzzles: PuzzlesSkeleton,
+  billing: BillingSkeleton,
+  profile: ProfileSkeleton,
+  login: LoginSkeleton,
+  register: RegisterSkeleton,
+  onboarding: OnboardingSkeleton,
 };
 
 

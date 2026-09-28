@@ -136,6 +136,7 @@ LITE и PRO. Ограничений по боссам нет: партии сч�
 | Сбои движка: ошибка с «Повторить» и «не запустился» без запросов | integration | `playground-fight.integration.test.tsx` |
 | Неоконченная партия продолжается с той же стороны и той же позиции | integration | `playground-fight.integration.test.tsx` |
 | Портрет: рисуется для каждой росписи, декоративен для скринридера | unit (dom) | `boss-portrait.test.tsx` |
+| Ожидание показывает **первый экран** своей страницы (свои блоки), а не общую витрину карточек | dom | `../shell/route-skeleton-shapes.integration.test.tsx` |
 
 ## Что не входит
 

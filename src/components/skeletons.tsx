@@ -158,15 +158,17 @@ export function SkeletonIconButton({
 }
 
 
+const BUTTON_SIZE = { sm: 'h-8', default: 'h-10', lg: 'h-11' } as const;
+
 
 export function SkeletonButton({
   className,
   size = 'sm',
 }: {
   className?: string;
-  size?: 'sm' | 'default';
+  size?: keyof typeof BUTTON_SIZE;
 }) {
-  return <Skeleton className={cn(size === 'sm' ? 'h-8' : 'h-10', 'w-32 rounded-md', className)} />;
+  return <Skeleton className={cn(BUTTON_SIZE[size], 'w-32 rounded-md', className)} />;
 }
 
 
