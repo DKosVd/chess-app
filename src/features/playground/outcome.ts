@@ -32,11 +32,6 @@ export function outcomeOf(chess: Chess, playerSide: Side): FightOutcome | null {
 }
 
 
-export function resignOutcome(): FightOutcome {
-  return { kind: 'win', reason: 'resign' };
-}
-
-
 export function outcomeOfLine(
   startFen: string,
   sans: readonly string[],

@@ -160,7 +160,7 @@ function ReviewTaskBoard({
           )}
 
           
-          <TaskActions exit={exit} />
+          {history.viewing || finished ? <TaskActions exit={exit} /> : null}
         </>
       }
     />

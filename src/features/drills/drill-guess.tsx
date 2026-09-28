@@ -10,6 +10,8 @@ import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
 import { usePlayedHistory } from '@/features/session/use-played-history';
+import { TaskActions } from '@/features/task-actions/task-actions';
+import type { TaskExit } from '@/features/task-actions/constants';
 import { STR } from '@/ui/strings';
 import { DrillNotice } from './drill-notice';
 import { GameMeta } from './game-meta';
@@ -23,10 +25,13 @@ import { useGuessRun } from './use-guess-run';
 function DrillGuessBody({
   item,
   onNext,
+  exit,
   header,
 }: {
   item: DrillItem;
   onNext: () => void;
+  
+  exit: TaskExit;
   
   header?: ReactNode;
 }) {
@@ -186,6 +191,9 @@ function DrillGuessBody({
                 )}
               </>
             ) : null}
+
+            
+            <TaskActions exit={exit} />
           </>
         }
       />
@@ -208,11 +216,13 @@ function DrillGuessBody({
 export function DrillGuess({
   item,
   onNext,
+  exit,
   header,
 }: {
   item: DrillItem;
   onNext: () => void;
+  exit: TaskExit;
   header?: ReactNode;
 }) {
-  return <DrillGuessBody item={item} onNext={onNext} header={header} />;
+  return <DrillGuessBody item={item} onNext={onNext} exit={exit} header={header} />;
 }

@@ -22,6 +22,13 @@ function metric(label: string): string {
 }
 
 
+function cardOf(title: string): HTMLElement {
+  const card = screen.getByText(title).closest('div')?.parentElement;
+  if (!card) throw new Error(`Карточка «${title}» не найдена`);
+  return card;
+}
+
+
 function progressWith(over: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
   return {
     trainingDays30: 18,
@@ -138,7 +145,8 @@ describe('Статистика: показатели', () => {
 
     
     expect(await screen.findByText(STR.session.categoryLabels.TACTICS)).toBeInTheDocument();
-    expect(screen.queryByText(STR.session.categoryLabels.ENDGAME)).not.toBeInTheDocument();
+    const card = cardOf(STR.stats.categoriesTitle);
+    expect(within(card).queryByText(STR.session.categoryLabels.ENDGAME)).not.toBeInTheDocument();
   });
 });
 
@@ -236,12 +244,13 @@ describe('Статистика: неделя и режимы', () => {
 
     
     expect(await screen.findByText(STR.stats.modesTitle)).toBeInTheDocument();
-    const intuition = screen.getByText(STR.drills.kinds.INTUITION).closest('div');
+    const card = cardOf(STR.stats.modesTitle);
+    const intuition = within(card).getByText(STR.drills.kinds.INTUITION).closest('div');
     expect(intuition).toHaveTextContent(`${STR.drills.solved} 1 ${STR.drills.ofTotal} 1`);
     expect(intuition).toHaveTextContent('100%');
 
     
-    const quiet = screen.getByText(STR.drills.kinds.QUIET).closest('div');
+    const quiet = within(card).getByText(STR.drills.kinds.QUIET).closest('div');
     expect(quiet).toHaveTextContent(STR.drills.noAttempts);
     expect(quiet).not.toHaveTextContent('0%');
 

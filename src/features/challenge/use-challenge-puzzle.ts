@@ -6,8 +6,15 @@ import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 import type { ChallengePuzzleDetail } from './constants';
 
-export type PuzzlePhase = 'solving' | 'solved' | 'failed';
-export type PuzzleResult = 'correct' | 'wrong';
+export type PuzzlePhase = 'solving' | 'solved' | 'failed' | 'skipped';
+
+export type PuzzleResult = 'correct' | 'wrong' | 'skipped';
+
+
+function phaseOfResult(result: PuzzleResult): PuzzlePhase {
+  if (result === 'correct') return 'solved';
+  return result === 'skipped' ? 'skipped' : 'failed';
+}
 
 
 function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
@@ -31,7 +38,7 @@ export function useChallengePuzzle(
       if (doneRef.current) return;
       doneRef.current = true;
       setExpectedSan(detail.expectedSan);
-      setPhase(result === 'correct' ? 'solved' : 'failed');
+      setPhase(phaseOfResult(result));
       onDone(result, detail);
     },
     [onDone],
@@ -103,6 +110,18 @@ export function useChallengePuzzle(
     onMove: makeMove,
   });
 
+  
+  const skip = useCallback(() => {
+    if (phase !== 'solving' || doneRef.current) return;
+    const expected = childrenRef.current[0]?.uciMove;
+    finish('skipped', {
+      sans: game.currentSans(),
+      playedSan: null,
+      expectedSan: expected ? uciToSan(game.fen, expected) : null,
+      startFen: line.fen,
+    });
+  }, [finish, game, line.fen, phase]);
+
   return {
     fen: game.fen,
     
@@ -114,6 +133,7 @@ export function useChallengePuzzle(
     })),
     phase,
     expectedSan,
+    skip,
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,
     makeMove,

@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/use-auth';
 import { useProgress } from '@/features/progress/use-progress';
 import { DrillRatingsCard } from '@/features/stats/drill-ratings-card';
 import { LearningQueueCard } from '@/features/stats/learning-queue-card';
+import { PuzzleRadarCard } from '@/features/stats/puzzle-radar';
 import { RatingChart, ratingPointsFrom } from '@/features/stats/rating-chart';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { STR } from '@/ui/strings';
@@ -126,6 +127,9 @@ function StatsBody() {
       <LearningQueueCard userId={userId} />
 
       <DrillRatingsCard />
+
+      
+      <PuzzleRadarCard />
 
       <CategoryCurvesCard userId={userId} />
 

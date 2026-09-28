@@ -182,6 +182,13 @@ export function useChallenge(userId: string | undefined) {
 
       
       
+      if (result === 'skipped') {
+        advance(at);
+        return;
+      }
+
+      
+      
       errorsRef.current = Math.min(errorsRef.current + 1, CHALLENGE_MAX_ERRORS);
       setErrors(errorsRef.current);
       if (errorsRef.current >= CHALLENGE_MAX_ERRORS) {

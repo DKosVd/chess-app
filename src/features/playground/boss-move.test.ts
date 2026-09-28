@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EngineEval } from '@/features/engine/uci';
-import { bossMoveOf, bossResigns, thinkDelayMs } from './boss-move';
-import { BOSS_RESIGN_CP, BOSS_THINK_MIN_MS } from './constants';
+import { bossMoveOf, thinkDelayMs } from './boss-move';
+import { BOSS_THINK_MIN_MS } from './constants';
 
 
 function evaluation(pv: string[]): EngineEval {
@@ -17,27 +17,6 @@ describe('Ход босса', () => {
   it('пустая линия — это отсутствие хода, а не ход наугад', () => {
     
     expect(bossMoveOf(evaluation([]))).toBeNull();
-  });
-});
-
-describe('Сдача босса', () => {
-  it('сдаётся, когда его собственная оценка говорит «проиграно»', () => {
-    
-    expect(bossResigns({ kind: 'cp', value: BOSS_RESIGN_CP })).toBe(true);
-    expect(bossResigns({ kind: 'cp', value: BOSS_RESIGN_CP - 1 })).toBe(true);
-    expect(bossResigns({ kind: 'cp', value: BOSS_RESIGN_CP + 1 })).toBe(false);
-    expect(bossResigns({ kind: 'cp', value: 120 })).toBe(false);
-  });
-
-  it('мат в свою пользу — тоже сдача, а мат в свою пользу на доске — нет', () => {
-    
-    expect(bossResigns({ kind: 'mate', value: -3 })).toBe(true);
-    expect(bossResigns({ kind: 'mate', value: 3 })).toBe(false);
-  });
-
-  it('без оценки не сдаётся: неполный поиск — не повод закрыть партию', () => {
-    
-    expect(bossResigns(null)).toBe(false);
   });
 });
 

@@ -22,9 +22,6 @@ export const BOSS_THINK_MIN_MS = 800;
 export const UNDO_LIMIT = 1;
 
 
-export const BOSS_RESIGN_CP = -600;
-
-
 export const MEGA_THINK_SECONDS = 15;
 
 

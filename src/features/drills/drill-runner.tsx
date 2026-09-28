@@ -121,6 +121,7 @@ function DrillRunnerBody({
         key={`${items[0].id}:${round}`}
         item={items[0]}
         header={header}
+        exit={exit}
         onNext={() => {
           nextRound();
           void query.refetch();

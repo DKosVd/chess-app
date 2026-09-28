@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/routes';
 import { submitChallengeAttempt } from '@/mocks/state/challenge';
 import { TWO_MATE_CARD } from '@/mocks/state/puzzles';
+import { TASK_ACTIONS } from '@/features/task-actions/constants';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -144,6 +145,31 @@ describe('Челлендж: прохождение', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.challenge.wrongText);
     expect(screen.getByText(new RegExp(STR.challenge.correctMove))).toHaveTextContent('Qg7#');
     expectScore(0, 1);
+  });
+
+  it('пропуск — явный пропуск, а не ошибка: счёт ошибок цел, пазл отмечен пропущенным', async () => {
+    
+    
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+
+    
+    fireEvent.click(screen.getByRole('button', { name: TASK_ACTIONS.skip }));
+
+    
+    expect(screen.getByText(STR.challenge.skippedText)).toBeInTheDocument();
+    expect(screen.queryByText(STR.challenge.wrongText)).not.toBeInTheDocument();
+    expect(screen.getByText(new RegExp(STR.challenge.correctMove))).toHaveTextContent('Qg7#');
+    expectScore(0, 0);
+
+    
+    await advanceTimers(RESULT_PAUSE_MS);
+
+    
+    expect(within(progressList()).getByText(progressItemLabel(1, 'skipped'))).toBeInTheDocument();
+    expect(within(progressList()).getByText(progressItemLabel(2, 'current'))).toBeInTheDocument();
   });
 
   it('завершает прогон на третьей ошибке и открывает разбор сыгранных пазлов', async () => {

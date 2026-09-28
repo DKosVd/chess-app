@@ -46,7 +46,7 @@ describe('Строки разбора челленджа', () => {
     expect(rows[0]?.target.fen).not.toBe(CARD.fen);
     
     expect(rows[0]?.puzzleId).toBe(CARD.puzzleId);
-    expect(rows[0]?.wrong).toBe(true);
+    expect(rows[0]?.verdict).toBe('wrong');
     expect(rows[0]?.playedSan).toBe('Ra8#');
     expect(rows[0]?.expectedSan).toBe('Ra8#');
   });
@@ -72,7 +72,19 @@ describe('Строки разбора челленджа', () => {
 
     
     expect(rows[0]?.target).toEqual({ fen: START_FEN });
-    expect(rows[0]?.wrong).toBe(false);
+    expect(rows[0]?.verdict).toBe('correct');
     expect(rows[0]?.number).toBe(1);
+  });
+
+  it('пропуск — свой вердикт, а не ошибка: ход не сыгран, верный показан', () => {
+    
+    const rows = challengeReviewRows([
+      played({ sans: [], result: 'skipped', playedSan: null, expectedSan: 'Ra8#' }),
+    ]);
+
+    
+    expect(rows[0]?.verdict).toBe('skipped');
+    expect(rows[0]?.playedSan).toBeNull();
+    expect(rows[0]?.expectedSan).toBe('Ra8#');
   });
 });

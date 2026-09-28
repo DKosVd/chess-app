@@ -119,10 +119,9 @@ function verdictText(outcome: FightOutcome): { headline: string; reason: string 
     resign: null,
   };
   if (outcome.kind === 'win') {
-    return {
-      headline: outcome.reason === 'resign' ? STR.playground.winResignText : STR.playground.winText,
-      reason: reasonOf[outcome.reason],
-    };
+    
+    
+    return { headline: STR.playground.winText, reason: reasonOf[outcome.reason] };
   }
   if (outcome.kind === 'loss') {
     return {

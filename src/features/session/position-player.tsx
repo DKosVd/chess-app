@@ -284,6 +284,7 @@ export function SolutionBoardBody({
           <SolutionRevealPanel
             viewer={viewer}
             exit={exit}
+            
             onSkip={revealSkip ? skip : undefined}
             onNext={onRevealNext}
             extra={panelExtra}

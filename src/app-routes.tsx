@@ -9,7 +9,6 @@ import {
   Dumbbell,
   Home,
   Library,
-  ListChecks,
   Puzzle,
   RotateCcw,
   Search,
@@ -160,14 +159,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
           icon: Puzzle,
           feature: 'puzzles',
         },
-        {
-          id: 'trainPick',
-          href: ROUTES.trainPick,
-          label: STR.nav.trainPick,
-          icon: ListChecks,
-          
-          feature: 'training',
-        },
+        
       ],
     },
   },
