@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Figure } from '@/components/ui/figure';
-import { DIVIDER_ROW, LIST_ROW, LIST_ROW_WRAP } from '@/components/ui/list-row';
+import { DIVIDER_ROW, LIST_ROW, LIST_ROW_WRAP, RANK_ROW } from '@/components/ui/list-row';
 import { STR } from '@/ui/strings';
 import {
   SkeletonButton,
@@ -9,10 +9,12 @@ import {
   SkeletonChart,
   SkeletonChips,
   SkeletonFigure,
+  SkeletonIconButton,
   SkeletonLine,
   SkeletonLines,
+  SkeletonMeter,
+  SkeletonPositionTiles,
   SkeletonRadar,
-  SkeletonRows,
   SkeletonStatus,
   SkeletonText,
   SkeletonTiles,
@@ -33,7 +35,7 @@ describe('Заглушки: обёртка состояния', () => {
     
     const { container } = render(
       <SkeletonStatus>
-        <SkeletonRows rows={2} />
+        <SkeletonPositionTiles count={1} />
       </SkeletonStatus>,
     );
 
@@ -73,16 +75,10 @@ describe('Заглушки: один в один с настоящим блок�
 
   it('строка списка берёт коробку у настоящей строки', () => {
     
-    const plain = render(<SkeletonRows rows={1} />);
-    const wrap = render(<SkeletonRows rows={1} wrap />);
-    const divider = render(<SkeletonRows rows={1} divider />);
-
-    
-    const rowOf = (container: HTMLElement) =>
-      container.firstElementChild?.firstElementChild?.className;
-    expect(rowOf(plain.container)).toBe(LIST_ROW);
-    expect(rowOf(wrap.container)).toBe(LIST_ROW_WRAP);
-    expect(rowOf(divider.container)).toBe(DIVIDER_ROW);
+    expect(LIST_ROW).toContain('rounded-md border border-border bg-surface px-3 py-2');
+    expect(LIST_ROW_WRAP).toBe(`${LIST_ROW} flex-wrap`);
+    expect(DIVIDER_ROW).toContain('last:border-b-0');
+    expect(RANK_ROW).toContain('grid-cols-[1.75rem_1fr_auto]');
   });
 
   it('график держит пропорцию настоящей канвы, многогранник — квадрат', () => {
@@ -114,13 +110,18 @@ describe('Заглушки: один в один с настоящим блок�
     expect(tiles.container.querySelector('li')).not.toBeNull();
   });
 
-  it('кнопка и чипы держат высоту настоящих элементов', () => {
+  it('кнопка, иконочная кнопка и шкала держат размеры настоящих элементов', () => {
     
     const button = render(<SkeletonButton />);
+    const icon = render(<SkeletonIconButton />);
+    const meter = render(<SkeletonMeter />);
     const chips = render(<SkeletonChips count={2} />);
 
     
     expect(button.container.firstElementChild?.className).toContain('h-8');
+    expect(icon.container.firstElementChild?.className).toContain('size-8');
+    const meterClass = meter.container.firstElementChild?.firstElementChild?.className ?? '';
+    expect(meterClass).toContain('h-1.5');
     expect(chips.container.firstElementChild?.firstElementChild?.className).toContain('min-h-11');
   });
 });

@@ -1,7 +1,12 @@
 import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
-import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
+import {
+  SkeletonIconButton,
+  SkeletonPositionTiles,
+  SkeletonStatus,
+  SkeletonText,
+} from '@/components/skeletons';
 import { LIST_ROW } from '@/components/ui/list-row';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -226,7 +231,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 
       {panel.isLoading ? (
         <SkeletonStatus>
-          <SkeletonRows rows={4} />
+          <SkeletonPositionTiles action />
         </SkeletonStatus>
       ) : panel.isError ? (
         
@@ -341,6 +346,22 @@ function ReviewSummaryRowItem({
 }
 
 
+function ReviewRowSkeleton() {
+  return (
+    <li className={LIST_ROW}>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <SkeletonText textClass="text-sm font-medium" className="w-40" />
+        <SkeletonText textClass="text-xs" className="w-24" />
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <SkeletonIconButton shape="text" />
+        <SkeletonIconButton />
+      </div>
+    </li>
+  );
+}
+
+
 function ReviewSummaryPanel({
   userId,
   positionIds,
@@ -371,7 +392,11 @@ function ReviewSummaryPanel({
 
         {isLoading ? (
           <SkeletonStatus>
-            <SkeletonRows rows={3} />
+            <ul className="flex flex-col gap-2">
+              {Array.from({ length: 3 }, (_, index) => (
+                <ReviewRowSkeleton key={index} />
+              ))}
+            </ul>
           </SkeletonStatus>
         ) : rows.length === 0 ? null : (
           <ul className="flex flex-col gap-2">

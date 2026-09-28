@@ -1,7 +1,6 @@
 import { useLocation, useRoute } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { SkeletonCard, SkeletonRows, SkeletonStatus } from '@/components/skeletons';
-import { RouteLoading } from '@/components/route-loading';
+import { SkeletonCard, SkeletonPositionTiles, SkeletonStatus } from '@/components/skeletons';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { ThemeRunner, ThemeSummary } from '@/features/plan/theme-runner';
@@ -46,7 +45,7 @@ function ThemeBody({ themeId }: { themeId: string }) {
     return (
       <SkeletonStatus className="flex flex-col gap-6">
         <SkeletonCard lines={2} />
-        <SkeletonRows rows={3} />
+        <SkeletonPositionTiles count={3} />
       </SkeletonStatus>
     );
   }
@@ -97,7 +96,7 @@ function ThemeBody({ themeId }: { themeId: string }) {
 
 export function ThemePage() {
   const [match, params] = useRoute(ROUTES.theme);
-  if (!match) return <RouteLoading />;
+  if (!match) return null;
 
   
   

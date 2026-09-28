@@ -40,7 +40,7 @@ import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
 import { pluralForm } from '@/lib/plural';
-import { SkeletonCard, SkeletonRows, SkeletonStatus } from '@/components/skeletons';
+import { SkeletonCard, SkeletonStatus, SkeletonText } from '@/components/skeletons';
 import { STR } from '@/ui/strings';
 
 
@@ -62,6 +62,19 @@ function ChallengeSkeleton() {
       <SkeletonCard lines={2} />
       <SkeletonCard lines={4} />
     </SkeletonStatus>
+  );
+}
+
+
+function LeaderboardRowSkeleton() {
+  return (
+    <li className="rounded-md border border-border bg-surface px-3 py-2">
+      <span className="flex min-w-0 items-baseline gap-2">
+        <SkeletonText textClass="figure text-[13px]" className="w-4 shrink-0" />
+        <SkeletonText textClass="text-sm" className="w-32" />
+      </span>
+      <SkeletonText textClass="figure text-[13px]" className="mt-0.5 w-3/4" />
+    </li>
   );
 }
 
@@ -107,7 +120,13 @@ function LeaderboardPanel({
   if (entries === undefined) {
     return (
       <LeaderboardCard>
-        <SkeletonRows rows={3} />
+        <SkeletonStatus>
+          <ol className="flex flex-col gap-1.5">
+            {Array.from({ length: 3 }, (_, index) => (
+              <LeaderboardRowSkeleton key={index} />
+            ))}
+          </ol>
+        </SkeletonStatus>
       </LeaderboardCard>
     );
   }

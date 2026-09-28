@@ -1,5 +1,4 @@
 import { useRoute } from 'wouter';
-import { RouteLoading } from '@/components/route-loading';
 import { BoardSkeleton } from '@/features/board/board-skeleton';
 import { ROUTES } from '@/routes';
 import {
@@ -51,7 +50,7 @@ function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {
 
 export function PuzzlesRunPage() {
   const [match, params] = useRoute(ROUTES.puzzlesRun);
-  if (!match) return <RouteLoading />;
+  if (!match) return null;
 
   
   

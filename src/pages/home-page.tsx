@@ -9,9 +9,11 @@ import { PageHeader } from '@/components/ui/page-header';
 import {
   SkeletonButton,
   SkeletonFigure,
-  SkeletonRows,
+  SkeletonMeter,
   SkeletonStatus,
+  SkeletonText,
 } from '@/components/skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { themeHref } from '@/features/plan/constants';
@@ -58,6 +60,18 @@ function BlockRow({ block }: { block: DailyPlanBlock }) {
 }
 
 
+function BlockRowSkeleton() {
+  return (
+    <li className="flex items-center gap-3 px-2.5 py-2">
+      <SkeletonText textClass="text-sm font-medium" className="min-w-0 flex-1" />
+      <SkeletonMeter showValue={false} className="hidden w-24 shrink-0 sm:flex" />
+      <SkeletonText textClass="figure text-[13px]" className="w-10 shrink-0" />
+      <Skeleton className="size-4 shrink-0 rounded-sm" />
+    </li>
+  );
+}
+
+
 function PlanCard({
   plan,
   budget,
@@ -88,8 +102,14 @@ function PlanCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {plan.isLoading ? (
-          <SkeletonStatus>
-            <SkeletonRows rows={2} />
+          <SkeletonStatus className="flex flex-col gap-4">
+            <SkeletonMeter className="px-2.5" />
+            <ul className="flex flex-col gap-0.5">
+              {Array.from({ length: 2 }, (_, index) => (
+                <BlockRowSkeleton key={index} />
+              ))}
+            </ul>
+            <SkeletonText textClass="text-[13px]" className="w-3/5 px-2.5" />
           </SkeletonStatus>
         ) : plan.isError ? (
           <p role="alert" className="text-sm text-miss">

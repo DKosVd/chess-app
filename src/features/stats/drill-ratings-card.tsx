@@ -1,4 +1,4 @@
-import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
+import { SkeletonStatus, SkeletonText } from '@/components/skeletons';
 import { DIVIDER_ROW } from '@/components/ui/list-row';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useProfileStore } from '@/features/profile/profile-store';
@@ -51,6 +51,19 @@ function DrillRatingsHeader() {
 }
 
 
+function ModeRowSkeleton() {
+  return (
+    <div className={DIVIDER_ROW}>
+      <SkeletonText textClass="text-sm" className="w-24" />
+      <span className="flex items-baseline gap-2">
+        <SkeletonText textClass="text-[12px]" className="w-28" />
+        <SkeletonText textClass="figure text-[15px] font-semibold" className="w-10" />
+      </span>
+    </div>
+  );
+}
+
+
 function DrillRatingsBody() {
   const { modes, puzzle } = useModeAccuracy();
   
@@ -59,7 +72,11 @@ function DrillRatingsBody() {
     return (
       <CardContent>
         <SkeletonStatus>
-          <SkeletonRows rows={4} divider />
+          <div className="flex flex-col">
+            {Array.from({ length: 4 }, (_, index) => (
+              <ModeRowSkeleton key={index} />
+            ))}
+          </div>
         </SkeletonStatus>
       </CardContent>
     );

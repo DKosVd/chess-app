@@ -2,7 +2,6 @@ import { Link, useLocation, useRoute } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { RouteLoading } from '@/components/route-loading';
 import type { DrillKind } from '@/api/drills';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -193,7 +192,7 @@ export function DrillKindPage() {
   const [match, params] = useRoute(ROUTES.drillKind);
   const kind = match ? parseDrillKind(params?.kind) : null;
 
-  if (!match) return <RouteLoading />;
+  if (!match) return null;
   if (!kind)
     return (
       <div className="py-4 sm:py-6">

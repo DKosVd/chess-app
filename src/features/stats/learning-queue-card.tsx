@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import type { LearningQueueItem } from '@/api/progress';
-import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
+import { SkeletonStatus, SkeletonText } from '@/components/skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 import { LIST_ROW_WRAP } from '@/components/ui/list-row';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -83,6 +84,22 @@ function LearningQueueHeader() {
 }
 
 
+function QueueRowSkeleton() {
+  return (
+    <li className={LIST_ROW_WRAP}>
+      <span className="flex min-w-0 flex-col gap-1">
+        <SkeletonText textClass="text-sm font-medium" className="w-24" />
+        <SkeletonText textClass="text-xs" className="w-32" />
+      </span>
+      <span className="flex items-center gap-3">
+        <Skeleton className="h-5 w-20 rounded-full" />
+        <SkeletonText textClass="text-sm font-medium" className="w-28" />
+      </span>
+    </li>
+  );
+}
+
+
 function LearningQueueBody({ userId }: { userId?: string }) {
   const { playNowCount, waitingCount, preview, total, isLoading, isError } =
     useLearningQueue(userId);
@@ -91,7 +108,11 @@ function LearningQueueBody({ userId }: { userId?: string }) {
     return (
       <CardContent>
         <SkeletonStatus>
-          <SkeletonRows rows={3} wrap />
+          <ul className="flex flex-col gap-2">
+            {Array.from({ length: 3 }, (_, index) => (
+              <QueueRowSkeleton key={index} />
+            ))}
+          </ul>
         </SkeletonStatus>
       </CardContent>
     );

@@ -4,7 +4,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import { Pager } from '@/components/ui/pager';
-import { SkeletonRows, SkeletonStatus } from '@/components/skeletons';
+import { SkeletonButton, SkeletonStatus, SkeletonText } from '@/components/skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 import { BoardSkeleton } from '@/features/board/board-skeleton';
 import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
@@ -226,6 +227,22 @@ function VariationRowItem({
 }
 
 
+function VariationRowSkeleton() {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <SkeletonText textClass="text-sm font-medium" className="w-40" />
+        <SkeletonText textClass="text-[13px]" className="w-56" />
+      </div>
+      <div className="flex shrink-0 items-center gap-3">
+        <Skeleton className="h-5 w-20 rounded-full" />
+        <SkeletonButton />
+      </div>
+    </li>
+  );
+}
+
+
 function ChapterTab({
   chapter,
   active,
@@ -303,7 +320,11 @@ function CourseVariations({
 
           {lines.isLoading ? (
             <SkeletonStatus>
-              <SkeletonRows rows={3} />
+              <ul className="flex flex-col gap-2">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <VariationRowSkeleton key={index} />
+                ))}
+              </ul>
             </SkeletonStatus>
           ) : lines.isError ? (
             <p role="alert" className="text-sm text-miss">

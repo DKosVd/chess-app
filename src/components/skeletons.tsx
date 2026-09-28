@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { FIGURE_CLASS, FIGURE_SIZE } from '@/components/ui/figure';
-import { DIVIDER_ROW, LIST_ROW, LIST_ROW_WRAP } from '@/components/ui/list-row';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -87,32 +86,6 @@ export function SkeletonFigures({ count = 4, className }: { count?: number; clas
 }
 
 
-export function SkeletonRows({
-  rows = 4,
-  wrap = false,
-  divider = false,
-  className,
-}: {
-  rows?: number;
-  
-  wrap?: boolean;
-  
-  divider?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={cn('flex flex-col', divider ? undefined : 'gap-2', className)}>
-      {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className={divider ? DIVIDER_ROW : wrap ? LIST_ROW_WRAP : LIST_ROW}>
-          <SkeletonText className="w-2/5" />
-          <SkeletonText className="w-14 shrink-0" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-
 export function SkeletonChart({ className }: { className?: string }) {
   return <Skeleton className={cn('aspect-[320/120] w-full', className)} />;
 }
@@ -122,6 +95,37 @@ export function SkeletonRadar({ className }: { className?: string }) {
   return (
     <Skeleton
       className={cn('mx-auto aspect-square w-full max-w-[300px] rounded-full', className)}
+    />
+  );
+}
+
+
+export function SkeletonMeter({
+  showValue = true,
+  className,
+}: {
+  showValue?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={cn('flex items-center gap-3', className)}>
+      <Skeleton className="h-1.5 flex-1 rounded-full" />
+      {showValue ? <Skeleton className="h-3.5 w-9 shrink-0" /> : null}
+    </div>
+  );
+}
+
+
+export function SkeletonIconButton({
+  shape = 'square',
+  className,
+}: {
+  shape?: 'square' | 'text';
+  className?: string;
+}) {
+  return (
+    <Skeleton
+      className={cn(shape === 'square' ? 'size-8 rounded-md' : 'h-8 w-28 rounded-md', className)}
     />
   );
 }
@@ -158,6 +162,37 @@ export function SkeletonCard({ lines = 3, className }: { lines?: number; classNa
 }
 
 
+export function SkeletonPositionTiles({
+  count = 6,
+  className,
+  action = false,
+}: {
+  count?: number;
+  className?: string;
+  action?: boolean;
+}) {
+  return (
+    <ul className={cn('grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4', className)}>
+      {Array.from({ length: count }, (_, index) => (
+        <li key={index} className="min-w-0">
+          <Card className="relative overflow-hidden">
+            <Skeleton className="aspect-square w-full rounded-none" />
+            {action ? <Skeleton className="absolute top-2 right-2 size-8 rounded-md" /> : null}
+            <div className="flex min-w-0 flex-col gap-2 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Skeleton className="h-5 w-24 rounded-md" />
+              </div>
+              <SkeletonText textClass="text-[15px] leading-tight" className="w-3/4" />
+              <SkeletonText textClass="text-[13px]" className="w-1/2" />
+            </div>
+          </Card>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+
 export function SkeletonTiles({ count = 3, className }: { count?: number; className?: string }) {
   return (
     <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
@@ -165,12 +200,21 @@ export function SkeletonTiles({ count = 3, className }: { count?: number; classN
         <li key={index} className="min-w-0">
           <Card className="flex flex-col">
             <CardHeader>
-              <Skeleton className="h-5 w-20 rounded-full" />
-              <SkeletonText textClass="text-[15px]" className="w-3/4" />
+              
+              <div className="flex flex-wrap items-center gap-2">
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <SkeletonText textClass="text-[13px]" className="w-20" />
+              </div>
+              <SkeletonText textClass="text-[15px] leading-tight" className="mt-2 w-3/4" />
+              <SkeletonText textClass="text-[13px]" className="w-full" />
             </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <Skeleton className="h-20 w-full" />
-              <SkeletonLines count={2} />
+            <CardContent className="mt-auto flex flex-col gap-3">
+              <SkeletonText textClass="text-[13px]" className="w-2/3" />
+              <div className="flex flex-col gap-1.5">
+                <SkeletonText textClass="text-[13px]" className="w-24" />
+                <SkeletonMeter />
+              </div>
+              <SkeletonButton className="w-full" />
             </CardContent>
           </Card>
         </li>

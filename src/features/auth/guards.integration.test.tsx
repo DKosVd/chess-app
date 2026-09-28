@@ -27,7 +27,7 @@ describe('Авторизация: гварды маршрутов', () => {
     expect(screen.queryByRole('button', { name: STR.auth.loginSubmit })).not.toBeInTheDocument();
   });
 
-  it('пока сессия восстанавливается, показываем спиннер, а не форму', () => {
+  it('пока сессия восстанавливается, показываем скелет страницы, а не форму', () => {
     
     useAuthStore.setState({ status: 'loading', user: null });
 
@@ -37,7 +37,7 @@ describe('Авторизация: гварды маршрутов', () => {
         <p>Приватная страница</p>
       </RequireAuth>,
     );
-    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
     expect(screen.queryByText('Приватная страница')).not.toBeInTheDocument();
     unmount();
 
@@ -48,7 +48,7 @@ describe('Авторизация: гварды маршрутов', () => {
     );
 
     
-    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
     expect(screen.queryByText('Форма входа')).not.toBeInTheDocument();
   });
 });
