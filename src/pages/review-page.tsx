@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Figure } from '@/components/ui/figure';
 import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
+import { Select } from '@/components/ui/select';
 import { BoardSkeleton } from '@/features/board/board-skeleton';
 import type { ReviewItem, ReviewKind, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
@@ -216,21 +217,22 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 
       
       {panel.kindAvailable ? (
-        <label className="flex w-fit items-center gap-2 text-sm text-ink-2">
-          {STR.review.kindLabel}
-          <select
+        
+        
+        <div data-shape="field">
+          <Select
+            label={STR.review.kindLabel}
             value={panel.kind ?? ''}
-            onChange={(event) => panel.setKind((event.target.value || null) as ReviewKind | null)}
-            className="rounded-md border border-border-strong bg-surface px-2 py-1.5 text-sm text-ink"
-          >
-            <option value="">{STR.review.kindAll}</option>
-            {REVIEW_KIND_OPTIONS.map((kind) => (
-              <option key={kind} value={kind}>
-                {STR.review.kinds[kind]}
-              </option>
-            ))}
-          </select>
-        </label>
+            onValueChange={(value) => panel.setKind((value || null) as ReviewKind | null)}
+            options={[
+              { value: '', label: STR.review.kindAll },
+              ...REVIEW_KIND_OPTIONS.map((kind) => ({
+                value: kind,
+                label: STR.review.kinds[kind],
+              })),
+            ]}
+          />
+        </div>
       ) : null}
 
       {panel.isLoading ? (

@@ -11,6 +11,7 @@ export type BlockKind =
   | 'nav'
   | 'moves'
   | 'turn'
+  | 'field'
   | 'header'
   | 'chips'
   | 'list'

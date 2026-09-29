@@ -125,9 +125,9 @@ function ReviewPageSkeleton() {
               ))}
             </div>
             
-            <div className="flex w-fit items-center gap-2">
+            <div data-shape="field" className="flex w-fit items-center gap-2">
               <SkeletonText textClass="text-sm" className="w-24" />
-              <Skeleton className="h-8 w-32 rounded-md" />
+              <Skeleton className="h-control-md w-32 rounded-md" />
             </div>
             <SkeletonPositionTiles action />
             <div className="flex items-center gap-3 border-t border-border pt-4">

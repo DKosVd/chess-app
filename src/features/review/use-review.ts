@@ -82,11 +82,18 @@ export function useReviewPanel(userId: string | undefined) {
     setPage(1);
   };
 
+  
+  
+  const changeKind = (next: ReviewKind | null) => {
+    setKind(next);
+    setPage(1);
+  };
+
   return {
     filter,
     setFilter: changeFilter,
     kind,
-    setKind,
+    setKind: changeKind,
     
     kindAvailable: supportsReviewKind(filter),
     rows: list.items,
