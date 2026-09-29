@@ -6,7 +6,6 @@ import { PuzzleCard } from './puzzle-card';
 import { usePuzzleCatalog } from './use-puzzle-catalog';
 import { usePuzzleStats } from './use-puzzle-stats';
 import { pluralForm } from '@/lib/plural';
-import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { SkeletonStatus, SkeletonTiles } from '@/components/skeletons';
 
@@ -70,19 +69,6 @@ export function PuzzleCatalogPicker() {
         </h3>
         <p className="max-w-[68ch] text-[13px] text-ink-3">{STR.puzzles.motifsLead}</p>
       </div>
-
-      <input
-        type="search"
-        value={catalog.search}
-        aria-label={STR.puzzles.motifsSearchLabel}
-        placeholder={STR.puzzles.motifsSearchPlaceholder}
-        onChange={(event) => catalog.setSearch(event.target.value)}
-        className={cn(
-          'h-9 w-full max-w-md rounded-md border border-border-strong bg-surface px-3 text-sm text-ink',
-          'placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-        )}
-      />
-
       {catalog.error ? (
         <p role="alert" className="text-sm text-miss">
           {STR.puzzles.motifsError}
