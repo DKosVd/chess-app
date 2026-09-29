@@ -1,4 +1,5 @@
 import { request } from '@/lib/api';
+import type { MediaRef } from '@/api/media';
 
 export type SessionType = 'DAILY_PLAN' | 'TRAINING_ROOM' | 'REVIEW' | 'CHALLENGE' | 'COURSE';
 
@@ -36,6 +37,8 @@ export interface Position {
   keyIdea?: string | null;
   explanation?: string | null;
   videoId?: string | null;
+  
+  video?: MediaRef | null;
   status: string;
   version?: number;
 }

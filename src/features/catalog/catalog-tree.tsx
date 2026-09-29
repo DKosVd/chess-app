@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { Idea, MasterGame } from '@/api/catalog';
 import { PositionNotice } from '@/features/session/position-player';
 import { VideoPlayer } from '@/features/video/video-player';
-import { videoUrlOf } from '@/features/video/video-source';
+import { videoSourceOf } from '@/features/video/video-source';
 import { STR } from '@/ui/strings';
 import { TreeViewer, TreeViewerHeader } from './tree-viewer';
 import { useTreeLine } from './use-tree-line';
@@ -14,6 +14,7 @@ export function CatalogTree({
   description,
   videoTitle,
   back,
+  onRefresh,
 }: {
   source: Idea | MasterGame;
   title: string;
@@ -22,6 +23,8 @@ export function CatalogTree({
   videoTitle: string;
   
   back: ReactNode;
+  
+  onRefresh?: () => void;
 }) {
   const line = useTreeLine(source);
 
@@ -43,7 +46,9 @@ export function CatalogTree({
       startFen={line.fen}
       back={back}
       
-      video={<VideoPlayer url={videoUrlOf(source)} title={videoTitle} />}
+      video={
+        <VideoPlayer source={videoSourceOf(source)} title={videoTitle} onRefresh={onRefresh} />
+      }
     />
   );
 }

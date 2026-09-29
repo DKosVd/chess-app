@@ -31,6 +31,7 @@ function CatalogGameBody({ id }: { id: string }) {
       description={game.game.theme}
       videoTitle={STR.video.titles.game}
       back={<CatalogBackLink tab="games" />}
+      onRefresh={() => void game.refetch()}
     />
   );
 }

@@ -1,5 +1,5 @@
 ﻿import type { MasterGame } from '@/api/catalog';
-import { DEMO_VIDEO_URL } from './videos';
+import { demoVideo } from './videos';
 
 
 
@@ -16,7 +16,7 @@ const IMMORTAL: MasterGame = {
   pgn: '1. e4 e5 2. f4 exf4 3. Bc4 Qh4+ (3... Nf6) 4. Kf1',
   status: 'PUBLISHED',
   
-  videoId: DEMO_VIDEO_URL,
+  video: demoVideo(),
 };
 
 

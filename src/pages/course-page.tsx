@@ -13,7 +13,7 @@ import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants'
 import { useCourse } from '@/features/catalog/use-course';
 import { useCourseChapters } from '@/features/catalog/use-course-chapters';
 import { VideoPlayer } from '@/features/video/video-player';
-import { videoUrlOf } from '@/features/video/video-source';
+import { videoSourceOf } from '@/features/video/video-source';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -280,6 +280,7 @@ function CourseVariations({
   onSelectChapter,
   lines,
   onTrain,
+  onRefresh,
 }: {
   course: CoursePage;
   courseProgress: Record<string, VariationProgress>;
@@ -287,6 +288,8 @@ function CourseVariations({
   onSelectChapter: (chapterId: string) => void;
   lines: ReturnType<typeof useCourseChapters>;
   onTrain: (variation: CourseVariation) => void;
+  
+  onRefresh?: () => void;
 }) {
   const chapter = course.chapters.find((item) => item.id === chapterId) ?? course.chapters[0];
 
@@ -316,7 +319,11 @@ function CourseVariations({
           </div>
 
           
-          <VideoPlayer url={videoUrlOf(chapter)} title={STR.video.titles.chapter} />
+          <VideoPlayer
+            source={videoSourceOf(chapter)}
+            title={STR.video.titles.chapter}
+            onRefresh={onRefresh}
+          />
 
           {lines.isLoading ? (
             <SkeletonStatus>
@@ -425,7 +432,11 @@ function CourseBody() {
               <CourseBackLink />
               <CourseHero course={course} layout="board" />
               
-              <VideoPlayer url={videoUrlOf(activeVariation)} title={STR.video.titles.line} />
+              <VideoPlayer
+                source={videoSourceOf(activeVariation)}
+                title={STR.video.titles.line}
+                onRefresh={() => void refetch()}
+              />
             </div>
           }
           
@@ -440,7 +451,11 @@ function CourseBody() {
           <CourseBackLink />
           <CourseHero course={course} />
           
-          <VideoPlayer url={videoUrlOf(course)} title={STR.video.titles.course} />
+          <VideoPlayer
+            source={videoSourceOf(course)}
+            title={STR.video.titles.course}
+            onRefresh={() => void refetch()}
+          />
           <CourseVariations
             course={course}
             courseProgress={progressByVariation}
@@ -448,6 +463,7 @@ function CourseBody() {
             onSelectChapter={setChapterId}
             lines={lines}
             onTrain={setActiveVariation}
+            onRefresh={() => void refetch()}
           />
         </>
       )}

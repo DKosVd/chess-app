@@ -1,7 +1,7 @@
 import { pgnFromSans } from '@/lib/pgn';
 import type { Position } from '@/api/session';
 import type { SolutionTree } from '@/features/board/solution';
-import { DEMO_VIDEO_URL } from './videos';
+import { demoVideo } from './videos';
 
 
 
@@ -26,7 +26,7 @@ const DEMO: PositionSeed[] = [
     questionDescription: 'Поставь мат в один ход.',
     keyIdea: 'Ферзь становится рядом с королём под защитой своего.',
     
-    videoId: DEMO_VIDEO_URL,
+    video: demoVideo(),
     solution: {
       rootChildren: [
         {

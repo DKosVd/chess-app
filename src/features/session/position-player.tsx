@@ -19,7 +19,7 @@ import { usePositionSolve } from '@/features/session/use-position-solve';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { SolvedAttempt } from '@/features/session/position-solver';
 import { VideoPlayer } from '@/features/video/video-player';
-import { videoUrlOf } from '@/features/video/video-source';
+import { videoSourceOf } from '@/features/video/video-source';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
 import { useTreeViewer } from '@/features/board/use-tree-viewer';
@@ -98,6 +98,7 @@ export function PositionBoardBody({
   revealSkip,
   onRevealSolved,
   panelExtra,
+  mediaRefresh,
 }: {
   
   header?: ReactNode;
@@ -116,6 +117,8 @@ export function PositionBoardBody({
   onRevealSolved?: () => void;
   
   panelExtra?: ReactNode;
+  
+  mediaRefresh?: () => void;
 }) {
   
   
@@ -136,7 +139,13 @@ export function PositionBoardBody({
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
       
-      video={<VideoPlayer url={videoUrlOf(position)} title={STR.video.titles.position} />}
+      video={
+        <VideoPlayer
+          source={videoSourceOf(position)}
+          title={STR.video.titles.position}
+          onRefresh={mediaRefresh}
+        />
+      }
     />
   );
 }
@@ -429,6 +438,7 @@ function PositionBoard({
   revealSkip,
   onRevealSolved,
   panelExtra,
+  mediaRefresh,
 }: {
   position: Position;
   index: number;
@@ -447,6 +457,8 @@ function PositionBoard({
   onRevealSolved?: () => void;
   
   panelExtra?: ReactNode;
+  
+  mediaRefresh?: () => void;
 }) {
   return (
     <PositionBoardBody
@@ -458,6 +470,7 @@ function PositionBoard({
       revealSkip={revealSkip}
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
+      mediaRefresh={mediaRefresh}
       header={
         <PositionBoardHeader position={position} index={index} total={total} pageMeta={pageMeta} />
       }
@@ -543,6 +556,7 @@ export function PositionPlayer({
       exit={exit}
       onRevealNext={onRevealNext}
       revealSkip={revealSkip}
+      mediaRefresh={() => void refetch()}
     />
   );
 }

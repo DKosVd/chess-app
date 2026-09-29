@@ -1,5 +1,5 @@
 ﻿import type { Idea } from '@/api/catalog';
-import { DEMO_VIDEO_URL } from './videos';
+import { demoVideo } from './videos';
 
 
 
@@ -14,7 +14,7 @@ const IDEA_F7: Idea = {
   pgn: '1... Bc5 (1... Nf6) 2. Ng5 d5',
   status: 'PUBLISHED',
   
-  videoId: DEMO_VIDEO_URL,
+  video: demoVideo(),
 };
 
 

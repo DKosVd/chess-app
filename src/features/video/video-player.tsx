@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useMediaRefresh } from '@/features/video/use-media-refresh';
+import type { VideoSource } from '@/features/video/video-source';
 import { STR } from '@/ui/strings';
 
 
@@ -28,10 +30,25 @@ function VideoPlayerFallback({ url }: { url: string }) {
 }
 
 
-function VideoPlayerBody({ url, title }: { url: string; title: string }) {
+function VideoPlayerBody({
+  source,
+  title,
+  onRefresh,
+}: {
+  source: VideoSource;
+  title: string;
+  
+  onRefresh?: () => void;
+}) {
+  const ask = useMediaRefresh(source, onRefresh);
   const [failed, setFailed] = useState(false);
 
-  if (failed) return <VideoPlayerFallback url={url} />;
+  
+  const handleError = () => {
+    if (!ask()) setFailed(true);
+  };
+
+  if (failed) return <VideoPlayerFallback url={source.url} />;
 
   
   return (
@@ -39,32 +56,55 @@ function VideoPlayerBody({ url, title }: { url: string; title: string }) {
       data-shape="video"
       className="aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3"
     >
-      <video
+      {source.frame === 'iframe' ? (
         
-        
-        aria-label={title}
-        className="h-full w-full"
-        src={url}
-        controls
-        playsInline
-        preload="metadata"
-        onError={() => setFailed(true)}
-      >
-        
-        {STR.video.unsupported}
-      </video>
+        <iframe
+          className="h-full w-full"
+          src={source.url}
+          title={title}
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          onError={handleError}
+        />
+      ) : (
+        <video
+          
+          
+          aria-label={title}
+          className="h-full w-full"
+          src={source.url}
+          controls
+          playsInline
+          preload="metadata"
+          onError={handleError}
+        >
+          
+          {STR.video.unsupported}
+        </video>
+      )}
     </div>
   );
 }
 
 
-export function VideoPlayer({ url, title }: { url: string | null; title: string }) {
-  if (!url) return null;
+export function VideoPlayer({
+  source,
+  title,
+  onRefresh,
+}: {
+  source: VideoSource | null;
+  title: string;
+  
+  onRefresh?: () => void;
+}) {
+  if (!source) return null;
 
   return (
     <section className="flex w-full max-w-2xl flex-col gap-2">
       <VideoPlayerHeader title={title} />
-      <VideoPlayerBody url={url} title={title} />
+      
+      <VideoPlayerBody key={source.url} source={source} title={title} onRefresh={onRefresh} />
     </section>
   );
 }

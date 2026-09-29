@@ -1,4 +1,5 @@
 import { request } from '@/lib/api';
+import type { MediaRef } from '@/api/media';
 
 
 
@@ -12,6 +13,8 @@ export interface CourseVariation {
   sideToMove?: string | null;
   text?: string | null;
   videoId?: string | null;
+  
+  video?: MediaRef | null;
 }
 
 
@@ -20,6 +23,8 @@ export interface CourseChapter {
   title: string;
   description?: string | null;
   videoId?: string | null;
+  
+  video?: MediaRef | null;
   coverUrl?: string | null;
   
   variationCount?: number;
@@ -33,6 +38,8 @@ export interface CourseChapterPage {
   title: string;
   description?: string | null;
   videoId?: string | null;
+  
+  video?: MediaRef | null;
   coverUrl?: string | null;
   variationCount?: number;
   items: CourseVariation[];
@@ -63,6 +70,8 @@ export interface CourseCard {
   status: string;
   
   videoId?: string | null;
+  
+  video?: MediaRef | null;
 }
 
 
@@ -113,6 +122,8 @@ export interface Idea {
   status: string;
   
   videoId?: string | null;
+  
+  video?: MediaRef | null;
 }
 
 
@@ -124,6 +135,8 @@ export interface MasterGameSummary {
   status: string;
   
   videoId?: string | null;
+  
+  video?: MediaRef | null;
 }
 
 

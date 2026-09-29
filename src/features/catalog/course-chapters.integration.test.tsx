@@ -16,7 +16,7 @@ const [firstChapter, secondChapter] = multiChapterCourse.chapters;
 if (!firstChapter || !secondChapter) throw new Error('У курса меньше двух глав');
 
 
-const courseWithoutVideo = COURSE_PAGES.find((page) => !page.videoId);
+const courseWithoutVideo = COURSE_PAGES.find((page) => !page.video);
 if (!courseWithoutVideo) throw new Error('В сидах все курсы с видео');
 
 

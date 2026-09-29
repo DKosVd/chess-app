@@ -31,6 +31,7 @@ function CatalogIdeaBody({ id }: { id: string }) {
       description={idea.idea.body}
       videoTitle={STR.video.titles.idea}
       back={<CatalogBackLink tab="ideas" />}
+      onRefresh={() => void idea.refetch()}
     />
   );
 }

@@ -77,6 +77,7 @@ export function courseChapterPageOr404(
     title: chapter.title,
     description: chapter.description ?? null,
     videoId: chapter.videoId ?? null,
+    video: chapter.video ?? null,
     coverUrl: chapter.coverUrl ?? null,
     variationCount: chapter.variations.length,
     items: chapter.variations.slice(start, start + safeSize),
