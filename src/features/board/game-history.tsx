@@ -8,6 +8,7 @@ import {
   ChevronsRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -35,18 +36,21 @@ function NavButton({
   children: ReactNode;
 }) {
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size="icon"
-      className={NAV_BUTTON}
-      aria-label={label}
-      title={hint}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
+    
+    
+    <Tooltip label={hint}>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className={NAV_BUTTON}
+        aria-label={label}
+        disabled={disabled}
+        onClick={onClick}
+      >
+        {children}
+      </Button>
+    </Tooltip>
   );
 }
 

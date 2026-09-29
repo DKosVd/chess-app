@@ -194,10 +194,10 @@ function SidebarAccount({
 }) {
   return (
     <div className="flex items-center gap-1">
+      
       <Link
         href={ROUTES.profile}
         aria-label={STR.shell.profile}
-        title={STR.shell.profile}
         className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-1.5 py-1.5 transition-colors hover:bg-surface-2"
       >
         <UserAvatar name={name} />
@@ -245,7 +245,6 @@ function AppSidebarFooterBody() {
             size="icon"
             onClick={logout}
             aria-label={STR.nav.logout}
-            title={STR.nav.logout}
             className={cn('size-8', !collapsed && 'ml-auto')}
           >
             <LogOut aria-hidden="true" />

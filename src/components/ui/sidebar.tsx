@@ -2,7 +2,7 @@ import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as SeparatorPrimitive from '@radix-ui/react-separator';
 import { Slot } from '@radix-ui/react-slot';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { Tooltip } from '@/components/ui/tooltip';
 import { PanelLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
@@ -112,11 +112,7 @@ export function SidebarProvider({
     [closeDrawer, drawerOpen, isMobile, onOpenChange, open, toggle],
   );
 
-  return (
-    <SidebarContext.Provider value={value}>
-      <TooltipPrimitive.Provider delayDuration={0}>{children}</TooltipPrimitive.Provider>
-    </SidebarContext.Provider>
-  );
+  return <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>;
 }
 
 
@@ -166,7 +162,6 @@ export function Sidebar({
                 variant="ghost"
                 size="icon"
                 aria-label={closeLabel}
-                title={closeLabel}
                 className="absolute top-2 right-2 z-10 size-8"
               >
                 <X aria-hidden="true" />
@@ -209,7 +204,6 @@ export function SidebarTrigger({ label, className }: { label: string; className?
       variant="ghost"
       size="icon"
       aria-label={label}
-      title={label}
       aria-expanded={expanded}
       onClick={toggle}
       className={cn('size-8 shrink-0', className)}
@@ -345,21 +339,11 @@ export function SidebarMenuButton({
   if (!collapsed || !tooltip) return button;
 
   return (
-    <TooltipPrimitive.Root>
-      <TooltipPrimitive.Trigger asChild>{button}</TooltipPrimitive.Trigger>
-      <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content
-          side="right"
-          sideOffset={8}
-          className="z-50 rounded-md border border-border-strong bg-surface-2 px-2 py-1 text-xs font-medium text-ink shadow-[var(--shadow-2)]"
-        >
-          {tooltip}
-        </TooltipPrimitive.Content>
-      </TooltipPrimitive.Portal>
-    </TooltipPrimitive.Root>
+    <Tooltip label={tooltip} side="right">
+      {button}
+    </Tooltip>
   );
 }
-
 
 export function SidebarSeparator({ className }: { className?: string }) {
   const { state, isMobile } = useSidebar();

@@ -2,6 +2,7 @@ import { CircleStop, Cpu, RotateCcw, Settings2, type LucideIcon } from 'lucide-r
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
+import { Tooltip } from '@/components/ui/tooltip';
 import { STR } from '@/ui/strings';
 import { EngineLines } from './engine-lines';
 import { EngineSettings } from './engine-settings';
@@ -79,12 +80,14 @@ export function EnginePanel({
       
       <div className="flex items-center gap-2">
         <Cpu aria-hidden className="size-4 shrink-0 text-ink-2" />
-        <Switch
-          checked={settings.enabled}
-          onCheckedChange={engine.setEnabled}
-          aria-label={STR.analysisEngine.title}
-          title={STR.analysisEngine.toggleHint}
-        />
+        
+        <Tooltip label={STR.analysisEngine.toggleHint}>
+          <Switch
+            checked={settings.enabled}
+            onCheckedChange={engine.setEnabled}
+            aria-label={STR.analysisEngine.title}
+          />
+        </Tooltip>
 
         <div className="ml-auto flex items-center gap-1">
           
@@ -103,7 +106,6 @@ export function EnginePanel({
                   size="icon"
                   className="size-7"
                   aria-label={STR.analysisEngine.settings}
-                  title={STR.analysisEngine.settings}
                 >
                   <Settings2 aria-hidden className="size-3.5" />
                 </Button>
