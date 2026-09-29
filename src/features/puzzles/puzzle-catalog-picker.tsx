@@ -9,7 +9,7 @@ import { usePuzzleCatalog } from './use-puzzle-catalog';
 import { usePuzzleStats } from './use-puzzle-stats';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
-import { SkeletonStatus, SkeletonTiles } from '@/components/skeletons';
+import { LoadingArea } from '@/components/ui/loader';
 
 
 const TASK_FORMS = {
@@ -76,9 +76,7 @@ export function PuzzleCatalogPicker() {
           {STR.puzzles.motifsError}
         </p>
       ) : catalog.loading ? (
-        <SkeletonStatus>
-          <SkeletonTiles count={4} />
-        </SkeletonStatus>
+        <LoadingArea />
       ) : (
         <div className="flex flex-col gap-4">
           

@@ -1,6 +1,6 @@
 import { useLocation, useRoute } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { ThemeTasksSkeleton } from '@/features/plan/theme-skeleton';
+import { LoadingArea } from '@/components/ui/loader';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { ThemeRunner, ThemeSummary } from '@/features/plan/theme-runner';
@@ -44,7 +44,7 @@ function ThemeBody({ themeId }: { themeId: string }) {
   if (theme.isLoading) {
     
     
-    return <ThemeTasksSkeleton />;
+    return <LoadingArea size="lg" className="min-h-[50dvh]" />;
   }
 
   

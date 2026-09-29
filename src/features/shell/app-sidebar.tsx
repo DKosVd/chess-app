@@ -14,7 +14,6 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { Skeleton } from '@/components/ui/skeleton';
 import type { NavChild, NavItem, NavMetrics } from '@/features/access/constants';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
@@ -222,9 +221,7 @@ function SidebarAccount({
         >
           {tier}
         </Link>
-      ) : (
-        <Skeleton className="h-5 w-11 rounded-full group-data-[state=collapsed]/sidebar:hidden" />
-      )}
+      ) : null}
     </div>
   );
 }
