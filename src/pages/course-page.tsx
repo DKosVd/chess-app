@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useRoute } from 'wouter';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
@@ -101,13 +102,13 @@ function CourseMeta({
   const parts = courseMetaParts(course);
   const badges = (
     <span className="flex flex-wrap items-center gap-2">
-      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-text">
+      <Badge variant="accent" size="sm">
         {kindLabel}
-      </span>
+      </Badge>
       {course.premium ? (
-        <span className="rounded-full bg-live-soft px-2 py-0.5 text-[11px] font-medium text-live-text">
+        <Badge variant="premium" size="sm">
           {STR.billing.planNames.LITE}
-        </span>
+        </Badge>
       ) : null}
     </span>
   );
@@ -212,15 +213,10 @@ function VariationRowItem({
         {variation.text ? <p className="text-[13px] text-ink-2">{variation.text}</p> : null}
       </div>
       <div className="flex shrink-0 items-center gap-3">
-        <span
-          className={cn(
-            'rounded-full px-2 py-0.5 text-[11px] font-medium',
-            trained ? 'bg-good-soft text-good-text' : 'bg-surface-3 text-ink-2',
-          )}
-        >
+        <Badge variant={trained ? 'success' : 'neutral'} size="sm">
           {trained ? STR.course.statusTrained : STR.course.statusNew}
           {trained && progress ? ` · ${progress.trainedCount}` : ''}
-        </span>
+        </Badge>
         <Button variant="outline" size="sm" type="button" onClick={onTrain}>
           {STR.course.train}
         </Button>

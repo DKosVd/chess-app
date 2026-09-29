@@ -1,4 +1,5 @@
 import { Link } from 'wouter';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
@@ -93,9 +94,9 @@ function CourseCardItem({ course }: { course: CourseCard }) {
         
         <div className="flex items-center gap-2">
           
-          <span className="min-w-0 truncate rounded-full border border-accent-edge bg-accent-soft px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-accent-text">
+          <Badge variant="accent" className="min-w-0 truncate">
             {kindLabel}
-          </span>
+          </Badge>
           <span className="min-w-0 truncate text-[13px] text-ink-3">{colorLabel}</span>
         </div>
         <CardTitle className={cn('mt-2', COURSE_CARD_TITLE_BOX)}>{course.title}</CardTitle>
@@ -313,9 +314,9 @@ function MasterGameCard({ game }: { game: MasterGameSummary }) {
   return (
     <Card className="flex flex-col">
       <CardHeader>
-        <span className="self-start rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-text">
+        <Badge variant="accent" size="sm" className="self-start">
           {game.theme}
-        </span>
+        </Badge>
         <CardTitle className="mt-2">{game.title}</CardTitle>
       </CardHeader>
       <CardContent className="mt-auto flex items-center justify-between gap-3">

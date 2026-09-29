@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { STR } from '@/ui/strings';
@@ -48,9 +49,9 @@ export function PuzzleCard({
           <span className="flex min-w-0 items-center justify-between gap-2">
             {hint ? <span className="min-w-0 flex-1 text-[13px] text-ink-3">{hint}</span> : null}
             {badge ? (
-              <span className="figure shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">
+              <Badge size="md" className="figure shrink-0">
                 {badge}
-              </span>
+              </Badge>
             ) : null}
             <ChevronRight
               aria-hidden="true"

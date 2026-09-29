@@ -27,6 +27,8 @@
 
   --color-gold: var(--gold);
   --color-gold-text: var(--gold-text);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-edge: var(--gold-edge);
 
   --color-live: var(--live);
   --color-live-text: var(--live-text);

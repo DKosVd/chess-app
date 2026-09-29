@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
 import { LogOut } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -64,9 +65,9 @@ function PlanCard({ tier }: { tier: string | null }) {
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-3">
         {tier ? (
-          <span className="rounded-full border border-border bg-surface-2 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-ink-2 uppercase">
+          <Badge size="lg" className="font-semibold tracking-wide uppercase">
             {tier}
-          </span>
+          </Badge>
         ) : (
           <Skeleton className="h-6 w-16 rounded-full" />
         )}

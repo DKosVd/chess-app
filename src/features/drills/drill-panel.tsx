@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
+import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DrillKind, DrillKindStats } from '@/api/drills';
 import { STR } from '@/ui/strings';
@@ -26,9 +27,9 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
         <span className="flex items-center justify-between gap-2">
           
           {stats && stats.attempted > 0 ? (
-            <span className="figure rounded-full bg-surface-3 px-2 py-0.5 text-[12px] font-medium text-ink-2">
+            <Badge size="md" className="figure">
               {stats.percentCorrect}%
-            </span>
+            </Badge>
           ) : (
             <span className="text-[12px] text-ink-3">{STR.drills.noAttempts}</span>
           )}

@@ -29,6 +29,8 @@
   
   --gold: #d4af7f;
   --gold-text: #e6c89f;
+  --gold-soft: rgba(212, 175, 127, 0.08);
+  --gold-edge: rgba(212, 175, 127, 0.35);
 
   
   --good: #22c55e;
@@ -126,6 +128,8 @@
 
   --gold: #b8915a;
   --gold-text: #7a5a2b;
+  --gold-soft: rgba(184, 145, 90, 0.08);
+  --gold-edge: rgba(184, 145, 90, 0.32);
 
   --live: #8f5c0f;
   --live-text: #88570e;

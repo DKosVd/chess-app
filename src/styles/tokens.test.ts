@@ -72,7 +72,15 @@ const REQUIRED = [
 const LAYERS = ['--bg', '--surface', '--surface-2', '--surface-3'] as const;
 
 
-const TEXT_ROLES = ['--good', '--miss', '--hint', '--info', '--live', '--accent'] as const;
+const TEXT_ROLES = [
+  '--good',
+  '--miss',
+  '--hint',
+  '--info',
+  '--live',
+  '--accent',
+  '--gold',
+] as const;
 
 
 const THEME_INDEPENDENT = new Set([
