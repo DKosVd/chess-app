@@ -8,7 +8,7 @@ export function TrainingRoomPage() {
   const params = new URLSearchParams(search);
   if (params.get('mode') === 'daily') {
     const themeId = params.get('themeId');
-    return <Redirect to={themeId ? themeHref(themeId) : ROUTES.trainPick} replace />;
+    return <Redirect to={themeId ? themeHref(themeId) : ROUTES.trainDrills} replace />;
   }
 
   return <Redirect to={ROUTES.trainDrills} replace />;

@@ -31,11 +31,16 @@ export function PromotionPicker({ color, pieces, onPick, onCancel }: PromotionPi
     >
       <div
         role="group"
-        aria-label={STR.board.promotion}
+        
+        aria-labelledby="promotion-title"
         onClick={(event) => event.stopPropagation()}
-        className="flex flex-col items-center gap-2 rounded-lg border border-border-strong bg-surface p-2"
+        className="flex flex-col items-center gap-3 rounded-xl border border-border-strong bg-surface p-3 shadow-[var(--shadow-2)] sm:p-4"
       >
-        <div className="flex gap-2">
+        
+        <p id="promotion-title" className="text-[13px] font-medium text-ink-2">
+          {STR.board.promotion}
+        </p>
+        <div className="flex gap-2 sm:gap-3">
           {PIECES.map(({ piece, label }) => {
             const key = `${color}${piece.toUpperCase()}`;
             
@@ -47,11 +52,12 @@ export function PromotionPicker({ color, pieces, onPick, onCancel }: PromotionPi
                 aria-label={label}
                 onClick={() => onPick(piece)}
                 className={cn(
-                  'grid h-11 w-11 place-items-center rounded-md bg-surface-2 text-ink',
+                  
+                  'grid h-16 w-16 place-items-center rounded-lg bg-surface-2 text-ink sm:h-20 sm:w-20',
                   'transition-colors hover:bg-surface-3 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
                 )}
               >
-                <span className="block h-8 w-8 [&_svg]:h-full [&_svg]:w-full">
+                <span className="block h-11 w-11 sm:h-14 sm:w-14 [&_svg]:h-full [&_svg]:w-full">
                   {render ? render({}) : null}
                 </span>
               </button>
@@ -61,7 +67,7 @@ export function PromotionPicker({ color, pieces, onPick, onCancel }: PromotionPi
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-3 py-1 text-[13px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+          className="rounded-md px-4 py-2 text-sm text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
         >
           {STR.board.promotionCancel}
         </button>

@@ -18,7 +18,7 @@ import { STR } from '@/ui/strings';
 export type { TreeViewerState } from '@/features/board/use-tree-viewer';
 
 
-function TreeViewerHeader({
+export function TreeViewerHeader({
   title,
   description,
   back,

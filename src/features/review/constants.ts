@@ -25,6 +25,9 @@ export const REVIEW_FILTERS: ReviewFilter[] = [
 ];
 
 
+export const REVIEW_DEFAULT_FILTER: ReviewFilter = 'ALL';
+
+
 export const REVIEW_KIND_OPTIONS: ReviewKind[] = [...REVIEW_KINDS];
 
 

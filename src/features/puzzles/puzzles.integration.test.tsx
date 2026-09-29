@@ -134,7 +134,9 @@ describe('Пазлы: хаб тренинг-рума', () => {
     
     expect(window.location.pathname).toBe('/puzzles/t-mateIn1');
     expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
-    expect(screen.getByText(/Мат в 1/)).toBeInTheDocument();
+    
+    
+    expect(screen.getByText(/№/, { selector: 'p' })).toHaveTextContent(/Мат в 1/);
   });
 
   it('старт угла уводит на отдельную страницу прогона', async () => {

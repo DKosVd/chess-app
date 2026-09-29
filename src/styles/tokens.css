@@ -36,6 +36,16 @@
   --on-miss: #2a0509;
 
   
+  --series-1: #6f9dff;
+  --series-2: #b18cff;
+  --series-3: #ff8ab5;
+  --series-4: #ffab6b;
+  --series-5: #4fd6c4;
+  --series-6: #8ede6f;
+  --series-7: #e8c15a;
+  --series-8: #a3b0c2;
+
+  
   --focus: #7ea2ff;
   --overlay: rgba(6, 8, 11, 0.72);
 
@@ -87,6 +97,15 @@
   --info: #2f5fe0;
   --on-good: #ffffff;
   --on-miss: #ffffff;
+
+  --series-1: #2563eb;
+  --series-2: #7c3aed;
+  --series-3: #db2777;
+  --series-4: #ea580c;
+  --series-5: #0d9488;
+  --series-6: #4d7c0f;
+  --series-7: #a16207;
+  --series-8: #64748b;
 
   --focus: #2f5fe0;
   --overlay: rgba(13, 17, 23, 0.48);

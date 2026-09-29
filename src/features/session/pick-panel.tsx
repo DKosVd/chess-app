@@ -19,7 +19,8 @@ function PickHeader() {
 
 function pickChipClass(isActive: boolean): string {
   return cn(
-    'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
+    
+    'inline-flex min-h-11 items-center rounded-md border px-3.5 text-sm font-medium transition-colors',
     isActive
       ? 'border-accent bg-accent text-accent-ink'
       : 'border-border-strong bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink',

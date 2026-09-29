@@ -4,7 +4,9 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import { Pager } from '@/components/ui/pager';
-import { RouteLoading } from '@/components/route-loading';
+import { SkeletonButton, SkeletonStatus, SkeletonText } from '@/components/skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
+import { CourseSkeleton } from '@/features/catalog/course-skeleton';
 import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
@@ -216,9 +218,25 @@ function VariationRowItem({
           {trained ? STR.course.statusTrained : STR.course.statusNew}
           {trained && progress ? ` · ${progress.trainedCount}` : ''}
         </span>
-        <Button size="sm" type="button" onClick={onTrain}>
+        <Button variant="outline" size="sm" type="button" onClick={onTrain}>
           {STR.course.train}
         </Button>
+      </div>
+    </li>
+  );
+}
+
+
+function VariationRowSkeleton() {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <SkeletonText textClass="text-sm font-medium" className="w-40" />
+        <SkeletonText textClass="text-[13px]" className="w-56" />
+      </div>
+      <div className="flex shrink-0 items-center gap-3">
+        <Skeleton className="h-5 w-20 rounded-full" />
+        <SkeletonButton />
       </div>
     </li>
   );
@@ -301,11 +319,20 @@ function CourseVariations({
           <VideoPlayer url={videoUrlOf(chapter)} title={STR.video.titles.chapter} />
 
           {lines.isLoading ? (
-            <RouteLoading />
+            <SkeletonStatus>
+              <ul className="flex flex-col gap-2">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <VariationRowSkeleton key={index} />
+                ))}
+              </ul>
+            </SkeletonStatus>
           ) : lines.isError ? (
             <p role="alert" className="text-sm text-miss">
               {STR.course.errorLoad}
             </p>
+          ) : lines.variations.length === 0 ? (
+            
+            <p className="text-sm text-ink-2">{STR.course.emptyVariations}</p>
           ) : (
             <ul
               aria-busy={lines.isFetching}
@@ -332,7 +359,10 @@ function CourseVariations({
             onNext={() => lines.setPage(lines.page + 1)}
           />
         </section>
-      ) : null}
+      ) : (
+        
+        <p className="text-sm text-ink-2">{STR.course.emptyChapters}</p>
+      )}
     </div>
   );
 }
@@ -358,7 +388,7 @@ function CourseBody() {
     setChapterId(null);
   }, [courseId]);
 
-  if (isLoading) return <RouteLoading />;
+  if (isLoading) return <CourseSkeleton />;
 
   if (isError) {
     return (

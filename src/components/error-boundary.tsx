@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 interface ErrorBoundaryProps {
@@ -25,14 +26,20 @@ function ErrorFallback({ onReload, compact }: { onReload: () => void; compact: b
       <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">
         {STR.errorBoundary.title}
       </h1>
-      <p className="max-w-md text-sm text-ink-2">{STR.errorBoundary.text}</p>
-      <button
-        type="button"
-        onClick={onReload}
-        className={cn(buttonVariants({ variant: 'default', size: 'sm' }))}
-      >
-        {STR.errorBoundary.reload}
-      </button>
+      <p className="max-w-md text-[15px] text-ink-2">{STR.errorBoundary.text}</p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={onReload}
+          className={cn(buttonVariants({ variant: 'default' }))}
+        >
+          {STR.errorBoundary.reload}
+        </button>
+        
+        <a href={ROUTES.home} className={cn(buttonVariants({ variant: 'ghost' }))}>
+          {STR.common.backHome}
+        </a>
+      </div>
     </div>
   );
 }

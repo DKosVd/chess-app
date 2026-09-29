@@ -1,5 +1,5 @@
 import { useRoute } from 'wouter';
-import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import { CatalogBackLink } from '@/features/catalog/catalog-back-link';
 import {
   CatalogLimitGate,
@@ -18,7 +18,7 @@ import { STR } from '@/ui/strings';
 function CatalogGameBody({ id }: { id: string }) {
   const game = useMasterGameAccess(id);
 
-  if (game.isLoading) return <RouteLoading />;
+  if (game.isLoading) return <BoardSkeleton />;
   if (game.isError) return <CatalogLoadError tab="games" onRetry={game.refetch} />;
   
   if (game.locked) return <CatalogLimitGate />;

@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
-import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
+import { ChallengeSkeleton } from '@/features/challenge/challenge-skeleton';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { GameHistoryNav } from '@/features/board/game-history';
@@ -40,6 +41,7 @@ import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
 import { pluralForm } from '@/lib/plural';
+import { SkeletonStatus, SkeletonText } from '@/components/skeletons';
 import { STR } from '@/ui/strings';
 
 
@@ -52,6 +54,19 @@ function secondsLeft(startedAt: number | null, timeLimit: number): number {
 
 function ChallengeHeader() {
   return <PageHeader title={STR.challenge.title} description={STR.challenge.lead} />;
+}
+
+
+function LeaderboardRowSkeleton() {
+  return (
+    <li className="rounded-md border border-border bg-surface px-3 py-2">
+      <span className="flex min-w-0 items-baseline gap-2">
+        <SkeletonText textClass="figure text-[13px]" className="w-4 shrink-0" />
+        <SkeletonText textClass="text-sm" className="w-32" />
+      </span>
+      <SkeletonText textClass="figure text-[13px]" className="mt-0.5 w-3/4" />
+    </li>
+  );
 }
 
 
@@ -96,7 +111,13 @@ function LeaderboardPanel({
   if (entries === undefined) {
     return (
       <LeaderboardCard>
-        <p className="text-sm text-ink-2">{STR.common.loading}</p>
+        <SkeletonStatus>
+          <ol className="flex flex-col gap-1.5">
+            {Array.from({ length: 3 }, (_, index) => (
+              <LeaderboardRowSkeleton key={index} />
+            ))}
+          </ol>
+        </SkeletonStatus>
       </LeaderboardCard>
     );
   }
@@ -184,10 +205,14 @@ function ReadyPanel({
           
           <p className="max-w-[68ch] text-sm text-ink-2">{challengeRules()}</p>
           
-          <Button type="button" size="lg" onClick={onStart} className="self-start">
-            {STR.challenge.start}
-            <ArrowRight aria-hidden="true" />
-          </Button>
+          <div className="flex flex-col items-start gap-1.5">
+            
+            <p className="text-[13px] text-ink-2">{STR.challenge.startPrice}</p>
+            <Button type="button" size="lg" onClick={onStart}>
+              {STR.challenge.start}
+              <ArrowRight aria-hidden="true" />
+            </Button>
+          </div>
         </CardContent>
       </Card>
       <LeaderboardPanel
@@ -370,6 +395,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
     moves,
     phase,
     expectedSan,
+    skip,
     squareStyles,
     makeDrop,
     selectSquare,
@@ -389,6 +415,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
 
   const solved = phase === 'solved';
   const failed = phase === 'failed';
+  const skipped = phase === 'skipped';
 
   return (
     <BoardLayout
@@ -452,8 +479,9 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               {STR.challenge.sending}
             </p>
           )}
-          
-          {!submitting ? <TaskActions exit={exit} /> : null}
+          {!submitting ? (
+            <TaskActions onSkip={phase === 'solving' ? skip : undefined} exit={exit} />
+          ) : null}
           {solved && (
             
             <p
@@ -468,6 +496,19 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               
               <p role="alert" className="font-medium text-miss">
                 {STR.challenge.wrongText}
+              </p>
+              {expectedSan && (
+                <p className="text-ink">
+                  {STR.challenge.correctMove}: <span className="font-mono">{expectedSan}</span>
+                </p>
+              )}
+            </div>
+          )}
+          
+          {skipped && (
+            <div className="flex flex-col gap-1.5 rounded-md border border-border bg-surface-2 px-3 py-2 text-sm">
+              <p role="status" className="font-medium text-ink-2">
+                {STR.challenge.skippedText}
               </p>
               {expectedSan && (
                 <p className="text-ink">
@@ -557,7 +598,7 @@ function RunningPanel({
   exit: TaskExit;
 }) {
   const puzzle = puzzles[index];
-  if (!puzzle) return <RouteLoading />;
+  if (!puzzle) return <BoardSkeleton />;
 
   return (
     
@@ -703,7 +744,7 @@ function ChallengeBody() {
   
   const result = challenge.attempt;
 
-  if (challenge.isLoading) return <RouteLoading />;
+  if (challenge.isLoading) return <ChallengeSkeleton />;
 
   
   if (challenge.notFound) {
@@ -807,7 +848,7 @@ function ChallengeBody() {
     );
   }
 
-  return <RouteLoading />;
+  return <ChallengeSkeleton />;
 }
 
 

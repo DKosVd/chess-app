@@ -1,9 +1,13 @@
 import type { PuzzleCatalogEntry } from '@/api/puzzles';
+import type { PuzzleTagRating } from '@/api/profile';
 import { puzzleRunHref, openingLabel, themeLabel, poolKey, type PuzzlePool } from './constants';
+import { categoryRatingOf } from './puzzle-ratings';
 import { PuzzleCard } from './puzzle-card';
 import { usePuzzleCatalog } from './use-puzzle-catalog';
+import { usePuzzleStats } from './use-puzzle-stats';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
+import { SkeletonStatus, SkeletonTiles } from '@/components/skeletons';
 
 
 const TASK_FORMS = {
@@ -17,11 +21,14 @@ function CatalogGroup({
   title,
   kind,
   entries,
+  tags,
   nameOf,
 }: {
   title: string;
   kind: 'theme' | 'opening';
   entries: PuzzleCatalogEntry[];
+  
+  tags: readonly PuzzleTagRating[] | undefined;
   nameOf: (token: string) => string;
 }) {
   if (entries.length === 0) return null;
@@ -32,16 +39,14 @@ function CatalogGroup({
         {entries.map((entry) => {
           const count = entry.count;
           
-          
-          const rating =
-            entry.rating != null && (entry.games ?? 0) > 0 ? String(entry.rating) : null;
+          const row = categoryRatingOf(tags, kind, entry.key);
           return (
             <PuzzleCard
               key={poolKey({ kind, token: entry.key })}
               href={puzzleRunHref({ kind, token: entry.key } as PuzzlePool)}
               label={nameOf(entry.key)}
               badge={`${count} ${pluralForm(count, TASK_FORMS)}`}
-              rating={rating}
+              rating={row ? String(row.rating) : null}
             />
           );
         })}
@@ -53,6 +58,8 @@ function CatalogGroup({
 
 export function PuzzleCatalogPicker() {
   const catalog = usePuzzleCatalog();
+  
+  const { tags } = usePuzzleStats();
 
   return (
     <section className="flex flex-col gap-3 border-t border-border pt-4">
@@ -67,9 +74,9 @@ export function PuzzleCatalogPicker() {
           {STR.puzzles.motifsError}
         </p>
       ) : catalog.loading ? (
-        <p role="status" className="text-sm text-ink-2">
-          {STR.common.loading}
-        </p>
+        <SkeletonStatus>
+          <SkeletonTiles count={4} />
+        </SkeletonStatus>
       ) : catalog.empty ? (
         <p className="text-sm text-ink-2">{STR.puzzles.motifsEmpty}</p>
       ) : (
@@ -78,12 +85,14 @@ export function PuzzleCatalogPicker() {
             title={STR.puzzles.motifsGroup}
             kind="theme"
             entries={catalog.themes}
+            tags={tags}
             nameOf={themeLabel}
           />
           <CatalogGroup
             title={STR.puzzles.openingsGroup}
             kind="opening"
             entries={catalog.openings}
+            tags={tags}
             nameOf={openingLabel}
           />
         </div>

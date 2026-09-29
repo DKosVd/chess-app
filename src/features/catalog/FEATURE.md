@@ -173,6 +173,7 @@
 | MoveTrainer: конец линии → «Линия пройдена» + возврат к вариациям | integration | `move-trainer.integration.test.tsx` |
 | Чей ход: полоса над доской в тренажёре и в просмотре дерева (пока линия/просмотр активны) | integration + unit | `move-trainer.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `turn-hint.test.tsx` |
 | Прогресс курса приходит с сервера и одинаков на карточке хаба и на странице курса | integration | `course-progress.integration.test.tsx` |
+| Витрина и тупики (не найдено) несут `h1`; спокойное «листать нечего» — `role="status"`, а не тревога | integration | `catalog-surfaces.integration.test.tsx` |
 
 ## Что не входит
 

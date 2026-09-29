@@ -1,5 +1,7 @@
 import { Link } from 'wouter';
 import { useRegisterForm } from '@/features/auth/use-register-form';
+import { PasswordField } from '@/features/auth/password-field';
+import { usePasswordReveal } from '@/features/auth/use-password-reveal';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,7 +13,7 @@ import { STR } from '@/ui/strings';
 function RegisterHeader() {
   return (
     <CardHeader>
-      <CardTitle>{STR.auth.registerTitle}</CardTitle>
+      <CardTitle as="h1">{STR.auth.registerTitle}</CardTitle>
       <CardDescription>{STR.auth.registerHint}</CardDescription>
     </CardHeader>
   );
@@ -32,9 +34,25 @@ function RegisterFooter() {
 function RegisterBody() {
   const { register, onSubmit, errors, isSubmitting, serverError, emailRules, passwordRules } =
     useRegisterForm();
+  const reveal = usePasswordReveal();
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+      
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="register-name">{STR.auth.displayNameLabel}</Label>
+        <Input
+          id="register-name"
+          type="text"
+          autoComplete="name"
+          aria-describedby="register-name-hint"
+          {...register('displayName')}
+        />
+        <p id="register-name-hint" className="text-[13px] text-ink-3">
+          {STR.auth.displayNameHint}
+        </p>
+      </div>
+
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="register-email">{STR.auth.emailLabel}</Label>
         <Input
@@ -44,35 +62,25 @@ function RegisterBody() {
           autoCapitalize="none"
           spellCheck={false}
           aria-invalid={errors.email ? true : undefined}
+          aria-describedby={errors.email ? 'register-email-error' : undefined}
           {...register('email', emailRules)}
         />
         {errors.email?.message && (
-          <p role="alert" className="text-sm text-miss">
+          <p id="register-email-error" role="alert" className="text-sm text-miss">
             {errors.email.message}
           </p>
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="register-password">{STR.auth.passwordLabel}</Label>
-        <Input
-          id="register-password"
-          type="password"
-          autoComplete="new-password"
-          aria-invalid={errors.password ? true : undefined}
-          {...register('password', passwordRules)}
-        />
-        {errors.password?.message && (
-          <p role="alert" className="text-sm text-miss">
-            {errors.password.message}
-          </p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="register-name">{STR.auth.displayNameLabel}</Label>
-        <Input id="register-name" type="text" autoComplete="name" {...register('displayName')} />
-      </div>
+      <PasswordField
+        id="register-password"
+        label={STR.auth.passwordLabel}
+        hint={STR.auth.passwordRule}
+        autoComplete="new-password"
+        error={errors.password?.message}
+        registration={register('password', passwordRules)}
+        reveal={reveal}
+      />
 
       {serverError && (
         <p role="alert" className="text-sm text-miss">
@@ -90,8 +98,8 @@ function RegisterBody() {
 
 export function RegisterPage() {
   return (
-    <div className="mx-auto flex max-w-sm flex-col py-8">
-      <Card>
+    <div className="flex w-full flex-col items-center">
+      <Card className="w-full max-w-sm">
         <RegisterHeader />
         <CardContent>
           <RegisterBody />

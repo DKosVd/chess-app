@@ -94,16 +94,16 @@ function BossStatus({ fight }: { fight: PlaygroundFight }) {
   return (
     <p role="status" className="text-[13px] text-ink-2">
       {STR.playground.thinking}
-      <span aria-hidden="true">
-        {fight.search.depth > 0 ? (
-          <>
-            {' · '}
-            <span className="figure">{STR.playground.thinkingDepth} </span>
-            <span className="figure tabular-nums text-ink">{fight.search.depth}</span>
-          </>
-        ) : null}
-        …
-      </span>
+      
+      {fight.search.depth > 0 ? (
+        <>
+          {' · '}
+          <span className="figure">
+            {STR.playground.thinkingDepth} {fight.search.depth}
+          </span>
+        </>
+      ) : null}
+      <span aria-hidden="true">…</span>
     </p>
   );
 }
@@ -119,10 +119,9 @@ function verdictText(outcome: FightOutcome): { headline: string; reason: string 
     resign: null,
   };
   if (outcome.kind === 'win') {
-    return {
-      headline: outcome.reason === 'resign' ? STR.playground.winResignText : STR.playground.winText,
-      reason: reasonOf[outcome.reason],
-    };
+    
+    
+    return { headline: STR.playground.winText, reason: reasonOf[outcome.reason] };
   }
   if (outcome.kind === 'loss') {
     return {

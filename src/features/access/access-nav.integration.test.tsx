@@ -51,9 +51,11 @@ describe('Доступ по тирам: навигация', () => {
     expect(linkCount(STR.nav.trainDrills)).toBe(0);
     await userEvent.click(group);
     expect(group).toHaveAttribute('aria-expanded', 'true');
-    for (const child of [STR.nav.trainDrills, STR.nav.trainPuzzles, STR.nav.trainPick]) {
+    for (const child of [STR.nav.trainDrills, STR.nav.trainPuzzles]) {
       expect(linkCount(child)).toBeGreaterThan(0);
     }
+    
+    expect(linkCount(STR.nav.trainPick)).toBe(0);
   });
 
   it('адрес раздела без страницы уводит в первый подраздел, а не в пустоту', async () => {

@@ -18,8 +18,9 @@ export function Meter({
   const safe = Number.isFinite(percent) ? Math.round(percent) : 0;
   const clamped = Math.min(100, Math.max(0, safe));
 
+  
   return (
-    <div className={cn('flex items-center gap-3', className)}>
+    <div data-shape="meter" className={cn('flex items-center gap-3', className)}>
       <span
         role="progressbar"
         aria-label={label}

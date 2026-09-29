@@ -4,12 +4,15 @@ import { pgnFromSans } from '@/lib/pgn';
 import type { ChallengePuzzleResult } from './constants';
 
 
+export type ChallengeVerdict = 'correct' | 'wrong' | 'skipped';
+
+
 export interface ChallengeReviewRow {
   key: string;
   number: number;
   
   puzzleId: string;
-  wrong: boolean;
+  verdict: ChallengeVerdict;
   
   playedSan: string | null;
   
@@ -29,7 +32,7 @@ export function challengeReviewRows(results: ChallengePuzzleResult[]): Challenge
       key: `${entry.number}-${entry.puzzle.puzzleId}`,
       number: entry.number,
       puzzleId: entry.puzzle.puzzleId,
-      wrong: entry.result === 'wrong',
+      verdict: entry.result,
       playedSan: entry.playedSan,
       expectedSan: entry.expectedSan,
       target: line ? { fen: entry.startFen, pgn: line } : { fen: entry.startFen },

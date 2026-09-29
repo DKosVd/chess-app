@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Meter } from '@/components/ui/meter';
 import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
-import { RouteLoading } from '@/components/route-loading';
+import { SkeletonCard, SkeletonStatus, SkeletonTiles } from '@/components/skeletons';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useAccess } from '@/features/access/use-access';
 import {
@@ -133,7 +133,9 @@ function CoursesSection() {
       </div>
 
       {firstLoad ? (
-        <RouteLoading />
+        <SkeletonStatus>
+          <SkeletonTiles count={3} />
+        </SkeletonStatus>
       ) : isError ? (
         <p role="alert" className="text-sm text-miss">
           {STR.catalog.errorLoad}
@@ -259,7 +261,9 @@ function IdeasSection() {
       </div>
 
       {today.isLoading ? (
-        <RouteLoading />
+        <SkeletonStatus>
+          <SkeletonCard lines={2} />
+        </SkeletonStatus>
       ) : today.isError ? (
         <p role="alert" className="text-sm text-miss">
           {STR.treeViewer.errorLoad}
@@ -274,7 +278,9 @@ function IdeasSection() {
         </h3>
 
         {archive.isLoading ? (
-          <RouteLoading />
+          <SkeletonStatus>
+            <SkeletonTiles count={3} />
+          </SkeletonStatus>
         ) : archive.isError ? (
           <p role="alert" className="text-sm text-miss">
             {STR.catalog.errorLoad}
@@ -334,7 +340,9 @@ function GamesSection() {
       </div>
 
       {list.isLoading ? (
-        <RouteLoading />
+        <SkeletonStatus>
+          <SkeletonTiles count={3} />
+        </SkeletonStatus>
       ) : list.isError ? (
         <p role="alert" className="text-sm text-miss">
           {STR.catalog.errorLoad}

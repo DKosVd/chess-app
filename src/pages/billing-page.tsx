@@ -15,7 +15,7 @@ function LiteFeatures() {
   return (
     <Card className="border-dashed border-border-strong">
       <CardHeader>
-        <CardTitle>{STR.billing.liteTitle}</CardTitle>
+        <CardTitle as="h2">{STR.billing.liteTitle}</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className="flex flex-col gap-2.5 text-sm text-ink-2">
@@ -54,7 +54,7 @@ function CurrentPlan({
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between gap-2">
-        <CardTitle>{STR.billing.currentPlan}</CardTitle>
+        <CardTitle as="h2">{STR.billing.currentPlan}</CardTitle>
         {isTrial && (
           <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[11px] font-semibold text-accent">
             {STR.billing.trialBadge}
@@ -63,11 +63,12 @@ function CurrentPlan({
       </CardHeader>
       <CardContent className="flex flex-col gap-1.5">
         <p className="text-xl font-semibold text-ink">{planName}</p>
-        <p className="text-sm text-ink-2">
+        
+        <p role="status" className="text-sm text-ink-2">
           <span className="font-medium text-ink">{statusTitle}</span> — {statusText}
         </p>
         {isTrial && (
-          <p className="figure mt-0.5 text-xs text-ink-3">
+          <p className="figure mt-0.5 text-[13px] text-ink-2">
             {trialDaysLeft} {STR.billing.trialDaysLeft}
           </p>
         )}
@@ -112,26 +113,21 @@ function BillingBody() {
                 disabled={busy}
               >
                 {busy
-                  ? STR.common.loading
+                  ? STR.billing.applying
                   : showConfirm
                     ? STR.billing.confirm
                     : STR.billing.startTrial}
               </Button>
-              <p className="text-xs text-ink-3">
+              
+              <p className="text-[13px] text-ink-2">
                 {showConfirm ? STR.billing.confirmLead : STR.billing.startTrialHint}
               </p>
             </div>
           ) : null}
-
-          {isPro ? (
-            <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-good/10 px-3 py-2.5">
-              <p className="text-sm font-medium text-good">{STR.billing.proTitle}</p>
-              <p className="text-xs text-ink-2">{STR.billing.proLead}</p>
-            </div>
-          ) : null}
         </div>
 
-        <LiteFeatures />
+        
+        {isPro ? null : <LiteFeatures />}
       </div>
     </div>
   );

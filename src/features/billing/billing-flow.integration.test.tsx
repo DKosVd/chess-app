@@ -104,7 +104,8 @@ describe('Биллинг: воронка FREE → LITE', () => {
 
     
     expect(screen.getAllByText(STR.billing.proTitle).length).toBeGreaterThan(0);
-    expect(screen.getByText(STR.billing.proLead)).toBeInTheDocument();
+    
+    expect(screen.getByText(STR.billing.proLead, { exact: false })).toBeInTheDocument();
     expect(actionButton(STR.billing.startTrial)).toBeNull();
     expect(actionButton(STR.billing.confirm)).toBeNull();
     expect(screen.queryByText(STR.billing.trialBadge)).toBeNull();

@@ -112,11 +112,14 @@ export function DrillStorm({
             </span>
           ) : null}
           <StormTimer startedAt={storm.startedAt} timeLimitSeconds={storm.timeLimitSeconds} />
-          <span className="figure text-xs text-good">
-            {STR.drills.correctShort}: {storm.correct}
-          </span>
-          <span className="figure text-xs text-miss">
-            {STR.drills.errorsShort}: {storm.errors}
+          
+          <span role="status" className="flex flex-wrap items-center gap-4">
+            <span className="figure text-xs text-good">
+              {STR.drills.correctShort}: {storm.correct}
+            </span>
+            <span className="figure text-xs text-miss">
+              {STR.drills.errorsShort}: {storm.errors}
+            </span>
           </span>
           
           <Button

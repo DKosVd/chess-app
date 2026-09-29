@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { ArrowRight, Lightbulb, MoveUpRight } from 'lucide-react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
-import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
@@ -74,8 +74,9 @@ export function PositionNotice({ header, text }: { header?: ReactNode; text: str
   return (
     <div className="flex flex-col gap-3">
       {header}
+      
       <p
-        role="alert"
+        role="status"
         className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-ink-2"
       >
         {text}
@@ -161,6 +162,7 @@ export function SolutionBoardBody({
   onRevealNext,
   revealSkip = true,
   hintNotice,
+  revealNotice,
   onRevealSolved,
   panelExtra,
   video,
@@ -180,6 +182,8 @@ export function SolutionBoardBody({
   revealSkip?: boolean;
   
   hintNotice?: string;
+  
+  revealNotice?: string;
   
   onRevealSolved?: () => void;
   
@@ -280,6 +284,7 @@ export function SolutionBoardBody({
           <SolutionRevealPanel
             viewer={viewer}
             exit={exit}
+            
             onSkip={revealSkip ? skip : undefined}
             onNext={onRevealNext}
             extra={panelExtra}
@@ -327,6 +332,7 @@ export function SolutionBoardBody({
                   <HintNotice text={hintUsed ? hintNotice : undefined} />
                 </div>
                 
+                {revealNotice ? <p className="text-[13px] text-ink-2">{revealNotice}</p> : null}
                 <TaskActions onSkip={skip} onReveal={reveal} exit={exit} />
               </>
             ) : solved ? (
@@ -522,7 +528,7 @@ export function PositionPlayer({
     );
   }
 
-  if (isLoading || !position) return <RouteLoading />;
+  if (isLoading || !position) return <BoardSkeleton />;
 
   return (
     <PositionBoard

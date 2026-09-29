@@ -30,20 +30,24 @@ const SIZES = {
   lg: 'text-[1.75rem]',
 } as const;
 
+
+export const FIGURE_CLASS = {
+  
+  box: 'flex flex-col gap-1',
+  value: 'figure leading-none font-semibold tracking-[-0.02em]',
+  label: 'text-[13px] text-ink-3',
+} as const;
+
+export const FIGURE_SIZE = SIZES;
+
 export function Figure({ value, label, unit, tone = 'ink', size = 'md', className }: FigureProps) {
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <span
-        className={cn(
-          'figure leading-none font-semibold tracking-[-0.02em]',
-          SIZES[size],
-          TONES[tone],
-        )}
-      >
+    <div className={cn(FIGURE_CLASS.box, className)}>
+      <span className={cn(FIGURE_CLASS.value, SIZES[size], TONES[tone])}>
         {value}
         {unit ? <span className="ml-1 text-[13px] font-medium text-ink-3">{unit}</span> : null}
       </span>
-      <span className="text-[13px] text-ink-3">{label}</span>
+      <span className={FIGURE_CLASS.label}>{label}</span>
     </div>
   );
 }

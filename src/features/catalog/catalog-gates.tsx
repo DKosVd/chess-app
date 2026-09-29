@@ -13,7 +13,8 @@ export function CatalogNotFound({ tab }: { tab: CatalogTabId }) {
   return (
     <Card className="max-w-xl border-dashed border-border-strong">
       <CardHeader>
-        <CardTitle>{STR.catalog.notFoundTitle}</CardTitle>
+        
+        <CardTitle as="h1">{STR.catalog.notFoundTitle}</CardTitle>
         <CardDescription>{STR.catalog.notFoundText}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -33,7 +34,7 @@ export function CatalogLimitGate() {
   return (
     <Card className="max-w-xl border-dashed border-border-strong">
       <CardHeader>
-        <CardTitle>{STR.catalog.gateTitle}</CardTitle>
+        <CardTitle as="h1">{STR.catalog.gateTitle}</CardTitle>
         <CardDescription>{STR.catalog.gateText}</CardDescription>
       </CardHeader>
       <CardContent>

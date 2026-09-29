@@ -14,7 +14,9 @@ import { STR } from '@/ui/strings';
 
 
 function AnalysisHeader() {
-  return <PageHeader title={STR.analysisBoard.title} description={STR.analysisBoard.lead} />;
+  return (
+    <PageHeader compact title={STR.analysisBoard.title} description={STR.analysisBoard.lead} />
+  );
 }
 
 

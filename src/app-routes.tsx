@@ -2,6 +2,7 @@ import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId } from '@/features/access/constants';
 import type { NavChildEntry } from '@/features/access/access';
 import type { ChromeKind } from '@/features/shell/chrome';
+import type { SkeletonKind } from '@/features/shell/skeletons';
 import { ROUTES } from '@/routes';
 import {
   Activity,
@@ -9,7 +10,6 @@ import {
   Dumbbell,
   Home,
   Library,
-  ListChecks,
   Puzzle,
   RotateCcw,
   Search,
@@ -31,6 +31,10 @@ export interface AppRouteEntry {
   feature?: AccessFeature;
   
   chrome?: ChromeKind;
+  
+  skeleton?: SkeletonKind;
+  
+  title?: string;
   
   nav?: {
     id: AppNavId;
@@ -114,17 +118,37 @@ const ThemePage = lazy(() => import('@/pages/theme-page').then((m) => ({ default
 
 
 export const APP_ROUTES: readonly AppRouteEntry[] = [
-  { path: ROUTES.login, Component: LoginPage, layout: 'guest' },
-  { path: ROUTES.register, Component: RegisterPage, layout: 'guest' },
+  {
+    path: ROUTES.login,
+    skeleton: 'login',
+    Component: LoginPage,
+    layout: 'guest',
+    title: STR.auth.loginTitle,
+  },
+  {
+    path: ROUTES.register,
+    skeleton: 'register',
+    Component: RegisterPage,
+    layout: 'guest',
+    title: STR.auth.registerTitle,
+  },
   {
     path: ROUTES.home,
+    skeleton: 'home',
     Component: HomePage,
     layout: 'auth',
     nav: { id: 'home', label: STR.nav.home, icon: Home },
   },
-  { path: ROUTES.onboardingFree, Component: OnboardingPage, layout: 'auth' },
+  {
+    path: ROUTES.onboardingFree,
+    skeleton: 'onboarding',
+    Component: OnboardingPage,
+    layout: 'auth',
+    title: STR.onboarding.title,
+  },
   {
     path: ROUTES.trainingRoom,
+    skeleton: 'drills',
     Component: TrainingRoomPage,
     layout: 'auth',
     feature: 'training',
@@ -148,39 +172,39 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
           icon: Puzzle,
           feature: 'puzzles',
         },
-        {
-          id: 'trainPick',
-          href: ROUTES.trainPick,
-          label: STR.nav.trainPick,
-          icon: ListChecks,
-          
-          feature: 'training',
-        },
+        
       ],
     },
   },
   {
     path: ROUTES.trainDrills,
+    skeleton: 'drills',
     Component: TrainingDrillsPage,
     layout: 'auth',
     feature: 'drills',
+    title: STR.nav.trainDrills,
   },
   {
     path: ROUTES.trainPuzzles,
+    skeleton: 'puzzles',
     Component: TrainingPuzzlesPage,
     layout: 'auth',
     feature: 'puzzles',
+    title: STR.nav.trainPuzzles,
   },
   {
     path: ROUTES.trainPick,
+    skeleton: 'pick',
     Component: TrainingPickPage,
     layout: 'auth',
     feature: 'training',
+    title: STR.nav.trainPick,
     
     chrome: 'board',
   },
   {
     path: ROUTES.analysis,
+    skeleton: 'board',
     Component: AnalysisPage,
     layout: 'auth',
     feature: 'analysis',
@@ -189,6 +213,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.playground,
+    skeleton: 'playground',
     Component: PlaygroundPage,
     layout: 'auth',
     feature: 'playground',
@@ -197,13 +222,16 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   
   {
     path: ROUTES.playgroundBoss,
+    skeleton: 'board',
     Component: PlaygroundBossPage,
     layout: 'auth',
     feature: 'playground',
     chrome: 'board',
+    title: STR.playground.title,
   },
   {
     path: ROUTES.catalog,
+    skeleton: 'catalog',
     Component: CatalogPage,
     layout: 'auth',
     feature: 'catalog',
@@ -211,6 +239,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.review,
+    skeleton: 'review',
     Component: ReviewPage,
     layout: 'auth',
     feature: 'review',
@@ -218,6 +247,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.challenge,
+    skeleton: 'challenge',
     Component: ChallengePage,
     layout: 'auth',
     feature: 'challenge',
@@ -226,6 +256,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.billing,
+    skeleton: 'billing',
     Component: BillingPage,
     layout: 'auth',
     feature: 'billing',
@@ -233,6 +264,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.stats,
+    skeleton: 'stats',
     Component: StatsPage,
     layout: 'auth',
     feature: 'stats',
@@ -242,12 +274,15 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   
   {
     path: ROUTES.profile,
+    skeleton: 'profile',
     Component: ProfilePage,
     layout: 'auth',
     feature: 'profile',
+    title: STR.profile.title,
   },
   {
     path: ROUTES.settings,
+    skeleton: 'board',
     Component: SettingsPage,
     layout: 'auth',
     feature: 'settings',
@@ -257,55 +292,77 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   },
   {
     path: ROUTES.reviewPosition,
+    skeleton: 'board',
     Component: ReviewPositionPage,
     layout: 'auth',
     feature: 'review',
     chrome: 'board',
+    title: STR.nav.review,
   },
   {
     path: ROUTES.course,
+    skeleton: 'course',
     Component: CoursePage,
     layout: 'auth',
     feature: 'catalog',
     chrome: 'board',
+    title: STR.catalog.tabTitles.course,
   },
   {
     path: ROUTES.catalogIdea,
+    skeleton: 'board',
     Component: CatalogIdeaPage,
     layout: 'auth',
     feature: 'catalog',
     
     chrome: 'board',
+    title: STR.catalog.tabTitles.idea,
   },
   {
     path: ROUTES.catalogGame,
+    skeleton: 'board',
     Component: CatalogGamePage,
     layout: 'auth',
     feature: 'catalog',
     chrome: 'board',
+    title: STR.catalog.tabTitles.game,
   },
-  { path: ROUTES.drillKind, Component: DrillKindPage, layout: 'auth', feature: 'drills' },
+  {
+    path: ROUTES.drillKind,
+    skeleton: 'drillKind',
+    Component: DrillKindPage,
+    layout: 'auth',
+    feature: 'drills',
+    title: STR.nav.trainDrills,
+  },
   {
     path: ROUTES.drillRun,
+    skeleton: 'board',
     Component: DrillRunPage,
     layout: 'auth',
     feature: 'drills',
     chrome: 'board',
+    title: STR.nav.trainDrills,
   },
   {
     path: ROUTES.puzzlesRun,
+    skeleton: 'board',
     Component: PuzzlesRunPage,
     layout: 'auth',
     feature: 'puzzles',
     chrome: 'board',
+    title: STR.nav.trainPuzzles,
   },
   
   
   {
     path: ROUTES.theme,
+    
+    skeleton: 'theme',
     Component: ThemePage,
     layout: 'auth',
     feature: 'plan',
     chrome: 'board',
+    title: STR.nav.dailyPlan,
   },
 ];

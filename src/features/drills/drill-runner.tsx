@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'wouter';
 import { useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
@@ -72,7 +72,7 @@ function DrillRunnerBody({
     [kind, navigate],
   );
 
-  if (query.isPending) return <RouteLoading />;
+  if (query.isPending) return <BoardSkeleton />;
 
   if (query.isError) {
     const empty = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
@@ -121,6 +121,7 @@ function DrillRunnerBody({
         key={`${items[0].id}:${round}`}
         item={items[0]}
         header={header}
+        exit={exit}
         onNext={() => {
           nextRound();
           void query.refetch();

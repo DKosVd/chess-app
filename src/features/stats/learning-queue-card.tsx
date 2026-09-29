@@ -1,5 +1,8 @@
 import { Link } from 'wouter';
 import type { LearningQueueItem } from '@/api/progress';
+import { SkeletonStatus, SkeletonText } from '@/components/skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
+import { LIST_ROW_WRAP } from '@/components/ui/list-row';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { reviewPositionHref } from '@/features/review/constants';
@@ -37,7 +40,7 @@ function QueueRow({ row, index }: { row: LearningQueueRow; index: number }) {
   const labelId = `queue-label-${item.positionId}`;
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+    <li className={LIST_ROW_WRAP}>
       <span className="flex min-w-0 flex-col gap-1">
         <span id={labelId} className="text-sm font-medium text-ink">
           {STR.stats.queuePosition} {index + 1}
@@ -81,6 +84,22 @@ function LearningQueueHeader() {
 }
 
 
+function QueueRowSkeleton() {
+  return (
+    <li className={LIST_ROW_WRAP}>
+      <span className="flex min-w-0 flex-col gap-1">
+        <SkeletonText textClass="text-sm font-medium" className="w-24" />
+        <SkeletonText textClass="text-xs" className="w-32" />
+      </span>
+      <span className="flex items-center gap-3">
+        <Skeleton className="h-5 w-20 rounded-full" />
+        <SkeletonText textClass="text-sm font-medium" className="w-28" />
+      </span>
+    </li>
+  );
+}
+
+
 function LearningQueueBody({ userId }: { userId?: string }) {
   const { playNowCount, waitingCount, preview, total, isLoading, isError } =
     useLearningQueue(userId);
@@ -88,7 +107,13 @@ function LearningQueueBody({ userId }: { userId?: string }) {
   if (isLoading) {
     return (
       <CardContent>
-        <p className="text-sm text-ink-2">{STR.common.loading}</p>
+        <SkeletonStatus>
+          <ul className="flex flex-col gap-2">
+            {Array.from({ length: 3 }, (_, index) => (
+              <QueueRowSkeleton key={index} />
+            ))}
+          </ul>
+        </SkeletonStatus>
       </CardContent>
     );
   }

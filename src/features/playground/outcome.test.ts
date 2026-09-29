@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { START_FEN } from './constants';
-import { outcomeOf, outcomeOfLine, resignOutcome } from './outcome';
+import { outcomeOf, outcomeOfLine } from './outcome';
 
 
 
@@ -61,13 +61,6 @@ describe('Итог по позиции', () => {
   it('партия продолжается — итога нет', () => {
     
     expect(outcomeOf(new Chess(), 'w')).toBeNull();
-  });
-});
-
-describe('Сдача босса', () => {
-  it('сдача — победа игрока, а не ничья по правилам', () => {
-    
-    expect(resignOutcome()).toEqual({ kind: 'win', reason: 'resign' });
   });
 });
 

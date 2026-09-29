@@ -1,6 +1,6 @@
 import { useLocation, useRoute } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { RouteLoading } from '@/components/route-loading';
+import { ThemeTasksSkeleton } from '@/features/plan/theme-skeleton';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { ThemeRunner, ThemeSummary } from '@/features/plan/theme-runner';
@@ -41,7 +41,11 @@ function ThemeBody({ themeId }: { themeId: string }) {
   const run = useThemeRun();
   const [, navigate] = useLocation();
 
-  if (theme.isLoading) return <RouteLoading />;
+  if (theme.isLoading) {
+    
+    
+    return <ThemeTasksSkeleton />;
+  }
 
   
   if (theme.isError || theme.missing) {
@@ -89,7 +93,7 @@ function ThemeBody({ themeId }: { themeId: string }) {
 
 export function ThemePage() {
   const [match, params] = useRoute(ROUTES.theme);
-  if (!match) return <RouteLoading />;
+  if (!match) return null;
 
   
   

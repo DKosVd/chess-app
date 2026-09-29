@@ -6,11 +6,11 @@ import { useBoardInput, type BoardInput } from '@/features/board/use-board-input
 import { useChessGame } from '@/features/board/use-chess-game';
 import type { MoveRecord } from '@/features/session/position-solver';
 import type { BossProfile } from './boss-profile';
-import { bossResigns, thinkDelayMs } from './boss-move';
+import { thinkDelayMs } from './boss-move';
 import { BOSS_THINK_MIN_MS, START_FEN, UNDO_LIMIT } from './constants';
 import { moveUciOf, resumeFightFor, snapshotOf, uciLineOf } from './fight-record';
 import { useFightStore } from './fight-store';
-import { outcomeOfLine, resignOutcome, type FightOutcome } from './outcome';
+import { outcomeOfLine, type FightOutcome } from './outcome';
 import { useBossSearch, type BossSearch } from './use-boss-search';
 
 
@@ -147,7 +147,6 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
   useEffect(() => {
     if (!bossTurn || search.status !== 'ready' || search.move === null) return;
     const uci = search.move;
-    const evaluate = search.score;
     const timer = window.setTimeout(
       () => {
         
@@ -160,10 +159,6 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
             return;
           }
           
-          if (bossResigns(evaluate)) {
-            finish(resignOutcome());
-            return;
-          }
           persist();
         });
       },

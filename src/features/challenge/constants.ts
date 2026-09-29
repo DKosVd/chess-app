@@ -20,7 +20,8 @@ export interface ChallengePuzzleResult {
   startFen: string;
   
   number: number;
-  result: 'correct' | 'wrong';
+  
+  result: 'correct' | 'wrong' | 'skipped';
   
   sans: string[];
   
@@ -58,7 +59,7 @@ export function scoreLabel(correct: number, errors: number): string {
 }
 
 
-export type ChallengeProgressState = 'correct' | 'wrong' | 'current' | 'pending';
+export type ChallengeProgressState = 'correct' | 'wrong' | 'skipped' | 'current' | 'pending';
 
 
 export interface ChallengeProgressItem {
@@ -80,14 +81,14 @@ export function challengeProgress(
 }
 
 
+const PROGRESS_WORDS: Record<ChallengeProgressState, string> = {
+  correct: STR.challenge.progressSolved,
+  wrong: STR.challenge.progressFailed,
+  skipped: STR.challenge.progressSkipped,
+  current: STR.challenge.progressCurrent,
+  pending: STR.challenge.progressPending,
+};
+
 export function progressItemLabel(number: number, state: ChallengeProgressState): string {
-  const word =
-    state === 'correct'
-      ? STR.challenge.progressSolved
-      : state === 'wrong'
-        ? STR.challenge.progressFailed
-        : state === 'current'
-          ? STR.challenge.progressCurrent
-          : STR.challenge.progressPending;
-  return `${STR.challenge.puzzle} ${number}: ${word}`;
+  return `${STR.challenge.puzzle} ${number}: ${PROGRESS_WORDS[state]}`;
 }

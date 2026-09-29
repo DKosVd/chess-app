@@ -1,9 +1,9 @@
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { cn } from '@/lib/cn';
+import { NEUTRAL_TONE_CLASS, VERDICT_TONE_CLASS } from '@/ui/tone';
 import { STR } from '@/ui/strings';
-import { VERDICT_TONE_CLASS } from '@/ui/tone';
 import type { ChallengePuzzleResult } from './constants';
-import { useChallengeReview } from './use-challenge-review';
+import { useChallengeReview, type ChallengeVerdict } from './use-challenge-review';
 
 
 
@@ -21,10 +21,17 @@ export function ChallengeReviewHeader() {
 }
 
 
-const VERDICT_CLASS = {
-  solved: VERDICT_TONE_CLASS.success,
+const VERDICT_CLASS: Record<ChallengeVerdict, string> = {
+  correct: VERDICT_TONE_CLASS.success,
   wrong: VERDICT_TONE_CLASS.danger,
-} as const;
+  skipped: NEUTRAL_TONE_CLASS,
+};
+
+const VERDICT_LABEL: Record<ChallengeVerdict, string> = {
+  correct: STR.challenge.solvedLabel,
+  wrong: STR.challenge.wrongLabel,
+  skipped: STR.challenge.skippedLabel,
+};
 
 
 function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) {
@@ -49,12 +56,12 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
           <span
             className={cn(
               'rounded-md border px-2 py-0.5 text-xs font-medium',
-              row.wrong ? VERDICT_CLASS.wrong : VERDICT_CLASS.solved,
+              VERDICT_CLASS[row.verdict],
             )}
           >
-            {row.wrong ? STR.challenge.wrongLabel : STR.challenge.solvedLabel}
+            {VERDICT_LABEL[row.verdict]}
           </span>
-          {row.wrong && (
+          {row.verdict !== 'correct' && (
             <span className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
               {row.playedSan && (
                 <span>

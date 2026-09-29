@@ -400,13 +400,14 @@ describe('Тема дня: адрес и доступ', () => {
     expect(window.location.pathname).toBe(themeHref(THEME_ID));
   });
 
-  it('адрес плана дня без темы уводит к выбору сессии, а не в пустоту', async () => {
+  it('адрес плана дня без темы уводит в дриллы, а не в пустоту', async () => {
     
     await renderApp(`${ROUTES.trainingRoom}?mode=daily`);
 
     
     
-    expect(await screen.findByRole('heading', { name: STR.training.title })).toBeInTheDocument();
+    
+    expect(await screen.findByRole('heading', { name: STR.drills.title })).toBeInTheDocument();
     expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
   });
 

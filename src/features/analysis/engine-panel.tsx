@@ -87,9 +87,11 @@ export function EnginePanel({
         />
 
         <div className="ml-auto flex items-center gap-1">
+          
           {state || depth ? (
-            <p className="figure text-[11px] text-ink-3">
-              {[state, depth].filter(Boolean).join(' · ')}
+            <p role="status" className="figure text-[11px] text-ink-3">
+              {state}
+              {depth ? <span aria-hidden="true"> · {depth}</span> : null}
             </p>
           ) : null}
           <SearchAction status={status} onStop={engine.stop} onAgain={engine.searchAgain} />

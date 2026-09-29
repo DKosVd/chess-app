@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useRoute, useSearch } from 'wouter';
-import { RouteLoading } from '@/components/route-loading';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { parseDrillFilter, parseDrillKind, parseDrillMode } from '@/features/drills/constants';
@@ -15,7 +14,7 @@ export function DrillRunPage() {
   
   const filter = useMemo(() => parseDrillFilter(search), [search]);
 
-  if (!match) return <RouteLoading />;
+  if (!match) return null;
   if (!kind) {
     return (
       <div className="py-4 sm:py-6">

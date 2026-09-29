@@ -1,11 +1,12 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
-import { RouteLoading } from '@/components/route-loading';
+import { SkeletonChart, SkeletonFigures, SkeletonStatus } from '@/components/skeletons';
 import { useAuth } from '@/features/auth/use-auth';
 import { useProgress } from '@/features/progress/use-progress';
 import { DrillRatingsCard } from '@/features/stats/drill-ratings-card';
 import { LearningQueueCard } from '@/features/stats/learning-queue-card';
+import { PuzzleRadarCard } from '@/features/stats/puzzle-radar';
 import { RatingChart, ratingPointsFrom } from '@/features/stats/rating-chart';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { STR } from '@/ui/strings';
@@ -19,7 +20,16 @@ function StatsHeader() {
 function OverviewCards({ userId }: { userId?: string }) {
   const { data, isLoading, isError } = useProgress(userId);
 
-  if (isLoading) return <RouteLoading />;
+  if (isLoading) {
+    return (
+      <SkeletonStatus>
+        <SkeletonFigures
+          count={5}
+          className="grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5"
+        />
+      </SkeletonStatus>
+    );
+  }
 
   if (isError || !data) {
     return (
@@ -49,12 +59,14 @@ function RatingCard({ userId }: { userId?: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.stats.ratingTitle}</CardTitle>
+        <CardTitle as="h2">{STR.stats.ratingTitle}</CardTitle>
         <CardDescription>{STR.stats.ratingHint}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus>
+            <SkeletonChart />
+          </SkeletonStatus>
         ) : isError || !data ? (
           <p role="alert" className="text-sm text-miss">
             {STR.stats.errorLoad}
@@ -71,19 +83,27 @@ function RatingCard({ userId }: { userId?: string }) {
 
 
 function CategoryCurvesCard({ userId }: { userId?: string }) {
-  const { data, isLoading } = useProgress(userId);
+  const { data, isLoading, isError } = useProgress(userId);
   const categories = (data?.categories ?? []).filter((c) => c.history.length >= 2);
   const labels = STR.session.categoryLabels as Record<string, string>;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.stats.categoriesTitle}</CardTitle>
+        <CardTitle as="h2">{STR.stats.categoriesTitle}</CardTitle>
         <CardDescription>{STR.stats.categoriesLead}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus className="flex flex-col gap-5">
+            <SkeletonChart />
+            <SkeletonChart />
+          </SkeletonStatus>
+        ) : isError ? (
+          
+          <p role="alert" className="text-sm text-miss">
+            {STR.stats.errorLoad}
+          </p>
         ) : categories.length === 0 ? (
           <p className="text-sm text-ink-2">{STR.stats.categoriesEmpty}</p>
         ) : (
@@ -121,6 +141,9 @@ function StatsBody() {
       <LearningQueueCard userId={userId} />
 
       <DrillRatingsCard />
+
+      
+      <PuzzleRadarCard />
 
       <CategoryCurvesCard userId={userId} />
 

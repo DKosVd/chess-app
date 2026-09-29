@@ -6,6 +6,7 @@ import { Figure } from '@/components/ui/figure';
 import { TrackedThemesCard } from '@/features/profile/tracked-themes-card';
 import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SkeletonFigure, SkeletonStatus } from '@/components/skeletons';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { useProfileScreen } from '@/features/profile/use-profile-screen';
@@ -35,7 +36,7 @@ function AccountCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.profile.identityTitle}</CardTitle>
+        <CardTitle as="h2">{STR.profile.identityTitle}</CardTitle>
         <CardDescription>{STR.profile.identityHint}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -58,7 +59,7 @@ function PlanCard({ tier }: { tier: string | null }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.profile.planTitle}</CardTitle>
+        <CardTitle as="h2">{STR.profile.planTitle}</CardTitle>
         <CardDescription>{STR.profile.planHint}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-3">
@@ -85,7 +86,7 @@ function SettingsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.profile.settingsTitle}</CardTitle>
+        <CardTitle as="h2">{STR.profile.settingsTitle}</CardTitle>
         <CardDescription>{STR.profile.settingsHint}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -117,15 +118,17 @@ function RatingCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.profile.ratingTitle}</CardTitle>
+        <CardTitle as="h2">{STR.profile.ratingTitle}</CardTitle>
         <CardDescription>{STR.profile.ratingHint}</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className="flex flex-wrap gap-x-8 gap-y-4">
-            <Skeleton className="h-10 w-24" />
-            <Skeleton className="h-10 w-24" />
-          </div>
+          <SkeletonStatus>
+            <div className="flex flex-wrap gap-x-8 gap-y-4">
+              <SkeletonFigure />
+              <SkeletonFigure />
+            </div>
+          </SkeletonStatus>
         ) : (
           <div className="flex flex-wrap gap-x-8 gap-y-4">
             <Figure value={rating ?? '—'} label={STR.profile.labels.rating} />

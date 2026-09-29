@@ -6,6 +6,9 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
+      
+      
+      data-shape="card"
       className={cn(
         'rounded-lg border border-border bg-surface text-ink shadow-[var(--shadow-1)]',
         className,
@@ -23,15 +26,22 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
 );
 CardHeader.displayName = 'CardHeader';
 
-const CardTitle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div
+const CardTitle = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<'div'> & {
+    
+    as?: React.ElementType;
+  }
+>(({ className, as: Tag = 'div', ...props }, ref) => {
+  const Comp = Tag as React.ElementType;
+  return (
+    <Comp
       ref={ref}
       className={cn('text-[15px] leading-tight font-semibold tracking-[-0.01em]', className)}
       {...props}
     />
-  ),
-);
+  );
+});
 CardTitle.displayName = 'CardTitle';
 
 const CardDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(

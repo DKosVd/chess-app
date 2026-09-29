@@ -146,7 +146,7 @@ describe('Площадка: бой с боссом', () => {
     expect(engine.analyzePosition).toHaveBeenCalledTimes(calls);
   });
 
-  it('босс сдаётся по своей же оценке', async () => {
+  it('перевес не заканчивает партию: босс не сдаётся по своей оценке', async () => {
     
     bossPlays([], { kind: 'cp', value: -900 });
     await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
@@ -156,8 +156,8 @@ describe('Площадка: бой с боссом', () => {
     await playAndWaitForBoss('e2', 'e4', 0);
 
     
-    expect(await screen.findByText(STR.playground.winResignText)).toBeInTheDocument();
-    expect(screen.getByText(STR.playground.bosses['gosha-gambit'].resign)).toBeInTheDocument();
+    expect(screen.queryByText(STR.playground.winText)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.playground.againCta })).not.toBeInTheDocument();
   });
 
   it('ход назад выключен, пока не сделан свой ход, и объясняет почему', async () => {

@@ -1,18 +1,30 @@
 import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
+import {
+  SkeletonIconButton,
+  SkeletonPositionTiles,
+  SkeletonStatus,
+  SkeletonText,
+} from '@/components/skeletons';
+import { LIST_ROW } from '@/components/ui/list-row';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
-import { RouteLoading } from '@/components/route-loading';
+import { BoardSkeleton } from '@/features/board/board-skeleton';
 import type { ReviewItem, ReviewKind, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
-import { REVIEW_FILTERS, REVIEW_KIND_OPTIONS, reviewRowTarget } from '@/features/review/constants';
+import {
+  REVIEW_DEFAULT_FILTER,
+  REVIEW_FILTERS,
+  REVIEW_KIND_OPTIONS,
+  reviewRowTarget,
+} from '@/features/review/constants';
 import { ReviewBadgeChip } from '@/features/review/review-badge-chip';
 import { reviewBadge } from '@/features/review/review-badge';
 import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
@@ -178,7 +190,12 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="group" aria-label={STR.review.title} className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label={STR.review.filtersLabel}
+        data-shape="chips"
+        className="flex flex-wrap gap-2"
+      >
         {REVIEW_FILTERS.map((filter) => (
           <button
             key={filter}
@@ -186,7 +203,8 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
             aria-pressed={panel.filter === filter}
             onClick={() => panel.setFilter(filter)}
             className={cn(
-              'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
+              
+              'inline-flex min-h-11 items-center rounded-md border px-3.5 text-sm font-medium transition-colors',
               panel.filter === filter
                 ? 'border-accent bg-accent text-accent-ink'
                 : 'border-border-strong bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink',
@@ -217,13 +235,36 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       ) : null}
 
       {panel.isLoading ? (
-        <p className="text-sm text-ink-2">{STR.common.loading}</p>
+        <SkeletonStatus>
+          <SkeletonPositionTiles action />
+        </SkeletonStatus>
       ) : panel.isError ? (
-        <p role="alert" className="text-sm text-miss">
-          {STR.review.errorLoad}
-        </p>
+        
+        <div className="flex flex-col items-start gap-2">
+          <p role="alert" className="text-sm text-miss">
+            {STR.review.errorLoad}
+          </p>
+          <Button type="button" variant="outline" size="sm" onClick={() => panel.refetch()}>
+            {STR.common.retry}
+          </Button>
+        </div>
       ) : panel.rows.length === 0 ? (
-        <p className="text-sm text-ink-2">{STR.review.empty}</p>
+        
+        panel.filter === REVIEW_DEFAULT_FILTER ? (
+          <p className="text-sm text-ink-2">{STR.review.empty}</p>
+        ) : (
+          <div className="flex flex-col items-start gap-2">
+            <p className="text-sm text-ink-2">{STR.review.emptyFiltered}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => panel.setFilter(REVIEW_DEFAULT_FILTER)}
+            >
+              {STR.review.resetFilter}
+            </Button>
+          </div>
+        )
       ) : (
         
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
@@ -295,7 +336,7 @@ function ReviewSummaryRowItem({
   onToggleFavourite: () => void;
 }) {
   return (
-    <li className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
+    <li className={LIST_ROW}>
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="truncate text-sm font-medium text-ink">{row.position.topic}</p>
         <p className="text-xs text-ink-3">{row.position.category}</p>
@@ -304,6 +345,22 @@ function ReviewSummaryRowItem({
         
         <AnalyzeButton fen={row.position.fen} />
         <FavouriteButton active={row.saved} pending={pending} onToggle={onToggleFavourite} />
+      </div>
+    </li>
+  );
+}
+
+
+function ReviewRowSkeleton() {
+  return (
+    <li className={LIST_ROW}>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <SkeletonText textClass="text-sm font-medium" className="w-40" />
+        <SkeletonText textClass="text-xs" className="w-24" />
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <SkeletonIconButton shape="text" />
+        <SkeletonIconButton />
       </div>
     </li>
   );
@@ -339,7 +396,13 @@ function ReviewSummaryPanel({
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-ink-2">{STR.common.loading}</p>
+          <SkeletonStatus>
+            <ul className="flex flex-col gap-2">
+              {Array.from({ length: 3 }, (_, index) => (
+                <ReviewRowSkeleton key={index} />
+              ))}
+            </ul>
+          </SkeletonStatus>
         ) : rows.length === 0 ? null : (
           <ul className="flex flex-col gap-2">
             {rows.map((row) => (
@@ -376,12 +439,18 @@ function ReviewBody() {
     return (
       <div className="flex flex-col gap-6">
         <ReviewHeader />
+        
+        {flow.startError ? (
+          <p role="alert" className="text-sm text-miss">
+            {flow.startError}
+          </p>
+        ) : null}
         <ReviewListPanel userId={userId} onStart={() => void flow.startReview()} />
       </div>
     );
   }
 
-  if (flow.phase === 'starting') return <RouteLoading />;
+  if (flow.phase === 'starting') return <BoardSkeleton />;
 
   if (flow.phase === 'running' && flow.session) {
     return (

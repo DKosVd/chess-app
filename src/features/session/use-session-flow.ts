@@ -7,6 +7,7 @@ import { useAuth } from '@/features/auth/use-auth';
 import { DEFAULT_SESSION_VOLUME } from '@/features/session/constants';
 import { progressKeys } from '@/features/progress/queries';
 import { reviewKeys } from '@/features/review/queries';
+import { STR } from '@/ui/strings';
 
 export type FlowPhase = 'picking' | 'starting' | 'running' | 'summary';
 
@@ -24,6 +25,8 @@ export function useSessionFlow() {
   const [phase, setPhase] = useState<FlowPhase>('picking');
   const [session, setSession] = useState<Session | null>(null);
   const [index, setIndex] = useState(0);
+  
+  const [startError, setStartError] = useState<string | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
 
   const sessionRef = useRef<Session | null>(null);
@@ -36,26 +39,39 @@ export function useSessionFlow() {
   const startTraining = useCallback(
     async (category: TrainingCategory, volume = DEFAULT_SESSION_VOLUME) => {
       setPhase('starting');
+      setStartError(null);
       attemptsRef.current = [];
-      const s = await sessionApi.startTrainingRoom(category, volume);
-      sessionRef.current = s;
-      indexRef.current = 0;
-      setSession(s);
-      setIndex(0);
-      setPhase('running');
+      try {
+        const s = await sessionApi.startTrainingRoom(category, volume);
+        sessionRef.current = s;
+        indexRef.current = 0;
+        setSession(s);
+        setIndex(0);
+        setPhase('running');
+      } catch {
+        
+        setPhase('picking');
+        setStartError(STR.session.startError);
+      }
     },
     [],
   );
 
   const startReview = useCallback(async () => {
     setPhase('starting');
+    setStartError(null);
     attemptsRef.current = [];
-    const s = await reviewApi.start();
-    sessionRef.current = s;
-    indexRef.current = 0;
-    setSession(s);
-    setIndex(0);
-    setPhase('running');
+    try {
+      const s = await reviewApi.start();
+      sessionRef.current = s;
+      indexRef.current = 0;
+      setSession(s);
+      setIndex(0);
+      setPhase('running');
+    } catch {
+      setPhase('picking');
+      setStartError(STR.session.startError);
+    }
   }, []);
 
   const complete = useCallback(async () => {
@@ -128,6 +144,8 @@ export function useSessionFlow() {
     index,
     total: session?.positionIds.length ?? 0,
     summary,
+    
+    startError,
     startTraining,
     startReview,
     onAttempt,

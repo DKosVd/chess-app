@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { Router } from 'wouter';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -27,28 +28,39 @@ describe('Авторизация: гварды маршрутов', () => {
     expect(screen.queryByRole('button', { name: STR.auth.loginSubmit })).not.toBeInTheDocument();
   });
 
-  it('пока сессия восстанавливается, показываем спиннер, а не форму', () => {
+  it('пока сессия восстанавливается, показываем скелет страницы, а не форму', async () => {
     
     useAuthStore.setState({ status: 'loading', user: null });
 
     
-    const { unmount } = render(
-      <RequireAuth>
-        <p>Приватная страница</p>
-      </RequireAuth>,
-    );
-    expect(screen.getAllByRole('status')).toHaveLength(1);
-    expect(screen.queryByText('Приватная страница')).not.toBeInTheDocument();
-    unmount();
-
     render(
-      <GuestOnly>
-        <p>Форма входа</p>
-      </GuestOnly>,
+      <Router ssrPath={ROUTES.stats}>
+        <RequireAuth>
+          <p>Приватная страница</p>
+        </RequireAuth>
+      </Router>,
     );
 
     
-    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
+    expect(screen.queryByText('Приватная страница')).not.toBeInTheDocument();
+  });
+
+  it('гостевой маршрут ждёт ту же форму, а не форму входа', async () => {
+    
+    useAuthStore.setState({ status: 'loading', user: null });
+
+    
+    render(
+      <Router ssrPath={ROUTES.login}>
+        <GuestOnly>
+          <p>Форма входа</p>
+        </GuestOnly>
+      </Router>,
+    );
+
+    
+    expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
     expect(screen.queryByText('Форма входа')).not.toBeInTheDocument();
   });
 });
