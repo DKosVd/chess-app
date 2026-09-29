@@ -77,6 +77,21 @@ function HomePageSkeleton() {
           </Card>
           
           <Card>
+            <CardHeader>
+              <SkeletonText textClass="text-[15px] leading-tight" className="w-40" />
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div key={index} className="flex items-center gap-2 px-2.5 py-2">
+                  <Skeleton className="size-4 shrink-0 rounded-sm" />
+                  <SkeletonText textClass="text-sm font-medium" className="min-w-0 flex-1" />
+                  <Skeleton className="size-4 shrink-0 rounded-sm" />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+          
+          <Card>
             <CardHeader className="flex-row items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <SkeletonText textClass="text-[15px] leading-tight" className="w-40" />

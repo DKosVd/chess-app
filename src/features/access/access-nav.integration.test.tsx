@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -14,6 +14,11 @@ import { STR } from '@/ui/strings';
 
 function linkCount(name: string): number {
   return screen.queryAllByRole('link', { name }).length;
+}
+
+
+function menuLinkCount(name: string): number {
+  return within(screen.getByRole('complementary')).queryAllByRole('link', { name }).length;
 }
 
 
@@ -48,7 +53,7 @@ describe('Доступ по тирам: навигация', () => {
     
     const group = screen.getByRole('button', { name: STR.nav.trainingRoom });
     expect(group).toHaveAttribute('aria-expanded', 'false');
-    expect(linkCount(STR.nav.trainDrills)).toBe(0);
+    expect(menuLinkCount(STR.nav.trainDrills)).toBe(0);
     await userEvent.click(group);
     expect(group).toHaveAttribute('aria-expanded', 'true');
     for (const child of [STR.nav.trainDrills, STR.nav.trainPuzzles]) {

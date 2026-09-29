@@ -16,14 +16,17 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
+import { APP_ROUTES } from '@/app-routes';
 import { themeHref } from '@/features/plan/constants';
 import { useOnboardingDone } from '@/features/onboarding/onboarding-status';
 import { budgetLabel } from '@/features/plan/budget-label';
 import { isPlanComplete } from '@/features/plan/plan-complete';
 import { useDayIndex } from '@/features/plan/use-day-index';
+import { useQuickAccess, type QuickLink } from '@/features/shell/use-quick-access';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { cn } from '@/lib/cn';
 import { longDate } from '@/lib/format-date';
+import { todayIsoDate } from '@/lib/today-iso';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
@@ -287,6 +290,38 @@ function ProgressCard({
 }
 
 
+function QuickAccessCard({ items }: { items: QuickLink[] }) {
+  if (items.length === 0) return null;
+
+  return (
+    
+    
+    <Card role="region" aria-label={STR.home.quickTitle}>
+      <CardHeader>
+        <CardTitle>{STR.home.quickTitle}</CardTitle>
+      </CardHeader>
+      <CardContent className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              
+              className="flex min-h-11 items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2"
+            >
+              <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+            </Link>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}
+
+
 function OnboardingPin() {
   return (
     <Card className="border-dashed border-border-strong">
@@ -316,11 +351,16 @@ export function HomePage() {
   const onboardingDone = useOnboardingDone(user?.id ?? '');
   const showOnboardingPin = !hasPlan && !onboardingDone;
   const { plan, progress } = useDayIndex(user?.id);
+  
+  const quickLinks = useQuickAccess(APP_ROUTES);
 
-  const date = plan.data ? longDate(plan.data.date, STR.date.months) : undefined;
+  
+  
+  
+  
+  const date = longDate(plan.data?.date ? plan.data.date : todayIsoDate(), STR.date.months);
   const budget = budgetLabel(plan.data?.timeBudget);
   const meta = [date, budget].filter(Boolean).join(' · ');
-
   return (
     <div className="flex flex-col gap-6">
       
@@ -332,6 +372,8 @@ export function HomePage() {
         <div className="flex min-w-0 flex-col gap-6">
           {hasPlan ? <PlanCard plan={plan} budget={budget} /> : <QuickTrainCard />}
           {hasPlan ? <ReviewCard progress={progress} /> : null}
+          
+          <QuickAccessCard items={quickLinks} />
           <WeeklyCard userId={user?.id} />
         </div>
         <ProgressCard progress={progress} />

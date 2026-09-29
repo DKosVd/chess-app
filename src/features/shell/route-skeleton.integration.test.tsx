@@ -22,10 +22,11 @@ describe('Ожидание по адресу', () => {
     renderWaiting(ROUTES.home);
 
     
+    
     expect(document.querySelectorAll('header').length).toBe(1);
     const left = document.querySelector('div[class*="lg:grid-cols-[minmax(0,1fr)_20rem]"]');
     expect(left).not.toBeNull();
-    expect(left?.querySelectorAll('div[class*="rounded-lg"][class*="bg-surface"]').length).toBe(4);
+    expect(left?.querySelectorAll('div[class*="rounded-lg"][class*="bg-surface"]').length).toBe(5);
     
     expect(left?.querySelector('div[class*="h-1.5"]')).not.toBeNull();
     expect(left?.querySelectorAll('span[class*="text-[1.75rem]"]').length).toBe(2);
