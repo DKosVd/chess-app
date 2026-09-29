@@ -36,7 +36,7 @@ function MenuRow({
     >
       {icon}
       <span className="min-w-0 flex-1">{label}</span>
-      {active ? <Check aria-hidden="true" className="size-4 shrink-0 text-accent" /> : null}
+      {active ? <Check aria-hidden="true" className="size-4 shrink-0 text-accent-text" /> : null}
     </button>
   );
 }

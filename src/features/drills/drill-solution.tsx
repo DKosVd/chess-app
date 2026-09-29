@@ -102,7 +102,7 @@ export function DrillSolution({
                 <span className="font-mono text-ink">
                   {move.san}
                   {isPlayed ? (
-                    <span className="ml-2 font-ui text-xs text-accent">
+                    <span className="ml-2 font-ui text-xs text-accent-text">
                       · {STR.drills.playedMark}
                     </span>
                   ) : null}

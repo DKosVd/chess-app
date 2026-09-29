@@ -94,7 +94,7 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
           strokeWidth={1.8}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-accent"
+          className="text-accent-text"
         />
 
         
@@ -103,7 +103,7 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
           cy={geom.last.y}
           r={3}
           fill="currentColor"
-          className="text-accent"
+          className="text-accent-text"
         />
         <text
           x={geom.last.x}

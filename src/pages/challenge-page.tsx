@@ -152,7 +152,7 @@ function LeaderboardPanel({
                 <span className="figure shrink-0 text-[13px] text-ink-3">{entry.rank}</span>
                 <span className="truncate">{entry.displayName}</span>
                 {isMe && (
-                  <span className="ml-auto shrink-0 text-[13px] text-accent">
+                  <span className="ml-auto shrink-0 text-[13px] text-accent-text">
                     {STR.challenge.myRow}
                   </span>
                 )}

@@ -101,7 +101,7 @@ function CourseMeta({
   const parts = courseMetaParts(course);
   const badges = (
     <span className="flex flex-wrap items-center gap-2">
-      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+      <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-text">
         {kindLabel}
       </span>
       {course.premium ? (

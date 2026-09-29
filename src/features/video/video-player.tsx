@@ -18,7 +18,7 @@ function VideoPlayerFallback({ url }: { url: string }) {
         {STR.video.error}
       </p>
       <a
-        className="text-sm text-accent underline-offset-4 hover:underline"
+        className="text-sm text-accent-text underline-offset-4 hover:underline"
         href={url}
         target="_blank"
         rel="noopener noreferrer"

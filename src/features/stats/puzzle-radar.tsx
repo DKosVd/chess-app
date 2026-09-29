@@ -44,7 +44,7 @@ function RadarChart({ geometry }: { geometry: RadarGeometry }) {
         stroke="currentColor"
         strokeWidth={1.6}
         strokeLinejoin="round"
-        className="text-accent"
+        className="text-accent-text"
       />
 
       

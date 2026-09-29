@@ -13,7 +13,7 @@ const ITEM_CLASS: Record<ChallengeProgressState, string> = {
   wrong: 'size-5 rounded-full border border-transparent bg-miss text-on-miss',
   
   skipped: 'size-5 rounded-full border border-border-strong bg-surface-3 text-ink-2',
-  current: 'size-5 rounded-full border border-accent bg-accent-soft text-accent',
+  current: 'size-5 rounded-full border border-accent bg-accent-soft text-accent-text',
   pending: 'size-1.5 rounded-full border border-transparent bg-border-strong',
 };
 

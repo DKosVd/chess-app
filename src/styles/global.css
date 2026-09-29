@@ -21,7 +21,11 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
+
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
 
   --color-live: var(--live);
 
@@ -49,6 +53,9 @@
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+
+  
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {

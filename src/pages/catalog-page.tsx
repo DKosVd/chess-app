@@ -93,7 +93,7 @@ function CourseCardItem({ course }: { course: CourseCard }) {
         
         <div className="flex items-center gap-2">
           
-          <span className="min-w-0 truncate rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-accent">
+          <span className="min-w-0 truncate rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-accent-text">
             {kindLabel}
           </span>
           <span className="min-w-0 truncate text-[13px] text-ink-3">{colorLabel}</span>
@@ -313,7 +313,7 @@ function MasterGameCard({ game }: { game: MasterGameSummary }) {
   return (
     <Card className="flex flex-col">
       <CardHeader>
-        <span className="self-start rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+        <span className="self-start rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-text">
           {game.theme}
         </span>
         <CardTitle className="mt-2">{game.title}</CardTitle>
@@ -393,7 +393,7 @@ function CatalogBody() {
           {STR.catalog.liteHint}
           <Link
             href={ROUTES.billing}
-            className="ml-1 font-medium text-accent underline-offset-2 hover:underline"
+            className="ml-1 font-medium text-accent-text underline-offset-2 hover:underline"
           >
             {STR.course.premiumGateCta}
           </Link>

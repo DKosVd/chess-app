@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 
 const TONES = {
   ink: 'text-ink',
-  accent: 'text-accent',
+  accent: 'text-accent-text',
   good: 'text-good',
   miss: 'text-miss',
   live: 'text-live',

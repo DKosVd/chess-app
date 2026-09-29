@@ -56,7 +56,7 @@ function CurrentPlan({
       <CardHeader className="flex-row items-center justify-between gap-2">
         <CardTitle as="h2">{STR.billing.currentPlan}</CardTitle>
         {isTrial && (
-          <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[11px] font-semibold text-accent">
+          <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[11px] font-semibold text-accent-text">
             {STR.billing.trialBadge}
           </span>
         )}

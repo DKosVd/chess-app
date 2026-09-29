@@ -56,7 +56,7 @@ function QueueRow({ row, index }: { row: LearningQueueRow; index: number }) {
         <Link
           href={reviewPositionHref(item.positionId)}
           aria-labelledby={labelId}
-          className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+          className="text-sm font-medium text-accent-text underline-offset-4 hover:underline"
         >
           {STR.stats.queueOpen}
         </Link>
@@ -75,7 +75,7 @@ function LearningQueueHeader() {
       </div>
       <Link
         href={ROUTES.review}
-        className="shrink-0 text-sm font-medium text-accent underline-offset-4 hover:underline"
+        className="shrink-0 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
       >
         {STR.review.title}
       </Link>
