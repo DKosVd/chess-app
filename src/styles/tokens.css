@@ -51,7 +51,7 @@
   --series-8: #a3b0c2;
 
   
-  --focus: #7fb0ff;
+  --focus: var(--accent-text);
   --overlay: rgba(3, 8, 16, 0.72);
 
   
@@ -128,7 +128,7 @@
   --series-7: #a16207;
   --series-8: #64748b;
 
-  --focus: #2563eb;
+  --focus: var(--accent-text);
   --overlay: rgba(15, 23, 42, 0.48);
 
   --shadow-1: 0 4px 12px rgba(15, 23, 42, 0.06);

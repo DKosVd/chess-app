@@ -41,7 +41,7 @@ export const CELL_PALETTES: Record<CellPaletteId, { light: string; dark: string 
 
 
 export const ACCENTS: Record<AccentId, string> = {
-  blue: '79, 124, 255',
+  blue: '37, 99, 235',
   green: '15, 158, 106',
   amber: '224, 162, 74',
   violet: '167, 108, 240',

@@ -31,7 +31,7 @@ export function PuzzlesSkeleton() {
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
                 {Array.from({ length: 2 }, (_, index) => (
                   <li key={index} className="min-w-0">
-                    <div className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-1)]">
+                    <div className="flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-1)]">
                       
                       <div
                         aria-hidden="true"

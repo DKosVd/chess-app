@@ -33,7 +33,7 @@ export function PuzzleCard({
         ]
           .filter(Boolean)
           .join(', ')}
-        className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-1)] transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none"
+        className="group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-1)] transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none"
       >
         <span aria-hidden="true" className="h-14 w-full border-b border-border bg-surface-2" />
         <span className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
