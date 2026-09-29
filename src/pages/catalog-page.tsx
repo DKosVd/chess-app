@@ -1,4 +1,5 @@
 import { Link } from 'wouter';
+import { Segmented } from '@/components/ui/segmented';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,30 +53,15 @@ function CatalogTabBar({
   active: CatalogTabId;
   onChange: (tab: CatalogTabId) => void;
 }) {
+  
+  
   return (
-    <div
-      role="tablist"
-      aria-label={STR.catalog.tabsAria}
-      className="flex w-fit flex-wrap gap-1 rounded-lg border border-border bg-surface-2 p-1"
-    >
-      {CATALOG_TABS.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          role="tab"
-          aria-selected={active === tab.id}
-          onClick={() => onChange(tab.id)}
-          className={cn(
-            'rounded-md px-4 py-1.5 text-sm font-medium transition-colors',
-            active === tab.id
-              ? 'bg-surface text-ink shadow-[var(--shadow-1)]'
-              : 'text-ink-2 hover:text-ink',
-          )}
-        >
-          {tab.label}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label={STR.catalog.tabsAria}
+      value={active}
+      onChange={onChange}
+      options={CATALOG_TABS.map((tab) => ({ value: tab.id, label: tab.label }))}
+    />
   );
 }
 
