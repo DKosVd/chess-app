@@ -4,8 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
-import { BoardSkeleton } from '@/features/board/board-skeleton';
-import { ChallengeSkeleton } from '@/features/challenge/challenge-skeleton';
+import { AreaLoader } from '@/components/ui/loader';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { GameHistoryNav } from '@/features/board/game-history';
@@ -581,7 +580,7 @@ function RunningPanel({
   exit: TaskExit;
 }) {
   const puzzle = puzzles[index];
-  if (!puzzle) return <BoardSkeleton />;
+  if (!puzzle) return <AreaLoader />;
 
   return (
     
@@ -737,7 +736,7 @@ function ChallengeBody() {
   
   const result = challenge.attempt;
 
-  if (challenge.isLoading) return <ChallengeSkeleton />;
+  if (challenge.isLoading) return <AreaLoader />;
 
   
   if (challenge.notFound) {
@@ -842,7 +841,7 @@ function ChallengeBody() {
     );
   }
 
-  return <ChallengeSkeleton />;
+  return <AreaLoader />;
 }
 
 

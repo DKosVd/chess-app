@@ -9,7 +9,7 @@ import { LoadingArea } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
 import { Select } from '@/components/ui/select';
-import { BoardSkeleton } from '@/features/board/board-skeleton';
+import { AreaLoader } from '@/components/ui/loader';
 import type { ReviewItem, ReviewKind, ReviewStatus } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
@@ -425,7 +425,7 @@ function ReviewBody() {
     );
   }
 
-  if (flow.phase === 'starting') return <BoardSkeleton />;
+  if (flow.phase === 'starting') return <AreaLoader />;
 
   if (flow.phase === 'running' && flow.session) {
     return (

@@ -1,5 +1,5 @@
 import { useRoute } from 'wouter';
-import { BoardSkeleton } from '@/features/board/board-skeleton';
+import { AreaLoader } from '@/components/ui/loader';
 import { ROUTES } from '@/routes';
 import {
   DEFAULT_PUZZLE_POOL,
@@ -25,7 +25,7 @@ function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {
     run.card?.ratingTag,
   );
 
-  if (run.loading) return <BoardSkeleton />;
+  if (run.loading) return <AreaLoader />;
 
   
   if (run.error || !run.card) {

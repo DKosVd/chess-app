@@ -45,3 +45,8 @@ export function LoadingArea({
     </div>
   );
 }
+
+
+export function AreaLoader() {
+  return <LoadingArea size="lg" className="min-h-[50dvh]" />;
+}

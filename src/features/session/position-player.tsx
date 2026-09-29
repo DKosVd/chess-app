@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { ArrowRight, Lightbulb, MoveUpRight } from 'lucide-react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
-import { BoardSkeleton } from '@/features/board/board-skeleton';
+import { AreaLoader } from '@/components/ui/loader';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
@@ -542,7 +542,7 @@ export function PositionPlayer({
     );
   }
 
-  if (isLoading || !position) return <BoardSkeleton />;
+  if (isLoading || !position) return <AreaLoader />;
 
   return (
     <PositionBoard
