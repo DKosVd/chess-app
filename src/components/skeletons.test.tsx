@@ -119,21 +119,21 @@ describe('Заглушки: один в один с настоящим блок�
     const chips = render(<SkeletonChips count={2} />);
 
     
-    expect(button.container.firstElementChild?.className).toContain('h-8');
+    expect(button.container.firstElementChild?.className).toContain('h-control-sm');
     expect(icon.container.firstElementChild?.className).toContain('size-8');
     const meterClass = meter.container.firstElementChild?.firstElementChild?.className ?? '';
     expect(meterClass).toContain('h-1.5');
     expect(chips.container.firstElementChild?.firstElementChild?.className).toContain('min-h-11');
   });
 
-  it('кнопка берёт высоту там же, где её берёт `Button`: h-8 у sm, h-10 у default', () => {
+  it('кнопка берёт высоту там же, где её берёт `Button`: шкала 40/44/48 из токенов', () => {
     
     const main = render(<SkeletonButton size="default" />);
     const secondary = render(<SkeletonButton size="sm" />);
 
     
-    expect(main.container.firstElementChild?.className).toContain('h-10');
-    expect(secondary.container.firstElementChild?.className).toContain('h-8');
+    expect(main.container.firstElementChild?.className).toContain('h-control-md');
+    expect(secondary.container.firstElementChild?.className).toContain('h-control-sm');
   });
 
   it('чипы принимают вид своей поверхности, а плитки — номер задачи', () => {

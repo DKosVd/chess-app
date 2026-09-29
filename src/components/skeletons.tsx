@@ -169,7 +169,7 @@ export function SkeletonIconButton({
 }
 
 
-const BUTTON_SIZE = { sm: 'h-8', default: 'h-10', lg: 'h-11' } as const;
+const BUTTON_SIZE = { sm: 'h-control-sm', default: 'h-control-md', lg: 'h-control-lg' } as const;
 
 
 export function SkeletonButton({

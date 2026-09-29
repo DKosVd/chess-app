@@ -60,7 +60,7 @@ describe('Ожидание сетки курсов', () => {
     for (const card of cards) {
       expect(card.lastElementChild?.className).toContain('mt-auto');
       expect(card.querySelector('[data-shape="meter"]')).not.toBeNull();
-      expect(card.querySelector('div[class*="w-full"][class*="h-8"]')).not.toBeNull();
+      expect(card.querySelector('div[class*="w-full"][class*="h-control-sm"]')).not.toBeNull();
     }
   });
 });

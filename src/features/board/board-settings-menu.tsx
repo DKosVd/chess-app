@@ -31,7 +31,7 @@ function MenuRow({
       title={hint}
       className={cn(
         'flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-ink transition-colors',
-        'hover:bg-surface-3 focus-visible:bg-surface-3 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
+        'hover:bg-surface-3 focus-visible:bg-surface-3',
       )}
     >
       {icon}

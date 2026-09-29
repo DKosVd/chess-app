@@ -6,6 +6,9 @@ const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md',
     'text-sm font-medium transition-colors',
+    
+    
+    'motion-safe:active:scale-[0.98]',
     'disabled:pointer-events-none disabled:opacity-50',
     '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   ].join(' '),
@@ -24,10 +27,12 @@ const buttonVariants = cva(
         success: 'bg-good text-on-good hover:opacity-90',
       },
       size: {
-        default: 'h-10 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-[13px]',
-        lg: 'h-11 rounded-md px-5 text-[15px]',
-        icon: 'h-10 w-10',
+        
+        
+        default: 'h-control-md px-4 py-2',
+        sm: 'h-control-sm rounded-md px-3 text-[13px]',
+        lg: 'h-control-lg rounded-md px-5 text-[15px]',
+        icon: 'size-control-md',
       },
     },
     defaultVariants: {

@@ -163,11 +163,7 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
     <li className="min-w-0">
       <Card className="relative overflow-hidden border-border transition-colors hover:border-border-strong hover:bg-surface-2">
         {target ? (
-          <Link
-            href={target.href}
-            aria-label={`${target.label}: ${item.topic}`}
-            className="block focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none"
-          >
+          <Link href={target.href} aria-label={`${target.label}: ${item.topic}`} className="block">
             {body}
           </Link>
         ) : (
@@ -224,7 +220,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
           <select
             value={panel.kind ?? ''}
             onChange={(event) => panel.setKind((event.target.value || null) as ReviewKind | null)}
-            className="rounded-md border border-border-strong bg-surface px-2 py-1.5 text-sm text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+            className="rounded-md border border-border-strong bg-surface px-2 py-1.5 text-sm text-ink"
           >
             <option value="">{STR.review.kindAll}</option>
             {REVIEW_KIND_OPTIONS.map((kind) => (

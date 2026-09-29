@@ -55,6 +55,11 @@
   --radius-lg: var(--radius-lg);
 
   
+  --spacing-control-sm: var(--control-sm);
+  --spacing-control-md: var(--control-md);
+  --spacing-control-lg: var(--control-lg);
+
+  
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -121,6 +126,20 @@
 }
 
 @layer utilities {
+  
+  .hit-target {
+    position: relative;
+  }
+
+  .hit-target::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(var(--hit-min), 100%);
+    height: max(var(--hit-min), 100%);
+    transform: translate(-50%, -50%);
+  }
   
   .figure {
     font-variant-numeric: tabular-nums;

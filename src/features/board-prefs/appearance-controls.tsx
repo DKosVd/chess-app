@@ -25,7 +25,7 @@ export interface PreviewCells {
 
 function optionClass(selected: boolean, extra = ''): string {
   return cn(
-    'relative cursor-pointer rounded-md border transition-colors focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
+    'relative cursor-pointer rounded-md border transition-colors',
     extra,
     selected
       ? 'border-accent ring-2 ring-accent'

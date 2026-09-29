@@ -29,7 +29,7 @@ export function BoardResizeHandle({
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
       onDoubleClick={onDoubleClick}
-      className="absolute -right-2 -bottom-2 flex size-7 cursor-nwse-resize touch-none items-center justify-center rounded-md border border-border bg-surface text-ink-3 transition-colors hover:text-ink-2 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+      className="hit-target absolute -right-2 -bottom-2 flex size-7 cursor-nwse-resize touch-none items-center justify-center rounded-md border border-border bg-surface text-ink-3 transition-colors hover:text-ink-2"
     >
       <MoveDiagonal2 aria-hidden="true" className="size-4" />
     </div>

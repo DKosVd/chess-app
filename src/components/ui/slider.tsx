@@ -28,8 +28,9 @@ const Slider = ({
       aria-valuetext={ariaValueText}
       className={cn(
         'relative block h-4 w-4 rounded-full border border-border-strong bg-ink',
-        'before:absolute before:-inset-2 before:content-[""]',
-        'focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
+        
+        
+        'hit-target',
         'disabled:pointer-events-none',
       )}
     />

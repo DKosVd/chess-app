@@ -15,7 +15,7 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
         href={drillKindHref(kind)}
         onClick={resetDrillSettings}
         aria-label={STR.drills.kinds[kind]}
-        className="group flex h-full min-w-0 flex-col gap-3 p-4 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none"
+        className="group flex h-full min-w-0 flex-col gap-3 p-4"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
