@@ -3,7 +3,6 @@ import { matchRoute, useLocation, useRouter } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import {
   SkeletonButton,
-  SkeletonChips,
   SkeletonFigure,
   SkeletonFigures,
   SkeletonMeter,
@@ -162,34 +161,6 @@ function CatalogPageSkeleton() {
 }
 
 
-function PickPageSkeleton() {
-  return (
-    <SkeletonStatus className="flex flex-col gap-6">
-      <SkeletonPageHeader />
-      <div className="max-w-4xl">
-        <Card>
-          <CardHeader>
-            <SkeletonText textClass="text-[15px] leading-tight" className="w-40" />
-            <SkeletonText textClass="text-[13px]" className="w-72 max-w-full" />
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col gap-5">
-              {Array.from({ length: 2 }, (_, index) => (
-                <div key={index} className="flex flex-col gap-2">
-                  <SkeletonText textClass="text-[13px] font-medium" className="mb-2 w-28" />
-                  <SkeletonChips count={index === 0 ? 5 : 3} itemClass="min-h-11 w-24 rounded-md" />
-                </div>
-              ))}
-              <SkeletonButton size="default" className="self-start" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </SkeletonStatus>
-  );
-}
-
-
 const SHAPES: Record<SkeletonKind, () => React.JSX.Element> = {
   board: BoardSkeleton,
   home: HomePageSkeleton,
@@ -199,7 +170,6 @@ const SHAPES: Record<SkeletonKind, () => React.JSX.Element> = {
   stats: StatsPageSkeleton,
   course: CourseSkeleton,
   theme: ThemeTasksSkeleton,
-  pick: PickPageSkeleton,
   challenge: ChallengeSkeleton,
   playground: PlaygroundSkeleton,
   drills: DrillsHubSkeleton,

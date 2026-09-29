@@ -86,13 +86,6 @@ const PAIRS: Pair[] = [
     component: 'ThemePage',
   },
   {
-    name: 'выбор сессии',
-    mode: 'board',
-    route: ROUTES.trainPick,
-    load: () => import('@/pages/training-pick-page'),
-    component: 'TrainingPickPage',
-  },
-  {
     name: 'витрина дриллов',
     route: ROUTES.trainDrills,
     load: () => import('@/pages/training-drills-page'),

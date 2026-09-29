@@ -42,8 +42,7 @@ describe('Форма ожидания страницы', () => {
     
     
     
-    
-    const exceptions: string[] = [ROUTES.challenge, ROUTES.trainPick, ROUTES.course, ROUTES.theme];
+    const exceptions: string[] = [ROUTES.challenge, ROUTES.course, ROUTES.theme];
     const boards = APP_ROUTES.filter(
       (entry) => entry.chrome === 'board' && !exceptions.includes(entry.path),
     );
@@ -54,7 +53,6 @@ describe('Форма ожидания страницы', () => {
     
     const shapeOf = (path: string) => APP_ROUTES.find((entry) => entry.path === path)?.skeleton;
     expect(shapeOf(ROUTES.challenge)).toBe('challenge');
-    expect(shapeOf(ROUTES.trainPick)).toBe('pick');
     expect(shapeOf(ROUTES.course)).toBe('course');
     expect(shapeOf(ROUTES.theme)).toBe('theme');
   });

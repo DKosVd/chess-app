@@ -2,9 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { sessionApi } from '@/api/session';
 import { reviewApi } from '@/api/review';
-import type { Session, SessionAttempt, TrainingCategory } from '@/api/session';
+import type { Session, SessionAttempt } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
-import { DEFAULT_SESSION_VOLUME } from '@/features/session/constants';
 import { progressKeys } from '@/features/progress/queries';
 import { reviewKeys } from '@/features/review/queries';
 import { STR } from '@/ui/strings';
@@ -35,27 +34,6 @@ export function useSessionFlow() {
 
   const userIdRef = useRef(user?.id);
   userIdRef.current = user?.id;
-
-  const startTraining = useCallback(
-    async (category: TrainingCategory, volume = DEFAULT_SESSION_VOLUME) => {
-      setPhase('starting');
-      setStartError(null);
-      attemptsRef.current = [];
-      try {
-        const s = await sessionApi.startTrainingRoom(category, volume);
-        sessionRef.current = s;
-        indexRef.current = 0;
-        setSession(s);
-        setIndex(0);
-        setPhase('running');
-      } catch {
-        
-        setPhase('picking');
-        setStartError(STR.session.startError);
-      }
-    },
-    [],
-  );
 
   const startReview = useCallback(async () => {
     setPhase('starting');
@@ -146,7 +124,6 @@ export function useSessionFlow() {
     summary,
     
     startError,
-    startTraining,
     startReview,
     onAttempt,
     advance,

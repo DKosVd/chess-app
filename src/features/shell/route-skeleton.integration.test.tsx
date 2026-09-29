@@ -83,16 +83,6 @@ describe('Ожидание по адресу', () => {
     expect(document.querySelector('[data-shape="nav"]')).not.toBeNull();
   });
 
-  it('выбор сессии ждёт карточкой выбора, а не доской', () => {
-    
-    renderWaiting(ROUTES.trainPick);
-
-    
-    expect(document.querySelector('header')).not.toBeNull();
-    expect(document.querySelectorAll('div[class*="min-h-11"]').length).toBeGreaterThan(4);
-    expect(document.querySelector('[data-board-skeleton]')).toBeNull();
-  });
-
   it('курс ждёт своей страницей: возврат, шапка, видео и строки линий', () => {
     
     renderWaiting(ROUTES.course);

@@ -8,7 +8,6 @@ export const ROUTES = {
   
   trainDrills: '/training-room/drills',
   trainPuzzles: '/training-room/puzzles',
-  trainPick: '/training-room/pick',
   
   analysis: '/analysis',
   drillKind: '/drills/:kind',

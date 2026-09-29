@@ -9,7 +9,7 @@ const TIERS: readonly Tier[] = ['FREE', 'LITE', 'PRO'];
 const ACTIVE: Subs = { active: true, plan: null };
 
 
-const PAID_ONLY = ['review', 'challenge', 'plan', 'trainingCategories', 'premiumCourse'] as const;
+const PAID_ONLY = ['review', 'challenge', 'plan', 'premiumCourse'] as const;
 
 describe('Доступ: карта прав', () => {
   it('платные фичи открыты LITE и PRO, закрыты FREE (и неизвестному тиру)', () => {

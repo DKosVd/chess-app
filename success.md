@@ -31,7 +31,6 @@ auth-store тира нет и не должно быть. Смена тира в
 | Возможность | FREE | LITE | PRO | Где это видно |
 |---|---|---|---|---|
 | Главная | быстрый тренинг + прогресс/стрик + недельный отчёт + pin онбординга | daily plan (хаб) + карточка «Ревью» | то же | `pages/home-page.tsx` (`isLite ? <PlanCard/> : <QuickTrainCard/>`) |
-| Тренинг-рум: категории | только `TACTICS`, `ENDGAME` | все: `TACTICS`, `CALCULATION`, `STRATEGY`, `DEFENSE`, `ENDGAME` | все | `pages/training-room-page.tsx` (`FREE_TRAINING_CATEGORIES`) |
 | Дриллы (INTUITION / QUIET / EVAL / GUESS) | доступны | доступны | доступны | ограничения по тиру нет — проверок в коде нет |
 | Пазлы (углы `mix` / `endgame`, рейтинг пазлов) | доступны | доступны | доступны | `features/access/constants.ts` (`ACCESS.puzzles`), блок в хабе тренинг-рума |
 | Ревью (due-позиции, фильтры, избранное) | **нет пункта в меню**, по прямой ссылке — мягкий гейт «Полный разбор — на LITE» | полный доступ | полный доступ | `features/access/constants.ts` (`FEATURE_ACCESS.review`), `features/review/review-lite-gate.tsx` |

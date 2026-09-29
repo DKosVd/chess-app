@@ -3,24 +3,12 @@ import type { SessionAttempt } from '@/api/session';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { DEMO_POSITIONS } from '@/mocks/data/positions';
-import {
-  completeSession,
-  createSession,
-  demoPositionOr404,
-  startTrainingRoomSession,
-} from '@/mocks/state/sessions';
+import { completeSession, createSession, demoPositionOr404 } from '@/mocks/state/sessions';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
 
 export const sessionHandlers = [
-  http.post('/api/v1/training-room', async ({ request }) => {
-    const userId = userIdFromBearer(request);
-    if (!userId) return UNAUTHORIZED();
-    
-    return HttpResponse.json(startTrainingRoomSession(userId));
-  }),
-
   http.post('/api/v1/sessions', async ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();

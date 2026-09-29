@@ -23,7 +23,6 @@ export const ACCESS = {
   billing: ALL_TIERS,
   
   plan: PAID_TIERS,
-  trainingCategories: PAID_TIERS,
   premiumCourse: PAID_TIERS,
   
   puzzles: ALL_TIERS,
@@ -49,7 +48,6 @@ export type AppNavId =
   | 'training'
   | 'trainDrills'
   | 'trainPuzzles'
-  | 'trainPick'
   | 'analysis'
   | 'catalog'
   | 'review'

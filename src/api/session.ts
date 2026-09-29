@@ -10,9 +10,6 @@ export type PositionResult =
   | 'SKIPPED';
 
 
-export type TrainingCategory = 'TACTICS' | 'CALCULATION' | 'STRATEGY' | 'DEFENSE' | 'ENDGAME';
-
-
 export type { SolutionNode, SolutionTree } from '@/features/board/solution';
 
 
@@ -69,14 +66,6 @@ export interface SessionAttempt {
 
 
 export const sessionApi = {
-  
-  async startTrainingRoom(category: TrainingCategory, volume = 10): Promise<Session> {
-    return request<Session>('/training-room', {
-      method: 'POST',
-      body: { category, volume },
-    });
-  },
-
   
   async getPosition(id: string): Promise<Position> {
     return request<Position>(`/positions/${id}`);

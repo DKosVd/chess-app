@@ -17,8 +17,6 @@ export const SKELETON_KINDS = [
   
   'theme',
   
-  'pick',
-  
   'challenge',
   
   'playground',

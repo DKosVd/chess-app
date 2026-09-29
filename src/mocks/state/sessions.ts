@@ -1,7 +1,7 @@
 import type { Position, Session, SessionAttempt, SessionType } from '@/api/session';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
-import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
+import { DEMO_POSITIONS } from '@/mocks/data/positions';
 import { uuid } from '@/mocks/uuid';
 import { applySessionToProgress } from './progress';
 
@@ -44,10 +44,6 @@ export function createSession(userId: string, type: SessionType, positionIds: st
   const session = newSession(type, positionIds);
   sessions.set(session.id, { session, userId });
   return session;
-}
-
-export function startTrainingRoomSession(userId: string): Session {
-  return createSession(userId, 'TRAINING_ROOM', DEMO_POSITION_IDS);
 }
 
 export function findSession(sessionId: string): Session {

@@ -21,7 +21,7 @@ const NEXT = STR.session.next;
 const SOLVED = STR.session.solvedText;
 const SKIPPED = STR.session.skippedText;
 
-const EXIT = STR.session.exit;
+const EXIT = STR.review.exit;
 const FIRST_POSITION = 'Ферзевый мат';
 const SECOND_POSITION = 'Первый ход';
 
@@ -29,15 +29,15 @@ const SECOND_POSITION = 'Первый ход';
 async function startSession(
   positionIds: string[] = [DEMO_POSITION_IDS[0] as string, DEMO_POSITION_IDS[1] as string],
 ) {
-  const session = createSession(PERSONAS.lite.userId, 'TRAINING_ROOM', positionIds);
-  server.use(http.post('/api/v1/training-room', () => HttpResponse.json(session)));
+  const session = createSession(PERSONAS.lite.userId, 'REVIEW', positionIds);
+  server.use(http.post('/api/v1/review/start', () => HttpResponse.json(session)));
 
   const user = userEvent.setup();
-  await renderApp(ROUTES.trainPick);
-  await screen.findByText(STR.session.pickTitle);
-  await user.click(screen.getByRole('button', { name: STR.session.categoryLabels.TACTICS }));
-  await user.click(screen.getByRole('button', { name: STR.session.start }));
-  await waitFor(() => expect(screen.queryByText(STR.session.pickTitle)).not.toBeInTheDocument());
+  await renderApp(ROUTES.review);
+  await user.click(await screen.findByRole('button', { name: new RegExp(STR.review.startReview) }));
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: new RegExp(STR.review.startReview) })).toBeNull(),
+  );
   return user;
 }
 
@@ -72,7 +72,7 @@ describe('Сессия: решение позиций', () => {
     const meta = document.querySelector<HTMLElement>('[data-play-meta]');
     expect(meta).not.toBeNull();
     expect(meta).toContainElement(
-      screen.getByRole('heading', { name: STR.training.title, level: 1 }),
+      screen.getByRole('heading', { name: STR.review.title, level: 1 }),
     );
   });
 
@@ -225,7 +225,7 @@ describe('Сессия: решение позиций', () => {
     await user.click(await screen.findByRole('button', { name: SKIP }));
 
     
-    expect(await screen.findByText(STR.session.summaryTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.review.summaryTitle)).toBeInTheDocument();
     const block = (label: string) => {
       const element = screen.getByText(label).closest('div');
       if (!element) throw new Error(`Блок итога «${label}» не найден`);
@@ -264,7 +264,7 @@ describe('Сессия: решение позиций', () => {
     }
   });
 
-  it('выход из сессии: сразу к выбору и ноль запросов на сервер', async () => {
+  it('выход из сессии: сразу к списку пересмотра и ноль запросов на сервер', async () => {
     
     const attempts = captureAttempts();
     const user = await startSession();
@@ -275,7 +275,9 @@ describe('Сессия: решение позиций', () => {
 
     
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(await screen.findByText(STR.session.pickTitle)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: new RegExp(STR.review.startReview) }),
+    ).toBeInTheDocument();
 
     
     await waitFor(() => expect(screen.queryByText(FIRST_POSITION)).not.toBeInTheDocument());
