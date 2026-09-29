@@ -51,6 +51,7 @@ const REQUIRED = [
   '--info',
   '--focus',
   '--overlay',
+  '--overlay-soft',
   '--radius-sm',
   '--radius-md',
   '--radius-lg',

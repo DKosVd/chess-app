@@ -1,4 +1,5 @@
 import { defaultPieces } from 'react-chessboard';
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { PromotionPiece, Side } from './chess-utils';
 import { cn } from '@/lib/cn';
 import type { PieceRenderers } from '@/features/board-prefs/piece-sets';
@@ -22,25 +23,19 @@ const PIECES: { piece: PromotionPiece; label: string }[] = [
 
 export function PromotionPicker({ color, pieces, onPick, onCancel }: PromotionPickerProps) {
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={STR.board.promotion}
-      onClick={onCancel}
-      className="absolute inset-0 z-10 grid place-items-center bg-black/50"
+    <Dialog
+      open
+      
+      onOpenChange={(next) => {
+        if (!next) onCancel();
+      }}
     >
-      <div
-        role="group"
+      
+      <DialogContent overlay="soft">
         
-        aria-labelledby="promotion-title"
-        onClick={(event) => event.stopPropagation()}
-        className="flex flex-col items-center gap-3 rounded-xl border border-border-strong bg-surface p-3 shadow-[var(--shadow-2)] sm:p-4"
-      >
+        <DialogTitle>{STR.board.promotion}</DialogTitle>
         
-        <p id="promotion-title" className="text-[13px] font-medium text-ink-2">
-          {STR.board.promotion}
-        </p>
-        <div className="flex gap-2 sm:gap-3">
+        <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
           {PIECES.map(({ piece, label }) => {
             const key = `${color}${piece.toUpperCase()}`;
             
@@ -53,25 +48,27 @@ export function PromotionPicker({ color, pieces, onPick, onCancel }: PromotionPi
                 onClick={() => onPick(piece)}
                 className={cn(
                   
-                  'grid h-16 w-16 place-items-center rounded-lg bg-surface-2 text-ink sm:h-20 sm:w-20',
+                  
+                  'grid size-11 place-items-center rounded-lg bg-surface-2 text-ink sm:size-16 lg:size-20',
                   'transition-colors hover:bg-surface-3',
                 )}
               >
-                <span className="block h-11 w-11 sm:h-14 sm:w-14 [&_svg]:h-full [&_svg]:w-full">
+                <span className="block size-8 sm:size-11 lg:size-14 [&_svg]:h-full [&_svg]:w-full">
                   {render ? render({}) : null}
                 </span>
               </button>
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-md px-4 py-2 text-sm text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
-        >
-          {STR.board.promotionCancel}
-        </button>
-      </div>
-    </div>
+        <DialogClose>
+          <button
+            type="button"
+            className="rounded-md px-4 py-2 text-sm text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+          >
+            {STR.board.promotionCancel}
+          </button>
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
   );
 }

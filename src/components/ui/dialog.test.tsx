@@ -1,0 +1,110 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { Dialog, DialogClose, DialogContent, DialogTitle } from './dialog';
+
+
+function Harness({ onClose = vi.fn() }: { onClose?: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Открыть
+      </button>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) onClose();
+          setOpen(next);
+        }}
+      >
+        <DialogContent>
+          <DialogTitle>Выбор фигуры</DialogTitle>
+          <button type="button">Ферзь</button>
+          <DialogClose>
+            <button type="button">Отмена</button>
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+describe('Модальный слой', () => {
+  it('называет себя, объявляет модальным и забирает фокус внутрь', async () => {
+    
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    
+    await user.click(screen.getByRole('button', { name: 'Открыть' }));
+
+    
+    const dialog = screen.getByRole('dialog', { name: 'Выбор фигуры' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+
+    
+    expect(screen.queryByRole('button', { name: 'Открыть' })).not.toBeInTheDocument();
+
+    
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
+
+  it('таб не выходит из слоя: фон недостижим, пока слой открыт', async () => {
+    
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Открыть' }));
+
+    
+    for (let step = 0; step < 5; step += 1) await user.tab();
+
+    
+    const dialog = screen.getByRole('dialog', { name: 'Выбор фигуры' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
+
+  it('Esc, кнопка и клик мимо панели закрывают слой одинаково', async () => {
+    
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} />);
+
+    
+    await user.click(screen.getByRole('button', { name: 'Открыть' }));
+    await user.click(screen.getByRole('button', { name: 'Отмена' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    
+    await user.click(screen.getByRole('button', { name: 'Открыть' }));
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(2);
+
+    
+    
+    
+    await user.click(screen.getByRole('button', { name: 'Открыть' }));
+    const overlay = document.querySelector('.bg-overlay') as HTMLElement;
+    fireEvent.click(overlay);
+    expect(onClose).toHaveBeenCalledTimes(3);
+
+    
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('клик внутри панели — не отказ', async () => {
+    
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} />);
+    await user.click(screen.getByRole('button', { name: 'Открыть' }));
+
+    
+    await user.click(screen.getByRole('dialog', { name: 'Выбор фигуры' }));
+
+    
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Выбор фигуры' })).toBeInTheDocument();
+  });
+});

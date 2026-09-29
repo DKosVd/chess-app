@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { MINIMAL_PIECES } from '@/features/board-prefs/piece-sets/minimal';
 import { STR } from '@/ui/strings';
@@ -60,29 +61,39 @@ describe('Доска: панель превращения', () => {
     expect(onPick.mock.calls.map((call) => call[0])).toEqual(['r', 'n']);
   });
 
-  it('отмена работает и кнопкой, и кликом мимо панели', () => {
+  it('отмена работает кнопкой, `Esc` и кликом по подложке', async () => {
     
+    const user = userEvent.setup();
     const { onCancel, onPick } = picker();
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.board.promotionCancel }));
+    await user.click(screen.getByRole('button', { name: STR.board.promotionCancel }));
 
     
-    fireEvent.click(screen.getByRole('dialog', { name: STR.board.promotion }));
+    await user.keyboard('{Escape}');
 
     
     expect(onCancel).toHaveBeenCalledTimes(2);
     expect(onPick).not.toHaveBeenCalled();
   });
 
-  it('клик внутри панели не считается отказом', () => {
+  it('клик по подложке — отказ, клик внутри панели — нет', () => {
     
     const { onCancel } = picker('b');
 
     
-    fireEvent.click(screen.getByRole('group', { name: STR.board.promotion }));
+    fireEvent.click(screen.getByText(STR.board.promotion));
 
     
     expect(onCancel).not.toHaveBeenCalled();
+
+    
+    const overlay = document.querySelector('.bg-overlay-soft') as HTMLElement;
+    fireEvent.click(overlay);
+
+    
+    
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(overlay).not.toBeNull();
   });
 });

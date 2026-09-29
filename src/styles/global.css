@@ -55,6 +55,7 @@
   --color-on-miss: var(--on-miss);
   --color-focus: var(--focus);
   --color-overlay: var(--overlay);
+  --color-overlay-soft: var(--overlay-soft);
 
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
