@@ -5,9 +5,9 @@ import { cn } from '@/lib/cn';
 const TONES = {
   ink: 'text-ink',
   accent: 'text-accent-text',
-  good: 'text-good',
-  miss: 'text-miss',
-  live: 'text-live',
+  good: 'text-good-text',
+  miss: 'text-miss-text',
+  live: 'text-live-text',
 } as const;
 
 export type FigureTone = keyof typeof TONES;

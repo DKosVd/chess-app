@@ -18,8 +18,8 @@ import {
 
 
 const RATING_DELTA_TONE_CLASS: Record<ReturnType<typeof ratingDeltaSign>, string> = {
-  good: 'text-good',
-  miss: 'text-miss',
+  good: 'text-good-text',
+  miss: 'text-miss-text',
   flat: 'text-ink-3',
 };
 
@@ -174,7 +174,7 @@ export function PuzzleLoadError({
 }) {
   return (
     <div className="flex flex-col items-start gap-3">
-      <p role="alert" className="text-sm text-miss">
+      <p role="alert" className="text-sm text-miss-text">
         {emptyPool ? STR.puzzles.emptyPool : STR.puzzles.loadError}
       </p>
       <div className="flex flex-wrap gap-3">
@@ -238,7 +238,7 @@ export function PuzzleRun({
       ) : null}
       {sendError ? (
         <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="text-sm text-miss">
+          <p role="alert" className="text-sm text-miss-text">
             {STR.puzzles.sendError}
           </p>
           <Button variant="outline" onClick={onRetry}>

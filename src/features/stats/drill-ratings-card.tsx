@@ -85,7 +85,7 @@ function DrillRatingsBody() {
   if (status === 'error') {
     return (
       <CardContent>
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.stats.errorLoad}
         </p>
       </CardContent>

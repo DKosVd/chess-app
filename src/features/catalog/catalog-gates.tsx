@@ -53,7 +53,7 @@ export function CatalogLimitGate() {
 export function CatalogLoadError({ tab, onRetry }: { tab: CatalogTabId; onRetry: () => void }) {
   return (
     <div className="flex flex-col items-start gap-3">
-      <p role="alert" className="text-sm text-miss">
+      <p role="alert" className="text-sm text-miss-text">
         {STR.catalog.errorLoad}
       </p>
       <div className="flex items-center gap-2">

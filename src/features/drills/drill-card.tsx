@@ -90,7 +90,7 @@ export function DrillCard({
                 ) : null}
               </p>
               {answer.revalidate ? (
-                <p className="rounded-md border border-hint/30 bg-hint/10 px-3 py-2 text-xs text-hint">
+                <p className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-xs text-hint-text">
                   <span className="font-medium">{STR.drills.revalidateTitle}. </span>
                   {STR.drills.revalidateText}
                 </p>

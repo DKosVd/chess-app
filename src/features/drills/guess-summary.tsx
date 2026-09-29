@@ -164,7 +164,7 @@ function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
       </div>
       <p className="text-xs text-ink-3">{STR.drills.guessRatingHint}</p>
       {estimate.counted < estimate.total ? (
-        <p className="text-xs text-hint">
+        <p className="text-xs text-hint-text">
           {STR.drills.guessPartialNote} {estimate.total - estimate.counted} / {estimate.total}
         </p>
       ) : null}

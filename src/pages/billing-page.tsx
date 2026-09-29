@@ -99,7 +99,7 @@ function BillingBody() {
           {error ? (
             <p
               role="alert"
-              className="rounded-md border border-miss/30 bg-miss/10 px-3 py-2 text-sm text-miss"
+              className="rounded-md border border-miss-edge bg-miss-soft px-3 py-2 text-sm text-miss-text"
             >
               {error}
             </p>

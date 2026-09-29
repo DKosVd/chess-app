@@ -154,7 +154,7 @@ export function PositionBoardBody({
 function HintNotice({ text }: { text?: string }) {
   if (!text) return null;
   return (
-    <p role="status" className="text-[13px] text-hint">
+    <p role="status" className="text-[13px] text-hint-text">
       {text}
     </p>
   );
@@ -317,13 +317,13 @@ export function SolutionBoardBody({
             />
 
             {history.viewing ? (
-              <p role="status" className="text-[13px] text-hint">
+              <p role="status" className="text-[13px] text-hint-text">
                 {STR.session.historyViewing}
               </p>
             ) : !pending ? (
               <>
                 {feedback === 'wrong' && (
-                  <p role="alert" className="text-sm text-miss">
+                  <p role="alert" className="text-sm text-miss-text">
                     {STR.session.wrongText}
                   </p>
                 )}
@@ -349,7 +349,7 @@ export function SolutionBoardBody({
               <>
                 <p
                   className={cn(
-                    'rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good',
+                    'rounded-md border border-good-edge bg-good-soft px-3 py-2 text-sm font-medium text-good-text',
                   )}
                 >
                   {STR.session.solvedText}
@@ -364,7 +364,7 @@ export function SolutionBoardBody({
                     </p>
                   ) : (
                     <div className="flex flex-col items-start gap-3">
-                      <p role="alert" className="text-sm text-miss">
+                      <p role="alert" className="text-sm text-miss-text">
                         {send.error}
                       </p>
                       <Button variant="outline" size="sm" onClick={send.onRetry}>
@@ -532,7 +532,7 @@ export function PositionPlayer({
   if (isError && !position) {
     return (
       <div className="flex flex-col items-start gap-4">
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.session.loadError}
         </p>
         <Button variant="outline" size="sm" onClick={() => void refetch()}>

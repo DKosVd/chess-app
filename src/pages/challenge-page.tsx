@@ -98,7 +98,7 @@ function LeaderboardPanel({
   if (error) {
     return (
       <LeaderboardCard>
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.challenge.leaderboardError}
         </p>
         <Button type="button" variant="outline" size="sm" onClick={onRetry} className="self-start">
@@ -143,7 +143,7 @@ function LeaderboardPanel({
               className={cn(
                 'flex flex-col gap-0.5 rounded-md border px-3 py-2',
                 isMe
-                  ? 'border-accent/50 bg-accent-soft text-ink'
+                  ? 'border-accent-edge bg-accent-soft text-ink'
                   : 'border-border bg-surface text-ink',
               )}
             >
@@ -277,10 +277,10 @@ function RunStatus({
         aria-label={scoreLabel(correct, errors)}
         className="figure text-sm text-ink-2"
       >
-        {STR.challenge.runSolved} <span className="font-semibold text-good">{correct}</span>
+        {STR.challenge.runSolved} <span className="font-semibold text-good-text">{correct}</span>
         <span className="mx-1 text-ink-3">·</span>
         {STR.challenge.runErrors}{' '}
-        <span className={cn('font-semibold', errors > 0 ? 'text-miss' : 'text-ink-3')}>
+        <span className={cn('font-semibold', errors > 0 ? 'text-miss-text' : 'text-ink-3')}>
           {errors}
         </span>{' '}
         <span className="text-ink-3">/ {CHALLENGE_MAX_ERRORS}</span>
@@ -451,7 +451,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
           />
           <MoveList tokens={history.tokens} currentId={history.currentId} onJump={history.jumpTo} />
           {history.viewing ? (
-            <p role="status" className="text-[13px] text-hint">
+            <p role="status" className="text-[13px] text-hint-text">
               {STR.session.historyViewing}
             </p>
           ) : null}
@@ -468,7 +468,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
           </div>
           
           {errorsAreCritical(errors) && (
-            <p role="alert" className="text-sm text-hint">
+            <p role="alert" className="text-sm text-hint-text">
               {STR.challenge.errorsWarning}
             </p>
           )}
@@ -486,15 +486,15 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
             
             <p
               role="status"
-              className="rounded-md border border-border-strong bg-good/10 px-3 py-2 text-sm font-medium text-good"
+              className="rounded-md border border-border-strong bg-good-soft px-3 py-2 text-sm font-medium text-good-text"
             >
               {STR.challenge.correctText}
             </p>
           )}
           {failed && (
-            <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-miss/10 px-3 py-2 text-sm">
+            <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-miss-soft px-3 py-2 text-sm">
               
-              <p role="alert" className="font-medium text-miss">
+              <p role="alert" className="font-medium text-miss-text">
                 {STR.challenge.wrongText}
               </p>
               {expectedSan && (
@@ -556,7 +556,9 @@ function RunningTimer({
     >
       
       <span className="text-[13px] text-ink-3">{STR.challenge.timeLeft}</span>
-      <span className={cn('figure font-mono text-base', seconds <= 30 ? 'text-miss' : 'text-ink')}>
+      <span
+        className={cn('figure font-mono text-base', seconds <= 30 ? 'text-miss-text' : 'text-ink')}
+      >
         {formatTime(seconds)}
       </span>
     </span>
@@ -673,7 +675,7 @@ function FinishedPanel({
           {notSent ? (
             
             <div className="flex flex-col items-start gap-4">
-              <p role="alert" className="text-sm text-miss">
+              <p role="alert" className="text-sm text-miss-text">
                 {STR.challenge.sendError}
               </p>
               <div className="flex flex-wrap gap-x-8 gap-y-4">
@@ -774,7 +776,7 @@ function ChallengeBody() {
         <ChallengeHeader />
         <div className="flex flex-col items-start gap-4">
           
-          <p role="alert" className="max-w-xl text-sm text-miss">
+          <p role="alert" className="max-w-xl text-sm text-miss-text">
             {STR.challenge.error}
           </p>
           <Button type="button" variant="outline" size="sm" onClick={challenge.reload}>

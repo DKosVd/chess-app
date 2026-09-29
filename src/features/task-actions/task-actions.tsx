@@ -34,7 +34,7 @@ export function TaskActions({ onSkip, onReveal, exit, disabled = false }: TaskAc
             <Button
               type="button"
               variant="outline"
-              className="border-miss/35 text-miss hover:bg-miss/10 hover:text-miss"
+              className="border-miss-edge text-miss-text hover:bg-miss-soft hover:text-miss-text"
               disabled={disabled}
               onClick={onSkip}
             >

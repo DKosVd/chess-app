@@ -42,7 +42,8 @@ function StormTimer({
   }
 
   const remaining = Math.max(0, timeLimitSeconds - elapsed);
-  const tone = remaining <= 30 ? 'text-miss' : remaining <= 60 ? 'text-hint' : 'text-ink-2';
+  const tone =
+    remaining <= 30 ? 'text-miss-text' : remaining <= 60 ? 'text-hint-text' : 'text-ink-2';
   return (
     <span className={cn('figure text-xs', tone)}>
       {STR.drills.stormTimeLeft} {formatTime(remaining)}
@@ -114,10 +115,10 @@ export function DrillStorm({
           <StormTimer startedAt={storm.startedAt} timeLimitSeconds={storm.timeLimitSeconds} />
           
           <span role="status" className="flex flex-wrap items-center gap-4">
-            <span className="figure text-xs text-good">
+            <span className="figure text-xs text-good-text">
               {STR.drills.correctShort}: {storm.correct}
             </span>
-            <span className="figure text-xs text-miss">
+            <span className="figure text-xs text-miss-text">
               {STR.drills.errorsShort}: {storm.errors}
             </span>
           </span>
@@ -181,13 +182,13 @@ export function DrillStorm({
           </div>
 
           {submitted ? (
-            <p className="rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good">
+            <p className="rounded-md border border-good-edge bg-good-soft px-3 py-2 text-sm font-medium text-good-text">
               {already ? STR.drills.stormAlreadyTitle : STR.drills.stormSubmitted}
             </p>
           ) : (
             <>
               {submit.isError ? (
-                <p role="alert" className="text-sm text-miss">
+                <p role="alert" className="text-sm text-miss-text">
                   {STR.drills.stormSubmitError}
                 </p>
               ) : null}

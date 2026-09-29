@@ -89,7 +89,7 @@ function PresetPicker({
             className={cn(
               'flex items-center gap-2.5 rounded-md border bg-surface-2 px-2 py-1 text-left text-sm transition-colors',
               selected
-                ? 'border-accent/60 text-ink'
+                ? 'border-accent-edge text-ink'
                 : 'border-border text-ink-2 hover:border-border-strong hover:text-ink',
             )}
           >
@@ -150,7 +150,7 @@ function SettingsSaveStatus({ state }: { state: BoardSaveState }) {
   if (state === 'idle') return null;
   if (state === 'error') {
     return (
-      <p role="alert" className="px-1 text-xs text-miss">
+      <p role="alert" className="px-1 text-xs text-miss-text">
         {STR.settings.saveError}
       </p>
     );

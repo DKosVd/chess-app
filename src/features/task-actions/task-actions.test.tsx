@@ -85,7 +85,7 @@ describe('Действия задачи', () => {
     
     
     expect(reveal).toHaveClass('bg-surface-2');
-    expect(skip).toHaveClass('text-miss');
+    expect(skip).toHaveClass('text-miss-text');
     expect(exit).toHaveClass('text-ink-2');
 
     

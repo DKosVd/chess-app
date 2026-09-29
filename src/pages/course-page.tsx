@@ -105,7 +105,7 @@ function CourseMeta({
         {kindLabel}
       </span>
       {course.premium ? (
-        <span className="rounded-full bg-live/15 px-2 py-0.5 text-[11px] font-medium text-live">
+        <span className="rounded-full bg-live-soft px-2 py-0.5 text-[11px] font-medium text-live-text">
           {STR.billing.planNames.LITE}
         </span>
       ) : null}
@@ -215,7 +215,7 @@ function VariationRowItem({
         <span
           className={cn(
             'rounded-full px-2 py-0.5 text-[11px] font-medium',
-            trained ? 'bg-good/15 text-good' : 'bg-surface-3 text-ink-2',
+            trained ? 'bg-good-soft text-good-text' : 'bg-surface-3 text-ink-2',
           )}
         >
           {trained ? STR.course.statusTrained : STR.course.statusNew}
@@ -339,7 +339,7 @@ function CourseVariations({
               </ul>
             </SkeletonStatus>
           ) : lines.isError ? (
-            <p role="alert" className="text-sm text-miss">
+            <p role="alert" className="text-sm text-miss-text">
               {STR.course.errorLoad}
             </p>
           ) : lines.variations.length === 0 ? (
@@ -405,7 +405,7 @@ function CourseBody() {
   if (isError) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.course.errorLoad}
         </p>
         <Button variant="outline" size="sm" type="button" onClick={() => void refetch()}>

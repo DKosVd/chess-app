@@ -31,7 +31,7 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
     return (
       <div className="flex flex-col items-start gap-4">
         <ReviewPositionHeader />
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.review.errorTask}
         </p>
         <Button variant="outline" size="sm" onClick={() => void refetch()}>

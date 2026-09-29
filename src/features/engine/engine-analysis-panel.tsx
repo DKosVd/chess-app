@@ -42,7 +42,7 @@ export function EngineAnalysisPanel({
       )}
 
       {status === 'unsupported' && <p className="text-xs text-ink-2">{STR.analysis.unsupported}</p>}
-      {status === 'error' && <p className="text-xs text-miss">{STR.analysis.error}</p>}
+      {status === 'error' && <p className="text-xs text-miss-text">{STR.analysis.error}</p>}
 
       <Button variant="outline" size="sm" onClick={onNext} className="mt-1 self-start">
         {STR.analysis.next}

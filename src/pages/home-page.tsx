@@ -112,7 +112,7 @@ function PlanCard({
             <SkeletonText textClass="text-[13px]" className="w-3/5 px-2.5" />
           </SkeletonStatus>
         ) : plan.isError ? (
-          <p role="alert" className="text-sm text-miss">
+          <p role="alert" className="text-sm text-miss-text">
             {STR.home.errorLoad}
           </p>
         ) : !plan.data ? (
@@ -239,7 +239,7 @@ function ProgressCard({
             </div>
           </SkeletonStatus>
         ) : progress.isError || !progress.data ? (
-          <p role="alert" className="text-sm text-miss">
+          <p role="alert" className="text-sm text-miss-text">
             {STR.home.errorLoad}
           </p>
         ) : (

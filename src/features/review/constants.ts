@@ -35,8 +35,8 @@ export { supportsReviewKind };
 
 
 export const REVIEW_BADGE_TONE: Record<ReviewBadge, string> = {
-  DUE_PLAY_NOW: 'border-hint/40 bg-hint/10 text-hint',
-  LEARNING_PLAY_NOW: 'border-info/40 bg-info/10 text-info',
+  DUE_PLAY_NOW: 'border-hint-edge bg-hint-soft text-hint-text',
+  LEARNING_PLAY_NOW: 'border-info-edge bg-info-soft text-info-text',
   WAITING: NEUTRAL_TONE_CLASS,
   MASTERED: VERDICT_TONE_CLASS.success,
   NONE: QUIET_TONE_CLASS,

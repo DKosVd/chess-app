@@ -78,12 +78,12 @@ function TrackedThemesBody() {
           : `${tracked.length} ${pluralForm(tracked.length, STR.profile.themesCount)}`}
       </p>
       {limitHit ? (
-        <p role="alert" className="text-xs text-miss">
+        <p role="alert" className="text-xs text-miss-text">
           {STR.profile.themesLimit}
         </p>
       ) : null}
       {isError ? (
-        <p role="alert" className="text-xs text-miss">
+        <p role="alert" className="text-xs text-miss-text">
           {STR.profile.themesError}
         </p>
       ) : null}

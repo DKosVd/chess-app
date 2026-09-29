@@ -23,16 +23,32 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-edge: var(--accent-edge);
 
   --color-gold: var(--gold);
   --color-gold-text: var(--gold-text);
 
   --color-live: var(--live);
+  --color-live-text: var(--live-text);
+  --color-live-soft: var(--live-soft);
+  --color-live-edge: var(--live-edge);
 
   --color-good: var(--good);
+  --color-good-text: var(--good-text);
+  --color-good-soft: var(--good-soft);
+  --color-good-edge: var(--good-edge);
   --color-miss: var(--miss);
+  --color-miss-text: var(--miss-text);
+  --color-miss-soft: var(--miss-soft);
+  --color-miss-edge: var(--miss-edge);
   --color-hint: var(--hint);
+  --color-hint-text: var(--hint-text);
+  --color-hint-soft: var(--hint-soft);
+  --color-hint-edge: var(--hint-edge);
   --color-info: var(--info);
+  --color-info-text: var(--info-text);
+  --color-info-soft: var(--info-soft);
+  --color-info-edge: var(--info-edge);
   --color-on-good: var(--on-good);
   --color-on-miss: var(--on-miss);
   --color-focus: var(--focus);

@@ -114,7 +114,7 @@ function DrillGuessBody({
               </p>
             ) : null}
             {run.failed ? (
-              <p role="alert" className="text-sm text-miss">
+              <p role="alert" className="text-sm text-miss-text">
                 {STR.drills.guessAnalyzeError}
               </p>
             ) : null}
@@ -146,7 +146,7 @@ function DrillGuessBody({
               onJump={history.jumpTo}
             />
             {history.viewing ? (
-              <p role="status" className="text-[13px] text-hint">
+              <p role="status" className="text-[13px] text-hint-text">
                 {STR.session.historyViewing}
               </p>
             ) : null}
@@ -167,13 +167,13 @@ function DrillGuessBody({
               <>
                 <p
                   role="alert"
-                  className="rounded-md border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+                  className="rounded-md border border-good-edge bg-good-soft px-3 py-2 text-sm font-medium text-good-text"
                 >
                   {STR.drills.guessFinished}
                 </p>
                 {attempt.isError ? (
                   <>
-                    <p role="alert" className="text-sm text-miss">
+                    <p role="alert" className="text-sm text-miss-text">
                       {STR.drills.attemptError}
                     </p>
                     <Button

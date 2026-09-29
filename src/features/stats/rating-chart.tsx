@@ -75,8 +75,9 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
               textAnchor="end"
               fontSize="7"
               fill="currentColor"
-              opacity={0.45}
-              className="font-mono"
+              
+              
+              className="font-mono text-ink-3"
             >
               {g.label}
             </text>

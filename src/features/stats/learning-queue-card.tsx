@@ -121,7 +121,7 @@ function LearningQueueBody({ userId }: { userId?: string }) {
   if (isError) {
     return (
       <CardContent>
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.stats.errorLoad}
         </p>
       </CardContent>

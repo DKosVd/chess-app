@@ -55,7 +55,7 @@ function LoginBody() {
           {...register('email', emailRules)}
         />
         {errors.email?.message && (
-          <p id="login-email-error" role="alert" className="text-sm text-miss">
+          <p id="login-email-error" role="alert" className="text-sm text-miss-text">
             {errors.email.message}
           </p>
         )}
@@ -71,7 +71,7 @@ function LoginBody() {
       />
 
       {serverError && (
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {serverError}
         </p>
       )}

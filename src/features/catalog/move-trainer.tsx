@@ -119,7 +119,7 @@ function MoveTrainerBody({
           {running ? (
             <>
               {trainer.feedback === 'wrong' && (
-                <p role="alert" className="text-sm text-miss">
+                <p role="alert" className="text-sm text-miss-text">
                   {STR.trainer.wrongText}
                 </p>
               )}
@@ -133,7 +133,7 @@ function MoveTrainerBody({
                 <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>
                 <p className="text-sm">
                   {result.perfect ? (
-                    <span className="text-good">{STR.trainer.donePerfect}</span>
+                    <span className="text-good-text">{STR.trainer.donePerfect}</span>
                   ) : (
                     <span className="text-ink">
                       {STR.trainer.doneMistakes}

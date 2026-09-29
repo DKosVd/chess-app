@@ -72,7 +72,7 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
               {row.expectedSan && (
                 <span>
                   {STR.challenge.reviewCorrect}:{' '}
-                  <span className="font-mono text-good">{row.expectedSan}</span>
+                  <span className="font-mono text-good-text">{row.expectedSan}</span>
                 </span>
               )}
             </span>

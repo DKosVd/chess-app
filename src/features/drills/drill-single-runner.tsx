@@ -59,7 +59,7 @@ export function DrillSingle({
           <>
             {skipped ? <p className="text-sm text-ink-2">{STR.drills.skippedCard}</p> : null}
             {attempt.isError ? (
-              <p role="alert" className="text-sm text-miss">
+              <p role="alert" className="text-sm text-miss-text">
                 {STR.drills.attemptError}
               </p>
             ) : null}

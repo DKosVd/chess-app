@@ -91,13 +91,13 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
           </div>
 
           {error ? (
-            <p role="alert" className="text-xs text-miss">
+            <p role="alert" className="text-xs text-miss-text">
               {error}
             </p>
           ) : null}
 
           {notices.map((notice) => (
-            <p key={notice} className="text-xs text-hint">
+            <p key={notice} className="text-xs text-hint-text">
               {notice}
             </p>
           ))}
@@ -120,7 +120,7 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
 
           
           {copiedNotice === null ? null : (
-            <p role="status" className="text-xs text-good">
+            <p role="status" className="text-xs text-good-text">
               {copiedNotice}
             </p>
           )}

@@ -22,23 +22,39 @@
   --accent: #2563eb; 
   --accent-hover: #2f6fe0;
   --accent-ink: #ffffff; 
-  --accent-text: #7fb0ff; 
-  --accent-soft: rgba(59, 130, 246, 0.16); 
+  --accent-text: #85b4ff; 
+  --accent-soft: rgba(59, 130, 246, 0.1); 
+  --accent-edge: rgba(59, 130, 246, 0.35); 
 
   
   --gold: #d4af7f;
   --gold-text: #e6c89f;
 
   
-  --live: #e0a24a;
-
-  
   --good: #22c55e;
+  --good-text: #38cb6e;
+  --good-soft: rgba(34, 197, 94, 0.08);
+  --good-edge: rgba(34, 197, 94, 0.32);
   --miss: #f5666b;
+  --miss-text: #f89497;
+  --miss-soft: rgba(245, 102, 107, 0.08);
+  --miss-edge: rgba(245, 102, 107, 0.35);
   --hint: #f59e0b;
+  --hint-text: #f59e0b;
+  --hint-soft: rgba(245, 158, 11, 0.08);
+  --hint-edge: rgba(245, 158, 11, 0.32);
   --info: #06b6d4;
+  --info-text: #2bc1da;
+  --info-soft: rgba(6, 182, 212, 0.08);
+  --info-edge: rgba(6, 182, 212, 0.32);
   --on-good: #06231a;
   --on-miss: #2a0509;
+
+  
+  --live: #e0a24a;
+  --live-text: #e2a753;
+  --live-soft: rgba(224, 162, 74, 0.08);
+  --live-edge: rgba(224, 162, 74, 0.32);
 
   
   --series-1: #6f9dff;
@@ -105,17 +121,33 @@
   --accent-hover: #1d4ed8;
   --accent-ink: #ffffff;
   --accent-text: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-soft: rgba(37, 99, 235, 0.08);
+  --accent-edge: rgba(37, 99, 235, 0.3);
 
   --gold: #b8915a;
   --gold-text: #7a5a2b;
 
   --live: #8f5c0f;
+  --live-text: #88570e;
+  --live-soft: rgba(143, 92, 15, 0.08);
+  --live-edge: rgba(143, 92, 15, 0.32);
 
   --good: #15803d;
+  --good-text: #137337;
+  --good-soft: rgba(21, 128, 61, 0.08);
+  --good-edge: rgba(21, 128, 61, 0.32);
   --miss: #dc2626;
+  --miss-text: #bb2020;
+  --miss-soft: rgba(220, 38, 38, 0.08);
+  --miss-edge: rgba(220, 38, 38, 0.35);
   --hint: #b45309;
+  --hint-text: #a24b08;
+  --hint-soft: rgba(180, 83, 9, 0.08);
+  --hint-edge: rgba(180, 83, 9, 0.32);
   --info: #0e7490;
+  --info-text: #0d6882;
+  --info-soft: rgba(14, 116, 144, 0.08);
+  --info-edge: rgba(14, 116, 144, 0.32);
   --on-good: #ffffff;
   --on-miss: #ffffff;
 

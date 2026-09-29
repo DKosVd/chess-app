@@ -59,7 +59,7 @@ function OptionChip({
 
 function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p id={id} role="alert" className="text-sm text-miss">
+    <p id={id} role="alert" className="text-sm text-miss-text">
       {children}
     </p>
   );

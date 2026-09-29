@@ -62,7 +62,7 @@ export function PasswordField({
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} role="alert" className="text-sm text-miss">
+        <p id={errorId} role="alert" className="text-sm text-miss-text">
           {error}
         </p>
       ) : null}

@@ -106,13 +106,13 @@ function ReviewTaskBoard({
           />
 
           {history.viewing ? (
-            <p role="status" className="text-[13px] text-hint">
+            <p role="status" className="text-[13px] text-hint-text">
               {STR.session.historyViewing}
             </p>
           ) : !finished ? (
             <>
               {solver.feedback === 'wrong' && (
-                <p role="alert" className="text-sm text-miss">
+                <p role="alert" className="text-sm text-miss-text">
                   {STR.session.wrongText}
                 </p>
               )}
@@ -129,7 +129,7 @@ function ReviewTaskBoard({
             <p
               role="status"
               className={cn(
-                'rounded-md border border-good/30 px-3 py-2 text-sm font-medium bg-good/10 text-good',
+                'rounded-md border border-good-edge px-3 py-2 text-sm font-medium bg-good-soft text-good-text',
               )}
             >
               {STR.review.attemptSent}
@@ -140,13 +140,13 @@ function ReviewTaskBoard({
                 role="status"
                 className={cn(
                   'rounded-md border border-border-strong px-3 py-2 text-sm font-medium',
-                  solved ? 'bg-good/10 text-good' : 'text-ink-2',
+                  solved ? 'bg-good-soft text-good-text' : 'text-ink-2',
                 )}
               >
                 {solved ? STR.session.solvedText : STR.session.skippedText}
               </p>
               {attempt.isError ? (
-                <p role="alert" className="text-sm text-miss">
+                <p role="alert" className="text-sm text-miss-text">
                   {STR.review.attemptError}
                 </p>
               ) : null}

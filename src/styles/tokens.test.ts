@@ -72,6 +72,9 @@ const REQUIRED = [
 const LAYERS = ['--bg', '--surface', '--surface-2', '--surface-3'] as const;
 
 
+const TEXT_ROLES = ['--good', '--miss', '--hint', '--info', '--live', '--accent'] as const;
+
+
 const THEME_INDEPENDENT = new Set([
   '--radius-sm',
   '--radius-md',
@@ -108,6 +111,30 @@ function luminance(hex: string): number {
 function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
+}
+
+
+function channels(colour: string): [number, number, number] {
+  const value = colour.replace('#', '');
+  return [0, 2, 4].map((i) => Number.parseInt(value.slice(i, i + 2), 16)) as [
+    number,
+    number,
+    number,
+  ];
+}
+
+
+function over(colour: string, alpha: number, layer: string): string {
+  const top = channels(colour);
+  const base = channels(layer);
+  const mixed = top.map((c, i) => Math.round(c * alpha + (base[i] as number) * (1 - alpha)));
+  return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+
+function alphaOf(value: string): number {
+  const parts = value.slice(value.indexOf('(') + 1, value.indexOf(')')).split(',');
+  return parts.length > 3 ? Number(parts[3]) : 1;
 }
 
 
@@ -159,10 +186,49 @@ describe.each([
 
   it('вердикты и живое читаются на карточке', () => {
     
-    for (const role of ['--good', '--miss', '--hint', '--live', '--gold-text'] as const) {
+    for (const role of [
+      '--good-text',
+      '--miss-text',
+      '--hint-text',
+      '--info-text',
+      '--live-text',
+      '--gold-text',
+    ] as const) {
       const ratio = contrast(theme[role] as string, theme['--surface'] as string);
       expect(ratio, `${role} на слое карточки: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(AA);
     }
+  });
+
+  it('подпись читается и на своей подложке — на каждом слое', () => {
+    
+    
+    for (const role of TEXT_ROLES) {
+      const colour = theme[role] as string;
+      const soft = theme[`${role}-soft`] as string;
+      const text = theme[`${role}-text`] as string;
+      expect(colour, `нет ${role}-soft`).toBeDefined();
+      expect(soft, `нет ${role}-soft`).toBeDefined();
+      expect(text, `нет ${role}-text`).toBeDefined();
+
+      for (const layer of LAYERS) {
+        const tinted = over(colour, alphaOf(soft), theme[layer] as string);
+        const ratio = contrast(text, tinted);
+        expect(
+          ratio,
+          `${role}-text на ${role}-soft поверх ${layer}: ${ratio.toFixed(2)}`,
+        ).toBeGreaterThanOrEqual(AA);
+      }
+    }
+  });
+
+  it('текст на заливке вердикта и акцента — AA', () => {
+    
+    expect(
+      contrast(theme['--on-good'] as string, theme['--good'] as string),
+    ).toBeGreaterThanOrEqual(AA);
+    expect(
+      contrast(theme['--on-miss'] as string, theme['--miss'] as string),
+    ).toBeGreaterThanOrEqual(AA);
   });
 });
 

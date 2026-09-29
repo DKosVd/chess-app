@@ -72,7 +72,7 @@ export function PuzzleCatalogPicker() {
         <p className="max-w-[68ch] text-[13px] text-ink-3">{STR.puzzles.motifsLead}</p>
       </div>
       {catalog.error ? (
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.puzzles.motifsError}
         </p>
       ) : catalog.loading ? (

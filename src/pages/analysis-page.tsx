@@ -96,7 +96,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
               ply={game.ply}
             />
             
-            <p className="min-h-5 text-xs text-hint">
+            <p className="min-h-5 text-xs text-hint-text">
               {game.canNext ? STR.analysisBoard.viewPast : null}
             </p>
             

@@ -50,7 +50,7 @@ const ContextMenuItem = React.forwardRef<
       'transition-colors focus:bg-surface-3 focus:text-ink',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
-      variant === 'destructive' && 'text-miss focus:bg-miss/10 focus:text-miss',
+      variant === 'destructive' && 'text-miss-text focus:bg-miss-soft focus:text-miss-text',
       inset && 'pl-8',
       className,
     )}

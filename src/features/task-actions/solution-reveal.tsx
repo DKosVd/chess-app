@@ -44,7 +44,7 @@ export function SolutionRevealPanel({
         empty={STR.session.historyEmpty}
       />
 
-      <p role="status" className="text-[13px] text-hint">
+      <p role="status" className="text-[13px] text-hint-text">
         {STR.session.revealedText}
       </p>
 

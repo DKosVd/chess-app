@@ -46,7 +46,7 @@ function EvalAnswerModeSwitch({
           className={cn(
             'rounded-md border px-3 py-1 text-xs font-medium transition-colors',
             mode === item.id
-              ? 'border-accent bg-accent/10 text-ink'
+              ? 'border-accent bg-accent-soft text-ink'
               : 'border-border-strong bg-surface-2 text-ink-2 hover:text-ink',
           )}
         >
@@ -88,7 +88,7 @@ function EvalChoices({
             className={cn(
               'flex flex-col items-start gap-0.5 rounded-md border px-3 py-1.5 text-left transition-colors',
               isPicked
-                ? 'border-accent bg-accent/10 text-ink'
+                ? 'border-accent bg-accent-soft text-ink'
                 : 'border-border-strong bg-surface-2 text-ink-2 hover:text-ink',
               disabled && !isPicked ? 'opacity-50' : null,
             )}
@@ -157,7 +157,7 @@ function EvalSliderControl({ control }: { control: EvalAnswerControl }) {
         </Button>
       </div>
       {control.inputError ? (
-        <p id={errorId} role="alert" className="text-xs text-miss">
+        <p id={errorId} role="alert" className="text-xs text-miss-text">
           {control.inputError}
         </p>
       ) : null}

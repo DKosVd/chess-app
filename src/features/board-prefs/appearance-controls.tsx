@@ -28,7 +28,9 @@ function optionClass(selected: boolean, extra = ''): string {
     'relative cursor-pointer rounded-md border transition-colors',
     extra,
     selected
-      ? 'border-accent ring-2 ring-accent'
+      ? 
+        
+        'border-accent-text ring-2 ring-accent-text'
       : 'border-border-strong hover:border-ink-3 hover:bg-surface-2',
   );
 }

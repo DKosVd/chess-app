@@ -2,9 +2,9 @@
 export type VerdictTone = 'success' | 'warning' | 'danger';
 
 export const VERDICT_TONE_CLASS: Record<VerdictTone, string> = {
-  success: 'border-good/30 bg-good/10 text-good',
-  warning: 'border-hint/30 bg-hint/10 text-hint',
-  danger: 'border-miss/30 bg-miss/10 text-miss',
+  success: 'border-good-edge bg-good-soft text-good-text',
+  warning: 'border-hint-edge bg-hint-soft text-hint-text',
+  danger: 'border-miss-edge bg-miss-soft text-miss-text',
 };
 
 

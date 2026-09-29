@@ -33,7 +33,7 @@ function OverviewCards({ userId }: { userId?: string }) {
 
   if (isError || !data) {
     return (
-      <p role="alert" className="text-sm text-miss">
+      <p role="alert" className="text-sm text-miss-text">
         {STR.stats.errorLoad}
       </p>
     );
@@ -68,7 +68,7 @@ function RatingCard({ userId }: { userId?: string }) {
             <SkeletonChart />
           </SkeletonStatus>
         ) : isError || !data ? (
-          <p role="alert" className="text-sm text-miss">
+          <p role="alert" className="text-sm text-miss-text">
             {STR.stats.errorLoad}
           </p>
         ) : points.length < 2 ? (
@@ -101,7 +101,7 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
           </SkeletonStatus>
         ) : isError ? (
           
-          <p role="alert" className="text-sm text-miss">
+          <p role="alert" className="text-sm text-miss-text">
             {STR.stats.errorLoad}
           </p>
         ) : categories.length === 0 ? (

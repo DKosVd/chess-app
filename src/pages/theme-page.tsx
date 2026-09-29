@@ -20,7 +20,7 @@ function ThemeNotice({
 }) {
   return (
     <div className="flex max-w-xl flex-col items-start gap-4">
-      <p role="alert" className="text-sm text-miss">
+      <p role="alert" className="text-sm text-miss-text">
         {text}
       </p>
       <div className="flex items-center gap-3">

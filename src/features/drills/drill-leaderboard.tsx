@@ -45,7 +45,7 @@ function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: 
   }
   if (query.isError) {
     return (
-      <p role="alert" className="text-sm text-miss">
+      <p role="alert" className="text-sm text-miss-text">
         {STR.drills.leaderboardError}
       </p>
     );
@@ -64,7 +64,7 @@ function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: 
             className={cn(
               RANK_ROW,
               isMe
-                ? 'border-accent/50 bg-accent-soft text-ink'
+                ? 'border-accent-edge bg-accent-soft text-ink'
                 : 'border-border bg-surface text-ink',
             )}
           >

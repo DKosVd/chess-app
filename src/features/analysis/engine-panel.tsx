@@ -130,7 +130,7 @@ export function EnginePanel({
             <p className="text-xs text-ink-2">{STR.analysis.unsupported}</p>
           ) : null}
           {status === 'error' ? (
-            <p role="alert" className="text-xs text-miss">
+            <p role="alert" className="text-xs text-miss-text">
               {STR.analysis.error}
             </p>
           ) : null}

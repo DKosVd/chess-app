@@ -42,9 +42,9 @@ const REVIEW_PREVIEW_PX = 240;
 
 const STATUS_TONE: Record<ReviewStatus, string> = {
   NONE: 'border-border bg-surface-2 text-ink-2',
-  DUE: 'border-hint/40 bg-hint/10 text-hint',
-  LEARNING: 'border-info/30 bg-info/10 text-info',
-  MASTERED: 'border-good/40 bg-good/10 text-good',
+  DUE: 'border-hint-edge bg-hint-soft text-hint-text',
+  LEARNING: 'border-info-edge bg-info-soft text-info-text',
+  MASTERED: 'border-good-edge bg-good-soft text-good-text',
 };
 
 
@@ -75,7 +75,7 @@ function FavouriteButton({
       className={cn(
         'grid size-8 place-items-center rounded-md border transition-colors',
         active
-          ? 'border-live/40 bg-live/10 text-live'
+          ? 'border-live-edge bg-live-soft text-live-text'
           : 'border-border bg-surface text-ink-3 hover:bg-surface-2 hover:text-ink',
         pending && 'cursor-wait opacity-60',
         className,
@@ -239,7 +239,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       ) : panel.isError ? (
         
         <div className="flex flex-col items-start gap-2">
-          <p role="alert" className="text-sm text-miss">
+          <p role="alert" className="text-sm text-miss-text">
             {STR.review.errorLoad}
           </p>
           <Button type="button" variant="outline" size="sm" onClick={() => panel.refetch()}>
@@ -442,7 +442,7 @@ function ReviewBody() {
         <ReviewHeader />
         
         {flow.startError ? (
-          <p role="alert" className="text-sm text-miss">
+          <p role="alert" className="text-sm text-miss-text">
             {flow.startError}
           </p>
         ) : null}

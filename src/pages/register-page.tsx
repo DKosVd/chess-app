@@ -69,7 +69,7 @@ function RegisterBody() {
           {...register('email', emailRules)}
         />
         {errors.email?.message && (
-          <p id="register-email-error" role="alert" className="text-sm text-miss">
+          <p id="register-email-error" role="alert" className="text-sm text-miss-text">
             {errors.email.message}
           </p>
         )}
@@ -86,7 +86,7 @@ function RegisterBody() {
       />
 
       {serverError && (
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {serverError}
         </p>
       )}

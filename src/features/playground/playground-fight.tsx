@@ -73,7 +73,7 @@ function BossStatus({ fight }: { fight: PlaygroundFight }) {
   if (problem) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {problem === 'unsupported'
             ? STR.playground.engineUnsupported
             : problem === 'no-move'
@@ -220,7 +220,7 @@ function FightActions({ fight }: { fight: PlaygroundFight }) {
             <Button
               type="button"
               variant="outline"
-              className="border-miss/35 text-miss hover:bg-miss/10 hover:text-miss"
+              className="border-miss-edge text-miss-text hover:bg-miss-soft hover:text-miss-text"
               onClick={fight.surrender}
             >
               {STR.playground.surrenderConfirm}
@@ -234,7 +234,7 @@ function FightActions({ fight }: { fight: PlaygroundFight }) {
         <Button
           type="button"
           variant="outline"
-          className="border-miss/35 text-miss hover:bg-miss/10 hover:text-miss"
+          className="border-miss-edge text-miss-text hover:bg-miss-soft hover:text-miss-text"
           onClick={fight.askSurrender}
         >
           <Flag aria-hidden="true" />
@@ -297,7 +297,7 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
                 empty={STR.gameHistory.empty}
               />
               {history.viewing ? (
-                <p role="status" className="text-[13px] text-hint">
+                <p role="status" className="text-[13px] text-hint-text">
                   {STR.playground.viewingHint}
                 </p>
               ) : null}

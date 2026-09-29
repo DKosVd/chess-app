@@ -93,7 +93,7 @@ function CourseCardItem({ course }: { course: CourseCard }) {
         
         <div className="flex items-center gap-2">
           
-          <span className="min-w-0 truncate rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-accent-text">
+          <span className="min-w-0 truncate rounded-full border border-accent-edge bg-accent-soft px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-accent-text">
             {kindLabel}
           </span>
           <span className="min-w-0 truncate text-[13px] text-ink-3">{colorLabel}</span>
@@ -144,7 +144,7 @@ function CoursesSection() {
         
         <CourseCardsSkeleton />
       ) : isError ? (
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.catalog.errorLoad}
         </p>
       ) : courses.length === 0 ? (
@@ -272,7 +272,7 @@ function IdeasSection() {
           <SkeletonCard lines={2} />
         </SkeletonStatus>
       ) : today.isError ? (
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.treeViewer.errorLoad}
         </p>
       ) : (
@@ -289,7 +289,7 @@ function IdeasSection() {
             <SkeletonTiles count={3} />
           </SkeletonStatus>
         ) : archive.isError ? (
-          <p role="alert" className="text-sm text-miss">
+          <p role="alert" className="text-sm text-miss-text">
             {STR.catalog.errorLoad}
           </p>
         ) : archive.ideas.length === 0 ? (
@@ -351,7 +351,7 @@ function GamesSection() {
           <SkeletonTiles count={3} />
         </SkeletonStatus>
       ) : list.isError ? (
-        <p role="alert" className="text-sm text-miss">
+        <p role="alert" className="text-sm text-miss-text">
           {STR.catalog.errorLoad}
         </p>
       ) : list.games.length === 0 ? (
