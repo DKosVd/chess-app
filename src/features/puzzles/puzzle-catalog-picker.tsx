@@ -3,7 +3,6 @@ import { puzzleRunHref, openingLabel, themeLabel, poolKey, type PuzzlePool } fro
 import { PuzzleCard } from './puzzle-card';
 import { usePuzzleCatalog } from './use-puzzle-catalog';
 import { pluralForm } from '@/lib/plural';
-import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
@@ -32,12 +31,17 @@ function CatalogGroup({
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
         {entries.map((entry) => {
           const count = entry.count;
+          
+          
+          const rating =
+            entry.rating != null && (entry.games ?? 0) > 0 ? String(entry.rating) : null;
           return (
             <PuzzleCard
               key={poolKey({ kind, token: entry.key })}
               href={puzzleRunHref({ kind, token: entry.key } as PuzzlePool)}
               label={nameOf(entry.key)}
               badge={`${count} ${pluralForm(count, TASK_FORMS)}`}
+              rating={rating}
             />
           );
         })}
@@ -58,19 +62,6 @@ export function PuzzleCatalogPicker() {
         </h3>
         <p className="max-w-[68ch] text-[13px] text-ink-3">{STR.puzzles.motifsLead}</p>
       </div>
-
-      <input
-        type="search"
-        value={catalog.search}
-        aria-label={STR.puzzles.motifsSearchLabel}
-        placeholder={STR.puzzles.motifsSearchPlaceholder}
-        onChange={(event) => catalog.setSearch(event.target.value)}
-        className={cn(
-          'h-9 w-full max-w-md rounded-md border border-border-strong bg-surface px-3 text-sm text-ink',
-          'placeholder:text-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-        )}
-      />
-
       {catalog.error ? (
         <p role="alert" className="text-sm text-miss">
           {STR.puzzles.motifsError}

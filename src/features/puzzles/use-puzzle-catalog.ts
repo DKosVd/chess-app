@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { PuzzleCatalogEntry } from '@/api/puzzles';
-import { openingLabel, themeLabel } from './constants';
 import { puzzleCatalogQueryOptions } from './queries';
 
 
@@ -9,26 +8,17 @@ const VISIBLE_WITHOUT_SEARCH = 8;
 
 
 export function usePuzzleCatalog() {
-  const [search, setSearch] = useState('');
   const query = useQuery(puzzleCatalogQueryOptions());
-  const term = search.trim().toLowerCase();
 
   const { themes, openings } = useMemo(() => {
-    const match = (entry: PuzzleCatalogEntry, name: string) =>
-      !term || entry.key.toLowerCase().includes(term) || name.toLowerCase().includes(term);
-    const keep = (entries: PuzzleCatalogEntry[], nameOf: (token: string) => string) =>
-      term
-        ? entries.filter((entry) => match(entry, nameOf(entry.key)))
-        : entries.slice(0, VISIBLE_WITHOUT_SEARCH);
+    const keep = (entries: PuzzleCatalogEntry[]) => entries.slice(0, VISIBLE_WITHOUT_SEARCH);
     return {
-      themes: keep(query.data?.themes ?? [], themeLabel),
-      openings: keep(query.data?.openings ?? [], openingLabel),
+      themes: keep(query.data?.themes ?? []),
+      openings: keep(query.data?.openings ?? []),
     };
-  }, [query.data, term]);
+  }, [query.data]);
 
   return {
-    search,
-    setSearch,
     
     loading: query.isPending,
     
