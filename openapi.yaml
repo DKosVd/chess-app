@@ -13,7 +13,6 @@ tags:
   - name: Sessions
   - name: Plans
   - name: Attempts
-  - name: TrainingRoom
   - name: Review
   - name: Themes
   - name: Tasks
@@ -23,6 +22,7 @@ tags:
   - name: Billing
   - name: Pro
   - name: Admin
+  - name: Media
   - name: Account
   - name: Progress
   - name: Drills
@@ -66,6 +66,30 @@ paths:
               schema: { $ref: '#/components/schemas/AuthTokens' }
               example:
                 {"userId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a"}
+  /auth/admin/login:
+    post:
+      tags: [Auth]
+      operationId: loginAdmin
+      description: Admin panel login. Same cookies as /auth/login. Only OWNER, ADMIN, CONTENT_EDITOR. Player or coach credentials → 403.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example:
+              {"email": "editor@chess.local", "password": "password123"}
+      responses:
+        '200':
+          description: Session cookies set (HttpOnly access_token + refresh_token)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthTokens' }
+              example:
+                {"userId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a"}
+        '401':
+          description: Invalid credentials
+        '403':
+          description: Authenticated user has no admin-panel role
   /auth/refresh:
     post:
       tags: [Auth]
@@ -258,7 +282,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/PositionRequest' }
             example:
-              {"pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка"}
+              {"pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка"}
       responses:
         '200':
           description: Created
@@ -266,22 +290,22 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PositionResponse' }
               example:
-                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
     get:
       tags: [Admin]
       summary: Search editorial positions
       operationId: searchPositions
       security: [{ cookieAuth: [] }]
       parameters:
-        - name: category
-          in: query
-          schema: { type: string }
         - name: topic
           in: query
           schema: { type: string }
         - name: status
           in: query
           schema: { type: string }
+        - name: themeId
+          in: query
+          schema: { type: string, format: uuid }
         - name: q
           in: query
           schema: { type: string }
@@ -292,7 +316,7 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/PositionResponse' } }
               example:
-                [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}]
+                [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}]
   /admin/positions/{id}:
     put:
       tags: [Admin]
@@ -310,7 +334,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/PositionRequest' }
             example:
-              {"pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка"}
+              {"pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "tags": ["tactics"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка"}
       responses:
         '200':
           description: Updated in place, including published positions
@@ -318,7 +342,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PositionResponse' }
               example:
-                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
         '404':
           description: Position not found
     delete:
@@ -391,7 +415,7 @@ paths:
               type: array
               items: { $ref: '#/components/schemas/PositionRequest' }
             example:
-              - {"pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "questionTitle": "Конская вилка"}
+              - {"pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "questionTitle": "Конская вилка"}
       responses:
         '200':
           description: Created drafts
@@ -432,7 +456,103 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PositionResponse' }
               example:
-                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+                {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+  /admin/media:
+    get:
+      tags: [Admin]
+      summary: List uploaded video and image metadata
+      operationId: listMedia
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [video, image] } }
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, minimum: 1, maximum: 50 } }
+      responses:
+        '200':
+          description: Newest first, same page shape as courses
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaPage' }
+    post:
+      tags: [Admin]
+      summary: Upload a video or image through the API (S3 key = UUID)
+      operationId: uploadMedia
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                kind: { type: string, enum: [video, image], description: Optional if Content-Type is image/* or video/* }
+                title: { type: string, description: Defaults to filename }
+                durationSeconds: { type: integer }
+      responses:
+        '200':
+          description: Metadata; S3 object key is id. video → videoId, image → coverUrl=url
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaUploadResponse' }
+              examples:
+                video:
+                  value: {"id":"11111111-1111-4111-8111-111111111111","kind":"video","title":"Разбор вилки","url":"/api/v1/media/11111111-1111-4111-8111-111111111111","originalFilename":"intro.mp4","contentType":"video/mp4","sizeBytes":420000,"durationSeconds":420}
+                image:
+                  value: {"id":"22222222-2222-4222-8222-222222222222","kind":"image","title":"cover","url":"/api/v1/media/22222222-2222-4222-8222-222222222222","originalFilename":"cover.jpg","contentType":"image/jpeg","sizeBytes":12000}
+  /admin/media/{id}:
+    get:
+      tags: [Admin]
+      summary: Uploaded media metadata
+      operationId: getAdminMedia
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Metadata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaUploadResponse' }
+  /admin/cloud-videos:
+    post:
+      tags: [Admin]
+      summary: Upload a course video to Yandex Cloud Video (tus). Images stay on POST /admin/media.
+      operationId: uploadCloudVideo
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                title: { type: string }
+      responses:
+        '200':
+          description: Hosted video. playerUrl is null until transcoding finishes.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostedVideoResponse' }
+        '503':
+          description: Cloud Video is not configured
+  /admin/cloud-videos/{id}:
+    get:
+      tags: [Admin]
+      summary: Cloud Video status and player URL
+      operationId: getCloudVideo
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Status plus playerUrl when READY
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HostedVideoResponse' }
   /admin/videos:
     post:
       tags: [Admin]
@@ -473,23 +593,48 @@ paths:
               schema: { $ref: '#/components/schemas/SignedUrlResponse' }
               example:
                 {"url": "https://s3.example/videos/italian-intro.mp4?X-Amz-Signature=demo", "expiresAtEpochSeconds": 1757000000}
-  /admin/videos/{id}/access-url:
+  /media/{id}:
     get:
-      tags: [Admin]
-      summary: Presigned playback URL
-      operationId: getVideoAccessUrl
+      tags: [Media]
+      summary: Metadata + fresh GET url for the file
+      operationId: getMedia
       security: [{ cookieAuth: [] }]
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '200':
-          description: Signed access URL
+          description: url is a presigned S3 GET; frontend fetches it itself
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/SignedUrlResponse' }
+              schema: { $ref: '#/components/schemas/MediaUploadResponse' }
+  /media/{id}/file:
+    get:
+      tags: [Media]
+      summary: Stream bytes through the API (fallback when S3 is off)
+      operationId: getMediaFile
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: File bytes
+          content:
+            video/mp4: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+  /media/{id}/meta:
+    get:
+      tags: [Media]
+      summary: Uploaded media metadata
+      operationId: getMediaMeta
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Same shape as POST /admin/media
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaUploadResponse' }
   /attempts:
     post:
       tags: [Attempts]
@@ -538,26 +683,6 @@ paths:
               schema: { $ref: '#/components/schemas/DailyPlanView' }
               example:
                 {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "blocks": [{"topic": "Тактика", "themeCode": "tactics", "coreCount": 2, "done": 0, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee"], "positions": [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "fen": "8/8/8/8/8/8/8/8 w - - 0 1"}]}]}
-  /training-room:
-    post:
-      tags: [TrainingRoom]
-      operationId: startTrainingRoom
-      security: [{ cookieAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/TrainingRoomRequest' }
-            example:
-              {"category": "TACTICS", "volume": 10}
-      responses:
-        '200':
-          description: Session
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SessionResponse' }
-              example:
-                {"id": "12121212-1212-4121-8121-121212121212", "type": "TRAINING_ROOM", "currentIndex": 0, "positionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
   /review:
     get:
       tags: [Review]
@@ -598,7 +723,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ReviewPage' }
               example:
-                {"page": 1, "pageSize": 20, "total": 1, "items": [{"positionId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "reviewStatus": "DUE", "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "back-rank", "questionTitle": "Back rank", "editorialRating": 1400, "nextReviewAt": "2026-09-04T10:00:00Z", "savedByUser": false}]}
+                {"page": 1, "pageSize": 20, "total": 1, "items": [{"positionId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "reviewStatus": "DUE", "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", "sideToMove": "w", "topic": "back-rank", "questionTitle": "Back rank", "editorialRating": 1400, "nextReviewAt": "2026-09-04T10:00:00Z", "savedByUser": false}]}
   /review/due:
     get:
       tags: [Review]
@@ -956,6 +1081,18 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CoursePage' }
+    delete:
+      tags: [Admin]
+      summary: Delete a course
+      operationId: deleteCourse
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Deleted }
   /admin/courses/{id}/chapters:
     post:
       tags: [Admin]
@@ -1176,6 +1313,19 @@ paths:
               schema: { $ref: '#/components/schemas/IdeaResponse' }
               example:
                 {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня", "body": "Текст идеи.", "authorName": "Редактор", "status": "PUBLISHED"}
+  /admin/ideas/{id}:
+    delete:
+      tags: [Admin]
+      summary: Delete an idea of the day
+      operationId: deleteIdea
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Deleted }
   /catalog/master-games:
     get:
       tags: [Catalog]
@@ -1227,6 +1377,19 @@ paths:
               schema: { $ref: '#/components/schemas/MasterGameResponse' }
               example:
                 {"id": "07070707-0707-4707-8707-070707070707", "title": "Anderssen — Kieseritzky, 1851", "theme": "атака на короля", "status": "PUBLISHED"}
+  /admin/master-games/{id}:
+    delete:
+      tags: [Admin]
+      summary: Delete a master game
+      operationId: deleteMasterGame
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Deleted }
   /billing/trial:
     post:
       tags: [Billing]
@@ -1314,6 +1477,11 @@ paths:
           in: query
           required: false
           description: Fuzzy search. Tokens split on spaces (AND). Each token matches opening, eco prefix, white, or black (q=slav carlsen).
+          schema: { type: string }
+        - name: eco
+          in: query
+          required: false
+          description: Exact ECO family filter (e.g. B90), pick from GET /openings. Combines with q.
           schema: { type: string }
       responses:
         '200':
@@ -1599,7 +1767,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/ThemeRequest' }
             example:
-              {"code": "tactics", "name": "Тактика", "category": "TACTICS", "sortOrder": 1, "active": true}
+              {"code": "tactics", "name": "Тактика", "sortOrder": 1, "active": true}
       responses:
         '200':
           description: Theme
@@ -1637,7 +1805,7 @@ paths:
     get:
       tags: [Admin]
       operationId: listRatingGroups
-      summary: Hardcoded rating bands A–D. Read-only; assign puzzles with recommendedGroupId.
+      summary: Hardcoded rating bands A–D. Read-only (challenge mix + user group assignment).
       security: [{ cookieAuth: [] }]
       responses:
         '200':
@@ -1892,6 +2060,24 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/ThemeResponse' } }
+  /openings:
+    get:
+      tags: [Openings]
+      operationId: listOpenings
+      description: ECO reference dictionary (lichess-org/chess-openings). Read-only, not admin-managed.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Fuzzy match on name, or exact ECO code
+          schema: { type: string }
+      responses:
+        '200':
+          description: Openings dictionary
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/OpeningResponse' } }
   /tasks/next:
     get:
       tags: [Tasks]
@@ -2145,37 +2331,35 @@ components:
         {"nodeId": "n1", "score": 1.0}
     PositionRequest:
       type: object
-      required: [pgn, category, topic, editorialRating, questionTitle]
+      required: [pgn, themeId, topic, questionTitle]
       properties:
         pgn: { type: string, description: "Required. May start with a FEN tag. Fen/sideToMove are derived if omitted." }
         fen: { type: string, description: Start FEN when PGN has no FEN tag }
         sideToMove: { type: string }
-        category: { type: string }
         topic: { type: string }
         subtopic: { type: string, nullable: true }
         tags:
           type: array
           items: { type: string }
-        editorialRating: { type: integer }
-        recommendedGroupId: { type: string, format: uuid, nullable: true }
+        editorialRating: { type: integer, nullable: true, description: "Explicit seed rating. Omit and send bundle instead — one or the other is required." }
+        bundle: { type: string, nullable: true, enum: [A, B, C, D], description: "Rating band code (GET /admin/plans/groups). Server derives editorialRating as the band midpoint and starts ratingDeviation lower than a brand-new position's 350 — as if it already had some games behind it. Not stored; used once on create/update." }
         difficulty: { type: integer }
         questionTitle: { type: string }
         questionDescription: { type: string, nullable: true }
         keyIdea: { type: string, nullable: true }
         explanation: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
-        themeId: { type: string, format: uuid, nullable: true }
+        themeId: { type: string, format: uuid }
       example:
-        {"pgn": "1. e4 e5 2. Nf3", "category": "TACTICS", "topic": "вилка", "tags": ["tactics", "fork"], "editorialRating": 1400, "difficulty": 2, "questionTitle": "Конская вилка", "questionDescription": "Найди вилку.", "keyIdea": "Конь бьёт две цели.", "explanation": "Nxf7 — шах и нападение на ферзя."}
+        {"pgn": "1. e4 e5 2. Nf3", "themeId": "11111111-1111-4111-8111-111111111111", "topic": "вилка", "tags": ["tactics", "fork"], "bundle": "B", "difficulty": 2, "questionTitle": "Конская вилка", "questionDescription": "Найди вилку.", "keyIdea": "Конь бьёт две цели.", "explanation": "Nxf7 — шах и нападение на ферзя."}
     PositionResponse:
       type: object
-      required: [id, pgn, fen, sideToMove, category, topic, editorialRating, questionTitle, status]
+      required: [id, pgn, fen, sideToMove, topic, editorialRating, questionTitle, status]
       properties:
         id: { type: string, format: uuid }
         pgn: { type: string }
         fen: { type: string }
         sideToMove: { type: string }
-        category: { type: string }
         themeId: { type: string, format: uuid, nullable: true }
         topic: { type: string }
         subtopic: { type: string, nullable: true }
@@ -2187,17 +2371,17 @@ components:
         ratingDeviation: { type: number, description: Puzzle Glicko RD. New content starts at 350. }
         ratingVolatility: { type: number, description: Puzzle Glicko σ. Starts at 0.06. }
         ratedGames: { type: integer, description: How many rated attempts have updated this puzzle. }
-        recommendedGroupId: { type: string, format: uuid, nullable: true }
         difficulty: { type: integer }
         questionTitle: { type: string }
         questionDescription: { type: string, nullable: true }
         keyIdea: { type: string, nullable: true }
         explanation: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
+        video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         status: { type: string }
         version: { type: integer }
       example:
-        {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "category": "TACTICS", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+        {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
     UploadUrlRequest:
       type: object
       required: [storageKey, contentType]
@@ -2239,14 +2423,6 @@ components:
           items: { type: string, format: uuid }
       example:
         {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
-    TrainingRoomRequest:
-      type: object
-      required: [category]
-      properties:
-        category: { type: string }
-        volume: { type: integer, enum: [5, 10, 20], default: 10 }
-      example:
-        {"category": "TACTICS", "volume": 10}
     TrialRequest:
       type: object
       required: [paymentMethodToken]
@@ -2322,6 +2498,47 @@ components:
         storageKey: { type: string }
         durationSeconds: { type: integer, nullable: true }
         status: { type: string }
+        url: { type: string, description: "Playback through the API, /api/v1/media/{id}" }
+    MediaPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/MediaUploadResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+    MediaUploadResponse:
+      type: object
+      required: [id, kind, title, url]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [video, image] }
+        title: { type: string }
+        url: { type: string, description: Presigned S3 GET; frontend fetches this itself }
+        expiresAtEpochSeconds: { type: integer, format: int64, nullable: true }
+        originalFilename: { type: string, nullable: true }
+        contentType: { type: string, nullable: true }
+        sizeBytes: { type: integer, format: int64, nullable: true }
+        durationSeconds: { type: integer, nullable: true }
+        createdAt: { type: string, format: date-time, nullable: true }
+        createdBy: { type: string, format: uuid, nullable: true }
+        provider: { type: string, description: "s3 or yandex_cloud_video" }
+    HostedVideoResponse:
+      type: object
+      required: [id, provider, remoteId, title, status]
+      properties:
+        id: { type: string, format: uuid }
+        provider: { type: string, example: yandex_cloud_video }
+        remoteId: { type: string }
+        title: { type: string }
+        status: { type: string }
+        playerUrl: { type: string, nullable: true }
+        originalFilename: { type: string, nullable: true }
+        contentType: { type: string, nullable: true }
+        sizeBytes: { type: integer, format: int64, nullable: true }
+        createdAt: { type: string, format: date-time, nullable: true }
     RegisterVideoRequest:
       type: object
       required: [title, storageKey]
@@ -2478,6 +2695,7 @@ components:
         sideToMove: { type: string }
         text: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
+        video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
     CourseChapter:
       type: object
       required: [id, title]
@@ -2487,6 +2705,8 @@ components:
         description: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
         coverUrl: { type: string, nullable: true }
+        cover: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved when coverUrl is /api/v1/media/{id}. Use cover.url in <img>." }
+        video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         variationCount: { type: integer }
         variations:
           type: array
@@ -2506,6 +2726,8 @@ components:
         ratingMax: { type: integer, nullable: true }
         coverUrl: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
+        cover: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved when coverUrl is /api/v1/media/{id}. Use cover.url in <img>." }
+        video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         tags:
           type: array
           items: { type: string }
@@ -2536,6 +2758,8 @@ components:
         description: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
         coverUrl: { type: string, nullable: true }
+        cover: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved when coverUrl is /api/v1/media/{id}." }
+        video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId." }
         variationCount: { type: integer }
         items:
           type: array
@@ -2602,6 +2826,8 @@ components:
         ratingMax: { type: integer, nullable: true }
         coverUrl: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
+        cover: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved when coverUrl is /api/v1/media/{id}. Use cover.url in <img>." }
+        video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         tags:
           type: array
           items: { type: string }
@@ -2666,6 +2892,7 @@ components:
         title: { type: string }
         body: { type: string }
         videoId: { type: string, format: uuid, nullable: true }
+        video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         authorName: { type: string }
         pgn: { type: string }
         fen: { type: string }
@@ -2693,6 +2920,7 @@ components:
         style: { type: string, nullable: true }
         durationMinutes: { type: integer }
         videoId: { type: string, format: uuid, nullable: true }
+        video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         pgn: { type: string }
         fen: { type: string }
         status: { type: string }
@@ -2768,6 +2996,15 @@ components:
         description: { type: string, nullable: true }
         category: { type: string, nullable: true }
         active: { type: boolean }
+        sortOrder: { type: integer }
+    OpeningResponse:
+      type: object
+      required: [id, eco, name]
+      properties:
+        id: { type: string, format: uuid }
+        eco: { type: string, description: "ECO classification code, e.g. B90" }
+        name: { type: string }
+        pgn: { type: string, nullable: true, description: "Reference line in SAN, e.g. 1. e4 c5 2. Nf3" }
         sortOrder: { type: integer }
     ThemeRequest:
       type: object
@@ -3109,7 +3346,7 @@ components:
         angle:
           type: string
           description: Pool key (mix, endgame, t:{theme}, o:{opening}, t:{theme}|o:{opening})
-        puzzleRating: { type: integer, description: Player Glicko used to sample this path (overall for mix, else the filter tag), rounded }
+        puzzleRating: { type: integer, description: "Player Glicko used to sample this path (overall for mix, else the filter tag), rounded" }
         puzzleRatingDeviation: { type: integer }
         fen: { type: string, description: Dump FEN before the first UCI }
         moves: { type: string, description: Space-separated UCI as in the Lichess dump. First ply is the opponent's setup move. }
@@ -3123,7 +3360,7 @@ components:
       properties:
         key: { type: string, description: Lichess theme or opening token }
         count: { type: integer, description: Eligible puzzles with this token }
-        rating: { type: integer, nullable: true, description: Player Glicko on this tag when games > 0, rounded }
+        rating: { type: integer, nullable: true, description: "Player Glicko on this tag when games > 0, rounded" }
         ratingDeviation: { type: integer, nullable: true }
         games: { type: integer, nullable: true }
     PuzzleCatalogResponse:
@@ -3148,7 +3385,7 @@ components:
         applied: { type: boolean }
         win: { type: boolean }
         puzzleId: { type: string }
-        puzzleRating: { type: integer, description: Games-weighted mean of tag Glickos after this attempt, rounded }
+        puzzleRating: { type: integer, description: "Games-weighted mean of tag Glickos after this attempt, rounded" }
         ratingDelta: { type: integer, nullable: true }
         ratingKind: { type: string, nullable: true, description: theme or opening }
         ratingTag: { type: string, nullable: true, description: Main motif tag credited by this attempt }
@@ -3159,7 +3396,7 @@ components:
       required: [rating, ratingDeviation, games, tags]
       description: Lichess-dump Glicko on GET /profile. Not editorial themes / trackedThemeIds.
       properties:
-        rating: { type: integer, description: Games-weighted mean of tags, rounded }
+        rating: { type: integer, description: "Games-weighted mean of tags, rounded" }
         ratingDeviation: { type: integer }
         games: { type: integer }
         tags:
@@ -3171,7 +3408,7 @@ components:
       required: [kind, tag, rating, deviation, volatility, games]
       properties:
         kind: { type: string, description: theme or opening }
-        tag: { type: string, description: Lichess token (fork, Sicilian_Defense, …) }
+        tag: { type: string, description: "Lichess token (fork, Sicilian_Defense, …)" }
         rating: { type: integer }
         deviation: { type: integer }
         volatility: { type: number }
