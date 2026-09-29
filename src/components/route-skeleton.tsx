@@ -10,13 +10,16 @@ import {
   SkeletonPositionTiles,
   SkeletonStatus,
   SkeletonText,
-  SkeletonTiles,
 } from '@/components/skeletons';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoginSkeleton, RegisterSkeleton } from '@/features/auth/auth-skeleton';
 import { BillingSkeleton } from '@/features/billing/billing-skeleton';
 import { BoardSkeleton } from '@/features/board/board-skeleton';
+import {
+  COURSE_CARDS_SKELETON_COUNT,
+  CourseCardsSkeleton,
+} from '@/features/catalog/course-cards-skeleton';
 import { ChallengeSkeleton } from '@/features/challenge/challenge-skeleton';
 import { DrillKindSkeleton, DrillsHubSkeleton } from '@/features/drills/drills-skeleton';
 import { OnboardingSkeleton } from '@/features/onboarding/onboarding-skeleton';
@@ -155,7 +158,7 @@ function CatalogPageSkeleton() {
           <SkeletonText textClass="mt-1 text-sm" className="w-72 max-w-full" />
         </div>
         
-        <SkeletonTiles count={3} band />
+        <CourseCardsSkeleton count={COURSE_CARDS_SKELETON_COUNT} />
       </div>
     </SkeletonStatus>
   );

@@ -200,7 +200,10 @@
 | Путь метаданных в `coverUrl`: адрес спрашивают у сервера, сам путь в `src` не попадает | integration | `catalog-covers.integration.test.tsx` |
 | Битая обложка исчезает (пустого прямоугольника не остаётся), у материала без обложки картинки нет | integration | `catalog-covers.integration.test.tsx` |
 | Полоса обложки есть у каждой карточки ряда (с картинкой и без), битая картинка оставляет вставку | integration | `catalog-covers.integration.test.tsx` |
-| Форма ожидания каталога держит ту же полосу (16:9 первым блоком карточки) | unit + integration | `components/skeletons.test.tsx`, `shell/route-skeleton-shapes.integration.test.tsx` |
+| Форма ожидания каталога держит ту же полосу (16:9 первым блоком карточки) и по две строки текста | unit + integration | `course-skeleton.test.tsx`, `shell/route-skeleton-shapes.integration.test.tsx` |
+| Под заголовок и пояснение зарезервированы строки — одинаково у короткого и длинного текста | integration | `catalog-card-alignment.integration.test.tsx` |
+| Вид и цвет курса стоят одной строкой (без переноса) | integration | `catalog-card-alignment.integration.test.tsx` |
+| Карточки растянуты по ряду: прогресс и кнопка стоят на одной линии | integration | `catalog-card-alignment.integration.test.tsx` |
 | Протухший адрес метаданных: после отказа просим свежий (один запрос) и рисуем его | integration | `catalog-covers.integration.test.tsx` |
 | Источник обложки: объект важнее строки, путь метаданных → запрос, кривой id/мусор → обложки нет | unit | `cover-source.test.ts` |
 | Витрина и тупики (не найдено) несут `h1`; спокойное «листать нечего» — `role="status"`, а не тревога | integration | `catalog-surfaces.integration.test.tsx` |

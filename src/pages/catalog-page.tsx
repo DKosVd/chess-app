@@ -8,10 +8,13 @@ import { SkeletonCard, SkeletonStatus, SkeletonTiles } from '@/components/skelet
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useAccess } from '@/features/access/use-access';
 import { CoverImage } from '@/features/catalog/cover-image';
+import { CourseCardsSkeleton } from '@/features/catalog/course-cards-skeleton';
 import {
   courseColorLabel,
   courseHref,
   courseKindLabel,
+  COURSE_CARD_TEXT_BOX,
+  COURSE_CARD_TITLE_BOX,
   gameHref,
   ideaHref,
   type CatalogTabId,
@@ -83,18 +86,20 @@ function CourseCardItem({ course }: { course: CourseCard }) {
   const percent = Math.round(course.progressPercent);
 
   return (
-    <Card className="flex flex-col overflow-hidden">
+    <Card className="flex h-full flex-col overflow-hidden">
       
       <CoverImage owner={course} reserve className="rounded-none border-x-0 border-t-0" />
       <CardHeader>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[12px] font-medium text-accent">
+        
+        <div className="flex items-center gap-2">
+          
+          <span className="min-w-0 truncate rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-accent">
             {kindLabel}
           </span>
-          <span className="text-[13px] text-ink-3">{colorLabel}</span>
+          <span className="min-w-0 truncate text-[13px] text-ink-3">{colorLabel}</span>
         </div>
-        <CardTitle className="mt-2">{course.title}</CardTitle>
-        <CardDescription className="line-clamp-2">{course.description}</CardDescription>
+        <CardTitle className={cn('mt-2', COURSE_CARD_TITLE_BOX)}>{course.title}</CardTitle>
+        <CardDescription className={COURSE_CARD_TEXT_BOX}>{course.description}</CardDescription>
       </CardHeader>
       <CardContent className="mt-auto flex flex-col gap-3">
         <p className="text-[13px] text-ink-3">
@@ -136,10 +141,8 @@ function CoursesSection() {
       </div>
 
       {firstLoad ? (
-        <SkeletonStatus>
-          
-          <SkeletonTiles count={3} band />
-        </SkeletonStatus>
+        
+        <CourseCardsSkeleton />
       ) : isError ? (
         <p role="alert" className="text-sm text-miss">
           {STR.catalog.errorLoad}

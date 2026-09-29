@@ -19,6 +19,17 @@ export function courseHref(courseId: string): string {
 }
 
 
+export const COURSE_CARD_TITLE_LINE = 'text-[15px] leading-tight';
+
+
+export const COURSE_CARD_TEXT_LINE = 'text-[13px] leading-snug';
+
+
+export const COURSE_CARD_TITLE_BOX = `${COURSE_CARD_TITLE_LINE} line-clamp-2 min-h-[2.5em]`;
+
+export const COURSE_CARD_TEXT_BOX = `${COURSE_CARD_TEXT_LINE} line-clamp-2 min-h-[2.75em]`;
+
+
 export function ideaHref(ideaId: string): string {
   return ROUTES.catalogIdea.replace(':id', encodeURIComponent(ideaId));
 }
