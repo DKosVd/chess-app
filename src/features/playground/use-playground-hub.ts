@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 import { STR } from '@/ui/strings';
-import { BOSSES, type BossProfile } from './boss-profile';
+import { BOSSES, bossTiers, type BossProfile, type BossTierKey } from './boss-profile';
 import { bossHref } from './constants';
-import { useUnfinishedFight, type FightSnapshot } from './fight-store';
+import { useUnfinishedFight } from './fight-store';
 
 
 
@@ -14,31 +14,50 @@ export interface BossEntry {
   href: string;
 }
 
-export interface PlaygroundHub {
+
+export interface BossTierView {
+  key: BossTierKey;
+  
+  title: string;
   entries: BossEntry[];
-  
-  fight: FightSnapshot | null;
-  
-  fightBoss: BossProfile | null;
-  
-  dropFight: () => void;
 }
 
-export function usePlaygroundHub(): PlaygroundHub {
-  const { fight, setFight } = useUnfinishedFight();
 
-  
-  const entries: BossEntry[] = BOSSES.map((boss) => ({
+export const TIER_VIEWS: BossTierView[] = bossTiers().map((tier) => ({
+  key: tier.key,
+  title: STR.playground.tiers[tier.key],
+  entries: tier.bosses.map((boss) => ({
     boss,
     taunt: STR.playground.bosses[boss.id].challenge,
     href: bossHref(boss.id),
-  }));
+  })),
+}));
+
+
+export interface ResumeFightView {
+  
+  bossName: string;
+  
+  moves: number;
+  href: string;
+  drop: () => void;
+}
+
+
+export function useResumeFight(): ResumeFightView | null {
+  const { fight, setFight } = useUnfinishedFight();
+  const drop = useCallback(() => setFight(null), [setFight]);
 
   const fightBoss = fight
     ? (BOSSES.find((candidate) => candidate.id === fight.bossId) ?? null)
     : null;
 
-  const dropFight = useCallback(() => setFight(null), [setFight]);
+  if (!fight || !fightBoss) return null;
 
-  return { entries, fight, fightBoss, dropFight };
+  return {
+    bossName: STR.playground.bosses[fightBoss.id].name,
+    moves: fight.moves.length,
+    href: bossHref(fightBoss.id),
+    drop,
+  };
 }

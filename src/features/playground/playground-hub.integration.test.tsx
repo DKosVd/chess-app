@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
-import { BOSSES, type BossId } from './boss-profile';
+import { BOSSES, bossTiers, type BossId } from './boss-profile';
 import { bossHref, FIGHT_KEY } from './constants';
 import { useFightStore, type FightSnapshot } from './fight-store';
 
@@ -70,6 +70,73 @@ describe('Площадка: список боссов', () => {
 
     
     expect(screen.getByText(STR.playground.footnote)).toBeInTheDocument();
+  });
+
+  it('делит список полосами силы: подпись над своими боссами, порядок лестницы', async () => {
+    
+    await renderApp(ROUTES.playground, { as: 'lite' });
+    await screen.findByRole('heading', { name: TITLE });
+
+    
+    const tiers = bossTiers();
+    expect(tiers.length).toBeGreaterThan(1);
+    for (const tier of tiers) {
+      const section = document.querySelector<HTMLElement>(`[data-tier="${tier.key}"]`);
+      expect(section).not.toBeNull();
+      expect(
+        within(section!).getByRole('heading', {
+          name: STR.playground.tiers[tier.key],
+          level: 3,
+        }),
+      );
+      for (const boss of tier.bosses) {
+        expect(within(section!).getByText(STR.playground.bosses[boss.id].name)).toBeInTheDocument();
+      }
+    }
+  });
+
+  it('идёт по полосам сверху вниз: от новичков к мега-боссу', async () => {
+    
+    await renderApp(ROUTES.playground, { as: 'lite' });
+    await screen.findByRole('heading', { name: TITLE });
+
+    
+    const order = [...document.querySelectorAll('[data-tier]')].map(
+      (section) => (section as HTMLElement).dataset.tier,
+    );
+    expect(order).toEqual(['novice', 'club', 'master', 'mega']);
+  });
+
+  it('строка босса сжимается на узком экране: минимум колонки включается только с `sm`', async () => {
+    
+    await renderApp(ROUTES.playground, { as: 'lite' });
+    await screen.findByRole('heading', { name: TITLE });
+
+    
+    
+    const textColumn = bossCard(BOSSES[0]!.id).children[1] as HTMLElement;
+    expect(textColumn).toHaveClass('min-w-0', 'flex-1');
+    expect(textColumn.className).not.toMatch(/(^|\s)min-w-48(\s|$)/);
+    expect(textColumn).toHaveClass('sm:min-w-48');
+  });
+
+  it('строка босса называется словами: имя, сила и действие — без реплики в имени', async () => {
+    
+    await renderApp(ROUTES.playground, { as: 'lite' });
+    await screen.findByRole('heading', { name: TITLE });
+
+    
+    const boss = BOSSES[0]!;
+    const link = screen.getByRole('link', {
+      name: `${STR.playground.bosses[boss.id].name}, ${STR.playground.ratingLabel} ≈400, ${STR.playground.playCta}`,
+    });
+    expect(link).toHaveAttribute('href', bossHref(boss.id));
+    const describedBy = link.getAttribute('aria-describedby');
+    expect(describedBy).toBe(`${boss.id}-taunt`);
+    expect(document.getElementById(describedBy!)).toHaveTextContent(
+      STR.playground.bosses[boss.id].challenge,
+    );
+    expect(link).not.toHaveAccessibleName(STR.playground.bosses[boss.id].challenge);
   });
 
   it('адрес с опечаткой не начинает бой, а уводит к списку', async () => {

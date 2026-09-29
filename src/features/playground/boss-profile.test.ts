@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MEGA_DEPTH, MEGA_ORDER, MEGA_THINK_SECONDS } from './constants';
-import { BOSSES, BOSS_COUNT, bossById, isMegaBoss, nextBoss } from './boss-profile';
+import {
+  BOSSES,
+  BOSS_COUNT,
+  BOSS_TIERS,
+  bossById,
+  bossTiers,
+  isMegaBoss,
+  nextBoss,
+} from './boss-profile';
 
 
 
@@ -44,6 +52,37 @@ describe('Ростер: целостность лестницы', () => {
     
     expect(elos).toEqual([...elos].sort((a, b) => a - b));
     expect(new Set(elos).size).toBe(BOSS_COUNT);
+  });
+});
+
+describe('Ростер: полосы силы', () => {
+  it('делят ростер без пропусков и дублей, порядок сохранён', () => {
+    
+    const ids = bossTiers().flatMap((tier) => tier.bosses.map((boss) => boss.id));
+
+    
+    expect(ids).toEqual(BOSSES.map((boss) => boss.id));
+    expect(new Set(ids).size).toBe(BOSS_COUNT);
+  });
+
+  it('полосы идут от новичков к мега-боссу, и в каждой есть босс', () => {
+    
+    const tiers = bossTiers();
+
+    
+    expect(tiers.map((tier) => tier.key)).toEqual(['novice', 'club', 'master', 'mega']);
+    expect(tiers.map((tier) => tier.bosses.length)).toEqual(
+      BOSS_TIERS.map((tier) => tier.ids.length),
+    );
+    for (const tier of tiers) expect(tier.bosses.length).toBeGreaterThan(0);
+  });
+
+  it('мега-босс стоит в последней полосе один: это испытание, а не ряд', () => {
+    
+    const megaTier = bossTiers().at(-1);
+
+    
+    expect(megaTier?.bosses.map((boss) => boss.id)).toEqual(['cyclop-22']);
   });
 });
 

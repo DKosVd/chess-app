@@ -6,9 +6,13 @@ import { PageHeader } from '@/components/ui/page-header';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { BossPortrait } from './boss-portrait';
-import { bossHref } from './constants';
 import { eloLabel } from './boss-profile';
-import { usePlaygroundHub, type BossEntry } from './use-playground-hub';
+import {
+  TIER_VIEWS,
+  useResumeFight,
+  type BossEntry,
+  type BossTierView,
+} from './use-playground-hub';
 
 
 
@@ -20,25 +24,35 @@ function PlaygroundHeader() {
 
 function BossCard({ entry }: { entry: BossEntry }) {
   const { boss, taunt, href } = entry;
+  const tauntId = `${boss.id}-taunt`;
 
   return (
     <li>
       <Link
         href={href}
         data-boss={boss.id}
-        className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-border bg-surface-2 px-4 py-3 transition-colors hover:border-border-strong hover:bg-surface-3"
+        aria-label={[
+          STR.playground.bosses[boss.id].name,
+          `${STR.playground.ratingLabel} ${eloLabel(boss)}`,
+          STR.playground.playCta,
+        ].join(', ')}
+        aria-describedby={tauntId}
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-surface-2 px-4 py-3 transition-colors hover:border-border-strong hover:bg-surface-3"
       >
         <BossPortrait boss={boss} />
-        <div className="flex min-w-48 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 sm:min-w-48">
           <p className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-[15px] leading-tight font-semibold text-ink">
               {STR.playground.bosses[boss.id].name}
             </span>
             <span className="figure text-[13px] text-ink-2">{eloLabel(boss)}</span>
           </p>
-          <p className="max-w-[52ch] text-[13px] text-ink-2">{taunt}</p>
+          <p id={tauntId} className="max-w-[52ch] text-[13px] text-ink-2">
+            {taunt}
+          </p>
         </div>
         <span
+          aria-hidden="true"
           className={cn(
             buttonVariants({ variant: 'secondary', size: 'sm' }),
             'pointer-events-none',
@@ -53,18 +67,26 @@ function BossCard({ entry }: { entry: BossEntry }) {
 }
 
 
-function BossList({ entries }: { entries: BossEntry[] }) {
+function BossList({ tiers }: { tiers: BossTierView[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.playground.ladderTitle}</CardTitle>
+        <CardTitle as="h2">{STR.playground.ladderTitle}</CardTitle>
+        <CardDescription>{STR.playground.footnote}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ul className="flex flex-col gap-3">
-          {entries.map((entry) => (
-            <BossCard key={entry.boss.id} entry={entry} />
+        <div className="flex flex-col gap-5">
+          {tiers.map((tier) => (
+            <section key={tier.key} className="flex flex-col gap-3" data-tier={tier.key}>
+              <h3 className="text-[13px] leading-tight font-semibold text-ink-2">{tier.title}</h3>
+              <ul className="flex flex-col gap-3">
+                {tier.entries.map((entry) => (
+                  <BossCard key={entry.boss.id} entry={entry} />
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       </CardContent>
     </Card>
   );
@@ -86,7 +108,7 @@ function ResumeFight({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{STR.playground.resumeTitle}</CardTitle>
+        <CardTitle as="h2">{STR.playground.resumeTitle}</CardTitle>
         <CardDescription>
           {bossName} · {STR.playground.resumeMoves}: {moves}. {STR.playground.resumeHint}
         </CardDescription>
@@ -107,21 +129,26 @@ function ResumeFight({
 }
 
 
-function PlaygroundBody() {
-  const hub = usePlaygroundHub();
+function ResumeFightBody() {
+  const fight = useResumeFight();
+  if (!fight) return null;
 
   return (
+    <ResumeFight
+      bossName={fight.bossName}
+      moves={fight.moves}
+      href={fight.href}
+      onDrop={fight.drop}
+    />
+  );
+}
+
+
+function PlaygroundBody() {
+  return (
     <div className="flex flex-col gap-6">
-      {hub.fight && hub.fightBoss ? (
-        <ResumeFight
-          bossName={STR.playground.bosses[hub.fightBoss.id].name}
-          moves={hub.fight.moves.length}
-          href={bossHref(hub.fightBoss.id)}
-          onDrop={hub.dropFight}
-        />
-      ) : null}
-      <BossList entries={hub.entries} />
-      <p className="text-[13px] text-ink-2">{STR.playground.footnote}</p>
+      <ResumeFightBody />
+      <BossList tiers={TIER_VIEWS} />
     </div>
   );
 }

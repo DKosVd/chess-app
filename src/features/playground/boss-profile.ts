@@ -221,6 +221,31 @@ export const BOSSES: readonly BossProfile[] = [
 export const BOSS_COUNT = BOSSES.length;
 
 
+export const BOSS_TIERS = [
+  { key: 'novice', ids: ['gosha-gambit', 'baba-zina', 'uncle-pat'] },
+  { key: 'club', ids: ['larisa-rook', 'knight-in-vacuum'] },
+  { key: 'master', ids: ['porcelain-queen', 'maestro-mate', 'endgame-edik'] },
+  { key: 'mega', ids: ['cyclop-22'] },
+] as const satisfies readonly { readonly key: string; readonly ids: readonly BossId[] }[];
+
+
+export type BossTierKey = (typeof BOSS_TIERS)[number]['key'];
+
+
+export interface BossTier {
+  key: BossTierKey;
+  bosses: BossProfile[];
+}
+
+
+export function bossTiers(): BossTier[] {
+  return BOSS_TIERS.map((tier) => ({
+    key: tier.key,
+    bosses: BOSSES.filter((boss) => (tier.ids as readonly BossId[]).includes(boss.id)),
+  }));
+}
+
+
 export function bossById(id: string): BossProfile | null {
   return BOSSES.find((boss) => boss.id === id) ?? null;
 }
