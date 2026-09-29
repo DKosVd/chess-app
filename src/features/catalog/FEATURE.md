@@ -200,7 +200,6 @@
 | Путь метаданных в `coverUrl`: адрес спрашивают у сервера, сам путь в `src` не попадает | integration | `catalog-covers.integration.test.tsx` |
 | Битая обложка исчезает (пустого прямоугольника не остаётся), у материала без обложки картинки нет | integration | `catalog-covers.integration.test.tsx` |
 | Полоса обложки есть у каждой карточки ряда (с картинкой и без), битая картинка оставляет вставку | integration | `catalog-covers.integration.test.tsx` |
-| Форма ожидания каталога держит ту же полосу (16:9 первым блоком карточки) и по две строки текста | unit | `course-skeleton.test.tsx` |
 | Под заголовок и пояснение зарезервированы строки — одинаково у короткого и длинного текста | integration | `catalog-card-alignment.integration.test.tsx` |
 | Вид и цвет курса стоят одной строкой (без переноса) | integration | `catalog-card-alignment.integration.test.tsx` |
 | Карточки растянуты по ряду: прогресс и кнопка стоят на одной линии | integration | `catalog-card-alignment.integration.test.tsx` |

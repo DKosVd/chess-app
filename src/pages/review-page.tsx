@@ -1,16 +1,11 @@
 import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
-import {
-  SkeletonIconButton,
-  SkeletonPositionTiles,
-  SkeletonStatus,
-  SkeletonText,
-} from '@/components/skeletons';
 import { LIST_ROW } from '@/components/ui/list-row';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
+import { LoadingArea } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
 import { Select } from '@/components/ui/select';
@@ -236,9 +231,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       ) : null}
 
       {panel.isLoading ? (
-        <SkeletonStatus>
-          <SkeletonPositionTiles action />
-        </SkeletonStatus>
+        <LoadingArea />
       ) : panel.isError ? (
         
         <div className="flex flex-col items-start gap-2">
@@ -355,22 +348,6 @@ function ReviewSummaryRowItem({
 }
 
 
-function ReviewRowSkeleton() {
-  return (
-    <li className={LIST_ROW}>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <SkeletonText textClass="text-sm font-medium" className="w-40" />
-        <SkeletonText textClass="text-xs" className="w-24" />
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        <SkeletonIconButton shape="text" />
-        <SkeletonIconButton />
-      </div>
-    </li>
-  );
-}
-
-
 function ReviewSummaryPanel({
   userId,
   positionIds,
@@ -400,13 +377,7 @@ function ReviewSummaryPanel({
         </div>
 
         {isLoading ? (
-          <SkeletonStatus>
-            <ul className="flex flex-col gap-2">
-              {Array.from({ length: 3 }, (_, index) => (
-                <ReviewRowSkeleton key={index} />
-              ))}
-            </ul>
-          </SkeletonStatus>
+          <LoadingArea />
         ) : rows.length === 0 ? null : (
           <ul className="flex flex-col gap-2">
             {rows.map((row) => (
