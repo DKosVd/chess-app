@@ -65,6 +65,15 @@ describe('Доступ по тирам: навигация', () => {
     expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
   });
 
+  it('удалённый адрес выбора сессии уводит в подраздел, а не в 404', async () => {
+    
+    await renderApp(ROUTES.trainPickLegacy);
+
+    
+    await waitFor(() => expect(window.location.pathname).toBe(ROUTES.trainDrills));
+    expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
+  });
+
   it('LITE видит ревью и челлендж', async () => {
     
     await openHome('lite');

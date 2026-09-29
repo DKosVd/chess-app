@@ -188,6 +188,15 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'puzzles',
     title: STR.nav.trainPuzzles,
   },
+  
+  {
+    path: ROUTES.trainPickLegacy,
+    skeleton: 'drills',
+    Component: TrainingRoomPage,
+    layout: 'auth',
+    feature: 'training',
+    title: STR.nav.trainDrills,
+  },
   {
     path: ROUTES.analysis,
     skeleton: 'board',
