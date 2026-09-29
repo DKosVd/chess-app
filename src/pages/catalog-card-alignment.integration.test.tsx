@@ -90,7 +90,15 @@ describe('Каталог: ряд карточек', () => {
 
     
     
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-shape="card"]'));
+    
+    
+    const cards = [shortCard, longCard].map((course) => {
+      
+      
+      const card = screen.getByText(course.title).closest('div[class*="rounded-lg"]');
+      expect(card).not.toBeNull();
+      return card as HTMLElement;
+    });
     expect(cards).toHaveLength(2);
     for (const card of cards) {
       expect(card.className).toContain('h-full');

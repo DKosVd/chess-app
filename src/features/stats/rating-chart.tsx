@@ -46,9 +46,8 @@ export function RatingChart({ points }: { points: RatingPoint[] }) {
 
   if (!geom) return null;
 
-  
   return (
-    <div data-shape="chart" className="flex w-full flex-col gap-2">
+    <div className="flex w-full flex-col gap-2">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"

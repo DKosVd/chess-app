@@ -355,7 +355,6 @@ export const MoveList = memo(function MoveList({
     <div
       ref={boxRef}
       tabIndex={-1}
-      data-shape="moves"
       title={menu ? STR.gameHistory.moveMenuHint : onJump ? STR.gameHistory.jumpHint : undefined}
       className="flex flex-col gap-2"
     >
