@@ -8,11 +8,23 @@ import {
 } from '@/api/drills';
 import { MOVE_QUALITY_GOOD_MAX_CP, type MoveQualityId } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
+import { Crown, Eye, Feather, Gauge, type LucideIcon } from 'lucide-react';
 
 
 
 
 export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL', 'GUESS'];
+
+
+export const DRILL_KIND_ICONS: Record<DrillKind, LucideIcon> = {
+  INTUITION: Eye,
+  QUIET: Feather,
+  EVAL: Gauge,
+  GUESS: Crown,
+};
+
+
+export const EDITORIAL_DRILL_KINDS: ReadonlySet<DrillKind> = new Set<DrillKind>(['GUESS']);
 
 
 export const DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL', 'GUESS'];

@@ -340,6 +340,36 @@ describe('Дриллы: хаб', () => {
     expect(quiet).toHaveTextContent(STR.drills.noAttempts);
   });
 
+  it('вид узнаётся иконкой, а редакционный отмечен бейджем', async () => {
+    
+    await renderApp(ROUTES.trainDrills);
+    await screen.findByText(STR.drills.kinds.GUESS);
+
+    
+    for (const kind of IMPLEMENTED_DRILL_KINDS) {
+      const card = screen.getAllByRole('link', { name: STR.drills.kinds[kind] })[0];
+      expect(card.querySelector('svg')).not.toBeNull();
+    }
+
+    
+    
+    const guess = screen.getAllByRole('link', { name: STR.drills.kinds.GUESS })[0];
+    const quiet = screen.getAllByRole('link', { name: STR.drills.kinds.QUIET })[0];
+    expect(guess).toHaveTextContent(STR.drills.editorialBadge);
+    expect(quiet).not.toHaveTextContent(STR.drills.editorialBadge);
+  });
+
+  it('витрина держится компактной ширины: четыре вида не растягиваются на экран', async () => {
+    
+    await renderApp(ROUTES.trainDrills);
+    await screen.findByText(STR.drills.kinds.INTUITION);
+
+    
+    
+    const grid = screen.getByText(STR.drills.kinds.INTUITION).closest('ul');
+    expect(grid?.className).toContain('max-w-5xl');
+  });
+
   it('экран типа пишет точность и «решено X из Y»', async () => {
     
     recordDrillAttempt(PERSONAS.lite.userId, INTUITION_FIRST_ID, { correct: true });
