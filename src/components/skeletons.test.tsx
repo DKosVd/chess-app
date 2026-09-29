@@ -111,6 +111,22 @@ describe('Заглушки: один в один с настоящим блок�
     expect(tiles.container.querySelector('li')).not.toBeNull();
   });
 
+  it('полоса обложки в карточке курса — та же пропорция, что у настоящей', () => {
+    
+    const tiles = render(<SkeletonTiles count={1} band />);
+
+    
+    
+    const card = tiles.container.querySelector('li > div');
+    const band = card?.firstElementChild;
+    expect(band?.className).toContain('aspect-video');
+    expect(band?.className).toContain('bg-surface-2');
+    expect(band?.className).toContain('border-b');
+    expect(card?.className).toContain('overflow-hidden');
+    
+    expect(render(<SkeletonTiles count={1} />).container.querySelector('.aspect-video')).toBeNull();
+  });
+
   it('кнопка, иконочная кнопка и шкала держат размеры настоящих элементов', () => {
     
     const button = render(<SkeletonButton />);

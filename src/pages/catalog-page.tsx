@@ -85,7 +85,7 @@ function CourseCardItem({ course }: { course: CourseCard }) {
   return (
     <Card className="flex flex-col overflow-hidden">
       
-      <CoverImage owner={course} className="rounded-none border-x-0 border-t-0" />
+      <CoverImage owner={course} reserve className="rounded-none border-x-0 border-t-0" />
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[12px] font-medium text-accent">
@@ -137,7 +137,8 @@ function CoursesSection() {
 
       {firstLoad ? (
         <SkeletonStatus>
-          <SkeletonTiles count={3} />
+          
+          <SkeletonTiles count={3} band />
         </SkeletonStatus>
       ) : isError ? (
         <p role="alert" className="text-sm text-miss">

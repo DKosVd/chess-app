@@ -7,27 +7,42 @@ export function CoverImage({
   owner,
   className,
   priority = false,
+  reserve = false,
 }: {
   owner: CoverFields;
   className?: string;
   
   priority?: boolean;
+  
+  reserve?: boolean;
 }) {
   const cover = useCover(owner);
 
-  if (!cover) return null;
+  if (!cover && !reserve) return null;
 
   return (
-    <img
-      src={cover.url}
-      alt=""
-      loading={priority ? 'eager' : 'lazy'}
+    <div
       
-      
-      fetchPriority={priority ? 'high' : 'auto'}
-      decoding="async"
-      onError={cover.onError}
-      className={cn('aspect-video w-full rounded-md border border-border object-cover', className)}
-    />
+      data-cover={cover ? 'image' : 'empty'}
+      className={cn(
+        'aspect-video w-full overflow-hidden rounded-md border border-border',
+        !cover && 'bg-surface-2',
+        className,
+      )}
+    >
+      {cover && (
+        <img
+          src={cover.url}
+          alt=""
+          loading={priority ? 'eager' : 'lazy'}
+          
+          
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding="async"
+          onError={cover.onError}
+          className="h-full w-full object-cover"
+        />
+      )}
+    </div>
   );
 }

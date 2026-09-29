@@ -73,7 +73,7 @@ export function SkeletonText({
   return (
     <Skeleton className={cn('h-auto', className)}>
       <span className={cn(textClass, 'invisible')} aria-hidden="true">
-        Загрузка
+        {STR.common.loading}
       </span>
     </Skeleton>
   );
@@ -264,12 +264,24 @@ export function SkeletonPositionTiles({
 }
 
 
-export function SkeletonTiles({ count = 3, className }: { count?: number; className?: string }) {
+export function SkeletonTiles({
+  count = 3,
+  className,
+  band = false,
+}: {
+  count?: number;
+  className?: string;
+  
+  band?: boolean;
+}) {
   return (
     <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
       {Array.from({ length: count }, (_, index) => (
         <li key={index} className="min-w-0">
-          <Card className="flex flex-col">
+          <Card className={cn('flex flex-col', band && 'overflow-hidden')}>
+            {band ? (
+              <Skeleton className="aspect-video w-full rounded-none border-b border-border bg-surface-2" />
+            ) : null}
             <CardHeader>
               
               <div className="flex flex-wrap items-center gap-2">

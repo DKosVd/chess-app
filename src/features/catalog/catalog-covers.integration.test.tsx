@@ -17,6 +17,13 @@ function imageSrcs(): (string | null)[] {
 }
 
 
+function coverBands(): string[] {
+  return Array.from(document.querySelectorAll('[data-cover]')).map(
+    (band) => band.getAttribute('data-cover') ?? '',
+  );
+}
+
+
 const withCover = CATALOG_COURSE_CARDS.find((course) => Boolean(course.cover));
 const withMediaPath = CATALOG_COURSE_CARDS.find((course) =>
   (course.coverUrl ?? '').startsWith('/api/v1/media/'),
@@ -89,6 +96,7 @@ describe('Каталог: обложки', () => {
 
     
     await waitFor(() => expect(document.querySelector(`img[src="${DEMO_COVER_URL}"]`)).toBeNull());
+    expect(coverBands()).toContain('empty');
   });
 
   it('обложка курса стоит и в шапке страницы курса', async () => {
@@ -100,7 +108,7 @@ describe('Каталог: обложки', () => {
     expect(imageSrcs()).toContain(DEMO_COVER_URL);
   });
 
-  it('у материала без обложки картинки нет вовсе', async () => {
+  it('у материала без обложки картинки нет, но полоса остаётся', async () => {
     
     
     const bare = { ...withCover, cover: null, coverUrl: null };
@@ -120,6 +128,32 @@ describe('Каталог: обложки', () => {
     await screen.findByText(bare.title);
 
     
+    
     expect(imageSrcs()).toEqual([]);
+    expect(coverBands()).toEqual(['empty']);
+  });
+
+  it('полоса есть у каждой карточки в ряду — и с картинкой, и без', async () => {
+    
+    const [covered, other] = CATALOG_COURSE_CARDS;
+    const bare = { ...other, cover: null, coverUrl: null };
+    server.use(
+      http.get('/api/v1/catalog/courses', () =>
+        HttpResponse.json({
+          items: [covered, bare],
+          page: 1,
+          pageSize: COURSE_PAGE_SIZE,
+          total: 2,
+        } satisfies CourseCardPage),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.catalog, { as: 'lite' });
+    await screen.findByText(covered.title);
+    await screen.findByText(bare.title);
+
+    
+    expect(coverBands()).toEqual(['image', 'empty']);
   });
 });

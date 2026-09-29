@@ -154,7 +154,8 @@ function CatalogPageSkeleton() {
           <SkeletonText textClass="text-[15px] font-semibold" className="w-40" />
           <SkeletonText textClass="mt-1 text-sm" className="w-72 max-w-full" />
         </div>
-        <SkeletonTiles count={3} />
+        
+        <SkeletonTiles count={3} band />
       </div>
     </SkeletonStatus>
   );
