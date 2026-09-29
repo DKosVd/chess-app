@@ -112,7 +112,6 @@
 | Переключение тем: порядок сида, предел 12 (включение сверх — отказ), чужой id отбрасывается | unit | `constants.test.ts` |
 | Выбор тем сохраняется на сервере и обновляет счётчик | integration | `tracked-themes.integration.test.tsx` |
 | Сбой сохранения: ошибка видна, выбор не «прилип» | integration | `tracked-themes.integration.test.tsx` |
-| Ожидание показывает **первый экран** своей страницы (свои блоки), а не общую витрину карточек | dom | `../shell/route-skeleton-shapes.integration.test.tsx` |
 
 ## Что не входит
 

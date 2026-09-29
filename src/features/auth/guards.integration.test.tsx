@@ -28,7 +28,7 @@ describe('Авторизация: гварды маршрутов', () => {
     expect(screen.queryByRole('button', { name: STR.auth.loginSubmit })).not.toBeInTheDocument();
   });
 
-  it('пока сессия восстанавливается, показываем скелет страницы, а не форму', async () => {
+  it('пока сессия восстанавливается, показываем loader, а не форму', async () => {
     
     useAuthStore.setState({ status: 'loading', user: null });
 
@@ -46,7 +46,7 @@ describe('Авторизация: гварды маршрутов', () => {
     expect(screen.queryByText('Приватная страница')).not.toBeInTheDocument();
   });
 
-  it('гостевой маршрут ждёт ту же форму, а не форму входа', async () => {
+  it('гостевой маршрут ждёт то же ожидание, а не форму входа', async () => {
     
     useAuthStore.setState({ status: 'loading', user: null });
 

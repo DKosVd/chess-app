@@ -73,7 +73,6 @@
 | PRO видит «PRO активен» и не получает кнопок подписки | integration | `billing-flow.integration.test.tsx` |
 | Статус подписки нигде не сохраняется: после `trial` в `localStorage` пусто | integration | `billing-flow.integration.test.tsx` |
 | Смена аккаунта не переносит подписку другого пользователя | integration | `billing-flow.integration.test.tsx` |
-| Ожидание показывает **первый экран** своей страницы (свои блоки), а не общую витрину карточек | dom | `../shell/route-skeleton-shapes.integration.test.tsx` |
 
 ## Что не входит
 

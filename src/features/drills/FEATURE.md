@@ -223,7 +223,6 @@
 | Вид узнаётся иконкой; редакционный вид отмечен бейджем, остальные — нет | integration | `drills-run.integration.test.tsx` |
 | Витрина держится компактной ширины (четыре вида не растягиваются на экран) | integration | `drills-run.integration.test.tsx` |
 | Витрина называет страницу заголовком первого уровня | integration | `training-surfaces.integration.test.tsx` |
-| Ожидание показывает **первый экран** своей страницы (свои блоки), а не общую витрину карточек | dom | `../shell/route-skeleton-shapes.integration.test.tsx` |
 
 ## Что не входит
 
