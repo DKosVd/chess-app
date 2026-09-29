@@ -1,6 +1,7 @@
 import type { PuzzleAngle } from '@/api/puzzles';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+import { BookOpen, Flag, Shuffle, Target, type LucideIcon } from 'lucide-react';
 
 
 const THEME_NAMES = new Map<string, string>(Object.entries(STR.puzzles.themeNames));
@@ -18,6 +19,18 @@ export function openingLabel(token: string): string {
 
 
 export const PUZZLE_ANGLES: readonly PuzzleAngle[] = ['mix', 'endgame'];
+
+
+export const PUZZLE_ANGLE_ICONS: Record<PuzzleAngle, LucideIcon> = {
+  mix: Shuffle,
+  endgame: Flag,
+};
+
+
+export const PUZZLE_GROUP_ICONS: Record<'theme' | 'opening', LucideIcon> = {
+  theme: Target,
+  opening: BookOpen,
+};
 
 
 export const PUZZLES_HUB_HREF = ROUTES.trainPuzzles;

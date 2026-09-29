@@ -3,7 +3,7 @@ import { Figure } from '@/components/ui/figure';
 import type { PuzzleTagRating } from '@/api/profile';
 import { useAccess } from '@/features/access/use-access';
 import { STR } from '@/ui/strings';
-import { PUZZLE_ANGLES, puzzleRunHref } from './constants';
+import { PUZZLE_ANGLES, PUZZLE_ANGLE_ICONS, puzzleRunHref } from './constants';
 import { PuzzleCard } from './puzzle-card';
 import { PuzzleCatalogPicker } from './puzzle-catalog-picker';
 import { categoryRatingOf } from './puzzle-ratings';
@@ -57,6 +57,7 @@ function PuzzlePick({
                 label={STR.puzzles.angleLabels[angle]}
                 hint={STR.puzzles.angleHints[angle]}
                 rating={value != null ? String(value) : null}
+                icon={PUZZLE_ANGLE_ICONS[angle]}
               />
             );
           })}

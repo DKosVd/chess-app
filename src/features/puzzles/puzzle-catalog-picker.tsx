@@ -2,7 +2,14 @@ import type { PuzzleCatalogEntry } from '@/api/puzzles';
 import type { PuzzleTagRating } from '@/api/profile';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { puzzleRunHref, openingLabel, themeLabel, poolKey, type PuzzlePool } from './constants';
+import {
+  PUZZLE_GROUP_ICONS,
+  puzzleRunHref,
+  openingLabel,
+  themeLabel,
+  poolKey,
+  type PuzzlePool,
+} from './constants';
 import { categoryRatingOf } from './puzzle-ratings';
 import { PuzzleCard } from './puzzle-card';
 import { usePuzzleCatalog } from './use-puzzle-catalog';
@@ -49,6 +56,7 @@ function CatalogGroup({
               label={nameOf(entry.key)}
               badge={`${count} ${pluralForm(count, TASK_FORMS)}`}
               rating={row ? String(row.rating) : null}
+              icon={PUZZLE_GROUP_ICONS[kind]}
             />
           );
         })}

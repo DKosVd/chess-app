@@ -111,6 +111,18 @@ describe('Пазлы: хаб тренинг-рума', () => {
     );
   });
 
+  it('карточки витрины узнаются иконкой, а не пустой полосой', async () => {
+    
+    await renderApp(ROUTES.trainPuzzles);
+    await screen.findByText(STR.puzzles.lead);
+
+    
+    
+    for (const card of [angleLink(MIX), await screen.findByRole('link', { name: /^Мат в 1,/ })]) {
+      expect(card.querySelector('svg')).not.toBeNull();
+    }
+  });
+
   it('витрина тем и дебютов видна сразу, ищет по-русски и уводит на прогон мотива', async () => {
     
     const user = userEvent.setup();

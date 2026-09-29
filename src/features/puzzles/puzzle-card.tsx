@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { Link } from 'wouter';
 import { STR } from '@/ui/strings';
 
@@ -10,6 +10,7 @@ export function PuzzleCard({
   hint,
   badge,
   rating,
+  icon: Icon,
 }: {
   href: string;
   
@@ -20,6 +21,8 @@ export function PuzzleCard({
   badge?: string;
   
   rating?: string | null;
+  
+  icon?: LucideIcon;
 }) {
   return (
     <li className="min-w-0">
@@ -36,7 +39,12 @@ export function PuzzleCard({
           .join(', ')}
         className="group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-1)] transition-colors hover:border-border-strong hover:bg-surface-2"
       >
-        <span aria-hidden="true" className="h-14 w-full border-b border-border bg-surface-2" />
+        <span
+          aria-hidden="true"
+          className="grid h-14 w-full place-items-center border-b border-border bg-surface-2 text-ink-3"
+        >
+          {Icon ? <Icon className="size-5" /> : null}
+        </span>
         <span className="flex min-w-0 flex-1 flex-col gap-2 p-3.5">
           <span className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
             {label}
