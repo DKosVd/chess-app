@@ -31,7 +31,7 @@ describe('Ревью, челлендж, статистика', () => {
     expect(await screen.findByRole('group', { name: STR.review.filtersLabel })).toBeInTheDocument();
   });
 
-  it('челлендж: цена единственной попытки стоит до кнопки', async () => {
+  it('челлендж: цена старта (таймер пойдёт сразу) стоит до кнопки', async () => {
     
     await renderApp(ROUTES.challenge);
 

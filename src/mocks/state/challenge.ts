@@ -1,5 +1,3 @@
-import { ApiError } from '@/lib/api';
-import { HTTP_STATUS } from '@/constants';
 import type {
   ChallengeAttempt,
   ChallengeSet,
@@ -53,6 +51,7 @@ const SEED_LEADERBOARD: Omit<LeaderboardEntry, 'rank'>[] = [
 ];
 
 interface StoredAttempt {
+  id: string;
   date: string;
   correct: number;
   errors: number;
@@ -110,6 +109,13 @@ export function challengeLeaderboard(userId: string, date = localDate()): Leader
 }
 
 
+function isBetter(next: Omit<StoredAttempt, 'id' | 'date' | 'finishedAt'>, current: StoredAttempt) {
+  if (next.correct !== current.correct) return next.correct > current.correct;
+  if (next.errors !== current.errors) return next.errors < current.errors;
+  return next.timeSpentSeconds < current.timeSpentSeconds;
+}
+
+
 export function submitChallengeAttempt(
   userId: string,
   input: {
@@ -120,25 +126,25 @@ export function submitChallengeAttempt(
   },
 ): ChallengeAttempt {
   const date = input.date ?? localDate();
-  const stored = attemptsByDate.get(attemptKey(userId, date));
-  if (stored) {
-    throw new ApiError('Only one challenge attempt allowed', HTTP_STATUS.CONFLICT);
-  }
-  const attempt: StoredAttempt = {
-    date,
+  const key = attemptKey(userId, date);
+  const stored = attemptsByDate.get(key);
+  const next = {
     correct: input.correct,
     errors: input.errors,
     timeSpentSeconds: input.timeSpentSeconds,
-    finishedAt: new Date().toISOString(),
   };
-  attemptsByDate.set(attemptKey(userId, date), attempt);
-  return {
-    id: uuid(),
-    date,
-    userId,
-    correct: input.correct,
-    errors: input.errors,
-    timeSpentSeconds: input.timeSpentSeconds,
-    finishedAt: attempt.finishedAt,
-  };
+
+  
+  const attempt: StoredAttempt =
+    stored && !isBetter(next, stored)
+      ? stored
+      : {
+          id: stored?.id ?? uuid(),
+          date,
+          ...next,
+          finishedAt: new Date().toISOString(),
+        };
+  attemptsByDate.set(key, attempt);
+
+  return { ...attempt, userId };
 }

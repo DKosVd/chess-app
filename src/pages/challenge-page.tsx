@@ -632,6 +632,7 @@ function FinishedPanel({
   reason,
   results,
   notSent,
+  sending,
   onRetry,
   leaderboard,
   leaderboardError,
@@ -646,6 +647,8 @@ function FinishedPanel({
   results: ChallengePuzzleResult[];
   
   notSent: boolean;
+  
+  sending: boolean;
   onRetry: () => void;
   leaderboard: LeaderboardEntry[] | undefined;
   leaderboardError: boolean;
@@ -665,11 +668,11 @@ function FinishedPanel({
           <CardTitle>{STR.challenge.finishTitle}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
+          
+          {reason && <p className="text-sm font-medium text-ink">{finishReasonText(reason)}</p>}
           {notSent ? (
             
             <div className="flex flex-col items-start gap-4">
-              
-              {reason && <p className="text-sm font-medium text-ink">{finishReasonText(reason)}</p>}
               <p role="alert" className="text-sm text-miss">
                 {STR.challenge.sendError}
               </p>
@@ -681,27 +684,34 @@ function FinishedPanel({
                 {STR.common.retry}
               </Button>
             </div>
-          ) : typeof timeSpentSeconds === 'number' ? (
-            <>
-              
-              {reason && <p className="text-sm font-medium text-ink">{finishReasonText(reason)}</p>}
+          ) : sending ? (
+            
+            
+            <div className="flex flex-col items-start gap-4">
+              <p role="status" className="text-sm text-ink-2">
+                {STR.challenge.sending}
+              </p>
               <div className="flex flex-wrap gap-x-8 gap-y-4">
                 <Figure value={correct} label={STR.session.summarySolved} size="lg" tone="good" />
                 <Figure value={errors} label={STR.challenge.errorsText} size="lg" tone="miss" />
-                <Figure
-                  value={formatTime(timeSpentSeconds)}
-                  label={STR.challenge.timeText}
-                  size="lg"
-                />
               </div>
-              <p className="text-sm text-ink-2">{STR.challenge.alreadyText}</p>
-            </>
-          ) : (
-            
-            <div className="flex flex-col gap-1.5">
-              <p className="text-sm font-medium text-ink">{STR.challenge.alreadyTitle}</p>
-              <p className="text-sm text-ink-2">{STR.challenge.alreadyText}</p>
             </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-x-8 gap-y-4">
+                <Figure value={correct} label={STR.session.summarySolved} size="lg" tone="good" />
+                <Figure value={errors} label={STR.challenge.errorsText} size="lg" tone="miss" />
+                
+                {typeof timeSpentSeconds === 'number' && (
+                  <Figure
+                    value={formatTime(timeSpentSeconds)}
+                    label={STR.challenge.timeText}
+                    size="lg"
+                  />
+                )}
+              </div>
+              <p className="text-sm text-ink-2">{STR.challenge.repeatHint}</p>
+            </>
           )}
           
           {results.length > 0 && <ChallengeReview results={results} />}
@@ -730,6 +740,7 @@ function ChallengeBody() {
   
   
   
+  
   const challengeExit = useMemo<TaskExit>(
     () => ({
       label: STR.challenge.exitLabel,
@@ -738,7 +749,6 @@ function ChallengeBody() {
     [challenge.abort],
   );
 
-  
   
   
   
@@ -838,6 +848,7 @@ function ChallengeBody() {
           reason={challenge.reason}
           results={challenge.results}
           notSent={challenge.submitFailed}
+          sending={challenge.submitting && !result}
           onRetry={challenge.retrySubmit}
           leaderboard={leaderboard.data}
           leaderboardError={leaderboard.isError}

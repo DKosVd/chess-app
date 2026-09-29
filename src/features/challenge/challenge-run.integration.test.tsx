@@ -489,7 +489,9 @@ describe('Челлендж: состояния поверхности', () => {
 });
 
 describe('Челлендж: доступ и повтор', () => {
-  it('повтор закрывает сервер: 409 на сдаче даёт «Сегодня уже пройден»', async () => {
+  it('повтор разрешён: сдача поверх прежней попытки принята и даёт итог прогона', async () => {
+    
+    
     
     submitChallengeAttempt(PERSONAS.lite.userId, {
       correct: 7,
@@ -507,12 +509,12 @@ describe('Челлендж: доступ и повтор', () => {
 
     
     
-    expect(await screen.findByText(STR.challenge.alreadyTitle)).toBeInTheDocument();
-    expect(screen.getByText(STR.challenge.alreadyText)).toBeInTheDocument();
+    expect(await screen.findByText(STR.challenge.finishTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.repeatHint)).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('сам признак «уже сдано» клиент не выводит — про запрет скажет сервер', async () => {
+  it('сам признак «уже сдано» клиент не выводит — и блокировать повтор нечем', async () => {
     
     submitChallengeAttempt(PERSONAS.lite.userId, {
       correct: 7,
@@ -526,7 +528,7 @@ describe('Челлендж: доступ и повтор', () => {
     
     
     expect(await screen.findByRole('button', { name: STR.challenge.start })).toBeInTheDocument();
-    expect(screen.queryByText(STR.challenge.alreadyTitle)).not.toBeInTheDocument();
+    expect(screen.getByText(challengeRules())).toBeInTheDocument();
   });
 
   it('при сбое отправки говорит об этом и повторяет сдачу по кнопке', async () => {
@@ -558,7 +560,45 @@ describe('Челлендж: доступ и повтор', () => {
     await waitFor(() =>
       expect(screen.queryByText(STR.challenge.sendError)).not.toBeInTheDocument(),
     );
-    expect(screen.getByText(STR.challenge.alreadyText)).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.repeatHint)).toBeInTheDocument();
+  });
+
+  it('повторная отправка не прячет числа прогона и говорит о запросе голосом', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    server.use(
+      http.post('/api/v1/challenge/submit', () =>
+        HttpResponse.json({ message: 'down' }, { status: 500 }),
+      ),
+    );
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+    await playThreeWrongMoves();
+    vi.useRealTimers();
+    await screen.findByRole('alert');
+
+    
+    server.use(
+      http.post('/api/v1/challenge/submit', async () => {
+        await delay(SUBMIT_DELAY_MS);
+        return HttpResponse.json({
+          id: 'attempt-1',
+          date: '2026-02-03',
+          correct: 0,
+          errors: CHALLENGE_MAX_ERRORS,
+          timeSpentSeconds: 3,
+        });
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: STR.common.retry }));
+
+    
+    
+    expect(screen.getByRole('status')).toHaveTextContent(STR.challenge.sending);
+    expect(screen.getByText(STR.challenge.reasonErrors)).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.errorsText)).toBeInTheDocument();
+    expect(screen.queryByText(STR.challenge.sendError)).not.toBeInTheDocument();
   });
 
   it('показывает замок на тарифе FREE и не тянет сет', async () => {

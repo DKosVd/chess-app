@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { challengeApi, type ChallengeAttempt } from '@/api/challenge';
-import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import {
   CHALLENGE_MAX_ERRORS,
@@ -94,17 +93,11 @@ export function useChallenge(userId: string | undefined) {
         setRunPhase('finished');
         
         refreshLeaderboard(result.date || setData.date);
-      } catch (error) {
+      } catch {
         
         
         
-        if (error instanceof ApiError && error.status === HTTP_STATUS.CONFLICT) {
-          refreshLeaderboard(setData.date);
-        } else {
-          
-          
-          setSubmitFailed(true);
-        }
+        setSubmitFailed(true);
         setRunPhase('finished');
       } finally {
         setSubmitting(false);
