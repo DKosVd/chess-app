@@ -147,4 +147,48 @@ describe('Каркас: раскрытость меню', () => {
     expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
     expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_CLOSED_VALUE);
   });
+
+  it('меню держит ширину ТЗ: 224px раскрытым, 68px полосой', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.challenge.title });
+
+    
+    expect(menu()).toHaveClass('w-[14rem]');
+
+    
+    await user.click(menuTrigger());
+
+    
+    expect(menu()).toHaveClass('w-[4.25rem]');
+  });
+
+  it('в свёрнутой полосе цель пункта — 44px, а не иконка', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.challenge.title });
+
+    
+    await user.click(menuTrigger());
+
+    
+    expect(within(menu()).getByRole('link', { name: STR.nav.home })).toHaveClass('size-11');
+    
+    expect(menuTrigger()).toHaveClass('size-11');
+  });
+
+  it('страница держит колонку 1440px и отступы 16/20/24', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.title);
+
+    
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('max-w-[1440px]');
+    expect(main).toHaveClass('px-4');
+    expect(main).toHaveClass('sm:px-5');
+    expect(main).toHaveClass('lg:px-6');
+  });
 });

@@ -10,9 +10,9 @@ import { cn } from '@/lib/cn';
 
 
 
-const WIDTH_EXPANDED = 'w-[16rem]';
+const WIDTH_EXPANDED = 'w-[14rem]';
 
-const WIDTH_COLLAPSED = 'w-[3rem]';
+const WIDTH_COLLAPSED = 'w-[4.25rem]';
 
 const WIDTH_MOBILE = 'w-[min(17rem,85vw)]';
 
@@ -162,7 +162,8 @@ export function Sidebar({
                 variant="ghost"
                 size="icon"
                 aria-label={closeLabel}
-                className="absolute top-2 right-2 z-10 size-8"
+                
+                className="absolute top-1.5 right-1.5 z-10 size-11"
               >
                 <X aria-hidden="true" />
               </Button>
@@ -206,7 +207,7 @@ export function SidebarTrigger({ label, className }: { label: string; className?
       aria-label={label}
       aria-expanded={expanded}
       onClick={toggle}
-      className={cn('size-8 shrink-0', className)}
+      className={cn('size-11 shrink-0', className)}
     >
       <PanelLeft aria-hidden="true" />
     </Button>
@@ -323,9 +324,16 @@ export function SidebarMenuButton({
   const button = (
     <Comp
       className={cn(
-        'relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[15px] font-medium transition-colors',
-        isActive ? 'bg-accent-soft text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
-        collapsed && 'size-8 shrink-0 justify-center p-2',
+        
+        
+        'relative flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[15px] font-medium transition-colors',
+        
+        
+        isActive
+          ? 'bg-accent-soft text-ink [&_svg]:text-accent-text'
+          : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+        
+        collapsed && 'size-11 shrink-0 justify-center p-2',
         className,
       )}
       {...(collapsed && tooltip ? { 'aria-label': tooltip } : {})}

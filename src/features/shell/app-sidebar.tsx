@@ -20,6 +20,7 @@ import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { accountLabel } from '@/features/profile/account-label';
 import { UserAvatar } from '@/features/profile/user-avatar';
+import { isGroupOpen, nextOpenGroup, type ChosenGroup } from '@/features/shell/sidebar-groups';
 import { useCloseMenuOnNavigate } from '@/features/shell/use-sidebar';
 import { ThemeSwitch } from '@/features/theme/theme-switch';
 import { cn } from '@/lib/cn';
@@ -59,7 +60,7 @@ function AppSidebarNavBody({
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   
-  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const [chosenGroup, setChosenGroup] = useState<ChosenGroup>(null);
 
   return (
     <SidebarMenu>
@@ -71,7 +72,8 @@ function AppSidebarNavBody({
         const children = item.children ?? [];
         const hasChildren = children.length > 0;
         
-        const open = hasChildren && (toggled[item.id] ?? location.startsWith(item.href));
+        const open =
+          hasChildren && isGroupOpen(chosenGroup, item.id, location.startsWith(item.href));
         const submenuId = `sidebar-submenu-${item.id}`;
         const tooltip = metric ? `${item.label} — ${metric.title}: ${metric.value}` : item.label;
 
@@ -123,7 +125,12 @@ function AppSidebarNavBody({
                 tooltip={tooltip}
                 aria-expanded={open}
                 aria-controls={submenuId}
-                onClick={() => setToggled((prev) => ({ ...prev, [item.id]: !open }))}
+                onClick={() =>
+                  
+                  setChosenGroup((previous) => ({
+                    id: nextOpenGroup(previous?.id ?? null, item.id),
+                  }))
+                }
               >
                 {content}
               </SidebarMenuButton>
@@ -198,7 +205,7 @@ function SidebarAccount({
       <Link
         href={ROUTES.profile}
         aria-label={STR.shell.profile}
-        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-1.5 py-1.5 transition-colors hover:bg-surface-2"
+        className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-md px-1.5 py-1.5 transition-colors hover:bg-surface-2"
       >
         <UserAvatar name={name} />
         <span className="flex min-w-0 flex-col group-data-[state=collapsed]/sidebar:hidden">
@@ -245,7 +252,7 @@ function AppSidebarFooterBody() {
             size="icon"
             onClick={logout}
             aria-label={STR.nav.logout}
-            className={cn('size-8', !collapsed && 'ml-auto')}
+            className={cn('size-11', !collapsed && 'ml-auto')}
           >
             <LogOut aria-hidden="true" />
           </Button>

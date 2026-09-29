@@ -64,7 +64,8 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
               chrome === 'board'
                 ? 'px-3 py-3 sm:px-4 sm:py-4'
                 : showMenu
-                  ? 'mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8'
+                  ? 
+                    'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8'
                   : 
                     'flex w-full flex-col items-center justify-center px-4 py-8',
             )}

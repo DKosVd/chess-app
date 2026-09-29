@@ -61,13 +61,13 @@ export function ThemeSwitch({
             onClick={() => setChoice(value)}
             className={cn(
               'flex items-center justify-center rounded-full transition-colors',
-              vertical ? 'size-7' : 'px-2.5 py-1 text-xs font-medium',
+              vertical ? 'size-11' : 'px-2.5 py-1 text-xs font-medium',
               isActive
                 ? 'bg-surface text-ink shadow-[var(--shadow-1)]'
                 : 'text-ink-3 hover:text-ink',
             )}
           >
-            {vertical ? <Icon aria-hidden="true" className="size-3.5" /> : SHORT[value]}
+            {vertical ? <Icon aria-hidden="true" className="size-4" /> : SHORT[value]}
           </button>
         );
       })}
