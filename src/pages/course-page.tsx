@@ -7,6 +7,7 @@ import { Pager } from '@/components/ui/pager';
 import { SkeletonButton, SkeletonStatus, SkeletonText } from '@/components/skeletons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CourseSkeleton } from '@/features/catalog/course-skeleton';
+import { CoverImage } from '@/features/catalog/cover-image';
 import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
@@ -164,6 +165,8 @@ function CourseHero({
 
   return (
     <div className={cn('flex flex-col gap-3', onBoard ? 'w-full' : 'max-w-4xl')}>
+      
+      {onBoard ? null : <CoverImage owner={course} priority />}
       <div className="flex flex-col gap-1">
         <h1
           className={cn(
@@ -311,6 +314,8 @@ function CourseVariations({
 
       {chapter ? (
         <section className="flex flex-col gap-2">
+          
+          <CoverImage owner={chapter} />
           <div className="flex flex-col gap-0.5">
             <h3 className="text-[15px] font-semibold text-ink">{chapter.title}</h3>
             {chapter.description ? (

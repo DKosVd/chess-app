@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { catalogApi } from '@/api/catalog';
+import { mediaApi } from '@/api/media';
 import { CHAPTER_PAGE_SIZE, COURSE_PAGE_SIZE } from './constants';
 
 
@@ -23,6 +24,8 @@ export const catalogKeys = {
   masterGames: (userId: string | undefined) => ['catalog', 'masterGames', userId] as const,
   masterGame: (id: string | null, userId: string | undefined) =>
     ['catalog', 'masterGame', id, userId] as const,
+  
+  media: (id: string) => ['catalog', 'media', id] as const,
 };
 
 
@@ -42,6 +45,15 @@ export function catalogCourseQueryOptions(id: string | undefined, userId: string
     queryKey: catalogKeys.course(id, userId),
     queryFn: () => catalogApi.getCourse(id as string),
     enabled: Boolean(userId && id),
+    staleTime: 60_000,
+  });
+}
+
+
+export function mediaQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: catalogKeys.media(id),
+    queryFn: () => mediaApi.get(id),
     staleTime: 60_000,
   });
 }

@@ -27,6 +27,8 @@ export interface CourseChapter {
   video?: MediaRef | null;
   coverUrl?: string | null;
   
+  cover?: MediaRef | null;
+  
   variationCount?: number;
   variations: CourseVariation[];
 }
@@ -41,6 +43,8 @@ export interface CourseChapterPage {
   
   video?: MediaRef | null;
   coverUrl?: string | null;
+  
+  cover?: MediaRef | null;
   variationCount?: number;
   items: CourseVariation[];
   page: number;
@@ -60,6 +64,8 @@ export interface CourseCard {
   ratingMin: number | null;
   ratingMax: number | null;
   coverUrl: string | null;
+  
+  cover?: MediaRef | null;
   tags: string[];
   estimatedMinutes: number;
   premium: boolean;

@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { SkeletonCard, SkeletonStatus, SkeletonTiles } from '@/components/skeletons';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useAccess } from '@/features/access/use-access';
+import { CoverImage } from '@/features/catalog/cover-image';
 import {
   courseColorLabel,
   courseHref,
@@ -82,7 +83,9 @@ function CourseCardItem({ course }: { course: CourseCard }) {
   const percent = Math.round(course.progressPercent);
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col overflow-hidden">
+      
+      <CoverImage owner={course} className="rounded-none border-x-0 border-t-0" />
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[12px] font-medium text-accent">

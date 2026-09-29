@@ -1,3 +1,5 @@
+import { request } from '@/lib/api';
+
 
 export interface MediaRef {
   
@@ -12,3 +14,10 @@ export interface MediaRef {
   
   provider?: string | null;
 }
+
+export const mediaApi = {
+  
+  async get(id: string): Promise<MediaRef> {
+    return request<MediaRef>(`/media/${encodeURIComponent(id)}`);
+  },
+};

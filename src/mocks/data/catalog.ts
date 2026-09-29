@@ -1,6 +1,6 @@
 import type { CourseCard, CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
 import type { MediaRef } from '@/api/media';
-import { demoVideo } from './videos';
+import { demoCover, demoCoverSeed, demoVideo } from './videos';
 
 
 
@@ -37,6 +37,8 @@ const COURSE_1111: CoursePage = {
   language: 'ru',
   ratingMin: 800,
   ratingMax: 1600,
+  
+  cover: demoCover(),
   coverUrl: null,
   tags: ['tactics', 'fork', 'pin'],
   estimatedMinutes: 45,
@@ -54,6 +56,7 @@ const COURSE_1111: CoursePage = {
       title: 'Вилки конём',
       description: 'Конь с шахом нападает сразу на две фигуры.',
       video: demoVideo(),
+      cover: demoCover(),
       variations: [
         courseVariation(
           '11111111-1111-4111-8111-111111111111',
@@ -77,6 +80,7 @@ const COURSE_1111: CoursePage = {
       id: '11111111-1111-4111-8111-111111111102',
       title: 'Связки',
       description: 'Слон связывает фигуру — она не может уйти.',
+      cover: demoCoverSeed('chess-pin'),
       variations: [
         courseVariation(
           '11111111-1111-4111-8111-111111111113',
@@ -118,7 +122,8 @@ const COURSE_2222: CoursePage = {
   language: 'ru',
   ratingMin: 800,
   ratingMax: 1400,
-  coverUrl: null,
+  
+  coverUrl: '/api/v1/media/22222222-2222-4222-8222-222222222222',
   tags: ['endgame', 'pawn', 'promotion'],
   estimatedMinutes: 30,
   premium: false,
@@ -132,6 +137,7 @@ const COURSE_2222: CoursePage = {
       id: '22222222-2222-4222-8222-222222222201',
       title: 'Проведение пешки',
       description: 'Пешка идёт в ферзи — веди её при поддержке короля.',
+      cover: demoCoverSeed('chess-pawn-endgame'),
       variations: [
         courseVariation(
           '22222222-2222-4222-8222-222222222211',
@@ -171,7 +177,8 @@ const COURSE_3333: CoursePage = {
   language: 'ru',
   ratingMin: 1000,
   ratingMax: 1700,
-  coverUrl: null,
+  
+  coverUrl: 'https://picsum.photos/seed/chess-calculation/640/360',
   tags: ['calculation', 'exchange'],
   estimatedMinutes: 35,
   premium: false,
@@ -185,6 +192,7 @@ const COURSE_3333: CoursePage = {
       id: '33333333-3333-4333-8333-333333333301',
       title: 'Размены в центре',
       description: 'Досчитай размен до конца и убедись, что он в твою пользу.',
+      cover: demoCoverSeed('chess-exchange'),
       variations: [
         courseVariation(
           '33333333-3333-4333-8333-333333333311',
@@ -225,6 +233,7 @@ const COURSE_4444: CoursePage = {
   language: 'ru',
   ratingMin: 1200,
   ratingMax: 2000,
+  cover: demoCoverSeed('chess-italian'),
   coverUrl: null,
   tags: ['opening', 'italian', 'giuoco-piano'],
   estimatedMinutes: 90,
@@ -239,6 +248,7 @@ const COURSE_4444: CoursePage = {
       id: '44444444-4444-4444-8444-444444444401',
       title: 'Giuoco Piano',
       description: '3...Bc5. Тихая итальянская с c3 и d3.',
+      cover: demoCoverSeed('chess-piano'),
       variations: [
         courseVariation(
           '44444444-4444-4444-8444-444444444411',
@@ -278,6 +288,7 @@ const COURSE_5555: CoursePage = {
   language: 'ru',
   ratingMin: 1000,
   ratingMax: 1800,
+  cover: demoCoverSeed('chess-black-defense'),
   coverUrl: null,
   tags: ['defense', 'opening', 'black'],
   estimatedMinutes: 60,
@@ -292,6 +303,7 @@ const COURSE_5555: CoursePage = {
       id: '55555555-5555-4555-8555-555555555501',
       title: 'Надёжные дебюты за чёрных',
       description: 'Ходы белых показываются сами — твои ходы спрашиваются.',
+      cover: demoCoverSeed('chess-petrov'),
       variations: [
         courseVariation(
           '55555555-5555-4555-8555-555555555511',

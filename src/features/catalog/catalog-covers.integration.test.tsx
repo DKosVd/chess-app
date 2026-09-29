@@ -1,0 +1,125 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
+import { describe, expect, it } from 'vitest';
+import type { CourseCardPage } from '@/api/catalog';
+import { CATALOG_COURSE_CARDS } from '@/mocks/data/catalog';
+import { DEMO_COVER_URL, demoCover } from '@/mocks/data/videos';
+import { ROUTES } from '@/routes';
+import { COURSE_PAGE_SIZE, courseHref } from '@/features/catalog/constants';
+import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
+
+
+
+
+function imageSrcs(): (string | null)[] {
+  return Array.from(document.querySelectorAll('img')).map((img) => img.getAttribute('src'));
+}
+
+
+const withCover = CATALOG_COURSE_CARDS.find((course) => Boolean(course.cover));
+const withMediaPath = CATALOG_COURSE_CARDS.find((course) =>
+  (course.coverUrl ?? '').startsWith('/api/v1/media/'),
+);
+if (!withCover || !withMediaPath) throw new Error('В сидах нет курсов с обложками');
+
+describe('Каталог: обложки', () => {
+  it('обложка курса видна на карточке списка', async () => {
+    
+    await renderApp(ROUTES.catalog, { as: 'lite' });
+    await screen.findByText(withCover.title);
+
+    
+    expect(imageSrcs()).toContain(DEMO_COVER_URL);
+  });
+
+  it('путь метаданных в старой строке: адрес спрашивают у сервера, а не рисуют его', async () => {
+    
+    const servedUrl = 'https://cdn.example/media-cover.jpg';
+    server.use(http.get('/api/v1/media/:id', () => HttpResponse.json({ ...demoCover(servedUrl) })));
+
+    
+    await renderApp(ROUTES.catalog, { as: 'lite' });
+    await screen.findByText(withMediaPath.title);
+
+    
+    await waitFor(() => expect(imageSrcs()).toContain(servedUrl));
+    expect(imageSrcs()).not.toContain(withMediaPath.coverUrl);
+  });
+
+  it('протухший адрес метаданных: после отказа просим свежий и рисуем его', async () => {
+    
+    
+    const stale = 'https://cdn.example/stale.jpg';
+    const fresh = 'https://cdn.example/fresh.jpg';
+    let calls = 0;
+    server.use(
+      http.get('/api/v1/media/:id', () => {
+        calls += 1;
+        return HttpResponse.json({ ...demoCover(calls === 1 ? stale : fresh) });
+      }),
+    );
+
+    
+    await renderApp(ROUTES.catalog, { as: 'lite' });
+    await screen.findByText(withMediaPath.title);
+    const staleImage = await waitFor(() => {
+      const image = document.querySelector<HTMLImageElement>(`img[src="${stale}"]`);
+      expect(image).not.toBeNull();
+      return image as HTMLImageElement;
+    });
+
+    
+    fireEvent.error(staleImage);
+
+    
+    await waitFor(() => expect(imageSrcs()).toContain(fresh));
+    expect(calls).toBe(2);
+  });
+
+  it('битая картинка исчезает: пустого прямоугольника не остаётся', async () => {
+    
+    await renderApp(ROUTES.catalog, { as: 'lite' });
+    await screen.findByText(withCover.title);
+    const image = document.querySelector<HTMLImageElement>(`img[src="${DEMO_COVER_URL}"]`);
+    expect(image).not.toBeNull();
+
+    
+    fireEvent.error(image as HTMLImageElement);
+
+    
+    await waitFor(() => expect(document.querySelector(`img[src="${DEMO_COVER_URL}"]`)).toBeNull());
+  });
+
+  it('обложка курса стоит и в шапке страницы курса', async () => {
+    
+    await renderApp(courseHref(withCover.id), { as: 'lite' });
+    await screen.findByRole('heading', { name: withCover.title });
+
+    
+    expect(imageSrcs()).toContain(DEMO_COVER_URL);
+  });
+
+  it('у материала без обложки картинки нет вовсе', async () => {
+    
+    
+    const bare = { ...withCover, cover: null, coverUrl: null };
+    server.use(
+      http.get('/api/v1/catalog/courses', () =>
+        HttpResponse.json({
+          items: [bare],
+          page: 1,
+          pageSize: COURSE_PAGE_SIZE,
+          total: 1,
+        } satisfies CourseCardPage),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.catalog, { as: 'lite' });
+    await screen.findByText(bare.title);
+
+    
+    expect(imageSrcs()).toEqual([]);
+  });
+});

@@ -1,7 +1,8 @@
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import type { MediaRef } from '@/api/media';
-import { VIDEO_URL_MAX_CHARS, videoSourceOf } from './video-source';
+import { MEDIA_URL_MAX_CHARS } from '@/lib/media-url';
+import { videoSourceOf } from './video-source';
 
 
 
@@ -66,12 +67,13 @@ describe('Видео: какая ссылка попадает в плеер', (
     );
     expect(videoSourceOf({ video: media({ url: 'javascript:alert(1)' }) })).toBeNull();
     
-    expect(
-      videoSourceOf({ video: media({ url: '' }), videoId: 'https://cdn.example/old.mp4' }),
-    ).toBeNull();
-    
     expect(videoSourceOf({ video: media({ url: null }) })).toBeNull();
     expect(videoSourceOf({ video: { ...media(), url: undefined } })).toBeNull();
+    
+    expect(
+      videoSourceOf({ video: media({ url: null }), videoId: 'https://cdn.example/old.mp4' })?.url,
+    ).toBe('https://cdn.example/old.mp4');
+    expect(videoSourceOf({ video: media({ url: null }), videoId: 'not a link' })).toBeNull();
   });
 
   it('старая форма — строка: читаем её, пока сервер присылает адрес в `videoId`', () => {
@@ -126,10 +128,10 @@ describe('Видео: какая ссылка попадает в плеер', (
 
   it('слишком длинную строку не разбираем', () => {
     
-    const long = `https://cdn.example/${'a'.repeat(VIDEO_URL_MAX_CHARS)}`;
+    const long = `https://cdn.example/${'a'.repeat(MEDIA_URL_MAX_CHARS)}`;
 
     
-    expect(long.length).toBeGreaterThan(VIDEO_URL_MAX_CHARS);
+    expect(long.length).toBeGreaterThan(MEDIA_URL_MAX_CHARS);
     expect(videoSourceOf({ videoId: long })).toBeNull();
     expect(videoSourceOf({ video: media({ url: long }) })).toBeNull();
   });
