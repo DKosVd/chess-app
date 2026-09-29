@@ -119,6 +119,25 @@ describe('Анализ: движок', () => {
     expect(lastSearch().threads).toBe(4);
   });
 
+  it('выключенный движок объясняет себя и даёт вернуться, а не пустует', async () => {
+    
+    await openAnalysis();
+
+    
+    
+    expect(screen.getByText(STR.analysisEngine.offTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.analysisEngine.offText)).toBeInTheDocument();
+
+    
+    const search = manualSearch();
+    engine.analyzePosition.mockReturnValue(search.handle);
+    await userEvent.click(screen.getByRole('button', { name: STR.analysisEngine.offCta }));
+
+    
+    await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalled());
+    expect(engineToggle()).toHaveAttribute('aria-checked', 'true');
+  });
+
   it('выключенный движок не ищет, включённый считает показанную позицию', async () => {
     
     const search = manualSearch();

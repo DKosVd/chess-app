@@ -1,4 +1,4 @@
-import { CircleStop, Cpu, RotateCcw, Settings2, type LucideIcon } from 'lucide-react';
+import { CircleStop, Cpu, Play, RotateCcw, Settings2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
@@ -150,7 +150,22 @@ export function EnginePanel({
             />
           ) : null}
         </div>
-      ) : null}
+      ) : (
+        
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-xs font-medium text-ink-2">{STR.analysisEngine.offTitle}</p>
+          <p className="text-xs text-ink-3">{STR.analysisEngine.offText}</p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 px-2 text-xs"
+            onClick={() => engine.setEnabled(true)}
+          >
+            <Play aria-hidden className="size-3.5" />
+            {STR.analysisEngine.offCta}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
