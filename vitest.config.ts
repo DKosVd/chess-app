@@ -36,6 +36,7 @@ const COVERED_CORES = [
   'src/features/profile/constants.ts',
   'src/features/profile/profile-store.ts',
   'src/features/puzzles/puzzle-ratings.ts',
+  'src/features/session/position-meta.ts',
   'src/features/shell/sidebar-mode.ts',
   'src/features/stats/learning-queue.ts',
   'src/features/stats/radar-geometry.ts',

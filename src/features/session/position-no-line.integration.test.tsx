@@ -13,7 +13,6 @@ const NO_LINE_POSITION = {
   id: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111',
   fen: '7k/5Q2/6K1/8/8/8/8/8 w - - 0 1',
   sideToMove: 'w',
-  category: 'TACTICS',
   topic: 'Мат в 1',
   editorialRating: 1200,
   questionTitle: 'Ферзевый мат',

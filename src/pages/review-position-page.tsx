@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { BoardSkeleton } from '@/features/board/board-skeleton';
 import { ReviewTaskPlayer } from '@/features/review/review-task-player';
 import { usePosition } from '@/features/session/use-position';
+import { positionMeta } from '@/features/session/position-meta';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -57,7 +58,7 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
           compact
           title={position.questionTitle}
           description={position.questionDescription ?? undefined}
-          meta={`${position.topic} · ${position.category}`}
+          meta={positionMeta(position)}
         />
       }
     />

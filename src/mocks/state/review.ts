@@ -166,7 +166,7 @@ function toItem(positionId: string, r: ReviewRecord, log = false): ReviewItem {
     
     fen,
     sideToMove: pos?.sideToMove ?? 'w',
-    category: pos?.category ?? 'TACTICS',
+    category: null, 
     topic: pos?.topic ?? '',
     questionTitle: pos?.questionTitle ?? '',
     editorialRating: pos?.editorialRating ?? 0,
@@ -202,7 +202,7 @@ function drillLogRow(card: DrillItem): ReviewItem {
     hintsUsed: 0,
     fen,
     sideToMove: card.colorToMove ?? 'w',
-    category: 'TACTICS',
+    category: null,
     topic,
     questionTitle: topic,
     editorialRating: card.rating,

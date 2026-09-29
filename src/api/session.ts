@@ -20,7 +20,6 @@ export interface Position {
   pgn: string;
   fen: string;
   sideToMove: string;
-  category: string;
   themeId?: string | null;
   topic: string;
   subtopic?: string | null;
@@ -31,7 +30,6 @@ export interface Position {
   ratingDeviation?: number;
   ratingVolatility?: number;
   ratedGames?: number;
-  recommendedGroupId?: string | null;
   difficulty?: number;
   questionTitle: string;
   questionDescription?: string | null;

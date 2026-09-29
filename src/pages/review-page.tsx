@@ -150,8 +150,10 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
         </div>
         <CardTitle className="line-clamp-2">{item.topic}</CardTitle>
         <CardDescription className="text-ink-3">
-          {item.category}
-          {waiting ? ` · ${STR.review.waitingUntil} ${date}` : date ? ` · ${date}` : ''}
+          
+          {[item.category, waiting ? `${STR.review.waitingUntil} ${date}` : date]
+            .filter(Boolean)
+            .join(' · ')}
         </CardDescription>
       </div>
     </>
@@ -339,7 +341,10 @@ function ReviewSummaryRowItem({
     <li className={LIST_ROW}>
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="truncate text-sm font-medium text-ink">{row.position.topic}</p>
-        <p className="text-xs text-ink-3">{row.position.category}</p>
+        
+        {row.position.subtopic ? (
+          <p className="truncate text-xs text-ink-3">{row.position.subtopic}</p>
+        ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-1">
         

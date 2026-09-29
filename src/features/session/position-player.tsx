@@ -13,6 +13,7 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
 import { positionLine } from '@/features/session/position-line';
+import { positionMeta } from '@/features/session/position-meta';
 import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
 import { usePlayedHistory } from '@/features/session/use-played-history';
@@ -38,6 +39,8 @@ export function PositionHeader({
   index: number;
   total: number;
 }) {
+  const meta = positionMeta(position);
+
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -48,9 +51,7 @@ export function PositionHeader({
           {index + 1} / {total}
         </span>
       </div>
-      <p className="text-[13px] text-ink-3">
-        {position.topic} · {position.category}
-      </p>
+      {meta ? <p className="text-[13px] text-ink-3">{meta}</p> : null}
       {position.questionDescription && (
         <p className="mt-1 max-w-[68ch] text-sm text-ink-2">{position.questionDescription}</p>
       )}

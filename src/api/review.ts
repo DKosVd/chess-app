@@ -74,7 +74,8 @@ export interface ReviewItem {
   hintsUsed: number;
   fen: string;
   sideToMove: string;
-  category: string;
+  
+  category: string | null;
   topic: string;
   questionTitle: string;
   editorialRating: number;

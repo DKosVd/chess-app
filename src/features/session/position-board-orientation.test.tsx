@@ -23,7 +23,6 @@ function positionOf(fen: string, sideToMove: 'w' | 'b', san: string): Position {
     pgn: pgnFromSans(fen, [san]),
     fen,
     sideToMove,
-    category: 'TACTICS',
     topic: 'Ориентация',
     editorialRating: 1200,
     questionTitle: 'Ориентация доски',
