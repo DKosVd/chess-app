@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnalyzeOptions, EngineEval } from '@/features/engine/engine-client';
 import { renderApp } from '@/test/render-app';
+import { expandPositionPanel } from '@/test/analysis-panel';
 import { STR } from '@/ui/strings';
 import {
   DEFAULT_ANALYSIS_SETTINGS,
@@ -140,6 +141,7 @@ describe('Доска: стабильность пропсов', () => {
   it('набор FEN не трогает доску, пока позиция не применена', async () => {
     
     await renderApp('/analysis');
+    expandPositionPanel();
     const input = await screen.findByLabelText(STR.analysisBoard.fieldFen);
 
     

@@ -77,7 +77,7 @@ export function useAnalysisPosition({
   const [error, setError] = useState<string | null>(null);
   const [notices, setNotices] = useState<string[]>([]);
   const [copied, setCopied] = useState<PositionCopy | null>(null);
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const copiedTimer = useRef(0);
 
   const fenText = fenDraft ?? fen;

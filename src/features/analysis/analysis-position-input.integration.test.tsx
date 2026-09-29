@@ -19,9 +19,16 @@ function fenAfter(moves: readonly string[]): string {
   return chess.fen();
 }
 
+
+function expandPosition() {
+  const toggle = screen.getByRole('button', { name: STR.analysisBoard.positionTitle });
+  if (toggle.getAttribute('aria-expanded') === 'false') fireEvent.click(toggle);
+}
+
 async function openAnalysis() {
   await renderApp('/analysis');
   await screen.findByText(STR.analysisBoard.movesEmpty);
+  expandPosition();
 }
 
 
@@ -53,6 +60,24 @@ function errorText(): string | null {
 }
 
 describe('Анализ: ввод FEN', () => {
+  it('блок «Позиция» свёрнут по умолчанию и раскрывается по клику', async () => {
+    
+    await renderApp('/analysis');
+    await screen.findByText(STR.analysisBoard.movesEmpty);
+
+    
+    const toggle = screen.getByRole('button', { name: STR.analysisBoard.positionTitle });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByPlaceholderText(STR.analysisBoard.fenPlaceholder)).not.toBeInTheDocument();
+
+    
+    fireEvent.click(toggle);
+
+    
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByPlaceholderText(STR.analysisBoard.fenPlaceholder)).toBeInTheDocument();
+  });
+
   it('пустое поле объясняется, а не молчит', async () => {
     
     await openAnalysis();

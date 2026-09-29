@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { currentMove } from '@/test/analysis';
+import { expandPositionPanel } from '@/test/analysis-panel';
 import { hasPiece } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -103,6 +104,7 @@ describe('Анализ: клавиши навигации', () => {
   it('в поле ввода стрелки принадлежат тексту, а не доске', async () => {
     
     await openLine('1. e4 e5');
+    expandPositionPanel();
     const field = screen.getByPlaceholderText(STR.analysisBoard.fenPlaceholder);
     field.focus();
 

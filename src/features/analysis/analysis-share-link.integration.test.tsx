@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SHARE_COMPRESSED_MAX_CHARS, compressLine, decompressLine } from '@/lib/share-link';
+import { ROUTES } from '@/routes';
 import { moveNames } from '@/test/analysis';
+import { expandPositionPanel } from '@/test/analysis-panel';
 import { playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -30,9 +32,11 @@ function stubExecCommand(result = true) {
 }
 
 
-async function openLine(line: string) {
-  await renderApp(pgnHref(line));
+async function openLine(line?: string) {
+  await renderApp(line ? pgnHref(line) : ROUTES.analysis);
   await screen.findByText(STR.analysisBoard.movesTitle);
+  
+  expandPositionPanel();
 }
 
 
@@ -119,8 +123,7 @@ describe('Анализ: ссылка на разбор', () => {
   it('копирование FEN подтверждается уведомлением', async () => {
     
     const writeText = stubClipboard();
-    await renderApp('/analysis');
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await openLine();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.copyFen }));
@@ -133,8 +136,7 @@ describe('Анализ: ссылка на разбор', () => {
 
   it('недоступный буфер обмена не молчит', async () => {
     
-    await renderApp('/analysis');
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await openLine();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.copyFen }));
@@ -147,8 +149,7 @@ describe('Анализ: ссылка на разбор', () => {
   it('Clipboard API нет — копируем запасным путём', async () => {
     
     const execCommand = stubExecCommand();
-    await renderApp('/analysis');
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await openLine();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.copyFen }));
@@ -166,8 +167,7 @@ describe('Анализ: ссылка на разбор', () => {
     });
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const execCommand = stubExecCommand();
-    await renderApp('/analysis');
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await openLine();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.copyFen }));
