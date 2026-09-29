@@ -76,8 +76,8 @@ function LoginBody() {
         </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? STR.common.loading : STR.auth.loginSubmit}
+      <Button type="submit" className="w-full" loading={isSubmitting}>
+        {STR.auth.loginSubmit}
       </Button>
     </form>
   );

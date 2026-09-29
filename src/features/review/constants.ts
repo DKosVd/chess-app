@@ -8,7 +8,7 @@ import {
 import { fenHref } from '@/features/analysis/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { NEUTRAL_TONE_CLASS, QUIET_TONE_CLASS, VERDICT_TONE_CLASS } from '@/ui/tone';
+import { NEUTRAL_TONE_CLASS, QUIET_TONE_CLASS, TONE, VERDICT_TONE_CLASS } from '@/ui/tone';
 import type { ReviewBadge } from './review-badge';
 
 
@@ -35,8 +35,8 @@ export { supportsReviewKind };
 
 
 export const REVIEW_BADGE_TONE: Record<ReviewBadge, string> = {
-  DUE_PLAY_NOW: 'border-hint-edge bg-hint-soft text-hint-text',
-  LEARNING_PLAY_NOW: 'border-info-edge bg-info-soft text-info-text',
+  DUE_PLAY_NOW: TONE.warning,
+  LEARNING_PLAY_NOW: TONE.info,
   WAITING: NEUTRAL_TONE_CLASS,
   MASTERED: VERDICT_TONE_CLASS.success,
   NONE: QUIET_TONE_CLASS,

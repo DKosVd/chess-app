@@ -12,3 +12,18 @@ export const NEUTRAL_TONE_CLASS = 'border-border bg-surface-3 text-ink-2';
 
 
 export const QUIET_TONE_CLASS = 'border-border bg-surface-2 text-ink-3';
+
+
+export const TONE = {
+  neutral: NEUTRAL_TONE_CLASS,
+  quiet: QUIET_TONE_CLASS,
+  accent: 'border-accent-edge bg-accent-soft text-accent-text',
+  premium: 'border-gold-edge bg-gold-soft text-gold-text',
+  success: VERDICT_TONE_CLASS.success,
+  warning: VERDICT_TONE_CLASS.warning,
+  danger: VERDICT_TONE_CLASS.danger,
+  info: 'border-info-edge bg-info-soft text-info-text',
+  live: 'border-live-edge bg-live-soft text-live-text',
+} as const;
+
+export type ToneName = keyof typeof TONE;

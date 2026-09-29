@@ -91,8 +91,8 @@ function RegisterBody() {
         </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? STR.common.loading : STR.auth.registerSubmit}
+      <Button type="submit" className="w-full" loading={isSubmitting}>
+        {STR.auth.registerSubmit}
       </Button>
     </form>
   );

@@ -45,12 +45,12 @@ describe('Плашка', () => {
     expect(large.container.firstElementChild?.className).toContain('text-[13px]');
   });
 
-  it('по умолчанию — нейтральная: состояние без оценки не красится', () => {
+  it('по умолчанию — тихая подпись без оценки', () => {
     
     const { container } = render(<Badge>Новое</Badge>);
 
     
     expect(container.firstElementChild?.className).toContain('bg-surface-2');
-    expect(container.firstElementChild?.className).toContain('text-ink-2');
+    expect(container.firstElementChild?.className).toContain('text-ink-3');
   });
 });

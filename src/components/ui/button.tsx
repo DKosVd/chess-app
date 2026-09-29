@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const buttonVariants = cva(
@@ -43,16 +44,29 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+  
+  loading?: boolean;
+}
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, type = 'button', ...props }, ref) => (
+  (
+    { className, variant, size, type = 'button', loading = false, disabled, children, ...props },
+    ref,
+  ) => (
     <button
       ref={ref}
       type={type}
+      
+      
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
-    />
+    >
+      {loading ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+      {children}
+    </button>
   ),
 );
 Button.displayName = 'Button';

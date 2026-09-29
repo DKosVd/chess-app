@@ -33,6 +33,7 @@ import { cn } from '@/lib/cn';
 import { svgDataUrl } from '@/lib/svg';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+import { TONE } from '@/ui/tone';
 
 
 
@@ -41,10 +42,10 @@ const REVIEW_PREVIEW_PX = 240;
 
 
 const STATUS_TONE: Record<ReviewStatus, string> = {
-  NONE: 'border-border bg-surface-2 text-ink-2',
-  DUE: 'border-hint-edge bg-hint-soft text-hint-text',
-  LEARNING: 'border-info-edge bg-info-soft text-info-text',
-  MASTERED: 'border-good-edge bg-good-soft text-good-text',
+  NONE: TONE.quiet,
+  DUE: TONE.warning,
+  LEARNING: TONE.info,
+  MASTERED: TONE.success,
 };
 
 
