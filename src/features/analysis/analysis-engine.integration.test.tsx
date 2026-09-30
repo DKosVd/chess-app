@@ -119,7 +119,7 @@ describe('Анализ: движок', () => {
     expect(lastSearch().threads).toBe(4);
   });
 
-  it('выключенный движок объясняет себя и даёт вернуться, а не пустует', async () => {
+  it('выключенный движок объясняет себя, а включает его тот же тумблер', async () => {
     
     await openAnalysis();
 
@@ -129,9 +129,10 @@ describe('Анализ: движок', () => {
     expect(screen.getByText(STR.analysisEngine.offText)).toBeInTheDocument();
 
     
+    
     const search = manualSearch();
     engine.analyzePosition.mockReturnValue(search.handle);
-    await userEvent.click(screen.getByRole('button', { name: STR.analysisEngine.offCta }));
+    fireEvent.click(engineToggle());
 
     
     await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalled());
