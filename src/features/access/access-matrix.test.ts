@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { Tier } from '@/api/auth';
 import { APP_ROUTES } from '@/app-routes';
 import { canAccess, navItemsOf } from './access';
 import { ACCESS } from './constants';
@@ -7,13 +6,14 @@ import { ACCESS } from './constants';
 
 
 describe('Доступ: матрица тир × раздел', () => {
-  it('меню — полное оглавление: у FREE те же пункты, но платные помечены', () => {
+  it('меню — полное оглавление: состав и метки не зависят от тира', () => {
     
-    const forFree = navItemsOf(APP_ROUTES, (feature) => canAccess('FREE', feature));
-    const forLite = navItemsOf(APP_ROUTES, (feature) => canAccess('LITE', feature));
+    const items = navItemsOf(APP_ROUTES);
 
     
-    const ids = [
+    
+    
+    expect(items.map((item) => item.id)).toEqual([
       'home',
       'training',
       'analysis',
@@ -22,31 +22,21 @@ describe('Доступ: матрица тир × раздел', () => {
       'review',
       'stats',
       'settings',
-    ];
-    expect(forFree.map((item) => item.id)).toEqual(ids);
-    expect(forLite.map((item) => item.id)).toEqual(ids);
-
-    
-    expect(forFree.find((item) => item.id === 'review')?.locked).toBe(true);
-    expect(forFree.find((item) => item.id === 'analysis')?.locked).toBe(false);
-    expect(forLite.find((item) => item.id === 'review')?.locked).toBe(false);
+    ]);
+    for (const item of items) expect(item).not.toHaveProperty('locked');
   });
 
   it('челлендж — подпункт тренинг-рума рядом с дриллами и пазлами', () => {
     
-    const trainingOf = (tier: Tier) =>
-      navItemsOf(APP_ROUTES, (feature) => canAccess(tier, feature)).find(
-        (item) => item.id === 'training',
-      )?.children;
+    const children = navItemsOf(APP_ROUTES).find((item) => item.id === 'training')?.children;
 
     
-    expect(trainingOf('FREE')?.map((child) => child.id)).toEqual([
+    expect(children?.map((child) => child.id)).toEqual([
       'trainDrills',
       'trainPuzzles',
       'trainChallenge',
     ]);
-    expect(trainingOf('FREE')?.find((child) => child.id === 'trainChallenge')?.locked).toBe(true);
-    expect(trainingOf('LITE')?.find((child) => child.id === 'trainChallenge')?.locked).toBe(false);
+    for (const child of children ?? []) expect(child).not.toHaveProperty('locked');
 
     
     const challenge = APP_ROUTES.find((entry) => entry.nav?.id === 'training')?.nav?.children?.find(

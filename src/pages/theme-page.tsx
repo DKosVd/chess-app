@@ -3,9 +3,10 @@ import { Button } from '@/components/ui/button';
 import { LoadingArea } from '@/components/ui/loader';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+import { PaidPlaceholder } from '@/features/access/paid-placeholder';
+import { useAccess } from '@/features/access/use-access';
 import { ThemeRunner, ThemeSummary } from '@/features/plan/theme-runner';
 import { ThemeTaskList } from '@/features/plan/theme-task-list';
-import { usePaidAction } from '@/features/access/use-paid-action';
 import { useThemeRun } from '@/features/plan/use-theme-run';
 import { useThemeTasks } from '@/features/plan/use-theme-tasks';
 
@@ -37,12 +38,10 @@ function ThemeNotice({
 }
 
 
-function ThemeBody({ themeId }: { themeId: string }) {
+function ThemeFlow({ themeId }: { themeId: string }) {
   const theme = useThemeTasks(themeId);
   const run = useThemeRun();
   const [, navigate] = useLocation();
-  
-  const paid = usePaidAction('plan');
 
   if (theme.isLoading) {
     
@@ -87,11 +86,26 @@ function ThemeBody({ themeId }: { themeId: string }) {
       topic={theme.topic}
       tasks={theme.tasks}
       done={theme.done}
-      locked={paid.locked}
-      onStart={() => paid.guard(() => run.start(theme.unsolved))}
+      onStart={() => run.start(theme.unsolved)}
       outcomeOf={run.outcomeOf}
     />
   );
+}
+
+
+function ThemeLockedBody() {
+  return <PaidPlaceholder titleAs="h1" />;
+}
+
+
+function ThemeBody({ themeId }: { themeId: string }) {
+  const access = useAccess();
+
+  
+  if (access.status !== 'ready') return <LoadingArea size="lg" className="min-h-[50dvh]" />;
+  if (!access.canAccess('plan')) return <ThemeLockedBody />;
+
+  return <ThemeFlow key={themeId} themeId={themeId} />;
 }
 
 

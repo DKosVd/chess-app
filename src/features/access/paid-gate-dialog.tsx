@@ -2,11 +2,10 @@ import { Check, Lock } from 'lucide-react';
 import { Link } from 'wouter';
 import { buttonVariants } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { PLAN_COMPARISON } from '@/features/billing/plan-comparison';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { canAccess } from './access';
+import { PAID_BENEFITS } from './paid-benefits';
 import { usePaidGateStore } from './paid-gate-store';
 
 
@@ -67,12 +66,10 @@ function PaidGateBody() {
         <PaidGateHeader />
         <p className="text-center text-sm text-ink-2">{STR.access.paidGateText}</p>
         <ul className="flex flex-col gap-1.5 text-sm text-ink-2">
-          {PLAN_COMPARISON.filter(
-            (row) => canAccess('LITE', row.feature) && !canAccess('FREE', row.feature),
-          ).map((row) => (
-            <li key={row.feature} className="flex items-start gap-2">
+          {PAID_BENEFITS.map((benefit) => (
+            <li key={benefit} className="flex items-start gap-2">
               <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent-text" />
-              {row.label}
+              {benefit}
             </li>
           ))}
         </ul>

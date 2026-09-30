@@ -62,8 +62,6 @@ export interface NavChild {
   href: string;
   label: string;
   icon: LucideIcon;
-  
-  locked: boolean;
 }
 
 
@@ -75,8 +73,6 @@ export interface NavItem {
   icon: LucideIcon;
   
   children?: readonly NavChild[];
-  
-  locked: boolean;
 }
 
 

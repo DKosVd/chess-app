@@ -11,6 +11,7 @@ import { ROUTES } from '@/routes';
 import { playMoveAndWait } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
+import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { themeHref } from './constants';
@@ -411,22 +412,29 @@ describe('Тема дня: адрес и доступ', () => {
     expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
   });
 
-  it('на FREE тема дня открывается, а прогон задач ведёт к тарифам', async () => {
+  it('на FREE темы нет: плашка вместо задач и ни одного запроса к плану', async () => {
+    
+    const requests = watchRequests(['/plans/daily']);
+
     
     await renderApp(themeHref(THEME_ID), { as: 'free' });
 
     
-    expect(await screen.findByText(TASK.questionTitle)).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
-
+    expect(await screen.findByText(STR.access.paidAreaText)).toBeInTheDocument();
     
-    await userEvent.click(screen.getByRole('button', { name: STR.daily.startTasks }));
-
     
-    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: STR.access.paidGateTitle }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
       'href',
       ROUTES.billing,
     );
+    expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.daily.startTasks })).not.toBeInTheDocument();
+
+    
+    expect(requests.seen).toEqual([]);
+    requests.stop();
   });
 });

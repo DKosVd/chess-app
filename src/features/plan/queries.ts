@@ -8,11 +8,11 @@ export const dailyPlanKeys = {
 };
 
 
-export function dailyPlanQueryOptions(userId: string | undefined) {
+export function dailyPlanQueryOptions(userId: string | undefined, allowed: boolean) {
   return queryOptions({
     queryKey: dailyPlanKeys.detail(userId),
     queryFn: dailyPlanApi.get,
-    enabled: Boolean(userId),
+    enabled: Boolean(userId) && allowed,
     staleTime: 30_000,
     retry: false,
   });

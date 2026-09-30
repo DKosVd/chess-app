@@ -7,6 +7,7 @@ import { longDate } from '@/lib/format-date';
 import { todayIsoDate } from '@/lib/today-iso';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
+import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { ROUTES } from '@/routes';
@@ -101,5 +102,27 @@ describe('Главная: план дня', () => {
     expect(
       await screen.findByText(longDate('2026-09-28', STR.date.months), { exact: false }),
     ).toBeInTheDocument();
+  });
+
+  it('у FREE плана нет: компактная плашка вместо дня и ни одного запроса', async () => {
+    
+    const requests = watchRequests(['/plans/daily']);
+
+    
+    await renderApp(ROUTES.home, { as: 'free' });
+    await screen.findByText(STR.home.planTitle);
+
+    
+    expect(await screen.findByText(STR.access.paidCardText)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
+      'href',
+      ROUTES.billing,
+    );
+    expect(screen.queryByRole('link', { name: STR.home.planOpen })).not.toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+
+    
+    expect(requests.seen).toEqual([]);
+    requests.stop();
   });
 });

@@ -102,43 +102,27 @@ export interface NavChildEntry {
 }
 
 
-export function navItemsOf<T extends NavEntry>(
-  entries: readonly T[],
-  canAccess: (feature: AccessFeature) => boolean,
-): NavItem[] {
+export function navItemsOf<T extends NavEntry>(entries: readonly T[]): NavItem[] {
   return entries
     .filter((entry) => entry.nav)
     .map((entry) => {
-      const children = navChildrenOf(entry.nav?.children, canAccess);
+      const children = navChildrenOf(entry.nav?.children);
       return {
         id: entry.nav!.id,
         href: entry.path,
         label: entry.nav!.label,
         icon: entry.nav!.icon,
-        locked: isLocked(entry.feature, canAccess),
         ...(children.length > 0 ? { children } : null),
       };
     });
 }
 
 
-function navChildrenOf(
-  children: readonly NavChildEntry[] | undefined,
-  canAccess: (feature: AccessFeature) => boolean,
-): NavChild[] {
+function navChildrenOf(children: readonly NavChildEntry[] | undefined): NavChild[] {
   return (children ?? []).map((child) => ({
     id: child.id,
     href: child.href,
     label: child.label,
     icon: child.icon,
-    locked: isLocked(child.feature, canAccess),
   }));
-}
-
-
-function isLocked(
-  feature: AccessFeature | undefined,
-  canAccess: (feature: AccessFeature) => boolean,
-): boolean {
-  return feature !== undefined && !canAccess(feature);
 }

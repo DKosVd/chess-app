@@ -1,5 +1,4 @@
 import { Link } from 'wouter';
-import { Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
@@ -109,15 +108,12 @@ function ThemeTasksHeader({
   total,
   onStart,
   canStart,
-  locked,
 }: {
   topic: string;
   done: number;
   total: number;
   onStart: () => void;
   canStart: boolean;
-  
-  locked: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
@@ -142,8 +138,7 @@ function ThemeTasksHeader({
         </Link>
         
         {canStart ? (
-          <Button type="button" onClick={onStart} title={locked ? STR.access.lockedNav : undefined}>
-            {locked ? <Lock aria-hidden="true" /> : null}
+          <Button type="button" onClick={onStart}>
             {STR.daily.startTasks}
           </Button>
         ) : null}
@@ -157,15 +152,12 @@ export function ThemeTaskList({
   topic,
   tasks,
   done,
-  locked,
   onStart,
   outcomeOf,
 }: {
   topic: string;
   tasks: ThemeTask[];
   done: number;
-  
-  locked: boolean;
   onStart: () => void;
   
   outcomeOf: (positionId: string) => ThemeTaskOutcome | null;
@@ -181,7 +173,6 @@ export function ThemeTaskList({
         topic={topic}
         done={done}
         total={tasks.length}
-        locked={locked}
         onStart={onStart}
         canStart={unsolved > 0}
       />

@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { ArrowRight, Lock, Trophy } from 'lucide-react';
+import { ArrowRight, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -14,6 +14,8 @@ import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useAuth } from '@/features/auth/use-auth';
+import { useAccess } from '@/features/access/use-access';
+import { PaidPlaceholder } from '@/features/access/paid-placeholder';
 import { ChallengeReview } from '@/features/challenge/challenge-review';
 import { ChallengeProgress } from '@/features/challenge/challenge-progress';
 import {
@@ -169,7 +171,6 @@ function ReadyPanel({
   count,
   timeLimit,
   onStart,
-  locked,
   leaderboard,
   leaderboardError,
   onRetryLeaderboard,
@@ -178,8 +179,6 @@ function ReadyPanel({
   count: number;
   timeLimit: number;
   onStart: () => void;
-  
-  locked: boolean;
   leaderboard: LeaderboardEntry[] | undefined;
   leaderboardError: boolean;
   onRetryLeaderboard: () => void;
@@ -200,11 +199,8 @@ function ReadyPanel({
           
           <div className="flex flex-col items-start gap-1.5">
             
-            <p className="text-[13px] text-ink-2">
-              {locked ? STR.access.lockedAction : STR.challenge.startPrice}
-            </p>
+            <p className="text-[13px] text-ink-2">{STR.challenge.startPrice}</p>
             <Button type="button" size="lg" onClick={onStart}>
-              {locked ? <Lock aria-hidden="true" /> : null}
               {STR.challenge.start}
               <ArrowRight aria-hidden="true" />
             </Button>
@@ -759,7 +755,7 @@ function FinishedPanel({
 }
 
 
-function ChallengeBody() {
+function ChallengeFlow() {
   const { user } = useAuth();
   const userId = user?.id;
 
@@ -836,7 +832,6 @@ function ChallengeBody() {
           count={challenge.total}
           timeLimit={challenge.timeLimit}
           onStart={challenge.start}
-          locked={challenge.locked}
           leaderboard={leaderboard.data}
           leaderboardError={leaderboard.isError}
           onRetryLeaderboard={leaderboard.refetch}
@@ -893,6 +888,27 @@ function ChallengeBody() {
   }
 
   return <AreaLoader />;
+}
+
+
+function ChallengeLockedBody() {
+  return (
+    <div className="flex flex-col gap-6">
+      <ChallengeHeader />
+      <PaidPlaceholder />
+    </div>
+  );
+}
+
+
+function ChallengeBody() {
+  const { status, canAccess } = useAccess();
+
+  
+  if (status !== 'ready') return <AreaLoader />;
+  if (!canAccess('challenge')) return <ChallengeLockedBody />;
+
+  return <ChallengeFlow />;
 }
 
 

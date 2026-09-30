@@ -133,20 +133,20 @@ describe('Биллинг: воронка FREE → LITE', () => {
     expect(actionButton(STR.billing.startTrial)).toBeNull();
   });
 
-  it('сразу открывает LITE: пункты «Ревью» и «Челлендж» появляются без перезагрузки', async () => {
+  it('сразу открывает LITE: платные разделы наполняются без перезагрузки', async () => {
     
     await openBilling('free');
-    expect(screen.queryAllByRole('link', { name: STR.nav.review })).toHaveLength(0);
+    expect(screen.queryAllByRole('link', { name: STR.nav.review }).length).toBeGreaterThan(0);
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
     await screen.findByText(STR.billing.statusTitles.TRIALING);
 
     
-    expect(screen.queryAllByRole('link', { name: STR.nav.review }).length).toBeGreaterThan(0);
     
-    fireEvent.click(screen.getByRole('button', { name: STR.nav.trainingRoom }));
-    expect(screen.queryAllByRole('link', { name: STR.nav.challenge }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('link', { name: STR.nav.review }));
+    expect(await screen.findByText(STR.review.filters.ALL)).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidAreaText)).not.toBeInTheDocument();
   });
 
   it('ничего не пишет на устройство: после активации хранилищ браузера пусто', async () => {

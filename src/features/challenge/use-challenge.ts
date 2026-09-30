@@ -235,8 +235,6 @@ export function useChallenge(userId: string | undefined) {
     results,
     
     reason,
-    
-    locked: paid.locked,
     start,
     abort,
     expire,

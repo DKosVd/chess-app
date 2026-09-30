@@ -8,6 +8,7 @@ import { PLAN_COMPARISON } from '@/features/billing/plan-comparison';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
+import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 
@@ -30,25 +31,18 @@ async function openHome(as: 'free' | 'lite' | 'pro') {
 }
 
 describe('Доступ по тирам: навигация', () => {
-  it('FREE видит всё оглавление, а платные пункты помечены замком', async () => {
+  it('меню не помечает закрытое: FREE видит обычное оглавление', async () => {
     
     await openHome('free');
 
     
     
-    const review = screen.getByRole('link', {
-      name: `${STR.nav.review} — ${STR.access.lockedNav}`,
-    });
+    const review = screen.getByRole('link', { name: STR.nav.review });
     expect(review).toHaveAttribute('href', ROUTES.review);
-    expect(review.querySelector('[data-locked="nav-item"]')).not.toBeNull();
+    expect(review.querySelector('[data-locked="nav-item"]')).toBeNull();
 
     
     expect(menuLinkCount(STR.nav.billing)).toBe(0);
-    
-    for (const base of [STR.nav.analysis, STR.nav.catalog, STR.nav.stats]) {
-      const link = screen.getByRole('link', { name: base });
-      expect(link.querySelector('[data-locked="nav-item"]')).toBeNull();
-    }
 
     
     
@@ -57,13 +51,15 @@ describe('Доступ по тирам: навигация', () => {
     expect(menuLinkCount(STR.nav.trainDrills)).toBe(0);
     await userEvent.click(group);
     expect(group).toHaveAttribute('aria-expanded', 'true');
-    for (const child of [STR.nav.trainDrills, STR.nav.trainPuzzles]) {
+    for (const child of [STR.nav.trainDrills, STR.nav.trainPuzzles, STR.nav.challenge]) {
       expect(linkCount(child)).toBeGreaterThan(0);
     }
     
-    expect(
-      screen.getByRole('link', { name: `${STR.nav.challenge} — ${STR.access.lockedNav}` }),
-    ).toHaveAttribute('href', ROUTES.challenge);
+    expect(screen.getByRole('link', { name: STR.nav.challenge })).toHaveAttribute(
+      'href',
+      ROUTES.challenge,
+    );
+    expect(screen.getByRole('link', { name: STR.nav.challenge }).title).toBe('');
   });
 
   it('адрес раздела без страницы уводит в первый подраздел, а не в пустоту', async () => {
@@ -84,14 +80,12 @@ describe('Доступ по тирам: навигация', () => {
     expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
   });
 
-  it('LITE видит ревью и подпункт «Челлендж» в тренинг-руме без замков', async () => {
+  it('LITE видит ревью и подпункт «Челлендж» в тренинг-руме', async () => {
     
     await openHome('lite');
 
     
-    
     expect(linkCount(STR.nav.review)).toBeGreaterThan(0);
-    expect(linkCount(`${STR.nav.review} — ${STR.access.lockedNav}`)).toBe(0);
 
     
     expect(menuLinkCount(STR.nav.challenge)).toBe(0);
@@ -143,50 +137,50 @@ describe('Доступ по тирам: навигация', () => {
   });
 });
 
-describe('Доступ по тирам: мягкий гейт на действии', () => {
-  it('FREE на /review видит очередь, а старт пересмотра упирается в тарифы', async () => {
+describe('Доступ по тирам: закрытое содержимое не грузится', () => {
+  
+  const CLOSED_SURFACES = [
+    { name: 'ревью', route: ROUTES.review, path: '/review' },
+    { name: 'челлендж', route: ROUTES.challenge, path: '/challenge' },
+  ] as const;
+
+  for (const { name, route, path } of CLOSED_SURFACES) {
+    it(`FREE на «${name}»: плашка вместо содержимого и ни одного запроса к фиче`, async () => {
+      
+      const requests = watchRequests([path]);
+
+      
+      const view = await renderApp(route, { as: 'free' });
+
+      
+      expect(await screen.findByText(STR.access.paidAreaText)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
+        'href',
+        ROUTES.billing,
+      );
+      
+      for (const row of PLAN_COMPARISON) {
+        const promised = canAccess('LITE', row.feature) && !canAccess('FREE', row.feature);
+        expect(screen.queryByText(row.label) !== null).toBe(promised);
+      }
+
+      
+      expect(requests.seen).toEqual([]);
+      requests.stop();
+      view.unmount();
+    });
+  }
+
+  it('LITE видит содержимое ревью: очередь, фильтры и старт на месте', async () => {
     
-    await renderApp(ROUTES.review, { as: 'free' });
+    await renderApp(ROUTES.review, { as: 'lite' });
 
     
     expect(await screen.findByText(STR.review.filters.ALL)).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
-
-    
-    const start = await screen.findByRole('button', { name: new RegExp(STR.review.startReview) });
-    await userEvent.click(start);
-
-    
-    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
-      'href',
-      ROUTES.billing,
-    );
-    
-    for (const row of PLAN_COMPARISON) {
-      const promised = canAccess('LITE', row.feature) && !canAccess('FREE', row.feature);
-      expect(screen.queryByText(row.label) !== null).toBe(promised);
-    }
+    expect(screen.queryByText(STR.access.paidAreaText)).not.toBeInTheDocument();
   });
 
-  it('FREE на /challenge видит интро сета, а «Начать челлендж» ведёт к тарифам', async () => {
-    
-    await renderApp(ROUTES.challenge, { as: 'free' });
-
-    
-    
-    expect(await screen.findByText(STR.access.lockedAction)).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
-
-    
-    await userEvent.click(screen.getByRole('button', { name: new RegExp(STR.challenge.start) }));
-
-    
-    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: STR.board.boardAria })).not.toBeInTheDocument();
-  });
-
-  it('LITE и PRO проходят в прогон: слоя нет', async () => {
+  it('LITE и PRO видят интро прогона: старт на месте, плашки нет', async () => {
     for (const as of ['lite', 'pro'] as const) {
       
       const view = await renderApp(ROUTES.challenge, { as });
@@ -194,60 +188,37 @@ describe('Доступ по тирам: мягкий гейт на действ�
 
       
       expect(screen.getByText(STR.challenge.startPrice)).toBeInTheDocument();
-      expect(screen.queryByText(STR.access.lockedAction)).not.toBeInTheDocument();
+      expect(screen.queryByText(STR.access.paidAreaText)).not.toBeInTheDocument();
       view.unmount();
     }
   });
 
-  it('гостя платный раздел отправляет на вход, а не показывает слой', async () => {
+  it('гостя платный раздел отправляет на вход, а не показывает плашку', async () => {
     
     await renderApp(ROUTES.review, { as: null });
 
     
     expect(await screen.findByText(STR.auth.loginTitle)).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidAreaText)).not.toBeInTheDocument();
   });
 
-  it('после активации LITE старт работает без перезагрузки', async () => {
+  it('после активации LITE раздел открывается без перезагрузки', async () => {
     
+    const requests = watchRequests(['/challenge']);
     await renderApp(ROUTES.challenge, { as: 'free' });
-    await userEvent.click(
-      await screen.findByRole('button', { name: new RegExp(STR.challenge.start) }),
-    );
-    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.access.paidAreaText)).toBeInTheDocument();
+    expect(requests.seen).toEqual([]);
 
     
-    await userEvent.click(screen.getByRole('button', { name: STR.access.paidGateClose }));
     useProfileStore.getState().setTier('LITE');
 
     
-    
-    await userEvent.click(screen.getByRole('button', { name: new RegExp(STR.challenge.start) }));
-    expect(await screen.findByRole('group', { name: STR.board.boardAria })).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
-  });
-
-  it('слой закрывается отказом и Escape, возвращая страницу', async () => {
-    
-    await renderApp(ROUTES.challenge, { as: 'free' });
     await userEvent.click(
       await screen.findByRole('button', { name: new RegExp(STR.challenge.start) }),
     );
-    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
-
-    
-    await userEvent.click(screen.getByRole('button', { name: STR.access.paidGateClose }));
-    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: new RegExp(STR.challenge.start) })).toBeEnabled();
-    
-    
-    expect(document.querySelector('div[aria-hidden="true"]')).toBeNull();
-
-    
-    await userEvent.click(screen.getByRole('button', { name: new RegExp(STR.challenge.start) }));
-    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
-    await userEvent.keyboard('{Escape}');
-    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: STR.board.boardAria })).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidAreaText)).not.toBeInTheDocument();
+    requests.stop();
   });
 });
 

@@ -9,6 +9,7 @@ import { todayIsoDate } from '@/lib/today-iso';
 import { TASK_ACTIONS } from '@/features/task-actions/constants';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
+import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
@@ -639,22 +640,23 @@ describe('Челлендж: доступ и повтор', () => {
     expect(screen.queryByText(STR.challenge.sendError)).not.toBeInTheDocument();
   });
 
-  it('на FREE интро видно, а «Начать челлендж» ведёт к тарифам', async () => {
+  it('на FREE ни сета, ни лидерборда: только плашка и запросов ноль', async () => {
+    
+    const requests = watchRequests(['/challenge']);
+
     
     await renderApp(ROUTES.challenge, { as: 'free' });
 
     
-    expect(await screen.findByText(STR.access.lockedAction)).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
-
-    
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(STR.challenge.start) }));
-
-    
-    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.access.paidAreaText)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
       'href',
       ROUTES.billing,
     );
+    expect(screen.queryByRole('button', { name: new RegExp(STR.challenge.start) })).toBeNull();
+
+    
+    expect(requests.seen).toEqual([]);
+    requests.stop();
   });
 });

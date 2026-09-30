@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Lock } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
 import { buttonVariants } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Figure } from '@/components/ui/figure';
 import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
+import { PaidPlaceholder } from '@/features/access/paid-placeholder';
 import { usePaidAction } from '@/features/access/use-paid-action';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
@@ -60,15 +61,13 @@ function BlockRow({ block, complete }: { block: DailyPlanBlock; complete: boolea
 }
 
 
-function PlanCard({
+function PlanOpenCard({
   plan,
   budget,
 }: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
   budget: string | undefined;
 }) {
-  
-  const paid = usePaidAction('plan');
   
   
   const blocks = plan.data?.blocks ?? [];
@@ -98,15 +97,8 @@ function PlanCard({
         ) : firstOpen ? (
           <Link
             href={themeHref(firstOpen.themeId)}
-            
-            onClick={(event) => {
-              if (!paid.locked) return;
-              event.preventDefault();
-              paid.ask();
-            }}
             className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-2')}
           >
-            {paid.locked ? <Lock aria-hidden="true" className="size-4" /> : null}
             {STR.home.planOpen}
           </Link>
         ) : null}
@@ -153,6 +145,31 @@ function PlanCard({
       </CardContent>
     </Card>
   );
+}
+
+
+function PlanLockedCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{STR.home.planTitle}</CardTitle>
+        <CardDescription>{STR.home.planText}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <PaidPlaceholder size="card" />
+      </CardContent>
+    </Card>
+  );
+}
+
+
+function PlanCard(props: {
+  plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
+  budget: string | undefined;
+}) {
+  const paid = usePaidAction('plan');
+
+  return paid.locked ? <PlanLockedCard /> : <PlanOpenCard {...props} />;
 }
 
 

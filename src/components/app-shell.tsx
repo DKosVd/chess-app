@@ -32,7 +32,8 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
   
   const showMenu = status !== 'guest';
   
-  const navItems = useMemo(() => navItemsOf(APP_ROUTES, access.canAccess), [access.canAccess]);
+  
+  const navItems = useMemo(() => navItemsOf(APP_ROUTES), []);
   
   
   const showNav = isAuthed && access.status === 'ready';

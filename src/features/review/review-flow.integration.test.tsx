@@ -7,6 +7,7 @@ import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { ROUTES } from '@/routes';
 import { reviewRowOf, reviewTaskCards } from '@/test/review';
 import { renderApp } from '@/test/render-app';
+import { watchRequests } from '@/test/requests';
 import { STR } from '@/ui/strings';
 
 
@@ -201,22 +202,28 @@ describe('Ревью: итоги пересмотра', () => {
 });
 
 describe('Ревью: доступ', () => {
-  it('на FREE очередь видна, а старт пересмотра упирается в тарифы', async () => {
+  it('на FREE раздела нет: плашка вместо очереди и ни одного запроса к ней', async () => {
+    
+    const requests = watchRequests(['/review']);
+
     
     await renderApp(ROUTES.review, { as: 'free' });
 
     
-    expect(await screen.findByText(STR.review.filters.ALL)).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
-
-    
-    await userEvent.click(screen.getByRole('button', { name: new RegExp(STR.review.startReview) }));
-
-    
-    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.access.paidAreaText)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
       'href',
       ROUTES.billing,
     );
+    
+    expect(screen.queryByRole('button', { name: STR.review.filters.ALL })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: new RegExp(STR.review.startReview) }),
+    ).not.toBeInTheDocument();
+
+    
+    
+    expect(requests.seen).toEqual([]);
+    requests.stop();
   });
 });

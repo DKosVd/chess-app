@@ -13,11 +13,12 @@
 
 ## Кому
 
-Тиры **LITE и PRO** (`ACCESS.challenge`, `features/access/constants.ts`). Мягкий гейт
-(2026-09-30): страница открыта всем — у FREE видно интро сета и лидерборд, а
-кнопка «Начать челлендж» поднимает слой «Это в тарифе LITE» с путём к тарифам
-(`usePaidAction('challenge')` в `use-challenge.ts`). Подсказка о цене нажатия
-меняется по доступу: без подписки там сказано, что действие по подписке.
+Тиры **LITE и PRO** (`ACCESS.challenge`, `features/access/constants.ts`). У FREE
+раздел открывается, но содержимого в нём нет: на месте интро стоит плашка «Это в
+тарифе LITE» (замок, что войдёт в подписку, ссылка на `/billing`), а **запросы сета
+и лидерборда не уходят вовсе** (решение пользователя 2026-09-30: «нет доступа — нет
+запроса»). Пункт меню виден всем и ничем не помечен, а слой `PaidGateDialog`
+остаётся резервом на момент действия (`usePaidAction('challenge')` в `use-challenge.ts`).
 
 Точки входа: подраздел **«Челлендж»** в меню «Тренинг-рума» (рядом с «Дриллами»
 и «Пазлами») и прямая ссылка `/training-room/challenge`. Старый адрес
@@ -213,7 +214,7 @@
 | Правила режима (повтор, порог ошибок из константы) видны до старта | integration | `challenge-run.integration.test.tsx` |
 | Интро: числа подписаны («на все пазлы»), старт — одно действие с объектом в названии | integration | `challenge-run.integration.test.tsx` |
 | Лидерборд: подсказка о зачёте и строка словами («решено 8 из 8 · ошибки 0 · время 01:34») | integration | `challenge-run.integration.test.tsx` |
-| Челлендж — подраздел тренинг-рума: у FREE его нет в развёрнутом подменю, у LITE есть; старый адрес `/challenge` уводит на новый | integration | `access-nav.integration.test.tsx` |
+| Челлендж — подраздел тренинг-рума: пункт виден всем и ничем не помечен; старый адрес `/challenge` уводит на новый | integration | `access-nav.integration.test.tsx` |
 | Состав подменю «Тренинг-рума» по тирам и адрес подпункта — из таблицы маршрутов | unit | `src/features/access/access-matrix.test.ts` |
 | Панель ходов пазла: список сыгранного и перемотка-просмотр (логика общая с задачами) | unit | `session/use-played-history.test.tsx`, `board/sequence-tokens.test.ts` |
 | Третья ошибка завершает прогон и открывает разбор сыгранных пазлов | integration | `challenge-run.integration.test.tsx` |
@@ -236,7 +237,7 @@
 | Повторная отправка: числа прогона остаются на экране, о запросе говорит `role="status"` | integration | `challenge-run.integration.test.tsx` |
 | Ссылка «Анализировать» ведёт на позицию −1: последний ход в неё не идёт, база — старт пазла | unit | `use-challenge-review.test.ts` |
 | В разборе все строки — ссылки на анализ без линии, если ход один | integration | `challenge-run.integration.test.tsx` |
-| На FREE интро видно, а «Начать челлендж» ведёт к тарифам | integration | `challenge-run.integration.test.tsx` |
+| На FREE ни сета, ни лидерборда: плашка вместо интро и запросов к фиче ноль | integration | `challenge-run.integration.test.tsx` |
 | Цена старта (таймер сразу, выход не засчитывается) стоит в разметке перед кнопкой старта | integration | `review-challenge-stats.integration.test.tsx` |
 | Последние полминуты подписаны словами («мало времени»), а не только цветом | integration | `challenge-run.integration.test.tsx` |
 
