@@ -184,7 +184,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
         role="group"
         aria-label={STR.review.filtersLabel}
         data-review-filters
-        className="sticky top-[calc(3.5rem+1px)] z-20 -mx-5 flex gap-2 overflow-x-auto border-b border-border bg-surface/95 px-5 py-3 backdrop-blur-md sm:flex-wrap sm:overflow-visible lg:top-0"
+        className="sticky top-[calc(var(--top-bar-h)+1px)] z-20 -mx-5 flex gap-2 overflow-x-auto border-b border-border bg-surface/95 px-5 py-3 backdrop-blur-md sm:flex-wrap sm:overflow-visible lg:top-0"
       >
         {REVIEW_FILTERS.map((filter) => (
           <button

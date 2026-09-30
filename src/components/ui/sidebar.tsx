@@ -14,8 +14,6 @@ const WIDTH_EXPANDED = 'w-[14rem]';
 
 const WIDTH_COLLAPSED = 'w-[4.25rem]';
 
-const WIDTH_MOBILE = 'w-[min(17rem,85vw)]';
-
 
 const SHORTCUT_KEY = 'b';
 
@@ -118,12 +116,15 @@ export function SidebarProvider({
 
 export function Sidebar({
   title,
+  sheetTitle,
   closeLabel,
   className,
   children,
 }: {
   
   title: string;
+  
+  sheetTitle?: string;
   
   closeLabel: string;
   className?: string;
@@ -150,24 +151,30 @@ export function Sidebar({
           <DialogPrimitive.Content
             aria-describedby={undefined}
             className={cn(
-              'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-border bg-surface',
-              WIDTH_MOBILE,
-              'data-[state=open]:animate-in data-[state=open]:slide-in-from-left',
+              'fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-lg border-t border-border bg-surface',
+              
+              'pad-safe-bottom',
+              'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom',
               className,
             )}
           >
-            <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
-            <DialogPrimitive.Close asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={closeLabel}
-                
-                className="absolute top-1.5 right-1.5 z-10 size-11"
-              >
-                <X aria-hidden="true" />
-              </Button>
-            </DialogPrimitive.Close>
+            
+            <div className="flex shrink-0 items-center justify-between gap-2 px-2 pt-2">
+              <DialogPrimitive.Title className="px-1.5 text-sm font-semibold text-ink">
+                {sheetTitle ?? title}
+              </DialogPrimitive.Title>
+              <DialogPrimitive.Close asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={closeLabel}
+                  
+                  className="size-11"
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </DialogPrimitive.Close>
+            </div>
             {children}
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>

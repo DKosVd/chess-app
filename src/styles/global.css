@@ -146,6 +146,16 @@
 
 @layer utilities {
   
+  .pad-nav-bar {
+    padding-bottom: calc(var(--nav-bar-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  
+  .pad-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  
   .hit-target {
     position: relative;
   }

@@ -64,7 +64,8 @@ describe('Каркас: меню вместо шапки', () => {
     
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.queryByRole('button', { name: STR.shell.toggle })).toBeNull();
-    expect(screen.queryByRole('button', { name: STR.shell.open })).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.shell.menu })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: STR.nav.mainAria })).toBeNull();
     expect(screen.queryByRole('link', { name: STR.shell.profile })).toBeNull();
 
     

@@ -91,6 +91,10 @@
   --control-md: 44px; 
   --control-lg: 48px; 
   --hit-min: 44px; 
+  
+  --nav-bar-h: 3.5rem;
+  
+  --top-bar-h: 2.25rem;
 
   
   --duration-fast: 150ms;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 import {
   Sidebar,
   SidebarHeader,
@@ -17,7 +17,7 @@ function Harness() {
   const [open, setOpen] = useState(false);
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
-      <Sidebar title="Меню" closeLabel="Закрыть">
+      <Sidebar title="Меню" sheetTitle="Меню" closeLabel="Закрыть">
         <SidebarHeader>
           <SidebarTrigger label="Открыть меню" />
         </SidebarHeader>
@@ -65,5 +65,62 @@ describe('Меню: открытие по клику', () => {
 
     
     expect(screen.getByRole('button', { name: 'Главная' })).toBeInTheDocument();
+  });
+});
+
+
+describe('Меню: шторка снизу на узком экране', () => {
+  
+  function useNarrowScreen(): void {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: true,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }));
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('вместо колонки слева открывается шторка у низа окна', async () => {
+    
+    useNarrowScreen();
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    
+    
+    expect(screen.queryByRole('complementary')).toBeNull();
+
+    
+    await user.keyboard('{Control>}b{/Control}');
+
+    
+    const sheet = await screen.findByRole('dialog');
+    expect(sheet).toHaveClass('bottom-0');
+    expect(sheet).toHaveClass('inset-x-0');
+    expect(screen.getByRole('heading', { level: 2, name: 'Меню' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Главная' })).toBeInTheDocument();
+  });
+
+  it('крестик закрывает шторку', async () => {
+    
+    useNarrowScreen();
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.keyboard('{Control>}b{/Control}');
+    await screen.findByRole('dialog');
+
+    
+    await user.click(screen.getByRole('button', { name: 'Закрыть' }));
+
+    
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

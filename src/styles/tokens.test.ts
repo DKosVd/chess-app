@@ -60,6 +60,8 @@ const REQUIRED = [
   '--control-md',
   '--control-lg',
   '--hit-min',
+  '--nav-bar-h',
+  '--top-bar-h',
   '--duration-fast',
   '--duration-base',
   '--duration-modal',
@@ -93,6 +95,10 @@ const THEME_INDEPENDENT = new Set([
   '--control-md',
   '--control-lg',
   '--hit-min',
+  
+  
+  '--nav-bar-h',
+  '--top-bar-h',
   '--duration-fast',
   '--duration-base',
   '--duration-modal',

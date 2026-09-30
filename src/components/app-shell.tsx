@@ -1,13 +1,14 @@
 import { useMemo, type ReactNode } from 'react';
 import { APP_ROUTES } from '@/app-routes';
 import { ErrorBoundary } from '@/components/error-boundary';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { navItemsOf } from '@/features/access/access';
 import { useAccess } from '@/features/access/use-access';
 import { useNavMetrics } from '@/features/access/use-nav-metrics';
 import { useAuth } from '@/features/auth/use-auth';
 import { AppSidebar } from '@/features/shell/app-sidebar';
 import type { ChromeKind } from '@/features/shell/chrome';
+import { MobileTabBar } from '@/features/shell/mobile-tab-bar';
 import { useSidebarStore } from '@/features/shell/sidebar-store';
 import { useDocumentTitle } from '@/features/shell/use-document-title';
 import { ThemeSwitch } from '@/features/theme/theme-switch';
@@ -39,15 +40,13 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
-      <div className="flex min-h-dvh bg-bg text-ink">
+      <div className={cn('flex min-h-dvh bg-bg text-ink', showMenu && 'pad-nav-bar lg:pb-0')}>
         {showMenu ? <AppSidebar items={showNav ? navItems : []} metrics={navMetrics} /> : null}
 
         <SidebarInset>
           
           {showMenu ? (
-            <div className="sticky top-0 z-40 flex items-center gap-1 border-b border-border bg-bg/80 px-2 py-1.5 backdrop-blur-md lg:hidden">
-              
-              <SidebarTrigger label={STR.shell.open} className="size-11" />
+            <div className="sticky top-0 z-40 flex h-[var(--top-bar-h)] items-center border-b border-border bg-bg/80 px-3 backdrop-blur-md lg:hidden">
               <span className="text-sm font-semibold text-ink">{STR.appNameShort}</span>
             </div>
           ) : (
@@ -73,6 +72,9 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
             
             <ErrorBoundary compact>{children}</ErrorBoundary>
           </main>
+
+          
+          {showMenu ? <MobileTabBar metrics={navMetrics} /> : null}
         </SidebarInset>
       </div>
     </SidebarProvider>

@@ -274,13 +274,26 @@ export function AppSidebar({
   metrics?: NavMetrics;
 }) {
   return (
-    <Sidebar title={STR.appName} closeLabel={STR.shell.close}>
+    <Sidebar title={STR.appName} sheetTitle={STR.shell.menu} closeLabel={STR.shell.close}>
       <SidebarCloseOnNavigate />
-      <SidebarHeader className="justify-between">
-        <AppSidebarBrand />
-        
-        <SidebarTrigger label={STR.shell.toggle} className="hidden lg:inline-flex" />
-      </SidebarHeader>
+      <AppSidebarBody items={items} metrics={metrics} />
+    </Sidebar>
+  );
+}
+
+
+function AppSidebarBody({ items, metrics }: { items: readonly NavItem[]; metrics?: NavMetrics }) {
+  const { isMobile } = useSidebar();
+
+  return (
+    <>
+      {isMobile ? null : (
+        <SidebarHeader className="justify-between">
+          <AppSidebarBrand />
+          
+          <SidebarTrigger label={STR.shell.toggle} className="hidden lg:inline-flex" />
+        </SidebarHeader>
+      )}
 
       <SidebarContent>
         {items.length > 0 ? <AppSidebarNavBody items={items} metrics={metrics} /> : null}
@@ -289,6 +302,6 @@ export function AppSidebar({
       <SidebarFooter>
         <AppSidebarFooterBody />
       </SidebarFooter>
-    </Sidebar>
+    </>
   );
 }
