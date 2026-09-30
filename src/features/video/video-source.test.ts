@@ -23,6 +23,8 @@ describe('Видео: какая ссылка попадает в плеер', (
   it('объект контракта важнее старой строки: адрес, хостинг и срок — из него', () => {
     
     expect(videoSourceOf({ video: media(), videoId: 'https://cdn.example/old.mp4' })).toEqual({
+      
+      id: '11111111-1111-4111-8111-111111111111',
       url: 'https://cdn.example/line.mp4',
       frame: 'video',
       expiresAtEpochSeconds: 1_800_000_000,
@@ -41,6 +43,13 @@ describe('Видео: какая ссылка попадает в плеер', (
     
     expect(videoSourceOf({ video: media({ provider: 'unknown-cloud' }) })?.frame).toBe('video');
     expect(videoSourceOf({ video: media({ provider: null }) })?.frame).toBe('video');
+  });
+
+  it('идентификатор медиа едет в источник, пустой — как его нет', () => {
+    
+    expect(videoSourceOf({ video: media() })?.id).toBe('11111111-1111-4111-8111-111111111111');
+    
+    expect(videoSourceOf({ video: media({ id: '' }) })?.id).toBeNull();
   });
 
   it('срок ссылки: мусор и ноль срока не задают', () => {
@@ -79,6 +88,8 @@ describe('Видео: какая ссылка попадает в плеер', (
   it('старая форма — строка: читаем её, пока сервер присылает адрес в `videoId`', () => {
     
     expect(videoSourceOf({ videoId: 'https://cdn.example/line.mp4' })).toEqual({
+      
+      id: null,
       url: 'https://cdn.example/line.mp4',
       frame: 'video',
       expiresAtEpochSeconds: null,

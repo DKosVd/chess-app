@@ -11,7 +11,13 @@ const URL = 'https://cdn.example/line.mp4';
 
 
 function fileSource(overrides: Partial<VideoSource> = {}): VideoSource {
-  return { url: URL, frame: 'video', expiresAtEpochSeconds: null, ...overrides };
+  return {
+    id: '11111111-1111-4111-8111-11111111110a',
+    url: URL,
+    frame: 'video',
+    expiresAtEpochSeconds: null,
+    ...overrides,
+  };
 }
 
 

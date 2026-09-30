@@ -79,13 +79,16 @@ export function useCatalogIdea(id: string) {
 
   return {
     idea,
-    isLoading: archive.isLoading || today.isLoading,
+    
+    isLoading: archive.isLoading || (today.isLoading && archive.data === undefined),
     isError: Boolean(archive.isError) || today.isError,
     locked: !isToday && index >= maxIdeas,
     notFound: !idea && !archive.isLoading && !today.isLoading,
     refetch: () => {
       void archive.refetch();
-      void today.refetch();
+      
+      
+      if (isToday) void today.refetch();
     },
   };
 }

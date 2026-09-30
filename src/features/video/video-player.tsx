@@ -33,14 +33,13 @@ function VideoPlayerFallback({ url }: { url: string }) {
 function VideoPlayerBody({
   source,
   title,
-  onRefresh,
+  ask,
 }: {
   source: VideoSource;
   title: string;
   
-  onRefresh?: () => void;
+  ask: () => boolean;
 }) {
-  const ask = useMediaRefresh(source, onRefresh);
   const [failed, setFailed] = useState(false);
 
   
@@ -95,13 +94,17 @@ export function VideoPlayer({
   
   onRefresh?: () => void;
 }) {
+  
+  
+  
+  const ask = useMediaRefresh(source, onRefresh);
   if (!source) return null;
 
   return (
     <section className="flex w-full max-w-2xl flex-col gap-2">
       <VideoPlayerHeader title={title} />
       
-      <VideoPlayerBody key={source.url} source={source} title={title} onRefresh={onRefresh} />
+      <VideoPlayerBody key={source.url} source={source} title={title} ask={ask} />
     </section>
   );
 }

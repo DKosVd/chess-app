@@ -11,6 +11,8 @@ export type VideoFrame = 'video' | 'iframe';
 
 
 export interface VideoSource {
+  
+  id: string | null;
   url: string;
   frame: VideoFrame;
   
@@ -35,7 +37,7 @@ export function videoSourceOf(owner: VideoFields): VideoSource | null {
   if (legacy === '') return null;
 
   const url = playableMediaUrl(legacy);
-  return url ? { url, frame: 'video', expiresAtEpochSeconds: null } : null;
+  return url ? { id: null, url, frame: 'video', expiresAtEpochSeconds: null } : null;
 }
 
 
@@ -44,6 +46,9 @@ function mediaSource(media: MediaRef): VideoSource | null {
   if (!url) return null;
 
   return {
+    
+    
+    id: media.id ? media.id : null,
     url,
     frame: media.provider === CLOUD_VIDEO_PROVIDER ? 'iframe' : 'video',
     expiresAtEpochSeconds: expiresAtOf(media.expiresAtEpochSeconds),

@@ -2,22 +2,64 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { VideoSource } from '@/features/video/video-source';
 
 
-export function useMediaRefresh(source: VideoSource, refresh?: () => void) {
-  const askedRef = useRef<string | null>(null);
+
+
+export const MAX_MEDIA_REFRESH_ATTEMPTS = 2;
+
+
+interface AskedState {
+  
+  key: string;
+  
+  url: string;
+  
+  count: number;
+}
+
+
+function useLatest<T>(value: T) {
+  const ref = useRef(value);
+  useEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+
+export function useMediaRefresh(source: VideoSource | null, refresh?: () => void) {
+  
+  
+  const refreshRef = useLatest(refresh);
+  const askedRef = useRef<AskedState>({ key: '', url: '', count: 0 });
+
+  
+  
+  const key = source?.id ?? '';
+  const url = source?.url ?? null;
 
   const ask = useCallback(() => {
-    if (!refresh) return false;
-    if (askedRef.current === source.url) return false;
-    askedRef.current = source.url;
-    refresh();
+    const run = refreshRef.current;
+    
+    if (!run || url === null) return false;
+
+    const asked = askedRef.current;
+    const sameMedia = asked.key === key;
+    
+    if (sameMedia && asked.url === url) return false;
+    
+    if (sameMedia && asked.count >= MAX_MEDIA_REFRESH_ATTEMPTS) return false;
+
+    askedRef.current = { key, url, count: sameMedia ? asked.count + 1 : 1 };
+    run();
     return true;
-  }, [refresh, source.url]);
+  }, [key, url, refreshRef]);
+
+  const expiresAt = source?.expiresAtEpochSeconds ?? null;
 
   useEffect(() => {
     
-    if (!refresh || source.expiresAtEpochSeconds === null) return;
+    if (!refreshRef.current || expiresAt === null) return;
 
-    const leftMs = source.expiresAtEpochSeconds * 1000 - Date.now();
+    const leftMs = expiresAt * 1000 - Date.now();
     
     if (leftMs <= 0) {
       ask();
@@ -26,7 +68,7 @@ export function useMediaRefresh(source: VideoSource, refresh?: () => void) {
 
     const timer = window.setTimeout(ask, leftMs);
     return () => window.clearTimeout(timer);
-  }, [ask, refresh, source.expiresAtEpochSeconds]);
+  }, [ask, expiresAt, refreshRef]);
 
   return ask;
 }

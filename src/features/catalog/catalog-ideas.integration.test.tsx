@@ -1,12 +1,12 @@
-import { HttpResponse, http } from 'msw';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { HttpResponse, delay, http } from 'msw';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import { viewTreeFromPgn } from '@/features/board/solution';
 import { withStartTag } from '@/features/catalog/course-line';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
-import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
+import { DEMO_VIDEO_URL, demoVideo } from '@/mocks/data/videos';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -255,5 +255,66 @@ describe('Каталог: просмотр мастер-партии', () => {
     
     expect(await screen.findByText(STR.video.titles.idea)).toBeInTheDocument();
     expect(videoSrcs()).toEqual([DEMO_VIDEO_URL]);
+  });
+  it('просроченная ссылка видео не превращает просмотр в вечную перезагрузку', async () => {
+    
+    
+    
+    
+    
+    const idea = publishedIdeas.find((item) => item.pgn.trim() !== '')!;
+    const expired = Math.floor(Date.now() / 1000) - 10;
+    let requests = 0;
+    server.use(
+      http.get('/api/v1/catalog/ideas', () => {
+        requests += 1;
+        return HttpResponse.json([
+          {
+            ...idea,
+            video: {
+              ...demoVideo(),
+              url: `https://cdn.example/idea-v${requests}.mp4`,
+              expiresAtEpochSeconds: expired,
+            },
+          },
+        ]);
+      }),
+      http.get('/api/v1/catalog/ideas/today', () => new HttpResponse(null, { status: 404 })),
+    );
+
+    
+    await renderApp(`/catalog/ideas/${idea.id}`, { as: 'lite' });
+
+    
+    
+    await waitFor(() => expect(videoSrcs().length).toBeGreaterThan(0));
+    await waitFor(() => expect(requests).toBeGreaterThan(1));
+    expect(requests).toBeLessThanOrEqual(3);
+  });
+  it('просмотр не ждёт «идею дня»: её отсутствие на дату — не загрузка', async () => {
+    
+    const idea = publishedIdeas.find((item) => item.pgn.trim() !== '')!;
+    let archiveRequests = 0;
+    server.use(
+      http.get('/api/v1/catalog/ideas', () => {
+        archiveRequests += 1;
+        return HttpResponse.json([idea]);
+      }),
+      
+      http.get('/api/v1/catalog/ideas/today', async () => {
+        await delay(120);
+        return new HttpResponse(null, { status: 404 });
+      }),
+    );
+
+    
+    await renderApp(`/catalog/ideas/${idea.id}`, { as: 'lite' });
+
+    
+    expect(await screen.findByText(idea.title)).toBeInTheDocument();
+    expect(archiveRequests).toBe(1);
+
+    
+    expect(screen.queryByText(STR.common.loading)).not.toBeInTheDocument();
   });
 });

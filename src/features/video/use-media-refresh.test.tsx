@@ -8,9 +8,16 @@ import type { VideoSource } from './video-source';
 const NOW_MS = 1_800_000_000_000;
 
 
-function source(expiresAtEpochSeconds: number | null, url = 'https://cdn.example/v.mp4') {
-  return { url, frame: 'video' as const, expiresAtEpochSeconds } satisfies VideoSource;
+function source(
+  expiresAtEpochSeconds: number | null,
+  url = 'https://cdn.example/v.mp4',
+  id = MEDIA_ID,
+) {
+  return { id, url, frame: 'video' as const, expiresAtEpochSeconds } satisfies VideoSource;
 }
+
+
+const MEDIA_ID = '11111111-1111-4111-8111-11111111110a';
 
 describe('Видео: обновление ссылки', () => {
   beforeEach(() => {
@@ -97,5 +104,67 @@ describe('Видео: обновление ссылки', () => {
     
     expect(result.current()).toBe(true);
     expect(refresh).toHaveBeenCalledTimes(2);
+  });
+  it('новая, но снова просроченная ссылка не превращается в вечный цикл', () => {
+    
+    
+    const refresh = vi.fn();
+    const expired = () => Math.floor(NOW_MS / 1000) - 10;
+    const { result, rerender } = renderHook(({ s }) => useMediaRefresh(s, refresh), {
+      initialProps: { s: source(expired(), 'https://cdn.example/v1.mp4') },
+    });
+
+    
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    
+    rerender({ s: source(expired(), 'https://cdn.example/v2.mp4') });
+
+    
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(result.current()).toBe(false);
+
+    
+    rerender({ s: source(expired(), 'https://cdn.example/v3.mp4') });
+
+    
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(result.current()).toBe(false);
+  });
+
+  it('другой материал получает свои попытки обновления', () => {
+    
+    const refresh = vi.fn();
+    const expired = Math.floor(NOW_MS / 1000) - 10;
+    const { result, rerender } = renderHook(({ s }) => useMediaRefresh(s, refresh), {
+      initialProps: { s: source(expired, 'https://cdn.example/v1.mp4') },
+    });
+    rerender({ s: source(expired, 'https://cdn.example/v2.mp4') });
+    rerender({ s: source(expired, 'https://cdn.example/v3.mp4') });
+    expect(result.current()).toBe(false);
+
+    
+    rerender({ s: source(expired, 'https://cdn.example/other.mp4', 'other-media-id') });
+
+    
+    expect(refresh).toHaveBeenCalledTimes(3);
+  });
+
+  it('новый колбэк на каждом рендере не превращается в запросы', () => {
+    
+    const first = vi.fn();
+    const second = vi.fn();
+    const expired = Math.floor(NOW_MS / 1000) - 10;
+    const { rerender } = renderHook(({ s, r }) => useMediaRefresh(s, r), {
+      initialProps: { s: source(expired, 'https://cdn.example/v1.mp4'), r: first },
+    });
+    expect(first).toHaveBeenCalledTimes(1);
+
+    
+    rerender({ s: source(expired, 'https://cdn.example/v1.mp4'), r: second });
+
+    
+    expect(second).not.toHaveBeenCalled();
+    expect(first).toHaveBeenCalledTimes(1);
   });
 });
