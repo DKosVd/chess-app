@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -39,6 +39,7 @@ import type { TaskExit } from '@/features/task-actions/constants';
 import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
+import { longDate } from '@/lib/format-date';
 import { pluralForm } from '@/lib/plural';
 import { LoadingArea } from '@/components/ui/loader';
 import { STR } from '@/ui/strings';
@@ -51,8 +52,15 @@ function secondsLeft(startedAt: number | null, timeLimit: number): number {
 }
 
 
-function ChallengeHeader() {
-  return <PageHeader title={STR.challenge.title} description={STR.challenge.lead} />;
+function ChallengeHeader({ date, compact = false }: { date?: string; compact?: boolean }) {
+  return (
+    <PageHeader
+      title={STR.challenge.title}
+      description={STR.challenge.lead}
+      meta={date ? longDate(date, STR.date.months) : undefined}
+      compact={compact}
+    />
+  );
 }
 
 
@@ -210,14 +218,17 @@ function PuzzleMeta({
   puzzle,
   index,
   total,
+  date,
 }: {
   puzzle: LichessPuzzleCard;
   index: number;
   total: number;
+  
+  date?: string;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <PageHeader compact title={STR.challenge.title} description={STR.challenge.lead} />
+      <ChallengeHeader compact date={date} />
       <p className="text-[13px] text-ink-3">
         {index + 1} {STR.challenge.puzzleOf} {total}
         <span aria-hidden="true"> · </span>
@@ -275,6 +286,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   puzzle,
   index,
   total,
+  date,
   correct,
   errors,
   results,
@@ -289,6 +301,8 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   
   index: number;
   total: number;
+  
+  date?: string;
   correct: number;
   errors: number;
   
@@ -309,7 +323,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   if (!line)
     return (
       <PositionNotice
-        header={<PuzzleMeta puzzle={puzzle} index={index} total={total} />}
+        header={<PuzzleMeta puzzle={puzzle} index={index} total={total} date={date} />}
         text={STR.common.noSolution}
       />
     );
@@ -317,7 +331,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   return (
     <ChallengePuzzleBoard
       line={line}
-      header={<PuzzleMeta puzzle={puzzle} index={index} total={total} />}
+      header={<PuzzleMeta puzzle={puzzle} index={index} total={total} date={date} />}
       index={index}
       total={total}
       correct={correct}
@@ -550,6 +564,7 @@ function RunningPanel({
   puzzles,
   index,
   total,
+  date,
   timeLimit,
   correct,
   errors,
@@ -564,6 +579,8 @@ function RunningPanel({
   puzzles: LichessPuzzleCard[];
   index: number;
   total: number;
+  
+  date?: string;
   timeLimit: number;
   correct: number;
   errors: number;
@@ -592,6 +609,7 @@ function RunningPanel({
         puzzle={puzzle}
         index={index}
         total={total}
+        date={date}
         correct={correct}
         errors={errors}
         results={results}
@@ -647,7 +665,11 @@ function FinishedPanel({
       
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>{STR.challenge.finishTitle}</CardTitle>
+          
+          <CardTitle as="h2" className="flex items-center gap-2">
+            <Trophy aria-hidden="true" className="size-4 text-gold-text" />
+            {STR.challenge.finishTitle}
+          </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
           
@@ -742,7 +764,7 @@ function ChallengeBody() {
   if (challenge.notFound) {
     return (
       <div className="flex flex-col gap-6">
-        <ChallengeHeader />
+        <ChallengeHeader date={challenge.setData?.date} />
         <p role="status" className="max-w-xl text-sm text-ink-2">
           {STR.challenge.noneToday}
         </p>
@@ -753,7 +775,7 @@ function ChallengeBody() {
   if (challenge.isError || !challenge.setData) {
     return (
       <div className="flex flex-col gap-6">
-        <ChallengeHeader />
+        <ChallengeHeader date={challenge.setData?.date} />
         <div className="flex flex-col items-start gap-4">
           
           <p role="alert" className="max-w-xl text-sm text-miss-text">
@@ -773,7 +795,7 @@ function ChallengeBody() {
     if (challenge.total === 0) {
       return (
         <div className="flex flex-col gap-6">
-          <ChallengeHeader />
+          <ChallengeHeader date={challenge.setData?.date} />
           <p role="status" className="max-w-xl text-sm text-ink-2">
             {STR.challenge.noneToday}
           </p>
@@ -782,7 +804,7 @@ function ChallengeBody() {
     }
     return (
       <div className="flex flex-col gap-6">
-        <ChallengeHeader />
+        <ChallengeHeader date={challenge.setData?.date} />
         <ReadyPanel
           count={challenge.total}
           timeLimit={challenge.timeLimit}
@@ -805,6 +827,7 @@ function ChallengeBody() {
         puzzles={challenge.puzzles}
         index={challenge.index}
         total={challenge.total}
+        date={challenge.setData?.date}
         timeLimit={challenge.timeLimit}
         correct={challenge.correct}
         errors={challenge.errors}
@@ -821,7 +844,7 @@ function ChallengeBody() {
   if (challenge.phase === 'finished') {
     return (
       <div className="flex flex-col gap-6">
-        <ChallengeHeader />
+        <ChallengeHeader date={challenge.setData?.date} />
         <FinishedPanel
           containerRef={phaseRef}
           correct={result?.correct ?? challenge.correct}

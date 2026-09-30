@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/routes';
 import { submitChallengeAttempt } from '@/mocks/state/challenge';
 import { TWO_MATE_CARD } from '@/mocks/state/puzzles';
+import { longDate } from '@/lib/format-date';
+import { todayIsoDate } from '@/lib/today-iso';
 import { TASK_ACTIONS } from '@/features/task-actions/constants';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
@@ -199,6 +201,10 @@ describe('Челлендж: прохождение', () => {
 
     
     expect(await screen.findByText(STR.challenge.finishTitle)).toBeInTheDocument();
+    
+    expect(
+      screen.getByRole('heading', { name: STR.challenge.finishTitle, level: 2 }),
+    ).toBeInTheDocument();
     expect(screen.getByText(STR.challenge.reasonErrors)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: STR.challenge.reviewTitle })).toBeInTheDocument();
     expect(screen.getAllByText(STR.challenge.wrongLabel)).toHaveLength(CHALLENGE_MAX_ERRORS);
@@ -361,6 +367,16 @@ describe('Челлендж: интро', () => {
     expect(screen.getByText(challengeRules())).toBeInTheDocument();
     
     expect(screen.getByRole('button', { name: STR.challenge.start })).toBeInTheDocument();
+  });
+
+  it('называет дату челленджа: играешь день, а не безымянный сет', async () => {
+    
+    await renderApp(ROUTES.challenge);
+
+    
+    
+    const date = await screen.findByText(longDate(todayIsoDate(), STR.date.months));
+    expect(date).toBeInTheDocument();
   });
 
   it('лидерборд объясняет зачёт места и расшифровывает строку словами', async () => {
