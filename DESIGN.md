@@ -1,5 +1,5 @@
 ---
-name: Chess Training Platform
+name: Strong Moves
 description: Светлый/тёмный продуктовый интерфейс отраслевого стандарта — слои поверхности, один акцент, табличные цифры.
 colors:
   dark-bg: "#081626"
@@ -131,7 +131,7 @@ components:
     padding: "20px"
 ---
 
-# Design System: Chess Training Platform
+# Design System: Strong Moves
 
 ## Overview
 
