@@ -8,8 +8,9 @@ import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
-import { completePuzzle } from '@/mocks/state/puzzles';
+import { completePuzzle, puzzleCatalog } from '@/mocks/state/puzzles';
 import { puzzleRunHref } from './constants';
+import { FREQUENT_THEMES_LIMIT, catalogSize } from './suggestions';
 
 
 
@@ -89,16 +90,23 @@ describe('Пазлы: хаб тренинг-рума', () => {
     expect(angleLink(ENDGAME)).toHaveTextContent(STR.puzzles.angleHints.endgame);
   });
 
-  it('витрина и углы показывают рейтинг своей категории', async () => {
+  it('углы, совет и частые темы показывают рейтинг своей категории', async () => {
     
     await renderApp(ROUTES.trainPuzzles);
     
     await screen.findByText(STR.puzzles.lead);
 
     
-    const motif = await screen.findByRole('link', { name: /^Мат в 1,/ });
-    expect(motif).toHaveTextContent(`${STR.puzzles.cardRatingLabel}: 1470`);
-    expect(motif).toHaveAccessibleName(/Мой рейтинг: 1470/);
+    const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
+    const motif = within(frequent).getByRole('link', { name: /^Мат по последней горизонтали,/ });
+    expect(motif).toHaveTextContent(`${STR.puzzles.cardRatingLabel}: 1380`);
+    expect(motif).toHaveAccessibleName(/Мой рейтинг: 1380/);
+
+    
+    const advice = await screen.findByRole('region', { name: STR.puzzles.recommendTitle });
+    expect(within(advice).getByRole('link', { name: /^Вилка,/ })).toHaveTextContent(
+      `${STR.puzzles.cardRatingLabel}: 1405`,
+    );
 
     
     expect(angleLink(MIX)).toHaveTextContent(`${STR.puzzles.cardRatingLabel}: ${START_RATING}`);
@@ -118,37 +126,90 @@ describe('Пазлы: хаб тренинг-рума', () => {
 
     
     
-    for (const card of [angleLink(MIX), await screen.findByRole('link', { name: /^Мат в 1,/ })]) {
+    const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
+    const cards = [
+      angleLink(MIX),
+      within(frequent).getByRole('link', { name: /^Мат по последней горизонтали,/ }),
+    ];
+    for (const card of cards) {
       expect(card.querySelector('svg')).not.toBeNull();
     }
   });
 
-  it('витрина тем и дебютов видна сразу, ищет по-русски и уводит на прогон мотива', async () => {
+  it('совет хаба — темы с отставанием, по порядку, и без тем без истории', async () => {
     
-    const user = userEvent.setup();
     await renderApp(ROUTES.trainPuzzles);
-    
     await screen.findByText(STR.puzzles.lead);
 
     
-    expect(await screen.findByRole('link', { name: /Мат в 1/ })).toBeInTheDocument();
+    const advice = await screen.findByRole('region', { name: STR.puzzles.recommendTitle });
+    expect(
+      within(advice)
+        .getAllByRole('link')
+        .map((card) => card.getAttribute('href')),
+    ).toEqual([
+      puzzleRunHref({ kind: 'theme', token: 'fork' }),
+      puzzleRunHref({ kind: 'theme', token: 'mateIn1' }),
+    ]);
+    
+    expect(within(advice).getAllByRole('link')[0]).toHaveAccessibleName(
+      'Вилка, 5 партий, Мой рейтинг: 1405',
+    );
+    
+    expect(
+      within(advice).queryByRole('link', { name: /^Мат по последней горизонтали/ }),
+    ).toBeNull();
+  });
+
+  it('хаб даёт частые темы и путь в полный каталог', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.trainPuzzles);
+    await screen.findByText(STR.puzzles.lead);
 
     
-    await user.type(screen.getByLabelText(STR.puzzles.motifsSearchLabel), 'мат в 1');
-    const card = await screen.findByRole('link', { name: /Мат в 1/ });
+    const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
+    expect(within(frequent).getAllByRole('listitem')).toHaveLength(FREQUENT_THEMES_LIMIT);
+    
+    
+    expect(within(frequent).getAllByRole('link')[0]).toHaveAttribute(
+      'href',
+      puzzleRunHref({ kind: 'theme', token: 'pin' }),
+    );
+    expect(within(frequent).queryByRole('link', { name: /^Вилка/ })).toBeNull();
+    expect(within(frequent).queryByRole('link', { name: /^Эндшпиль/ })).toBeNull();
 
     
-    expect(card).toHaveAccessibleName('Мат в 1, 412 задач, Мой рейтинг: 1470');
+    await user.click(
+      within(frequent).getByRole('link', {
+        name: `${STR.puzzles.catalogAllLink} (${catalogSize(puzzleCatalog())})`,
+      }),
+    );
 
     
-    await user.click(card);
+    expect(window.location.pathname).toBe(ROUTES.puzzlesCatalog);
+  });
+
+  it('сбой каталога не запирает хаб: сказано словами, есть повтор и путь в каталог', async () => {
+    
+    server.use(
+      http.get('/api/v1/puzzles/catalog', () =>
+        HttpResponse.json({ error: 'boom' }, { status: 500 }),
+      ),
+    );
+    await renderApp(ROUTES.trainPuzzles);
 
     
-    expect(window.location.pathname).toBe('/puzzles/t-mateIn1');
-    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
+    const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
+    expect(await within(frequent).findByRole('alert')).toHaveTextContent(STR.puzzles.motifsError);
     
+    expect(angleLink(MIX)).toBeInTheDocument();
     
-    expect(screen.getByText(/№/, { selector: 'p' })).toHaveTextContent(/Мат в 1/);
+    expect(
+      within(frequent).getByRole('link', { name: STR.puzzles.catalogAllLink }),
+    ).toHaveAttribute('href', ROUTES.puzzlesCatalog);
+    
+    expect(within(frequent).getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
   });
 
   it('старт угла уводит на отдельную страницу прогона', async () => {
@@ -169,6 +230,70 @@ describe('Пазлы: хаб тренинг-рума', () => {
     expect(
       screen.queryByRole('navigation', { name: STR.puzzles.angleLabel }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('Пазлы: каталог тем и дебютов', () => {
+  it('показывает обе группы, ищет по-русски и уводит на прогон мотива', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.puzzlesCatalog);
+
+    
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.puzzles.catalogTitle }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 2, name: STR.puzzles.motifsGroup }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: STR.puzzles.openingsGroup }),
+    ).toBeInTheDocument();
+
+    
+    await user.type(screen.getByLabelText(STR.puzzles.motifsSearchLabel), 'мат в 1');
+    const card = await screen.findByRole('link', { name: /^Мат в 1,/ });
+
+    
+    expect(card).toHaveAccessibleName('Мат в 1, 412 задач, Мой рейтинг: 1470');
+    
+    expect(screen.queryByRole('heading', { level: 2, name: STR.puzzles.openingsGroup })).toBeNull();
+
+    
+    await user.click(card);
+
+    
+    expect(window.location.pathname).toBe('/puzzles/t-mateIn1');
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
+  });
+
+  it('ничего не нашлось — сказано словами, а не пустым списком', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.puzzlesCatalog);
+
+    
+    await user.type(
+      await screen.findByLabelText(STR.puzzles.motifsSearchLabel),
+      'такого мотива нет',
+    );
+
+    
+    expect(await screen.findByText(STR.puzzles.motifsEmpty)).toBeInTheDocument();
+  });
+
+  it('возвращает к выбору угла: путь назад ведёт в хаб пазлов', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.puzzlesCatalog);
+
+    
+    
+    await user.click(await screen.findByRole('link', { name: STR.puzzles.catalogBack }));
+
+    
+    expect(window.location.pathname).toBe(ROUTES.trainPuzzles);
+    expect(await screen.findByText(STR.puzzles.lead)).toBeInTheDocument();
   });
 });
 

@@ -3,9 +3,10 @@ import { Figure } from '@/components/ui/figure';
 import type { PuzzleTagRating } from '@/api/profile';
 import { useAccess } from '@/features/access/use-access';
 import { STR } from '@/ui/strings';
-import { PUZZLE_ANGLES, PUZZLE_ANGLE_ICONS, puzzleRunHref } from './constants';
+import { PUZZLE_ANGLES, PUZZLE_ANGLE_ICONS, PUZZLE_CARD_GRID, puzzleRunHref } from './constants';
 import { PuzzleCard } from './puzzle-card';
-import { PuzzleCatalogPicker } from './puzzle-catalog-picker';
+import { PuzzleCatalogTeaser } from './puzzle-catalog-teaser';
+import { PuzzleRecommendations } from './puzzle-recommendations';
 import { categoryRatingOf } from './puzzle-ratings';
 import { usePuzzleStats } from './use-puzzle-stats';
 
@@ -31,22 +32,20 @@ function PuzzlePick({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <Card className="max-w-lg">
-        <CardContent className="flex flex-col gap-1 pt-5">
-          
-          <Figure
-            value={rating ?? STR.puzzles.ratingUnknown}
-            label={STR.puzzles.ratingLabel}
-            size="lg"
-          />
-          <p className="text-sm text-ink-2">
-            {STR.puzzles.gamesLabel}: <span className="tabular-nums text-ink">{games}</span>
-          </p>
-        </CardContent>
-      </Card>
+      
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+        <Figure
+          value={rating ?? STR.puzzles.ratingUnknown}
+          label={STR.puzzles.ratingLabel}
+          size="lg"
+        />
+        <p className="text-sm text-ink-2">
+          {STR.puzzles.gamesLabel}: <span className="tabular-nums text-ink">{games}</span>
+        </p>
+      </div>
 
       <nav aria-label={STR.puzzles.angleLabel} className="flex flex-col gap-2">
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
+        <ul className={PUZZLE_CARD_GRID}>
           {PUZZLE_ANGLES.map((angle) => {
             const row = angle === 'mix' ? null : categoryRatingOf(tags, 'theme', angle);
             const value = angle === 'mix' ? rating : (row?.rating ?? null);
@@ -67,7 +66,8 @@ function PuzzlePick({
       <p className="max-w-[68ch] text-sm text-ink-2">{STR.puzzles.pickHint}</p>
 
       
-      <PuzzleCatalogPicker />
+      <PuzzleRecommendations />
+      <PuzzleCatalogTeaser />
     </div>
   );
 }

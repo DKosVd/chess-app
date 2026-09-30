@@ -59,6 +59,9 @@ const TrainingDrillsPage = lazy(() =>
 const TrainingPuzzlesPage = lazy(() =>
   import('@/pages/training-puzzles-page').then((m) => ({ default: m.TrainingPuzzlesPage })),
 );
+const PuzzlesCatalogPage = lazy(() =>
+  import('@/pages/puzzles-catalog-page').then((m) => ({ default: m.PuzzlesCatalogPage })),
+);
 const AnalysisPage = lazy(() =>
   import('@/pages/analysis-page').then((m) => ({ default: m.AnalysisPage })),
 );
@@ -177,6 +180,14 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'puzzles',
     title: STR.nav.trainPuzzles,
+  },
+  
+  {
+    path: ROUTES.puzzlesCatalog,
+    Component: PuzzlesCatalogPage,
+    layout: 'auth',
+    feature: 'puzzles',
+    title: STR.puzzles.catalogTitle,
   },
   
   {

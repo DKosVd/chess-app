@@ -9,6 +9,8 @@ export const ROUTES = {
   trainDrills: '/training-room/drills',
   trainPuzzles: '/training-room/puzzles',
   
+  puzzlesCatalog: '/training-room/puzzles/catalog',
+  
   trainPickLegacy: '/training-room/pick',
   
   analysis: '/analysis',

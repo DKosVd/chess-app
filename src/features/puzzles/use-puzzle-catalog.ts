@@ -37,10 +37,10 @@ export function usePuzzleCatalog() {
     
     error: query.isError,
     
+    refetch: () => void query.refetch(),
+    
     search,
     setSearch,
-    
-    searching: needle !== '',
     themes,
     openings,
     

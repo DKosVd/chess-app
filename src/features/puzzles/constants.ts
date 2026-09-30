@@ -36,6 +36,35 @@ export const PUZZLE_GROUP_ICONS: Record<'theme' | 'opening', LucideIcon> = {
 export const PUZZLES_HUB_HREF = ROUTES.trainPuzzles;
 
 
+export const PUZZLES_CATALOG_HREF = ROUTES.puzzlesCatalog;
+
+
+export const PUZZLE_RECOMMENDATIONS_TITLE_ID = 'puzzles-recommendations-title';
+export const PUZZLE_FREQUENT_TITLE_ID = 'puzzles-frequent-title';
+
+
+export const PUZZLE_CATALOG_TITLE_ID = 'puzzles-catalog-title';
+
+
+export const PUZZLE_CATALOG_SEARCH_ID = 'puzzles-catalog-search';
+
+
+export const PUZZLE_ANGLE_TAGS: Partial<Record<PuzzleAngle, string>> = { endgame: 'endgame' };
+
+
+export const PUZZLE_CARD_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3';
+
+
+export const PUZZLE_TASK_FORMS = {
+  one: STR.puzzles.tasksOne,
+  few: STR.puzzles.tasksFew,
+  many: STR.puzzles.tasksMany,
+};
+
+
+export const PUZZLE_GAME_FORMS = STR.puzzles.gameForms;
+
+
 export function parsePuzzleAngle(value: string | undefined): PuzzleAngle | null {
   if (!value) return null;
   const lower = value.toLowerCase();
