@@ -9,16 +9,19 @@ export const ROUTES = {
   trainDrills: '/training-room/drills',
   trainPuzzles: '/training-room/puzzles',
   
+  challenge: '/training-room/challenge',
+  
   puzzlesCatalog: '/training-room/puzzles/catalog',
   
   trainPickLegacy: '/training-room/pick',
+  
+  challengeLegacy: '/challenge',
   
   analysis: '/analysis',
   drillKind: '/drills/:kind',
   drillRun: '/drills/:kind/run',
   review: '/review',
   reviewPosition: '/review/:positionId',
-  challenge: '/challenge',
   
   puzzlesRun: '/puzzles/:angle',
   

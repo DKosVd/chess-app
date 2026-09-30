@@ -96,7 +96,6 @@ describe('Биллинг: воронка FREE → LITE', () => {
     
     await openBilling('free');
     expect(screen.queryAllByRole('link', { name: STR.nav.review })).toHaveLength(0);
-    expect(screen.queryAllByRole('link', { name: STR.nav.challenge })).toHaveLength(0);
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
@@ -104,6 +103,8 @@ describe('Биллинг: воронка FREE → LITE', () => {
 
     
     expect(screen.queryAllByRole('link', { name: STR.nav.review }).length).toBeGreaterThan(0);
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.nav.trainingRoom }));
     expect(screen.queryAllByRole('link', { name: STR.nav.challenge }).length).toBeGreaterThan(0);
   });
 

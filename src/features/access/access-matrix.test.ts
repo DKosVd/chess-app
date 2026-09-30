@@ -8,7 +8,7 @@ import { ACCESS } from './constants';
 
 const TIERS: readonly Tier[] = ['FREE', 'LITE', 'PRO'];
 
-const PAID_ROUTES = ['/review', '/review/:positionId', '/challenge'] as const;
+const PAID_ROUTES = ['/review', '/review/:positionId', '/training-room/challenge'] as const;
 
 
 function allowed(path: string, tier: Tier | null): boolean {
@@ -30,6 +30,8 @@ describe('Доступ: матрица тир × маршрут', () => {
     for (const path of [
       '/',
       '/training-room',
+      
+      '/challenge',
       '/analysis',
       '/catalog',
       '/stats',
@@ -82,11 +84,27 @@ describe('Доступ: матрица тир × маршрут', () => {
       'playground',
       'catalog',
       'review',
-      'challenge',
       'billing',
       'stats',
       'settings',
     ]);
+  });
+
+  it('челлендж — подпункт тренинг-рума рядом с дриллами и пазлами', () => {
+    
+    const trainingOf = (tier: Tier) =>
+      navItemsOf(APP_ROUTES, (feature) => canAccess(tier, feature))
+        .find((item) => item.id === 'training')
+        ?.children?.map((child) => child.id);
+
+    
+    expect(trainingOf('FREE')).toEqual(['trainDrills', 'trainPuzzles']);
+    expect(trainingOf('LITE')).toEqual(['trainDrills', 'trainPuzzles', 'trainChallenge']);
+    
+    const challenge = APP_ROUTES.find((entry) => entry.nav?.id === 'training')?.nav?.children?.find(
+      (child) => child.id === 'trainChallenge',
+    );
+    expect(challenge?.href).toBe('/training-room/challenge');
   });
 
   it('каждый маршрут с фичей ссылается на существующую фичу карты прав', () => {

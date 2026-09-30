@@ -80,6 +80,9 @@ const ReviewPositionPage = lazy(() =>
 const ChallengePage = lazy(() =>
   import('@/pages/challenge-page').then((m) => ({ default: m.ChallengePage })),
 );
+const ChallengeRedirectPage = lazy(() =>
+  import('@/pages/challenge-redirect-page').then((m) => ({ default: m.ChallengeRedirectPage })),
+);
 const BillingPage = lazy(() =>
   import('@/pages/billing-page').then((m) => ({ default: m.BillingPage })),
 );
@@ -164,6 +167,13 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
           icon: Puzzle,
           feature: 'puzzles',
         },
+        {
+          id: 'trainChallenge',
+          href: ROUTES.challenge,
+          label: STR.nav.challenge,
+          icon: Trophy,
+          feature: 'challenge',
+        },
       ],
     },
   },
@@ -241,7 +251,15 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'challenge',
     chrome: 'board',
-    nav: { id: 'challenge', label: STR.nav.challenge, icon: Trophy },
+    
+    title: STR.nav.challenge,
+  },
+  
+  {
+    path: ROUTES.challengeLegacy,
+    Component: ChallengeRedirectPage,
+    layout: 'auth',
+    title: STR.nav.challenge,
   },
   {
     path: ROUTES.billing,

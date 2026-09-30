@@ -61,6 +61,8 @@ describe('Доступ по тирам: навигация', () => {
     for (const child of [STR.nav.trainDrills, STR.nav.trainPuzzles]) {
       expect(linkCount(child)).toBeGreaterThan(0);
     }
+    
+    expect(menuLinkCount(STR.nav.challenge)).toBe(0);
   });
 
   it('адрес раздела без страницы уводит в первый подраздел, а не в пустоту', async () => {
@@ -81,14 +83,27 @@ describe('Доступ по тирам: навигация', () => {
     expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
   });
 
-  it('LITE видит ревью и челлендж', async () => {
+  it('LITE видит ревью и подпункт «Челлендж» в тренинг-руме', async () => {
     
     await openHome('lite');
 
     
     expect(linkCount(STR.nav.review)).toBeGreaterThan(0);
-    expect(linkCount(STR.nav.challenge)).toBeGreaterThan(0);
     expect(linkCount(STR.nav.billing)).toBeGreaterThan(0);
+
+    
+    expect(menuLinkCount(STR.nav.challenge)).toBe(0);
+    await userEvent.click(screen.getByRole('button', { name: STR.nav.trainingRoom }));
+    expect(menuLinkCount(STR.nav.challenge)).toBeGreaterThan(0);
+  });
+
+  it('старый адрес челленджа уводит в тренинг-рум, а не в 404', async () => {
+    
+    await renderApp(ROUTES.challengeLegacy, { as: 'lite' });
+
+    
+    await waitFor(() => expect(window.location.pathname).toBe(ROUTES.challenge));
+    expect(await screen.findByText(STR.challenge.lead)).toBeInTheDocument();
   });
 
   it('у гостя меню нет вовсе', async () => {
