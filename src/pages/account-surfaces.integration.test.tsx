@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
@@ -47,13 +47,18 @@ describe('Главная и аккаунт: структура и действи
     expect(status.closest('[role="status"]')).not.toBeNull();
   });
 
-  it('тарифы: PRO не видит список «что даёт LITE»', async () => {
+  it('тарифы: у PRO сравнение тарифов на месте, пометка своего плана — на PRO', async () => {
     
     await renderApp(ROUTES.billing, { as: 'pro' });
 
     
+    
     await screen.findByText(STR.billing.proTitle);
-    expect(screen.queryByText(STR.billing.liteTitle)).not.toBeInTheDocument();
+    const table = screen.getByRole('table', { name: STR.billing.comparisonCaption });
+    const proColumn = within(table).getByRole('columnheader', {
+      name: new RegExp(STR.billing.planNames.PRO),
+    });
+    expect(within(proColumn).getByText(STR.billing.yourPlan)).toBeInTheDocument();
   });
 
   it('настройки: карточки — заголовки второго уровня', async () => {

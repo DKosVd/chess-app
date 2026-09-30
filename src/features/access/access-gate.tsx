@@ -2,6 +2,8 @@ import { Lock } from 'lucide-react';
 import { Link } from 'wouter';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { canAccess } from '@/features/access/access';
+import { PLAN_COMPARISON } from '@/features/billing/plan-comparison';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -24,11 +26,14 @@ export function AccessGate({ title }: { title: string }) {
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm font-medium text-ink">{STR.access.plansTitle}</p>
+          
           <ul className="flex flex-col gap-1.5 text-sm text-ink-2">
-            {STR.billing.liteFeatures.map((feature) => (
-              <li key={feature} className="flex gap-2">
+            {PLAN_COMPARISON.filter(
+              (row) => canAccess('LITE', row.feature) && !canAccess('FREE', row.feature),
+            ).map((row) => (
+              <li key={row.feature} className="flex gap-2">
                 <span aria-hidden="true">·</span>
-                {feature}
+                {row.label}
               </li>
             ))}
           </ul>

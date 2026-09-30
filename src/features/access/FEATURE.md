@@ -91,7 +91,7 @@
 | Меню | `features/shell/app-sidebar.tsx` (разметка), `features/access/access.ts` → `navItemsOf` (состав) |
 | Живые числа меню | `features/access/use-nav-metrics.ts` (прогресс — тот же запрос, что и на главной) |
 | Тир | `GET /profile` → `features/profile/profile-store` |
-| Строки | `STR.access`, `STR.billing.liteFeatures` |
+| Строки | `STR.access`, `STR.billing.features` + `STR.billing.conditions` (сравнение тарифов и условия; список берётся из `features/billing/plan-comparison.ts`) |
 
 ## Тесты
 

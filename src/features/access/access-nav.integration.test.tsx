@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
 import { HTTP_STATUS } from '@/constants';
+import { canAccess } from '@/features/access/access';
+import { PLAN_COMPARISON } from '@/features/billing/plan-comparison';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
@@ -128,6 +130,13 @@ describe('Доступ по тирам: платные маршруты', () => 
     expect(screen.queryAllByRole('link', { name: new RegExp(STR.review.openTask) })).toHaveLength(
       0,
     );
+
+    
+    
+    for (const row of PLAN_COMPARISON) {
+      const promised = canAccess('LITE', row.feature) && !canAccess('FREE', row.feature);
+      expect(screen.queryByText(row.label) !== null).toBe(promised);
+    }
   });
 
   it('FREE на /challenge получает такой же замок и не тянет челлендж', async () => {

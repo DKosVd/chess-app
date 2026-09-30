@@ -74,6 +74,7 @@ function VideoPlayerBody({
           playsInline
           preload="metadata"
           onError={handleError}
+          crossOrigin="anonymous"
         >
           
           {STR.video.unsupported}

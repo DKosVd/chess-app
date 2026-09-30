@@ -1,8 +1,9 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { BILLING_TRIAL_DAYS, BILLING_TRIAL_TOKEN } from '@/constants';
 import { startTrial } from '@/mocks/state/billing';
 import { ROUTES } from '@/routes';
+import { pluralForm } from '@/lib/plural';
 import { PERSONAS, type PersonaId } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -20,16 +21,41 @@ async function openBilling(as: PersonaId) {
   await screen.findByText(STR.billing.currentPlan);
 }
 
+
+function currentPlanCard(): HTMLElement {
+  const card = document.querySelector<HTMLElement>('[data-current-plan]');
+  if (!card) throw new Error('Карточка текущего плана не найдена');
+  return card;
+}
+
 describe('Биллинг: воронка FREE → LITE', () => {
   it('FREE видит бесплатный план и сам шаг воронки', async () => {
     
     await openBilling('free');
 
     
-    expect(screen.getByText(STR.billing.planNames.FREE)).toBeInTheDocument();
+    expect(within(currentPlanCard()).getByText(STR.billing.planNames.FREE)).toBeInTheDocument();
     expect(screen.getByText(STR.billing.statusTitles.NONE)).toBeInTheDocument();
     expect(actionButton(STR.billing.startTrial)).toBeInTheDocument();
     expect(actionButton(STR.billing.confirm)).toBeNull();
+  });
+
+  it('сравнивает тарифы по карте прав: Free без платного, LITE всё, твой план помечен', async () => {
+    
+    await openBilling('free');
+
+    
+    const table = screen.getByRole('table', { name: STR.billing.comparisonCaption });
+    expect(within(table).getByText(STR.billing.planNames.PRO)).toBeInTheDocument();
+    expect(within(table).getByText(STR.billing.yourPlan)).toBeInTheDocument();
+    
+    const reviewRow = within(table).getByRole('rowheader', { name: STR.billing.features.review });
+    expect(
+      within(reviewRow.closest('tr') as HTMLElement).getAllByText(STR.billing.cellNo),
+    ).toHaveLength(1);
+    expect(
+      within(reviewRow.closest('tr') as HTMLElement).getAllByText(STR.billing.cellYes),
+    ).toHaveLength(2);
   });
 
   it('после активации показывает пробный период, а после подтверждения — активный LITE', async () => {
@@ -43,7 +69,9 @@ describe('Биллинг: воронка FREE → LITE', () => {
     expect(await screen.findByText(STR.billing.statusTitles.TRIALING)).toBeInTheDocument();
     expect(screen.getByText(STR.billing.trialBadge)).toBeInTheDocument();
     expect(
-      screen.getByText(`${BILLING_TRIAL_DAYS} ${STR.billing.trialDaysLeft}`),
+      screen.getByText(
+        `${BILLING_TRIAL_DAYS} ${pluralForm(BILLING_TRIAL_DAYS, STR.billing.trialDaysLeft)}`,
+      ),
     ).toBeInTheDocument();
     expect(actionButton(STR.billing.startTrial)).toBeNull();
 
