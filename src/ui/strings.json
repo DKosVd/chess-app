@@ -217,12 +217,6 @@
       "TRAINING_ROOM": "Тренинг-рум",
       "REVIEW": "Пересмотр"
     },
-    "status": {
-      "NONE": "Новая",
-      "DUE": "К повторению",
-      "LEARNING": "В обучении",
-      "MASTERED": "Освоено"
-    },
     "badge": {
       "DUE_PLAY_NOW": "Играть сейчас",
       "LEARNING_PLAY_NOW": "Повторить сейчас",
@@ -230,8 +224,9 @@
       "MASTERED": "Освоено",
       "NONE": "Вне квоты"
     },
-    "boardPreview": "Превью позиции",
     "waitingUntil": "ждёт до",
+    "dueOn": "к повторению",
+    "masteredOn": "освоено",
     "startReview": "Начать пересмотр",
     "dueBadge": "к повторению",
     "done": "Готово",

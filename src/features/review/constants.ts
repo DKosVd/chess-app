@@ -9,7 +9,7 @@ import { fenHref } from '@/features/analysis/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, QUIET_TONE_CLASS, TONE, VERDICT_TONE_CLASS } from '@/ui/tone';
-import type { ReviewBadge } from './review-badge';
+import type { ReviewBadge, ReviewChipKey } from './review-badge';
 
 
 export const REVIEW_FILTERS: ReviewFilter[] = [
@@ -40,6 +40,24 @@ export const REVIEW_BADGE_TONE: Record<ReviewBadge, string> = {
   WAITING: NEUTRAL_TONE_CLASS,
   MASTERED: VERDICT_TONE_CLASS.success,
   NONE: QUIET_TONE_CLASS,
+};
+
+
+export const REVIEW_CHIP_LABEL: Record<ReviewChipKey, string> = {
+  DUE_PLAY_NOW: STR.review.badge.DUE_PLAY_NOW,
+  LEARNING_PLAY_NOW: STR.review.badge.LEARNING_PLAY_NOW,
+  WAITING: STR.review.badge.WAITING,
+  MASTERED: STR.review.badge.MASTERED,
+  NONE: STR.review.badge.NONE,
+  MISTAKES: STR.review.filters.ERRORS,
+  WITH_HELP: STR.review.filters.WITH_HELP,
+};
+
+
+export const REVIEW_CHIP_TONE: Record<ReviewChipKey, string> = {
+  ...REVIEW_BADGE_TONE,
+  MISTAKES: TONE.neutral,
+  WITH_HELP: TONE.neutral,
 };
 
 

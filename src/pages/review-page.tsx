@@ -10,7 +10,7 @@ import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
 import { Select } from '@/components/ui/select';
 import { AreaLoader } from '@/components/ui/loader';
-import type { ReviewItem, ReviewKind, ReviewStatus } from '@/api/review';
+import type { ReviewItem, ReviewKind } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
@@ -21,15 +21,16 @@ import {
   REVIEW_KIND_OPTIONS,
   reviewRowTarget,
 } from '@/features/review/constants';
-import { ReviewBadgeChip } from '@/features/review/review-badge-chip';
-import { reviewBadge } from '@/features/review/review-badge';
+import { CHIP_CLASS, ReviewStatusChips } from '@/features/review/review-badge-chip';
+import { reviewChips } from '@/features/review/review-badge';
 import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
 import { useReviewSummary, type ReviewSummaryRow } from '@/features/review/use-review-summary';
 import { cn } from '@/lib/cn';
+import { fenToBoardSvg } from '@/lib/fen-svg';
+import { longDate } from '@/lib/format-date';
 import { svgDataUrl } from '@/lib/svg';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { TONE } from '@/ui/tone';
 
 
 
@@ -37,16 +38,11 @@ import { TONE } from '@/ui/tone';
 const REVIEW_PREVIEW_PX = 240;
 
 
-const STATUS_TONE: Record<ReviewStatus, string> = {
-  NONE: TONE.quiet,
-  DUE: TONE.warning,
-  LEARNING: TONE.info,
-  MASTERED: TONE.success,
-};
-
-
-function reviewDate(row: ReviewItem): string | null {
-  return (row.nextReviewAt ?? row.masteredAt)?.slice(0, 10) ?? null;
+function reviewDateLabel(row: ReviewItem): string | null {
+  const iso = (row.nextReviewAt ?? row.masteredAt)?.slice(0, 10);
+  if (!iso) return null;
+  const date = longDate(iso, STR.date.months);
+  return row.nextReviewAt ? `${STR.review.dueOn} ${date}` : `${STR.review.masteredOn} ${date}`;
 }
 
 
@@ -70,7 +66,8 @@ function FavouriteButton({
       disabled={pending}
       onClick={onToggle}
       className={cn(
-        'grid size-8 place-items-center rounded-md border transition-colors',
+        
+        'hit-target grid size-8 place-items-center rounded-md border transition-colors',
         active
           ? 'border-live-edge bg-live-soft text-live-text'
           : 'border-border bg-surface text-ink-3 hover:bg-surface-2 hover:text-ink',
@@ -89,23 +86,22 @@ function ReviewHeader({ compact = false }: { compact?: boolean }) {
 }
 
 
-function ReviewBoardThumb({ svg, topic }: { svg?: string; topic: string }) {
-  const src = svgDataUrl(svg);
+
+function ReviewBoardThumb({ svg, fen }: { svg?: string; fen: string }) {
+  const src = svgDataUrl(svg) ?? svgDataUrl(fenToBoardSvg(fen, REVIEW_PREVIEW_PX));
   if (!src) return null;
   return (
     <img
       src={src}
-      alt={`${STR.review.boardPreview}: ${topic}`}
+      alt=""
       width={REVIEW_PREVIEW_PX}
       height={REVIEW_PREVIEW_PX}
       loading="lazy"
+      decoding="async"
       className="block h-auto w-full bg-surface-2"
     />
   );
 }
-
-
-const CHIP_CLASS = 'rounded-md border px-2 py-0.5 text-xs font-medium';
 
 
 function rowKey(item: ReviewItem): string {
@@ -123,22 +119,17 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
   
   onToggleFavourite: (positionId: string) => void;
 }) {
-  const date = reviewDate(item);
-  const badge = reviewBadge(item);
-  const waiting = badge === 'WAITING' && date !== null;
+  const date = reviewDateLabel(item);
   const target = reviewRowTarget(item);
   const positionId = item.positionId;
 
   const body = (
     <>
-      <ReviewBoardThumb svg={item.boardSvg} topic={item.topic} />
+      <ReviewBoardThumb svg={item.boardSvg} fen={item.fen} />
       
       <div className="flex min-w-0 flex-col gap-2 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <ReviewBadgeChip badge={badge} />
-          <span className={cn(CHIP_CLASS, STATUS_TONE[item.reviewStatus])}>
-            {STR.review.status[item.reviewStatus]}
-          </span>
+          <ReviewStatusChips chips={reviewChips(item)} />
           {item.drillKind ? (
             <span className={cn(CHIP_CLASS, 'border-border bg-surface-2 text-ink-2')}>
               {STR.drills.kinds[item.drillKind]}
@@ -148,9 +139,7 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
         <CardTitle className="line-clamp-2">{item.topic}</CardTitle>
         <CardDescription className="text-ink-3">
           
-          {[item.category, waiting ? `${STR.review.waitingUntil} ${date}` : date]
-            .filter(Boolean)
-            .join(' · ')}
+          {[item.category, date].filter(Boolean).join(' · ')}
         </CardDescription>
       </div>
     </>
@@ -160,7 +149,12 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
     <li className="min-w-0">
       <Card className="relative overflow-hidden border-border transition-colors hover:border-border-strong hover:bg-surface-2">
         {target ? (
-          <Link href={target.href} aria-label={`${target.label}: ${item.topic}`} className="block">
+          
+          <Link
+            href={target.href}
+            aria-label={`${target.label}: ${item.topic}`}
+            className="block focus-visible:outline-offset-[-3px]"
+          >
             {body}
           </Link>
         ) : (
@@ -185,7 +179,13 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="group" aria-label={STR.review.filtersLabel} className="flex flex-wrap gap-2">
+      
+      <div
+        role="group"
+        aria-label={STR.review.filtersLabel}
+        data-review-filters
+        className="sticky top-[calc(3.5rem+1px)] z-20 -mx-5 flex gap-2 overflow-x-auto border-b border-border bg-surface/95 px-5 py-3 backdrop-blur-md sm:flex-wrap sm:overflow-visible lg:top-0"
+      >
         {REVIEW_FILTERS.map((filter) => (
           <button
             key={filter}
@@ -194,7 +194,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
             onClick={() => panel.setFilter(filter)}
             className={cn(
               
-              'inline-flex min-h-11 items-center rounded-md border px-3.5 text-sm font-medium transition-colors',
+              'inline-flex min-h-11 shrink-0 items-center rounded-md border px-3.5 text-sm font-medium transition-colors',
               panel.filter === filter
                 ? 'border-accent bg-accent text-accent-ink'
                 : 'border-border-strong bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink',
@@ -254,7 +254,14 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
         )
       ) : (
         
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+        <ul
+          data-review-grid
+          aria-busy={panel.isFetching}
+          className={cn(
+            'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+            panel.isFetching && 'opacity-60 transition-opacity',
+          )}
+        >
           {panel.rows.map((item) => (
             <ReviewPositionCard
               key={rowKey(item)}

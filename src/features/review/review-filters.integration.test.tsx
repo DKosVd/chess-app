@@ -3,23 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { supportsReviewKind } from '@/api/review';
 import { ROUTES } from '@/routes';
+import { reviewJournalCards, reviewTaskCards } from '@/test/review';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
 
-
-
-function listCards(): HTMLElement[] {
-  return screen.getAllByRole('link', { name: new RegExp(STR.review.openTask) });
-}
-
-
-function journalRows(): HTMLElement[] {
-  return [
-    ...screen.queryAllByRole('link', { name: new RegExp(STR.review.openTask) }),
-    ...screen.queryAllByRole('link', { name: new RegExp(STR.review.openAnalysis) }),
-  ];
-}
 
 const chip = (filter: keyof typeof STR.review.filters) =>
   screen.getByRole('button', { name: STR.review.filters[filter] });
@@ -55,8 +43,8 @@ describe('Ревью: вид записи в журнале', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
-    await waitFor(() => expect(journalRows().length).toBeGreaterThan(1));
-    const allRows = journalRows().length;
+    await waitFor(() => expect(reviewJournalCards().length).toBeGreaterThan(1));
+    const allRows = reviewJournalCards().length;
 
     
     await user.selectOptions(
@@ -65,8 +53,8 @@ describe('Ревью: вид записи в журнале', () => {
     );
 
     
-    await waitFor(() => expect(journalRows()).toHaveLength(1));
-    expect(journalRows().length).toBeLessThan(allRows);
+    await waitFor(() => expect(reviewJournalCards()).toHaveLength(1));
+    expect(reviewJournalCards().length).toBeLessThan(allRows);
     expect(screen.getByRole('link', { name: new RegExp(STR.review.openAnalysis) })).toHaveAttribute(
       'href',
       expect.stringContaining('/analysis?fen='),
@@ -79,14 +67,14 @@ describe('Ревью: вид записи в журнале', () => {
     await renderApp(ROUTES.review);
     const select = await screen.findByRole('combobox', { name: STR.review.kindLabel });
     await user.selectOptions(select, STR.review.kinds.DAILY);
-    await waitFor(() => expect(listCards().length).toBeGreaterThan(0));
-    const dailyRows = journalRows().length;
+    await waitFor(() => expect(reviewTaskCards().length).toBeGreaterThan(0));
+    const dailyRows = reviewJournalCards().length;
 
     
     await user.selectOptions(select, '');
 
     
-    await waitFor(() => expect(journalRows().length).toBeGreaterThan(dailyRows));
+    await waitFor(() => expect(reviewJournalCards().length).toBeGreaterThan(dailyRows));
   });
 });
 
@@ -100,8 +88,8 @@ describe('Ревью: новые очереди', () => {
     await user.click(await screen.findByRole('button', { name: STR.review.filters.PLAY_NOW }));
 
     
-    await waitFor(() => expect(listCards()).toHaveLength(2));
-    for (const row of listCards()) {
+    await waitFor(() => expect(reviewTaskCards()).toHaveLength(2));
+    for (const row of reviewTaskCards()) {
       expect(row.closest('li')).toHaveTextContent(STR.review.badge.DUE_PLAY_NOW);
     }
   });
@@ -115,21 +103,21 @@ describe('Ревью: новые очереди', () => {
     await user.click(await screen.findByRole('button', { name: STR.review.filters.ERRORS }));
 
     
-    await waitFor(() => expect(listCards()).toHaveLength(1));
+    await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));
   });
 
   it('«История» ведёт тот же журнал, что «Всё»', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
-    await waitFor(() => expect(journalRows().length).toBeGreaterThan(1));
-    const allRows = journalRows().length;
+    await waitFor(() => expect(reviewJournalCards().length).toBeGreaterThan(1));
+    const allRows = reviewJournalCards().length;
 
     
     await user.click(chip('HISTORY'));
 
     
-    await waitFor(() => expect(journalRows()).toHaveLength(allRows));
+    await waitFor(() => expect(reviewJournalCards()).toHaveLength(allRows));
     expect(screen.getByRole('combobox', { name: STR.review.kindLabel })).toBeInTheDocument();
   });
 });

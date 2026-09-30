@@ -32,6 +32,7 @@ export function useReviewList(
     
     counts: itemsQuery.data ?? EMPTY_COUNTS,
     isLoading: itemsQuery.isLoading,
+    itemsQueryIsFetching: itemsQuery.isFetching,
     isError: itemsQuery.isError,
     refetch: itemsQuery.refetch,
   };
@@ -101,6 +102,8 @@ export function useReviewPanel(userId: string | undefined) {
     totalPages,
     setPage,
     isLoading: list.isLoading,
+    
+    isFetching: list.itemsQueryIsFetching,
     isError: list.isError,
     refetch: list.refetch,
     toggleFavourite: favourite.toggle,
