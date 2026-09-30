@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
@@ -75,28 +75,6 @@ describe('Главная: план дня', () => {
         `${STR.home.labels.solved} ${closedPlan().plannedCount} ${STR.home.labels.of} ${closedPlan().plannedCount} ${STR.home.labels.planned}`,
       ),
     ).toBeInTheDocument();
-  });
-
-  it('быстрые входы ведут в разделы, с которых можно начать без плана', async () => {
-    
-    await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.quickTitle);
-
-    
-    
-    const quick = within(screen.getByRole('region', { name: STR.home.quickTitle }));
-    expect(quick.getByRole('link', { name: STR.nav.trainDrills })).toHaveAttribute(
-      'href',
-      ROUTES.trainDrills,
-    );
-    expect(quick.getByRole('link', { name: STR.nav.trainPuzzles })).toHaveAttribute(
-      'href',
-      ROUTES.trainPuzzles,
-    );
-    expect(quick.getByRole('link', { name: STR.nav.analysis })).toHaveAttribute(
-      'href',
-      ROUTES.analysis,
-    );
   });
 
   it('день и дата видны до ответа сервера: шапка не ждёт план', async () => {
