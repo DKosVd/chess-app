@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import {
@@ -164,6 +164,45 @@ describe('Настройки доски: применение', () => {
     
     expect(violet).toHaveAttribute('aria-pressed', 'true');
     expect(boardVars().getPropertyValue('--board-active')).toBe(`rgba(${ACCENTS.violet}, 0.45)`);
+  });
+
+  it('выбранный пресет отмечен галочкой, и она переезжает на новый выбор', async () => {
+    
+    await openSettings();
+    const presetButton = (themeId: CellPaletteId) =>
+      screen.getByRole('button', { name: STR.settings.presets[themeId] });
+
+    
+    const seededButton = presetButton(seeded.themeId);
+    expect(seededButton).toHaveAttribute('aria-pressed', 'true');
+    expect(seededButton.querySelector('svg')).not.toBeNull();
+    const otherButton = presetButton(otherCells);
+    expect(otherButton).toHaveAttribute('aria-pressed', 'false');
+    expect(otherButton.querySelector('svg')).toBeNull();
+
+    
+    fireEvent.click(otherButton);
+
+    
+    await waitFor(() => expect(otherButton.querySelector('svg')).not.toBeNull());
+    expect(seededButton.querySelector('svg')).toBeNull();
+  });
+
+  it('тема оформления переключается прямо из настроек', async () => {
+    
+    
+    await openSettings();
+    const card = document.querySelector<HTMLElement>('[data-setting="app-theme"]');
+    if (!card) throw new Error('Карточка темы не найдена');
+
+    
+    const dark = within(card).getByRole('button', { name: STR.theme.short.dark });
+    fireEvent.click(dark);
+
+    
+    await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('dark'));
+    expect(dark).toHaveAttribute('aria-pressed', 'true');
+    expect(dark).toHaveAttribute('title', STR.theme.dark);
   });
 
   it('настройка с сервера действует на доске другой фичи', async () => {

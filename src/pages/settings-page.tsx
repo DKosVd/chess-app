@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Check } from 'lucide-react';
 import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/profile';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
@@ -17,6 +18,7 @@ import {
 import { piecePreviewOf } from '@/features/board-prefs/piece-sets';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs, type BoardSaveState } from '@/features/board-prefs/use-board-prefs';
+import { ThemeSwitch } from '@/features/theme/theme-switch';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -37,14 +39,17 @@ function SettingsHeader() {
 function SettingCard({
   title,
   hint,
+  
+  marker,
   children,
 }: {
   title: string;
   hint: string;
+  marker?: string;
   children: ReactNode;
 }) {
   return (
-    <Card>
+    <Card data-setting={marker}>
       <CardHeader>
         <CardTitle as="h2">{title}</CardTitle>
       </CardHeader>
@@ -104,6 +109,10 @@ function PresetPicker({
               style={{ backgroundColor: `rgb(${accent})` }}
             />
             {STR.settings.presets[preset.themeId]}
+            
+            {selected ? (
+              <Check aria-hidden="true" className="ml-auto size-4 shrink-0 text-accent-text" />
+            ) : null}
           </button>
         );
       })}
@@ -184,6 +193,15 @@ function SettingsBody() {
 
       
       <SettingsSaveStatus state={saveState} />
+
+      
+      <SettingCard
+        title={STR.settings.appThemeTitle}
+        hint={STR.settings.appThemeHint}
+        marker="app-theme"
+      >
+        <ThemeSwitch />
+      </SettingCard>
 
       
       <SettingCard title={STR.settings.themeTitle} hint={STR.settings.themeHint}>
