@@ -6,6 +6,7 @@ import {
   IMPLEMENTED_DRILL_MODES,
   canStorm,
   hasDrillFilter,
+  normalizeDrillEco,
   normalizeDrillQuery,
   parseDrillFilter,
 } from './constants';
@@ -18,16 +19,23 @@ export function useDrillSetup(kind: DrillKind) {
   
   
   const search = useSearch();
-  const [query, setQuery] = useState(() => parseDrillFilter(search).q ?? '');
+  
+  const [initial] = useState(() => parseDrillFilter(search));
+  const [query, setQuery] = useState(initial.q ?? '');
+  const [eco, setEco] = useState(initial.eco ?? '');
   const stats = useDrillStats()[kind];
   const settings = useModeSettings(mode);
   const showModes = canStorm(kind) && IMPLEMENTED_DRILL_MODES.length > 1;
 
   
-  const filter: DrillFilter = { q: normalizeDrillQuery(query) };
+  const filter: DrillFilter = {
+    q: normalizeDrillQuery(query),
+    eco: normalizeDrillEco(eco),
+  };
 
   const clearFilter = useCallback(() => {
     setQuery('');
+    setEco('');
   }, []);
 
   return {
@@ -38,6 +46,8 @@ export function useDrillSetup(kind: DrillKind) {
     showModes,
     query,
     setQuery,
+    eco,
+    setEco,
     filter,
     hasFilter: hasDrillFilter(filter),
     clearFilter,

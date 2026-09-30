@@ -8,7 +8,7 @@ import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
 import { useAuth } from '@/features/auth/use-auth';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { STR } from '@/ui/strings';
-import { GUESS_DRILL_KIND, drillKindHref, drillRunHref } from './constants';
+import { GUESS_DRILL_KIND, drillFilterText, drillKindHref, drillRunHref } from './constants';
 import { DrillGuess } from './drill-guess';
 import { DrillNotice } from './drill-notice';
 import { DrillSingle } from './drill-single-runner';
@@ -18,6 +18,7 @@ import { drillNextQueryOptions } from './queries';
 
 
 function DrillRunnerHeader({ kind, filter }: { kind: DrillKind; filter: DrillFilter }) {
+  const filterText = drillFilterText(filter);
   return (
     <div className="flex flex-col gap-4">
       <div className="max-w-xl">
@@ -27,9 +28,9 @@ function DrillRunnerHeader({ kind, filter }: { kind: DrillKind; filter: DrillFil
         </h1>
         <p className="mt-1.5 max-w-[68ch] text-sm text-ink-2">{STR.drills.kindHints[kind]}</p>
         
-        {filter.q ? (
+        {filterText ? (
           <p className="mt-1.5 text-[13px] text-ink-2">
-            {STR.drills.filterLabel}: <span className="font-medium text-ink">{filter.q}</span>
+            {STR.drills.filterLabel}: <span className="font-medium text-ink">{filterText}</span>
           </p>
         ) : null}
       </div>
@@ -60,6 +61,8 @@ function DrillRunnerBody({
   const query = useQuery(drillNextQueryOptions(user?.id, kind, mode, filter));
   const [, navigate] = useLocation();
   
+  const filterText = drillFilterText(filter);
+  
   
   const { round, nextRound } = useDrillRound();
 
@@ -79,11 +82,11 @@ function DrillRunnerBody({
     return (
       <div className="flex flex-col gap-6">
         {header}
-        {empty && filter.q ? (
+        {empty && filterText ? (
           
           
           <DrillNotice
-            text={`${STR.drills.emptyFiltered} «${filter.q}»`}
+            text={`${STR.drills.emptyFiltered} «${filterText}»`}
             action={{
               href: drillRunHref(kind, mode),
               label: STR.drills.filterWiden,

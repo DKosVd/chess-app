@@ -436,12 +436,34 @@ describe('Дриллы: фильтр пула', () => {
     expect(await screen.findByLabelText(STR.drills.filterLabel)).toHaveValue('QGD');
   });
 
-  it('фильтр из адреса виден в поле: возврат на экран типа не теряет строку', async () => {
+  it('семья ECO из подсказок доезжает до прогона', async () => {
     
-    await renderApp(`${drillKindHref('INTUITION')}?q=QGD`);
+    const user = userEvent.setup();
+    await renderApp(drillKindHref('INTUITION'));
 
     
-    expect(await screen.findByLabelText(STR.drills.filterLabel)).toHaveValue('QGD');
+    await user.click(await screen.findByLabelText(STR.drills.ecoLabel));
+    await user.type(screen.getByLabelText(STR.drills.ecoLabel), 'D37');
+    await user.click(await screen.findByRole('button', { name: /D37/ }));
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+    await waitForBoard();
+
+    
+    expect(screen.getByText(STR.drills.filterLabel, { exact: false })).toHaveTextContent(
+      STR.drills.ecoFamilies['D37'],
+    );
+
+    
+    expect(screen.getByText(KARPOV)).toBeInTheDocument();
+    expect(screen.queryByText(/Алехин/)).not.toBeInTheDocument();
+  });
+
+  it('семья из адреса видна в поле: возврат на экран типа не теряет код', async () => {
+    
+    await renderApp(`${drillKindHref('INTUITION')}?eco=B90`);
+
+    
+    expect(await screen.findByLabelText(STR.drills.ecoLabel)).toHaveValue('B90');
   });
 
   it('когда под фильтр ничего не подходит — говорим про фильтр, а не «пул пройден»', async () => {

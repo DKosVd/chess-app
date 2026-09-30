@@ -3,6 +3,7 @@ import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import {
   DRILL_QUERY_PARAM,
+  DRILL_ECO_PARAM,
   STORM_DRILL_KINDS,
   type DrillAttemptBody,
   type DrillKind,
@@ -70,7 +71,11 @@ export const drillHandlers = [
     }
 
     
-    const filter = { q: filterValue(searchParams.get(DRILL_QUERY_PARAM)) };
+    
+    const filter = {
+      q: filterValue(searchParams.get(DRILL_QUERY_PARAM)),
+      eco: filterValue(searchParams.get(DRILL_ECO_PARAM))?.toUpperCase(),
+    };
 
     const data = nextDrills(userId, kind, mode, filter);
     if (!data) return jsonError(HTTP_STATUS.NOT_FOUND, 'Pool empty');

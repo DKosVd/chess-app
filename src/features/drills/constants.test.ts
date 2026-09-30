@@ -3,6 +3,7 @@ import { drillKindPath } from '@/api/drills';
 import {
   DRILL_FILTER_MAX_LENGTH,
   canStorm,
+  drillFilterText,
   drillKindHref,
   drillRunHref,
   normalizeDrillQuery,
@@ -80,10 +81,35 @@ describe('Дриллы: фильтр пула в адресе', () => {
   });
 
   it('пробелы и пустое значение — это «фильтра нет»', () => {
-    expect(parseDrillFilter('?q=%20%20')).toEqual({ q: undefined });
+    expect(parseDrillFilter('?q=%20%20')).toEqual({});
     expect(parseDrillFilter('?q=+Карпов+')).toEqual({ q: 'Карпов' });
     
-    expect(parseDrillFilter('?opening=итальянская&player=Алехин')).toEqual({ q: undefined });
+    expect(parseDrillFilter('?opening=итальянская&player=Алехин')).toEqual({});
+  });
+
+  it('семья ECO едет отдельным полем и нормализуется', () => {
+    
+    const href = drillRunHref('INTUITION', 'single', { eco: ' b90 ' });
+    const parsed = parseDrillFilter(href.slice(href.indexOf('?')));
+
+    
+    expect(href).toContain('eco=B90');
+    expect(parsed).toEqual({ eco: 'B90' });
+  });
+
+  it('не код и неполный код — это «семьи нет», а не пустой поиск', () => {
+    
+    
+    expect(parseDrillFilter('?eco=B9')).toEqual({});
+    expect(parseDrillFilter('?eco=испанская')).toEqual({});
+    expect(parseDrillFilter('?eco=B9X')).toEqual({});
+  });
+
+  it('фильтр называется словами: поиск и семья через точку', () => {
+    
+    expect(drillFilterText({ q: 'Карпов', eco: 'B90' })).toBe('Карпов · Сицилианская: Найдорф');
+    expect(drillFilterText({ eco: 'A00' })).toBe('A00');
+    expect(drillFilterText({})).toBe('');
   });
 
   it('строка нормализуется: края и двойные пробелы не создают разных ссылок', () => {

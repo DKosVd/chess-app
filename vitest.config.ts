@@ -21,6 +21,7 @@ const COVERED_CORES = [
   'src/features/catalog/tree-line.ts',
   'src/features/drills/eval.ts',
   'src/features/drills/eval-label.ts',
+  'src/features/drills/eco-suggestions.ts',
   'src/features/drills/guess-rating.ts',
   'src/features/drills/guess-verdict.ts',
   'src/features/drills/verdict.ts',

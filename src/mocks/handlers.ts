@@ -9,6 +9,7 @@ import { boardPrefsHandlers } from './handlers/board-prefs';
 import { catalogHandlers } from './handlers/catalog';
 import { mediaHandlers } from './handlers/media';
 import { drillHandlers } from './handlers/drills';
+import { openingsHandlers } from './handlers/openings';
 import { puzzleHandlers } from './handlers/puzzles';
 import { ratingHandlers } from './handlers/rating';
 
@@ -24,6 +25,7 @@ export const handlers: HttpHandler[] = [
   ...catalogHandlers,
   ...mediaHandlers,
   ...drillHandlers,
+  ...openingsHandlers,
   ...puzzleHandlers,
   ...ratingHandlers,
 ];

@@ -1,4 +1,5 @@
 import {
+  DRILL_ECO_PARAM,
   DRILL_QUERY_PARAM,
   STORM_DRILL_KINDS,
   drillKindPath,
@@ -8,6 +9,7 @@ import {
 } from '@/api/drills';
 import { MOVE_QUALITY_GOOD_MAX_CP, type MoveQualityId } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
+import { STR } from '@/ui/strings';
 import { Crown, Eye, Feather, Gauge, type LucideIcon } from 'lucide-react';
 
 
@@ -222,6 +224,9 @@ export function blankToUndefined(value: string | null | undefined): string | und
 export const DRILL_FILTER_MAX_LENGTH = 60;
 
 
+export const DRILL_ECO_INPUT_MAX_LENGTH = 40;
+
+
 export function normalizeDrillQuery(value: string | null | undefined): string | undefined {
   const normalized = blankToUndefined(value?.replace(/\s+/g, ' '));
   if (!normalized) return undefined;
@@ -230,13 +235,37 @@ export function normalizeDrillQuery(value: string | null | undefined): string | 
 
 
 export function hasDrillFilter(filter: DrillFilter): boolean {
-  return Boolean(filter.q);
+  return Boolean(filter.q || filter.eco);
+}
+
+
+export function normalizeDrillEco(value: string | null | undefined): string | undefined {
+  const compact = blankToUndefined(value?.replace(/\s+/g, '').toUpperCase());
+  if (!compact) return undefined;
+  const match = /^([A-E])(\d{2})$/.exec(compact);
+  return match ? `${match[1]}${match[2]}` : undefined;
 }
 
 
 export function parseDrillFilter(search: string): DrillFilter {
   const params = new URLSearchParams(search);
-  return { q: normalizeDrillQuery(params.get(DRILL_QUERY_PARAM)) };
+  const q = normalizeDrillQuery(params.get(DRILL_QUERY_PARAM));
+  const eco = normalizeDrillEco(params.get(DRILL_ECO_PARAM));
+  
+  
+  return { ...(q ? { q } : null), ...(eco ? { eco } : null) };
+}
+
+
+export function ecoFamilyLabel(eco: string): string {
+  return STR.drills.ecoFamilies[eco as keyof typeof STR.drills.ecoFamilies] ?? eco;
+}
+
+
+export function drillFilterText(filter: DrillFilter): string {
+  return [filter.q, filter.eco ? ecoFamilyLabel(filter.eco) : undefined]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 
@@ -248,8 +277,11 @@ export function drillKindHref(kind: DrillKind): string {
 export function drillRunHref(kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}): string {
   const params = new URLSearchParams({ [DRILL_MODE_QUERY_PARAM]: mode });
   
+  
   const query = normalizeDrillQuery(filter.q);
   if (query) params.set(DRILL_QUERY_PARAM, query);
+  const eco = normalizeDrillEco(filter.eco);
+  if (eco) params.set(DRILL_ECO_PARAM, eco);
   return `${ROUTES.drillRun.replace(':kind', drillKindPath(kind))}?${params.toString()}`;
 }
 

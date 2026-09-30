@@ -10,9 +10,11 @@ import {
   DRILL_FILTER_MAX_LENGTH,
   IMPLEMENTED_DRILL_MODES,
   drillRunHref,
+  ecoFamilyLabel,
   parseDrillKind,
 } from '@/features/drills/constants';
 import { DrillNotice } from '@/features/drills/drill-notice';
+import { EcoFilter } from '@/features/drills/eco-filter';
 import type { DrillSettingId } from '@/features/drills/drill-settings';
 import { useDrillSetup } from '@/features/drills/use-drill-setup';
 
@@ -21,6 +23,15 @@ import { useDrillSetup } from '@/features/drills/use-drill-setup';
 
 const FILTER_INPUT_ID = 'drill-filter';
 const FILTER_HINT_ID = 'drill-filter-hint';
+
+
+function FilterChip({ text }: { text: string }) {
+  return (
+    <span className="rounded-full border border-border-strong bg-surface-2 px-2 py-0.5 text-xs text-ink-2">
+      {text}
+    </span>
+  );
+}
 
 
 function DrillKindHeader({ kind }: { kind: DrillKind }) {
@@ -59,6 +70,8 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
     showModes,
     query,
     setQuery,
+    eco,
+    setEco,
     filter,
     hasFilter,
     clearFilter,
@@ -136,38 +149,48 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
 
         
         <form
-          className="flex flex-col gap-2.5"
+          className="flex flex-col gap-5"
           onSubmit={(event) => {
             event.preventDefault();
             navigate(drillRunHref(kind, mode, filter));
           }}
         >
-          <label htmlFor={FILTER_INPUT_ID} className="text-sm font-medium text-ink">
-            {STR.drills.filterLabel}
-          </label>
-          <Input
-            id={FILTER_INPUT_ID}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={STR.drills.filterPlaceholder}
-            maxLength={DRILL_FILTER_MAX_LENGTH}
-            autoComplete="off"
-            spellCheck={false}
-            aria-describedby={FILTER_HINT_ID}
-            className="w-full max-w-md"
-          />
-          <p id={FILTER_HINT_ID} className="max-w-md text-xs text-ink-2">
-            {STR.drills.filterHint}
-          </p>
+          <div className="flex flex-col gap-2.5">
+            <label htmlFor={FILTER_INPUT_ID} className="text-sm font-medium text-ink">
+              {STR.drills.filterLabel}
+            </label>
+            <Input
+              id={FILTER_INPUT_ID}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={STR.drills.filterPlaceholder}
+              maxLength={DRILL_FILTER_MAX_LENGTH}
+              autoComplete="off"
+              spellCheck={false}
+              aria-describedby={FILTER_HINT_ID}
+              className="w-full max-w-md"
+            />
+            <p id={FILTER_HINT_ID} className="max-w-md text-xs text-ink-2">
+              {STR.drills.filterHint}
+            </p>
+          </div>
+
+          <EcoFilter value={eco} onChange={setEco} />
+
+          
           {hasFilter ? (
-            <button
-              type="button"
-              onClick={clearFilter}
-              className="self-start text-xs text-ink-2 transition-colors hover:text-ink"
-            >
-              {STR.drills.filterClear}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {filter.q ? <FilterChip text={filter.q} /> : null}
+              {filter.eco ? <FilterChip text={ecoFamilyLabel(filter.eco)} /> : null}
+              <button
+                type="button"
+                onClick={clearFilter}
+                className="text-xs text-ink-2 transition-colors hover:text-ink"
+              >
+                {STR.drills.filterClear}
+              </button>
+            </div>
           ) : null}
         </form>
 

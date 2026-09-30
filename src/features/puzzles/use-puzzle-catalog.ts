@@ -5,9 +5,6 @@ import { openingLabel, themeLabel } from './constants';
 import { puzzleCatalogQueryOptions } from './queries';
 
 
-const VISIBLE_WITHOUT_SEARCH = 8;
-
-
 function matches(entry: PuzzleCatalogEntry, name: string, needle: string): boolean {
   return entry.key.toLowerCase().includes(needle) || name.toLowerCase().includes(needle);
 }
@@ -23,7 +20,7 @@ export function usePuzzleCatalog() {
       entries: PuzzleCatalogEntry[],
       nameOf: (token: string) => string,
     ): PuzzleCatalogEntry[] => {
-      if (needle === '') return entries.slice(0, VISIBLE_WITHOUT_SEARCH);
+      
       
       return entries.filter((entry) => matches(entry, nameOf(entry.key), needle));
     };

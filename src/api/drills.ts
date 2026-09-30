@@ -13,10 +13,13 @@ export type DrillMode = 'single' | 'storm';
 export interface DrillFilter {
   
   q?: string;
+  
+  eco?: string;
 }
 
 
 export const DRILL_QUERY_PARAM = 'q';
+export const DRILL_ECO_PARAM = 'eco';
 
 
 export function drillKindPath(kind: DrillKind): string {
@@ -160,6 +163,7 @@ export const drillsApi = {
     
     const params = new URLSearchParams({ mode });
     if (filter.q) params.set(DRILL_QUERY_PARAM, filter.q);
+    if (filter.eco) params.set(DRILL_ECO_PARAM, filter.eco);
     return request<DrillNextResponse>(`/drills/${drillKindPath(kind)}/next?${params.toString()}`);
   },
 

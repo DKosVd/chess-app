@@ -155,6 +155,8 @@ export function nextDrills(
 
 
 function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
+  if (filter.eco && item.game?.eco?.toUpperCase() !== filter.eco) return false;
+
   const words = filter.q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   if (words.length === 0) return true;
   const haystack = [
