@@ -352,7 +352,7 @@ Attempt:
 | URL | Что | Файл |
 |---|---|---|
 | `/training-room/drills` | витрина типов: 4 ссылки + точность вида | `features/drills/drill-panel.tsx` |
-| `/drills/:kind` | экран типа: «что это / как играем / что тренируем», режим, настройки режима, «Начать» | `pages/drill-kind-page.tsx` |
+| `/drills/:kind` | экран вида: иконка вида и суть, «Как это работает» в 3 шага, режим с подписью, настройки режима, фильтры, «Начать» | `pages/drill-kind-page.tsx` |
 | `/drills/:kind/run?drillMode=single\|storm` | прогон | `pages/drill-run-page.tsx` → `features/drills/drill-runner.tsx` |
 
 Режим — в query (ссылку можно передать), настройки режима — личные, в zustand (`features/drills/drill-settings.ts`), сбрасываются при входе из хаба. Настройка спринта `stormReview`: `beat` — такт разбора 1.5 с, `instant` — сразу следующая карточка.

@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import type { EcoSuggestion } from './eco-suggestions';
 import { DRILL_ECO_INPUT_MAX_LENGTH } from './constants';
@@ -12,11 +13,18 @@ const ECO_HINT_ID = 'drill-eco-hint';
 const ECO_LIST_ID = 'drill-eco-suggestions';
 
 
+function ecoOptionId(eco: string): string {
+  return `drill-eco-option-${eco}`;
+}
+
+
 function EcoFilterSuggestions({
   suggestions,
+  activeIndex,
   onChoose,
 }: {
   suggestions: readonly EcoSuggestion[];
+  activeIndex: number;
   onChoose: (eco: string) => void;
 }) {
   if (suggestions.length === 0) return null;
@@ -24,21 +32,26 @@ function EcoFilterSuggestions({
   return (
     <ul
       id={ECO_LIST_ID}
+      role="listbox"
       aria-label={STR.drills.ecoSuggestions}
       className="mt-1 flex max-w-md flex-col overflow-hidden rounded-md border border-border-strong bg-surface-2"
     >
-      {suggestions.map((suggestion) => (
-        <li key={suggestion.eco} className="list-none">
-          <button
-            type="button"
-            
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => onChoose(suggestion.eco)}
-            className="flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink"
-          >
-            <span className="machine text-[13px] font-medium text-ink">{suggestion.eco}</span>
-            <span className="min-w-0 truncate">{suggestion.label ?? suggestion.name}</span>
-          </button>
+      {suggestions.map((suggestion, index) => (
+        <li
+          key={suggestion.eco}
+          id={ecoOptionId(suggestion.eco)}
+          role="option"
+          aria-selected={index === activeIndex}
+          
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => onChoose(suggestion.eco)}
+          className={cn(
+            'flex cursor-pointer list-none items-baseline gap-2 px-3 py-2 text-left text-sm transition-colors',
+            index === activeIndex ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:text-ink',
+          )}
+        >
+          <span className="machine text-[13px] font-medium text-ink">{suggestion.eco}</span>
+          <span className="min-w-0 truncate">{suggestion.label ?? suggestion.name}</span>
         </li>
       ))}
     </ul>
@@ -49,6 +62,8 @@ function EcoFilterSuggestions({
 function EcoFilterBody({ value, onChange }: { value: string; onChange: (next: string) => void }) {
   const field = useDrillEcoField(value, onChange);
 
+  const active = field.activeIndex >= 0 ? field.suggestions[field.activeIndex] : undefined;
+
   return (
     <div className="flex flex-col">
       <Input
@@ -57,16 +72,25 @@ function EcoFilterBody({ value, onChange }: { value: string; onChange: (next: st
         onChange={(event) => onChange(event.target.value)}
         onFocus={field.onFocus}
         onBlur={field.onBlur}
+        onKeyDown={field.onKeyDown}
         placeholder={STR.drills.ecoPlaceholder}
         maxLength={DRILL_ECO_INPUT_MAX_LENGTH}
         autoComplete="off"
         spellCheck={false}
         aria-describedby={ECO_HINT_ID}
+        role="combobox"
+        aria-expanded={field.open}
+        aria-autocomplete="list"
         aria-controls={field.open ? ECO_LIST_ID : undefined}
+        aria-activedescendant={active ? ecoOptionId(active.eco) : undefined}
         className="w-full max-w-md"
       />
       {field.open ? (
-        <EcoFilterSuggestions suggestions={field.suggestions} onChoose={field.choose} />
+        <EcoFilterSuggestions
+          suggestions={field.suggestions}
+          activeIndex={field.activeIndex}
+          onChoose={field.choose}
+        />
       ) : null}
       <p id={ECO_HINT_ID} className="mt-1 max-w-md text-xs text-ink-2">
         {field.isSearching

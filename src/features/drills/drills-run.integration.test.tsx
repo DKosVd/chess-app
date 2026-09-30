@@ -385,6 +385,88 @@ describe('Дриллы: хаб', () => {
   });
 });
 
+describe('Дриллы: экран вида', () => {
+  it('узнаётся по иконке вида и объясняет себя тремя шагами', async () => {
+    
+    await renderApp(drillKindHref('INTUITION'));
+
+    
+    
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: STR.drills.kinds.INTUITION,
+    });
+    expect(screen.getByText(STR.drills.kindSummary.INTUITION)).toBeInTheDocument();
+    expect(heading.closest('.items-start')?.querySelector('svg')).not.toBeNull();
+
+    
+    expect(
+      screen.getByRole('heading', { level: 2, name: STR.drills.howTitle }),
+    ).toBeInTheDocument();
+    for (const step of ['position', 'answer', 'review'] as const) {
+      expect(screen.getByText(STR.drills.howSteps[step])).toBeInTheDocument();
+      expect(screen.getByText(STR.drills.kindHow.INTUITION[step])).toBeInTheDocument();
+    }
+
+    
+    expect(screen.getByText(STR.drills.kindHow.INTUITION.verdict)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.aboutTrain, { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.kindHow.INTUITION.train)).toBeInTheDocument();
+
+    
+    expect(screen.getByText(STR.drills.filterTitle)).toBeInTheDocument();
+  });
+
+  it('подпись идёт за выбранным режимом: одна карточка и спринт — разные прогоны', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillKindHref('INTUITION'));
+
+    
+    expect(await screen.findByText(STR.drills.modeHints.single)).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.drills.modes.storm }));
+
+    
+    
+    expect(screen.getByText(STR.drills.modeHints.stormTimed)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.modeHints.single)).not.toBeInTheDocument();
+  });
+
+  it('у вида без таймера спринт описан по карточкам: подпись не обещает лишнего', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillKindHref('QUIET'));
+
+    
+    await user.click(await screen.findByRole('button', { name: STR.drills.modes.storm }));
+
+    
+    expect(screen.getByText(STR.drills.modeHints.stormUntimed)).toBeInTheDocument();
+  });
+
+  it('у вида без режима нет выбора, зато есть бейдж «из партий мастеров»', async () => {
+    
+    await renderApp(drillKindHref('GUESS'));
+
+    
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.drills.kinds.GUESS }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.editorialBadge)).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: STR.drills.modeLabel })).not.toBeInTheDocument();
+  });
+
+  it('нетронутому виду не показывает нули: попыток ещё нет', async () => {
+    
+    await renderApp(drillKindHref('QUIET'));
+
+    
+    expect(await screen.findByText(STR.drills.noAttemptsYet)).toBeInTheDocument();
+  });
+});
+
 describe('Дриллы: фильтр пула', () => {
   
   
@@ -428,6 +510,32 @@ describe('Дриллы: фильтр пула', () => {
     expect(screen.getByText(KARPOV)).toBeInTheDocument();
   });
 
+  it('подсказки ECO берутся с клавиатуры, а Enter не уводит на прогон вместо выбора', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillKindHref('INTUITION'));
+    const field = await screen.findByLabelText(STR.drills.ecoLabel);
+
+    
+    await user.click(field);
+    await user.keyboard('{Escape}');
+
+    
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+    
+    await user.tab();
+    await user.tab({ shift: true });
+    expect(await screen.findByRole('listbox')).toBeInTheDocument();
+    await user.keyboard('{ArrowDown}{Enter}');
+
+    
+    
+    expect(field).toHaveValue('A45');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe(drillKindHref('INTUITION'));
+  });
+
   it('фильтр из адреса виден в поле: возврат на экран типа не теряет строку', async () => {
     
     await renderApp(`${drillKindHref('INTUITION')}?q=QGD`);
@@ -444,7 +552,7 @@ describe('Дриллы: фильтр пула', () => {
     
     await user.click(await screen.findByLabelText(STR.drills.ecoLabel));
     await user.type(screen.getByLabelText(STR.drills.ecoLabel), 'D37');
-    await user.click(await screen.findByRole('button', { name: /D37/ }));
+    await user.click(await screen.findByRole('option', { name: /D37/ }));
     await user.click(screen.getByRole('button', { name: STR.drills.start }));
     await waitForBoard();
 
