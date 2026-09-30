@@ -1,9 +1,11 @@
+import { HttpResponse, delay, http } from 'msw';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
 import { reviewRowOf, reviewTaskCards } from '@/test/review';
 import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 
 
@@ -102,6 +104,33 @@ describe('Ревью: карточка позиции', () => {
     expect(parent).toBe(grid.parentElement);
     expect(parent.className).not.toContain('overflow-hidden');
     expect(filters.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('об обновлении говорит словами, а не приглушением карточек', async () => {
+    
+    await renderApp(ROUTES.review);
+    await waitForCards();
+    const grid = document.querySelector('[data-review-grid]')!;
+    
+    
+    expect(grid.className).not.toContain('opacity-');
+    expect(grid).toHaveAttribute('aria-busy', 'false');
+
+    
+    server.use(
+      http.get('/api/v1/review', async () => {
+        await delay(200);
+        return HttpResponse.json({ items: [], page: 1, pageSize: 20, total: 0 });
+      }),
+    );
+
+    
+    await userEvent.click(screen.getByRole('button', { name: STR.review.filters.WITH_HELP }));
+
+    
+    expect(await screen.findByText(STR.review.updating)).toBeInTheDocument();
+    expect(document.querySelector('[data-review-grid]')).toHaveAttribute('aria-busy', 'true');
+    expect(reviewTaskCards().length).toBeGreaterThan(0);
   });
 
   it('помечает выбранный фильтр нажатым', async () => {

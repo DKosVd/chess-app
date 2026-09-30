@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
@@ -47,7 +48,10 @@ function OverviewCards({ userId }: { userId?: string }) {
 function RatingCard({ userId }: { userId?: string }) {
   const { data, isLoading, isError } = useProgress(userId);
   const history = data?.history ?? [];
-  const points = ratingPointsFrom(history);
+  
+  
+  
+  const points = useMemo(() => ratingPointsFrom(history), [history]);
 
   return (
     <Card>
@@ -77,6 +81,12 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
   const { data, isLoading, isError } = useProgress(userId);
   const categories = (data?.categories ?? []).filter((c) => c.history.length >= 2);
   const labels = STR.session.categoryLabels as Record<string, string>;
+  
+  
+  const curves = useMemo(
+    () => categories.map((c) => ({ category: c.category, points: ratingPointsFrom(c.history) })),
+    [categories],
+  );
 
   return (
     <Card>
@@ -96,11 +106,11 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
           <p className="text-sm text-ink-2">{STR.stats.categoriesEmpty}</p>
         ) : (
           <div className="flex flex-col gap-5">
-            {categories.map((c) => (
+            {curves.map((c) => (
               <div key={c.category} className="flex flex-col gap-1.5">
                 <p className="text-sm font-medium text-ink">{labels[c.category] ?? c.category}</p>
                 
-                <RatingChart points={ratingPointsFrom(c.history)} hint={false} />
+                <RatingChart points={c.points} hint={false} />
               </div>
             ))}
           </div>

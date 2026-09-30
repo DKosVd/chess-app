@@ -134,7 +134,7 @@ const ChartCanvas = memo(function ChartCanvas({ geom }: { geom: ChartGeometry })
 });
 
 
-export function RatingChart({
+export const RatingChart = memo(function RatingChart({
   points,
   
   hint = true,
@@ -198,6 +198,11 @@ export function RatingChart({
         </svg>
 
         
+        <p className="sr-only" aria-live="polite">
+          {active ? chartPointLabel(active.point) : ''}
+        </p>
+
+        
         {active ? (
           <span
             data-chart-tooltip
@@ -222,7 +227,7 @@ export function RatingChart({
       </div>
     </div>
   );
-}
+});
 
 
 export function ratingPointsFrom(history: readonly DailyRatingChange[]): RatingPoint[] {

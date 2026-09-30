@@ -98,7 +98,7 @@ function BossStatus({ fight }: { fight: PlaygroundFight }) {
       {fight.search.depth > 0 ? (
         <>
           {' · '}
-          <span className="figure">
+          <span aria-hidden="true" className="figure">
             {STR.playground.thinkingDepth} {fight.search.depth}
           </span>
         </>

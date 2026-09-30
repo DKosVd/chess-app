@@ -254,23 +254,27 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
         )
       ) : (
         
-        <ul
-          data-review-grid
-          aria-busy={panel.isFetching}
-          className={cn(
-            'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
-            panel.isFetching && 'opacity-60 transition-opacity',
-          )}
-        >
-          {panel.rows.map((item) => (
-            <ReviewPositionCard
-              key={rowKey(item)}
-              item={item}
-              pending={item.positionId !== null && panel.favouritePendingId === item.positionId}
-              onToggleFavourite={panel.toggleFavourite}
-            />
-          ))}
-        </ul>
+        <>
+          {panel.isFetching ? (
+            <p role="status" className="text-[13px] text-ink-2">
+              {STR.review.updating}
+            </p>
+          ) : null}
+          <ul
+            data-review-grid
+            aria-busy={panel.isFetching}
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          >
+            {panel.rows.map((item) => (
+              <ReviewPositionCard
+                key={rowKey(item)}
+                item={item}
+                pending={item.positionId !== null && panel.favouritePendingId === item.positionId}
+                onToggleFavourite={panel.toggleFavourite}
+              />
+            ))}
+          </ul>
+        </>
       )}
 
       
@@ -332,10 +336,15 @@ function ReviewSummaryRowItem({
   return (
     <li className={LIST_ROW}>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="truncate text-sm font-medium text-ink">{row.position.topic}</p>
+        
+        <p className="truncate text-sm font-medium text-ink" title={row.position.topic}>
+          {row.position.topic}
+        </p>
         
         {row.position.subtopic ? (
-          <p className="truncate text-xs text-ink-3">{row.position.subtopic}</p>
+          <p className="truncate text-xs text-ink-3" title={row.position.subtopic}>
+            {row.position.subtopic}
+          </p>
         ) : null}
       </div>
       <div className="flex shrink-0 items-center gap-1">

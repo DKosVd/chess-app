@@ -1,6 +1,6 @@
 import { HttpResponse, http } from 'msw';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import { viewTreeFromPgn } from '@/features/board/solution';
 import { withStartTag } from '@/features/catalog/course-line';
@@ -83,6 +83,13 @@ function stepButton(node: SolutionNode): HTMLElement {
 }
 
 describe('Каталог: идея дня', () => {
+  
+  
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   it('без публикации на сегодня показывает спокойный текст и отправляет в архив', async () => {
     
     await publishNoIdeaToday();
@@ -97,6 +104,7 @@ describe('Каталог: идея дня', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
     
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
     fireEvent.click(screen.getByRole('button', { name: STR.catalog.ideaDay.archiveCta }));
 
     
@@ -104,6 +112,35 @@ describe('Каталог: идея дня', () => {
       screen.getByRole('heading', { name: STR.catalog.ideasSection.archiveTitle }),
     ).toBeInTheDocument();
     expect(await screen.findByText(publishedIdeas[0].title)).toBeInTheDocument();
+
+    
+    
+    expect(document.activeElement).toBe(document.getElementById('catalog-ideas-archive'));
+    expect(scroll).toHaveBeenCalled();
+  });
+
+  it('при системной настройке «меньше движения» прыгает к архиву без плавности', async () => {
+    
+    await publishNoIdeaToday();
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: query.includes('prefers-reduced-motion'),
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    );
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+    await renderApp(ROUTES.catalog);
+    await openCatalogTab(STR.catalog.ideasTitle);
+    await screen.findByText(STR.catalog.ideaDay.emptyTitle);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.catalog.ideaDay.archiveCta }));
+
+    
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
   });
 
   it('опубликованную идею открывает как дерево: главная линия и боковые варианты', async () => {

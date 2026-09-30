@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineEval } from '@/features/engine/uci';
@@ -267,6 +267,37 @@ describe('Площадка: бой с боссом', () => {
     
     expect(await screen.findByText(STR.playground.engineUnsupported)).toBeInTheDocument();
     expect(engine.analyzePosition).not.toHaveBeenCalled();
+  });
+
+  it('живой регион объявляет фазу боя, а глубина поиска остаётся вне него', async () => {
+    
+    engine.analyzePosition.mockImplementation(({ fen }: { fen: string }) => {
+      const legal = new Chess(fen).moves({ verbose: true });
+      const uci = legal[0] ? `${legal[0].from}${legal[0].to}` : null;
+      return {
+        promise: new Promise<EngineEval>((resolve) =>
+          setTimeout(() => resolve(evaluationOf(uci)), 40),
+        ),
+        cancel: () => undefined,
+      };
+    });
+    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
+    await chooseWhite();
+
+    
+    await playMoveAndWait('e2', 'e4');
+
+    
+    const status = (await screen.findByText(new RegExp(`^${STR.playground.thinking}`))).closest(
+      '[role="status"]',
+    );
+    expect(status).toHaveTextContent(STR.playground.thinking);
+
+    
+    
+    expect(
+      within(status as HTMLElement).getByText(new RegExp(STR.playground.thinkingDepth)),
+    ).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('неоконченная партия продолжается с того же места и той же стороной', async () => {

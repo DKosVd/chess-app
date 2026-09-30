@@ -254,6 +254,25 @@ describe('Статистика: график рейтинга', () => {
     expect(screen.queryByText(STR.stats.chartHint)).toBeNull();
   });
 
+  it('значение точки читается скринридером: живой регион повторяет словами', () => {
+    
+    const points = [
+      { at: '2026-09-13', rating: 1500, delta: -8 },
+      { at: '2026-09-14', rating: 1492, delta: 0 },
+    ];
+    const { container } = render(<RatingChart points={points} />);
+    const live = container.querySelector('[aria-live="polite"]')!;
+
+    
+    expect(live).toBeEmptyDOMElement();
+
+    
+    hoverPoint(points, 0);
+
+    
+    expect(live).toHaveTextContent(chartPointLabel(points[0]!));
+  });
+
   it('подпись точки говорит словами: день, рейтинг, шаг или «без изменений»', () => {
     
     expect(chartPointLabel({ at: '2026-09-14', rating: 1492, delta: 12 })).toBe(

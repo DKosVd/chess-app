@@ -23,14 +23,17 @@ function BillingHeader() {
 }
 
 
-const CELL_LABEL: Record<PlanCell, string> = {
+const CELL_LABEL: Record<Exclude<PlanCell, 'limits'>, string> = {
   yes: STR.billing.cellYes,
-  limits: STR.billing.cellLimits,
   no: STR.billing.cellNo,
 };
 
 
 function PlanCellMark({ cell }: { cell: PlanCell }) {
+  if (cell === 'limits') {
+    return <span className="text-[11px] text-ink-3">{STR.billing.cellLimits}</span>;
+  }
+
   return (
     <span className="flex items-center justify-center gap-1.5">
       {cell === 'no' ? (
@@ -39,7 +42,7 @@ function PlanCellMark({ cell }: { cell: PlanCell }) {
         <Check
           aria-hidden="true"
           
-          className={cell === 'yes' ? 'size-4 text-accent-text' : 'size-4 text-ink-3'}
+          className="size-4 text-accent-text"
         />
       )}
       <span className="sr-only">{CELL_LABEL[cell]}</span>

@@ -217,6 +217,7 @@
       "TRAINING_ROOM": "Тренинг-рум",
       "REVIEW": "Пересмотр"
     },
+    "updating": "Обновляю список…",
     "badge": {
       "DUE_PLAY_NOW": "Играть сейчас",
       "LEARNING_PLAY_NOW": "Повторить сейчас",
@@ -482,6 +483,7 @@
     "correctMove": "Верный ход",
     "errorsText": "ошибок",
     "timeLeft": "осталось",
+    "timeLow": "мало времени",
     "timeText": "время",
     "solvedLabel": "решено",
     "wrongLabel": "ошибка",

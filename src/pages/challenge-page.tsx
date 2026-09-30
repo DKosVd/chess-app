@@ -138,7 +138,9 @@ function LeaderboardPanel({
               
               <span className="flex min-w-0 items-baseline gap-2 text-sm">
                 <span className="figure shrink-0 text-[13px] text-ink-3">{entry.rank}</span>
-                <span className="truncate">{entry.displayName}</span>
+                <span className="truncate" title={entry.displayName}>
+                  {entry.displayName}
+                </span>
                 {isMe && (
                   <span className="ml-auto shrink-0 text-[13px] text-accent-text">
                     {STR.challenge.myRow}
@@ -542,17 +544,21 @@ function RunningTimer({
     return () => window.clearInterval(id);
   }, [startedAt, timeLimit, onExpire]);
 
+  
+  
+  const low = seconds <= 30;
+
   return (
     <span
       role="timer"
-      aria-label={`${STR.challenge.timeLeft} ${formatTime(seconds)}`}
+      aria-label={`${low ? STR.challenge.timeLow : STR.challenge.timeLeft} ${formatTime(seconds)}`}
       className="flex items-baseline gap-1.5"
     >
       
-      <span className="text-[13px] text-ink-3">{STR.challenge.timeLeft}</span>
-      <span
-        className={cn('figure font-mono text-base', seconds <= 30 ? 'text-miss-text' : 'text-ink')}
-      >
+      <span className={cn('text-[13px]', low ? 'text-miss-text' : 'text-ink-3')}>
+        {low ? STR.challenge.timeLow : STR.challenge.timeLeft}
+      </span>
+      <span className={cn('figure font-mono text-base', low ? 'text-miss-text' : 'text-ink')}>
         {formatTime(seconds)}
       </span>
     </span>

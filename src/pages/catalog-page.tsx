@@ -84,10 +84,12 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
         
         <div className="flex items-center gap-2">
           
-          <Badge variant="accent" className="min-w-0 truncate">
+          <Badge variant="accent" className="min-w-0 truncate" title={kindLabel}>
             {kindLabel}
           </Badge>
-          <span className="min-w-0 truncate text-[13px] text-ink-3">{colorLabel}</span>
+          <span className="min-w-0 truncate text-[13px] text-ink-3" title={colorLabel}>
+            {colorLabel}
+          </span>
           
           {course.premium ? (
             <Badge variant="premium" size="sm" className="shrink-0">
@@ -273,7 +275,15 @@ function IdeasSection() {
   const archiveRef = 'catalog-ideas-archive';
 
   const scrollToArchive = () => {
-    document.getElementById(archiveRef)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const node = document.getElementById(archiveRef);
+    if (!node) return;
+    
+    
+    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    node.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    
+    
+    node.focus({ preventScroll: true });
   };
 
   return (
@@ -295,7 +305,7 @@ function IdeasSection() {
         <IdeaDayCard idea={today.idea} notFound={today.notFound} onToArchive={scrollToArchive} />
       )}
 
-      <section id={archiveRef} className="flex scroll-mt-24 flex-col gap-3">
+      <section id={archiveRef} tabIndex={-1} className="flex scroll-mt-24 flex-col gap-3">
         <h3 className="text-base font-semibold tracking-tight text-ink">
           {STR.catalog.ideasSection.archiveTitle}
         </h3>

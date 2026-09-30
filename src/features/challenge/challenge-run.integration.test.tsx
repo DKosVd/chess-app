@@ -280,6 +280,24 @@ describe('Челлендж: прохождение', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('последние полминуты подписаны словами, а не только цветом', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await screen.findByRole('button', { name: STR.challenge.start });
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.challenge.start }));
+
+    
+    await advanceTimers((MOCK_TIME_LIMIT_SECONDS - 21) * 1000);
+
+    
+    expect(
+      screen.getByRole('timer', { name: new RegExp(`^${STR.challenge.timeLow}`) }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.timeLow)).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
   it('выход из прогона: подтверждение, возврат к интро и ноль сдач', async () => {
     
     const submits: unknown[] = [];

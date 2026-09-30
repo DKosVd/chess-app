@@ -56,6 +56,13 @@ describe('Биллинг: воронка FREE → LITE', () => {
     expect(
       within(reviewRow.closest('tr') as HTMLElement).getAllByText(STR.billing.cellYes),
     ).toHaveLength(2);
+
+    
+    
+    const catalogRow = within(table).getByRole('rowheader', { name: STR.billing.features.catalog });
+    expect(
+      within(catalogRow.closest('tr') as HTMLElement).getAllByText(STR.billing.cellLimits),
+    ).toHaveLength(1);
   });
 
   it('после активации показывает пробный период, а после подтверждения — активный LITE', async () => {
