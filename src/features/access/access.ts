@@ -80,14 +80,7 @@ export function planOf(
 }
 
 
-export function isRouteAllowed(
-  entry: { feature?: AccessFeature },
-  canAccess: (feature: AccessFeature) => boolean,
-): boolean {
-  return entry.feature === undefined || canAccess(entry.feature);
-}
-
- export interface NavEntry {
+export interface NavEntry {
   path: string;
   feature?: AccessFeature;
   nav?: {
@@ -114,7 +107,7 @@ export function navItemsOf<T extends NavEntry>(
   canAccess: (feature: AccessFeature) => boolean,
 ): NavItem[] {
   return entries
-    .filter((entry) => entry.nav && (!entry.feature || canAccess(entry.feature)))
+    .filter((entry) => entry.nav)
     .map((entry) => {
       const children = navChildrenOf(entry.nav?.children, canAccess);
       return {
@@ -122,6 +115,7 @@ export function navItemsOf<T extends NavEntry>(
         href: entry.path,
         label: entry.nav!.label,
         icon: entry.nav!.icon,
+        locked: isLocked(entry.feature, canAccess),
         ...(children.length > 0 ? { children } : null),
       };
     });
@@ -132,12 +126,19 @@ function navChildrenOf(
   children: readonly NavChildEntry[] | undefined,
   canAccess: (feature: AccessFeature) => boolean,
 ): NavChild[] {
-  return (children ?? [])
-    .filter((child) => !child.feature || canAccess(child.feature))
-    .map((child) => ({
-      id: child.id,
-      href: child.href,
-      label: child.label,
-      icon: child.icon,
-    }));
+  return (children ?? []).map((child) => ({
+    id: child.id,
+    href: child.href,
+    label: child.label,
+    icon: child.icon,
+    locked: isLocked(child.feature, canAccess),
+  }));
+}
+
+
+function isLocked(
+  feature: AccessFeature | undefined,
+  canAccess: (feature: AccessFeature) => boolean,
+): boolean {
+  return feature !== undefined && !canAccess(feature);
 }

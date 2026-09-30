@@ -639,13 +639,22 @@ describe('Челлендж: доступ и повтор', () => {
     expect(screen.queryByText(STR.challenge.sendError)).not.toBeInTheDocument();
   });
 
-  it('показывает замок на тарифе FREE и не тянет сет', async () => {
+  it('на FREE интро видно, а «Начать челлендж» ведёт к тарифам', async () => {
     
     await renderApp(ROUTES.challenge, { as: 'free' });
 
     
-    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: STR.nav.challenge })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.access.plansCta })).toBeInTheDocument();
+    expect(await screen.findByText(STR.access.lockedAction)).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(STR.challenge.start) }));
+
+    
+    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
+      'href',
+      ROUTES.billing,
+    );
   });
 });

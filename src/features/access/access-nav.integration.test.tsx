@@ -24,33 +24,32 @@ function menuLinkCount(name: string): number {
 }
 
 
-function watchRequests(): { urls: string[]; stop: () => void } {
-  const urls: string[] = [];
-  const listener = ({ request }: { request: Request }) => urls.push(request.url);
-  server.events.on('request:start', listener);
-  return { urls, stop: () => server.events.removeListener('request:start', listener) };
-}
-
-
 async function openHome(as: 'free' | 'lite' | 'pro') {
   await renderApp(ROUTES.home, { as });
   await screen.findByText(STR.home.title);
 }
 
 describe('Доступ по тирам: навигация', () => {
-  it('FREE видит базовые пункты, но не платные', async () => {
+  it('FREE видит всё оглавление, а платные пункты помечены замком', async () => {
     
     await openHome('free');
 
     
-    expect(linkCount(STR.nav.review)).toBe(0);
-    expect(linkCount(STR.nav.challenge)).toBe(0);
+    
+    const review = screen.getByRole('link', {
+      name: `${STR.nav.review} — ${STR.access.lockedNav}`,
+    });
+    expect(review).toHaveAttribute('href', ROUTES.review);
+    expect(review.querySelector('[data-locked="nav-item"]')).not.toBeNull();
+
     
     expect(menuLinkCount(STR.nav.billing)).toBe(0);
     
     for (const base of [STR.nav.analysis, STR.nav.catalog, STR.nav.stats]) {
-      expect(linkCount(base)).toBeGreaterThan(0);
+      const link = screen.getByRole('link', { name: base });
+      expect(link.querySelector('[data-locked="nav-item"]')).toBeNull();
     }
+
     
     
     const group = screen.getByRole('button', { name: STR.nav.trainingRoom });
@@ -62,7 +61,9 @@ describe('Доступ по тирам: навигация', () => {
       expect(linkCount(child)).toBeGreaterThan(0);
     }
     
-    expect(menuLinkCount(STR.nav.challenge)).toBe(0);
+    expect(
+      screen.getByRole('link', { name: `${STR.nav.challenge} — ${STR.access.lockedNav}` }),
+    ).toHaveAttribute('href', ROUTES.challenge);
   });
 
   it('адрес раздела без страницы уводит в первый подраздел, а не в пустоту', async () => {
@@ -83,12 +84,14 @@ describe('Доступ по тирам: навигация', () => {
     expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
   });
 
-  it('LITE видит ревью и подпункт «Челлендж» в тренинг-руме', async () => {
+  it('LITE видит ревью и подпункт «Челлендж» в тренинг-руме без замков', async () => {
     
     await openHome('lite');
 
     
+    
     expect(linkCount(STR.nav.review)).toBeGreaterThan(0);
+    expect(linkCount(`${STR.nav.review} — ${STR.access.lockedNav}`)).toBe(0);
 
     
     expect(menuLinkCount(STR.nav.challenge)).toBe(0);
@@ -140,30 +143,25 @@ describe('Доступ по тирам: навигация', () => {
   });
 });
 
-describe('Доступ по тирам: платные маршруты', () => {
-  it('FREE на /review видит замок и путь к тарифам, а запросов к ревью нет', async () => {
-    
-    const spy = watchRequests();
-
+describe('Доступ по тирам: мягкий гейт на действии', () => {
+  it('FREE на /review видит очередь, а старт пересмотра упирается в тарифы', async () => {
     
     await renderApp(ROUTES.review, { as: 'free' });
 
     
-    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: STR.nav.review })).toBeInTheDocument();
+    expect(await screen.findByText(STR.review.filters.ALL)).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
+
+    
+    const start = await screen.findByRole('button', { name: new RegExp(STR.review.startReview) });
+    await userEvent.click(start);
+
+    
+    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
       'href',
       ROUTES.billing,
     );
-
-    
-    spy.stop();
-    expect(spy.urls.filter((url) => url.includes('/review'))).toEqual([]);
-    expect(screen.queryAllByRole('link', { name: new RegExp(STR.review.openTask) })).toHaveLength(
-      0,
-    );
-
-    
     
     for (const row of PLAN_COMPARISON) {
       const promised = canAccess('LITE', row.feature) && !canAccess('FREE', row.feature);
@@ -171,56 +169,82 @@ describe('Доступ по тирам: платные маршруты', () => 
     }
   });
 
-  it('FREE на /challenge получает такой же замок и не тянет челлендж', async () => {
-    
-    const spy = watchRequests();
-
+  it('FREE на /challenge видит интро сета, а «Начать челлендж» ведёт к тарифам', async () => {
     
     await renderApp(ROUTES.challenge, { as: 'free' });
 
     
-    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: STR.nav.challenge })).toBeInTheDocument();
+    
+    expect(await screen.findByText(STR.access.lockedAction)).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
 
     
-    spy.stop();
-    expect(spy.urls.filter((url) => url.includes('/challenge'))).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(STR.challenge.start) }));
+
+    
+    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: STR.board.boardAria })).not.toBeInTheDocument();
   });
 
-  it('LITE и PRO открывают /review как страницу (замка нет)', async () => {
+  it('LITE и PRO проходят в прогон: слоя нет', async () => {
     for (const as of ['lite', 'pro'] as const) {
       
-      const view = await renderApp(ROUTES.review, { as });
+      const view = await renderApp(ROUTES.challenge, { as });
+      await screen.findByRole('button', { name: new RegExp(STR.challenge.start) });
 
       
-      expect(
-        (await screen.findAllByRole('link', { name: new RegExp(STR.review.openTask) })).length,
-      ).toBeGreaterThan(0);
-      expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
+      expect(screen.getByText(STR.challenge.startPrice)).toBeInTheDocument();
+      expect(screen.queryByText(STR.access.lockedAction)).not.toBeInTheDocument();
       view.unmount();
     }
   });
 
-  it('гостя платный маршрут отправляет на вход, а не показывает замок', async () => {
+  it('гостя платный раздел отправляет на вход, а не показывает слой', async () => {
     
     await renderApp(ROUTES.review, { as: null });
 
     
     expect(await screen.findByText(STR.auth.loginTitle)).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
   });
 
-  it('после активации LITE страница оживает без перезагрузки', async () => {
+  it('после активации LITE старт работает без перезагрузки', async () => {
     
-    await renderApp(ROUTES.review, { as: 'free' });
-    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
+    await renderApp(ROUTES.challenge, { as: 'free' });
+    await userEvent.click(
+      await screen.findByRole('button', { name: new RegExp(STR.challenge.start) }),
+    );
+    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
 
     
+    await userEvent.click(screen.getByRole('button', { name: STR.access.paidGateClose }));
     useProfileStore.getState().setTier('LITE');
 
     
-    expect(await screen.findByText(STR.review.filters.ALL)).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
+    
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(STR.challenge.start) }));
+    expect(await screen.findByRole('group', { name: STR.board.boardAria })).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
+  });
+
+  it('слой закрывается отказом и Escape, возвращая страницу', async () => {
+    
+    await renderApp(ROUTES.challenge, { as: 'free' });
+    await userEvent.click(
+      await screen.findByRole('button', { name: new RegExp(STR.challenge.start) }),
+    );
+    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
+
+    
+    await userEvent.click(screen.getByRole('button', { name: STR.access.paidGateClose }));
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: new RegExp(STR.challenge.start) })).toBeEnabled();
+
+    
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(STR.challenge.start) }));
+    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
   });
 });
 
@@ -242,7 +266,7 @@ describe('Доступ по тирам: профиль не ответил', () 
 
     
     expect(await screen.findByText(STR.access.errorTitle)).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.lockTitle)).not.toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
     expect(linkCount(STR.nav.review)).toBe(0);
 
     

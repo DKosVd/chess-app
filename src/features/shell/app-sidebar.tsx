@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ChevronDown, Lock, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sidebar,
@@ -74,7 +74,11 @@ function AppSidebarNavBody({
         const open =
           hasChildren && isGroupOpen(chosenGroup, item.id, location.startsWith(item.href));
         const submenuId = `sidebar-submenu-${item.id}`;
-        const tooltip = metric ? `${item.label} — ${metric.title}: ${metric.value}` : item.label;
+        
+        const lockLabel = item.locked ? STR.access.lockedNav : null;
+        const tooltip = [item.label, metric ? `${metric.title}: ${metric.value}` : null, lockLabel]
+          .filter(Boolean)
+          .join(' — ');
 
         const content = (
           <>
@@ -101,6 +105,13 @@ function AppSidebarNavBody({
                     {metric.value}
                   </span>
                 ) : null}
+                {item.locked ? (
+                  <Lock
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-ink-3"
+                    data-locked="nav-item"
+                  />
+                ) : null}
                 {hasChildren ? (
                   <ChevronDown
                     aria-hidden="true"
@@ -122,6 +133,7 @@ function AppSidebarNavBody({
                 type="button"
                 isActive={isActive}
                 tooltip={tooltip}
+                {...(item.locked ? { 'aria-label': tooltip } : {})}
                 aria-expanded={open}
                 aria-controls={submenuId}
                 onClick={() =>
@@ -140,7 +152,12 @@ function AppSidebarNavBody({
                 
                 tooltip={tooltip}
               >
-                <Link href={item.href} aria-current={!hasChildren && isActive ? 'page' : undefined}>
+                <Link
+                  href={item.href}
+                  
+                  {...(item.locked ? { 'aria-label': tooltip } : {})}
+                  aria-current={!hasChildren && isActive ? 'page' : undefined}
+                >
                   {content}
                 </Link>
               </SidebarMenuButton>
@@ -169,6 +186,11 @@ function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChil
           <li key={child.id} className="list-none">
             <Link
               href={child.href}
+              
+              {...(child.locked
+                ? { 'aria-label': `${child.label} — ${STR.access.lockedNav}` }
+                : {})}
+              title={child.locked ? STR.access.lockedNav : undefined}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
                 'flex items-center gap-2 rounded-md py-1.5 pr-2 pl-2 text-[13px] transition-colors',
@@ -179,6 +201,9 @@ function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChil
             >
               <ChildIcon aria-hidden="true" className="size-3.5 shrink-0" />
               <span className="min-w-0 flex-1 truncate">{child.label}</span>
+              {child.locked ? (
+                <Lock aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
+              ) : null}
             </Link>
           </li>
         );

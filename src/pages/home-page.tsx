@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, Lock } from 'lucide-react';
 import { Link } from 'wouter';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
 import { buttonVariants } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Figure } from '@/components/ui/figure';
 import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
+import { usePaidAction } from '@/features/access/use-paid-action';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { themeHref } from '@/features/plan/constants';
@@ -67,6 +68,8 @@ function PlanCard({
   budget: string | undefined;
 }) {
   
+  const paid = usePaidAction('plan');
+  
   
   const blocks = plan.data?.blocks ?? [];
   const firstOpen = blocks.find((block) => block.done < block.coreCount) ?? blocks[0];
@@ -95,8 +98,15 @@ function PlanCard({
         ) : firstOpen ? (
           <Link
             href={themeHref(firstOpen.themeId)}
-            className={cn(buttonVariants({ size: 'sm' }), 'shrink-0')}
+            
+            onClick={(event) => {
+              if (!paid.locked) return;
+              event.preventDefault();
+              paid.ask();
+            }}
+            className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-2')}
           >
+            {paid.locked ? <Lock aria-hidden="true" className="size-4" /> : null}
             {STR.home.planOpen}
           </Link>
         ) : null}
@@ -140,23 +150,6 @@ function PlanCard({
             </p>
           </>
         )}
-      </CardContent>
-    </Card>
-  );
-}
-
-
-function QuickTrainCard() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{STR.home.quickTrainTitle}</CardTitle>
-        <CardDescription>{STR.home.quickTrainText}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Link href={ROUTES.trainingRoom} className={cn(buttonVariants({ size: 'sm' }))}>
-          {STR.home.planStart}
-        </Link>
       </CardContent>
     </Card>
   );
@@ -271,11 +264,9 @@ export function HomePage() {
   const { user } = useAuth();
   const access = useAccess();
   
-  const hasPlan = access.canAccess('plan');
-  
   
   const onboardingDone = useOnboardingDone(user?.id ?? '');
-  const showOnboardingPin = !hasPlan && !onboardingDone;
+  const showOnboardingPin = !access.canAccess('plan') && !onboardingDone;
   const { plan, progress } = useDayIndex(user?.id);
   
 
@@ -295,9 +286,9 @@ export function HomePage() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
-          {hasPlan ? <PlanCard plan={plan} budget={budget} /> : <QuickTrainCard />}
-          {hasPlan ? <ReviewCard progress={progress} /> : null}
           
+          <PlanCard plan={plan} budget={budget} />
+          <ReviewCard progress={progress} />
           <WeeklyCard userId={user?.id} />
         </div>
         <ProgressCard progress={progress} />

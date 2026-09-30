@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { ArrowRight, Trophy } from 'lucide-react';
+import { ArrowRight, Lock, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -169,6 +169,7 @@ function ReadyPanel({
   count,
   timeLimit,
   onStart,
+  locked,
   leaderboard,
   leaderboardError,
   onRetryLeaderboard,
@@ -177,6 +178,8 @@ function ReadyPanel({
   count: number;
   timeLimit: number;
   onStart: () => void;
+  
+  locked: boolean;
   leaderboard: LeaderboardEntry[] | undefined;
   leaderboardError: boolean;
   onRetryLeaderboard: () => void;
@@ -197,8 +200,11 @@ function ReadyPanel({
           
           <div className="flex flex-col items-start gap-1.5">
             
-            <p className="text-[13px] text-ink-2">{STR.challenge.startPrice}</p>
+            <p className="text-[13px] text-ink-2">
+              {locked ? STR.access.lockedAction : STR.challenge.startPrice}
+            </p>
             <Button type="button" size="lg" onClick={onStart}>
+              {locked ? <Lock aria-hidden="true" /> : null}
               {STR.challenge.start}
               <ArrowRight aria-hidden="true" />
             </Button>
@@ -830,6 +836,7 @@ function ChallengeBody() {
           count={challenge.total}
           timeLimit={challenge.timeLimit}
           onStart={challenge.start}
+          locked={challenge.locked}
           leaderboard={leaderboard.data}
           leaderboardError={leaderboard.isError}
           onRetryLeaderboard={leaderboard.refetch}

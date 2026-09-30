@@ -66,7 +66,7 @@ describe('Профиль: страница', () => {
 
     
     expect(await screen.findByRole('heading', { name: STR.profile.title })).toBeInTheDocument();
-    expect(screen.queryByText(STR.access.lockTitle)).toBeNull();
+    expect(screen.queryByText(STR.access.paidGateTitle)).toBeNull();
     expect(within(page()).getByText(STR.billing.planNames.FREE)).toBeInTheDocument();
   });
 

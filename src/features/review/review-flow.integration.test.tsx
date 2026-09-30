@@ -201,12 +201,19 @@ describe('Ревью: итоги пересмотра', () => {
 });
 
 describe('Ревью: доступ', () => {
-  it('показывает замок на тарифе FREE', async () => {
+  it('на FREE очередь видна, а старт пересмотра упирается в тарифы', async () => {
     
     await renderApp(ROUTES.review, { as: 'free' });
 
     
-    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.review.filters.ALL)).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
+
+    
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(STR.review.startReview) }));
+
+    
+    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
       'href',
       ROUTES.billing,

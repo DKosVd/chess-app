@@ -5,6 +5,7 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { ThemeRunner, ThemeSummary } from '@/features/plan/theme-runner';
 import { ThemeTaskList } from '@/features/plan/theme-task-list';
+import { usePaidAction } from '@/features/access/use-paid-action';
 import { useThemeRun } from '@/features/plan/use-theme-run';
 import { useThemeTasks } from '@/features/plan/use-theme-tasks';
 
@@ -40,6 +41,8 @@ function ThemeBody({ themeId }: { themeId: string }) {
   const theme = useThemeTasks(themeId);
   const run = useThemeRun();
   const [, navigate] = useLocation();
+  
+  const paid = usePaidAction('plan');
 
   if (theme.isLoading) {
     
@@ -84,7 +87,8 @@ function ThemeBody({ themeId }: { themeId: string }) {
       topic={theme.topic}
       tasks={theme.tasks}
       done={theme.done}
-      onStart={() => run.start(theme.unsolved)}
+      locked={paid.locked}
+      onStart={() => paid.guard(() => run.start(theme.unsolved))}
       outcomeOf={run.outcomeOf}
     />
   );

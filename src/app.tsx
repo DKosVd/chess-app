@@ -4,8 +4,6 @@ import { useAppChrome } from '@/app-chrome';
 import { APP_ROUTES, type AppRouteEntry } from '@/app-routes';
 import { AppShell } from '@/components/app-shell';
 import { AreaLoader } from '@/components/ui/loader';
-import { AccessGate } from '@/features/access/access-gate';
-import { isRouteAllowed } from '@/features/access/access';
 import { ProfileError } from '@/features/access/profile-error';
 import { useAccess } from '@/features/access/use-access';
 import { GuestOnly, RequireAuth } from '@/features/auth/route-guards';
@@ -64,7 +62,5 @@ function RouteAccess({ entry }: { entry: AppRouteEntry }) {
     );
   }
 
-  const denied = !isRouteAllowed(entry, access.canAccess);
-
-  return <RequireAuth>{denied ? <AccessGate title={title} /> : page}</RequireAuth>;
+  return <RequireAuth>{page}</RequireAuth>;
 }

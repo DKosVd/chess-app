@@ -3,6 +3,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useAuthStore } from '@/features/auth/auth-store';
+import { usePaidGateStore } from '@/features/access/paid-gate-store';
 import { useEvalCacheStore } from '@/features/analysis/eval-cache';
 import { useBoardAppearanceStore } from '@/features/board-prefs/appearance-store';
 import { useSubscriptionStore } from '@/features/billing/subscription-store';
@@ -92,6 +93,10 @@ afterEach(() => {
   }
   useAuthStore.setState({ status: 'loading', user: null });
   useProfileStore.setState({ profile: null });
+  
+  
+  
+  usePaidGateStore.setState({ feature: null });
   
   useSubscriptionStore.setState({ userId: null, subscription: null });
   useOnboardingStatusStore.setState({ completedUserIds: [] });

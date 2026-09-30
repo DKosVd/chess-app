@@ -13,11 +13,11 @@
 
 ## Кому
 
-Тиры **LITE и PRO** (`FEATURE_ACCESS`, `features/access/constants.ts`). У FREE
-пункт «Челлендж» **скрыт в навигации** (принцип «скрывать, не блокировать»), а по
-прямой ссылке показывается общий замок раздела (`features/access/access-gate.tsx`:
-«Страница доступна на тарифе LITE») с CTA на тарифы — своих строк под гейт у
-челленджа нет, замок один на все разделы.
+Тиры **LITE и PRO** (`ACCESS.challenge`, `features/access/constants.ts`). Мягкий гейт
+(2026-09-30): страница открыта всем — у FREE видно интро сета и лидерборд, а
+кнопка «Начать челлендж» поднимает слой «Это в тарифе LITE» с путём к тарифам
+(`usePaidAction('challenge')` в `use-challenge.ts`). Подсказка о цене нажатия
+меняется по доступу: без подписки там сказано, что действие по подписке.
 
 Точки входа: подраздел **«Челлендж»** в меню «Тренинг-рума» (рядом с «Дриллами»
 и «Пазлами») и прямая ссылка `/training-room/challenge`. Старый адрес
@@ -236,7 +236,7 @@
 | Повторная отправка: числа прогона остаются на экране, о запросе говорит `role="status"` | integration | `challenge-run.integration.test.tsx` |
 | Ссылка «Анализировать» ведёт на позицию −1: последний ход в неё не идёт, база — старт пазла | unit | `use-challenge-review.test.ts` |
 | В разборе все строки — ссылки на анализ без линии, если ход один | integration | `challenge-run.integration.test.tsx` |
-| Бесплатный тариф видит мягкий гейт вместо сета | integration | `challenge-run.integration.test.tsx` |
+| На FREE интро видно, а «Начать челлендж» ведёт к тарифам | integration | `challenge-run.integration.test.tsx` |
 | Цена старта (таймер сразу, выход не засчитывается) стоит в разметке перед кнопкой старта | integration | `review-challenge-stats.integration.test.tsx` |
 | Последние полминуты подписаны словами («мало времени»), а не только цветом | integration | `challenge-run.integration.test.tsx` |
 

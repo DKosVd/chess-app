@@ -181,7 +181,7 @@
 | Задача: верное решение → «Готово» → результат отправлен, статус и счётчик обновились | integration | `review-flow.integration.test.tsx` |
 | Чей ход: полоса над доской видна, пока задача открыта, и гаснет после решения | integration + unit | `review-flow.integration.test.tsx`, `turn-hint.test.tsx` |
 | «Начать пересмотр» собирает созревшие позиции и открывает плеер | integration | `review-flow.integration.test.tsx` |
-| FREE видит мягкий гейт вместо списка | integration | `review-flow.integration.test.tsx` |
+| На FREE очередь видна, а старт пересмотра ведёт к тарифам (слой «Это в тарифе LITE») | integration | `review-flow.integration.test.tsx` |
 | Сбой старта пакета возвращает к списку с ошибкой, а не оставляет спиннер; группа фильтров названа по делу | integration | `review-challenge-stats.integration.test.tsx` |
 
 ## Что не входит

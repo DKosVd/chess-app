@@ -3,6 +3,7 @@ import { APP_ROUTES } from '@/app-routes';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { navItemsOf } from '@/features/access/access';
+import { PaidGateDialog } from '@/features/access/paid-gate-dialog';
 import { useAccess } from '@/features/access/use-access';
 import { useNavMetrics } from '@/features/access/use-nav-metrics';
 import { useAuth } from '@/features/auth/use-auth';
@@ -59,7 +60,7 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
 
           <main
             className={cn(
-              'min-w-0 flex-1',
+              'relative min-w-0 flex-1',
               chrome === 'board'
                 ? 'px-3 py-3 sm:px-4 sm:py-4'
                 : showMenu
@@ -71,6 +72,9 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
           >
             
             <ErrorBoundary compact>{children}</ErrorBoundary>
+
+            
+            <PaidGateDialog />
           </main>
 
           

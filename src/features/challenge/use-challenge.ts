@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { challengeApi, type ChallengeAttempt } from '@/api/challenge';
+import { usePaidAction } from '@/features/access/use-paid-action';
 import { ApiError } from '@/lib/api';
 import {
   CHALLENGE_MAX_ERRORS,
@@ -20,6 +21,8 @@ const BETWEEN_PUZZLES_MS = 900;
 
 export function useChallenge(userId: string | undefined) {
   const queryClient = useQueryClient();
+  
+  const paid = usePaidAction('challenge');
 
   
   const [runPhase, setRunPhase] = useState<'running' | 'finished' | null>(null);
@@ -113,7 +116,7 @@ export function useChallenge(userId: string | undefined) {
     void finishRef.current?.(reason ?? 'end');
   }, [reason]);
 
-  const start = useCallback(() => {
+  const startRun = useCallback(() => {
     if (!setData) return;
     setIndex(0);
     setCorrect(0);
@@ -125,6 +128,9 @@ export function useChallenge(userId: string | undefined) {
     startedAtRef.current = Date.now();
     setRunPhase('running');
   }, [setData]);
+
+  
+  const start = useCallback(() => paid.guard(startRun), [paid, startRun]);
 
   
   const abort = useCallback(() => {
@@ -229,6 +235,8 @@ export function useChallenge(userId: string | undefined) {
     results,
     
     reason,
+    
+    locked: paid.locked,
     start,
     abort,
     expire,

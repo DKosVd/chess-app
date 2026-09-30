@@ -411,13 +411,22 @@ describe('Тема дня: адрес и доступ', () => {
     expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
   });
 
-  it('на FREE прямой путь в тему упирается в мягкий замок', async () => {
+  it('на FREE тема дня открывается, а прогон задач ведёт к тарифам', async () => {
     
     await renderApp(themeHref(THEME_ID), { as: 'free' });
 
     
-    expect(await screen.findByText(STR.access.lockTitle)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.access.plansCta })).toBeInTheDocument();
-    expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
+    expect(await screen.findByText(TASK.questionTitle)).toBeInTheDocument();
+    expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
+
+    
+    await userEvent.click(screen.getByRole('button', { name: STR.daily.startTasks }));
+
+    
+    expect(await screen.findByText(STR.access.paidGateTitle)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
+      'href',
+      ROUTES.billing,
+    );
   });
 });

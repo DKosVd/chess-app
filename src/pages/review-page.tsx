@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react';
+import { Heart, Lock } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
 import { LIST_ROW } from '@/components/ui/list-row';
@@ -12,6 +12,7 @@ import { Select } from '@/components/ui/select';
 import { AreaLoader } from '@/components/ui/loader';
 import type { ReviewItem, ReviewKind } from '@/api/review';
 import { useAuth } from '@/features/auth/use-auth';
+import { usePaidAction } from '@/features/access/use-paid-action';
 import { PositionPlayer } from '@/features/session/position-player';
 import { useSessionFlow } from '@/features/session/use-session-flow';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
@@ -174,7 +175,15 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
 });
 
 
-function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
+function ReviewPanelBody({
+  userId,
+  onStart,
+  locked,
+}: {
+  userId: string | undefined;
+  onStart: () => void;
+  locked: boolean;
+}) {
   const panel = useReviewPanel(userId);
 
   return (
@@ -287,12 +296,16 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
         />
       ) : null}
 
-      <div className="flex items-center gap-3 border-t border-border pt-4">
+      <div className="flex flex-col items-start gap-1.5 border-t border-border pt-4">
+        
+        {locked ? <p className="text-[13px] text-ink-2">{STR.access.lockedAction}</p> : null}
         <Button
           type="button"
-          disabled={panel.isLoading || panel.playNowCount === 0}
+          
+          disabled={!locked && (panel.isLoading || panel.playNowCount === 0)}
           onClick={onStart}
         >
+          {locked ? <Lock aria-hidden="true" /> : null}
           {STR.review.startReview} ({panel.playNowCount})
         </Button>
       </div>
@@ -301,12 +314,21 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 }
 
 
-function ReviewListPanel({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
+function ReviewListPanel({
+  userId,
+  onStart,
+  locked,
+}: {
+  userId: string | undefined;
+  onStart: () => void;
+  
+  locked: boolean;
+}) {
   return (
     
     <Card className="w-full">
       <CardContent className="pt-5">
-        <ReviewPanelBody userId={userId} onStart={onStart} />
+        <ReviewPanelBody userId={userId} onStart={onStart} locked={locked} />
       </CardContent>
     </Card>
   );
@@ -417,6 +439,8 @@ function ReviewBody() {
   const { user } = useAuth();
   const flow = useSessionFlow();
   const userId = user?.id;
+  
+  const paid = usePaidAction('review');
 
   if (flow.phase === 'picking') {
     return (
@@ -428,7 +452,11 @@ function ReviewBody() {
             {flow.startError}
           </p>
         ) : null}
-        <ReviewListPanel userId={userId} onStart={() => void flow.startReview()} />
+        <ReviewListPanel
+          userId={userId}
+          onStart={() => paid.guard(() => void flow.startReview())}
+          locked={paid.locked}
+        />
       </div>
     );
   }
