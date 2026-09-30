@@ -1,10 +1,10 @@
 import * as React from 'react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as SeparatorPrimitive from '@radix-ui/react-separator';
 import { Slot } from '@radix-ui/react-slot';
-import { Tooltip } from '@/components/ui/tooltip';
-import { PanelLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Tooltip } from '@/components/ui/tooltip';
+import { PanelLeft } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 
@@ -134,51 +134,26 @@ export function Sidebar({
 
   if (isMobile) {
     return (
-      <DialogPrimitive.Root
+      
+      <Sheet
         open={drawerOpen}
-        
         onOpenChange={(next) => {
           if (!next) closeDrawer();
         }}
       >
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay
-            className={cn(
-              'fixed inset-0 z-50 bg-overlay',
-              'data-[state=open]:animate-in data-[state=open]:fade-in-0',
-            )}
-          />
-          <DialogPrimitive.Content
-            aria-describedby={undefined}
-            className={cn(
-              'fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-lg border-t border-border bg-surface',
-              
-              'pad-safe-bottom',
-              'data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom',
-              className,
-            )}
-          >
-            
-            <div className="flex shrink-0 items-center justify-between gap-2 px-2 pt-2">
-              <DialogPrimitive.Title className="px-1.5 text-sm font-semibold text-ink">
-                {sheetTitle ?? title}
-              </DialogPrimitive.Title>
-              <DialogPrimitive.Close asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={closeLabel}
-                  
-                  className="size-11"
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </DialogPrimitive.Close>
-            </div>
-            {children}
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+        <SheetContent
+          side="bottom"
+          closeLabel={closeLabel}
+          
+          className={cn('max-h-[85dvh] pad-safe-bottom', className)}
+        >
+          
+          <SheetHeader>
+            <SheetTitle>{sheetTitle ?? title}</SheetTitle>
+          </SheetHeader>
+          {children}
+        </SheetContent>
+      </Sheet>
     );
   }
 
