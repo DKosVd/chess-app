@@ -53,7 +53,6 @@ export type AppNavId =
   | 'catalog'
   | 'review'
   | 'playground'
-  | 'billing'
   | 'stats'
   | 'settings';
 

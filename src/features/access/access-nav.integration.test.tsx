@@ -46,7 +46,7 @@ describe('Доступ по тирам: навигация', () => {
     expect(linkCount(STR.nav.review)).toBe(0);
     expect(linkCount(STR.nav.challenge)).toBe(0);
     
-    expect(linkCount(STR.nav.billing)).toBeGreaterThan(0);
+    expect(menuLinkCount(STR.nav.billing)).toBe(0);
     
     for (const base of [STR.nav.analysis, STR.nav.catalog, STR.nav.stats]) {
       expect(linkCount(base)).toBeGreaterThan(0);
@@ -89,7 +89,6 @@ describe('Доступ по тирам: навигация', () => {
 
     
     expect(linkCount(STR.nav.review)).toBeGreaterThan(0);
-    expect(linkCount(STR.nav.billing)).toBeGreaterThan(0);
 
     
     expect(menuLinkCount(STR.nav.challenge)).toBe(0);
@@ -106,6 +105,24 @@ describe('Доступ по тирам: навигация', () => {
     expect(await screen.findByText(STR.challenge.lead)).toBeInTheDocument();
   });
 
+  it('«Тарифы» не в меню: путь к подписке — из профиля', async () => {
+    
+    const user = userEvent.setup();
+    await openHome('lite');
+
+    
+    expect(menuLinkCount(STR.nav.billing)).toBe(0);
+
+    
+    await user.click(screen.getByRole('link', { name: STR.shell.profile }));
+
+    
+    expect(await screen.findByRole('link', { name: STR.profile.planCta })).toHaveAttribute(
+      'href',
+      ROUTES.billing,
+    );
+  });
+
   it('у гостя меню нет вовсе', async () => {
     
     await renderApp(ROUTES.login, { as: null });
@@ -115,7 +132,7 @@ describe('Доступ по тирам: навигация', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(linkCount(STR.nav.trainingRoom)).toBe(0);
     expect(linkCount(STR.nav.review)).toBe(0);
-    expect(linkCount(STR.nav.billing)).toBe(0);
+    expect(linkCount(STR.profile.planCta)).toBe(0);
 
     
     expect(screen.getByRole('button', { name: STR.auth.loginSubmit })).toBeInTheDocument();

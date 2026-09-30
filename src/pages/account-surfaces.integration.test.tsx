@@ -47,7 +47,7 @@ describe('Главная и аккаунт: структура и действи
     expect(status.closest('[role="status"]')).not.toBeNull();
   });
 
-  it('тарифы: у PRO сравнение тарифов на месте, пометка своего плана — на PRO', async () => {
+  it('тарифы: у PRO сравнение на месте, акцент стоит на колонке PRO', async () => {
     
     await renderApp(ROUTES.billing, { as: 'pro' });
 
@@ -58,7 +58,14 @@ describe('Главная и аккаунт: структура и действи
     const proColumn = within(table).getByRole('columnheader', {
       name: new RegExp(STR.billing.planNames.PRO),
     });
-    expect(within(proColumn).getByText(STR.billing.yourPlan)).toBeInTheDocument();
+    expect(proColumn).toHaveAttribute('aria-current', 'true');
+    expect(proColumn.className).toContain('bg-accent-soft');
+
+    
+    const liteColumn = within(table).getByRole('columnheader', {
+      name: new RegExp(STR.billing.planNames.LITE),
+    });
+    expect(liteColumn.className).not.toContain('bg-accent-soft');
   });
 
   it('настройки: карточки — заголовки второго уровня', async () => {

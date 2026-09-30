@@ -5,7 +5,6 @@ import type { ChromeKind } from '@/features/shell/chrome';
 import { ROUTES } from '@/routes';
 import {
   Activity,
-  CreditCard,
   Dumbbell,
   Home,
   Library,
@@ -266,7 +265,8 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: BillingPage,
     layout: 'auth',
     feature: 'billing',
-    nav: { id: 'billing', label: STR.nav.billing, icon: CreditCard },
+    
+    title: STR.nav.billing,
   },
   {
     path: ROUTES.stats,

@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { BILLING_TRIAL_DAYS, BILLING_TRIAL_TOKEN } from '@/constants';
+import { COMPARISON_TIERS } from '@/features/billing/plan-comparison';
 import { startTrial } from '@/mocks/state/billing';
 import { ROUTES } from '@/routes';
 import { pluralForm } from '@/lib/plural';
@@ -40,14 +41,27 @@ describe('Биллинг: воронка FREE → LITE', () => {
     expect(actionButton(STR.billing.confirm)).toBeNull();
   });
 
-  it('сравнивает тарифы по карте прав: Free без платного, LITE всё, твой план помечен', async () => {
+  it('сравнивает тарифы по карте прав: у FREE закрыто платное, свой тариф — колонкой', async () => {
     
     await openBilling('free');
 
     
     const table = screen.getByRole('table', { name: STR.billing.comparisonCaption });
     expect(within(table).getByText(STR.billing.planNames.PRO)).toBeInTheDocument();
-    expect(within(table).getByText(STR.billing.yourPlan)).toBeInTheDocument();
+
+    
+    
+    const own = within(table).getByRole('columnheader', {
+      name: new RegExp(STR.billing.planNames.FREE),
+    });
+    expect(own).toHaveAttribute('aria-current', 'true');
+    expect(own.className).toContain('bg-accent-soft');
+    const lite = within(table).getByRole('columnheader', {
+      name: new RegExp(STR.billing.planNames.LITE),
+    });
+    expect(lite).not.toHaveAttribute('aria-current');
+    expect(lite.className).not.toContain('bg-accent-soft');
+
     
     const reviewRow = within(table).getByRole('rowheader', { name: STR.billing.features.review });
     expect(
@@ -63,6 +77,33 @@ describe('Биллинг: воронка FREE → LITE', () => {
     expect(
       within(catalogRow.closest('tr') as HTMLElement).getAllByText(STR.billing.cellLimits),
     ).toHaveLength(1);
+  });
+
+  it('на узком экране сравнение идёт списком по тарифам, а не таблицей', async () => {
+    
+    await openBilling('lite');
+
+    
+    
+    const list = document.querySelector<HTMLElement>('[data-comparison-list]');
+    expect(list).not.toBeNull();
+    expect(list?.className).toContain('sm:hidden');
+    for (const plan of COMPARISON_TIERS) {
+      expect(
+        within(list as HTMLElement).getAllByText(STR.billing.planNames[plan]).length,
+      ).toBeGreaterThan(0);
+    }
+    
+    expect(within(list as HTMLElement).getAllByText(STR.billing.features.review).length).toBe(
+      COMPARISON_TIERS.length,
+    );
+
+    
+    const mine = within(list as HTMLElement)
+      .getAllByText(STR.billing.planNames.LITE)[0]
+      .closest('li');
+    expect(mine).toHaveAttribute('aria-current', 'true');
+    expect(mine?.className).toContain('bg-accent-soft');
   });
 
   it('после активации показывает пробный период, а после подтверждения — активный LITE', async () => {

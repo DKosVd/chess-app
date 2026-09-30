@@ -29,13 +29,30 @@ const CELL_LABEL: Record<Exclude<PlanCell, 'limits'>, string> = {
 };
 
 
-function PlanCellMark({ cell }: { cell: PlanCell }) {
+function PlanCellMark({
+  cell,
+  align = 'center',
+}: {
+  cell: PlanCell;
+  
+  align?: 'center' | 'end';
+}) {
   if (cell === 'limits') {
-    return <span className="text-[11px] text-ink-3">{STR.billing.cellLimits}</span>;
+    
+    return (
+      <span className="shrink-0 text-[13px] whitespace-nowrap text-ink-2">
+        {STR.billing.cellLimits}
+      </span>
+    );
   }
 
   return (
-    <span className="flex items-center justify-center gap-1.5">
+    <span
+      className={cn(
+        'flex items-center gap-1.5',
+        align === 'center' ? 'justify-center' : 'justify-end',
+      )}
+    >
       {cell === 'no' ? (
         <Minus aria-hidden="true" className="size-4 text-ink-3" />
       ) : (
@@ -52,69 +69,91 @@ function PlanCellMark({ cell }: { cell: PlanCell }) {
 
 
 const PlanComparisonTable = memo(function PlanComparisonTable({ tier }: { tier: Tier }) {
+  const lastRow = PLAN_COMPARISON.length - 1;
+
   return (
     <Card>
       <CardHeader>
         <CardTitle as="h2">{STR.billing.comparisonTitle}</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex flex-col gap-4">
         <div
           role="region"
           aria-label={STR.billing.comparisonCaption}
           tabIndex={0}
-          className="overflow-x-auto"
+          className="hidden overflow-x-auto sm:block"
         >
-          <table className="w-full min-w-[22rem] text-sm">
+          <table className="w-full border-separate border-spacing-0 text-[15px]">
             <caption className="sr-only">{STR.billing.comparisonCaption}</caption>
+            
+            <colgroup>
+              <col className="w-[40%] sm:w-[46%]" />
+              {COMPARISON_TIERS.map((plan) => (
+                <col key={plan} className="w-[20%] sm:w-[18%]" />
+              ))}
+            </colgroup>
             <thead>
-              <tr className="text-left text-[13px] text-ink-2">
-                <th scope="col" className="pb-2 font-medium">
+              <tr className="text-left">
+                <th scope="col" className="pb-3 font-medium text-ink-3">
                   <span className="sr-only">{STR.billing.cellHeader}</span>
                 </th>
-                {COMPARISON_TIERS.map((plan) => (
-                  <th
-                    key={plan}
-                    scope="col"
-                    aria-current={plan === tier ? 'true' : undefined}
-                    className={cn(
-                      'pb-2 text-center font-semibold',
-                      plan === 'LITE' && 'rounded-t-md bg-accent-soft',
-                    )}
-                  >
-                    <span className="flex flex-wrap items-center justify-center gap-x-2">
-                      {plan === 'PRO' ? (
-                        <Badge variant="premium" size="sm">
-                          {STR.billing.planNames.PRO}
-                        </Badge>
-                      ) : (
-                        STR.billing.planNames[plan]
+                {COMPARISON_TIERS.map((plan) => {
+                  const mine = plan === tier;
+                  return (
+                    <th
+                      key={plan}
+                      scope="col"
+                      aria-current={mine ? 'true' : undefined}
+                      className={cn(
+                        'px-2 pb-3 text-center font-medium text-ink-2',
+                        mine && 'rounded-t-lg bg-accent-soft pt-3 font-semibold text-ink',
                       )}
-                      {plan === tier ? (
-                        <span className="text-[11px] font-medium text-accent-text">
-                          {STR.billing.yourPlan}
-                        </span>
-                      ) : null}
-                    </span>
-                  </th>
-                ))}
+                    >
+                      <span className="flex flex-wrap items-center justify-center gap-x-2">
+                        {plan === 'PRO' ? (
+                          <Badge variant="premium" size="sm">
+                            {STR.billing.planNames.PRO}
+                          </Badge>
+                        ) : (
+                          STR.billing.planNames[plan]
+                        )}
+                        {mine ? <span className="sr-only">{STR.billing.yourPlanAria}</span> : null}
+                      </span>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody>
-              {PLAN_COMPARISON.map((row) => (
-                <tr key={row.feature} className="border-t border-border">
-                  <th scope="row" className="py-2 pr-3 text-left font-normal text-ink-2">
+              {PLAN_COMPARISON.map((row, index) => (
+                <tr key={row.feature}>
+                  <th
+                    scope="row"
+                    className="border-t border-border py-3 pr-4 text-left text-[15px] font-normal text-ink"
+                  >
                     {row.label}
                   </th>
-                  {COMPARISON_TIERS.map((plan) => (
-                    <td key={plan} className={cn('py-2', plan === 'LITE' && 'bg-accent-soft')}>
-                      <PlanCellMark cell={row.cells[plan]} />
-                    </td>
-                  ))}
+                  {COMPARISON_TIERS.map((plan) => {
+                    const mine = plan === tier;
+                    return (
+                      <td
+                        key={plan}
+                        className={cn(
+                          'border-t border-border px-2 py-3',
+                          mine && 'bg-accent-soft',
+                          mine && index === lastRow && 'rounded-b-lg',
+                        )}
+                      >
+                        <PlanCellMark cell={row.cells[plan]} />
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <PlanComparisonList tier={tier} />
 
         
         {PLAN_LIMITS_NOTE ? <p className="text-[13px] text-ink-2">{PLAN_LIMITS_NOTE}</p> : null}
@@ -123,6 +162,49 @@ const PlanComparisonTable = memo(function PlanComparisonTable({ tier }: { tier: 
     </Card>
   );
 });
+
+
+function PlanComparisonList({ tier }: { tier: Tier }) {
+  return (
+    <ul data-comparison-list className="flex flex-col gap-3 sm:hidden">
+      {COMPARISON_TIERS.map((plan) => {
+        const mine = plan === tier;
+        return (
+          <li
+            key={plan}
+            aria-current={mine ? 'true' : undefined}
+            className={cn(
+              'rounded-lg border p-3',
+              mine ? 'border-accent-edge bg-accent-soft' : 'border-border bg-surface',
+            )}
+          >
+            <p className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold text-ink">
+              {plan === 'PRO' ? (
+                <Badge variant="premium" size="sm">
+                  {STR.billing.planNames.PRO}
+                </Badge>
+              ) : (
+                STR.billing.planNames[plan]
+              )}
+              {mine ? <span className="sr-only">{STR.billing.yourPlanAria}</span> : null}
+            </p>
+            <ul className="mt-2 flex flex-col">
+              {PLAN_COMPARISON.map((row) => (
+                <li
+                  key={row.feature}
+                  className="flex items-center justify-between gap-3 border-t border-border py-2 text-[15px] text-ink first:border-t-0 first:pt-0"
+                >
+                  <span className="min-w-0">{row.label}</span>
+                  <PlanCellMark cell={row.cells[plan]} align="end" />
+                </li>
+              ))}
+            </ul>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 
 function PlanConditions() {
@@ -198,7 +280,8 @@ function BillingBody() {
   const showConfirm = !isPro && subscription === 'TRIALING';
 
   return (
-    <div className="flex w-full flex-col items-start gap-6">
+    
+    <div className="flex w-full flex-col gap-6">
       <div className="grid w-full grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex w-full flex-col gap-3">
           <CurrentPlan

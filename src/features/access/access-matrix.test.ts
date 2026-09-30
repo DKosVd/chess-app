@@ -73,7 +73,6 @@ describe('Доступ: матрица тир × маршрут', () => {
       'analysis',
       'playground',
       'catalog',
-      'billing',
       'stats',
       'settings',
     ]);
@@ -84,7 +83,6 @@ describe('Доступ: матрица тир × маршрут', () => {
       'playground',
       'catalog',
       'review',
-      'billing',
       'stats',
       'settings',
     ]);
