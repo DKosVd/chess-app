@@ -37,5 +37,9 @@ export function useCatalogCourses() {
     isError: query.isError,
     
     isFetching: query.isFetching,
+    
+    refetch: () => {
+      void query.refetch();
+    },
   };
 }

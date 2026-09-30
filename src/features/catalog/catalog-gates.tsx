@@ -50,22 +50,35 @@ export function CatalogLimitGate() {
 }
 
 
-export function CatalogLoadError({ tab, onRetry }: { tab: CatalogTabId; onRetry: () => void }) {
+export function CatalogLoadError({
+  tab,
+  onRetry,
+  back = true,
+  
+  text = STR.catalog.errorLoad,
+}: {
+  tab: CatalogTabId;
+  onRetry: () => void;
+  back?: boolean;
+  text?: string;
+}) {
   return (
     <div className="flex flex-col items-start gap-3">
       <p role="alert" className="text-sm text-miss-text">
-        {STR.catalog.errorLoad}
+        {text}
       </p>
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" type="button" onClick={onRetry}>
           {STR.common.retry}
         </Button>
-        <Link
-          href={catalogTabHref(tab)}
-          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
-        >
-          {STR.catalog.backToCatalog}
-        </Link>
+        {back ? (
+          <Link
+            href={catalogTabHref(tab)}
+            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
+          >
+            {STR.catalog.backToCatalog}
+          </Link>
+        ) : null}
       </div>
     </div>
   );

@@ -22,11 +22,13 @@ export interface LearningQueueView {
   total: number;
   isLoading: boolean;
   isError: boolean;
+  
+  retry: () => void;
 }
 
 
 export function useLearningQueue(userId: string | undefined): LearningQueueView {
-  const { data, isLoading, isError } = useProgress(userId);
+  const { data, isLoading, isError, refetch } = useProgress(userId);
 
   return useMemo(() => {
     const queue = data?.learningQueue ?? [];
@@ -39,6 +41,7 @@ export function useLearningQueue(userId: string | undefined): LearningQueueView 
       total: queue.length,
       isLoading,
       isError,
+      retry: refetch,
     };
-  }, [data, isLoading, isError]);
+  }, [data, isLoading, isError, refetch]);
 }

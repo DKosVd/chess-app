@@ -10,6 +10,7 @@ import { TASK_ACTIONS } from '@/features/task-actions/constants';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
+import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 import { CHALLENGE_MAX_ERRORS, challengeRules, progressItemLabel, scoreLabel } from './constants';
 
@@ -631,7 +632,10 @@ describe('Челлендж: доступ и повтор', () => {
     
     expect(screen.getByRole('status')).toHaveTextContent(STR.challenge.sending);
     expect(screen.getByText(STR.challenge.reasonErrors)).toBeInTheDocument();
-    expect(screen.getByText(STR.challenge.errorsText)).toBeInTheDocument();
+    
+    expect(
+      screen.getByText(pluralForm(CHALLENGE_MAX_ERRORS, STR.challenge.errorForms)),
+    ).toBeInTheDocument();
     expect(screen.queryByText(STR.challenge.sendError)).not.toBeInTheDocument();
   });
 

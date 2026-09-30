@@ -6,6 +6,7 @@ import { radarAxesOf, radarGeometry } from './radar-geometry';
 
 export function usePuzzleRadar() {
   const status = useProfileStore((state) => state.status);
+  const loadProfile = useProfileStore((state) => state.loadProfile);
   const tags = useProfileStore((state) => state.profile?.puzzles.tags);
 
   const axes = useMemo(() => radarAxesOf(tags, categoryNameOf), [tags]);
@@ -20,5 +21,5 @@ export function usePuzzleRadar() {
   const active = useMemo(() => axes.filter((axis) => !offTags.includes(axis.tag)), [axes, offTags]);
   const geometry = useMemo(() => radarGeometry(active), [active]);
 
-  return { status, axes, active, offTags, geometry, toggle };
+  return { status, axes, active, offTags, geometry, toggle, retry: loadProfile };
 }

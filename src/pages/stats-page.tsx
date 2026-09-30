@@ -9,6 +9,7 @@ import { DrillRatingsCard } from '@/features/stats/drill-ratings-card';
 import { LearningQueueCard } from '@/features/stats/learning-queue-card';
 import { PuzzleRadarCard } from '@/features/stats/puzzle-radar';
 import { RatingChart, ratingPointsFrom } from '@/features/stats/rating-chart';
+import { StatsError } from '@/features/stats/stats-error';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { STR } from '@/ui/strings';
 
@@ -19,18 +20,14 @@ function StatsHeader() {
 
 
 function OverviewCards({ userId }: { userId?: string }) {
-  const { data, isLoading, isError } = useProgress(userId);
+  const { data, isLoading, isError, refetch } = useProgress(userId);
 
   if (isLoading) {
     return <LoadingArea />;
   }
 
   if (isError || !data) {
-    return (
-      <p role="alert" className="text-sm text-miss-text">
-        {STR.stats.errorLoad}
-      </p>
-    );
+    return <StatsError onRetry={refetch} />;
   }
 
   return (
@@ -46,7 +43,7 @@ function OverviewCards({ userId }: { userId?: string }) {
 
 
 function RatingCard({ userId }: { userId?: string }) {
-  const { data, isLoading, isError } = useProgress(userId);
+  const { data, isLoading, isError, refetch } = useProgress(userId);
   const history = data?.history ?? [];
   
   
@@ -63,9 +60,7 @@ function RatingCard({ userId }: { userId?: string }) {
         {isLoading ? (
           <LoadingArea />
         ) : isError || !data ? (
-          <p role="alert" className="text-sm text-miss-text">
-            {STR.stats.errorLoad}
-          </p>
+          <StatsError onRetry={refetch} />
         ) : points.length < 2 ? (
           <p className="text-sm text-ink-2">{STR.stats.ratingEmpty}</p>
         ) : (
@@ -78,7 +73,7 @@ function RatingCard({ userId }: { userId?: string }) {
 
 
 function CategoryCurvesCard({ userId }: { userId?: string }) {
-  const { data, isLoading, isError } = useProgress(userId);
+  const { data, isLoading, isError, refetch } = useProgress(userId);
   const categories = (data?.categories ?? []).filter((c) => c.history.length >= 2);
   const labels = STR.session.categoryLabels as Record<string, string>;
   
@@ -99,9 +94,7 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
           <LoadingArea />
         ) : isError ? (
           
-          <p role="alert" className="text-sm text-miss-text">
-            {STR.stats.errorLoad}
-          </p>
+          <StatsError onRetry={refetch} />
         ) : categories.length === 0 ? (
           <p className="text-sm text-ink-2">{STR.stats.categoriesEmpty}</p>
         ) : (

@@ -1,6 +1,7 @@
 import { LoadingArea } from '@/components/ui/loader';
 import { DIVIDER_ROW } from '@/components/ui/list-row';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { StatsError } from './stats-error';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { STR } from '@/ui/strings';
 import { useModeAccuracy, type ModeAccuracy } from './use-mode-accuracy';
@@ -52,7 +53,7 @@ function DrillRatingsHeader() {
 
 
 function DrillRatingsBody() {
-  const { modes, puzzle } = useModeAccuracy();
+  const { modes, puzzle, retry } = useModeAccuracy();
   
   const status = useProfileStore((state) => state.status);
   if (status === 'loading') {
@@ -66,9 +67,7 @@ function DrillRatingsBody() {
   if (status === 'error') {
     return (
       <CardContent>
-        <p role="alert" className="text-sm text-miss-text">
-          {STR.stats.errorLoad}
-        </p>
+        <StatsError onRetry={retry} />
       </CardContent>
     );
   }

@@ -1,5 +1,6 @@
 import { LoadingArea } from '@/components/ui/loader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { StatsError } from './stats-error';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { RADAR_MIN_AXES, RADAR_SIZE, type RadarAxis, type RadarGeometry } from './radar-geometry';
@@ -114,7 +115,7 @@ function PuzzleRadarHeader() {
 
 
 function PuzzleRadarBody() {
-  const { status, axes, offTags, geometry, toggle } = usePuzzleRadar();
+  const { status, axes, offTags, geometry, toggle, retry } = usePuzzleRadar();
 
   if (status === 'loading') {
     return (
@@ -127,9 +128,7 @@ function PuzzleRadarBody() {
   if (status === 'error') {
     return (
       <CardContent>
-        <p role="alert" className="text-sm text-miss-text">
-          {STR.stats.errorLoad}
-        </p>
+        <StatsError onRetry={retry} />
       </CardContent>
     );
   }

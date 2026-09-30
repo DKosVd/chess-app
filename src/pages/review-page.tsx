@@ -295,7 +295,6 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
         >
           {STR.review.startReview} ({panel.playNowCount})
         </Button>
-        <p className="text-xs text-ink-3">{STR.review.dueBadge}</p>
       </div>
     </div>
   );

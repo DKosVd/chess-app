@@ -56,7 +56,8 @@ export function useResumeFight(): ResumeFightView | null {
 
   return {
     bossName: STR.playground.bosses[fightBoss.id].name,
-    moves: fight.moves.length,
+    
+    moves: Math.ceil(fight.moves.length / 2),
     href: bossHref(fightBoss.id),
     drop,
   };

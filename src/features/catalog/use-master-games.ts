@@ -24,7 +24,15 @@ export function useMasterGames() {
     [maxGames, query.data],
   );
 
-  return { games, isLoading: query.isLoading, isError: query.isError };
+  return {
+    games,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    
+    refetch: () => {
+      void query.refetch();
+    },
+  };
 }
 
 

@@ -149,6 +149,32 @@ describe('Статистика: показатели', () => {
     expect((await screen.findAllByText(STR.stats.errorLoad)).length).toBeGreaterThan(0);
   });
 
+  it('сбой блока даёт выход: повтор возвращает данные', async () => {
+    
+    let attempts = 0;
+    server.use(
+      http.get('/api/v1/progress', () => {
+        attempts += 1;
+        if (attempts === 1) {
+          return HttpResponse.json({ detail: 'Internal' }, { status: HTTP_STATUS.BAD_REQUEST });
+        }
+        return HttpResponse.json(progressWith());
+      }),
+    );
+    await openStats();
+
+    
+    const retries = await screen.findAllByRole('button', { name: STR.common.retry });
+    expect(retries.length).toBeGreaterThan(0);
+
+    
+    await userEvent.click(retries[0]!);
+
+    
+    expect(await screen.findByText(STR.stats.labels.streak)).toBeInTheDocument();
+    await waitFor(() => expect(attempts).toBeGreaterThan(1));
+  });
+
   it('кривые по типам показываем только там, где есть динамика', async () => {
     
     server.use(

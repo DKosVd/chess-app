@@ -4,6 +4,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
 import { cn } from '@/lib/cn';
+import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 import { BossPortrait } from './boss-portrait';
 import { eloLabel } from './boss-profile';
@@ -110,7 +111,8 @@ function ResumeFight({
       <CardHeader>
         <CardTitle as="h2">{STR.playground.resumeTitle}</CardTitle>
         <CardDescription>
-          {bossName} · {STR.playground.resumeMoves}: {moves}. {STR.playground.resumeHint}
+          {bossName} · {STR.playground.resumeMoves} {moves}{' '}
+          {pluralForm(moves, STR.playground.moveForms)}. {STR.playground.resumeHint}
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -12,6 +12,7 @@ import { LoadingArea } from '@/components/ui/loader';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useAccess } from '@/features/access/use-access';
 import { CoverImage } from '@/features/catalog/cover-image';
+import { CatalogLoadError } from '@/features/catalog/catalog-gates';
 import {
   courseColorLabel,
   courseHref,
@@ -135,7 +136,7 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
 
 
 function CoursesSection() {
-  const { courses, page, setPage, totalPages, total, isLoading, isError, isFetching } =
+  const { courses, page, setPage, totalPages, total, isLoading, isError, isFetching, refetch } =
     useCatalogCourses();
   
   const firstLoad = isLoading && courses.length === 0;
@@ -152,9 +153,7 @@ function CoursesSection() {
       {firstLoad ? (
         <LoadingArea />
       ) : isError ? (
-        <p role="alert" className="text-sm text-miss-text">
-          {STR.catalog.errorLoad}
-        </p>
+        <CatalogLoadError tab="courses" onRetry={refetch} back={false} />
       ) : courses.length === 0 ? (
         
         
@@ -213,8 +212,7 @@ function IdeaDayCard({
     return (
       <Card className="max-w-2xl">
         <CardHeader>
-          <p className="text-[13px] font-medium text-ink-3">{STR.catalog.ideaDay.kicker}</p>
-          <CardTitle className="mt-1">{idea.title}</CardTitle>
+          <CardTitle as="h3">{idea.title}</CardTitle>
           <CardDescription className="line-clamp-3">{idea.body}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -231,8 +229,7 @@ function IdeaDayCard({
     return (
       <Card className="max-w-2xl border-dashed border-border-strong">
         <CardHeader>
-          <p className="text-[13px] font-medium text-ink-3">{STR.catalog.ideaDay.kicker}</p>
-          <CardTitle className="mt-1">{STR.catalog.ideaDay.emptyTitle}</CardTitle>
+          <CardTitle as="h3">{STR.catalog.ideaDay.emptyTitle}</CardTitle>
           <CardDescription>{STR.catalog.ideaDay.emptyText}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -298,9 +295,12 @@ function IdeasSection() {
       {today.isLoading ? (
         <LoadingArea />
       ) : today.isError ? (
-        <p role="alert" className="text-sm text-miss-text">
-          {STR.treeViewer.errorLoad}
-        </p>
+        <CatalogLoadError
+          tab="ideas"
+          onRetry={today.refetch}
+          back={false}
+          text={STR.treeViewer.errorLoad}
+        />
       ) : (
         <IdeaDayCard idea={today.idea} notFound={today.notFound} onToArchive={scrollToArchive} />
       )}
@@ -313,9 +313,7 @@ function IdeasSection() {
         {archive.isLoading ? (
           <LoadingArea />
         ) : archive.isError ? (
-          <p role="alert" className="text-sm text-miss-text">
-            {STR.catalog.errorLoad}
-          </p>
+          <CatalogLoadError tab="ideas" onRetry={archive.refetch} back={false} />
         ) : archive.ideas.length === 0 ? (
           <p className="text-sm text-ink-2">{STR.catalog.empty}</p>
         ) : (
@@ -373,9 +371,7 @@ function GamesSection() {
       {list.isLoading ? (
         <LoadingArea />
       ) : list.isError ? (
-        <p role="alert" className="text-sm text-miss-text">
-          {STR.catalog.errorLoad}
-        </p>
+        <CatalogLoadError tab="games" onRetry={list.refetch} back={false} />
       ) : list.games.length === 0 ? (
         <p className="text-sm text-ink-2">{STR.catalog.empty}</p>
       ) : (

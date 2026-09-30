@@ -53,7 +53,15 @@ export function useCatalogIdeas() {
 
   const ideas = useMemo(() => limitIdeas(maxIdeas, query.data ?? []), [maxIdeas, query.data]);
 
-  return { ideas, isLoading: query.isLoading, isError: query.isError };
+  return {
+    ideas,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    
+    refetch: () => {
+      void query.refetch();
+    },
+  };
 }
 
 

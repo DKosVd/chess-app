@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { LoadingArea } from '@/components/ui/loader';
@@ -11,7 +11,7 @@ import { independentPercent, solvedPercent } from './weekly-metrics';
 
 
 export function WeeklyCard({ userId, toStats = true }: { userId?: string; toStats?: boolean }) {
-  const { data, isLoading, isError } = useWeeklyReview(userId);
+  const { data, isLoading, isError, refetch } = useWeeklyReview(userId);
 
   const isEmpty = data !== undefined && data.positionsAttempted === 0 && data.trainingDays === 0;
   const hasFigures = !isLoading && !isError && data !== undefined && !isEmpty;
@@ -37,9 +37,15 @@ export function WeeklyCard({ userId, toStats = true }: { userId?: string; toStat
         {isLoading ? (
           <LoadingArea />
         ) : isError || !data ? (
-          <p role="alert" className="text-sm text-miss-text">
-            {STR.weekly.error}
-          </p>
+          
+          <div className="flex flex-col items-start gap-3">
+            <p role="alert" className="text-sm text-miss-text">
+              {STR.weekly.error}
+            </p>
+            <Button variant="outline" size="sm" type="button" onClick={() => void refetch()}>
+              {STR.common.retry}
+            </Button>
+          </div>
         ) : isEmpty ? (
           <p className="text-sm text-ink-2">{STR.weekly.empty}</p>
         ) : (

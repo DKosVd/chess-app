@@ -10,6 +10,7 @@ import { pluralForm } from '@/lib/plural';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { QUEUE_PREVIEW } from './constants';
+import { StatsError } from './stats-error';
 import { shortDate } from './stats-utils';
 import { useLearningQueue, type LearningQueueRow } from './use-learning-queue';
 
@@ -84,7 +85,7 @@ function LearningQueueHeader() {
 
 
 function LearningQueueBody({ userId }: { userId?: string }) {
-  const { playNowCount, waitingCount, preview, total, isLoading, isError } =
+  const { playNowCount, waitingCount, preview, total, isLoading, isError, retry } =
     useLearningQueue(userId);
 
   if (isLoading) {
@@ -98,9 +99,7 @@ function LearningQueueBody({ userId }: { userId?: string }) {
   if (isError) {
     return (
       <CardContent>
-        <p role="alert" className="text-sm text-miss-text">
-          {STR.stats.errorLoad}
-        </p>
+        <StatsError onRetry={retry} />
       </CardContent>
     );
   }

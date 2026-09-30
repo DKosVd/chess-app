@@ -688,7 +688,12 @@ function FinishedPanel({
               </p>
               <div className="flex flex-wrap gap-x-8 gap-y-4">
                 <Figure value={correct} label={STR.session.summarySolved} size="lg" tone="good" />
-                <Figure value={errors} label={STR.challenge.errorsText} size="lg" tone="miss" />
+                <Figure
+                  value={errors}
+                  label={pluralForm(errors, STR.challenge.errorForms)}
+                  size="lg"
+                  tone="miss"
+                />
               </div>
               <Button type="button" variant="outline" size="sm" onClick={onRetry}>
                 {STR.common.retry}
@@ -703,14 +708,24 @@ function FinishedPanel({
               </p>
               <div className="flex flex-wrap gap-x-8 gap-y-4">
                 <Figure value={correct} label={STR.session.summarySolved} size="lg" tone="good" />
-                <Figure value={errors} label={STR.challenge.errorsText} size="lg" tone="miss" />
+                <Figure
+                  value={errors}
+                  label={pluralForm(errors, STR.challenge.errorForms)}
+                  size="lg"
+                  tone="miss"
+                />
               </div>
             </div>
           ) : (
             <>
               <div className="flex flex-wrap gap-x-8 gap-y-4">
                 <Figure value={correct} label={STR.session.summarySolved} size="lg" tone="good" />
-                <Figure value={errors} label={STR.challenge.errorsText} size="lg" tone="miss" />
+                <Figure
+                  value={errors}
+                  label={pluralForm(errors, STR.challenge.errorForms)}
+                  size="lg"
+                  tone="miss"
+                />
                 
                 {typeof timeSpentSeconds === 'number' && (
                   <Figure
