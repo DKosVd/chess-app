@@ -29,7 +29,11 @@ describe('Статистика: утилиты', () => {
     expect(shortDate('2026-09-14')).toBe('14.09');
     expect(shortDate('2026-09-04')).toBe('04.09');
     
-    expect(shortDate('2026-99-99')).toBe('99-99');
-    expect(shortDate('мусор')).toBe('');
+    
+    expect(shortDate('2026-01-01')).toBe('01.01');
+    
+    expect(shortDate('2026-99-99')).toBe('99.99');
+    
+    expect(shortDate('мусор')).toBe('мусор');
   });
 });

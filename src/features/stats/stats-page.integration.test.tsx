@@ -90,8 +90,10 @@ describe('Статистика: показатели', () => {
     expect(metric(STR.stats.labels.positions30)).toBe('34');
     expect(metric(STR.stats.labels.mastered)).toBe('12');
     
-    const chart = screen.getByRole('img', { name: STR.stats.chartAria });
-    expect(within(chart).getByText('1500')).toBeInTheDocument();
+    
+    const chart = screen.getByRole('group', { name: STR.stats.chartAria });
+    expect(chart.querySelector('path.text-accent-text')).not.toBeNull();
+    expect(within(chart).getAllByText('1500').length).toBeGreaterThan(0);
   });
 
   it('пока прогресс грузится, видно ожидание, а не формы блоков', async () => {
@@ -129,7 +131,7 @@ describe('Статистика: показатели', () => {
 
     
     expect(await screen.findByText(STR.stats.ratingEmpty)).toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: STR.stats.chartAria })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: STR.stats.chartAria })).not.toBeInTheDocument();
   });
 
   it('сбой прогресса объясняется, а не показывает нули', async () => {

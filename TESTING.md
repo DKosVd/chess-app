@@ -60,7 +60,9 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `features/stats/stats-utils.ts` | локальные даты статистики: понедельник недели, короткая дата |
 | `features/stats/weekly-metrics.ts` | доли недельных попыток: «решено верно» (сам + с ошибкой + с подсказкой) и «решено самостоятельно» (`independent`), потолок 100 % и пол 0 % при спорящих счётчиках, пустая неделя без деления на ноль |
 | `features/stats/learning-queue.ts` | очередь повторения из `/progress`: разделение по `playNow` (сервер), порядок разбора `ошибки → подсказки → id`, «не далась» = ошибки + подсказки, пустая очередь — не сбой |
-| `features/stats/rating-chart.tsx` | геометрия графика рейтинга: точки из истории, масштаб без деления на ноль |
+| `features/stats/chart-geometry.ts` | геометрия линии рейтинга: масштаб с запасом без деления на ноль, подписи оси — реальные min/mid/max, шаг по X, поиск ближайшей точки с зажимом по краям |
+| `features/stats/rating-chart.tsx` | график рейтинга: точки из истории (без рейтинга — пропуск), линия только от двух точек, точка отвечает на наведение и стрелки плашкой «день, рейтинг, шаг» |
+| `lib/rating-delta.ts` | знак и запись шага рейтинга: рост `good`, падение `miss`, ноль и «шага нет» — тихий тон, знак минус — типографский |
 | `features/engine/use-engine-analysis.ts` | анализ по смене FEN: статусы (idle/loading/ready/unsupported/error) и отмена прежнего поиска |
 | `features/profile/profile-store.ts` | снимок профиля: зеркала подтверждённых сервером изменений (тир, настройки, вложенный `puzzles`, оси), без профиля — no-op |
 | `features/profile/constants.ts` | выбор отслеживаемых тем: включение/выключение, порядок сида, предел 12 (сверх — отказ), чужой id отброшен |
@@ -233,7 +235,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Доступ по тирам | `src/features/access/FEATURE.md` | `access.test.ts`, `access-matrix.test.ts`, `use-access.test.tsx`, `access-discipline.test.ts` + `access-nav.integration.test.tsx` |
 | Сессия тренировки | `src/features/session/FEATURE.md` | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
 | План на день и тема дня | `src/features/plan/FEATURE.md` | `use-theme-tasks.test.ts` (ядро) + `theme-page.integration.test.tsx` |
-| Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `weekly-metrics.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
+| Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `weekly-metrics.test.ts`, `chart-geometry.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
 | Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
 | Профиль сессии | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро) |
 | Доска (общий модуль) | `board-engine.md` | `chess-utils.test.ts`, `use-chess-game.test.tsx`, `use-board-input.test.tsx`, `use-board-marks.test.tsx`, `promotion-picker.test.tsx`, `board-props.integration.test.tsx` + режимы поверх: `session-solve.integration.test.tsx`, `drills-run.integration.test.tsx`, `review-flow.integration.test.tsx`, `challenge-run.integration.test.tsx`, `move-trainer.integration.test.tsx` |

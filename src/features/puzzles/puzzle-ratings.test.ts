@@ -110,11 +110,9 @@ describe('Пазлы: изменение рейтинга', () => {
     expect(ratingChangeOf(undefined, 12)).toBeNull();
   });
 
-  it('тон шага — по знаку, ноль не «успех»', () => {
+  it('тон шага берётся из общего правила (знак и ноль — в `lib/rating-delta`)', () => {
     
     expect(ratingDeltaSign(12)).toBe('good');
     expect(ratingDeltaSign(-8)).toBe('miss');
-    expect(ratingDeltaSign(0)).toBe('flat');
-    expect(ratingDeltaSign(null)).toBe('flat');
   });
 });

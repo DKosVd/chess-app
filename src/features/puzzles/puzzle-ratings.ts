@@ -72,10 +72,4 @@ export function ratingChangeOf(
 }
 
 
-export type RatingDeltaSign = 'good' | 'miss' | 'flat';
-
-
-export function ratingDeltaSign(delta: number | null | undefined): RatingDeltaSign {
-  if (delta == null || delta === 0) return 'flat';
-  return delta > 0 ? 'good' : 'miss';
-}
+export { ratingDeltaSign, type RatingDeltaSign } from '@/lib/rating-delta';

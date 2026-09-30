@@ -99,7 +99,8 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
             {categories.map((c) => (
               <div key={c.category} className="flex flex-col gap-1.5">
                 <p className="text-sm font-medium text-ink">{labels[c.category] ?? c.category}</p>
-                <RatingChart points={ratingPointsFrom(c.history)} />
+                
+                <RatingChart points={ratingPointsFrom(c.history)} hint={false} />
               </div>
             ))}
           </div>
