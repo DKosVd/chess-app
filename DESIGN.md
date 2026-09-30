@@ -832,6 +832,23 @@ Inter/Manrope, но разрешает не менять типографику 
 | `≤ 1.50` | ошибка | `miss` |
 | `> 1.50` | грубая ошибка | `miss` |
 
+## Слои UI-кода
+
+Как устроен фронтенд по слоям (`design-new.md` §25: «требования к организации
+UI-кода»). Правило одно: **страница не знает чисел** — цвет, размер и отступ
+приходят из токенов, а сборка идёт из примитивов.
+
+| Слой | Где | Что там |
+|---|---|---|
+| Токены | `src/styles/tokens.css` (+ `tokens.test.ts`) | Роли темы: слои, чернила, акцент, вердикты, серии. Компоненты ссылаются на роль, а не на hex |
+| Примитивы (UI-kit) | `src/components/ui/` | `Button`, `Badge`, `Card`, `Input`, `Textarea`, `Select`, `Segmented` (табы), `Switch` (тумблер), `Slider`, `Meter` (прогресс), `Tooltip`, `Dialog` (модальный слой), `ContextMenu`, `Figure`, `Loader`/`LoadingArea`, `Pager`, `ListRow`, `PageHeader`, `SectionHead` |
+| Доменные компоненты | `src/features/*` | `BoardLayout` + `InteractiveBoard` (оболочка доски), `MoveList` + `GameHistoryNav` (ходы и перемотка), `EnginePanel` (движок), `formatEval`/`EvalBar` (оценка), `ReviewPositionCard`/`CourseCard`/`ThemeTaskCard` (карточки), `Figure` в карточках статистики, `ChallengeProgress` (состояние прогона) |
+| Экраны | `src/pages/` | Тонкая сборка: статичная шапка (`XxxHeader`) + реактивное тело (`XxxBody`), логика — в `useXxx` |
+
+Ожидание (skeleton) как примитив **отсутствует осознанно** — вместо форм ожидания
+работает `Loader` (`PRODUCT.md`, Фаза 7). Новый примитив добавляем, только если его
+нельзя собрать из существующих без копии разметки.
+
 ## Do's and Don'ts
 
 ### Do
