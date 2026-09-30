@@ -77,7 +77,7 @@ function PuzzlesBody() {
   if (!access.canAccess('puzzles')) return null;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
         <PuzzleMetrics rating={rating} games={games} />
         <PuzzleAnglePicker rating={rating} tags={tags} />
@@ -94,7 +94,7 @@ function PuzzlesBody() {
 
 export function PuzzlesBlock() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       <PuzzlesHeader />
       <PuzzlesBody />
     </div>

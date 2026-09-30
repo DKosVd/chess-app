@@ -1,7 +1,17 @@
 import type { PuzzleAngle } from '@/api/puzzles';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { BookOpen, Flag, Shuffle, Target, type LucideIcon } from 'lucide-react';
+import {
+  BookOpen,
+  Crown,
+  Flag,
+  Flame,
+  Shuffle,
+  Swords,
+  Target,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react';
 
 
 const THEME_NAMES = new Map<string, string>(Object.entries(STR.puzzles.themeNames));
@@ -31,6 +41,57 @@ export const PUZZLE_GROUP_ICONS: Record<'theme' | 'opening', LucideIcon> = {
   theme: Target,
   opening: BookOpen,
 };
+
+
+export const PUZZLE_SECTION_ICONS: Record<'recommend' | 'frequent', LucideIcon> = {
+  recommend: TrendingUp,
+  frequent: Flame,
+};
+
+
+const MATE_THEMES =
+  /^(mateIn\d|backRankMate|smotheredMate|anastasiaMate|arabianMate|bodenMate|dovetailMate|hookMate|doubleBishopMate|damianoMate|grecoMate|killBoxMate|morphyMate|operaMate|pillsburryMate|vukovicMate)$/;
+
+
+const ENDGAME_THEMES = /endgame$/i;
+
+
+const TACTIC_THEMES = new Set([
+  'fork',
+  'pin',
+  'skewer',
+  'discoveredAttack',
+  'doubleCheck',
+  'xRayAttack',
+  'hangingPiece',
+  'trappedPiece',
+  'capturingDefender',
+  'deflection',
+  'attraction',
+  'clearance',
+  'interference',
+  'overloadedPiece',
+  'sacrifice',
+  'promotion',
+  'underPromotion',
+  'quietMove',
+  'zugzwang',
+  'advancedPawn',
+  'enPassant',
+  'intermezzo',
+  'exposedKing',
+  'kingsideAttack',
+  'queensideAttack',
+  'attackingF2F7',
+]);
+
+
+export function themeIcon(token: string): LucideIcon {
+  if (MATE_THEMES.test(token)) return Crown;
+  if (ENDGAME_THEMES.test(token)) return Flag;
+  if (TACTIC_THEMES.has(token)) return Swords;
+  return Target;
+}
 
 
 export const PUZZLES_HUB_HREF = ROUTES.trainPuzzles;

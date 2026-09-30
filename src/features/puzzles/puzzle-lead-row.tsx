@@ -38,25 +38,30 @@ export function PuzzleLeadRow({
         >
           <Icon className="size-5" />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          
-          <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-            {label}
+        
+        <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+          <span className="flex min-w-0 flex-col gap-0.5 sm:flex-1">
+            
+            <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+              {label}
+            </span>
+            
+            {hint ? (
+              <span className="hidden truncate text-[13px] text-ink-3 sm:block">{hint}</span>
+            ) : null}
           </span>
-          
-          {hint ? (
-            <span className="hidden truncate text-[13px] text-ink-3 sm:block">{hint}</span>
+          {rating ? (
+            <span className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
+              <span className="figure text-[22px] leading-none font-semibold text-ink">
+                {rating}
+              </span>
+              
+              <span className="hidden text-[12px] text-ink-3 sm:block">
+                {STR.puzzles.cardRatingLabel}
+              </span>
+            </span>
           ) : null}
         </span>
-        {rating ? (
-          <span className="flex shrink-0 flex-col items-end gap-1">
-            <span className="figure text-[22px] leading-none font-semibold text-ink">{rating}</span>
-            
-            <span className="hidden text-[12px] text-ink-3 sm:block">
-              {STR.puzzles.cardRatingLabel}
-            </span>
-          </span>
-        ) : null}
         <ChevronRight
           aria-hidden="true"
           className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"

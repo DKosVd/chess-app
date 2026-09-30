@@ -17,6 +17,7 @@ import {
   openingLabel,
   poolKey,
   puzzleRunHref,
+  themeIcon,
   themeLabel,
 } from './constants';
 import { PuzzleListRow } from './puzzle-list-row';
@@ -70,11 +71,14 @@ function CatalogGroup({
   const Icon = PUZZLE_GROUP_ICONS[kind];
   return (
     <section className="flex flex-col gap-1">
-      <h2 className="flex items-center gap-2 pb-1 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-        <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-        {title}
-        <span className="figure text-[13px] font-normal text-ink-3">{entries.length}</span>
-      </h2>
+      <div className="flex items-center gap-2 pb-1">
+        <h2 className="flex items-center gap-2 text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+          <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+          {title}
+        </h2>
+        
+        <span className="figure text-[13px] text-ink-3">{entries.length}</span>
+      </div>
       <ul className="grid gap-x-8 sm:grid-cols-2">
         {entries.map((entry) => {
           const count = entry.count;
@@ -85,6 +89,8 @@ function CatalogGroup({
               key={poolKey({ kind, token: entry.key })}
               href={puzzleRunHref({ kind, token: entry.key })}
               label={nameOf(entry.key)}
+              
+              icon={kind === 'theme' ? themeIcon(entry.key) : Icon}
               metric={`${count} ${pluralForm(count, PUZZLE_TASK_FORMS)}`}
               note={row ? `${STR.puzzles.cardRatingLabel}: ${row.rating}` : undefined}
             />

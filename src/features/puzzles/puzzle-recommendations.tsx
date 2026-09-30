@@ -3,11 +3,14 @@ import { STR } from '@/ui/strings';
 import {
   PUZZLE_GAME_FORMS,
   PUZZLE_RECOMMENDATIONS_TITLE_ID,
+  PUZZLE_SECTION_ICONS,
   formatRatingDelta,
   puzzleRunHref,
+  themeIcon,
   themeLabel,
 } from './constants';
 import { PuzzleListRow } from './puzzle-list-row';
+import { PuzzleSectionHeader } from './puzzle-section-header';
 import { useWeakThemes } from './use-weak-themes';
 
 
@@ -15,15 +18,12 @@ import { useWeakThemes } from './use-weak-themes';
 
 function PuzzleRecommendationsHeader() {
   return (
-    <div className="flex flex-col gap-1">
-      <h2
-        id={PUZZLE_RECOMMENDATIONS_TITLE_ID}
-        className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink"
-      >
-        {STR.puzzles.recommendTitle}
-      </h2>
-      <p className="max-w-[68ch] text-[13px] text-ink-3">{STR.puzzles.recommendLead}</p>
-    </div>
+    <PuzzleSectionHeader
+      id={PUZZLE_RECOMMENDATIONS_TITLE_ID}
+      icon={PUZZLE_SECTION_ICONS.recommend}
+      title={STR.puzzles.recommendTitle}
+      lead={STR.puzzles.recommendLead}
+    />
   );
 }
 
@@ -36,7 +36,7 @@ function PuzzleRecommendationsBody() {
   return (
     <section
       aria-labelledby={PUZZLE_RECOMMENDATIONS_TITLE_ID}
-      className="flex flex-col gap-3 border-t border-border pt-4"
+      className="flex flex-col gap-4 border-t border-border pt-6"
     >
       <PuzzleRecommendationsHeader />
       <ul className="flex flex-col divide-y divide-border">
@@ -45,6 +45,7 @@ function PuzzleRecommendationsBody() {
             key={row.tag}
             href={puzzleRunHref({ kind: 'theme', token: row.tag })}
             label={themeLabel(row.tag)}
+            icon={themeIcon(row.tag)}
             metric={`${STR.puzzles.cardRatingLabel}: ${row.rating}`}
             
             note={`${formatRatingDelta(-row.deficit)} ${STR.puzzles.deficitNote} · ${row.games} ${pluralForm(row.games, PUZZLE_GAME_FORMS)}`}

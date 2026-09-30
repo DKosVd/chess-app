@@ -7,11 +7,14 @@ import { STR } from '@/ui/strings';
 import {
   PUZZLES_CATALOG_HREF,
   PUZZLE_FREQUENT_TITLE_ID,
+  PUZZLE_SECTION_ICONS,
   PUZZLE_TASK_FORMS,
   puzzleRunHref,
+  themeIcon,
   themeLabel,
 } from './constants';
 import { PuzzleListRow } from './puzzle-list-row';
+import { PuzzleSectionHeader } from './puzzle-section-header';
 import { categoryRatingOf } from './puzzle-ratings';
 import { useFrequentThemes } from './use-frequent-themes';
 import { usePuzzleStats } from './use-puzzle-stats';
@@ -21,15 +24,12 @@ import { usePuzzleStats } from './use-puzzle-stats';
 
 function PuzzleCatalogTeaserHeader() {
   return (
-    <div className="flex flex-col gap-1">
-      <h2
-        id={PUZZLE_FREQUENT_TITLE_ID}
-        className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink"
-      >
-        {STR.puzzles.frequentTitle}
-      </h2>
-      <p className="max-w-[68ch] text-[13px] text-ink-3">{STR.puzzles.frequentLead}</p>
-    </div>
+    <PuzzleSectionHeader
+      id={PUZZLE_FREQUENT_TITLE_ID}
+      icon={PUZZLE_SECTION_ICONS.frequent}
+      title={STR.puzzles.frequentTitle}
+      lead={STR.puzzles.frequentLead}
+    />
   );
 }
 
@@ -77,6 +77,7 @@ function PuzzleCatalogTeaserBody() {
               key={entry.key}
               href={puzzleRunHref({ kind: 'theme', token: entry.key })}
               label={themeLabel(entry.key)}
+              icon={themeIcon(entry.key)}
               metric={`${count} ${pluralForm(count, PUZZLE_TASK_FORMS)}`}
               note={row ? `${STR.puzzles.cardRatingLabel}: ${row.rating}` : undefined}
             />
@@ -99,7 +100,7 @@ export function PuzzleCatalogTeaser() {
   return (
     <section
       aria-labelledby={PUZZLE_FREQUENT_TITLE_ID}
-      className="flex flex-col gap-3 border-t border-border pt-4"
+      className="flex flex-col gap-4 border-t border-border pt-6"
     >
       <PuzzleCatalogTeaserHeader />
       <PuzzleCatalogTeaserBody />

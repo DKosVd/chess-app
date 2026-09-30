@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { BookOpen, Crown, Flag, Flame, Swords, Target, TrendingUp } from 'lucide-react';
 import {
   PUZZLE_ANGLES,
+  PUZZLE_GROUP_ICONS,
+  PUZZLE_SECTION_ICONS,
   formatRatingDelta,
   openingLabel,
   parsePuzzleAngle,
@@ -9,6 +12,7 @@ import {
   poolLabel,
   poolRequest,
   puzzleRunHref,
+  themeIcon,
   themeLabel,
 } from './constants';
 
@@ -127,5 +131,36 @@ describe('Константы блока пазлов', () => {
     expect(formatRatingDelta(0)).toBe('0');
     expect(formatRatingDelta(null)).toBe('0');
     expect(formatRatingDelta(undefined)).toBe('0');
+  });
+
+  it('знак строки зависит от категории темы: мат, тактика, окончание', () => {
+    
+    expect(themeIcon('mateIn2')).toBe(Crown);
+    expect(themeIcon('backRankMate')).toBe(Crown);
+    expect(themeIcon('fork')).toBe(Swords);
+    expect(themeIcon('sacrifice')).toBe(Swords);
+    
+    expect(themeIcon('promotion')).toBe(Swords);
+    expect(themeIcon('zugzwang')).toBe(Swords);
+    expect(themeIcon('kingsideAttack')).toBe(Swords);
+    expect(themeIcon('pawnEndgame')).toBe(Flag);
+  });
+
+  it('фаза или класс партии получает нейтральный знак, а не пустоту', () => {
+    
+    
+    
+    expect(themeIcon('middlegame')).toBe(Target);
+    expect(themeIcon('unknownTheme')).toBe(Target);
+    expect(themeIcon('')).toBe(Target);
+  });
+
+  it('иконки секций и групп не пересекаются между собой', () => {
+    
+    expect(PUZZLE_SECTION_ICONS.recommend).toBe(TrendingUp);
+    expect(PUZZLE_SECTION_ICONS.frequent).toBe(Flame);
+    expect(PUZZLE_GROUP_ICONS.theme).toBe(Target);
+    expect(PUZZLE_GROUP_ICONS.opening).toBe(BookOpen);
+    expect(PUZZLE_SECTION_ICONS.recommend).not.toBe(PUZZLE_SECTION_ICONS.frequent);
   });
 });

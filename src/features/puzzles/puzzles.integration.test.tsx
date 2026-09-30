@@ -119,16 +119,25 @@ describe('Пазлы: хаб тренинг-рума', () => {
     );
   });
 
-  it('угловой вход узнаётся иконкой вида — той же, что на витрине дриллов', async () => {
+  it('иконка различает уровни: у входа — вид тренировки, у строки — категория темы', async () => {
     
     await renderApp(ROUTES.trainPuzzles);
     await screen.findByText(STR.puzzles.lead);
 
     
     
-    
     expect(angleLink(MIX).querySelector('svg')).not.toBeNull();
     expect(angleLink(ENDGAME).querySelector('svg')).not.toBeNull();
+
+    
+    
+    const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
+    const mateRow = within(frequent).getByRole('link', { name: /^Мат по последней горизонтали,/ });
+    expect(mateRow.querySelector('svg')?.classList.contains('lucide-crown')).toBe(true);
+
+    const advice = await screen.findByRole('region', { name: STR.puzzles.recommendTitle });
+    const forkRow = within(advice).getByRole('link', { name: /^Вилка,/ });
+    expect(forkRow.querySelector('svg')?.classList.contains('lucide-swords')).toBe(true);
   });
 
   it('уровни страницы различаются плотностью: вход выше, строки списка ниже', async () => {
@@ -144,6 +153,17 @@ describe('Пазлы: хаб тренинг-рума', () => {
     const themeRow = within(frequent).getAllByRole('link')[0];
     expect(themeRow.className).toContain('min-h-14');
     expect(angleLink(MIX).className).not.toContain('min-h-14');
+
+    
+    
+    expect(within(frequent).getByRole('heading', { level: 2 }).className).toContain('text-[22px]');
+    expect(themeRow.querySelector('span.text-sm')?.className).toContain('text-sm');
+
+    
+    
+    const nameAndRating = angleLink(MIX).querySelector('span.flex-1');
+    expect(nameAndRating?.className).toContain('flex-col');
+    expect(nameAndRating?.className).toContain('sm:flex-row');
   });
 
   it('совет хаба — темы с отставанием, по порядку, и без тем без истории', async () => {
@@ -258,12 +278,15 @@ describe('Пазлы: каталог тем и дебютов', () => {
     ).toBeInTheDocument();
     
     
-    const themesHeading = await screen.findByRole('heading', { level: 2, name: /^Темы/ });
+    const themesHeading = await screen.findByRole('heading', { level: 2, name: 'Темы' });
     expect(themesHeading.querySelector('svg')).not.toBeNull();
-    expect(themesHeading).toHaveTextContent(String(puzzleCatalog().themes.length));
-    expect(screen.getByRole('heading', { level: 2, name: /^Дебюты/ })).toBeInTheDocument();
+    expect(themesHeading).not.toHaveTextContent(String(puzzleCatalog().themes.length));
     expect(
-      screen.getByRole('heading', { level: 2, name: /^Дебюты/ }).querySelector('svg'),
+      screen.getByRole('heading', { level: 2, name: 'Темы' }).parentElement?.textContent,
+    ).toContain(String(puzzleCatalog().themes.length));
+    expect(screen.getByRole('heading', { level: 2, name: 'Дебюты' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Дебюты' }).querySelector('svg'),
     ).not.toBeNull();
 
     
