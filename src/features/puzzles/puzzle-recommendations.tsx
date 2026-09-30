@@ -1,14 +1,13 @@
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 import {
-  PUZZLE_CARD_GRID,
   PUZZLE_GAME_FORMS,
-  PUZZLE_GROUP_ICONS,
   PUZZLE_RECOMMENDATIONS_TITLE_ID,
+  formatRatingDelta,
   puzzleRunHref,
   themeLabel,
 } from './constants';
-import { PuzzleCard } from './puzzle-card';
+import { PuzzleListRow } from './puzzle-list-row';
 import { useWeakThemes } from './use-weak-themes';
 
 
@@ -40,15 +39,16 @@ function PuzzleRecommendationsBody() {
       className="flex flex-col gap-3 border-t border-border pt-4"
     >
       <PuzzleRecommendationsHeader />
-      <ul className={PUZZLE_CARD_GRID}>
+      <ul className="flex flex-col divide-y divide-border">
         {weak.map((row) => (
-          <PuzzleCard
+          <PuzzleListRow
             key={row.tag}
             href={puzzleRunHref({ kind: 'theme', token: row.tag })}
             label={themeLabel(row.tag)}
-            badge={`${row.games} ${pluralForm(row.games, PUZZLE_GAME_FORMS)}`}
-            rating={String(row.rating)}
-            icon={PUZZLE_GROUP_ICONS.theme}
+            metric={`${STR.puzzles.cardRatingLabel}: ${row.rating}`}
+            
+            note={`${formatRatingDelta(-row.deficit)} ${STR.puzzles.deficitNote} · ${row.games} ${pluralForm(row.games, PUZZLE_GAME_FORMS)}`}
+            tone="miss"
           />
         ))}
       </ul>

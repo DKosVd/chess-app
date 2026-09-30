@@ -52,9 +52,6 @@ export const PUZZLE_CATALOG_SEARCH_ID = 'puzzles-catalog-search';
 export const PUZZLE_ANGLE_TAGS: Partial<Record<PuzzleAngle, string>> = { endgame: 'endgame' };
 
 
-export const PUZZLE_CARD_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3';
-
-
 export const PUZZLE_TASK_FORMS = {
   one: STR.puzzles.tasksOne,
   few: STR.puzzles.tasksFew,

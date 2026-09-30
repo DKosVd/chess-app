@@ -6,14 +6,12 @@ import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 import {
   PUZZLES_CATALOG_HREF,
-  PUZZLE_CARD_GRID,
   PUZZLE_FREQUENT_TITLE_ID,
-  PUZZLE_GROUP_ICONS,
   PUZZLE_TASK_FORMS,
   puzzleRunHref,
   themeLabel,
 } from './constants';
-import { PuzzleCard } from './puzzle-card';
+import { PuzzleListRow } from './puzzle-list-row';
 import { categoryRatingOf } from './puzzle-ratings';
 import { useFrequentThemes } from './use-frequent-themes';
 import { usePuzzleStats } from './use-puzzle-stats';
@@ -68,20 +66,19 @@ function PuzzleCatalogTeaserBody() {
   if (loading) return <LoadingArea />;
 
   return (
-    <div className="flex flex-col gap-3">
-      <ul className={PUZZLE_CARD_GRID}>
+    <div className="flex flex-col gap-4">
+      <ul className="grid gap-x-8 sm:grid-cols-2">
         {themes.map((entry) => {
           const count = entry.count;
           
           const row = categoryRatingOf(tags, 'theme', entry.key);
           return (
-            <PuzzleCard
+            <PuzzleListRow
               key={entry.key}
               href={puzzleRunHref({ kind: 'theme', token: entry.key })}
               label={themeLabel(entry.key)}
-              badge={`${count} ${pluralForm(count, PUZZLE_TASK_FORMS)}`}
-              rating={row ? String(row.rating) : null}
-              icon={PUZZLE_GROUP_ICONS.theme}
+              metric={`${count} ${pluralForm(count, PUZZLE_TASK_FORMS)}`}
+              note={row ? `${STR.puzzles.cardRatingLabel}: ${row.rating}` : undefined}
             />
           );
         })}

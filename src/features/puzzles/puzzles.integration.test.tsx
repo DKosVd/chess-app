@@ -9,7 +9,7 @@ import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { completePuzzle, puzzleCatalog } from '@/mocks/state/puzzles';
-import { puzzleRunHref } from './constants';
+import { formatRatingDelta, puzzleRunHref } from './constants';
 import { FREQUENT_THEMES_LIMIT, catalogSize } from './suggestions';
 
 
@@ -48,8 +48,8 @@ async function puzzleOnBoard(puzzleId: string): Promise<HTMLElement> {
 
 async function pickRating(expected: number) {
   await waitFor(() => {
-    const figure = screen.getByText(STR.puzzles.ratingLabel).closest('div');
-    expect(within(figure as HTMLElement).getByText(String(expected))).toBeInTheDocument();
+    const metrics = screen.getByText(STR.puzzles.ratingLabel).closest('p');
+    expect(within(metrics as HTMLElement).getByText(String(expected))).toBeInTheDocument();
   });
 }
 
@@ -109,8 +109,8 @@ describe('Пазлы: хаб тренинг-рума', () => {
     );
 
     
-    expect(angleLink(MIX)).toHaveTextContent(`${STR.puzzles.cardRatingLabel}: ${START_RATING}`);
-    expect(angleLink(ENDGAME)).toHaveTextContent(`${STR.puzzles.cardRatingLabel}: 2311`);
+    expect(angleLink(MIX)).toHaveAccessibleName(new RegExp(`Мой рейтинг: ${START_RATING}`));
+    expect(angleLink(ENDGAME)).toHaveAccessibleName(/Мой рейтинг: 2311/);
     
     expect(angleLink(MIX)).toHaveAccessibleName(
       new RegExp(
@@ -119,21 +119,31 @@ describe('Пазлы: хаб тренинг-рума', () => {
     );
   });
 
-  it('карточки витрины узнаются иконкой, а не пустой полосой', async () => {
+  it('угловой вход узнаётся иконкой вида — той же, что на витрине дриллов', async () => {
     
     await renderApp(ROUTES.trainPuzzles);
     await screen.findByText(STR.puzzles.lead);
 
     
     
+    
+    expect(angleLink(MIX).querySelector('svg')).not.toBeNull();
+    expect(angleLink(ENDGAME).querySelector('svg')).not.toBeNull();
+  });
+
+  it('уровни страницы различаются плотностью: вход выше, строки списка ниже', async () => {
+    
+    await renderApp(ROUTES.trainPuzzles);
+    await screen.findByText(STR.puzzles.lead);
     const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
-    const cards = [
-      angleLink(MIX),
-      within(frequent).getByRole('link', { name: /^Мат по последней горизонтали,/ }),
-    ];
-    for (const card of cards) {
-      expect(card.querySelector('svg')).not.toBeNull();
-    }
+
+    
+    
+    
+    expect(angleLink(MIX).className).toContain('min-h-20');
+    const themeRow = within(frequent).getAllByRole('link')[0];
+    expect(themeRow.className).toContain('min-h-14');
+    expect(angleLink(MIX).className).not.toContain('min-h-14');
   });
 
   it('совет хаба — темы с отставанием, по порядку, и без тем без истории', async () => {
@@ -152,9 +162,12 @@ describe('Пазлы: хаб тренинг-рума', () => {
       puzzleRunHref({ kind: 'theme', token: 'mateIn1' }),
     ]);
     
-    expect(within(advice).getAllByRole('link')[0]).toHaveAccessibleName(
-      'Вилка, 5 партий, Мой рейтинг: 1405',
+    
+    const first = within(advice).getAllByRole('link')[0];
+    expect(first).toHaveAccessibleName(
+      `Вилка, Мой рейтинг: 1405, ${formatRatingDelta(-95)} ${STR.puzzles.deficitNote} · 5 партий`,
     );
+    expect(first).toHaveTextContent(`${formatRatingDelta(-95)} ${STR.puzzles.deficitNote}`);
     
     expect(
       within(advice).queryByRole('link', { name: /^Мат по последней горизонтали/ }),
@@ -243,12 +256,15 @@ describe('Пазлы: каталог тем и дебютов', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: STR.puzzles.catalogTitle }),
     ).toBeInTheDocument();
+    
+    
+    const themesHeading = await screen.findByRole('heading', { level: 2, name: /^Темы/ });
+    expect(themesHeading.querySelector('svg')).not.toBeNull();
+    expect(themesHeading).toHaveTextContent(String(puzzleCatalog().themes.length));
+    expect(screen.getByRole('heading', { level: 2, name: /^Дебюты/ })).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { level: 2, name: STR.puzzles.motifsGroup }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 2, name: STR.puzzles.openingsGroup }),
-    ).toBeInTheDocument();
+      screen.getByRole('heading', { level: 2, name: /^Дебюты/ }).querySelector('svg'),
+    ).not.toBeNull();
 
     
     await user.type(screen.getByLabelText(STR.puzzles.motifsSearchLabel), 'мат в 1');
@@ -257,7 +273,7 @@ describe('Пазлы: каталог тем и дебютов', () => {
     
     expect(card).toHaveAccessibleName('Мат в 1, 412 задач, Мой рейтинг: 1470');
     
-    expect(screen.queryByRole('heading', { level: 2, name: STR.puzzles.openingsGroup })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 2, name: /^Дебюты/ })).toBeNull();
 
     
     await user.click(card);

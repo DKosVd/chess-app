@@ -10,7 +10,6 @@ import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 import {
   PUZZLES_HUB_HREF,
-  PUZZLE_CARD_GRID,
   PUZZLE_CATALOG_SEARCH_ID,
   PUZZLE_CATALOG_TITLE_ID,
   PUZZLE_GROUP_ICONS,
@@ -20,7 +19,7 @@ import {
   puzzleRunHref,
   themeLabel,
 } from './constants';
-import { PuzzleCard } from './puzzle-card';
+import { PuzzleListRow } from './puzzle-list-row';
 import { categoryRatingOf } from './puzzle-ratings';
 import { usePuzzleCatalog } from './use-puzzle-catalog';
 import { usePuzzleStats } from './use-puzzle-stats';
@@ -67,29 +66,32 @@ function CatalogGroup({
   nameOf: (token: string) => string;
 }) {
   if (entries.length === 0) return null;
+
+  const Icon = PUZZLE_GROUP_ICONS[kind];
   return (
-    <div className="flex flex-col gap-2">
-      <h2 className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+    <section className="flex flex-col gap-1">
+      <h2 className="flex items-center gap-2 pb-1 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+        <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
         {title}
+        <span className="figure text-[13px] font-normal text-ink-3">{entries.length}</span>
       </h2>
-      <ul className={PUZZLE_CARD_GRID}>
+      <ul className="grid gap-x-8 sm:grid-cols-2">
         {entries.map((entry) => {
           const count = entry.count;
           
           const row = categoryRatingOf(tags, kind, entry.key);
           return (
-            <PuzzleCard
+            <PuzzleListRow
               key={poolKey({ kind, token: entry.key })}
               href={puzzleRunHref({ kind, token: entry.key })}
               label={nameOf(entry.key)}
-              badge={`${count} ${pluralForm(count, PUZZLE_TASK_FORMS)}`}
-              rating={row ? String(row.rating) : null}
-              icon={PUZZLE_GROUP_ICONS[kind]}
+              metric={`${count} ${pluralForm(count, PUZZLE_TASK_FORMS)}`}
+              note={row ? `${STR.puzzles.cardRatingLabel}: ${row.rating}` : undefined}
             />
           );
         })}
       </ul>
-    </div>
+    </section>
   );
 }
 

@@ -1,11 +1,9 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Figure } from '@/components/ui/figure';
 import type { PuzzleTagRating } from '@/api/profile';
 import { useAccess } from '@/features/access/use-access';
 import { STR } from '@/ui/strings';
-import { PUZZLE_ANGLES, PUZZLE_ANGLE_ICONS, PUZZLE_CARD_GRID, puzzleRunHref } from './constants';
-import { PuzzleCard } from './puzzle-card';
+import { PUZZLE_ANGLES, PUZZLE_ANGLE_ICONS, puzzleRunHref } from './constants';
 import { PuzzleCatalogTeaser } from './puzzle-catalog-teaser';
+import { PuzzleLeadRow } from './puzzle-lead-row';
 import { PuzzleRecommendations } from './puzzle-recommendations';
 import { categoryRatingOf } from './puzzle-ratings';
 import { usePuzzleStats } from './use-puzzle-stats';
@@ -13,62 +11,60 @@ import { usePuzzleStats } from './use-puzzle-stats';
 
 function PuzzlesHeader() {
   return (
-    <CardHeader>
-      <CardTitle as="h1">{STR.puzzles.title}</CardTitle>
-      <CardDescription>{STR.puzzles.lead}</CardDescription>
-    </CardHeader>
+    <header className="flex flex-col gap-2">
+      <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+        {STR.puzzles.title}
+      </h1>
+      <p className="max-w-[68ch] text-sm text-ink-2">{STR.puzzles.lead}</p>
+    </header>
   );
 }
 
 
-function PuzzlePick({
+function PuzzleMetrics({ rating, games }: { rating: number | null; games: number }) {
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      <span className="figure text-[22px] leading-none font-semibold text-ink">
+        {rating ?? STR.puzzles.ratingUnknown}
+      </span>
+      <span className="text-[13px] text-ink-3">{STR.puzzles.ratingLabel}</span>
+      <span aria-hidden="true" className="text-[13px] text-ink-3">
+        ·
+      </span>
+      <span className="text-[13px] text-ink-3">
+        {STR.puzzles.gamesLabel}: <span className="tabular-nums text-ink-2">{games}</span>
+      </span>
+    </p>
+  );
+}
+
+
+function PuzzleAnglePicker({
   rating,
-  games,
   tags,
 }: {
   rating: number | null;
-  games: number;
   tags: readonly PuzzleTagRating[] | undefined;
 }) {
   return (
-    <div className="flex flex-col gap-5">
-      
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
-        <Figure
-          value={rating ?? STR.puzzles.ratingUnknown}
-          label={STR.puzzles.ratingLabel}
-          size="lg"
-        />
-        <p className="text-sm text-ink-2">
-          {STR.puzzles.gamesLabel}: <span className="tabular-nums text-ink">{games}</span>
-        </p>
-      </div>
-
-      <nav aria-label={STR.puzzles.angleLabel} className="flex flex-col gap-2">
-        <ul className={PUZZLE_CARD_GRID}>
-          {PUZZLE_ANGLES.map((angle) => {
-            const row = angle === 'mix' ? null : categoryRatingOf(tags, 'theme', angle);
-            const value = angle === 'mix' ? rating : (row?.rating ?? null);
-            return (
-              <PuzzleCard
-                key={angle}
-                href={puzzleRunHref(angle)}
-                label={STR.puzzles.angleLabels[angle]}
-                hint={STR.puzzles.angleHints[angle]}
-                rating={value != null ? String(value) : null}
-                icon={PUZZLE_ANGLE_ICONS[angle]}
-              />
-            );
-          })}
-        </ul>
-      </nav>
-
-      <p className="max-w-[68ch] text-sm text-ink-2">{STR.puzzles.pickHint}</p>
-
-      
-      <PuzzleRecommendations />
-      <PuzzleCatalogTeaser />
-    </div>
+    <nav aria-label={STR.puzzles.angleLabel}>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {PUZZLE_ANGLES.map((angle) => {
+          const row = angle === 'mix' ? null : categoryRatingOf(tags, 'theme', angle);
+          const value = angle === 'mix' ? rating : (row?.rating ?? null);
+          return (
+            <PuzzleLeadRow
+              key={angle}
+              href={puzzleRunHref(angle)}
+              label={STR.puzzles.angleLabels[angle]}
+              hint={STR.puzzles.angleHints[angle]}
+              rating={value != null ? String(value) : null}
+              icon={PUZZLE_ANGLE_ICONS[angle]}
+            />
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -80,17 +76,27 @@ function PuzzlesBody() {
   
   if (!access.canAccess('puzzles')) return null;
 
-  return <PuzzlePick rating={rating} games={games} tags={tags} />;
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4">
+        <PuzzleMetrics rating={rating} games={games} />
+        <PuzzleAnglePicker rating={rating} tags={tags} />
+        <p className="max-w-[68ch] text-[13px] text-ink-3">{STR.puzzles.pickHint}</p>
+      </div>
+
+      
+      <PuzzleRecommendations />
+      <PuzzleCatalogTeaser />
+    </div>
+  );
 }
 
 
 export function PuzzlesBlock() {
   return (
-    <Card>
+    <div className="flex flex-col gap-8">
       <PuzzlesHeader />
-      <CardContent>
-        <PuzzlesBody />
-      </CardContent>
-    </Card>
+      <PuzzlesBody />
+    </div>
   );
 }

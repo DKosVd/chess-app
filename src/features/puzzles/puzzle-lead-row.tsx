@@ -1,0 +1,67 @@
+import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { Link } from 'wouter';
+import { STR } from '@/ui/strings';
+
+
+export function PuzzleLeadRow({
+  href,
+  label,
+  hint,
+  rating,
+  icon: Icon,
+}: {
+  href: string;
+  
+  label: string;
+  
+  hint?: string;
+  
+  rating?: string | null;
+  icon: LucideIcon;
+}) {
+  return (
+    <li className="min-w-0">
+      <Link
+        href={href}
+        aria-label={[
+          label,
+          rating ? `${STR.puzzles.cardRatingLabel}: ${rating}` : null,
+          hint?.replace(/\.$/, ''),
+        ]
+          .filter(Boolean)
+          .join(', ')}
+        className="group flex min-h-20 items-center gap-4 rounded-xl border border-border bg-surface px-4 py-3.5 transition-colors hover:border-border-strong hover:bg-surface-2"
+      >
+        <span
+          aria-hidden="true"
+          className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-2 text-ink-2"
+        >
+          <Icon className="size-5" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          
+          <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+            {label}
+          </span>
+          
+          {hint ? (
+            <span className="hidden truncate text-[13px] text-ink-3 sm:block">{hint}</span>
+          ) : null}
+        </span>
+        {rating ? (
+          <span className="flex shrink-0 flex-col items-end gap-1">
+            <span className="figure text-[22px] leading-none font-semibold text-ink">{rating}</span>
+            
+            <span className="hidden text-[12px] text-ink-3 sm:block">
+              {STR.puzzles.cardRatingLabel}
+            </span>
+          </span>
+        ) : null}
+        <ChevronRight
+          aria-hidden="true"
+          className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
+        />
+      </Link>
+    </li>
+  );
+}
