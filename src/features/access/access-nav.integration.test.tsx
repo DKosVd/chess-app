@@ -239,6 +239,9 @@ describe('Доступ по тирам: мягкий гейт на действ�
     await userEvent.click(screen.getByRole('button', { name: STR.access.paidGateClose }));
     expect(screen.queryByText(STR.access.paidGateTitle)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: new RegExp(STR.challenge.start) })).toBeEnabled();
+    
+    
+    expect(document.querySelector('div[aria-hidden="true"]')).toBeNull();
 
     
     await userEvent.click(screen.getByRole('button', { name: new RegExp(STR.challenge.start) }));

@@ -11,23 +11,42 @@ export interface DialogProps {
 
 export function Dialog({ open, onOpenChange, children }: DialogProps) {
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      {children}
-    </DialogPrimitive.Root>
+    <DialogOpenContext.Provider value={open}>
+      <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+        {children}
+      </DialogPrimitive.Root>
+    </DialogOpenContext.Provider>
   );
 }
 
 
-export function DialogContent({
+const DialogOpenContext = React.createContext(true);
+
+export interface DialogContentProps {
+  
+  overlay?: 'full' | 'soft';
+  
+  layer?: 'in-surface' | 'viewport';
+  className?: string;
+  children: React.ReactNode;
+}
+
+
+export function DialogContent(props: DialogContentProps) {
+  
+  
+  return React.useContext(DialogOpenContext) ? <DialogLayer {...props} /> : null;
+}
+
+
+function DialogLayer({
   className,
   children,
   overlay = 'full',
-}: {
-  
-  overlay?: 'full' | 'soft';
-  className?: string;
-  children: React.ReactNode;
-}) {
+  layer = 'in-surface',
+}: DialogContentProps) {
+  const layerClass = layer === 'viewport' ? 'fixed inset-0 z-50' : 'absolute inset-0 z-10';
+
   return (
     <>
       
@@ -35,13 +54,19 @@ export function DialogContent({
         <div
           aria-hidden="true"
           className={cn(
-            'pointer-events-auto absolute inset-0 z-10',
+            'pointer-events-auto',
+            layerClass,
             overlay === 'soft' ? 'bg-overlay-soft' : 'bg-overlay',
           )}
         />
       </DialogPrimitive.Close>
       
-      <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center p-2">
+      <div
+        className={cn(
+          'pointer-events-none grid place-items-center p-2',
+          layer === 'viewport' ? 'fixed inset-0 z-50 overflow-y-auto' : 'absolute inset-0 z-10',
+        )}
+      >
         <DialogPrimitive.Content
           
           

@@ -73,6 +73,18 @@ describe('Каркас: меню вместо шапки', () => {
     expect(screen.getByRole('link', { name: STR.auth.toRegister })).toBeInTheDocument();
   });
 
+  it('на входе ничего не перекрыто: закрытый слой тарифов не остаётся на экране', async () => {
+    
+    await renderApp(ROUTES.login, { as: null });
+    await screen.findByRole('heading', { level: 1, name: STR.auth.loginTitle });
+
+    
+    
+    expect(document.querySelector('div[aria-hidden="true"]')).toBeNull();
+    expect(screen.getByLabelText(STR.auth.emailLabel)).toBeEnabled();
+    expect(screen.getByLabelText(STR.auth.passwordLabel)).toBeEnabled();
+  });
+
   it('гостевой экран подписан продуктом и даёт выбрать тему', async () => {
     
     await renderApp(ROUTES.login, { as: null });

@@ -58,7 +58,12 @@ function PaidGateBody() {
 
   return (
     <Dialog open={feature !== null} onOpenChange={(next) => (next ? undefined : close())}>
-      <DialogContent overlay="soft" className="w-full max-w-sm items-stretch gap-4 p-5">
+      
+      <DialogContent
+        overlay="soft"
+        layer="viewport"
+        className="w-full max-w-sm items-stretch gap-4 p-5"
+      >
         <PaidGateHeader />
         <p className="text-center text-sm text-ink-2">{STR.access.paidGateText}</p>
         <ul className="flex flex-col gap-1.5 text-sm text-ink-2">

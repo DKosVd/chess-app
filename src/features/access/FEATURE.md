@@ -116,6 +116,7 @@
 | Матрица доступа по тирам: меню — полное оглавление (у FREE те же пункты, платные помечены `locked`), адрес платного раздела открыт всем | unit | `access-matrix.test.ts` |
 | Мягкий гейт: FREE на `/review` видит очередь, «Начать пересмотр» поднимает слой с путём к тарифам; на `/challenge` — интро, «Начать» ведёт к тарифам; доска не появилась | integration | `access-nav.integration.test.tsx` |
 | Слой закрывается отказом и `Esc` — поверхность снова доступна; у LITE и PRO слоя нет | integration | `access-nav.integration.test.tsx` |
+| Закрытый слой не остаётся в разметке (иначе его затемнение держало бы экран); на входе ничего не перекрыто | integration | `access-nav.integration.test.tsx`, `app-shell.integration.test.tsx` |
 | Пункты меню закрытых разделов помечены знаком и словами «по подписке», открытые — нет | integration | `access-nav.integration.test.tsx` |
 | Сравнение тира вне `features/access` запрещено (греп) | unit | `access-discipline.test.ts` |
 | Бейдж меню: стоит только у пункта с ожидающим действием, у остальных чисел нет; имя пункта остаётся названием раздела | integration | `access-nav.integration.test.tsx` |

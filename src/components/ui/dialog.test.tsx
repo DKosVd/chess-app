@@ -107,4 +107,51 @@ describe('Модальный слой', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Выбор фигуры' })).toBeInTheDocument();
   });
+
+  it('слой поверх окна считается от окна, а не от поверхности под ним', () => {
+    
+    render(
+      <Dialog open onOpenChange={() => {}}>
+        <DialogContent layer="viewport">
+          <DialogTitle>Это в тарифе LITE</DialogTitle>
+          <button type="button">Выбрать подписку</button>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    
+    
+    const overlay = document.querySelector('div[aria-hidden="true"]') as HTMLElement;
+    expect(overlay.className).toContain('fixed');
+    expect(screen.getByRole('dialog').parentElement?.className).toContain('fixed');
+    
+    
+    expect(overlay.className).toContain('pointer-events-auto');
+  });
+
+  it('закрытый слой уходит из разметки: его затемнение не перекрывает поверхность', () => {
+    
+    const { rerender } = render(
+      <Dialog open onOpenChange={() => {}}>
+        <DialogContent layer="viewport">
+          <DialogTitle>Это в тарифе LITE</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(document.querySelector('div[aria-hidden="true"]')).not.toBeNull();
+
+    
+    rerender(
+      <Dialog open={false} onOpenChange={() => {}}>
+        <DialogContent layer="viewport">
+          <DialogTitle>Это в тарифе LITE</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    
+    
+    expect(document.querySelector('div[aria-hidden="true"]')).toBeNull();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });
