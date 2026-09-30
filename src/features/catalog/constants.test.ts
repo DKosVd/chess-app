@@ -3,6 +3,7 @@ import { ROUTES } from '@/routes';
 import {
   CATALOG_TABS,
   catalogTabHref,
+  courseIsLearned,
   gameHref,
   ideaHref,
   isCatalogId,
@@ -33,6 +34,17 @@ describe('Каталог: ссылки просмотра', () => {
   it('адрес каталога с табом ведёт на каталог с параметром', () => {
     expect(catalogTabHref('ideas')).toBe('/catalog?tab=ideas');
     expect(catalogTabHref('games')).toBe('/catalog?tab=games');
+  });
+});
+
+describe('Каталог: правило «изучен»', () => {
+  it('считает изученным только полный прогресс', () => {
+    
+    expect(courseIsLearned(0)).toBe(false);
+    expect(courseIsLearned(33)).toBe(false);
+    expect(courseIsLearned(99)).toBe(false);
+    expect(courseIsLearned(100)).toBe(true);
+    expect(courseIsLearned(120)).toBe(true);
   });
 });
 

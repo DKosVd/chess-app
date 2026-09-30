@@ -64,6 +64,11 @@ export function isCatalogId(value: string | undefined): value is string {
 }
 
 
+export function courseIsLearned(progressPercent: number): boolean {
+  return progressPercent >= 100;
+}
+
+
 export function courseKindLabel(kind: string): string {
   const labels = STR.catalog.kindLabels;
   return kind in labels ? labels[kind as keyof typeof labels] : kind;

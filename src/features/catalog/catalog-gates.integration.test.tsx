@@ -96,7 +96,7 @@ describe('Каталог: видимость по тиру', () => {
     await screen.findByText(freeCourses[0].title);
 
     
-    expect(screen.getAllByRole('link', { name: STR.catalog.card.open })).toHaveLength(
+    expect(screen.getAllByRole('link', { name: new RegExp(STR.catalog.card.open) })).toHaveLength(
       freeCourses.length,
     );
     for (const course of publishedCourses.filter((c) => c.premium)) {
@@ -113,7 +113,7 @@ describe('Каталог: видимость по тиру', () => {
     await screen.findByText(freeCourses[0].title);
 
     
-    expect(screen.getAllByRole('link', { name: STR.catalog.card.open })).toHaveLength(
+    expect(screen.getAllByRole('link', { name: new RegExp(STR.catalog.card.open) })).toHaveLength(
       publishedCourses.length,
     );
     if (premiumCourse) expect(screen.getByText(premiumCourse.title)).toBeInTheDocument();

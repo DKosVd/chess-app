@@ -1,4 +1,6 @@
+import { memo } from 'react';
 import { Link } from 'wouter';
+import { Check } from 'lucide-react';
 import { Segmented } from '@/components/ui/segmented';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -13,6 +15,7 @@ import { CoverImage } from '@/features/catalog/cover-image';
 import {
   courseColorLabel,
   courseHref,
+  courseIsLearned,
   courseKindLabel,
   COURSE_CARD_TEXT_BOX,
   COURSE_CARD_TITLE_BOX,
@@ -65,11 +68,13 @@ function CatalogTabBar({
 }
 
 
-function CourseCardItem({ course }: { course: CourseCard }) {
+const CourseCardItem = memo(function CourseCardItem({ course }: { course: CourseCard }) {
   const kindLabel = courseKindLabel(course.kind);
   const colorLabel = courseColorLabel(course.color);
   
-  const percent = Math.round(course.progressPercent);
+  
+  const percent = Math.min(100, Math.max(0, Math.floor(course.progressPercent)));
+  const learned = courseIsLearned(percent);
 
   return (
     <Card className="flex h-full flex-col overflow-hidden">
@@ -83,6 +88,12 @@ function CourseCardItem({ course }: { course: CourseCard }) {
             {kindLabel}
           </Badge>
           <span className="min-w-0 truncate text-[13px] text-ink-3">{colorLabel}</span>
+          
+          {course.premium ? (
+            <Badge variant="premium" size="sm" className="shrink-0">
+              {STR.catalog.card.premium}
+            </Badge>
+          ) : null}
         </div>
         <CardTitle className={cn('mt-2', COURSE_CARD_TITLE_BOX)}>{course.title}</CardTitle>
         <CardDescription className={COURSE_CARD_TEXT_BOX}>{course.description}</CardDescription>
@@ -95,12 +106,22 @@ function CourseCardItem({ course }: { course: CourseCard }) {
 
         
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] text-ink-2">{STR.catalog.card.trained}</span>
-          <Meter percent={percent} label={STR.catalog.card.trained} />
+          <span className="flex items-center gap-1.5 text-[13px] text-ink-2">
+            {learned ? (
+              <>
+                <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
+                <span className="text-good-text">{STR.catalog.card.learned}</span>
+              </>
+            ) : (
+              STR.catalog.card.trained
+            )}
+          </span>
+          {learned ? null : <Meter percent={percent} label={STR.catalog.card.progressAria} />}
         </div>
 
         <Link
           href={courseHref(course.id)}
+          aria-label={`${STR.catalog.card.open}: ${course.title}`}
           className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
         >
           {STR.catalog.card.open}
@@ -108,7 +129,7 @@ function CourseCardItem({ course }: { course: CourseCard }) {
       </CardContent>
     </Card>
   );
-}
+});
 
 
 function CoursesSection() {
@@ -135,17 +156,22 @@ function CoursesSection() {
       ) : courses.length === 0 ? (
         
         
-        <p className="max-w-xl text-sm text-ink-2">
-          {total > 0 ? STR.catalog.emptyPage : STR.catalog.empty}
-        </p>
+        
+        <div className="flex max-w-xl flex-col items-start gap-3">
+          <p className="text-sm text-ink-2">
+            {total > 0 ? STR.catalog.emptyPage : STR.catalog.empty}
+          </p>
+          {total > 0 ? (
+            <Link
+              href={ROUTES.billing}
+              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+            >
+              {STR.catalog.gateCta}
+            </Link>
+          ) : null}
+        </div>
       ) : (
-        <ul
-          aria-busy={isFetching}
-          className={cn(
-            'grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3',
-            isFetching && 'opacity-60',
-          )}
-        >
+        <ul aria-busy={isFetching} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course) => (
             <li key={course.id} className="min-w-0">
               <CourseCardItem course={course} />
@@ -153,6 +179,13 @@ function CoursesSection() {
           ))}
         </ul>
       )}
+
+      
+      {isFetching && !firstLoad ? (
+        <p role="status" className="text-[13px] text-ink-2">
+          {STR.catalog.updating}
+        </p>
+      ) : null}
 
       <Pager
         page={page}
@@ -374,7 +407,7 @@ function CatalogBody() {
             href={ROUTES.billing}
             className="ml-1 font-medium text-accent-text underline-offset-2 hover:underline"
           >
-            {STR.course.premiumGateCta}
+            {STR.catalog.gateCta}
           </Link>
         </p>
       ) : null}
