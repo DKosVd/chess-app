@@ -3,7 +3,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { MoveListToken } from '@/lib/move-tree';
+import { moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
+import { useBoardExtrasStore } from './board-extras-store';
 import { isSameMoveRow, MoveList, type MoveListMenu } from './move-list';
 
 
@@ -309,5 +311,36 @@ describe('Список ходов: сравнение строк', () => {
     
     expect(isSameMoveRow(row({ quality: band }), row({ quality: { ...band } }))).toBe(true);
     expect(isSameMoveRow(row({ quality: band }), row({ quality: better }))).toBe(false);
+  });
+});
+
+describe('Список ходов: значки оценки', () => {
+  const band: MoveQualityBand = { id: 'best', maxLossCp: 0, tone: 'success' };
+
+  it('по умолчанию значки видны: человек видит, как движок оценил ход', () => {
+    
+    useBoardExtrasStore.setState({ annotations: true });
+
+    
+    render(
+      <MoveList tokens={longTokens(2)} qualities={new Map([['n-1', band]])} onJump={() => {}} />,
+    );
+
+    
+    expect(screen.getByTitle(moveQualityLabel('best'))).toBeInTheDocument();
+  });
+
+  it('выключенные значки убирают пометки, не ломая список', () => {
+    
+    useBoardExtrasStore.setState({ annotations: false });
+
+    
+    render(
+      <MoveList tokens={longTokens(2)} qualities={new Map([['n-1', band]])} onJump={() => {}} />,
+    );
+
+    
+    expect(screen.getByRole('button', { name: 'Nf1' })).toBeInTheDocument();
+    expect(screen.queryByTitle(moveQualityLabel('best'))).not.toBeInTheDocument();
   });
 });

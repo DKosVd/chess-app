@@ -7,6 +7,7 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { useBoardInput } from '@/features/board/use-board-input';
+import { useBoardExtras } from '@/features/board/board-extras-store';
 import { useBoardSoundSetting } from '@/features/board/sound-store';
 import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/appearance';
 import {
@@ -174,6 +175,7 @@ function SettingsSaveStatus({ state }: { state: BoardSaveState }) {
 function SettingsBody() {
   const { prefs, setPrefs, saveState } = useBoardPrefs();
   const sound = useBoardSoundSetting();
+  const extras = useBoardExtras();
   const flip = useBoardFlip();
   const look = useBoardLook();
   
@@ -270,6 +272,21 @@ function SettingsBody() {
         hint={STR.settings.soundText}
         checked={sound.enabled}
         onChange={sound.setEnabled}
+      />
+
+      
+      <ToggleCard
+        title={STR.settings.arrowsTitle}
+        hint={STR.settings.arrowsText}
+        checked={extras.drawing}
+        onChange={extras.setDrawing}
+      />
+
+      <ToggleCard
+        title={STR.settings.annotationsTitle}
+        hint={STR.settings.annotationsText}
+        checked={extras.annotations}
+        onChange={extras.setAnnotations}
       />
 
       <p className="px-1 text-xs text-ink-2">{STR.settings.savedNote}</p>

@@ -18,6 +18,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { cn } from '@/lib/cn';
+import { useMoveAnnotations } from './board-extras-store';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { MoveListToken } from '@/lib/move-tree';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
@@ -91,6 +92,9 @@ function StepButton({
   
   const label = badge ? <span className="shrink-0 text-[11px] text-ink-3">{badge}</span> : null;
 
+  
+  const showQuality = useMoveAnnotations();
+
   const className = cn(
     
     'flex h-9 min-w-0 items-center gap-1 rounded px-1.5 text-left font-mono text-[13px] transition-colors',
@@ -107,7 +111,7 @@ function StepButton({
       <span className={className} title={token.san}>
         <span className="min-w-0 truncate">{token.san}</span>
         {label}
-        {quality ? <QualityBadge quality={quality} /> : null}
+        {showQuality && quality ? <QualityBadge quality={quality} /> : null}
       </span>
     );
   }
@@ -130,7 +134,7 @@ function StepButton({
       
       <span className="min-w-0 truncate">{token.san}</span>
       {label}
-      {quality ? <QualityBadge quality={quality} /> : null}
+      {showQuality && quality ? <QualityBadge quality={quality} /> : null}
     </button>
   );
 }

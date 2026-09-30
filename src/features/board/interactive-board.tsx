@@ -19,6 +19,7 @@ import {
 import { checkSquareStyle, mergeSquareStyles } from './board-marks';
 import { lastMoveSquareStyles, targetSquareStyles, type LastMove } from './move-targets';
 import { useBoardAnimation } from './use-board-animation';
+import { useBoardDrawing } from './board-extras-store';
 import { useBoardMarks } from './use-board-marks';
 import { useBoardSound } from './use-board-sound';
 import { useReducedMotion } from './use-reduced-motion';
@@ -100,7 +101,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   className,
 }: InteractiveBoardProps) {
   
-  const marks = useBoardMarks(fen);
+  const drawing = useBoardDrawing();
+  const marks = useBoardMarks(fen, drawing);
   
   
   useBoardSound(fen);
@@ -199,6 +201,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       arrows,
       arrowOptions: ARROW_OPTIONS,
       
+      
+      allowDrawingArrows: drawing,
+      
       dropSquareStyle: DROP_SQUARE_STYLE,
       
       draggingPieceStyle: DRAGGING_PIECE_STYLE,
@@ -229,7 +234,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         if (event.button !== 2) return;
         marks.rememberModifiers(event);
       },
-      onSquareRightClick: ({ square }) => marks.toggleMark(square),
+      
+      ...(drawing ? { onSquareRightClick: ({ square }) => marks.toggleMark(square) } : {}),
     }),
     [
       fen,
@@ -245,6 +251,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       look.pieces,
       onPieceDrop,
       onSquareClick,
+      drawing,
       animation.viaDrag,
       marks.clearMarks,
       marks.rememberModifiers,

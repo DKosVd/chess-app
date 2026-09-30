@@ -24,7 +24,7 @@ export interface BoardMarksState {
 }
 
 
-export function useBoardMarks(fen: string): BoardMarksState {
+export function useBoardMarks(fen: string, enabled = true): BoardMarksState {
   const [state, setState] = useState<{ fen: string; marks: BoardMarks }>({
     fen,
     marks: NO_MARKS,
@@ -36,7 +36,9 @@ export function useBoardMarks(fen: string): BoardMarksState {
   
   const roleRef = useRef<BoardMarkRole>('success');
 
-  const marks = state.fen === fen ? state.marks : NO_MARKS;
+  
+  
+  const marks = enabled && state.fen === fen ? state.marks : NO_MARKS;
 
   
   const styles = useMemo(

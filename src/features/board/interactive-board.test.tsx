@@ -1,5 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useBoardExtrasStore } from './board-extras-store';
 import {
   ARROW_COLORS,
   BOARD_ANIMATION_MS,
@@ -179,6 +180,23 @@ describe('Доска: рисование правой кнопкой', () => {
 
     
     expect(squareLayer('e4').style.boxShadow).not.toContain(ARROW_COLORS.primary);
+  });
+
+  it('выключенное рисование гасит и новые пометки, и уже поставленные', () => {
+    
+    useBoardExtrasStore.setState({ drawing: true });
+    render(<InteractiveBoard fen={START_FEN} />);
+    fireEvent.contextMenu(square('e4'));
+    expect(squareLayer('e4').style.boxShadow).toContain(ARROW_COLORS.success);
+
+    
+    act(() => useBoardExtrasStore.setState({ drawing: false }));
+
+    
+    expect(squareLayer('e4').style.boxShadow).not.toContain(ARROW_COLORS.success);
+    fireEvent.mouseDown(square('d5'), { button: 2 });
+    fireEvent.contextMenu(square('d5'));
+    expect(squareLayer('d5').style.boxShadow).not.toContain(ARROW_COLORS.success);
   });
 });
 
