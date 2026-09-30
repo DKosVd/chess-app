@@ -142,17 +142,10 @@
   h3 {
     text-wrap: balance;
   }
-}
 
-@layer utilities {
   
   .pad-nav-bar {
     padding-bottom: calc(var(--nav-bar-h) + env(safe-area-inset-bottom, 0px));
-  }
-
-  
-  .pad-safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   
@@ -169,6 +162,14 @@
     height: max(var(--hit-min), 100%);
     transform: translate(-50%, -50%);
   }
+}
+
+@layer utilities {
+  
+  .pad-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   
   .figure {
     font-variant-numeric: tabular-nums;

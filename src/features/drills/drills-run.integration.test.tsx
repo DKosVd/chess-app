@@ -386,7 +386,7 @@ describe('Дриллы: хаб', () => {
 });
 
 describe('Дриллы: экран вида', () => {
-  it('узнаётся по иконке вида и объясняет себя тремя шагами', async () => {
+  it('узнаётся по иконке вида и говорит правила зачёта', async () => {
     
     await renderApp(drillKindHref('INTUITION'));
 
@@ -397,21 +397,12 @@ describe('Дриллы: экран вида', () => {
       name: STR.drills.kinds.INTUITION,
     });
     expect(screen.getByText(STR.drills.kindSummary.INTUITION)).toBeInTheDocument();
-    expect(heading.closest('.items-start')?.querySelector('svg')).not.toBeNull();
+    expect(heading.closest('header')?.querySelector('svg')).not.toBeNull();
 
     
-    expect(
-      screen.getByRole('heading', { level: 2, name: STR.drills.howTitle }),
-    ).toBeInTheDocument();
-    for (const step of ['position', 'answer', 'review'] as const) {
-      expect(screen.getByText(STR.drills.howSteps[step])).toBeInTheDocument();
-      expect(screen.getByText(STR.drills.kindHow.INTUITION[step])).toBeInTheDocument();
-    }
-
-    
-    expect(screen.getByText(STR.drills.kindHow.INTUITION.verdict)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.kindRules.INTUITION.verdict)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.aboutTrain, { exact: false })).toBeInTheDocument();
-    expect(screen.getByText(STR.drills.kindHow.INTUITION.train)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.kindRules.INTUITION.train)).toBeInTheDocument();
 
     
     expect(screen.getByText(STR.drills.filterTitle)).toBeInTheDocument();

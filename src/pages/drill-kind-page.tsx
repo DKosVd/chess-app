@@ -1,5 +1,5 @@
 import { Link, useLocation, useRoute } from 'wouter';
-import { Check, Lightbulb, MoveUpRight, Target } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,13 +28,6 @@ import { useDrillSetup } from '@/features/drills/use-drill-setup';
 
 const FILTER_INPUT_ID = 'drill-filter';
 const FILTER_HINT_ID = 'drill-filter-hint';
-
-
-const HOW_STEP_ICONS = {
-  position: Target,
-  answer: MoveUpRight,
-  review: Lightbulb,
-} as const;
 
 
 function FilterChip({ text }: { text: string }) {
@@ -72,48 +65,20 @@ function DrillKindHeader({ kind }: { kind: DrillKind }) {
 }
 
 
-function DrillKindHow({ kind }: { kind: DrillKind }) {
-  const how = STR.drills.kindHow[kind];
-  const steps = [
-    { id: 'position', text: how.position },
-    { id: 'answer', text: how.answer },
-    { id: 'review', text: how.review },
-  ] as const;
+function DrillKindRules({ kind }: { kind: DrillKind }) {
+  const rules = STR.drills.kindRules[kind];
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-        {STR.drills.howTitle}
-      </h2>
-      
-      <ol className="grid gap-3 sm:grid-cols-3">
-        {steps.map((step) => {
-          const Icon = HOW_STEP_ICONS[step.id];
-          return (
-            <li
-              key={step.id}
-              className="flex flex-col gap-2 sm:rounded-lg sm:border sm:border-border sm:bg-surface sm:p-3.5"
-            >
-              <span className="flex items-center gap-2">
-                <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-                <span className="text-sm font-medium text-ink">{STR.drills.howSteps[step.id]}</span>
-              </span>
-              <span className="text-[13px] text-ink-2">{step.text}</span>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="flex flex-col gap-2 rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-ink-2">
-        <p className="flex items-start gap-2">
-          <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-3" />
-          <span>{how.verdict}</span>
-        </p>
-        <p className="pl-6">
-          <span className="font-medium text-ink">{STR.drills.aboutTrain}: </span>
-          {how.train}
-        </p>
-      </div>
-    </section>
+    <div className="flex flex-col gap-2 rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-ink-2">
+      <p className="flex items-start gap-2">
+        <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-3" />
+        <span>{rules.verdict}</span>
+      </p>
+      <p className="pl-6">
+        <span className="font-medium text-ink">{STR.drills.aboutTrain}: </span>
+        {rules.train}
+      </p>
+    </div>
   );
 }
 
@@ -317,7 +282,7 @@ export function DrillKindPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6 py-4 sm:py-6">
       <DrillKindHeader kind={kind} />
-      <DrillKindHow kind={kind} />
+      <DrillKindRules kind={kind} />
       <DrillKindSetup kind={kind} />
     </div>
   );
