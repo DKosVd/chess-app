@@ -24,6 +24,7 @@ import type { MoveListToken } from '@/lib/move-tree';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
 import { moveRows, type MoveRow, type MoveRowStep } from './move-rows';
+import { scrollTopForItem } from './move-list-scroll';
 
 
 
@@ -208,6 +209,7 @@ export const MoveList = memo(function MoveList({
 }: MoveListProps) {
   const itemsRef = useRef(new Map<string, HTMLButtonElement>());
   const boxRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
   
   const targetRef = useRef<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -225,17 +227,38 @@ export const MoveList = memo(function MoveList({
 
   
   
+  
+  
   useEffect(() => {
     if (!focus) return;
     const target = focus.nodeId ? itemsRef.current.get(focus.nodeId) : null;
-    (target ?? boxRef.current)?.focus();
+    (target ?? boxRef.current)?.focus({ preventScroll: true });
   }, [focus]);
 
   
   
+  
+  
+  
   useEffect(() => {
     if (!currentId) return;
-    itemsRef.current.get(currentId)?.scrollIntoView?.({ block: 'nearest' });
+    const list = listRef.current;
+    const item = itemsRef.current.get(currentId);
+    if (!list || !item) return;
+
+    const boxRect = list.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    const next = scrollTopForItem(
+      {
+        top: boxRect.top,
+        bottom: boxRect.bottom,
+        scrollTop: list.scrollTop,
+        scrollHeight: list.scrollHeight,
+        clientHeight: list.clientHeight,
+      },
+      { top: itemRect.top, bottom: itemRect.bottom },
+    );
+    if (next !== null) list.scrollTop = next;
   }, [currentId]);
 
   
@@ -312,6 +335,7 @@ export const MoveList = memo(function MoveList({
 
   const list = (
     <ol
+      ref={listRef}
       onClick={onJump ? handleClick : undefined}
       onContextMenuCapture={menu ? handleContextMenu : undefined}
       onPointerDown={menu ? handlePointerDown : undefined}

@@ -11,6 +11,7 @@ const COVERED_CORES = [
   'src/features/auth/auth-store.ts',
   'src/features/board/board-marks.ts',
   'src/features/board/board-size.ts',
+  'src/features/board/move-list-scroll.ts',
   'src/features/board/solution.ts',
   'src/features/board/sound-store.ts',
   'src/features/board/sound.ts',

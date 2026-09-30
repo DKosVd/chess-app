@@ -344,3 +344,58 @@ describe('Список ходов: значки оценки', () => {
     expect(screen.queryByTitle(moveQualityLabel('best'))).not.toBeInTheDocument();
   });
 });
+
+describe('Список ходов: прокрутка только списка', () => {
+  
+  it('смена показанного хода не трогает прокрутку страницы', () => {
+    
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    const list = (currentId: string) => (
+      <MoveList
+        tokens={longTokens(30)}
+        qualities={new Map()}
+        currentId={currentId}
+        onJump={() => {}}
+      />
+    );
+    const { rerender } = render(list('n-1'));
+
+    
+    rerender(list('n-30'));
+
+    
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    scrollIntoView.mockRestore();
+  });
+
+  it('ход ниже видимой части списка подтягивается прокруткой самого списка', () => {
+    
+    const { rerender } = render(
+      <MoveList tokens={longTokens(30)} qualities={new Map()} currentId="n-1" onJump={() => {}} />,
+    );
+    const list = screen.getByRole('list');
+    Object.defineProperty(list, 'scrollHeight', { value: 500, configurable: true });
+    Object.defineProperty(list, 'clientHeight', { value: 100, configurable: true });
+    const setScrollTop = vi.fn();
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue({ top: 100, bottom: 200 } as DOMRect);
+    vi.spyOn(rowOf('Nf30'), 'getBoundingClientRect').mockReturnValue({
+      top: 230,
+      bottom: 260,
+    } as DOMRect);
+    
+    
+    Object.defineProperty(list, 'scrollTop', {
+      get: () => 100,
+      set: setScrollTop,
+      configurable: true,
+    });
+
+    
+    rerender(
+      <MoveList tokens={longTokens(30)} qualities={new Map()} currentId="n-30" onJump={() => {}} />,
+    );
+
+    
+    expect(setScrollTop).toHaveBeenCalledWith(160);
+  });
+});
