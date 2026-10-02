@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { evaluatePosition } from '@/features/analysis/evaluate-position';
 import { isEngineSupported } from '@/features/engine/engine-client';
 import { analyzeReviewGame, type ReviewAnalysis } from './classify-game';
-import { DEFAULT_DEPTH, POSITION_BUDGET_MS, depthPolicy, type AnalysisDepth } from './depth';
+import { DEFAULT_DEPTH, depthPolicy, positionBudgetMs, type AnalysisDepth } from './depth';
 import type { ReviewGame } from './review-game';
 
 
@@ -21,6 +21,10 @@ export interface GameReviewRun {
   analysis: ReviewAnalysis | null;
   
   depth: AnalysisDepth;
+  
+  dropped: number;
+  
+  budgetMs: number;
   start: (depth: AnalysisDepth) => void;
   
   retry: () => void;
@@ -34,6 +38,8 @@ interface RunState {
   stopped: boolean;
   analysis: ReviewAnalysis | null;
   depth: AnalysisDepth;
+  dropped: number;
+  budgetMs: number;
 }
 
 export function useGameReviewRun(game: ReviewGame): GameReviewRun {
@@ -44,6 +50,8 @@ export function useGameReviewRun(game: ReviewGame): GameReviewRun {
     stopped: false,
     analysis: null,
     depth: DEFAULT_DEPTH,
+    dropped: 0,
+    budgetMs: positionBudgetMs(DEFAULT_DEPTH),
   }));
   const abortRef = useRef<AbortController | null>(null);
   
@@ -70,12 +78,14 @@ export function useGameReviewRun(game: ReviewGame): GameReviewRun {
         stopped: false,
         analysis: null,
         depth,
+        dropped: 0,
+        budgetMs: positionBudgetMs(depth),
       });
 
       const policy = depthPolicy(depth);
       void analyzeReviewGame(
         game,
-        (fen) => evaluatePosition(fen, policy, POSITION_BUDGET_MS, controller.signal),
+        (fen) => evaluatePosition(fen, policy, positionBudgetMs(depth), controller.signal),
         (progress) => {
           if (runIdRef.current !== runId) return;
           setState((prev) => ({ ...prev, done: progress.done, total: progress.total }));
@@ -89,10 +99,14 @@ export function useGameReviewRun(game: ReviewGame): GameReviewRun {
           
           const judged = analysis.moves.some((move) => move.label !== null);
           const aborted = controller.signal.aborted;
+          
+          
+          const dropped = analysis.evaluations.filter((item) => item === null).length;
           setState((prev) => ({
             ...prev,
             status: judged ? 'ready' : aborted ? 'idle' : 'failed',
             analysis: judged ? analysis : null,
+            dropped,
           }));
         })
         .catch(() => {

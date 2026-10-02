@@ -2,6 +2,8 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineEval } from '@/features/engine/engine-client';
 import { gameReviewHref } from '@/features/game-review/constants';
+import { DEFAULT_DEPTH, positionBudgetMs } from '@/features/game-review/depth';
+import { fill } from '@/features/game-review/fill';
 import { moveNames } from '@/test/analysis';
 import { hasPiece } from '@/test/board';
 import { renderApp } from '@/test/render-app';
@@ -50,6 +52,20 @@ function scriptScores(scores: readonly number[]): void {
     const value = scores[Math.min(call, scores.length - 1)];
     call += 1;
     return { promise: Promise.resolve(evaluation(value)), cancel: vi.fn() };
+  });
+}
+
+
+function scriptPartialScores(scores: readonly number[], incomplete: readonly number[]): void {
+  let call = 0;
+  engine.analyzePosition.mockImplementation(() => {
+    const index = call;
+    const value = scores[Math.min(call, scores.length - 1)];
+    call += 1;
+    return {
+      promise: Promise.resolve(evaluation(value, !incomplete.includes(index))),
+      cancel: vi.fn(),
+    };
   });
 }
 
@@ -292,6 +308,43 @@ describe('Оценка игры: прогон движка', () => {
     
     
     expect(screen.getByText('+3.00')).toBeInTheDocument();
+  });
+
+  it('недосчитанная позиция попадает в оговорку числом, а не молчанием', async () => {
+    
+    
+    scriptPartialScores([0, 0, 0, 0, 0], [1]);
+    await renderApp('/game-review');
+    await pressAnalyze(GAME);
+
+    
+    await startRun();
+
+    
+    expect(
+      await screen.findByText(
+        fill(STR.gameReview.runDropped, {
+          count: '1',
+          seconds: String(Math.round(positionBudgetMs(DEFAULT_DEPTH) / 1000)),
+        }),
+      ),
+    ).toBeInTheDocument();
+    
+    expect(screen.getByText(STR.gameReview.accuracyTitle)).toBeInTheDocument();
+  });
+
+  it('полный прогон оговорки о непосчитанных позициях не показывает', async () => {
+    
+    scriptScores([0, 0, 0, 0, 0]);
+    await renderApp('/game-review');
+    await pressAnalyze(GAME);
+
+    
+    await startRun();
+
+    
+    expect(await screen.findByText(STR.gameReview.accuracyTitle)).toBeInTheDocument();
+    expect(screen.queryByText(/Позиций без оценки/u)).toBeNull();
   });
 
   it('остановка возвращает управление и честно говорит, сколько посчитано', async () => {

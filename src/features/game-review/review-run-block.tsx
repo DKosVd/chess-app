@@ -60,6 +60,15 @@ export function ReviewRunBlock({
           {fill(STR.gameReview.runStopped, { done: String(run.done), total: String(run.total) })}
         </p>
       ) : null}
+      
+      {!failed && !run.stopped && run.dropped > 0 ? (
+        <p role="status" className="text-[13px] text-hint-text">
+          {fill(STR.gameReview.runDropped, {
+            count: String(run.dropped),
+            seconds: String(Math.round(run.budgetMs / 1000)),
+          })}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         
         {failed ? (

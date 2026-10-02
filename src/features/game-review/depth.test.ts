@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STR } from '@/ui/strings';
-import { DEFAULT_DEPTH, DEPTH_VALUES, POSITION_BUDGET_MS, depthPolicy } from './depth';
+import { DEFAULT_DEPTH, DEPTH_VALUES, depthPolicy, positionBudgetMs } from './depth';
 
 
 
@@ -28,7 +28,25 @@ describe('Глубина разбора', () => {
     expect(STR.gameReview.depth.estimate).toHaveLength(DEPTH_VALUES.length);
   });
 
-  it('потолок времени на позицию положительный', () => {
-    expect(POSITION_BUDGET_MS).toBeGreaterThan(0);
+  it('потолок времени на позицию растёт с глубиной', () => {
+    
+    
+    expect(positionBudgetMs(10)).toBe(30_000);
+    expect(positionBudgetMs(12)).toBe(30_000);
+    expect(positionBudgetMs(14)).toBe(60_000);
+    expect(positionBudgetMs(16)).toBe(60_000);
+    expect(positionBudgetMs(18)).toBe(120_000);
+    expect(positionBudgetMs(20)).toBe(120_000);
+  });
+
+  it('потолок не убывает по списку шагов', () => {
+    
+    const budgets = DEPTH_VALUES.map((depth) => positionBudgetMs(depth));
+
+    
+    budgets.forEach((ms, index) => {
+      expect(ms).toBeGreaterThan(0);
+      if (index > 0) expect(ms).toBeGreaterThanOrEqual(budgets[index - 1]);
+    });
   });
 });

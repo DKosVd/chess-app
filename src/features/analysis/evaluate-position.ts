@@ -3,6 +3,7 @@ import {
   isEngineSupported,
   type EngineEval,
 } from '@/features/engine/engine-client';
+import { UCI_LIMIT_GRACE_MS } from '@/features/engine/uci';
 import type { EnginePolicy } from '@/features/engine/policy';
 import { cachedEvaluation, rememberEvaluation } from './eval-cache';
 
@@ -24,6 +25,9 @@ export async function evaluatePosition(
     multiPv: policy.multiPv,
     threads: policy.threads,
     options: { Hash: policy.hashMb },
+    
+    
+    safetyTimeoutMs: budgetMs + UCI_LIMIT_GRACE_MS,
   });
   const timer = window.setTimeout(() => handle.cancel(), budgetMs);
   const onAbort = (): void => handle.cancel();

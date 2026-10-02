@@ -176,6 +176,15 @@ describe('UCI: границы лимитов', () => {
     expect(safetyTimeoutMs({ depth: 22, movetime: 15000 })).toBe(15000 + UCI_LIMIT_GRACE_MS);
   });
 
+  it('терпение вызывающего важнее общей страховки', () => {
+    
+    
+    expect(safetyTimeoutMs({ depth: 20 }, 120_000)).toBe(120_000);
+    expect(safetyTimeoutMs({ movetime: 5000 }, 120_000)).toBe(120_000);
+    
+    expect(safetyTimeoutMs({ depth: 12 }, 0)).toBe(UCI_MIN_MOVETIME_MS);
+  });
+
   it('ключ лимита различает вид ограничения и не зависит от порядка частей', () => {
     
     expect(limitKey({ depth: 16 })).toBe('d16');

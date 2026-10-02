@@ -223,6 +223,8 @@ export interface AnalyzeOptions {
   
   options?: Record<string, string | number>;
   
+  safetyTimeoutMs?: number;
+  
   onProgress?: (evaluation: EngineEval) => void;
 }
 
@@ -239,6 +241,7 @@ export function analyzePosition({
   multiPv = 1,
   threads,
   options,
+  safetyTimeoutMs: safetyOverride,
   onProgress,
 }: AnalyzeOptions): EngineHandle {
   const safeLimit = clampLimit(limit);
@@ -342,7 +345,7 @@ export function analyzePosition({
       holder.arm = armWatchdog;
       holder.stop = () => w.postMessage('stop');
 
-      const timeout = window.setTimeout(() => cancel(), safetyTimeoutMs(safeLimit));
+      const timeout = window.setTimeout(() => cancel(), safetyTimeoutMs(safeLimit, safetyOverride));
       active = { onLine: onMessage, onFail };
       
       

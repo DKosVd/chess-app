@@ -187,6 +187,10 @@ export function clampMultiPv(multiPv: number): number {
 }
 
 
-export function safetyTimeoutMs(limit: EngineLimit): number {
+export function safetyTimeoutMs(limit: EngineLimit, overrideMs?: number): number {
+  
+  
+  
+  if (overrideMs !== undefined) return Math.max(overrideMs, UCI_MIN_MOVETIME_MS);
   return 'movetime' in limit ? limit.movetime + UCI_LIMIT_GRACE_MS : UCI_DEPTH_TIMEOUT_MS;
 }
