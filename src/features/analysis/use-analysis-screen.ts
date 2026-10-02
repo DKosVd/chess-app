@@ -47,6 +47,8 @@ export interface AnalysisScreen {
   engine: AnalysisEngine;
   
   quality: Map<string, MoveQualityBand | null>;
+  
+  pgn: string;
 }
 
 
@@ -132,5 +134,6 @@ export function useAnalysisScreen(): AnalysisScreen {
     position,
     engine,
     quality,
+    pgn,
   };
 }

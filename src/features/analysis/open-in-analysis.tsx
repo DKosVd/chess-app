@@ -9,9 +9,12 @@ export function AnalyzeButton({
   fen,
   pgn,
   
+  text,
+  
   label,
   className,
 }: AnalysisTarget & {
+  text?: string;
   label?: string;
   className?: string;
 }) {
@@ -32,7 +35,7 @@ export function AnalyzeButton({
           className,
         )}
       >
-        {STR.analysisBoard.openInAnalysis}
+        {text ?? STR.analysisBoard.openInAnalysis}
       </a>
     </Tooltip>
   );

@@ -2,6 +2,7 @@ import { Link, useLocation } from 'wouter';
 import { Flag, Play, RotateCcw, Undo2 } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { GameReviewLink } from '@/features/game-review/open-in-game-review';
 import { BoardLayout } from '@/features/board/board-layout';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { InteractiveBoard } from '@/features/board/interactive-board';
@@ -181,7 +182,12 @@ function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () =
         ) : null}
       </div>
       
-      {pgn ? <AnalyzeButton fen={fight.fen} pgn={pgn} className="self-start" /> : null}
+      {pgn ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <AnalyzeButton fen={fight.fen} pgn={pgn} text={STR.playground.fightReviewCta} />
+          <GameReviewLink pgn={pgn} />
+        </div>
+      ) : null}
     </div>
   );
 }

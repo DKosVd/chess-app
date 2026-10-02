@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineEval } from '@/features/engine/uci';
+import { ROUTES } from '@/routes';
 import { moveNames } from '@/test/analysis';
 import { playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
@@ -132,10 +133,14 @@ describe('Площадка: бой с боссом', () => {
     expect(screen.getByText(STR.playground.reasonCheckmate)).toBeInTheDocument();
     expect(screen.getByText(STR.playground.bosses['gosha-gambit'].resign)).toBeInTheDocument();
     
-    expect(screen.getByRole('link', { name: STR.analysisBoard.openInAnalysis })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: STR.playground.fightReviewCta })).toHaveAttribute(
       'href',
       expect.stringContaining('?pgn='),
     );
+    
+    expect(
+      screen.getByRole('link', { name: new RegExp(STR.gameReview.openInReview, 'u') }),
+    ).toHaveAttribute('href', expect.stringContaining(`${ROUTES.gameReview}?pgn=`));
     expect(screen.getByRole('link', { name: STR.playground.nextBossCta })).toHaveAttribute(
       'href',
       bossHref('baba-zina'),

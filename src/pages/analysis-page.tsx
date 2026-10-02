@@ -8,6 +8,7 @@ import { EvalBarVertical } from '@/features/analysis/eval-bar';
 import { MoveList, type MoveListMenu } from '@/features/board/move-list';
 import { PositionInput } from '@/features/analysis/position-input';
 import { useAnalysisScreen } from '@/features/analysis/use-analysis-screen';
+import { GameReviewLink } from '@/features/game-review/open-in-game-review';
 import { STR } from '@/ui/strings';
 
 
@@ -21,7 +22,7 @@ function AnalysisHeader() {
 
 
 function AnalysisBody({ header }: { header: ReactNode }) {
-  const { board, game, position, engine, quality } = useAnalysisScreen();
+  const { board, game, position, engine, quality, pgn } = useAnalysisScreen();
 
   
   const menu: MoveListMenu = useMemo(
@@ -99,6 +100,8 @@ function AnalysisBody({ header }: { header: ReactNode }) {
             <p className="min-h-5 text-xs text-hint-text">
               {game.canNext ? STR.analysisBoard.viewPast : null}
             </p>
+            
+            {pgn ? <GameReviewLink pgn={pgn} /> : null}
             
             {engine.settings.enabled && game.nodes.length > 0 ? (
               <p className="text-xs text-ink-3">{STR.analysisBoard.qualityHint}</p>
