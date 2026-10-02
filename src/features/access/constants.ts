@@ -11,6 +11,9 @@ export const ACCESS = {
   training: ALL_TIERS,
   drills: ALL_TIERS,
   analysis: ALL_TIERS,
+  
+  
+  gameReview: ALL_TIERS,
   catalog: ALL_TIERS,
   review: PAID_TIERS,
   challenge: PAID_TIERS,
@@ -50,6 +53,7 @@ export type AppNavId =
   | 'trainPuzzles'
   | 'trainChallenge'
   | 'analysis'
+  | 'gameReview'
   | 'catalog'
   | 'review'
   | 'playground'

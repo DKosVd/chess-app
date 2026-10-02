@@ -8,6 +8,7 @@
     "trainDrills": "Дриллы",
     "trainPuzzles": "Пазлы",
     "analysis": "Анализ",
+    "gameReview": "Оценка игры",
     "playground": "Площадка",
     "stats": "Статистика",
     "catalog": "Каталог",
@@ -1197,6 +1198,22 @@
     "copiedFen": "FEN скопирован",
     "copiedPgn": "PGN скопирован",
     "copiedLink": "Ссылка скопирована"
+  },
+  "gameReview": {
+    "title": "Оценка игры",
+    "lead": "Вставь партию и пройди её ход за ходом на доске.",
+    "pgnLabel": "PGN партии",
+    "pgnPlaceholder": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 …",
+    "load": "Показать партию",
+    "anotherTitle": "Другая партия",
+    "movesTitle": "Ходы",
+    "movesEmpty": "Ходов пока нет.",
+    "variationsDropped": "Вариации из партии не разбираем — показываем главную линию.",
+    "multipleGames": "В тексте несколько партий — открыта первая.",
+    "emptyInput": "Вставь PGN партии.",
+    "invalidPgn": "Не получилось разобрать PGN — проверь текст.",
+    "invalidFen": "В заголовке [FEN] некорректная позиция.",
+    "illegalMove": "В партии нелегальный ход — проверь запись."
   },
   "analysisEngine": {
     "title": "Анализ движка",

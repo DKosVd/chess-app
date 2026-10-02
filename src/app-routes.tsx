@@ -5,6 +5,7 @@ import type { ChromeKind } from '@/features/shell/chrome';
 import { ROUTES } from '@/routes';
 import {
   Activity,
+  ClipboardCheck,
   Dumbbell,
   Home,
   Library,
@@ -63,6 +64,9 @@ const PuzzlesCatalogPage = lazy(() =>
 );
 const AnalysisPage = lazy(() =>
   import('@/pages/analysis-page').then((m) => ({ default: m.AnalysisPage })),
+);
+const GameReviewPage = lazy(() =>
+  import('@/pages/game-review-page').then((m) => ({ default: m.GameReviewPage })),
 );
 const PlaygroundPage = lazy(() =>
   import('@/pages/playground-page').then((m) => ({ default: m.PlaygroundPage })),
@@ -213,6 +217,15 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'analysis',
     chrome: 'board',
     nav: { id: 'analysis', label: STR.nav.analysis, icon: Search },
+  },
+  
+  {
+    path: ROUTES.gameReview,
+    Component: GameReviewPage,
+    layout: 'auth',
+    feature: 'gameReview',
+    chrome: 'board',
+    nav: { id: 'gameReview', label: STR.nav.gameReview, icon: ClipboardCheck },
   },
   {
     path: ROUTES.playground,

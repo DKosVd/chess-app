@@ -30,6 +30,7 @@ const COVERED_CORES = [
   'src/features/engine/policy.ts',
   'src/features/engine/uci.ts',
   'src/features/engine/use-engine-analysis.ts',
+  'src/features/game-review/review-game.ts',
   'src/features/plan/plan-complete.ts',
   'src/features/plan/budget-label.ts',
   'src/features/playground/boss-move.ts',

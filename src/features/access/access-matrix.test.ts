@@ -17,6 +17,7 @@ describe('Доступ: матрица тир × раздел', () => {
       'home',
       'training',
       'analysis',
+      'gameReview',
       'playground',
       'catalog',
       'review',

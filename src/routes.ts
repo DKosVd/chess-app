@@ -18,6 +18,8 @@ export const ROUTES = {
   challengeLegacy: '/challenge',
   
   analysis: '/analysis',
+  
+  gameReview: '/game-review',
   drillKind: '/drills/:kind',
   drillRun: '/drills/:kind/run',
   review: '/review',

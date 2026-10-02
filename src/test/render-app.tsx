@@ -13,7 +13,11 @@ export interface RenderAppOptions {
 }
 
 export async function renderApp(route = '/', { as = 'lite' }: RenderAppOptions = {}) {
-  if (window.location.pathname !== route) {
+  
+  
+  
+  const current = window.location.pathname + window.location.search;
+  if (current !== route) {
     window.history.pushState(null, '', route);
   }
 
