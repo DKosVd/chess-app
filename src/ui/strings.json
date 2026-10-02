@@ -65,6 +65,28 @@
     "mistake": "?",
     "blunder": "??"
   },
+  "classification": {
+    "brilliant": "блестящий ход",
+    "great": "сильный ход",
+    "best": "лучший ход",
+    "excellent": "отличный ход",
+    "good": "хороший ход",
+    "inaccuracy": "неточность",
+    "mistake": "ошибка",
+    "miss": "упущение",
+    "blunder": "грубая ошибка"
+  },
+  "classificationShort": {
+    "brilliant": "!!",
+    "great": "!",
+    "best": "★",
+    "excellent": "✓",
+    "good": "",
+    "inaccuracy": "?!",
+    "mistake": "?",
+    "miss": "✕",
+    "blunder": "??"
+  },
   "board": {
     "turnWhite": "Ход белых",
     "turnBlack": "Ход чёрных",

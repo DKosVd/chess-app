@@ -35,6 +35,17 @@
   --color-live-soft: var(--live-soft);
   --color-live-edge: var(--live-edge);
 
+  
+  --color-label-brilliant: var(--label-brilliant);
+  --color-label-great: var(--label-great);
+  --color-label-best: var(--label-best);
+  --color-label-excellent: var(--label-excellent);
+  --color-label-good: var(--label-good);
+  --color-label-inaccuracy: var(--label-inaccuracy);
+  --color-label-mistake: var(--label-mistake);
+  --color-label-miss: var(--label-miss);
+  --color-label-blunder: var(--label-blunder);
+
   --color-good: var(--good);
   --color-good-text: var(--good-text);
   --color-good-soft: var(--good-soft);

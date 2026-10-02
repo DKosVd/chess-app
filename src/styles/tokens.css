@@ -59,6 +59,17 @@
   --live-edge: rgba(224, 162, 74, 0.32);
 
   
+  --label-brilliant: #3fd0c4;
+  --label-great: #b1a4ff;
+  --label-best: #46d07a;
+  --label-excellent: #7fe08f;
+  --label-good: #c0e05a;
+  --label-inaccuracy: #f0c64a;
+  --label-mistake: #f59e5a;
+  --label-miss: #ff8f99;
+  --label-blunder: #ff7b7b;
+
+  
   --series-1: #6f9dff;
   --series-2: #b18cff;
   --series-3: #ff8ab5;
@@ -141,6 +152,16 @@
   --live-text: #88570e;
   --live-soft: rgba(143, 92, 15, 0.08);
   --live-edge: rgba(143, 92, 15, 0.32);
+
+  --label-brilliant: #0d7a72;
+  --label-great: #5b46c4;
+  --label-best: #15803d;
+  --label-excellent: #1b7a45;
+  --label-good: #4a7a10;
+  --label-inaccuracy: #8a6100;
+  --label-mistake: #9d4b0a;
+  --label-miss: #b0222e;
+  --label-blunder: #bf211c;
 
   --good: #15803d;
   --good-text: #137337;

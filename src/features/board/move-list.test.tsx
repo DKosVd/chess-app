@@ -6,7 +6,7 @@ import type { MoveListToken } from '@/lib/move-tree';
 import { moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
 import { useBoardExtrasStore } from './board-extras-store';
-import { isSameMoveRow, MoveList, type MoveListMenu } from './move-list';
+import { isSameMoveRow, MoveList, type MoveListAnnotation, type MoveListMenu } from './move-list';
 
 
 
@@ -397,5 +397,40 @@ describe('Список ходов: прокрутка только списка'
 
     
     expect(setScrollTop).toHaveBeenCalledWith(160);
+  });
+});
+
+
+const BLUNDER_MARK: MoveListAnnotation = {
+  text: '??',
+  title: 'грубая ошибка',
+  className: 'text-label-blunder',
+};
+
+describe('Список ходов: метка режима', () => {
+  it('рисует знак, цвет из токенов и полную подпись в подсказке', () => {
+    
+    render(
+      <MoveList
+        tokens={lineTokens()}
+        onJump={() => {}}
+        annotationOf={(nodeId) => (nodeId === 'n-e5' ? BLUNDER_MARK : null)}
+      />,
+    );
+
+    
+    const mark = screen.getByTitle(BLUNDER_MARK.title);
+    expect(mark).toHaveTextContent('??');
+    expect(mark).toHaveClass('text-label-blunder');
+    expect(screen.getAllByTitle(BLUNDER_MARK.title)).toHaveLength(1);
+  });
+
+  it('без метки список рисует только ходы', () => {
+    
+    render(<MoveList tokens={lineTokens()} onJump={() => {}} />);
+
+    
+    expect(rowOf('e4')).toBeInTheDocument();
+    expect(screen.queryByTitle(BLUNDER_MARK.title)).toBeNull();
   });
 });

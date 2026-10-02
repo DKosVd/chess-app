@@ -86,24 +86,37 @@ const TEXT_ROLES = [
 ] as const;
 
 
-const THEME_INDEPENDENT = new Set([
-  '--radius-sm',
-  '--radius-md',
-  '--radius-lg',
-  '--radius-full',
-  '--control-sm',
-  '--control-md',
-  '--control-lg',
-  '--hit-min',
-  
-  
-  '--nav-bar-h',
-  '--top-bar-h',
-  '--duration-fast',
-  '--duration-base',
-  '--duration-modal',
-  '--duration-progress',
-]);
+const LABEL_ROLES = [
+  '--label-brilliant',
+  '--label-great',
+  '--label-best',
+  '--label-excellent',
+  '--label-good',
+  '--label-inaccuracy',
+  '--label-mistake',
+  '--label-miss',
+  '--label-blunder',
+] as const;
+
+ const THEME_INDEPENDENT =
+  new Set([
+    '--radius-sm',
+    '--radius-md',
+    '--radius-lg',
+    '--radius-full',
+    '--control-sm',
+    '--control-md',
+    '--control-lg',
+    '--hit-min',
+    
+    
+    '--nav-bar-h',
+    '--top-bar-h',
+    '--duration-fast',
+    '--duration-base',
+    '--duration-modal',
+    '--duration-progress',
+  ]);
 
 
 function colourRoles(theme: Record<string, string>): string[] {
@@ -211,6 +224,23 @@ describe.each([
     ] as const) {
       const ratio = contrast(theme[role] as string, theme['--surface'] as string);
       expect(ratio, `${role} на слое карточки: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(AA);
+    }
+  });
+
+  it('метки хода читаются на карточке', () => {
+    
+    for (const role of LABEL_ROLES) {
+      const ratio = contrast(theme[role] as string, theme['--surface'] as string);
+      expect(ratio, `${role} на слое карточки: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(AA);
+    }
+  });
+
+  it('метка хода не занимает роль акцента', () => {
+    
+    
+    for (const role of LABEL_ROLES) {
+      expect(theme[role], role).not.toBe(theme['--accent']);
+      expect(theme[role], role).not.toBe(theme['--accent-text']);
     }
   });
 

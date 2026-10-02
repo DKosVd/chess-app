@@ -8,7 +8,7 @@ import {
   whitePovCp,
   whiteWinPercent,
 } from './eval-score';
-import { MOVE_QUALITY_BANDS } from './move-quality';
+import { MOVE_QUALITY_BANDS, moveQualityBand } from './move-quality';
 
 
 
@@ -57,6 +57,18 @@ describe('Качество хода: лестница потери', () => {
     
     expect(bandAfterLoss(40)?.tone).toBe('warning');
     expect(bandAfterLoss(120)?.tone).toBe('danger');
+  });
+
+  it('полоса по конечной потере: границы включительно, лестница закрыта', () => {
+    
+    expect(moveQualityBand(0).id).toBe('best');
+    expect(moveQualityBand(1).id).toBe('excellent');
+    expect(moveQualityBand(35).id).toBe('good');
+    expect(moveQualityBand(70).id).toBe('inaccuracy');
+    expect(moveQualityBand(150).id).toBe('mistake');
+    expect(moveQualityBand(151).id).toBe('blunder');
+    
+    expect(moveQualityBand(-5).id).toBe('best');
   });
 });
 

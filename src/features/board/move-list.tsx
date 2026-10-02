@@ -43,6 +43,16 @@ export interface MoveListFocus {
 }
 
 
+export interface MoveListAnnotation {
+  
+  text: string;
+  
+  title: string;
+  
+  className: string;
+}
+
+
 type RegisterItem = (nodeId: string, element: HTMLButtonElement | null) => void;
 
 
@@ -67,6 +77,8 @@ interface StepProps {
   quality: MoveQualityBand | null;
   
   badge: string | null;
+  
+  annotation?: MoveListAnnotation | null;
   isCurrent: boolean;
   
   interactive: boolean;
@@ -80,6 +92,7 @@ function StepButton({
   token,
   quality,
   badge,
+  annotation = null,
   isCurrent,
   interactive,
   hasMenu,
@@ -92,6 +105,17 @@ function StepButton({
 
   
   const label = badge ? <span className="shrink-0 text-[11px] text-ink-3">{badge}</span> : null;
+
+  
+  const mark = annotation ? (
+    <span
+      title={annotation.title}
+      className={cn('shrink-0 text-[11px] leading-4 font-semibold', annotation.className)}
+    >
+      <span aria-hidden="true">{annotation.text}</span>
+      <span className="sr-only">{annotation.title}</span>
+    </span>
+  ) : null;
 
   
   const showQuality = useMoveAnnotations();
@@ -112,6 +136,7 @@ function StepButton({
       <span className={className} title={token.san}>
         <span className="min-w-0 truncate">{token.san}</span>
         {label}
+        {mark}
         {showQuality && quality ? <QualityBadge quality={quality} /> : null}
       </span>
     );
@@ -135,6 +160,7 @@ function StepButton({
       
       <span className="min-w-0 truncate">{token.san}</span>
       {label}
+      {mark}
       {showQuality && quality ? <QualityBadge quality={quality} /> : null}
     </button>
   );
@@ -145,6 +171,8 @@ interface RowProps {
   token: MoveRowStep;
   quality: MoveQualityBand | null;
   badge: string | null;
+  
+  annotation?: MoveListAnnotation | null;
   isCurrent: boolean;
   interactive: boolean;
   hasMenu: boolean;
@@ -159,6 +187,9 @@ export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
     prev.token.ply === next.token.ply &&
     prev.token.depth === next.token.depth &&
     prev.badge === next.badge &&
+    prev.annotation?.text === next.annotation?.text &&
+    prev.annotation?.title === next.annotation?.title &&
+    prev.annotation?.className === next.annotation?.className &&
     prev.isCurrent === next.isCurrent &&
     prev.interactive === next.interactive &&
     prev.hasMenu === next.hasMenu &&
@@ -190,6 +221,8 @@ export interface MoveListProps {
   
   badgeOf?: (nodeId: string) => string | null;
   
+  annotationOf?: (nodeId: string) => MoveListAnnotation | null;
+  
   title?: string;
   
   empty?: string;
@@ -204,6 +237,7 @@ export const MoveList = memo(function MoveList({
   focus = null,
   menu,
   badgeOf,
+  annotationOf,
   title = STR.gameHistory.title,
   empty = STR.gameHistory.empty,
 }: MoveListProps) {
@@ -326,6 +360,7 @@ export const MoveList = memo(function MoveList({
       token={token}
       quality={qualities?.get(token.nodeId) ?? null}
       badge={badgeOf?.(token.nodeId) ?? null}
+      annotation={annotationOf?.(token.nodeId) ?? null}
       isCurrent={token.nodeId === currentId}
       interactive={interactive}
       hasMenu={Boolean(menu)}
