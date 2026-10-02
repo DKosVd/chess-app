@@ -28,10 +28,7 @@ export interface MoveVerdict {
 }
 
 
-export const BRILLIANT_MIN_GAIN_CP = 200;
-
-
-export const SACRIFICE_MAX_ADVANTAGE_CP = 300;
+export const BRILLIANT_MIN_ADVANTAGE_CP = 200;
 
 
 export const GREAT_SWING_BEFORE_CP = 75;
@@ -78,19 +75,18 @@ export function classifyMove(input: ClassifyInput): MoveVerdict | null {
   
   
   const loss = input.isBestMove ? Math.min(rawLoss, 0) : rawLoss;
-  const gain = after - before;
   const keptLoss = Math.max(0, loss);
 
   
-  
-  if (input.isSacrifice && gain >= BRILLIANT_MIN_GAIN_CP && before < SACRIFICE_MAX_ADVANTAGE_CP) {
+  if (input.isSacrifice && input.isBestMove && after >= BRILLIANT_MIN_ADVANTAGE_CP) {
     return { label: 'brilliant', lossCp: keptLoss };
   }
 
   
   
+  
   if (
-    (input.isSacrifice && input.isBestMove && before < SACRIFICE_MAX_ADVANTAGE_CP) ||
+    (input.isSacrifice && input.isBestMove) ||
     (before < GREAT_SWING_BEFORE_CP && after > GREAT_SWING_AFTER_CP)
   ) {
     return { label: 'great', lossCp: keptLoss };
