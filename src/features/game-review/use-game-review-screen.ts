@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { MoveListAnnotation } from '@/features/board/move-list';
 import type { EngineScore } from '@/features/engine/engine-client';
+import { formatLineScore } from '@/features/engine/score-label';
 import { STR } from '@/ui/strings';
 import {
   CLASSIFICATION_COLOR_CLASS,
@@ -20,6 +21,8 @@ export interface GameReviewScreen {
   
   score: EngineScore | null;
   
+  scoreText: string | null;
+  
   annotationOf: (nodeId: string) => MoveListAnnotation | null;
   
   hint: string;
@@ -33,11 +36,16 @@ export interface GameReviewScreen {
   closeModal: () => void;
 }
 
-export function useGameReviewScreen(game: ReviewGame): GameReviewScreen {
+export function useGameReviewScreen(game: ReviewGame, autoOpenModal = false): GameReviewScreen {
   const view = useGameReviewViewer(game);
   const run = useGameReviewRun(game);
   const [depth, setDepth] = useState<AnalysisDepth>(DEFAULT_DEPTH);
-  const [modalOpen, setModalOpen] = useState(false);
+  
+  
+  
+  
+  
+  const [modalOpen, setModalOpen] = useState(autoOpenModal && run.supported);
 
   const openModal = useCallback(() => setModalOpen(true), []);
   const closeModal = useCallback(() => setModalOpen(false), []);
@@ -65,6 +73,10 @@ export function useGameReviewScreen(game: ReviewGame): GameReviewScreen {
   const score = run.analysis?.evaluations[view.ply]?.score ?? null;
   
   
+  
+  const scoreText = run.analysis ? formatLineScore(score, view.turn) : null;
+  
+  
   const move = view.ply > 0 && moves ? moves[view.ply - 1] : null;
   const hint = move ? move.hint || STR.gameReview.hintMissing : '';
   const partial = moves !== null && moves.some((result) => result.label === null);
@@ -77,6 +89,7 @@ export function useGameReviewScreen(game: ReviewGame): GameReviewScreen {
     view,
     run,
     score,
+    scoreText,
     annotationOf,
     hint,
     partial,

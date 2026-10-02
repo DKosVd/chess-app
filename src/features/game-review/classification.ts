@@ -8,6 +8,19 @@ import { scoreToCp } from '@/lib/eval-score';
 export type MoveLabel = 'brilliant' | 'great' | MoveQualityId | 'miss';
 
 
+export const MOVE_LABEL_ORDER: readonly MoveLabel[] = [
+  'brilliant',
+  'great',
+  'best',
+  'excellent',
+  'good',
+  'inaccuracy',
+  'mistake',
+  'miss',
+  'blunder',
+];
+
+
 export interface MoveVerdict {
   label: MoveLabel;
   lossCp: number;

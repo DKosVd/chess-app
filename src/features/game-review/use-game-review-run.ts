@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { evaluatePosition } from '@/features/analysis/evaluate-position';
 import { isEngineSupported } from '@/features/engine/engine-client';
 import { analyzeReviewGame, type ReviewAnalysis } from './classify-game';
@@ -102,6 +102,11 @@ export function useGameReviewRun(game: ReviewGame): GameReviewRun {
     },
     [game],
   );
+
+  
+  
+  
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   
   const retry = useCallback(() => start(state.depth), [start, state.depth]);

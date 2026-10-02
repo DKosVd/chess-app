@@ -1,3 +1,4 @@
+import { DEFAULT_POSITION } from 'chess.js';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import { parsePgn, type PgnErrorId } from '@/lib/pgn';
 import { decompressLine } from '@/lib/share-link';
@@ -39,6 +40,17 @@ export interface ReviewImport {
   text: string;
   error: PgnErrorId | null;
 }
+
+
+export const EMPTY_REVIEW_GAME: ReviewGame = {
+  key: 'empty',
+  startFen: DEFAULT_POSITION,
+  tree: { rootChildren: [] },
+  plies: [],
+  headers: {},
+  games: 0,
+  hasVariations: false,
+};
 
 
 function reviewKey(startFen: string, plies: readonly ReviewPly[]): string {

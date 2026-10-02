@@ -54,6 +54,9 @@ describe('Разбор партии', () => {
     expect(analysis.moves.map((move) => move.label)).toEqual(['best', 'blunder']);
     expect(analysis.accuracy).toEqual({ white: 100, black: 0 });
     
+    expect(analysis.counts.best).toEqual({ white: 1, black: 0 });
+    expect(analysis.counts.blunder).toEqual({ white: 0, black: 1 });
+    
     expect(analysis.moves[0].hint).not.toBe('');
     expect(analysis.moves[1].hint).not.toBe('');
   });

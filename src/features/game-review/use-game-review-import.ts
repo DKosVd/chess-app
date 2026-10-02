@@ -42,6 +42,12 @@ export interface GameReviewImport {
   
   load: (value?: string) => void;
   
+  analyze: (value?: string) => void;
+  
+  analyzeIntent: boolean;
+  
+  loadCount: number;
+  
   game: ReviewGame | null;
   
   error: string | null;
@@ -50,8 +56,8 @@ export interface GameReviewImport {
   
   notices: string[];
   
-  anotherOpen: boolean;
-  toggleAnother: () => void;
+  partyOpen: boolean;
+  toggleParty: () => void;
 }
 
 export function useGameReviewImport(): GameReviewImport {
@@ -64,28 +70,56 @@ export function useGameReviewImport(): GameReviewImport {
   const [error, setError] = useState<string | null>(
     initial?.error ? PGN_ERRORS[initial.error] : null,
   );
-  const [anotherOpen, setAnotherOpen] = useState(false);
+  
+  const [partyOpen, setPartyOpen] = useState(() => initial?.game == null);
+  const [analyzeIntent, setAnalyzeIntent] = useState(false);
+  const [loadCount, setLoadCount] = useState(0);
 
   const load = useCallback(
-    (value?: string) => {
+    (value?: string): boolean => {
       const attempt = importReviewGame(value ?? pgnText);
       if (!attempt.game) {
         
         setError(PGN_ERRORS[attempt.error ?? 'invalid']);
-        return;
+        return false;
       }
       setGame(attempt.game);
       setError(null);
+      setLoadCount((count) => count + 1);
       
-      setAnotherOpen(false);
+      setPartyOpen(false);
+      return true;
     },
     [pgnText],
   );
 
-  const toggleAnother = useCallback(() => setAnotherOpen((open) => !open), []);
+  
+  
+  const analyze = useCallback(
+    (value?: string) => {
+      const loaded = load(value);
+      setAnalyzeIntent(loaded);
+    },
+    [load],
+  );
+
+  const toggleParty = useCallback(() => setPartyOpen((open) => !open), []);
 
   const meta = useMemo(() => (game ? gameMeta(game) : null), [game]);
   const notices = useMemo(() => (game ? gameNotices(game) : []), [game]);
 
-  return { pgnText, setPgnText, load, game, error, meta, notices, anotherOpen, toggleAnother };
+  return {
+    pgnText,
+    setPgnText,
+    load,
+    analyze,
+    analyzeIntent,
+    loadCount,
+    game,
+    error,
+    meta,
+    notices,
+    partyOpen,
+    toggleParty,
+  };
 }

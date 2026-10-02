@@ -39,7 +39,7 @@ export function DepthPickerModal({
           <legend className="text-[13px] text-ink-2">{STR.gameReview.depth.lead}</legend>
           <div className="grid grid-cols-2 gap-2">
             {DEPTH_VALUES.map((option, index) => (
-              <label key={option}>
+              <label key={option} className="relative">
                 <input
                   type="radio"
                   name="game-review-depth"
@@ -54,6 +54,13 @@ export function DepthPickerModal({
                   <span className="text-[11px] text-ink-3">
                     {STR.gameReview.depth.estimate[index]}
                   </span>
+                </span>
+                
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute top-2 right-2 text-accent-text opacity-0 peer-checked:opacity-100"
+                >
+                  ✓
                 </span>
               </label>
             ))}

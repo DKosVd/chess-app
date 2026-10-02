@@ -5,6 +5,7 @@ import type { EngineEval } from '@/features/engine/engine-client';
 import { calcAccuracy } from './accuracy';
 import { classifyMove, type MoveLabel } from './classification';
 import { buildMoveHint } from './hints';
+import { countLabels, type LabelCounts } from './label-counts';
 import type { ReviewGame, ReviewPly } from './review-game';
 import { isSacrifice } from './tactics';
 
@@ -33,6 +34,8 @@ export interface ReviewAnalysis {
   
   moves: ReviewMoveResult[];
   accuracy: ReviewAccuracy;
+  
+  counts: LabelCounts;
 }
 
 
@@ -124,5 +127,5 @@ export async function analyzeReviewGame(
     return classifyPly(ply, index + 1, positions[index], before, after);
   });
 
-  return { evaluations, moves, accuracy: accuracyOf(moves) };
+  return { evaluations, moves, accuracy: accuracyOf(moves), counts: countLabels(moves) };
 }
