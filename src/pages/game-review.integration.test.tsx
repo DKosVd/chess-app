@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineEval } from '@/features/engine/engine-client';
 import { gameReviewHref } from '@/features/game-review/constants';
@@ -87,6 +87,8 @@ describe('Оценка игры: импорт партии', () => {
     
     expect(await screen.findByText(STR.gameReview.partyTitle)).toBeInTheDocument();
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
+    
+    expect(document.querySelector('[data-play-panel-width="wide"]')).not.toBeNull();
     expect(hasPiece('e2')).toBe(true);
     expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toBeInTheDocument();
     
@@ -239,7 +241,7 @@ describe('Оценка игры: прогон движка', () => {
     await startRun();
 
     
-    expect(await screen.findByText(STR.gameReview.accuracyTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.gameReview.summaryTitle)).toBeInTheDocument();
     expect(screen.getByText('100%')).toBeInTheDocument();
     expect(screen.getByText('0%')).toBeInTheDocument();
 
@@ -247,14 +249,23 @@ describe('Оценка игры: прогон движка', () => {
     expect(
       screen.getByRole('columnheader', { name: STR.gameReview.accuracyWhite }),
     ).toBeInTheDocument();
-    const blunderRow = screen
-      .getByRole('rowheader', { name: new RegExp(STR.classification.blunder, 'u') })
-      .closest('tr');
-    expect(
-      within(blunderRow as HTMLElement)
-        .getAllByRole('cell')
-        .map((cell) => cell.textContent),
-    ).toEqual(['0', '1']);
+    const blunderCells = screen
+      .getAllByRole('cell')
+      .filter((cell) => cell.textContent?.includes(STR.classification.blunder));
+    expect(blunderCells.map((cell) => cell.textContent)).toEqual([
+      `0 ${STR.classification.blunder}`,
+      `1 ${STR.classification.blunder}`,
+    ]);
+
+    
+    
+    const emptyCells = screen
+      .getAllByRole('cell')
+      .filter((cell) => cell.textContent?.includes(STR.classification.great));
+    expect(emptyCells.map((cell) => cell.textContent)).toEqual([
+      `0 ${STR.classification.great}`,
+      `0 ${STR.classification.great}`,
+    ]);
 
     
     const mark = await screen.findByTitle(STR.classification.blunder);
@@ -315,14 +326,14 @@ describe('Оценка игры: прогон движка', () => {
 
     
     expect(await screen.findByText(/Оценка остановлена/u)).toBeInTheDocument();
-    expect(await screen.findByText(/точность предварительная/u)).toBeInTheDocument();
+    expect(await screen.findByText(/итоги предварительные/u)).toBeInTheDocument();
 
     
     fireEvent.click(screen.getByRole('button', { name: /^e5/u }));
     expect(screen.getByText(STR.gameReview.hintMissing)).toBeInTheDocument();
 
     
-    expect(screen.getByText(STR.gameReview.countsPartial)).toBeInTheDocument();
+    expect(screen.getByText(/итоги предварительные/u)).toBeInTheDocument();
   });
 
   it('загрузка другой партии обрывает начатый прогон', async () => {
@@ -372,7 +383,7 @@ describe('Оценка игры: прогон движка', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.gameReview.runRetry }));
 
     
-    expect(await screen.findByText(STR.gameReview.accuracyTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.gameReview.summaryTitle)).toBeInTheDocument();
     expect(screen.queryByRole('radio')).toBeNull();
   });
 

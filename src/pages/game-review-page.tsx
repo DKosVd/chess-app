@@ -3,9 +3,8 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { MoveList } from '@/features/board/move-list';
-import { AccuracySummary } from '@/features/game-review/accuracy-summary';
-import { ClassificationSummary } from '@/features/game-review/classification-summary';
 import { DepthPickerModal } from '@/features/game-review/depth-picker-modal';
+import { GameSummary } from '@/features/game-review/game-summary';
 import { MoveHint } from '@/features/game-review/move-hint';
 import { PartyBlock } from '@/features/game-review/party-block';
 import { ReviewRunBlock } from '@/features/game-review/review-run-block';
@@ -51,6 +50,8 @@ function GameReviewSession({
     <>
       <BoardLayout
         header={<GameReviewHeader compact meta={imp.meta} />}
+        
+        panelWidth="wide"
         
         turn={open ? view.turn : null}
         flip={view.flip}
@@ -103,14 +104,11 @@ function GameReviewSession({
 
                 
                 <ReviewRunBlock run={run} onAnalyze={screen.openModal} onRetry={run.retry} />
-                <AccuracySummary
+                <GameSummary
                   accuracy={run.analysis?.accuracy ?? null}
                   depth={run.depth}
                   partial={screen.partial}
-                />
-                <ClassificationSummary
                   counts={run.analysis?.counts ?? null}
-                  partial={screen.partial}
                 />
 
                 <MoveList

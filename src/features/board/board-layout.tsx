@@ -13,6 +13,13 @@ import { cn } from '@/lib/cn';
 export const BOARD_COLUMN = 'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_19.5rem))_18rem]';
 
 
+export const BOARD_COLUMN_WIDE =
+  'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_22.5rem))_21rem]';
+
+
+export type PanelWidth = 'default' | 'wide';
+
+
 export const BOARD_GRID =
   'grid grid-cols-1 items-start gap-4 lg:min-h-[calc(100dvh-2rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-6 lg:justify-center';
 
@@ -32,6 +39,7 @@ export function BoardLayout({
   board,
   panel,
   flip,
+  panelWidth = 'default',
   className,
 }: {
   
@@ -44,6 +52,8 @@ export function BoardLayout({
   panel: ReactNode;
   
   flip?: BoardFlipState;
+  
+  panelWidth?: PanelWidth;
   className?: string;
 }) {
   
@@ -59,9 +69,10 @@ export function BoardLayout({
         
         
         BOARD_GRID,
-        BOARD_COLUMN,
+        panelWidth === 'wide' ? BOARD_COLUMN_WIDE : BOARD_COLUMN,
         className,
       )}
+      data-play-panel-width={panelWidth}
     >
       {header || turn ? (
         <div data-play-meta="" className={SIDE_CELL}>
