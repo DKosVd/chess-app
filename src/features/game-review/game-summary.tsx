@@ -40,7 +40,7 @@ export function GameSummary({
       className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface"
     >
       
-      <div className="flex items-center justify-between gap-3 bg-surface-2 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 bg-surface-2 px-4 py-2.5">
         <Figure size="lg" value={percent(accuracy.white)} label={STR.gameReview.accuracyWhite} />
         <span id={TITLE_ID} className="text-[13px] text-ink-3">
           {STR.gameReview.accuracyTitle}
@@ -61,13 +61,13 @@ export function GameSummary({
           {MOVE_LABEL_ORDER.map((label) => {
             const empty = counts[label].white + counts[label].black === 0;
             return (
-              <tr key={label} className="first:[&>td]:pt-3">
-                <td className="w-9 pr-2 pb-1.5 text-right align-middle">
+              <tr key={label} className="first:[&>td]:pt-2">
+                <td className="w-9 pr-2 pb-1 text-right align-middle">
                   <span className={cn('figure', empty ? 'text-ink-3' : 'text-ink')}>
                     {counts[label].white}
                   </span>
                 </td>
-                <td className="pb-1.5 align-middle">
+                <td className="pb-1 align-middle">
                   <span className="flex items-center gap-2.5">
                     <LabelBadge label={label} />
                     <span className={empty ? 'text-ink-3' : 'text-ink'}>
@@ -75,7 +75,7 @@ export function GameSummary({
                     </span>
                   </span>
                 </td>
-                <td className="w-9 pl-2 pb-1.5 text-right align-middle">
+                <td className="w-9 pl-2 pb-1 text-right align-middle">
                   <span className={cn('figure', empty ? 'text-ink-3' : 'text-ink')}>
                     {counts[label].black}
                   </span>
@@ -87,7 +87,7 @@ export function GameSummary({
       </table>
 
       
-      <p className="px-4 pt-2 pb-3 text-xs text-ink-3">{note}</p>
+      <p className="px-4 pt-1.5 pb-2.5 text-xs text-ink-3">{note}</p>
     </section>
   );
 }

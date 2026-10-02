@@ -378,7 +378,15 @@ export const MoveList = memo(function MoveList({
       
       
       
-      className="flex max-h-[min(420px,40dvh)] flex-col gap-0.5 overflow-y-auto rounded-md border border-border bg-surface-2 p-1.5"
+      
+      
+      
+      
+      
+      
+      
+      
+      className="relative flex max-h-[420px] flex-col gap-0.5 overflow-y-auto rounded-md border border-border bg-surface-2 p-1.5"
     >
       {rows.map((row: MoveRow) => {
         

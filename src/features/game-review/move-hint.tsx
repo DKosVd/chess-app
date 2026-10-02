@@ -21,7 +21,7 @@ export function MoveHint({
   return (
     <section
       className={cn(
-        'flex flex-col gap-2 rounded-lg border bg-surface p-4',
+        'flex flex-col gap-2 rounded-lg border bg-surface p-3.5',
         label ? CLASSIFICATION_BORDER_CLASS[label] : 'border-border',
       )}
     >

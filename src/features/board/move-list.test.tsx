@@ -433,4 +433,21 @@ describe('Список ходов: метка режима', () => {
     expect(rowOf('e4')).toBeInTheDocument();
     expect(screen.queryByTitle(BLUNDER_MARK.title)).toBeNull();
   });
+
+  
+  it('коробка списка — containing block для абсолютных подписей меток', () => {
+    
+    render(
+      <MoveList
+        tokens={lineTokens()}
+        onJump={() => {}}
+        annotationOf={(nodeId) => (nodeId === 'n-e5' ? BLUNDER_MARK : null)}
+      />,
+    );
+
+    
+    const list = screen.getByRole('list');
+    expect(list).toHaveClass('relative', 'overflow-y-auto');
+    expect(list).toContainElement(screen.getByText(BLUNDER_MARK.title, { selector: '.sr-only' }));
+  });
 });
