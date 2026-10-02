@@ -1,6 +1,7 @@
 import type { EngineScore } from '@/features/engine/uci';
-import { MOVE_QUALITY_GOOD_MAX_CP, moveQualityBand, type MoveQualityId } from '@/lib/move-quality';
+import { bandOf, type MoveQualityId } from '@/lib/move-quality';
 import { scoreToCp } from '@/lib/eval-score';
+import { REVIEW_QUALITY_BANDS } from './constants';
 
 
 
@@ -37,11 +38,11 @@ export const GREAT_SWING_BEFORE_CP = 75;
 export const GREAT_SWING_AFTER_CP = 150;
 
 
-export const MISS_WIN_BEFORE_CP = 300;
+export const MISS_MIN_LOSS_CP = 100;
+
+
+export const MISS_WIN_BEFORE_CP = 150;
 export const MISS_WIN_AFTER_CP = 100;
-
-
-export const MISS_MIN_LOSS_CP = 150;
 
 export interface ClassifyInput {
   
@@ -74,32 +75,30 @@ export function classifyMove(input: ClassifyInput): MoveVerdict | null {
 
   const rawLoss = before - after;
   
+  
+  
   const loss = input.isBestMove ? Math.min(rawLoss, 0) : rawLoss;
   const gain = after - before;
   const keptLoss = Math.max(0, loss);
 
   
-  if (
-    input.isSacrifice &&
-    loss <= 0 &&
-    gain >= BRILLIANT_MIN_GAIN_CP &&
-    before < SACRIFICE_MAX_ADVANTAGE_CP
-  ) {
+  
+  if (input.isSacrifice && gain >= BRILLIANT_MIN_GAIN_CP && before < SACRIFICE_MAX_ADVANTAGE_CP) {
     return { label: 'brilliant', lossCp: keptLoss };
   }
 
+  
+  
   if (
-    (input.isSacrifice && loss <= 0 && before < SACRIFICE_MAX_ADVANTAGE_CP) ||
-    (loss <= MOVE_QUALITY_GOOD_MAX_CP &&
-      before < GREAT_SWING_BEFORE_CP &&
-      after > GREAT_SWING_AFTER_CP)
+    (input.isSacrifice && input.isBestMove && before < SACRIFICE_MAX_ADVANTAGE_CP) ||
+    (before < GREAT_SWING_BEFORE_CP && after > GREAT_SWING_AFTER_CP)
   ) {
     return { label: 'great', lossCp: keptLoss };
   }
 
   
   
-  const lostWin = before >= MISS_WIN_BEFORE_CP && after <= MISS_WIN_AFTER_CP;
+  const lostWin = before > MISS_WIN_BEFORE_CP && after < MISS_WIN_AFTER_CP;
   if (
     !mateForPlayer(input.scoreAfter) &&
     loss > MISS_MIN_LOSS_CP &&
@@ -108,5 +107,5 @@ export function classifyMove(input: ClassifyInput): MoveVerdict | null {
     return { label: 'miss', lossCp: keptLoss };
   }
 
-  return { label: moveQualityBand(loss).id, lossCp: keptLoss };
+  return { label: bandOf(REVIEW_QUALITY_BANDS, keptLoss).id, lossCp: keptLoss };
 }

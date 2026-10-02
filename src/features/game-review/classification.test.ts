@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EngineScore } from '@/features/engine/uci';
 import { classifyMove, type ClassifyInput } from './classification';
+import { REVIEW_QUALITY_BANDS } from './constants';
 
 
 
@@ -27,12 +28,30 @@ describe('Классификация: базовая лестница', () => {
   it.each([
     [0, 'best'],
     [1, 'excellent'],
-    [35, 'good'],
-    [40, 'inaccuracy'],
-    [120, 'mistake'],
+    [9, 'excellent'],
+    [10, 'good'],
+    [24, 'good'],
+    [25, 'inaccuracy'],
+    [99, 'inaccuracy'],
+    [100, 'mistake'],
+    [299, 'mistake'],
     [300, 'blunder'],
   ])('потеря %i cp — метка %s', (lossCp, label) => {
     expect(verdict(cp(0), cp(lossCp))?.label).toBe(label);
+  });
+
+  it('пользуется своей шкалой, а не общей лестницей', () => {
+    
+    
+    const result = verdict(cp(0), cp(35));
+
+    
+    expect(result?.label).toBe('inaccuracy');
+  });
+
+  it('шкала закрыта грубой ошибкой — ступень есть всегда', () => {
+    
+    expect(REVIEW_QUALITY_BANDS.at(-1)?.id).toBe('blunder');
   });
 
   it('улучшение оценки — лучший ход, а не отрицательная потеря', () => {
@@ -49,12 +68,17 @@ describe('Классификация: базовая лестница', () => {
     expect(verdict(cp(0), null)).toBeNull();
   });
 
-  it('сыгранный лучший ход не считается потерей', () => {
+  it('сыгранный лучший ход не считается потерей, а тот же ход без первого места — считается', () => {
     
-    const result = verdict(cp(0), cp(200), { isBestMove: true });
+    
+    const best = verdict(cp(0), cp(200), { isBestMove: true });
+    const same = verdict(cp(0), cp(200));
 
     
-    expect(result?.label).toBe('best');
+    expect(best?.label).toBe('best');
+    expect(best?.lossCp).toBe(0);
+    expect(same?.label).toBe('mistake');
+    expect(same?.lossCp).toBe(200);
   });
 });
 
@@ -67,12 +91,21 @@ describe('Классификация: надстройки над лестниц
     expect(result?.label).toBe('brilliant');
   });
 
-  it('жертва без выигрыша двух пешек — сильный ход', () => {
+  it('жертва без выигрыша двух пешек — сильный ход, если движок считает её лучшей', () => {
     
-    const result = verdict(cp(50), cp(-100), { isSacrifice: true });
+    const result = verdict(cp(50), cp(-100), { isSacrifice: true, isBestMove: true });
 
     
     expect(result?.label).toBe('great');
+  });
+
+  it('жертва не лучшим ходом движка — сильный ход не ставится', () => {
+    
+    const result = verdict(cp(50), cp(-40), { isSacrifice: true });
+
+    
+    expect(result?.label).toBe('good');
+    expect(result?.lossCp).toBe(10);
   });
 
   it('блестящий ход не ставится в выигранной позиции', () => {
@@ -101,10 +134,18 @@ describe('Классификация: надстройки над лестниц
 
   it('упущенный выигрыш — упущение', () => {
     
-    const result = verdict(cp(400), cp(-100));
+    const result = verdict(cp(400), cp(-50));
 
     
     expect(result?.label).toBe('miss');
+  });
+
+  it('выигрыш, оставшийся на границе, — не упущение', () => {
+    
+    const result = verdict(cp(200), cp(-100));
+
+    
+    expect(result?.label).toBe('mistake');
   });
 
   it('если мат теперь у соперника, упущения нет — это грубая ошибка', () => {

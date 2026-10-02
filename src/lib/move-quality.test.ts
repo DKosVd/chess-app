@@ -8,7 +8,7 @@ import {
   whitePovCp,
   whiteWinPercent,
 } from './eval-score';
-import { MOVE_QUALITY_BANDS, moveQualityBand } from './move-quality';
+import { MOVE_QUALITY_BANDS, bandOf, moveQualityBand, type MoveQualityBand } from './move-quality';
 
 
 
@@ -69,6 +69,25 @@ describe('Качество хода: лестница потери', () => {
     expect(moveQualityBand(151).id).toBe('blunder');
     
     expect(moveQualityBand(-5).id).toBe('best');
+  });
+});
+
+describe('Полоса по своему набору границ: один алгоритм на все шкалы', () => {
+  
+  const scale: readonly MoveQualityBand[] = [
+    { id: 'best', maxLossCp: 0, tone: 'success' },
+    { id: 'blunder', maxLossCp: Number.POSITIVE_INFINITY, tone: 'danger' },
+  ];
+
+  it('берёт ступень из переданного набора, а не из общей лестницы', () => {
+    
+    expect(bandOf(scale, 0).id).toBe('best');
+    expect(bandOf(scale, 1).id).toBe('blunder');
+  });
+
+  it('отрицательная потеря — как ноль', () => {
+    
+    expect(bandOf(scale, -120).id).toBe('best');
   });
 });
 

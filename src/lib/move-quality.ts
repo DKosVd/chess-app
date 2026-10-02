@@ -32,10 +32,16 @@ export function moveQualityOf(lossCp: number | null): MoveQualityBand | null {
 }
 
 
-export function moveQualityBand(lossCp: number): MoveQualityBand {
+export function bandOf(bands: readonly MoveQualityBand[], lossCp: number): MoveQualityBand {
   const loss = Math.max(0, lossCp);
   
   
-  const index = MOVE_QUALITY_BANDS.filter((band) => band.maxLossCp < loss).length;
-  return MOVE_QUALITY_BANDS[Math.min(index, MOVE_QUALITY_BANDS.length - 1)];
+  let index = 0;
+  while (index < bands.length - 1 && bands[index].maxLossCp < loss) index += 1;
+  return bands[index];
+}
+
+
+export function moveQualityBand(lossCp: number): MoveQualityBand {
+  return bandOf(MOVE_QUALITY_BANDS, lossCp);
 }
