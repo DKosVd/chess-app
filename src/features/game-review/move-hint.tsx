@@ -1,18 +1,39 @@
+import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import type { MoveLabel } from './classification';
+import { CLASSIFICATION_BORDER_CLASS } from './classification-label';
+import { LabelBadge } from './label-badge';
 
 
-
-export function MoveHint({ hint, score }: { hint: string; score?: string | null }) {
+export function MoveHint({
+  hint,
+  score,
+  label,
+}: {
+  hint: string;
+  
+  score?: string | null;
+  
+  label?: MoveLabel | null;
+}) {
   if (!hint) return null;
 
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-baseline justify-between gap-2">
+    <section
+      className={cn(
+        'flex flex-col gap-2 rounded-lg border bg-surface p-4',
+        label ? CLASSIFICATION_BORDER_CLASS[label] : 'border-border',
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold text-ink-3">{STR.gameReview.hintTitle}</h2>
-        
-        {score ? <span className="figure text-xs text-ink-2">{score}</span> : null}
+        <span className="flex items-center gap-2">
+          
+          {score ? <span className="figure text-xs text-ink-2">{score}</span> : null}
+          {label ? <LabelBadge label={label} /> : null}
+        </span>
       </div>
       <p className="text-[13px] text-ink-2">{hint}</p>
-    </div>
+    </section>
   );
 }

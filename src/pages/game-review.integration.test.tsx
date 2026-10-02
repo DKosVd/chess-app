@@ -88,7 +88,9 @@ describe('Оценка игры: импорт партии', () => {
     expect(await screen.findByText(STR.gameReview.partyTitle)).toBeInTheDocument();
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
     
+    
     expect(document.querySelector('[data-play-panel-width="wide"]')).not.toBeNull();
+    expect(document.querySelector('[data-play-panel-scroll="true"]')).not.toBeNull();
     expect(hasPiece('e2')).toBe(true);
     expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toBeInTheDocument();
     
@@ -277,6 +279,17 @@ describe('Оценка игры: прогон движка', () => {
     
     fireEvent.click(screen.getByRole('button', { name: /^e5/u }));
     expect(screen.getByText(STR.gameReview.hints.blunderShort)).toBeInTheDocument();
+
+    
+    const hint = screen.getByText(STR.gameReview.hints.blunderShort).closest('section');
+    expect(hint).toHaveClass('border-label-blunder');
+
+    
+    const summary = screen.getByText(STR.gameReview.accuracyTitle).closest('section');
+    expect(
+      (hint as HTMLElement).compareDocumentPosition(summary as HTMLElement) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
 
     
     

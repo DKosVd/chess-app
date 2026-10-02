@@ -1,33 +1,15 @@
 import { cn } from '@/lib/cn';
 import { Figure } from '@/components/ui/figure';
 import { STR } from '@/ui/strings';
-import { MOVE_LABEL_ORDER, type MoveLabel } from './classification';
-import {
-  CLASSIFICATION_BADGE_CLASS,
-  classificationLabel,
-  classificationSymbol,
-} from './classification-label';
+import { MOVE_LABEL_ORDER } from './classification';
+import { classificationLabel } from './classification-label';
 import type { ReviewAccuracy } from './classify-game';
 import type { AnalysisDepth } from './depth';
 import { fill } from './fill';
+import { LabelBadge } from './label-badge';
 import type { LabelCounts } from './label-counts';
 
 
-
-
-function LabelBadge({ label }: { label: MoveLabel }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-surface',
-        CLASSIFICATION_BADGE_CLASS[label],
-      )}
-    >
-      {classificationSymbol(label)}
-    </span>
-  );
-}
 
 
 const TITLE_ID = 'game-review-summary-title';

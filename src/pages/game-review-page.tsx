@@ -52,6 +52,7 @@ function GameReviewSession({
         header={<GameReviewHeader compact meta={imp.meta} />}
         
         panelWidth="wide"
+        panelScroll
         
         turn={open ? view.turn : null}
         flip={view.flip}
@@ -104,6 +105,8 @@ function GameReviewSession({
 
                 
                 <ReviewRunBlock run={run} onAnalyze={screen.openModal} onRetry={run.retry} />
+                
+                <MoveHint hint={screen.hint} score={screen.scoreText} label={screen.label} />
                 <GameSummary
                   accuracy={run.analysis?.accuracy ?? null}
                   depth={run.depth}
@@ -128,7 +131,6 @@ function GameReviewSession({
                   onEnd={view.toEnd}
                   ply={view.ply}
                 />
-                <MoveHint hint={screen.hint} score={screen.scoreText} />
               </>
             ) : null}
           </>

@@ -30,6 +30,19 @@ export const CLASSIFICATION_BADGE_CLASS: Record<MoveLabel, string> = {
 };
 
 
+export const CLASSIFICATION_BORDER_CLASS: Record<MoveLabel, string> = {
+  brilliant: 'border-label-brilliant',
+  great: 'border-label-great',
+  best: 'border-label-best',
+  excellent: 'border-label-excellent',
+  good: 'border-label-good',
+  inaccuracy: 'border-label-inaccuracy',
+  mistake: 'border-label-mistake',
+  miss: 'border-label-miss',
+  blunder: 'border-label-blunder',
+};
+
+
 export function classificationLabel(label: MoveLabel): string {
   return STR.classification[label];
 }

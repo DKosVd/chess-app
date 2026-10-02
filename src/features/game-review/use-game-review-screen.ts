@@ -9,6 +9,7 @@ import {
   classificationSymbol,
 } from './classification-label';
 import { DEFAULT_DEPTH, type AnalysisDepth } from './depth';
+import type { MoveLabel } from './classification';
 import type { ReviewGame } from './review-game';
 import { useGameReviewRun, type GameReviewRun } from './use-game-review-run';
 import { useGameReviewViewer, type GameReviewViewer } from './use-game-review-viewer';
@@ -26,6 +27,8 @@ export interface GameReviewScreen {
   annotationOf: (nodeId: string) => MoveListAnnotation | null;
   
   hint: string;
+  
+  label: MoveLabel | null;
   
   partial: boolean;
   
@@ -79,6 +82,8 @@ export function useGameReviewScreen(game: ReviewGame, autoOpenModal = false): Ga
   
   const move = view.ply > 0 && moves ? moves[view.ply - 1] : null;
   const hint = move ? move.hint || STR.gameReview.hintMissing : '';
+  
+  const label = move?.label ?? null;
   const partial = moves !== null && moves.some((result) => result.label === null);
 
   
@@ -92,6 +97,7 @@ export function useGameReviewScreen(game: ReviewGame, autoOpenModal = false): Ga
     scoreText,
     annotationOf,
     hint,
+    label,
     partial,
     depth,
     selectDepth,
