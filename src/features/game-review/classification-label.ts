@@ -17,6 +17,19 @@ export const CLASSIFICATION_COLOR_CLASS: Record<MoveLabel, string> = {
 };
 
 
+export const CLASSIFICATION_BADGE_CLASS: Record<MoveLabel, string> = {
+  brilliant: 'bg-label-brilliant',
+  great: 'bg-label-great',
+  best: 'bg-label-best',
+  excellent: 'bg-label-excellent',
+  good: 'bg-label-good',
+  inaccuracy: 'bg-label-inaccuracy',
+  mistake: 'bg-label-mistake',
+  miss: 'bg-label-miss',
+  blunder: 'bg-label-blunder',
+};
+
+
 export function classificationLabel(label: MoveLabel): string {
   return STR.classification[label];
 }

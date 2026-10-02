@@ -1,8 +1,12 @@
-import { Figure } from '@/components/ui/figure';
 import { cn } from '@/lib/cn';
+import { Figure } from '@/components/ui/figure';
 import { STR } from '@/ui/strings';
 import { MOVE_LABEL_ORDER, type MoveLabel } from './classification';
-import { CLASSIFICATION_COLOR_CLASS, classificationLabel } from './classification-label';
+import {
+  CLASSIFICATION_BADGE_CLASS,
+  classificationLabel,
+  classificationSymbol,
+} from './classification-label';
 import type { ReviewAccuracy } from './classify-game';
 import type { AnalysisDepth } from './depth';
 import { fill } from './fill';
@@ -11,24 +15,22 @@ import type { LabelCounts } from './label-counts';
 
 
 
-function SummaryCell({ count, label }: { count: number; label: MoveLabel }) {
-  const empty = count === 0;
+function LabelBadge({ label }: { label: MoveLabel }) {
   return (
-    <>
-      <span
-        className={cn(
-          'figure mr-1.5 inline-block w-[2ch] text-right',
-          empty ? 'text-ink-3' : 'text-ink',
-        )}
-      >
-        {count}
-      </span>{' '}
-      <span className={empty ? 'text-ink-3' : CLASSIFICATION_COLOR_CLASS[label]}>
-        {classificationLabel(label)}
-      </span>
-    </>
+    <span
+      aria-hidden
+      className={cn(
+        'grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-surface',
+        CLASSIFICATION_BADGE_CLASS[label],
+      )}
+    >
+      {classificationSymbol(label)}
+    </span>
   );
 }
+
+
+const TITLE_ID = 'game-review-summary-title';
 
 export function GameSummary({
   accuracy,
@@ -51,41 +53,59 @@ export function GameSummary({
   });
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
-      <h2 className="text-sm font-semibold text-ink">{STR.gameReview.summaryTitle}</h2>
-
-      <div className="flex items-center gap-6">
+    <section
+      aria-labelledby={TITLE_ID}
+      className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface"
+    >
+      
+      <div className="flex items-center justify-between gap-3 bg-surface-2 px-4 py-3">
         <Figure size="lg" value={percent(accuracy.white)} label={STR.gameReview.accuracyWhite} />
+        <span id={TITLE_ID} className="text-[13px] text-ink-3">
+          {STR.gameReview.accuracyTitle}
+        </span>
         <Figure size="lg" value={percent(accuracy.black)} label={STR.gameReview.accuracyBlack} />
       </div>
-      
-      <p className="text-xs text-ink-3">{note}</p>
 
       
       <table className="w-full text-[15px] leading-snug">
-        <thead>
-          <tr className="text-[13px] text-ink-3">
-            <th scope="col" className="pb-2 text-left font-normal">
-              {STR.gameReview.accuracyWhite}
-            </th>
-            <th scope="col" className="pb-2 pl-2.5 text-left font-normal">
-              {STR.gameReview.accuracyBlack}
-            </th>
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">{STR.gameReview.accuracyWhite}</th>
+            <th scope="col">{STR.gameReview.summaryKind}</th>
+            <th scope="col">{STR.gameReview.accuracyBlack}</th>
           </tr>
         </thead>
         <tbody>
-          {MOVE_LABEL_ORDER.map((label) => (
-            <tr key={label}>
-              <td className="py-1 align-top">
-                <SummaryCell count={counts[label].white} label={label} />
-              </td>
-              <td className="py-1 pl-2.5 align-top">
-                <SummaryCell count={counts[label].black} label={label} />
-              </td>
-            </tr>
-          ))}
+          {MOVE_LABEL_ORDER.map((label) => {
+            const empty = counts[label].white + counts[label].black === 0;
+            return (
+              <tr key={label} className="first:[&>td]:pt-3">
+                <td className="w-9 pr-2 pb-1.5 text-right align-middle">
+                  <span className={cn('figure', empty ? 'text-ink-3' : 'text-ink')}>
+                    {counts[label].white}
+                  </span>
+                </td>
+                <td className="pb-1.5 align-middle">
+                  <span className="flex items-center gap-2.5">
+                    <LabelBadge label={label} />
+                    <span className={empty ? 'text-ink-3' : 'text-ink'}>
+                      {classificationLabel(label)}
+                    </span>
+                  </span>
+                </td>
+                <td className="w-9 pl-2 pb-1.5 text-right align-middle">
+                  <span className={cn('figure', empty ? 'text-ink-3' : 'text-ink')}>
+                    {counts[label].black}
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
+
+      
+      <p className="px-4 pt-2 pb-3 text-xs text-ink-3">{note}</p>
     </section>
   );
 }

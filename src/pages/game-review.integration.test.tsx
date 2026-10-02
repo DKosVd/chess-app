@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineEval } from '@/features/engine/engine-client';
 import { gameReviewHref } from '@/features/game-review/constants';
@@ -241,7 +241,7 @@ describe('Оценка игры: прогон движка', () => {
     await startRun();
 
     
-    expect(await screen.findByText(STR.gameReview.summaryTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.gameReview.accuracyTitle)).toBeInTheDocument();
     expect(screen.getByText('100%')).toBeInTheDocument();
     expect(screen.getByText('0%')).toBeInTheDocument();
 
@@ -249,23 +249,25 @@ describe('Оценка игры: прогон движка', () => {
     expect(
       screen.getByRole('columnheader', { name: STR.gameReview.accuracyWhite }),
     ).toBeInTheDocument();
-    const blunderCells = screen
+    const blunderCells = within(
+      screen.getByRole('row', { name: new RegExp(STR.classification.blunder, 'u') }),
+    )
       .getAllByRole('cell')
-      .filter((cell) => cell.textContent?.includes(STR.classification.blunder));
-    expect(blunderCells.map((cell) => cell.textContent)).toEqual([
-      `0 ${STR.classification.blunder}`,
-      `1 ${STR.classification.blunder}`,
-    ]);
+      .map((cell) => cell.textContent);
+    expect(blunderCells).toHaveLength(3);
+    expect(blunderCells[0]).toBe('0');
+    expect(blunderCells[1]).toContain(STR.classification.blunder);
+    expect(blunderCells[2]).toBe('1');
 
     
     
-    const emptyCells = screen
+    const greatCells = within(
+      screen.getByRole('row', { name: new RegExp(STR.classification.great, 'u') }),
+    )
       .getAllByRole('cell')
-      .filter((cell) => cell.textContent?.includes(STR.classification.great));
-    expect(emptyCells.map((cell) => cell.textContent)).toEqual([
-      `0 ${STR.classification.great}`,
-      `0 ${STR.classification.great}`,
-    ]);
+      .map((cell) => cell.textContent);
+    expect(greatCells[0]).toBe('0');
+    expect(greatCells[2]).toBe('0');
 
     
     const mark = await screen.findByTitle(STR.classification.blunder);
@@ -383,7 +385,7 @@ describe('Оценка игры: прогон движка', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.gameReview.runRetry }));
 
     
-    expect(await screen.findByText(STR.gameReview.summaryTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.gameReview.accuracyTitle)).toBeInTheDocument();
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
