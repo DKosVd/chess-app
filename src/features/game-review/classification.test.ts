@@ -83,9 +83,9 @@ describe('Классификация: базовая лестница', () => {
 });
 
 describe('Классификация: надстройки над лестницей', () => {
-  it('жертва лучшим ходом движка с перевесом — блестящий ход', () => {
+  it('жертва без ухудшения и с перевесом — блестящий ход', () => {
     
-    const result = verdict(cp(100), cp(-300), { isSacrifice: true, isBestMove: true });
+    const result = verdict(cp(100), cp(-300), { isSacrifice: true });
 
     
     expect(result?.label).toBe('brilliant');
@@ -93,23 +93,23 @@ describe('Классификация: надстройки над лестниц
 
   it('граница блестящей жертвы — ровно две пешки перевеса', () => {
     
-    const exact = verdict(cp(100), cp(-200), { isSacrifice: true, isBestMove: true });
-    const below = verdict(cp(100), cp(-199), { isSacrifice: true, isBestMove: true });
+    const exact = verdict(cp(100), cp(-200), { isSacrifice: true });
+    const below = verdict(cp(100), cp(-199), { isSacrifice: true });
 
     
     expect(exact?.label).toBe('brilliant');
     expect(below?.label).toBe('great');
   });
 
-  it('жертва без выигрыша двух пешек — сильный ход, если движок считает её лучшей', () => {
+  it('жертва без перевеса двух пешек — сильный ход', () => {
     
-    const result = verdict(cp(50), cp(-100), { isSacrifice: true, isBestMove: true });
+    const result = verdict(cp(50), cp(-100), { isSacrifice: true });
 
     
     expect(result?.label).toBe('great');
   });
 
-  it('жертва не лучшим ходом движка — сильный ход не ставится', () => {
+  it('жертва с потерей — надстройки нет', () => {
     
     const result = verdict(cp(50), cp(-40), { isSacrifice: true });
 
@@ -118,26 +118,27 @@ describe('Классификация: надстройки над лестниц
     expect(result?.lossCp).toBe(10);
   });
 
-  it('жертва лучшим ходом в выигранной позиции — блестящая (партия пользователя)', () => {
+  it('жертва без ухудшения и с перевесом — блестящая на любой глубине (партия пользователя)', () => {
     
     
     
-    
-    const at12 = verdict(cp(200), cp(-215), { isSacrifice: true, isBestMove: true });
-    const at14 = verdict(cp(553), cp(-560), { isSacrifice: true, isBestMove: true });
-    const at16 = verdict(cp(547), cp(-579), { isSacrifice: true, isBestMove: true });
+    const at10 = verdict(cp(107), cp(-580), { isSacrifice: true });
+    const at12 = verdict(cp(200), cp(-215), { isSacrifice: true });
+    const at14 = verdict(cp(553), cp(-560), { isSacrifice: true });
+    const at16 = verdict(cp(547), cp(-579), { isSacrifice: true });
 
     
-    expect([at12?.label, at14?.label, at16?.label]).toEqual([
+    expect([at10?.label, at12?.label, at14?.label, at16?.label]).toEqual([
+      'brilliant',
       'brilliant',
       'brilliant',
       'brilliant',
     ]);
   });
 
-  it('та же жертва не первой линией движка — надстройки нет', () => {
+  it('выигранная позиция сама по себе надстройку не даёт', () => {
     
-    const result = verdict(cp(553), cp(-560), { isSacrifice: true });
+    const result = verdict(cp(400), cp(-400));
 
     
     expect(result?.label).toBe('best');
