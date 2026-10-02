@@ -1,6 +1,7 @@
 import { Chess, type Move, type PieceSymbol } from 'chess.js';
 import { STR } from '@/ui/strings';
 import type { MoveLabel } from './classification';
+import { fill } from './fill';
 import {
   PIECE_VALUE,
   detectDiscoveredCheck,
@@ -28,15 +29,6 @@ const OPENING_PLIES = 20;
 
 
 const CAPTURE_MIN_VALUE = 3;
-
-
-const PLACEHOLDER_RE = /\{(\w+)\}/g;
-
-function fill(template: string, values: Record<string, string>): string {
-  
-  
-  return template.replace(PLACEHOLDER_RE, (_, key: string) => values[key]);
-}
 
 
 function pieceName(type: PieceSymbol): string {

@@ -1,0 +1,110 @@
+import { useCallback, useRef, useState } from 'react';
+import { evaluatePosition } from '@/features/analysis/evaluate-position';
+import { isEngineSupported } from '@/features/engine/engine-client';
+import { analyzeReviewGame, type ReviewAnalysis } from './classify-game';
+import { DEFAULT_DEPTH, POSITION_BUDGET_MS, depthPolicy, type AnalysisDepth } from './depth';
+import type { ReviewGame } from './review-game';
+
+
+
+export type ReviewRunStatus = 'idle' | 'running' | 'ready' | 'failed';
+
+export interface GameReviewRun {
+  status: ReviewRunStatus;
+  
+  done: number;
+  total: number;
+  
+  stopped: boolean;
+  
+  supported: boolean;
+  analysis: ReviewAnalysis | null;
+  
+  depth: AnalysisDepth;
+  start: (depth: AnalysisDepth) => void;
+  
+  retry: () => void;
+  stop: () => void;
+}
+
+interface RunState {
+  status: ReviewRunStatus;
+  done: number;
+  total: number;
+  stopped: boolean;
+  analysis: ReviewAnalysis | null;
+  depth: AnalysisDepth;
+}
+
+export function useGameReviewRun(game: ReviewGame): GameReviewRun {
+  const [state, setState] = useState<RunState>(() => ({
+    status: 'idle',
+    done: 0,
+    total: game.plies.length + 1,
+    stopped: false,
+    analysis: null,
+    depth: DEFAULT_DEPTH,
+  }));
+  const abortRef = useRef<AbortController | null>(null);
+  
+  const runIdRef = useRef(0);
+
+  const stop = useCallback(() => {
+    abortRef.current?.abort();
+    setState((prev) => (prev.status === 'running' ? { ...prev, stopped: true } : prev));
+  }, []);
+
+  const start = useCallback(
+    (depth: AnalysisDepth) => {
+      
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      runIdRef.current += 1;
+      const runId = runIdRef.current;
+
+      setState({
+        status: 'running',
+        done: 0,
+        total: game.plies.length + 1,
+        stopped: false,
+        analysis: null,
+        depth,
+      });
+
+      const policy = depthPolicy(depth);
+      void analyzeReviewGame(
+        game,
+        (fen) => evaluatePosition(fen, policy, POSITION_BUDGET_MS, controller.signal),
+        (progress) => {
+          if (runIdRef.current !== runId) return;
+          setState((prev) => ({ ...prev, done: progress.done, total: progress.total }));
+        },
+        controller.signal,
+      )
+        .then((analysis) => {
+          if (runIdRef.current !== runId) return;
+          
+          
+          
+          const judged = analysis.moves.some((move) => move.label !== null);
+          const aborted = controller.signal.aborted;
+          setState((prev) => ({
+            ...prev,
+            status: judged ? 'ready' : aborted ? 'idle' : 'failed',
+            analysis: judged ? analysis : null,
+          }));
+        })
+        .catch(() => {
+          if (runIdRef.current !== runId) return;
+          setState((prev) => ({ ...prev, status: 'failed', analysis: null }));
+        });
+    },
+    [game],
+  );
+
+  
+  const retry = useCallback(() => start(state.depth), [start, state.depth]);
+
+  return { ...state, supported: isEngineSupported(), start, retry, stop };
+}

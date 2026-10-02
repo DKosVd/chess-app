@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { EngineEval } from '@/features/engine/engine-client';
 import { gameReviewHref } from '@/features/game-review/constants';
 import { moveNames } from '@/test/analysis';
 import { hasPiece } from '@/test/board';
@@ -8,7 +9,68 @@ import { STR } from '@/ui/strings';
 
 
 
+const engine = vi.hoisted(() => ({
+  analyzePosition: vi.fn(),
+  isEngineSupported: vi.fn(() => true),
+  engineThreads: vi.fn(() => 1),
+  engineThreadChips: vi.fn(() => [1, 2, 4, 8]),
+  subscribeEngineBuild: vi.fn(() => () => undefined),
+  engineBuildSnapshot: vi.fn(() => 'lite-single'),
+  selectEngineNet: vi.fn(),
+  activeEngineBuild: vi.fn(() => ({
+    id: 'lite-single',
+    net: 'lite',
+    url: '/stockfish-worker/stockfish-19-lite-single.js',
+    sizeMb: 1.7,
+    threads: false,
+  })),
+}));
+
+vi.mock('@/features/engine/engine-client', () => ({
+  analyzePosition: engine.analyzePosition,
+  isEngineSupported: engine.isEngineSupported,
+  engineThreads: engine.engineThreads,
+  engineThreadChips: engine.engineThreadChips,
+  subscribeEngineBuild: engine.subscribeEngineBuild,
+  engineBuildSnapshot: engine.engineBuildSnapshot,
+  selectEngineNet: engine.selectEngineNet,
+  activeEngineBuild: engine.activeEngineBuild,
+  EngineUnsupportedError: class EngineUnsupportedError extends Error {},
+}));
+
+
+function evaluation(cp: number, complete = true): EngineEval {
+  return { score: { kind: 'cp', value: cp }, depth: 14, pv: [], lines: [], complete };
+}
+
+
+function scriptScores(scores: readonly number[]): void {
+  let call = 0;
+  engine.analyzePosition.mockImplementation(() => {
+    const value = scores[Math.min(call, scores.length - 1)];
+    call += 1;
+    return { promise: Promise.resolve(evaluation(value)), cancel: vi.fn() };
+  });
+}
+
+
+function loadGame(pgn: string): void {
+  fireEvent.change(screen.getByLabelText(STR.gameReview.pgnLabel), { target: { value: pgn } });
+  fireEvent.click(screen.getByRole('button', { name: STR.gameReview.load }));
+}
+
+
+function startRun(): void {
+  fireEvent.click(screen.getByRole('button', { name: STR.gameReview.runCta }));
+  fireEvent.click(screen.getByRole('button', { name: /^Начать/u }));
+}
+
 const GAME = '1. e4 e5 2. Nf3 Nc6';
+
+beforeEach(() => {
+  engine.analyzePosition.mockReset();
+  engine.isEngineSupported.mockReturnValue(true);
+});
 
 describe('Оценка игры: импорт партии', () => {
   it('принимает PGN: показываются доска и список главной линии', async () => {
@@ -91,6 +153,21 @@ describe('Оценка игры: импорт партии', () => {
     expect(await screen.findByText('Лайт Игрок — Сильный Игрок · 1-0')).toBeInTheDocument();
     expect(screen.getByText(STR.gameReview.variationsDropped)).toBeInTheDocument();
     expect(moveNames()).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
+
+    
+    const notice = screen.getByText(STR.gameReview.variationsDropped);
+    const cta = screen.getByRole('button', { name: STR.gameReview.runCta });
+    expect(notice.compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+
+  it('до разбора подсказки хода нет — нет и пустого блока', async () => {
+    
+    await renderApp('/game-review');
+    loadGame(GAME);
+
+    
+    expect(await screen.findByText(STR.gameReview.movesTitle)).toBeInTheDocument();
+    expect(screen.queryByText(STR.gameReview.hintTitle)).toBeNull();
   });
 
   it('сообщает, что в тексте несколько партий', async () => {
@@ -128,5 +205,142 @@ describe('Оценка игры: импорт партии', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.gameReview.illegalMove);
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
     expect(moveNames()).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
+  });
+});
+
+describe('Оценка игры: прогон движка', () => {
+  it('метит ходы, показывает точность и объясняет мотив показанного хода', async () => {
+    
+    scriptScores([0, 0, 300]);
+    await renderApp('/game-review');
+    loadGame('1. e4 e5');
+
+    
+    startRun();
+
+    
+    expect(await screen.findByText(STR.gameReview.accuracyTitle)).toBeInTheDocument();
+    expect(screen.getByText('100%')).toBeInTheDocument();
+    expect(screen.getByText('0%')).toBeInTheDocument();
+
+    
+    const mark = await screen.findByTitle(STR.classification.blunder);
+    expect(mark).toHaveTextContent(STR.classificationShort.blunder);
+
+    
+    
+    fireEvent.click(screen.getByRole('button', { name: /^e5/u }));
+    expect(screen.getByText(STR.gameReview.hints.blunderShort)).toBeInTheDocument();
+  });
+
+  it('остановка возвращает управление и честно говорит, сколько посчитано', async () => {
+    
+    engine.analyzePosition.mockImplementation(() => {
+      let resolve: (evaluation: EngineEval) => void = () => undefined;
+      const promise = new Promise<EngineEval>((next) => {
+        resolve = next;
+      });
+      return { promise, cancel: () => resolve(evaluation(0, false)) };
+    });
+    await renderApp('/game-review');
+    loadGame('1. e4 e5');
+
+    
+    startRun();
+    expect(await screen.findByText(STR.gameReview.runStop)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.runStop }));
+
+    
+    expect(await screen.findByRole('button', { name: STR.gameReview.runCta })).toBeInTheDocument();
+    expect(screen.getByText(/Оценка остановлена/u)).toBeInTheDocument();
+  });
+
+  it('при остановке точность предварительная, а непосчитанный ход говорит об этом словами', async () => {
+    
+    let call = 0;
+    engine.analyzePosition.mockImplementation(() => {
+      const index = call;
+      call += 1;
+      if (index < 2) return { promise: Promise.resolve(evaluation(0)), cancel: vi.fn() };
+      let resolve: (value: EngineEval) => void = () => undefined;
+      const promise = new Promise<EngineEval>((next) => {
+        resolve = next;
+      });
+      return { promise, cancel: () => resolve(evaluation(0, false)) };
+    });
+    await renderApp('/game-review');
+    loadGame('1. e4 e5');
+
+    
+    startRun();
+    expect(await screen.findByText(/Посчитано 2 из 3/u)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.runStop }));
+
+    
+    expect(await screen.findByText(/Оценка остановлена/u)).toBeInTheDocument();
+    expect(await screen.findByText(/точность предварительная/u)).toBeInTheDocument();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: /^e5/u }));
+    expect(screen.getByText(STR.gameReview.hintMissing)).toBeInTheDocument();
+  });
+
+  it('сбой движка объясняется словами, а повтор не требует выбора глубины', async () => {
+    
+    engine.analyzePosition.mockImplementation(() => {
+      throw new Error('движок упал');
+    });
+    await renderApp('/game-review');
+    loadGame('1. e4 e5');
+
+    
+    startRun();
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.gameReview.runFailed);
+    expect(screen.getByRole('button', { name: STR.gameReview.runOtherDepth })).toBeInTheDocument();
+
+    
+    scriptScores([0, 0, 0]);
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.runRetry }));
+
+    
+    expect(await screen.findByText(STR.gameReview.accuracyTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).toBeNull();
+  });
+
+  it('без движка разбор не запускается и это сказано словами', async () => {
+    
+    engine.isEngineSupported.mockReturnValue(false);
+    await renderApp('/game-review');
+    loadGame('1. e4 e5');
+
+    
+    expect(await screen.findByText(STR.gameReview.runUnsupported)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.gameReview.runCta })).toBeNull();
+  });
+});
+
+describe('Оценка игры: выбор глубины', () => {
+  it('отмечает рекомендуемую глубину и повторяет выбор в подписи запуска', async () => {
+    
+    await renderApp('/game-review');
+    loadGame(GAME);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.runCta }));
+
+    
+    const recommended = screen.getByRole('radio', {
+      name: new RegExp(STR.gameReview.depth.level[2]),
+    });
+    expect(recommended).toBeChecked();
+    expect(screen.getByRole('button', { name: /^Начать/u })).toHaveTextContent('14');
+
+    
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(STR.gameReview.depth.level[4]) }));
+
+    
+    expect(screen.getByRole('button', { name: /^Начать/u })).toHaveTextContent('18');
   });
 });

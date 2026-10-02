@@ -7,15 +7,17 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { MoveList } from '@/features/board/move-list';
+import { AccuracySummary } from '@/features/game-review/accuracy-summary';
+import { DepthPickerModal } from '@/features/game-review/depth-picker-modal';
+import { MoveHint } from '@/features/game-review/move-hint';
+import { ReviewRunBlock } from '@/features/game-review/review-run-block';
+import type { ReviewGame } from '@/features/game-review/review-game';
 import {
   useGameReviewImport,
   type GameReviewImport,
 } from '@/features/game-review/use-game-review-import';
-import {
-  useGameReviewViewer,
-  type GameReviewViewer,
-} from '@/features/game-review/use-game-review-viewer';
-import type { ReviewGame } from '@/features/game-review/review-game';
+import { useGameReviewScreen } from '@/features/game-review/use-game-review-screen';
+import { EvalBarVertical } from '@/features/analysis/eval-bar';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -87,7 +89,7 @@ function PgnForm({
 
 function GameReviewStart({ imp }: { imp: GameReviewImport }) {
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-160 flex-col gap-4">
       <GameReviewHeader />
       <section className="rounded-lg border border-border bg-surface p-4">
         <PgnForm
@@ -103,87 +105,121 @@ function GameReviewStart({ imp }: { imp: GameReviewImport }) {
 }
 
 
-function GameReviewSession({ view, imp }: { view: GameReviewViewer; imp: GameReviewImport }) {
+function GameReviewSession({ game, imp }: { game: ReviewGame; imp: GameReviewImport }) {
+  const screen = useGameReviewScreen(game);
+  const { view, run } = screen;
+
   return (
-    <BoardLayout
-      header={<GameReviewHeader compact meta={imp.meta} />}
-      turn={view.turn}
-      flip={view.flip}
-      board={
-        <InteractiveBoard
-          fen={view.fen}
-          lastMove={view.lastMove}
-          orientation={view.orientation}
-          look={view.look}
-          showNotation={view.showNotation}
-        />
-      }
-      panel={
-        <>
+    <>
+      <BoardLayout
+        header={<GameReviewHeader compact meta={imp.meta} />}
+        turn={view.turn}
+        flip={view.flip}
+        board={
           
-          {imp.notices.length > 0 ? (
-            <div role="status" className="flex flex-col gap-1">
-              {imp.notices.map((notice) => (
-                <p key={notice} className="text-xs text-hint-text">
-                  {notice}
-                </p>
-              ))}
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
+            <div className="hidden w-2.5 lg:col-start-1 lg:row-start-1 lg:block">
+              {run.analysis ? (
+                <EvalBarVertical score={screen.score} turn={view.turn} className="h-full" />
+              ) : null}
             </div>
-          ) : null}
-
-          <MoveList
-            tokens={view.tokens}
-            currentId={view.currentNodeId}
-            onJump={view.jumpTo}
-            title={STR.gameReview.movesTitle}
-            empty={STR.gameReview.movesEmpty}
-          />
-          <GameHistoryNav
-            canPrev={view.canPrev}
-            canNext={view.canNext}
-            onStart={view.toStart}
-            onPrev={view.toPrev}
-            onNext={view.toNext}
-            onEnd={view.toEnd}
-            ply={view.ply}
-          />
-          
-          <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
-            <button
-              type="button"
-              onClick={imp.toggleAnother}
-              aria-expanded={imp.anotherOpen}
-              className="flex items-center justify-between gap-2 text-left"
-            >
-              <span className="text-sm font-semibold text-ink">{STR.gameReview.anotherTitle}</span>
-              <ChevronDown
-                aria-hidden
-                className={cn(
-                  'size-4 shrink-0 text-ink-2 transition-transform',
-                  imp.anotherOpen && 'rotate-180',
-                )}
+            <div className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1">
+              <InteractiveBoard
+                fen={view.fen}
+                lastMove={view.lastMove}
+                orientation={view.orientation}
+                look={view.look}
+                showNotation={view.showNotation}
               />
-            </button>
-            {imp.anotherOpen ? (
-              <PgnForm
-                value={imp.pgnText}
-                error={imp.error}
-                submitLabel={STR.gameReview.load}
-                onChange={imp.setPgnText}
-                onLoad={() => imp.load()}
-              />
+            </div>
+          </div>
+        }
+        panel={
+          <>
+            
+            {imp.notices.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                {imp.notices.map((notice) => (
+                  <p key={notice} className="text-xs text-hint-text">
+                    {notice}
+                  </p>
+                ))}
+              </div>
             ) : null}
-          </section>
-        </>
-      }
-    />
+
+            
+            <ReviewRunBlock run={run} onAnalyze={screen.openModal} onRetry={run.retry} />
+            <AccuracySummary
+              accuracy={run.analysis?.accuracy ?? null}
+              depth={run.depth}
+              partial={screen.partial}
+            />
+
+            <MoveList
+              tokens={view.tokens}
+              currentId={view.currentNodeId}
+              onJump={view.jumpTo}
+              annotationOf={screen.annotationOf}
+              title={STR.gameReview.movesTitle}
+              empty={STR.gameReview.movesEmpty}
+            />
+            <GameHistoryNav
+              canPrev={view.canPrev}
+              canNext={view.canNext}
+              onStart={view.toStart}
+              onPrev={view.toPrev}
+              onNext={view.toNext}
+              onEnd={view.toEnd}
+              ply={view.ply}
+            />
+            <MoveHint hint={screen.hint} />
+
+            
+            <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
+              <button
+                type="button"
+                onClick={imp.toggleAnother}
+                aria-expanded={imp.anotherOpen}
+                className="flex items-center justify-between gap-2 text-left"
+              >
+                <span className="text-sm font-semibold text-ink">
+                  {STR.gameReview.anotherTitle}
+                </span>
+                <ChevronDown
+                  aria-hidden
+                  className={cn(
+                    'size-4 shrink-0 text-ink-2 transition-transform',
+                    imp.anotherOpen && 'rotate-180',
+                  )}
+                />
+              </button>
+              {imp.anotherOpen ? (
+                <PgnForm
+                  value={imp.pgnText}
+                  error={imp.error}
+                  submitLabel={STR.gameReview.load}
+                  onChange={imp.setPgnText}
+                  onLoad={() => imp.load()}
+                />
+              ) : null}
+            </section>
+          </>
+        }
+      />
+
+      
+      <DepthPickerModal
+        open={screen.modalOpen}
+        depth={screen.depth}
+        onSelect={screen.selectDepth}
+        onConfirm={() => {
+          run.start(screen.depth);
+          screen.closeModal();
+        }}
+        onClose={screen.closeModal}
+      />
+    </>
   );
-}
-
-
-function GameReviewSessionKeyed({ game, imp }: { game: ReviewGame; imp: GameReviewImport }) {
-  const view = useGameReviewViewer(game);
-  return <GameReviewSession view={view} imp={imp} />;
 }
 
 
@@ -194,7 +230,7 @@ function GameReviewBody() {
     return <GameReviewStart imp={imp} />;
   }
 
-  return <GameReviewSessionKeyed key={imp.game.key} game={imp.game} imp={imp} />;
+  return <GameReviewSession key={imp.game.key} game={imp.game} imp={imp} />;
 }
 
 export function GameReviewPage() {

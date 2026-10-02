@@ -11,6 +11,8 @@ export async function evaluatePosition(
   fen: string,
   policy: EnginePolicy,
   budgetMs: number,
+  
+  signal?: AbortSignal,
 ): Promise<EngineEval | null> {
   const cached = cachedEvaluation(fen, policy);
   if (cached) return cached;
@@ -24,6 +26,8 @@ export async function evaluatePosition(
     options: { Hash: policy.hashMb },
   });
   const timer = window.setTimeout(() => handle.cancel(), budgetMs);
+  const onAbort = (): void => handle.cancel();
+  signal?.addEventListener('abort', onAbort);
 
   try {
     const evaluation = await handle.promise;
@@ -37,5 +41,6 @@ export async function evaluatePosition(
     return null;
   } finally {
     window.clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
   }
 }
