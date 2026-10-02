@@ -34,6 +34,7 @@ const COVERED_CORES = [
   'src/features/game-review/classification.ts',
   'src/features/game-review/tactics.ts',
   'src/features/game-review/accuracy.ts',
+  'src/features/game-review/hints.ts',
   'src/features/plan/plan-complete.ts',
   'src/features/plan/budget-label.ts',
   'src/features/playground/boss-move.ts',
