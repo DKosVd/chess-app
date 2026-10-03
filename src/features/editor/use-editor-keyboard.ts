@@ -89,6 +89,11 @@ export function useEditorKeyboard({
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
+      
+      if (event.target !== event.currentTarget && (event.key === ' ' || event.key === 'Enter')) {
+        return;
+      }
+
       const step = STEPS[event.key];
       if (step) {
         event.preventDefault();

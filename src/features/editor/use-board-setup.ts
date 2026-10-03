@@ -6,6 +6,7 @@ import {
   withEnPassant,
   withPiece,
   withTurn,
+  withoutCastlingOf,
   withoutPiece,
   type CastlingFlag,
   type PieceCode,
@@ -60,6 +61,16 @@ export interface BoardSetup {
 }
 
 
+function placed(setup: PositionSetup, square: Square, piece: PieceCode): PositionSetup {
+  return withPiece(withoutCastlingOf(setup, square, setup.pieces[square]), square, piece);
+}
+
+
+function cleared(setup: PositionSetup, square: Square): PositionSetup {
+  return withoutPiece(withoutCastlingOf(setup, square, setup.pieces[square]), square);
+}
+
+
 export function useBoardSetup(initial: PositionSetup): BoardSetup {
   const [history, setHistory] = useState<SetupHistory>(() => historyOf(initial));
   const [tool, setTool] = useState<EditorTool>(HAND_TOOL);
@@ -84,9 +95,7 @@ export function useBoardSetup(initial: PositionSetup): BoardSetup {
       
       if (!square || tool.kind === 'hand') return;
       const piece = tool.kind === 'piece' ? tool.piece : null;
-      update((current) =>
-        piece ? withPiece(current, square, piece) : withoutPiece(current, square),
-      );
+      update((current) => (piece ? placed(current, square, piece) : cleared(current, square)));
     },
     [tool, update],
   );
@@ -95,13 +104,13 @@ export function useBoardSetup(initial: PositionSetup): BoardSetup {
     (value: string) => {
       const square = squareOf(value);
       if (!square) return;
-      update((current) => withoutPiece(current, square));
+      update((current) => cleared(current, square));
     },
     [update],
   );
 
   const placePiece = useCallback(
-    (square: Square, piece: PieceCode) => update((current) => withPiece(current, square, piece)),
+    (square: Square, piece: PieceCode) => update((current) => placed(current, square, piece)),
     [update],
   );
 
@@ -114,7 +123,7 @@ export function useBoardSetup(initial: PositionSetup): BoardSetup {
         const piece = current.pieces[source];
         
         if (!piece) return current;
-        return withPiece(withoutPiece(current, source), target, piece);
+        return placed(cleared(current, source), target, piece);
       });
     },
     [update],

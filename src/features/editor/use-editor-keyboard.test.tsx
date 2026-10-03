@@ -21,6 +21,20 @@ function press(
 }
 
 
+function pressFromPiece(
+  keyboard: { onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => void },
+  key: string,
+): void {
+  keyboard.onKeyDown({
+    key,
+    repeat: false,
+    target: {} as EventTarget,
+    currentTarget: {} as EventTarget,
+    preventDefault: () => undefined,
+  } as unknown as React.KeyboardEvent<HTMLElement>);
+}
+
+
 function keyboardOf(setup = START_SETUP, orientation: 'white' | 'black' = 'white') {
   const onTool = vi.fn<(tool: EditorTool) => void>();
   const onPlace = vi.fn<(square: Square) => void>();
@@ -123,6 +137,26 @@ describe('Клавиатура редактора: клавиши', () => {
     expect(onPlace).toHaveBeenNthCalledWith(2, 'e4');
     expect(onRemove).toHaveBeenNthCalledWith(1, 'e4');
     expect(onRemove).toHaveBeenNthCalledWith(2, 'e4');
+  });
+
+  it('Space с фигуры внутри доски не ставит фигуру — там клавиатурный перенос', () => {
+    
+    const { result, onPlace, onRemove } = keyboardOf();
+
+    
+    act(() => pressFromPiece(result.current, ' '));
+    act(() => pressFromPiece(result.current, 'Enter'));
+
+    
+    expect(onPlace).not.toHaveBeenCalled();
+
+    
+    act(() => pressFromPiece(result.current, 'ArrowUp'));
+    act(() => pressFromPiece(result.current, 'Delete'));
+
+    
+    expect(result.current.cursor).toBe('e5');
+    expect(onRemove).toHaveBeenCalledWith('e5');
   });
 
   it('Escape снимает инструмент', () => {

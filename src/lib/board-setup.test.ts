@@ -15,6 +15,7 @@ import {
   squareOf,
   withCastling,
   withEnPassant,
+  withoutCastlingOf,
   withPiece,
   withTurn,
   withoutPiece,
@@ -143,6 +144,41 @@ describe('Расстановка: правки и помощники', () => {
     expect(setup.castling.K).toBe(true);
     expect(withCastling(setup, 'K', false).castling.K).toBe(false);
     expect(EMPTY_SETUP.castling.K).toBe(false);
+  });
+
+  it('право рокировки уходит вместе со своей фигурой', () => {
+    
+    const start = START_SETUP;
+
+    
+    const withoutRook = withoutCastlingOf(start, 'h1', 'R');
+    expect(withoutRook.castling).toEqual({ K: false, Q: true, k: true, q: true });
+
+    
+    expect(withoutCastlingOf(start, 'e1', 'K').castling).toEqual({
+      K: false,
+      Q: false,
+      k: true,
+      q: true,
+    });
+    expect(withoutCastlingOf(start, 'e8', 'k').castling).toEqual({
+      K: true,
+      Q: true,
+      k: false,
+      q: false,
+    });
+
+    
+    expect(withoutCastlingOf(start, 'e1', 'Q')).toBe(start);
+
+    
+    expect(withoutCastlingOf(start, 'd4', 'R')).toBe(start);
+
+    
+    expect(withoutCastlingOf(start, 'h1', undefined)).toBe(start);
+
+    
+    expect(start.castling.K).toBe(true);
   });
 
   it('клетки взятия на проходе зависят от стороны хода', () => {

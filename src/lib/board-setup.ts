@@ -190,6 +190,37 @@ export function withCastling(
 }
 
 
+const CASTLING_HOMES: Record<
+  CastlingFlag,
+  { king: Square; rook: Square; kingPiece: PieceCode; rookPiece: PieceCode }
+> = {
+  K: { king: 'e1', rook: 'h1', kingPiece: 'K', rookPiece: 'R' },
+  Q: { king: 'e1', rook: 'a1', kingPiece: 'K', rookPiece: 'R' },
+  k: { king: 'e8', rook: 'h8', kingPiece: 'k', rookPiece: 'r' },
+  q: { king: 'e8', rook: 'a8', kingPiece: 'k', rookPiece: 'r' },
+};
+
+
+export function withoutCastlingOf(
+  setup: PositionSetup,
+  square: Square,
+  piece: PieceCode | undefined,
+): PositionSetup {
+  
+  if (!piece) return setup;
+  const lost = CASTLING_FLAGS.filter((flag) => {
+    const home = CASTLING_HOMES[flag];
+    if (home.king === square) return home.kingPiece === piece;
+    if (home.rook === square) return home.rookPiece === piece;
+    return false;
+  });
+  if (lost.length === 0) return setup;
+  const castling = { ...setup.castling };
+  for (const flag of lost) castling[flag] = false;
+  return { ...setup, castling };
+}
+
+
 export function withEnPassant(setup: PositionSetup, square: Square | null): PositionSetup {
   return { ...setup, enPassant: square };
 }

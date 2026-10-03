@@ -67,6 +67,7 @@ function EditorBody({ header }: { header: ReactNode }) {
           <p role="status" className="sr-only">
             {screen.keyboard.status}
           </p>
+          
           <PiecePalette
             side={bottomSide}
             tool={setup.tool}
@@ -91,6 +92,7 @@ function EditorBody({ header }: { header: ReactNode }) {
           fen={screen.fen}
           analysis={screen.analysis}
           setup={screen.setup}
+          enPassantChoices={screen.enPassantChoices}
           copiedNotice={screen.copiedNotice}
           error={screen.error}
           onCopyFen={screen.copyFen}

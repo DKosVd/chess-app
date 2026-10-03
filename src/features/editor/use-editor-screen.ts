@@ -15,9 +15,11 @@ import { useBoardFlip, type BoardFlipState } from '@/features/board/use-board-fl
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import type { BoardLook } from '@/features/board-prefs/appearance';
+import type { SelectOption } from '@/components/ui/select';
 import {
   EMPTY_SETUP,
   START_SETUP,
+  enPassantOptions,
   type PieceCode,
   type SetupSide,
   type Square,
@@ -87,6 +89,8 @@ export interface EditorScreen {
   paletteDrag: PaletteDrag;
   
   copiedNotice: string | null;
+  
+  enPassantChoices: SelectOption[];
   
   error: string | null;
   copyFen: () => void;
@@ -168,6 +172,15 @@ export function useEditorScreen(): EditorScreen {
     () => (check.ok ? { ok: true, reason: null } : { ok: false, reason: flawText(check.flaw) }),
     [check],
   );
+
+  
+  const enPassantChoices = useMemo<SelectOption[]>(() => {
+    const squares = enPassantOptions(setup.setup.turn);
+    return [
+      { value: '', label: STR.editor.enPassantNone },
+      ...squares.map((square) => ({ value: square, label: square })),
+    ];
+  }, [setup.setup.turn]);
 
   
   const orientation = orientationForSide('w', flip.flipped);
@@ -260,6 +273,7 @@ export function useEditorScreen(): EditorScreen {
     boardRef,
     paletteDrag,
     copiedNotice,
+    enPassantChoices,
     error,
     copyFen,
     copyLink,

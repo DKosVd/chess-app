@@ -1,6 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_SETUP, START_SETUP, fenOfSetup, withEnPassant } from '@/lib/board-setup';
+import {
+  EMPTY_SETUP,
+  START_SETUP,
+  fenOfSetup,
+  withCastling,
+  withEnPassant,
+} from '@/lib/board-setup';
 import { HAND_TOOL, TRASH_TOOL, type EditorTool } from './constants';
 import { useBoardSetup } from './use-board-setup';
 
@@ -231,6 +237,75 @@ describe('Расстановка: инструменты позиции', () => 
       result.current.toggleCastling('K');
     });
     expect(result.current.setup.castling.K).toBe(true);
+  });
+
+  it('правка фигур снимает право, которого позиция больше не подтверждает', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    act(() => {
+      result.current.removePiece('h1');
+    });
+
+    
+    expect(result.current.setup.castling.K).toBe(false);
+    expect(result.current.setup.castling.Q).toBe(true);
+
+    
+    act(() => {
+      result.current.movePiece('e1', 'e2');
+    });
+
+    
+    expect(result.current.setup.castling.Q).toBe(false);
+    expect(result.current.setup.castling.k).toBe(true);
+  });
+
+  it('право снимается и когда чужую фигуру ставят на место ладьи', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    act(() => {
+      result.current.placePiece('h1', 'N');
+    });
+
+    
+    expect(result.current.setup.castling).toEqual({ K: false, Q: true, k: true, q: true });
+  });
+
+  it('право, выставленное руками, ждёт свою фигуру: порядок «король, потом ладья» цел', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+    act(() => {
+      result.current.removePiece('h1');
+    });
+    act(() => {
+      result.current.toggleCastling('K');
+    });
+
+    
+    expect(result.current.setup.castling.K).toBe(true);
+
+    
+    act(() => {
+      result.current.placePiece('h1', 'R');
+    });
+
+    
+    expect(result.current.setup.castling.K).toBe(true);
+  });
+
+  it('ссылка читается как есть: права из адреса не переписываются', () => {
+    
+    const fromLink = withCastling(EMPTY_SETUP, 'K', true);
+    const { result } = renderHook(() => useBoardSetup(fromLink));
+
+    
+    
+    expect(result.current.setup.castling.K).toBe(true);
+    expect(result.current.fen).toBe('8/8/8/8/8/8/8/8 w K - 0 1');
   });
 
   it('взятие на проходе выставляется и снимается', () => {

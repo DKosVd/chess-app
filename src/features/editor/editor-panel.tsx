@@ -2,9 +2,9 @@ import { Redo2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Segmented } from '@/components/ui/segmented';
-import { Select } from '@/components/ui/select';
+import { Select, type SelectOption } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { enPassantOptions, squareOf, type SetupSide } from '@/lib/board-setup';
+import { squareOf, type SetupSide } from '@/lib/board-setup';
 import { STR } from '@/ui/strings';
 import { AnalyzeAction } from './analyze-action';
 import { CASTLING_ROWS, KEYBOARD_HINT_ID } from './constants';
@@ -25,6 +25,7 @@ export function EditorPanel({
   fen,
   analysis,
   setup,
+  enPassantChoices,
   copiedNotice,
   error,
   onCopyFen,
@@ -39,6 +40,8 @@ export function EditorPanel({
   
   setup: BoardSetup;
   
+  enPassantChoices: SelectOption[];
+  
   copiedNotice: string | null;
   
   error: string | null;
@@ -47,20 +50,14 @@ export function EditorPanel({
   onStart: () => void;
   onClear: () => void;
 }) {
-  
-  
-  const enPassantOptionsList = [
-    { value: '', label: STR.editor.enPassantNone },
-    ...enPassantOptions(setup.setup.turn).map((square) => ({ value: square, label: square })),
-  ];
-
   return (
     <>
       <div className="flex flex-col gap-2">
         <AnalyzeAction fen={fen} allowed={analysis.ok} describedBy={REASON_ID} />
         {analysis.ok ? null : (
-          <p id={REASON_ID} className="text-xs text-ink-3">
-            {STR.editor.analyzeBlocked}: {analysis.reason}
+          
+          <p id={REASON_ID} className="text-xs text-ink-2">
+            {STR.editor.analyzeBlocked}: {analysis.reason} — {STR.editor.analyzeBlockedFix}.
           </p>
         )}
       </div>
@@ -101,7 +98,7 @@ export function EditorPanel({
             label={STR.editor.enPassantLabel}
             value={setup.setup.enPassant ?? ''}
             onValueChange={(value) => setup.setEnPassant(squareOf(value))}
-            options={enPassantOptionsList}
+            options={enPassantChoices}
           />
         </CardContent>
       </Card>
@@ -113,6 +110,7 @@ export function EditorPanel({
         <CardContent className="flex flex-col gap-2">
           
           <p className="break-all font-mono text-xs text-ink-2">{fen}</p>
+          <p className="text-xs text-ink-2">{STR.editor.linkHint}</p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" size="sm" onClick={onCopyFen}>
               {STR.editor.copyFen}
@@ -134,6 +132,7 @@ export function EditorPanel({
         </CardContent>
       </Card>
 
+      
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
@@ -167,7 +166,7 @@ export function EditorPanel({
       </div>
 
       
-      <p id={KEYBOARD_HINT_ID} className="text-xs text-ink-3">
+      <p id={KEYBOARD_HINT_ID} className="text-xs text-ink-2">
         {STR.editor.keyboardHint}
       </p>
     </>

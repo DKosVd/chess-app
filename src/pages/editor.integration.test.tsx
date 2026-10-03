@@ -206,9 +206,18 @@ describe('Редактор доски: панель', () => {
     
     expect(screen.getByRole('button', { name: STR.editor.analyze })).toBeDisabled();
     expect(screen.queryByRole('link', { name: STR.editor.analyze })).toBeNull();
-    expect(screen.getByText(new RegExp(STR.editor.analyzeBlocked))).toHaveTextContent(
-      STR.editor.flaws.noWhiteKing,
-    );
+    const reason = screen.getByText(new RegExp(STR.editor.analyzeBlocked));
+    expect(reason).toHaveTextContent(STR.editor.flaws.noWhiteKing);
+    
+    expect(reason).toHaveTextContent(STR.editor.analyzeBlockedFix);
+  });
+
+  it('ссылка говорит, где живёт позиция, и что разбор вернётся сам', async () => {
+    
+    await openEditor(`?fen=${encodeURIComponent('8/8/8/8/8/8/8/8 w - - 0 1')}`);
+
+    
+    expect(screen.getByText(STR.editor.linkHint)).toBeInTheDocument();
   });
 
   it('позицию из партии разбор открывает ссылкой в новой вкладке', async () => {
