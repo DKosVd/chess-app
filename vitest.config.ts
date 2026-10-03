@@ -74,6 +74,9 @@ const COVERED_CORES = [
   'src/lib/pgn.ts',
   'src/lib/plural.ts',
   'src/lib/share-link.ts',
+  'src/lib/attacks.ts',
+  'src/lib/board-setup.ts',
+  'src/lib/position-check.ts',
 ];
 
 
