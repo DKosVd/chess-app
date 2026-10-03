@@ -7,6 +7,7 @@ import {
   Activity,
   ClipboardCheck,
   Dumbbell,
+  Grid3x3,
   Home,
   Library,
   Puzzle,
@@ -67,6 +68,9 @@ const AnalysisPage = lazy(() =>
 );
 const GameReviewPage = lazy(() =>
   import('@/pages/game-review-page').then((m) => ({ default: m.GameReviewPage })),
+);
+const EditorPage = lazy(() =>
+  import('@/pages/editor-page').then((m) => ({ default: m.EditorPage })),
 );
 const PlaygroundPage = lazy(() =>
   import('@/pages/playground-page').then((m) => ({ default: m.PlaygroundPage })),
@@ -226,6 +230,15 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'gameReview',
     chrome: 'board',
     nav: { id: 'gameReview', label: STR.nav.gameReview, icon: ClipboardCheck },
+  },
+  
+  {
+    path: ROUTES.editor,
+    Component: EditorPage,
+    layout: 'auth',
+    feature: 'editor',
+    chrome: 'board',
+    nav: { id: 'editor', label: STR.nav.editor, icon: Grid3x3 },
   },
   {
     path: ROUTES.playground,

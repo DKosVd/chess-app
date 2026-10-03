@@ -5,6 +5,7 @@ import {
   defaultArrowOptions,
   type Arrow,
   type ChessboardOptions,
+  type SquareHandlerArgs,
 } from 'react-chessboard';
 import { PromotionPicker } from './promotion-picker';
 import { kingInCheckSquare, turnOf, type PromotionPiece, type Side } from './chess-utils';
@@ -61,6 +62,12 @@ export interface InteractiveBoardProps {
   
   showNotation?: boolean;
   
+  canDragPiece?: (pieceType: string, square: string) => boolean;
+  
+  onSquareRightClick?: (square: string) => void;
+  
+  allowDrawing?: boolean;
+  
   arrows?: BoardArrow[];
   
   onPieceDrop?: (from: string, to: string, pieceType: string) => boolean;
@@ -92,6 +99,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   lastMove = null,
   look = DEFAULT_BOARD_LOOK,
   showNotation = true,
+  canDragPiece: canDragPieceRule,
+  onSquareRightClick,
+  allowDrawing,
   arrows,
   onPieceDrop,
   onSquareClick,
@@ -102,7 +112,10 @@ export const InteractiveBoard = memo(function InteractiveBoard({
 }: InteractiveBoardProps) {
   
   const drawing = useBoardDrawing();
-  const marks = useBoardMarks(fen, drawing);
+  
+  
+  const canDraw = allowDrawing ?? drawing;
+  const marks = useBoardMarks(fen, canDraw);
   
   
   useBoardSound(fen);
@@ -171,6 +184,14 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     [look],
   );
   
+  const rightClick = useMemo(() => {
+    if (onSquareRightClick) {
+      return ({ square }: SquareHandlerArgs) => onSquareRightClick(square);
+    }
+    if (!canDraw) return undefined;
+    return ({ square }: SquareHandlerArgs) => marks.toggleMark(square);
+  }, [onSquareRightClick, canDraw, marks.toggleMark]);
+  
   const options = useMemo<ChessboardOptions>(
     () => ({
       position: fen,
@@ -189,7 +210,12 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       allowDragging: onPieceDrop !== undefined,
       
       
-      canDragPiece: ({ piece }) => piece.pieceType[0] === turn,
+      
+      
+      canDragPiece: ({ piece, square }) => {
+        if (canDragPieceRule && square) return canDragPieceRule(piece.pieceType, square);
+        return piece.pieceType[0] === turn;
+      },
       squareStyles: mergedSquareStyles,
       
       
@@ -202,7 +228,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       arrowOptions: ARROW_OPTIONS,
       
       
-      allowDrawingArrows: drawing,
+      allowDrawingArrows: canDraw,
       
       dropSquareStyle: DROP_SQUARE_STYLE,
       
@@ -235,7 +261,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         marks.rememberModifiers(event);
       },
       
-      ...(drawing ? { onSquareRightClick: ({ square }) => marks.toggleMark(square) } : {}),
+      
+      ...(rightClick ? { onSquareRightClick: rightClick } : {}),
     }),
     [
       fen,
@@ -251,11 +278,12 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       look.pieces,
       onPieceDrop,
       onSquareClick,
-      drawing,
+      canDraw,
+      canDragPieceRule,
+      rightClick,
       animation.viaDrag,
       marks.clearMarks,
       marks.rememberModifiers,
-      marks.toggleMark,
     ],
   );
 

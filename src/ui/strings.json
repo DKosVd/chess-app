@@ -9,6 +9,7 @@
     "trainPuzzles": "Пазлы",
     "analysis": "Анализ",
     "gameReview": "Оценка игры",
+    "editor": "Редактор доски",
     "playground": "Площадка",
     "stats": "Статистика",
     "catalog": "Каталог",
@@ -1311,6 +1312,18 @@
       "excellent": "Почти как у движка.",
       "good": "Почти без потерь."
     }
+  },
+  "editor": {
+    "title": "Редактор доски",
+    "lead": "Расставь фигуры и поделись ссылкой на позицию.",
+    "paletteWhite": "Белые фигуры",
+    "paletteBlack": "Чёрные фигуры",
+    "hand": "Перенос фигур",
+    "trash": "Убрать фигуру",
+    "placeWhiteFem": "Поставить белую",
+    "placeWhiteMasc": "Поставить белого",
+    "placeBlackFem": "Поставить чёрную",
+    "placeBlackMasc": "Поставить чёрного"
   },
   "analysisEngine": {
     "title": "Анализ движка",

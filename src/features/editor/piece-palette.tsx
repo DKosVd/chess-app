@@ -1,0 +1,116 @@
+import { Hand, Trash2 } from 'lucide-react';
+import { defaultPieces } from 'react-chessboard';
+import type { BoardLook } from '@/features/board-prefs/appearance';
+import type { SetupSide } from '@/lib/board-setup';
+import { cn } from '@/lib/cn';
+import { STR } from '@/ui/strings';
+import {
+  HAND_TOOL,
+  PALETTE_LETTERS,
+  PIECE_CODES_BY_SIDE,
+  TRASH_TOOL,
+  paletteAria,
+  palettePieceAria,
+  pieceRendererKey,
+  sameTool,
+  type EditorTool,
+} from './constants';
+
+
+export function PiecePalette({
+  side,
+  tool,
+  look,
+  onPick,
+}: {
+  
+  side: SetupSide;
+  
+  tool: EditorTool;
+  
+  look: BoardLook;
+  
+  onPick: (tool: EditorTool) => void;
+}) {
+  
+  const renderers = look.pieces ?? defaultPieces;
+
+  return (
+    <div
+      role="group"
+      aria-label={paletteAria(side)}
+      className="flex flex-wrap items-center gap-1 rounded-md border border-border-strong bg-surface-2 p-1"
+    >
+      <ToolButton
+        label={STR.editor.hand}
+        active={sameTool(tool, HAND_TOOL)}
+        onPick={() => onPick(HAND_TOOL)}
+      >
+        <Hand className="size-5" aria-hidden="true" />
+      </ToolButton>
+
+      {PALETTE_LETTERS.map((letter) => {
+        const piece = PIECE_CODES_BY_SIDE[side][letter];
+        const active = sameTool(tool, { kind: 'piece', piece });
+        return (
+          <ToolButton
+            key={letter}
+            label={palettePieceAria(letter, side)}
+            active={active}
+            onPick={() => onPick({ kind: 'piece', piece })}
+          >
+            
+            <span
+              aria-hidden="true"
+              className="flex size-8 items-center justify-center overflow-hidden rounded-[4px]"
+              style={{ backgroundColor: look.light }}
+            >
+              <span className="size-7">{renderers[pieceRendererKey(letter, side)]?.({})}</span>
+            </span>
+          </ToolButton>
+        );
+      })}
+
+      <ToolButton
+        label={STR.editor.trash}
+        active={sameTool(tool, TRASH_TOOL)}
+        onPick={() => onPick(TRASH_TOOL)}
+      >
+        <Trash2 className="size-5" aria-hidden="true" />
+      </ToolButton>
+    </div>
+  );
+}
+
+
+function ToolButton({
+  label,
+  active,
+  onPick,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  onPick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      
+      
+      aria-label={label}
+      title={label}
+      onClick={onPick}
+      className={cn(
+        'flex size-9 items-center justify-center rounded-md border transition-colors',
+        active
+          ? 'border-accent bg-accent-soft'
+          : 'border-transparent bg-surface hover:bg-surface-3',
+      )}
+    >
+      {children}
+    </button>
+  );
+}

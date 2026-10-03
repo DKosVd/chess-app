@@ -1,0 +1,113 @@
+import { useCallback, useMemo, useState } from 'react';
+import {
+  fenOfSetup,
+  squareOf,
+  withPiece,
+  withoutPiece,
+  type PositionSetup,
+} from '@/lib/board-setup';
+import { HAND_TOOL, sameTool, type EditorTool } from './constants';
+import {
+  canRedo,
+  canUndo,
+  currentSetup,
+  historyOf,
+  pushHistory,
+  redoHistory,
+  undoHistory,
+  type SetupHistory,
+} from './setup-history';
+
+
+export interface BoardSetup {
+  
+  setup: PositionSetup;
+  
+  fen: string;
+  
+  tool: EditorTool;
+  
+  pickTool: (tool: EditorTool) => void;
+  
+  clickSquare: (value: string) => void;
+  
+  removePiece: (value: string) => void;
+  
+  movePiece: (from: string, to: string) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  undo: () => void;
+  redo: () => void;
+}
+
+
+export function useBoardSetup(initial: PositionSetup): BoardSetup {
+  const [history, setHistory] = useState<SetupHistory>(() => historyOf(initial));
+  const [tool, setTool] = useState<EditorTool>(HAND_TOOL);
+  const setup = currentSetup(history);
+  const fen = useMemo(() => fenOfSetup(setup), [setup]);
+
+  
+  const update = useCallback((change: (setup: PositionSetup) => PositionSetup) => {
+    setHistory((current) => pushHistory(current, change(currentSetup(current))));
+  }, []);
+
+  const pickTool = useCallback((next: EditorTool) => {
+    
+    setTool((current) => (sameTool(current, next) ? HAND_TOOL : next));
+  }, []);
+
+  const clickSquare = useCallback(
+    (value: string) => {
+      const square = squareOf(value);
+      
+      if (!square || tool.kind === 'hand') return;
+      const piece = tool.kind === 'piece' ? tool.piece : null;
+      update((current) =>
+        piece ? withPiece(current, square, piece) : withoutPiece(current, square),
+      );
+    },
+    [tool, update],
+  );
+
+  const removePiece = useCallback(
+    (value: string) => {
+      const square = squareOf(value);
+      if (!square) return;
+      update((current) => withoutPiece(current, square));
+    },
+    [update],
+  );
+
+  const movePiece = useCallback(
+    (from: string, to: string) => {
+      const source = squareOf(from);
+      const target = squareOf(to);
+      if (!source || !target || source === target) return;
+      update((current) => {
+        const piece = current.pieces[source];
+        
+        if (!piece) return current;
+        return withPiece(withoutPiece(current, source), target, piece);
+      });
+    },
+    [update],
+  );
+
+  const undo = useCallback(() => setHistory(undoHistory), []);
+  const redo = useCallback(() => setHistory(redoHistory), []);
+
+  return {
+    setup,
+    fen,
+    tool,
+    pickTool,
+    clickSquare,
+    removePiece,
+    movePiece,
+    canUndo: canUndo(history),
+    canRedo: canRedo(history),
+    undo,
+    redo,
+  };
+}

@@ -1,0 +1,180 @@
+import { act, renderHook } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { EMPTY_SETUP, START_SETUP, fenOfSetup } from '@/lib/board-setup';
+import { HAND_TOOL, TRASH_TOOL, type EditorTool } from './constants';
+import { useBoardSetup } from './use-board-setup';
+
+const KNIGHT: EditorTool = { kind: 'piece', piece: 'N' };
+
+
+describe('Расстановка: правки', () => {
+  it('начинается с переданной позиции и ничего не отменяет', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    expect(result.current.fen).toBe(fenOfSetup(START_SETUP));
+    expect(result.current.tool).toEqual(HAND_TOOL);
+    expect(result.current.canUndo).toBe(false);
+    expect(result.current.canRedo).toBe(false);
+  });
+
+  it('фигура из палитры ставится кликом по клетке', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(EMPTY_SETUP));
+
+    
+    act(() => {
+      result.current.pickTool(KNIGHT);
+    });
+    act(() => {
+      result.current.clickSquare('e4');
+    });
+
+    
+    expect(result.current.setup.pieces.e4).toBe('N');
+    expect(result.current.canUndo).toBe(true);
+  });
+
+  it('рука ничего не ставит: это состояние покоя, а не «пустая кисть»', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(EMPTY_SETUP));
+
+    
+    act(() => {
+      result.current.clickSquare('e4');
+    });
+    act(() => {
+      result.current.clickSquare('ерунда');
+    });
+
+    
+    expect(result.current.setup.pieces.e4).toBeUndefined();
+    expect(result.current.canUndo).toBe(false);
+  });
+
+  it('повторный выбор того же инструмента снимает его', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(EMPTY_SETUP));
+
+    
+    act(() => {
+      result.current.pickTool(KNIGHT);
+    });
+    act(() => {
+      result.current.pickTool(KNIGHT);
+    });
+
+    
+    expect(result.current.tool).toEqual(HAND_TOOL);
+    act(() => {
+      result.current.clickSquare('e4');
+    });
+    expect(result.current.setup.pieces.e4).toBeUndefined();
+  });
+
+  it('корзина убирает фигуру кликом', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    act(() => {
+      result.current.pickTool(TRASH_TOOL);
+    });
+    act(() => {
+      result.current.clickSquare('e2');
+    });
+
+    
+    expect(result.current.setup.pieces.e2).toBeUndefined();
+    expect(result.current.setup.pieces.e7).toBe('p');
+  });
+
+  it('правый клик убирает фигуру при любом инструменте', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    act(() => {
+      result.current.pickTool(KNIGHT);
+    });
+    act(() => {
+      result.current.removePiece('e2');
+    });
+
+    
+    expect(result.current.setup.pieces.e2).toBeUndefined();
+  });
+
+  it('перенос переносит фигуру на пустую клетку и заменяет фигуру на цели', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    act(() => {
+      result.current.movePiece('e1', 'e4');
+    });
+    act(() => {
+      result.current.movePiece('a1', 'e4');
+    });
+
+    
+    expect(result.current.setup.pieces.e4).toBe('R');
+    expect(result.current.setup.pieces.e1).toBeUndefined();
+    expect(result.current.setup.pieces.a1).toBeUndefined();
+  });
+
+  it('перенос с пустой клетки, на ту же клетку и с мусором ничего не меняет', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    act(() => {
+      result.current.movePiece('e4', 'e5');
+    });
+    act(() => {
+      result.current.movePiece('e2', 'e2');
+    });
+    act(() => {
+      result.current.movePiece('ерунда', 'e5');
+    });
+
+    
+    expect(result.current.canUndo).toBe(false);
+    expect(result.current.setup.pieces.e5).toBeUndefined();
+  });
+});
+
+describe('Расстановка: история', () => {
+  it('«Отменить» и «Повторить» ходят по правкам', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(EMPTY_SETUP));
+    act(() => {
+      result.current.pickTool(KNIGHT);
+    });
+    act(() => {
+      result.current.clickSquare('e4');
+    });
+    act(() => {
+      result.current.clickSquare('d5');
+    });
+
+    
+    act(() => {
+      result.current.undo();
+    });
+
+    
+    expect(result.current.setup.pieces.d5).toBeUndefined();
+    expect(result.current.setup.pieces.e4).toBe('N');
+
+    
+    act(() => {
+      result.current.redo();
+    });
+
+    
+    expect(result.current.setup.pieces.d5).toBe('N');
+    expect(result.current.canRedo).toBe(false);
+  });
+});
