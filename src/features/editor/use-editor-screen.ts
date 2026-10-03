@@ -173,7 +173,12 @@ export function useEditorScreen(): EditorScreen {
   const fenField = useFenField({ fen, onLoad: loadSetup });
 
   
-  useEditorShortcuts({ undo: setup.undo, redo: setup.redo });
+  useEditorShortcuts({
+    undo: setup.undo,
+    redo: setup.redo,
+    canUndo: setup.canUndo,
+    canRedo: setup.canRedo,
+  });
 
   
   const check = useMemo(() => checkPosition(setup.setup), [setup.setup]);

@@ -9,14 +9,15 @@ function press(
   key: string,
   {
     ctrl = true,
+    meta = false,
     shift = false,
     target,
-  }: { ctrl?: boolean; shift?: boolean; target?: EventTarget } = {},
+  }: { ctrl?: boolean; meta?: boolean; shift?: boolean; target?: EventTarget } = {},
 ): KeyboardEvent {
   const event = new KeyboardEvent('keydown', {
     key,
     ctrlKey: ctrl,
-    metaKey: false,
+    metaKey: meta,
     shiftKey: shift,
     bubbles: true,
     cancelable: true,
@@ -26,10 +27,10 @@ function press(
 }
 
 
-function shortcuts() {
+function shortcuts({ canUndo = true, canRedo = true } = {}) {
   const undo = vi.fn();
   const redo = vi.fn();
-  const view = renderHook(() => useEditorShortcuts({ undo, redo }));
+  const view = renderHook(() => useEditorShortcuts({ undo, redo, canUndo, canRedo }));
   return { ...view, undo, redo };
 }
 
@@ -50,15 +51,42 @@ describe('Сочетания клавиш редактора', () => {
 
   it('работает и с Cmd: у клавиатуры macOS свой модификатор', () => {
     
-    const { undo } = shortcuts();
+    const { undo, redo } = shortcuts();
 
     
-    document.body.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true, cancelable: true }),
-    );
+    press('z', { ctrl: false, meta: true });
+    press('z', { ctrl: false, meta: true, shift: true });
 
     
     expect(undo).toHaveBeenCalledTimes(1);
+    expect(redo).toHaveBeenCalledTimes(1);
+  });
+
+  it('⌘Y не трогает: на macOS это «История» браузера', () => {
+    
+    const { redo } = shortcuts();
+
+    
+    const event = press('y', { ctrl: false, meta: true });
+
+    
+    expect(redo).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('когда отменять нечего, событие остаётся браузеру', () => {
+    
+    const { undo, redo } = shortcuts({ canUndo: false, canRedo: false });
+
+    
+    const undoEvent = press('z');
+    const redoEvent = press('z', { shift: true });
+
+    
+    expect(undo).not.toHaveBeenCalled();
+    expect(redo).not.toHaveBeenCalled();
+    expect(undoEvent.defaultPrevented).toBe(false);
+    expect(redoEvent.defaultPrevented).toBe(false);
   });
 
   it('свои события гасит, чтобы браузер не отменял что-то своё', () => {

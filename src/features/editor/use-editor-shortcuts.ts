@@ -4,11 +4,17 @@ import { useEffect } from 'react';
 export function useEditorShortcuts({
   undo,
   redo,
+  canUndo,
+  canRedo,
 }: {
   
   undo: () => void;
   
   redo: () => void;
+  
+  canUndo: boolean;
+  
+  canRedo: boolean;
 }): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -18,9 +24,14 @@ export function useEditorShortcuts({
       if (isTypingTarget(event.target)) return;
 
       const key = event.key.toLowerCase();
-      const isRedo = key === 'y' || (key === 'z' && event.shiftKey);
+      
+      
+      const isRedo =
+        (key === 'y' && event.ctrlKey && !event.metaKey) || (key === 'z' && event.shiftKey);
       const isUndo = key === 'z' && !event.shiftKey;
       if (!isRedo && !isUndo) return;
+      
+      if (isRedo ? !canRedo : !canUndo) return;
 
       event.preventDefault();
       if (isRedo) redo();
@@ -29,7 +40,7 @@ export function useEditorShortcuts({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [undo, redo]);
+  }, [canRedo, canUndo, redo, undo]);
 }
 
 

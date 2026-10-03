@@ -98,6 +98,11 @@ describe('Редактор доски', () => {
     
     expect(screen.getAllByText(STR.editor.handShort)).toHaveLength(2);
     expect(screen.getAllByText(STR.editor.trashShort)).toHaveLength(2);
+
+    
+    for (const button of screen.getAllByRole('button', { name: STR.editor.hand })) {
+      expect(button).not.toHaveAttribute('title');
+    }
   });
 
   it('фигуру из палитры ставит клик по клетке, а убирает правый клик', async () => {
@@ -414,6 +419,20 @@ describe('Редактор доски: панель', () => {
 });
 
 describe('Редактор доски: клавиатура', () => {
+  it('справка называет отмену: сочетание не спрятано', async () => {
+    
+    await openEditor();
+
+    
+    expect(screen.getByText(STR.editor.keyboardHint)).toHaveTextContent('Ctrl+Z');
+
+    
+    expect(screen.getByRole('button', { name: STR.editor.undo })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'Control+Z Meta+Z',
+    );
+  });
+
   it('Ctrl+Z отменяет правку, Ctrl+Shift+Z её возвращает', async () => {
     
     const user = userEvent.setup();

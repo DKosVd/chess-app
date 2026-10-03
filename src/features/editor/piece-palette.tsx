@@ -115,8 +115,8 @@ function ToolButton({
       aria-pressed={active}
       
       
+      
       aria-label={label}
-      title={label}
       onClick={onPick}
       onPointerDown={onPointerDown}
       className={cn(
@@ -128,7 +128,8 @@ function ToolButton({
       )}
     >
       {children}
-      {text ? <span className="text-xs">{text}</span> : null}
+      
+      {text ? <span className="hidden text-xs sm:inline">{text}</span> : null}
     </button>
   );
 }

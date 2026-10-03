@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { Tooltip } from '@/components/ui/tooltip';
 import { squareOf, type SetupSide } from '@/lib/board-setup';
 import { STR } from '@/ui/strings';
 import { AnalyzeAction } from './analyze-action';
@@ -184,28 +185,32 @@ export function EditorPanel({
 
       
       <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          title={STR.editor.undoHint}
-          disabled={!setup.canUndo}
-          onClick={setup.undo}
-        >
-          <Undo2 className="size-4" aria-hidden="true" />
-          {STR.editor.undo}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          title={STR.editor.redoHint}
-          disabled={!setup.canRedo}
-          onClick={setup.redo}
-        >
-          <Redo2 className="size-4" aria-hidden="true" />
-          {STR.editor.redo}
-        </Button>
+        <Tooltip label={STR.editor.undoHint}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-keyshortcuts="Control+Z Meta+Z"
+            disabled={!setup.canUndo}
+            onClick={setup.undo}
+          >
+            <Undo2 className="size-4" aria-hidden="true" />
+            {STR.editor.undo}
+          </Button>
+        </Tooltip>
+        <Tooltip label={STR.editor.redoHint}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
+            disabled={!setup.canRedo}
+            onClick={setup.redo}
+          >
+            <Redo2 className="size-4" aria-hidden="true" />
+            {STR.editor.redo}
+          </Button>
+        </Tooltip>
       </div>
 
       <div className="flex flex-wrap gap-2">
