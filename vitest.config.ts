@@ -27,6 +27,7 @@ const COVERED_CORES = [
   'src/features/drills/verdict.ts',
   'src/features/editor/setup-history.ts',
   'src/features/editor/editor-link.ts',
+  'src/features/editor/palette-drag.ts',
   'src/features/engine/engine-build.ts',
   'src/features/engine/engine-choice.ts',
   'src/features/engine/policy.ts',

@@ -69,6 +69,8 @@ export interface AnalysisInitial {
   tree: MoveTree;
   
   currentId: string;
+  
+  broken: boolean;
 }
 
 
@@ -84,12 +86,14 @@ function initialFromSources(fenText: string | null, pgnText: string | null): Ana
     const parsed = parsePgn(text);
     if (parsed.ok) {
       const tree = treeFromPgnNodes(parsed.value.startFen, parsed.value.nodes);
-      return { tree, currentId: mainlineEndId(tree, ROOT_NODE_ID) };
+      return { tree, currentId: mainlineEndId(tree, ROOT_NODE_ID), broken: false };
     }
   }
 
-  const fen = (fenText ? normalizeFen(fenText) : null) ?? ANALYSIS_START_FEN;
-  return { tree: createMoveTree(fen), currentId: ROOT_NODE_ID };
+  const fromFen = fenText ? normalizeFen(fenText) : null;
+  
+  const broken = pgnText !== null || (fenText !== null && fromFen === null);
+  return { tree: createMoveTree(fromFen ?? ANALYSIS_START_FEN), currentId: ROOT_NODE_ID, broken };
 }
 
 

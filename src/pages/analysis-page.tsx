@@ -22,7 +22,7 @@ function AnalysisHeader() {
 
 
 function AnalysisBody({ header }: { header: ReactNode }) {
-  const { board, game, position, engine, quality, pgn } = useAnalysisScreen();
+  const { board, game, position, engine, quality, pgn, linkError } = useAnalysisScreen();
 
   
   const menu: MoveListMenu = useMemo(
@@ -71,6 +71,12 @@ function AnalysisBody({ header }: { header: ReactNode }) {
       }
       panel={
         <>
+          
+          {linkError === null ? null : (
+            <p role="alert" className="text-xs text-miss-text">
+              {linkError}
+            </p>
+          )}
           <EnginePanel engine={engine} fen={game.fen} turn={game.turn} onPlayLine={game.playUci} />
 
           
@@ -109,7 +115,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
           </div>
 
           
-          <PositionInput position={position} />
+          <PositionInput position={position} fen={game.fen} />
         </>
       }
     />

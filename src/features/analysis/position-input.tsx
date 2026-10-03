@@ -1,8 +1,9 @@
 import { ChevronDown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { editorHref } from '@/features/editor/editor-link';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import type { AnalysisPosition } from './use-analysis-position';
@@ -15,7 +16,15 @@ const LABEL_CLASS = 'font-mono text-[11px] font-medium tracking-[0.06em] text-in
 const FEN_FIELD_ID = 'analysis-fen-field';
 const PGN_FIELD_ID = 'analysis-pgn-field';
 
-export function PositionInput({ position }: { position: AnalysisPosition }) {
+export function PositionInput({
+  position,
+  fen,
+}: {
+  
+  position: AnalysisPosition;
+  
+  fen: string;
+}) {
   const { fenText, pgnText, error, notices, copiedNotice, isOpen } = position;
 
   return (
@@ -116,6 +125,15 @@ export function PositionInput({ position }: { position: AnalysisPosition }) {
             <Button size="sm" variant="ghost" onClick={position.copyLink}>
               {STR.analysisBoard.copyLink}
             </Button>
+            
+            <a
+              href={editorHref(fen)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            >
+              {STR.analysisBoard.openInEditor}
+            </a>
           </div>
 
           

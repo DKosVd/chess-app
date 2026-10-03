@@ -49,6 +49,33 @@ function firstSquare(): string | null {
 }
 
 
+function stubBoardBox(element: HTMLElement): void {
+  element.getBoundingClientRect = () =>
+    ({
+      left: 100,
+      top: 50,
+      width: 800,
+      height: 800,
+      right: 900,
+      bottom: 850,
+      x: 100,
+      y: 50,
+      toJSON: () => ({}),
+    }) as DOMRect;
+}
+
+
+function tintedSquares(): string[] {
+  return [...document.querySelectorAll('[data-square]')]
+    .filter((square) =>
+      [...square.querySelectorAll(':scope > div')].some(
+        (layer) => layer instanceof HTMLElement && layer.style.backgroundColor,
+      ),
+    )
+    .map((square) => square.getAttribute('data-square') ?? '');
+}
+
+
 async function openFlip(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
   return screen.findByRole('button', { name: STR.board.flip });
@@ -308,5 +335,60 @@ describe('Редактор доски: клавиатура', () => {
     const piece = document.querySelector('[data-square="e4"] [data-piece]');
     expect(piece?.getAttribute('data-piece')).toContain('bP');
     expect(screen.getByText(new RegExp(STR.editor.placingBlack))).toBeInTheDocument();
+  });
+});
+
+describe('Редактор доски: перенос из палитры', () => {
+  it('ставит фигуру на клетку под указателем и показывает призрак', async () => {
+    
+    await openEditor(`?fen=${encodeURIComponent('8/8/8/8/8/8/8/8 w - - 0 1')}`);
+    const board = screen.getByRole('group', { name: STR.editor.boardKeysAria });
+    stubBoardBox(board);
+
+    
+    fireEvent.pointerDown(screen.getByRole('button', { name: palettePieceAria('q', 'w') }), {
+      clientX: 200,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(window, { clientX: 500, clientY: 450 });
+
+    
+    expect(document.querySelector('[data-drag-ghost]')).not.toBeNull();
+    expect(tintedSquares()).toEqual(['e4']);
+
+    
+    fireEvent.pointerUp(window, { clientX: 500, clientY: 450 });
+
+    
+    expect(hasPiece('e4')).toBe(true);
+    expect(document.querySelector('[data-drag-ghost]')).toBeNull();
+    expect(tintedSquares()).toEqual([]);
+    expect(screen.getAllByRole('button', { name: palettePieceAria('q', 'w') })[0]).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('отпущенная мимо доски фигура ничего не ставит и не меняет инструмент', async () => {
+    
+    await openEditor(`?fen=${encodeURIComponent('8/8/8/8/8/8/8/8 w - - 0 1')}`);
+    const board = screen.getByRole('group', { name: STR.editor.boardKeysAria });
+    stubBoardBox(board);
+
+    
+    fireEvent.pointerDown(screen.getByRole('button', { name: palettePieceAria('r', 'w') }), {
+      clientX: 500,
+      clientY: 450,
+    });
+    fireEvent.pointerMove(window, { clientX: 40, clientY: 40 });
+    fireEvent.pointerUp(window, { clientX: 40, clientY: 40 });
+
+    
+    expect(pieceCount()).toBe(0);
+    expect(document.querySelector('[data-drag-ghost]')).toBeNull();
+    expect(screen.getAllByRole('button', { name: palettePieceAria('r', 'w') })[0]).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 });

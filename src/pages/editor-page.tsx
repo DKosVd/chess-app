@@ -4,6 +4,7 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EditorPanel } from '@/features/editor/editor-panel';
 import { KEYBOARD_HINT_ID } from '@/features/editor/constants';
+import { DragGhost } from '@/features/editor/drag-ghost';
 import { PiecePalette } from '@/features/editor/piece-palette';
 import { useEditorScreen } from '@/features/editor/use-editor-screen';
 import { STR } from '@/ui/strings';
@@ -36,9 +37,11 @@ function EditorBody({ header }: { header: ReactNode }) {
             tool={setup.tool}
             look={board.look}
             onPick={setup.pickTool}
+            onPieceDragStart={screen.paletteDrag.startDrag}
           />
           
           <div
+            ref={screen.boardRef}
             role="group"
             aria-label={STR.editor.boardKeysAria}
             aria-describedby={KEYBOARD_HINT_ID}
@@ -69,7 +72,17 @@ function EditorBody({ header }: { header: ReactNode }) {
             tool={setup.tool}
             look={board.look}
             onPick={setup.pickTool}
+            onPieceDragStart={screen.paletteDrag.startDrag}
           />
+          
+          {screen.paletteDrag.drag === null ? null : (
+            <DragGhost
+              piece={screen.paletteDrag.drag.piece}
+              x={screen.paletteDrag.drag.x}
+              y={screen.paletteDrag.drag.y}
+              look={board.look}
+            />
+          )}
         </div>
       }
       panel={

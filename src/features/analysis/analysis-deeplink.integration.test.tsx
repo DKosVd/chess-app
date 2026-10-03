@@ -37,13 +37,14 @@ describe('Анализ: ссылка на разбор', () => {
     expect(window.location.search).toBe('');
   });
 
-  it('мусор в ссылке не попадает на доску: тихий откат к стартовой позиции', async () => {
+  it('мусор в ссылке не попадает на доску, но и не молчит: ошибка словами', async () => {
     
     await renderApp(fenHref('не fen'));
 
     
+    
     expect(await screen.findByText(STR.analysisBoard.movesEmpty)).toBeInTheDocument();
     expect(pieceCount()).toBe(32);
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.analysisBoard.linkBroken);
   });
 });

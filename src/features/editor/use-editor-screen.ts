@@ -1,12 +1,27 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { readFenParam } from '@/features/analysis/constants';
+import { mergeSquareStyles } from '@/features/board/board-marks';
 import { orientationForSide } from '@/features/board/chess-utils';
 import { useBoardFlip, type BoardFlipState } from '@/features/board/use-board-flip';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import type { BoardLook } from '@/features/board-prefs/appearance';
-import { EMPTY_SETUP, START_SETUP, type SetupSide } from '@/lib/board-setup';
+import {
+  EMPTY_SETUP,
+  START_SETUP,
+  type PieceCode,
+  type SetupSide,
+  type Square,
+} from '@/lib/board-setup';
 import { copyToClipboard } from '@/lib/clipboard';
 import { checkPosition } from '@/lib/position-check';
 import { STR } from '@/ui/strings';
@@ -14,6 +29,7 @@ import { flawText } from './constants';
 import { editorHref, readSetupParam } from './editor-link';
 import { useBoardSetup, type BoardSetup } from './use-board-setup';
 import { useEditorKeyboard, type EditorKeyboard } from './use-editor-keyboard';
+import { usePaletteDrag, type PaletteDrag } from './use-palette-drag';
 
 
 const ANY_PIECE = () => true;
@@ -65,6 +81,10 @@ export interface EditorScreen {
   analysis: EditorAnalysis;
   
   keyboard: EditorKeyboard;
+  
+  boardRef: RefObject<HTMLDivElement | null>;
+  
+  paletteDrag: PaletteDrag;
   
   copiedNotice: string | null;
   
@@ -174,7 +194,34 @@ export function useEditorScreen(): EditorScreen {
     onPlace: clickSquare,
     onRemove: removePiece,
   });
-  const cursorStyles = keyboard.cursorStyles;
+
+  
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const { placePiece, selectTool } = setup;
+  
+  const dropPiece = useCallback(
+    (square: Square, piece: PieceCode) => {
+      placePiece(square, piece);
+      selectTool({ kind: 'piece', piece });
+    },
+    [placePiece, selectTool],
+  );
+  const paletteDrag = usePaletteDrag({
+    boardRef,
+    orientation,
+    onDrop: dropPiece,
+  });
+
+  
+  const dragSquare = paletteDrag.drag?.square ?? null;
+  const squareStyles = useMemo(
+    () =>
+      mergeSquareStyles(
+        keyboard.cursorStyles,
+        dragSquare ? { [dragSquare]: { backgroundColor: look.activeSoft } } : undefined,
+      ),
+    [keyboard.cursorStyles, dragSquare, look.activeSoft],
+  );
 
   const board = useMemo<EditorBoardView>(
     () => ({
@@ -185,7 +232,7 @@ export function useEditorScreen(): EditorScreen {
       onSquareClick: clickSquare,
       onPieceDrop,
       onSquareRightClick: removePiece,
-      squareStyles: cursorStyles,
+      squareStyles,
       canDragPiece: ANY_PIECE,
     }),
     [
@@ -196,7 +243,7 @@ export function useEditorScreen(): EditorScreen {
       clickSquare,
       onPieceDrop,
       removePiece,
-      cursorStyles,
+      squareStyles,
     ],
   );
 
@@ -210,6 +257,8 @@ export function useEditorScreen(): EditorScreen {
     bottomSide,
     analysis,
     keyboard,
+    boardRef,
+    paletteDrag,
     copiedNotice,
     error,
     copyFen,

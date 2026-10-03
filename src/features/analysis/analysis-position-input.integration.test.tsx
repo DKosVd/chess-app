@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { currentMove, moveNames } from '@/test/analysis';
 import { pieceCount, playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { ANALYSIS_START_FEN } from './constants';
 
@@ -135,6 +136,24 @@ describe('Анализ: ввод FEN', () => {
       ANALYSIS_START_FEN,
     );
     expect(screen.getByPlaceholderText(STR.analysisBoard.pgnPlaceholder)).toHaveValue('');
+  });
+
+  it('«Открыть в редакторе» ведёт в редактор с показанной позицией', async () => {
+    
+    await openAnalysis();
+    typePgn('1. e4 e5');
+    loadPgn();
+    await screen.findByRole('button', { name: 'e4' });
+
+    
+    const link = screen.getByRole('link', { name: STR.analysisBoard.openInEditor });
+    const href = new URL(link.getAttribute('href') ?? '', window.location.origin);
+
+    
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(href.pathname).toBe(ROUTES.editor);
+    const field = screen.getByPlaceholderText(STR.analysisBoard.fenPlaceholder);
+    expect(href.searchParams.get('fen')).toBe((field as HTMLInputElement).value);
   });
 });
 

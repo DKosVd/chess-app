@@ -9,6 +9,7 @@ import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import { treeFromPgnNodes, treeToPgn, type ParsedPgn } from '@/lib/pgn';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
+import { STR } from '@/ui/strings';
 import {
   fenHref,
   hasShareParams,
@@ -49,6 +50,8 @@ export interface AnalysisScreen {
   quality: Map<string, MoveQualityBand | null>;
   
   pgn: string;
+  
+  linkError: string | null;
 }
 
 
@@ -135,5 +138,7 @@ export function useAnalysisScreen(): AnalysisScreen {
     engine,
     quality,
     pgn,
+    
+    linkError: initial.broken ? STR.analysisBoard.linkBroken : null,
   };
 }

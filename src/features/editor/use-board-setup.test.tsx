@@ -251,4 +251,28 @@ describe('Расстановка: инструменты позиции', () => 
     
     expect(result.current.setup.enPassant).toBeNull();
   });
+
+  it('перенос из палитры ставит фигуру мимо инструмента и не тогглит выбор', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(EMPTY_SETUP));
+
+    
+    act(() => {
+      result.current.placePiece('e4', 'Q');
+    });
+    act(() => {
+      result.current.selectTool({ kind: 'piece', piece: 'Q' });
+    });
+    act(() => {
+      result.current.placePiece('d5', 'Q');
+    });
+    act(() => {
+      result.current.selectTool({ kind: 'piece', piece: 'Q' });
+    });
+
+    
+    expect(result.current.setup.pieces.e4).toBe('Q');
+    expect(result.current.setup.pieces.d5).toBe('Q');
+    expect(result.current.tool).toEqual({ kind: 'piece', piece: 'Q' });
+  });
 });

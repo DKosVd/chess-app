@@ -8,6 +8,7 @@ import {
   withTurn,
   withoutPiece,
   type CastlingFlag,
+  type PieceCode,
   type PositionSetup,
   type SetupSide,
   type Square,
@@ -35,9 +36,13 @@ export interface BoardSetup {
   
   pickTool: (tool: EditorTool) => void;
   
+  selectTool: (tool: EditorTool) => void;
+  
   clickSquare: (value: string) => void;
   
   removePiece: (value: string) => void;
+  
+  placePiece: (square: Square, piece: PieceCode) => void;
   
   movePiece: (from: string, to: string) => void;
   
@@ -71,6 +76,8 @@ export function useBoardSetup(initial: PositionSetup): BoardSetup {
     setTool((current) => (sameTool(current, next) ? HAND_TOOL : next));
   }, []);
 
+  const selectTool = useCallback((next: EditorTool) => setTool(next), []);
+
   const clickSquare = useCallback(
     (value: string) => {
       const square = squareOf(value);
@@ -90,6 +97,11 @@ export function useBoardSetup(initial: PositionSetup): BoardSetup {
       if (!square) return;
       update((current) => withoutPiece(current, square));
     },
+    [update],
+  );
+
+  const placePiece = useCallback(
+    (square: Square, piece: PieceCode) => update((current) => withPiece(current, square, piece)),
     [update],
   );
 
@@ -134,8 +146,10 @@ export function useBoardSetup(initial: PositionSetup): BoardSetup {
     fen,
     tool,
     pickTool,
+    selectTool,
     clickSquare,
     removePiece,
+    placePiece,
     movePiece,
     setTurn,
     toggleCastling,

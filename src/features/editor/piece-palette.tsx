@@ -1,7 +1,8 @@
 import { Hand, Trash2 } from 'lucide-react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { defaultPieces } from 'react-chessboard';
 import type { BoardLook } from '@/features/board-prefs/appearance';
-import type { SetupSide } from '@/lib/board-setup';
+import type { PieceCode, SetupSide } from '@/lib/board-setup';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import {
@@ -22,6 +23,7 @@ export function PiecePalette({
   tool,
   look,
   onPick,
+  onPieceDragStart,
 }: {
   
   side: SetupSide;
@@ -31,6 +33,8 @@ export function PiecePalette({
   look: BoardLook;
   
   onPick: (tool: EditorTool) => void;
+  
+  onPieceDragStart?: (piece: PieceCode) => (event: ReactPointerEvent<HTMLElement>) => void;
 }) {
   
   const renderers = look.pieces ?? defaultPieces;
@@ -58,6 +62,8 @@ export function PiecePalette({
             label={palettePieceAria(letter, side)}
             active={active}
             onPick={() => onPick({ kind: 'piece', piece })}
+            
+            onPointerDown={onPieceDragStart?.(piece)}
           >
             
             <span
@@ -87,11 +93,14 @@ function ToolButton({
   label,
   active,
   onPick,
+  onPointerDown,
   children,
 }: {
   label: string;
   active: boolean;
   onPick: () => void;
+  
+  onPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
   children: React.ReactNode;
 }) {
   return (
@@ -103,6 +112,7 @@ function ToolButton({
       aria-label={label}
       title={label}
       onClick={onPick}
+      onPointerDown={onPointerDown}
       className={cn(
         'flex size-9 items-center justify-center rounded-md border transition-colors',
         active
