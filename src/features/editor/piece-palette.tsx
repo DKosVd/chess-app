@@ -47,6 +47,8 @@ export function PiecePalette({
     >
       <ToolButton
         label={STR.editor.hand}
+        
+        text={STR.editor.handShort}
         active={sameTool(tool, HAND_TOOL)}
         onPick={() => onPick(HAND_TOOL)}
       >
@@ -79,6 +81,7 @@ export function PiecePalette({
 
       <ToolButton
         label={STR.editor.trash}
+        text={STR.editor.trashShort}
         active={sameTool(tool, TRASH_TOOL)}
         onPick={() => onPick(TRASH_TOOL)}
       >
@@ -91,12 +94,15 @@ export function PiecePalette({
 
 function ToolButton({
   label,
+  text,
   active,
   onPick,
   onPointerDown,
   children,
 }: {
   label: string;
+  
+  text?: string;
   active: boolean;
   onPick: () => void;
   
@@ -114,13 +120,15 @@ function ToolButton({
       onClick={onPick}
       onPointerDown={onPointerDown}
       className={cn(
-        'flex size-9 items-center justify-center rounded-md border transition-colors',
+        'flex h-9 items-center rounded-md border transition-colors',
+        text ? 'gap-1.5 px-2' : 'size-9 justify-center',
         active
           ? 'border-accent bg-accent-soft'
           : 'border-transparent bg-surface hover:bg-surface-3',
       )}
     >
       {children}
+      {text ? <span className="text-xs">{text}</span> : null}
     </button>
   );
 }

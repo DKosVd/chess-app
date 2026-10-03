@@ -31,6 +31,7 @@ import { flawText } from './constants';
 import { editorHref, readSetupParam } from './editor-link';
 import { useBoardSetup, type BoardSetup } from './use-board-setup';
 import { useEditorKeyboard, type EditorKeyboard } from './use-editor-keyboard';
+import { useEditorShortcuts } from './use-editor-shortcuts';
 import { useFenField, type FenField } from './use-fen-field';
 import { usePaletteDrag, type PaletteDrag } from './use-palette-drag';
 
@@ -170,6 +171,9 @@ export function useEditorScreen(): EditorScreen {
   const toClear = useCallback(() => loadSetup(EMPTY_SETUP), [loadSetup]);
   
   const fenField = useFenField({ fen, onLoad: loadSetup });
+
+  
+  useEditorShortcuts({ undo: setup.undo, redo: setup.redo });
 
   
   const check = useMemo(() => checkPosition(setup.setup), [setup.setup]);

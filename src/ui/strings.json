@@ -1321,7 +1321,9 @@
     "paletteWhite": "Белые фигуры",
     "paletteBlack": "Чёрные фигуры",
     "hand": "Перенос фигур",
+    "handShort": "Перенос",
     "trash": "Убрать фигуру",
+    "trashShort": "Убрать",
     "placeWhiteFem": "Поставить белую",
     "placeWhiteMasc": "Поставить белого",
     "placeBlackFem": "Поставить чёрную",
@@ -1362,6 +1364,8 @@
     "analyzeBlockedFix": "поправь позицию",
     "undo": "Отменить",
     "redo": "Повторить",
+    "undoHint": "Отменить (Ctrl+Z)",
+    "redoHint": "Повторить (Ctrl+Shift+Z)",
     "startPosition": "Начальная позиция",
     "clearBoard": "Очистить доску",
     "flaws": {

@@ -188,6 +188,7 @@ export function EditorPanel({
           type="button"
           variant="outline"
           size="sm"
+          title={STR.editor.undoHint}
           disabled={!setup.canUndo}
           onClick={setup.undo}
         >
@@ -198,6 +199,7 @@ export function EditorPanel({
           type="button"
           variant="outline"
           size="sm"
+          title={STR.editor.redoHint}
           disabled={!setup.canRedo}
           onClick={setup.redo}
         >

@@ -91,6 +91,15 @@ describe('Редактор доски', () => {
     expect(paletteLabels()).toEqual([STR.editor.paletteBlack, STR.editor.paletteWhite]);
   });
 
+  it('инструменты палитры подписаны словами, а не только значком', async () => {
+    
+    await openEditor();
+
+    
+    expect(screen.getAllByText(STR.editor.handShort)).toHaveLength(2);
+    expect(screen.getAllByText(STR.editor.trashShort)).toHaveLength(2);
+  });
+
   it('фигуру из палитры ставит клик по клетке, а убирает правый клик', async () => {
     
     const user = userEvent.setup();
@@ -405,6 +414,27 @@ describe('Редактор доски: панель', () => {
 });
 
 describe('Редактор доски: клавиатура', () => {
+  it('Ctrl+Z отменяет правку, Ctrl+Shift+Z её возвращает', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor();
+    await user.click(screen.getAllByRole('button', { name: STR.editor.trash })[0]);
+    clickSquare('h1');
+    expect(pieceCount()).toBe(31);
+
+    
+    await user.keyboard('{Control>}z{/Control}');
+
+    
+    await waitFor(() => expect(pieceCount()).toBe(32));
+
+    
+    await user.keyboard('{Control>}{Shift>}z{/Shift}{/Control}');
+
+    
+    await waitFor(() => expect(pieceCount()).toBe(31));
+  });
+
   it('стрелки водят курсор, цифры выбирают фигуру, Space ставит её', async () => {
     
     await openEditor(`?fen=${encodeURIComponent('8/8/8/8/8/8/8/8 w - - 0 1')}`);
