@@ -1,4 +1,5 @@
-import type { PieceCode, SetupSide } from '@/lib/board-setup';
+import type { CastlingFlag, PieceCode, SetupSide } from '@/lib/board-setup';
+import type { PositionFlawId } from '@/lib/position-check';
 import { STR } from '@/ui/strings';
 
 
@@ -64,3 +65,16 @@ export function paletteAria(side: SetupSide): string {
 export function pieceRendererKey(letter: PieceLetter, side: SetupSide): string {
   return `${side}${letter.toUpperCase()}`;
 }
+
+
+export function flawText(flaw: PositionFlawId): string {
+  return STR.editor.flaws[flaw];
+}
+
+
+export const CASTLING_ROWS: readonly { flag: CastlingFlag; label: string }[] = [
+  { flag: 'K', label: STR.editor.castlingWhiteShort },
+  { flag: 'Q', label: STR.editor.castlingWhiteLong },
+  { flag: 'k', label: STR.editor.castlingBlackShort },
+  { flag: 'q', label: STR.editor.castlingBlackLong },
+];

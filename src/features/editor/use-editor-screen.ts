@@ -1,14 +1,24 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useSearch } from 'wouter';
+import { readFenParam } from '@/features/analysis/constants';
 import { orientationForSide } from '@/features/board/chess-utils';
 import { useBoardFlip, type BoardFlipState } from '@/features/board/use-board-flip';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { START_SETUP, type SetupSide } from '@/lib/board-setup';
 import type { BoardLook } from '@/features/board-prefs/appearance';
+import { EMPTY_SETUP, START_SETUP, type SetupSide } from '@/lib/board-setup';
+import { copyToClipboard } from '@/lib/clipboard';
+import { checkPosition } from '@/lib/position-check';
+import { STR } from '@/ui/strings';
+import { flawText } from './constants';
+import { editorHref, readSetupParam } from './editor-link';
 import { useBoardSetup, type BoardSetup } from './use-board-setup';
 
 
 const ANY_PIECE = () => true;
+
+
+const COPIED_FEEDBACK_MS = 2000;
 
 
 export interface EditorBoardView {
@@ -28,32 +38,118 @@ export interface EditorBoardView {
 }
 
 
+export interface EditorAnalysis {
+  ok: boolean;
+  
+  reason: string | null;
+}
+
+
 export interface EditorScreen {
   board: EditorBoardView;
   setup: BoardSetup;
+  
+  fen: string;
+  
+  shareUrl: string;
   
   flip: BoardFlipState;
   
   topSide: SetupSide;
   
   bottomSide: SetupSide;
+  
+  analysis: EditorAnalysis;
+  
+  copiedNotice: string | null;
+  
+  error: string | null;
+  copyFen: () => void;
+  copyLink: () => void;
+  
+  toStart: () => void;
+  
+  toClear: () => void;
 }
 
 
 export function useEditorScreen(): EditorScreen {
+  const search = useSearch();
+  const [, navigate] = useLocation();
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   const flip = useBoardFlip();
+
   
+  const [initial] = useState(() => readSetupParam(search));
+  const setup = useBoardSetup(initial.kind === 'setup' ? initial.setup : START_SETUP);
+  const [error, setError] = useState<string | null>(
+    initial.kind === 'broken' ? STR.editor.linkBroken : null,
+  );
   
-  const setup = useBoardSetup(START_SETUP);
+  const openedFen = useRef(setup.fen);
+  const { fen } = setup;
+
+  
+  useEffect(() => {
+    if (readFenParam(search) === fen) return;
+    navigate(editorHref(fen), { replace: true });
+  }, [search, fen, navigate]);
+
+  
+  useEffect(() => {
+    if (fen !== openedFen.current) setError(null);
+  }, [fen]);
+
+  const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
+  const copiedTimer = useRef(0);
+  
+  useEffect(
+    () => () => {
+      window.clearTimeout(copiedTimer.current);
+    },
+    [],
+  );
+
+  const copy = useCallback((notice: string, value: string) => {
+    void (async () => {
+      try {
+        
+        
+        await copyToClipboard(value);
+        setCopiedNotice(notice);
+        window.clearTimeout(copiedTimer.current);
+        copiedTimer.current = window.setTimeout(() => setCopiedNotice(null), COPIED_FEEDBACK_MS);
+      } catch {
+        setError(STR.editor.copyFailed);
+      }
+    })();
+  }, []);
+
+  const shareUrl = useMemo(
+    () => new URL(editorHref(fen), window.location.origin).toString(),
+    [fen],
+  );
+  const copyFen = useCallback(() => copy(STR.editor.copiedFen, fen), [copy, fen]);
+  const copyLink = useCallback(() => copy(STR.editor.copiedLink, shareUrl), [copy, shareUrl]);
+
+  const { loadSetup } = setup;
+  const toStart = useCallback(() => loadSetup(START_SETUP), [loadSetup]);
+  const toClear = useCallback(() => loadSetup(EMPTY_SETUP), [loadSetup]);
+
+  
+  const check = useMemo(() => checkPosition(setup.setup), [setup.setup]);
+  const analysis = useMemo<EditorAnalysis>(
+    () => (check.ok ? { ok: true, reason: null } : { ok: false, reason: flawText(check.flaw) }),
+    [check],
+  );
 
   
   const orientation = orientationForSide('w', flip.flipped);
   const bottomSide: SetupSide = orientation === 'white' ? 'w' : 'b';
   const topSide: SetupSide = orientation === 'white' ? 'b' : 'w';
 
-  const { fen, clickSquare, movePiece, removePiece } = setup;
+  const { clickSquare, movePiece, removePiece } = setup;
   const onPieceDrop = useMemo(
     () => (from: string, to: string) => {
       movePiece(from, to);
@@ -78,5 +174,20 @@ export function useEditorScreen(): EditorScreen {
     [fen, orientation, look, prefs.showNotation, clickSquare, onPieceDrop, removePiece],
   );
 
-  return { board, setup, flip, topSide, bottomSide };
+  return {
+    board,
+    setup,
+    fen,
+    shareUrl,
+    flip,
+    topSide,
+    bottomSide,
+    analysis,
+    copiedNotice,
+    error,
+    copyFen,
+    copyLink,
+    toStart,
+    toClear,
+  };
 }

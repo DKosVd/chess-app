@@ -2,9 +2,15 @@ import { useCallback, useMemo, useState } from 'react';
 import {
   fenOfSetup,
   squareOf,
+  withCastling,
+  withEnPassant,
   withPiece,
+  withTurn,
   withoutPiece,
+  type CastlingFlag,
   type PositionSetup,
+  type SetupSide,
+  type Square,
 } from '@/lib/board-setup';
 import { HAND_TOOL, sameTool, type EditorTool } from './constants';
 import {
@@ -34,6 +40,14 @@ export interface BoardSetup {
   removePiece: (value: string) => void;
   
   movePiece: (from: string, to: string) => void;
+  
+  setTurn: (side: SetupSide) => void;
+  
+  toggleCastling: (flag: CastlingFlag) => void;
+  
+  setEnPassant: (square: Square | null) => void;
+  
+  loadSetup: (setup: PositionSetup) => void;
   canUndo: boolean;
   canRedo: boolean;
   undo: () => void;
@@ -97,6 +111,24 @@ export function useBoardSetup(initial: PositionSetup): BoardSetup {
   const undo = useCallback(() => setHistory(undoHistory), []);
   const redo = useCallback(() => setHistory(redoHistory), []);
 
+  const setTurn = useCallback(
+    (side: SetupSide) => update((current) => withTurn(current, side)),
+    [update],
+  );
+
+  const toggleCastling = useCallback(
+    (flag: CastlingFlag) =>
+      update((current) => withCastling(current, flag, !current.castling[flag])),
+    [update],
+  );
+
+  const setEnPassant = useCallback(
+    (square: Square | null) => update((current) => withEnPassant(current, square)),
+    [update],
+  );
+
+  const loadSetup = useCallback((next: PositionSetup) => update(() => next), [update]);
+
   return {
     setup,
     fen,
@@ -105,6 +137,10 @@ export function useBoardSetup(initial: PositionSetup): BoardSetup {
     clickSquare,
     removePiece,
     movePiece,
+    setTurn,
+    toggleCastling,
+    setEnPassant,
+    loadSetup,
     canUndo: canUndo(history),
     canRedo: canRedo(history),
     undo,

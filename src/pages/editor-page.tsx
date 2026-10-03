@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
+import { EditorPanel } from '@/features/editor/editor-panel';
 import { PiecePalette } from '@/features/editor/piece-palette';
 import { useEditorScreen } from '@/features/editor/use-editor-screen';
 import { STR } from '@/ui/strings';
@@ -15,7 +16,8 @@ function EditorHeader() {
 
 
 function EditorBody({ header }: { header: ReactNode }) {
-  const { board, setup, flip, topSide, bottomSide } = useEditorScreen();
+  const screen = useEditorScreen();
+  const { board, setup, flip, topSide, bottomSide } = screen;
 
   return (
     <BoardLayout
@@ -54,8 +56,20 @@ function EditorBody({ header }: { header: ReactNode }) {
           />
         </div>
       }
-      
-      panel={null}
+      panel={
+        
+        <EditorPanel
+          fen={screen.fen}
+          analysis={screen.analysis}
+          setup={screen.setup}
+          copiedNotice={screen.copiedNotice}
+          error={screen.error}
+          onCopyFen={screen.copyFen}
+          onCopyLink={screen.copyLink}
+          onStart={screen.toStart}
+          onClear={screen.toClear}
+        />
+      }
     />
   );
 }

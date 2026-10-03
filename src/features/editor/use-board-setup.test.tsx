@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { EMPTY_SETUP, START_SETUP, fenOfSetup } from '@/lib/board-setup';
+import { EMPTY_SETUP, START_SETUP, fenOfSetup, withEnPassant } from '@/lib/board-setup';
 import { HAND_TOOL, TRASH_TOOL, type EditorTool } from './constants';
 import { useBoardSetup } from './use-board-setup';
 
@@ -176,5 +176,79 @@ describe('Расстановка: история', () => {
     
     expect(result.current.setup.pieces.d5).toBe('N');
     expect(result.current.canRedo).toBe(false);
+  });
+
+  it('«Очистить доску» становится шагом и отменяется', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    act(() => {
+      result.current.loadSetup(EMPTY_SETUP);
+    });
+
+    
+    expect(Object.keys(result.current.setup.pieces)).toHaveLength(0);
+    expect(result.current.canUndo).toBe(true);
+
+    
+    act(() => {
+      result.current.undo();
+    });
+
+    
+    expect(Object.keys(result.current.setup.pieces)).toHaveLength(32);
+  });
+});
+
+describe('Расстановка: инструменты позиции', () => {
+  it('смена стороны хода снимает взятие на проходе', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(withEnPassant(START_SETUP, 'e3')));
+
+    
+    act(() => {
+      result.current.setTurn('b');
+    });
+
+    
+    expect(result.current.setup.turn).toBe('b');
+    expect(result.current.setup.enPassant).toBeNull();
+  });
+
+  it('право рокировки включается и выключается', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    act(() => {
+      result.current.toggleCastling('K');
+    });
+    expect(result.current.setup.castling.K).toBe(false);
+
+    
+    act(() => {
+      result.current.toggleCastling('K');
+    });
+    expect(result.current.setup.castling.K).toBe(true);
+  });
+
+  it('взятие на проходе выставляется и снимается', () => {
+    
+    const { result } = renderHook(() => useBoardSetup(START_SETUP));
+
+    
+    act(() => {
+      result.current.setEnPassant('e3');
+    });
+    expect(result.current.setup.enPassant).toBe('e3');
+
+    
+    act(() => {
+      result.current.setEnPassant(null);
+    });
+
+    
+    expect(result.current.setup.enPassant).toBeNull();
   });
 });

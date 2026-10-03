@@ -1,12 +1,40 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { palettePieceAria } from '@/features/editor/constants';
+import { setupFromFen, type PositionSetup } from '@/lib/board-setup';
 import { clickSquare, hasPiece, pieceCount } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
 
+
+
+function stubClipboard() {
+  const writeText = vi.fn(async (_text: string) => undefined);
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  return writeText;
+}
+
+afterEach(() => {
+  Reflect.deleteProperty(navigator, 'clipboard');
+  Reflect.deleteProperty(document, 'execCommand');
+});
+
+
+async function openEditor(search = ''): Promise<void> {
+  await renderApp(`/editor${search}`);
+  await screen.findByRole('heading', { name: STR.editor.title });
+}
+
+
+function setupFromUrl(): PositionSetup {
+  const value = new URLSearchParams(window.location.search).get('fen');
+  if (value === null) throw new Error('в адресе нет ?fen=');
+  const setup = setupFromFen(value);
+  if (!setup) throw new Error(`адрес не читается: ${value}`);
+  return setup;
+}
 
 
 function paletteLabels(): (string | null)[] {
@@ -29,8 +57,7 @@ async function openFlip(user: ReturnType<typeof userEvent.setup>) {
 describe('Редактор доски', () => {
   it('открывается стартовой позицией: палитры по сторонам доски', async () => {
     
-    await renderApp('/editor');
-    await screen.findByRole('heading', { name: STR.editor.title });
+    await openEditor();
 
     
     expect(pieceCount()).toBe(32);
@@ -40,8 +67,7 @@ describe('Редактор доски', () => {
   it('фигуру из палитры ставит клик по клетке, а убирает правый клик', async () => {
     
     const user = userEvent.setup();
-    await renderApp('/editor');
-    await screen.findByRole('heading', { name: STR.editor.title });
+    await openEditor();
 
     
     await user.click(screen.getByRole('button', { name: palettePieceAria('r', 'w') }));
@@ -64,8 +90,7 @@ describe('Редактор доски', () => {
   it('корзина убирает фигуру кликом', async () => {
     
     const user = userEvent.setup();
-    await renderApp('/editor');
-    await screen.findByRole('heading', { name: STR.editor.title });
+    await openEditor();
 
     
     await user.click(screen.getAllByRole('button', { name: STR.editor.trash })[0]);
@@ -79,8 +104,7 @@ describe('Редактор доски', () => {
   it('переворот доски переставляет ряды палитры вместе с доской', async () => {
     
     const user = userEvent.setup();
-    await renderApp('/editor');
-    await screen.findByRole('heading', { name: STR.editor.title });
+    await openEditor();
     expect(firstSquare()).toBe('a8');
 
     
@@ -90,5 +114,157 @@ describe('Редактор доски', () => {
     
     await waitFor(() => expect(firstSquare()).toBe('h1'));
     expect(paletteLabels()).toEqual([STR.editor.paletteWhite, STR.editor.paletteBlack]);
+  });
+});
+
+describe('Редактор доски: адрес', () => {
+  it('открывает расстановку из ?fen= и переписывает адрес на каждую правку', async () => {
+    
+    const fen = '4k3/8/8/8/8/8/8/4K3 b Kq e3 0 1';
+    const user = userEvent.setup();
+    await openEditor(`?fen=${encodeURIComponent(fen)}`);
+    expect(pieceCount()).toBe(2);
+    expect(screen.getByText(new RegExp(`^${STR.board.turnBlack}`))).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: palettePieceAria('r', 'w') }));
+    clickSquare('d4');
+
+    
+    await waitFor(() => expect(setupFromUrl().pieces.d4).toBe('R'));
+    expect(setupFromUrl().turn).toBe('b');
+    expect(setupFromUrl().castling).toEqual({ K: true, Q: false, k: false, q: true });
+    expect(setupFromUrl().enPassant).toBe('e3');
+  });
+
+  it('битую ссылку показывает ошибкой, а первая правка её снимает', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor('?fen=%D0%B5%D1%80%D1%83%D0%BD%D0%B4%D0%B0');
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.editor.linkBroken);
+    expect(pieceCount()).toBe(32);
+
+    
+    await user.click(screen.getByRole('button', { name: palettePieceAria('n', 'w') }));
+    clickSquare('d4');
+
+    
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(setupFromUrl().pieces.d4).toBe('N');
+  });
+
+  it('чужие параметры адреса уходят: редактор держит только ?fen=', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor('?pgn=1.%20e4');
+    expect(pieceCount()).toBe(32);
+
+    
+    await user.click(screen.getByRole('button', { name: palettePieceAria('q', 'b') }));
+    clickSquare('d5');
+
+    
+    await waitFor(() => expect(window.location.search).not.toContain('pgn='));
+    expect(setupFromUrl().pieces.d5).toBe('q');
+  });
+});
+
+describe('Редактор доски: панель', () => {
+  it('разбор закрыт, пока позиция не могла возникнуть в партии', async () => {
+    
+    await openEditor(`?fen=${encodeURIComponent('8/8/8/8/8/8/8/8 w - - 0 1')}`);
+
+    
+    expect(screen.getByRole('button', { name: STR.editor.analyze })).toBeDisabled();
+    expect(screen.queryByRole('link', { name: STR.editor.analyze })).toBeNull();
+    expect(screen.getByText(new RegExp(STR.editor.analyzeBlocked))).toHaveTextContent(
+      STR.editor.flaws.noWhiteKing,
+    );
+  });
+
+  it('позицию из партии разбор открывает ссылкой в новой вкладке', async () => {
+    
+    await openEditor(`?fen=${encodeURIComponent('4k3/8/8/8/8/8/8/4K3 w - - 0 1')}`);
+
+    
+    const link = screen.getByRole('link', { name: STR.editor.analyze });
+    expect(link).toHaveAttribute('href', expect.stringContaining('/analysis?fen='));
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('сторона хода, рокировки и взятие на проходе меняют расстановку', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor();
+
+    
+    await user.click(screen.getByRole('tab', { name: STR.editor.turnBlack }));
+
+    
+    await waitFor(() => expect(setupFromUrl().turn).toBe('b'));
+
+    
+    await user.click(screen.getByRole('switch', { name: STR.editor.castlingWhiteShort }));
+
+    
+    await waitFor(() =>
+      expect(setupFromUrl().castling).toEqual({ K: false, Q: true, k: true, q: true }),
+    );
+
+    
+    await user.selectOptions(screen.getByLabelText(STR.editor.enPassantLabel), 'e3');
+
+    
+    await waitFor(() => expect(setupFromUrl().enPassant).toBe('e3'));
+  });
+
+  it('«Очистить доску» становится шагом, «Отменить» его возвращает', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor();
+    expect(screen.getByRole('button', { name: STR.editor.undo })).toBeDisabled();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.editor.clearBoard }));
+    expect(pieceCount()).toBe(0);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.editor.undo }));
+
+    
+    expect(pieceCount()).toBe(32);
+    await waitFor(() => expect(setupFromUrl().pieces.e2).toBe('P'));
+  });
+
+  it('«Скопировать ссылку» кладёт в буфер адрес редактора и называет предмет', async () => {
+    
+    
+    const writeText = stubClipboard();
+    await openEditor();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.editor.copyLink }));
+
+    
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(String(writeText.mock.calls[0]?.[0])).toContain('/editor?fen=');
+    expect(await screen.findByText(STR.editor.copiedLink)).toBeInTheDocument();
+  });
+
+  it('«Скопировать FEN» кладёт в буфер текущую строку', async () => {
+    
+    const writeText = stubClipboard();
+    await openEditor(`?fen=${encodeURIComponent('4k3/8/8/8/8/8/8/4K3 w - - 0 1')}`);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.editor.copyFen }));
+
+    
+    await waitFor(() =>
+      expect(String(writeText.mock.calls[0]?.[0])).toBe('4k3/8/8/8/8/8/8/4K3 w - - 0 1'),
+    );
+    expect(await screen.findByText(STR.editor.copiedFen)).toBeInTheDocument();
   });
 });
