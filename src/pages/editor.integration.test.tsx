@@ -268,3 +268,45 @@ describe('Редактор доски: панель', () => {
     expect(await screen.findByText(STR.editor.copiedFen)).toBeInTheDocument();
   });
 });
+
+describe('Редактор доски: клавиатура', () => {
+  it('стрелки водят курсор, цифры выбирают фигуру, Space ставит её', async () => {
+    
+    await openEditor(`?fen=${encodeURIComponent('8/8/8/8/8/8/8/8 w - - 0 1')}`);
+    const board = screen.getByRole('group', { name: STR.editor.boardKeysAria });
+    
+    expect(screen.getByText(/Курсор: e4/)).toBeInTheDocument();
+
+    
+    fireEvent.keyDown(board, { key: 'ArrowUp' });
+    fireEvent.keyDown(board, { key: '2' });
+    fireEvent.keyDown(board, { key: ' ' });
+
+    
+    expect(hasPiece('e5')).toBe(true);
+    expect(screen.getByText(/Курсор: e5/)).toBeInTheDocument();
+
+    
+    fireEvent.keyDown(board, { key: 'Delete' });
+
+    
+    expect(hasPiece('e5')).toBe(false);
+    expect(pieceCount()).toBe(0);
+  });
+
+  it('Shift переключает цвет: та же цифра даёт чёрную фигуру', async () => {
+    
+    await openEditor(`?fen=${encodeURIComponent('8/8/8/8/8/8/8/8 w - - 0 1')}`);
+    const board = screen.getByRole('group', { name: STR.editor.boardKeysAria });
+
+    
+    fireEvent.keyDown(board, { key: 'Shift' });
+    fireEvent.keyDown(board, { key: '6' });
+    fireEvent.keyDown(board, { key: ' ' });
+
+    
+    const piece = document.querySelector('[data-square="e4"] [data-piece]');
+    expect(piece?.getAttribute('data-piece')).toContain('bP');
+    expect(screen.getByText(new RegExp(STR.editor.placingBlack))).toBeInTheDocument();
+  });
+});

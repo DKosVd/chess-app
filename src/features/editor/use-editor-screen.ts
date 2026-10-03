@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { readFenParam } from '@/features/analysis/constants';
 import { orientationForSide } from '@/features/board/chess-utils';
@@ -13,6 +13,7 @@ import { STR } from '@/ui/strings';
 import { flawText } from './constants';
 import { editorHref, readSetupParam } from './editor-link';
 import { useBoardSetup, type BoardSetup } from './use-board-setup';
+import { useEditorKeyboard, type EditorKeyboard } from './use-editor-keyboard';
 
 
 const ANY_PIECE = () => true;
@@ -33,6 +34,8 @@ export interface EditorBoardView {
   onPieceDrop: (from: string, to: string) => boolean;
   
   onSquareRightClick: (square: string) => void;
+  
+  squareStyles: Record<string, CSSProperties>;
   
   canDragPiece: (pieceType: string, square: string) => boolean;
 }
@@ -60,6 +63,8 @@ export interface EditorScreen {
   bottomSide: SetupSide;
   
   analysis: EditorAnalysis;
+  
+  keyboard: EditorKeyboard;
   
   copiedNotice: string | null;
   
@@ -160,6 +165,17 @@ export function useEditorScreen(): EditorScreen {
     [movePiece],
   );
 
+  const { pickTool } = setup;
+  const keyboard = useEditorKeyboard({
+    setup: setup.setup,
+    look,
+    orientation,
+    onTool: pickTool,
+    onPlace: clickSquare,
+    onRemove: removePiece,
+  });
+  const cursorStyles = keyboard.cursorStyles;
+
   const board = useMemo<EditorBoardView>(
     () => ({
       fen,
@@ -169,9 +185,19 @@ export function useEditorScreen(): EditorScreen {
       onSquareClick: clickSquare,
       onPieceDrop,
       onSquareRightClick: removePiece,
+      squareStyles: cursorStyles,
       canDragPiece: ANY_PIECE,
     }),
-    [fen, orientation, look, prefs.showNotation, clickSquare, onPieceDrop, removePiece],
+    [
+      fen,
+      orientation,
+      look,
+      prefs.showNotation,
+      clickSquare,
+      onPieceDrop,
+      removePiece,
+      cursorStyles,
+    ],
   );
 
   return {
@@ -183,6 +209,7 @@ export function useEditorScreen(): EditorScreen {
     topSide,
     bottomSide,
     analysis,
+    keyboard,
     copiedNotice,
     error,
     copyFen,

@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { enPassantOptions, squareOf, type SetupSide } from '@/lib/board-setup';
 import { STR } from '@/ui/strings';
 import { AnalyzeAction } from './analyze-action';
-import { CASTLING_ROWS } from './constants';
+import { CASTLING_ROWS, KEYBOARD_HINT_ID } from './constants';
 import type { BoardSetup } from './use-board-setup';
 import type { EditorAnalysis } from './use-editor-screen';
 
@@ -165,6 +165,11 @@ export function EditorPanel({
           {STR.editor.clearBoard}
         </Button>
       </div>
+
+      
+      <p id={KEYBOARD_HINT_ID} className="text-xs text-ink-3">
+        {STR.editor.keyboardHint}
+      </p>
     </>
   );
 }

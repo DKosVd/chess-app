@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EditorPanel } from '@/features/editor/editor-panel';
+import { KEYBOARD_HINT_ID } from '@/features/editor/constants';
 import { PiecePalette } from '@/features/editor/piece-palette';
 import { useEditorScreen } from '@/features/editor/use-editor-screen';
 import { STR } from '@/ui/strings';
@@ -36,18 +37,33 @@ function EditorBody({ header }: { header: ReactNode }) {
             look={board.look}
             onPick={setup.pickTool}
           />
-          <InteractiveBoard
-            fen={board.fen}
-            orientation={board.orientation}
-            look={board.look}
-            showNotation={board.showNotation}
-            onSquareClick={board.onSquareClick}
-            onPieceDrop={board.onPieceDrop}
-            onSquareRightClick={board.onSquareRightClick}
-            canDragPiece={board.canDragPiece}
-            
-            allowDrawing={false}
-          />
+          
+          <div
+            role="group"
+            aria-label={STR.editor.boardKeysAria}
+            aria-describedby={KEYBOARD_HINT_ID}
+            tabIndex={0}
+            onKeyDown={screen.keyboard.onKeyDown}
+            className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <InteractiveBoard
+              fen={board.fen}
+              orientation={board.orientation}
+              look={board.look}
+              showNotation={board.showNotation}
+              squareStyles={board.squareStyles}
+              onSquareClick={board.onSquareClick}
+              onPieceDrop={board.onPieceDrop}
+              onSquareRightClick={board.onSquareRightClick}
+              canDragPiece={board.canDragPiece}
+              
+              allowDrawing={false}
+            />
+          </div>
+          
+          <p role="status" className="sr-only">
+            {screen.keyboard.status}
+          </p>
           <PiecePalette
             side={bottomSide}
             tool={setup.tool}

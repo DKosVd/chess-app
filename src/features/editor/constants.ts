@@ -72,6 +72,9 @@ export function flawText(flaw: PositionFlawId): string {
 }
 
 
+export const KEYBOARD_HINT_ID = 'editor-keyboard-hint';
+
+
 export const CASTLING_ROWS: readonly { flag: CastlingFlag; label: string }[] = [
   { flag: 'K', label: STR.editor.castlingWhiteShort },
   { flag: 'Q', label: STR.editor.castlingWhiteLong },
