@@ -89,10 +89,10 @@ function EditorBody({ header }: { header: ReactNode }) {
       panel={
         
         <EditorPanel
-          fen={screen.fen}
           analysis={screen.analysis}
           setup={screen.setup}
           enPassantChoices={screen.enPassantChoices}
+          fenField={screen.fenField}
           copiedNotice={screen.copiedNotice}
           error={screen.error}
           onCopyFen={screen.copyFen}

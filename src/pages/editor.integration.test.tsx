@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { palettePieceAria } from '@/features/editor/constants';
-import { setupFromFen, type PositionSetup } from '@/lib/board-setup';
+import { START_FEN, setupFromFen, type PositionSetup } from '@/lib/board-setup';
 import { clickSquare, hasPiece, pieceCount } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -180,6 +180,105 @@ describe('Редактор доски: адрес', () => {
     
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(setupFromUrl().pieces.d4).toBe('N');
+  });
+
+  it('чужую строку FEN ставят полем: Enter меняет позицию, «Отменить» возвращает', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor();
+    const field = screen.getByLabelText(STR.editor.fenLabel);
+
+    
+    await user.clear(field);
+    await user.type(field, '4k3/8/8/8/8/8/8/4K3 b{Enter}');
+
+    
+    await waitFor(() => expect(setupFromUrl().pieces.e8).toBe('k'));
+    expect(setupFromUrl().turn).toBe('b');
+    expect(pieceCount()).toBe(2);
+    expect(field).toHaveValue('4k3/8/8/8/8/8/8/4K3 b - - 0 1');
+
+    
+    await user.click(screen.getByRole('button', { name: STR.editor.undo }));
+
+    
+    await waitFor(() => expect(pieceCount()).toBe(32));
+    expect(setupFromUrl().pieces.e1).toBe('K');
+  });
+
+  it('нечитаемую строку поле не ставит и объясняет словами', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor();
+    const field = screen.getByLabelText(STR.editor.fenLabel);
+
+    
+    await user.clear(field);
+    await user.type(field, 'это не FEN{Enter}');
+
+    
+    expect(screen.getByRole('alert')).toHaveTextContent(STR.editor.fenInvalid);
+    expect(pieceCount()).toBe(32);
+    expect(field).toHaveValue('это не FEN');
+
+    
+    await user.type(field, '{Escape}');
+
+    
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(field).toHaveValue(START_FEN);
+  });
+
+  it('уход из поля ставит разобранную строку, а мусор молчит до Enter', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor();
+    const field = screen.getByLabelText(STR.editor.fenLabel);
+    const board = screen.getByRole('group', { name: STR.editor.boardKeysAria });
+
+    
+    await user.clear(field);
+    await user.type(field, '4k3/8/8/8/8/8/8/4K3 b');
+    await user.click(board);
+
+    
+    await waitFor(() => expect(pieceCount()).toBe(2));
+    expect(setupFromUrl().turn).toBe('b');
+
+    
+    await user.clear(field);
+    await user.type(field, 'чепуха');
+    await user.click(board);
+
+    
+    expect(pieceCount()).toBe(2);
+    expect(field).toHaveValue('чепуха');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('ошибка поля важнее ошибки ссылки и связана с полем', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor('?fen=%D0%B5%D1%80%D1%83%D0%BD%D0%B4%D0%B0');
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.editor.linkBroken);
+
+    
+    const field = screen.getByLabelText(STR.editor.fenLabel);
+    expect(field).toHaveAttribute('title', START_FEN);
+    expect(field.getAttribute('aria-describedby')).toBeTruthy();
+
+    
+    await user.clear(field);
+    await user.type(field, 'чепуха{Enter}');
+
+    
+    expect(screen.getByRole('alert')).toHaveTextContent(STR.editor.fenInvalid);
+
+    
+    await user.type(field, '{Escape}');
+
+    
+    expect(screen.getByRole('alert')).toHaveTextContent(STR.editor.linkBroken);
   });
 
   it('чужие параметры адреса уходят: редактор держит только ?fen=', async () => {

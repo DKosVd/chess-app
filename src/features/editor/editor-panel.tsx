@@ -1,6 +1,8 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { Select, type SelectOption } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -10,9 +12,16 @@ import { AnalyzeAction } from './analyze-action';
 import { CASTLING_ROWS, KEYBOARD_HINT_ID } from './constants';
 import type { BoardSetup } from './use-board-setup';
 import type { EditorAnalysis } from './use-editor-screen';
+import type { FenField } from './use-fen-field';
 
 
 const REASON_ID = 'editor-analyze-reason';
+
+
+const FEN_FIELD_ID = 'editor-fen-field';
+
+
+const FEN_SLOT_ID = 'editor-fen-slot';
 
 
 const TURN_OPTIONS: readonly { value: SetupSide; label: string }[] = [
@@ -22,10 +31,10 @@ const TURN_OPTIONS: readonly { value: SetupSide; label: string }[] = [
 
 
 export function EditorPanel({
-  fen,
   analysis,
   setup,
   enPassantChoices,
+  fenField,
   copiedNotice,
   error,
   onCopyFen,
@@ -34,13 +43,13 @@ export function EditorPanel({
   onClear,
 }: {
   
-  fen: string;
-  
   analysis: EditorAnalysis;
   
   setup: BoardSetup;
   
   enPassantChoices: SelectOption[];
+  
+  fenField: FenField;
   
   copiedNotice: string | null;
   
@@ -51,9 +60,10 @@ export function EditorPanel({
   onClear: () => void;
 }) {
   return (
-    <>
+    
+    <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-2">
-        <AnalyzeAction fen={fen} allowed={analysis.ok} describedBy={REASON_ID} />
+        <AnalyzeAction fen={setup.fen} allowed={analysis.ok} describedBy={REASON_ID} />
         {analysis.ok ? null : (
           
           <p id={REASON_ID} className="text-xs text-ink-2">
@@ -66,7 +76,7 @@ export function EditorPanel({
         <CardHeader>
           <CardTitle>{STR.editor.positionTitle}</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+        <CardContent className="flex flex-col gap-2">
           <Segmented
             options={TURN_OPTIONS}
             value={setup.setup.turn}
@@ -109,8 +119,58 @@ export function EditorPanel({
         </CardHeader>
         <CardContent className="flex flex-col gap-2">
           
-          <p className="break-all font-mono text-xs text-ink-2">{fen}</p>
-          <p className="text-xs text-ink-2">{STR.editor.linkHint}</p>
+          <div className="flex items-center gap-2">
+            <Label htmlFor={FEN_FIELD_ID} className="shrink-0">
+              {STR.editor.fenLabel}
+            </Label>
+            <Input
+              id={FEN_FIELD_ID}
+              value={fenField.value}
+              onChange={(event) => fenField.onValueChange(event.target.value)}
+              onKeyDown={(event) => {
+                
+                
+                
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  fenField.onApply();
+                }
+                if (event.key === 'Escape') {
+                  event.stopPropagation();
+                  fenField.onReset();
+                }
+              }}
+              
+              onBlur={fenField.onBlurOnly}
+              
+              title={fenField.value}
+              spellCheck={false}
+              autoComplete="off"
+              aria-invalid={fenField.error !== null}
+              aria-describedby={FEN_SLOT_ID}
+              className="h-control-sm font-mono text-xs"
+            />
+          </div>
+
+          
+          {fenField.error ? (
+            <p id={FEN_SLOT_ID} role="alert" className="text-xs text-miss-text">
+              {fenField.error}
+            </p>
+          ) : error ? (
+            <p id={FEN_SLOT_ID} role="alert" className="text-xs text-miss-text">
+              {error}
+            </p>
+          ) : copiedNotice ? (
+            <p id={FEN_SLOT_ID} role="status" className="text-xs text-ink-2">
+              {copiedNotice}
+            </p>
+          ) : (
+            <p id={FEN_SLOT_ID} className="text-xs text-ink-2">
+              {STR.editor.linkHint}
+            </p>
+          )}
+
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" size="sm" onClick={onCopyFen}>
               {STR.editor.copyFen}
@@ -119,16 +179,6 @@ export function EditorPanel({
               {STR.editor.copyLink}
             </Button>
           </div>
-          {copiedNotice ? (
-            <p role="status" className="text-xs text-ink-2">
-              {copiedNotice}
-            </p>
-          ) : null}
-          {error ? (
-            <p role="alert" className="text-xs text-miss-text">
-              {error}
-            </p>
-          ) : null}
         </CardContent>
       </Card>
 
@@ -169,6 +219,6 @@ export function EditorPanel({
       <p id={KEYBOARD_HINT_ID} className="text-xs text-ink-2">
         {STR.editor.keyboardHint}
       </p>
-    </>
+    </div>
   );
 }

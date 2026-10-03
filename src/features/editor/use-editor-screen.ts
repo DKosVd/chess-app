@@ -31,6 +31,7 @@ import { flawText } from './constants';
 import { editorHref, readSetupParam } from './editor-link';
 import { useBoardSetup, type BoardSetup } from './use-board-setup';
 import { useEditorKeyboard, type EditorKeyboard } from './use-editor-keyboard';
+import { useFenField, type FenField } from './use-fen-field';
 import { usePaletteDrag, type PaletteDrag } from './use-palette-drag';
 
 
@@ -91,6 +92,8 @@ export interface EditorScreen {
   copiedNotice: string | null;
   
   enPassantChoices: SelectOption[];
+  
+  fenField: FenField;
   
   error: string | null;
   copyFen: () => void;
@@ -165,6 +168,8 @@ export function useEditorScreen(): EditorScreen {
   const { loadSetup } = setup;
   const toStart = useCallback(() => loadSetup(START_SETUP), [loadSetup]);
   const toClear = useCallback(() => loadSetup(EMPTY_SETUP), [loadSetup]);
+  
+  const fenField = useFenField({ fen, onLoad: loadSetup });
 
   
   const check = useMemo(() => checkPosition(setup.setup), [setup.setup]);
@@ -274,6 +279,7 @@ export function useEditorScreen(): EditorScreen {
     paletteDrag,
     copiedNotice,
     enPassantChoices,
+    fenField,
     error,
     copyFen,
     copyLink,
