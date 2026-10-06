@@ -189,7 +189,7 @@ describe('Список ходов: раскладка строками', () => {
       { kind: 'comment', nodeId: 'n-e4', text: 'захват центра', placement: 'after', depth: 0 },
       { kind: 'open' },
       { kind: 'number', text: '1.' },
-      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, fen: 'x' },
       { kind: 'comment', nodeId: 'v:1', text: 'ферзевая', placement: 'after', depth: 1 },
       { kind: 'close' },
     ];
@@ -224,25 +224,31 @@ describe('Список ходов: раскладка строками', () => {
     expect(within(row).getByRole('button', { name: 'Nc6' })).toBeInTheDocument();
   });
 
-  it('ход вариации — справка: виден текстом, но клик по нему ничего не делает', () => {
+  it('ход ветки кликается: по нему переходят к его позиции, как по ходу линии', () => {
     
     const tokens: MoveListToken[] = [
       { kind: 'number', text: '1.' },
       { kind: 'move', nodeId: 'n-e4', san: 'e4', ply: 1, depth: 0 },
       { kind: 'open' },
       { kind: 'number', text: '1.' },
-      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, static: true },
+      {
+        kind: 'move',
+        nodeId: 'v:1',
+        san: 'd4',
+        ply: 1,
+        depth: 1,
+        fen: 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1',
+        uci: 'd2d4',
+      },
       { kind: 'close' },
     ];
 
     
     const { onJump } = renderList(tokens);
-    fireEvent.click(screen.getByText('d4'));
+    fireEvent.click(screen.getByRole('button', { name: 'd4' }));
 
     
-    expect(screen.getByText('d4')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'd4' })).not.toBeInTheDocument();
-    expect(onJump).not.toHaveBeenCalled();
+    expect(onJump).toHaveBeenCalledWith('v:1');
   });
 
   it('список без перехода — текст, а не кнопки, которые ничего не делают', () => {

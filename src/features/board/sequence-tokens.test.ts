@@ -6,6 +6,8 @@ import { historyStepId, plyOfStepId, sequenceTokens } from './sequence-tokens';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
+const AFTER_D4 = 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1';
+
 
 
 
@@ -60,7 +62,7 @@ describe('Токены линейной истории', () => {
     const variations: MoveListToken[] = [
       { kind: 'open' },
       { kind: 'number', text: '1.' },
-      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, fen: AFTER_D4 },
       { kind: 'close' },
     ];
 

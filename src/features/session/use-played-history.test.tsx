@@ -16,6 +16,7 @@ const MOVES: MoveRecord[] = [
   { san: 'e5', color: 'b', uci: 'e7e5' },
 ];
 
+const afterD4 = play(START_FEN, 'd2d4')!.fen;
 const afterE4 = play(START_FEN, 'e2e4')!.fen;
 const afterE5 = play(afterE4, 'e7e5')!.fen;
 
@@ -29,7 +30,7 @@ describe('Ветки линии в списке сыгранного', () => {
     const branch: MoveListToken[] = [
       { kind: 'open' },
       { kind: 'number', text: '1.' },
-      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, fen: afterD4, uci: 'd2d4' },
       { kind: 'close' },
     ];
     const notes = new Map<string, SolutionNote>([
@@ -46,6 +47,39 @@ describe('Ветки линии в списке сыгранного', () => {
     expect(
       result.current.tokens.filter((token) => token.kind === 'move').map((token) => token.san),
     ).toEqual(['e4', 'd4']);
+  });
+});
+
+describe('Клик по ходу ветки', () => {
+  it('ход ветки показывает свою позицию, а перемотка возвращает к сыгранному', () => {
+    
+    const branch: MoveListToken[] = [
+      { kind: 'open' },
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, fen: afterD4, uci: 'd2d4' },
+      { kind: 'close' },
+    ];
+    const notes = new Map<string, SolutionNote>([['e2e4', { variations: branch }]]);
+    const { result } = renderHook(() =>
+      usePlayedHistory(START_FEN, afterE4, [MOVES[0]!], undefined, notes),
+    );
+
+    
+    act(() => result.current.jumpTo('v:1'));
+
+    
+    expect(result.current.fen).toBe(afterD4);
+    expect(result.current.lastMove).toEqual({ from: 'd2', to: 'd4' });
+    expect(result.current.viewing).toBe(true);
+    expect(result.current.currentId).toBe('v:1');
+
+    
+    act(() => result.current.toEnd());
+
+    
+    expect(result.current.fen).toBe(afterE4);
+    expect(result.current.viewing).toBe(false);
+    expect(result.current.currentId).toBe('ply:1');
   });
 });
 

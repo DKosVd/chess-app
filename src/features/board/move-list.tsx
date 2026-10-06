@@ -187,7 +187,6 @@ export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
     prev.token.san === next.token.san &&
     prev.token.ply === next.token.ply &&
     prev.token.depth === next.token.depth &&
-    prev.token.static === next.token.static &&
     prev.badge === next.badge &&
     prev.annotation?.text === next.annotation?.text &&
     prev.annotation?.title === next.annotation?.title &&
@@ -382,8 +381,7 @@ export const MoveList = memo(function MoveList({
       badge={badgeOf?.(token.nodeId) ?? null}
       annotation={annotationOf?.(token.nodeId) ?? null}
       isCurrent={token.nodeId === currentId}
-      
-      interactive={interactive && !token.static}
+      interactive={interactive}
       hasMenu={Boolean(menu)}
       register={register}
     />

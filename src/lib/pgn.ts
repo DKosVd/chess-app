@@ -122,7 +122,15 @@ export function variationTokens(
       
       
       if (index === 0 || mark.isWhite) tokens.push({ kind: 'number', text: mark.label });
-      tokens.push({ kind: 'move', nodeId, san: move.san, ply: mark.ply, depth, static: true });
+      tokens.push({
+        kind: 'move',
+        nodeId,
+        san: move.san,
+        ply: mark.ply,
+        depth,
+        fen: move.after,
+        uci: move.uci,
+      });
       if (move.comment) {
         tokens.push({ kind: 'comment', nodeId, text: move.comment, placement: 'after', depth });
       }

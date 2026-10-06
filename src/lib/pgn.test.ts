@@ -230,6 +230,21 @@ describe('PGN: токены вариации для списка ходов', ()
   
   const PGN = '1. e4 (1. d4 {ферзевая} d5 (1... Nf6)) e5';
 
+  
+  const fens = (() => {
+    const chess = new Chess();
+    chess.move('d4');
+    const afterD4 = chess.fen();
+    chess.move('d5');
+    const afterD5 = chess.fen();
+    const sub = new Chess(afterD4);
+    sub.move('Nf6');
+    return { afterD4, afterD5, afterNf6: sub.fen() };
+  })();
+  const afterD4 = fens.afterD4;
+  const afterD4D5 = fens.afterD5;
+  const afterD4Nf6 = fens.afterNf6;
+
   it('ветка идёт в скобках, со своими номерами, ходами и текстом', () => {
     
     const tokens = variationTokens(parsed(PGN).nodes[0]!.variations, 'v1');
@@ -238,12 +253,13 @@ describe('PGN: токены вариации для списка ходов', ()
     expect(tokens).toEqual([
       { kind: 'open' },
       { kind: 'number', text: '1.' },
-      { kind: 'move', nodeId: 'v1:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'move', nodeId: 'v1:1', san: 'd4', ply: 1, depth: 1, fen: afterD4, uci: 'd2d4' },
       { kind: 'comment', nodeId: 'v1:1', text: 'ферзевая', placement: 'after', depth: 1 },
-      { kind: 'move', nodeId: 'v1:2', san: 'd5', ply: 2, depth: 1, static: true },
+      
+      { kind: 'move', nodeId: 'v1:2', san: 'd5', ply: 2, depth: 1, fen: afterD4D5, uci: 'd7d5' },
       { kind: 'open' },
       { kind: 'number', text: '1...' },
-      { kind: 'move', nodeId: 'v1:3', san: 'Nf6', ply: 2, depth: 2, static: true },
+      { kind: 'move', nodeId: 'v1:3', san: 'Nf6', ply: 2, depth: 2, fen: afterD4Nf6, uci: 'g8f6' },
       { kind: 'close' },
       { kind: 'close' },
     ]);
@@ -261,8 +277,8 @@ describe('PGN: токены вариации для списка ходов', ()
       { kind: 'open' },
       { kind: 'comment', nodeId: 'v1:1', text: 'конечно, не', placement: 'before', depth: 1 },
       { kind: 'number', text: '1.' },
-      { kind: 'move', nodeId: 'v1:1', san: 'd4', ply: 1, depth: 1, static: true },
-      { kind: 'move', nodeId: 'v1:2', san: 'd5', ply: 2, depth: 1, static: true },
+      { kind: 'move', nodeId: 'v1:1', san: 'd4', ply: 1, depth: 1, fen: afterD4, uci: 'd2d4' },
+      { kind: 'move', nodeId: 'v1:2', san: 'd5', ply: 2, depth: 1, fen: afterD4D5, uci: 'd7d5' },
       { kind: 'close' },
     ]);
   });

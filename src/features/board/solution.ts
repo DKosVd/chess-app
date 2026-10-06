@@ -22,7 +22,7 @@ export interface SolutionNode {
   
   replyComment?: string | null;
   
-  variations?: MoveListToken[];
+  variations?: readonly (readonly PgnMove[])[];
   children?: SolutionNode[];
 }
 
@@ -43,7 +43,7 @@ export interface SolutionPrefix {
     comment?: string;
     beforeComment?: string;
     
-    variations?: MoveListToken[];
+    variations?: readonly (readonly PgnMove[])[];
   }[];
 }
 
@@ -149,9 +149,7 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
       children,
       ...(ply.comment ? { comment: ply.comment } : {}),
       ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
-      ...(ply.variations.length > 0
-        ? { variations: variationTokens(ply.variations, `n${index}`) }
-        : {}),
+      ...(ply.variations.length > 0 ? { variations: ply.variations } : {}),
     };
     level.push(node);
     level = children;
@@ -197,15 +195,13 @@ export function solutionFromPgn(
   if (cut > 0) {
     line.prefix = {
       startFen: parsed.value.startFen,
-      moves: plies.slice(0, cut).map((ply, index) => ({
+      moves: plies.slice(0, cut).map((ply) => ({
         san: ply.san,
         color: turnOf(ply.before),
         uci: ply.uci,
         ...(ply.comment ? { comment: ply.comment } : {}),
         ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
-        ...(ply.variations.length > 0
-          ? { variations: variationTokens(ply.variations, `p${index}`) }
-          : {}),
+        ...(ply.variations.length > 0 ? { variations: ply.variations } : {}),
       })),
     };
   }
@@ -244,11 +240,18 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
     if (note.comment || note.beforeComment || note.variations?.length) notes.set(uci, note);
   };
 
-  for (const move of line.prefix?.moves ?? []) {
+  
+  const branchTokens = (
+    variations: readonly (readonly PgnMove[])[] | undefined,
+    idPrefix: string,
+  ): MoveListToken[] | undefined =>
+    variations?.length ? variationTokens(variations, idPrefix) : undefined;
+
+  for (const [index, move] of (line.prefix?.moves ?? []).entries()) {
     put(move.uci, {
       comment: move.comment,
       beforeComment: move.beforeComment,
-      variations: move.variations,
+      variations: branchTokens(move.variations, `p${index}`),
     });
   }
 
@@ -257,7 +260,7 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
       put(node.uciMove, {
         comment: node.comment,
         beforeComment: node.beforeComment,
-        variations: node.variations,
+        variations: branchTokens(node.variations, node.id),
       });
       
       if (node.replyUci) put(node.replyUci, { comment: node.replyComment });
@@ -329,7 +332,16 @@ function viewSolutionLevel(
   fenBefore: string,
   seq: { value: number },
 ): SolutionNode[] {
-  return nodes.map((node) => viewSolutionNode(node, fenBefore, seq));
+  const head = nodes[0];
+  if (!head) return [];
+  const main = viewSolutionNode(head, fenBefore, seq);
+  
+  
+  const sides = [
+    ...nodes.slice(1).map((node) => viewSolutionNode(node, fenBefore, seq)),
+    ...(head.variations ?? []).flatMap((line) => viewLevel(line, seq)),
+  ];
+  return [main, ...sides];
 }
 
 

@@ -248,6 +248,8 @@ export function SolutionBoardBody({
     submitOnSolve,
     warnAlternatives,
   });
+  
+  const solved = pending !== null && pending.result !== 'SKIPPED';
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   
@@ -256,7 +258,9 @@ export function SolutionBoardBody({
   
   
   
-  const notes = useMemo(() => lineNotes(line), [line]);
+  
+  
+  const notes = useMemo(() => (solved ? lineNotes(line) : undefined), [line, solved]);
   const history = usePlayedHistory(line.fen, fen, moveHistory, line.prefix, notes);
   
   
@@ -283,7 +287,6 @@ export function SolutionBoardBody({
     onRevealSolved?.();
   }, [revealed, onRevealSolved]);
 
-  const solved = pending !== null && pending.result !== 'SKIPPED';
   
   const frozen = history.viewing || revealed;
 

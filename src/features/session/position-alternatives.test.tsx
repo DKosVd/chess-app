@@ -67,7 +67,7 @@ describe('Задачи дня: альтернатива на доске', () => 
     expect(screen.queryByText(STR.session.alternativeText)).not.toBeInTheDocument();
   });
 
-  it('ветка PGN видна в панели ходов под сыгранным ходом — ходами и текстом', async () => {
+  it('до решения список не показывает ни веток, ни текстов PGN', async () => {
     
     renderBoard();
 
@@ -76,10 +76,34 @@ describe('Задачи дня: альтернатива на доске', () => 
     clickSquare('e4');
 
     
+    await waitFor(() => expect(hasPiece('e4')).toBe(true));
+    expect(screen.queryByText('d4')).not.toBeInTheDocument();
+    expect(screen.queryByText('ферзевая структура')).not.toBeInTheDocument();
+  });
+
+  it('после решения видны ветки и тексты, а клик по ходу ветки ставит её позицию', async () => {
     
-    expect(await screen.findByText('d4')).toBeInTheDocument();
+    renderBoard();
+
+    
+    clickSquare('e2');
+    clickSquare('e4');
+    
+    await waitFor(() => expect(hasPiece('e5')).toBe(true));
+    clickSquare('g1');
+    clickSquare('f3');
+    await screen.findByText(STR.session.solvedText);
+
+    
     expect(await screen.findByText('ферзевая структура')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'd4' })).not.toBeInTheDocument();
+
+    
+    const branch = await screen.findByRole('button', { name: 'd4' });
+    branch.click();
+
+    
+    await waitFor(() => expect(hasPiece('d4')).toBe(true));
+    expect(screen.getByText(STR.session.historyViewing)).toBeInTheDocument();
   });
 
   it('основная линия по-прежнему принимается как ход решения', async () => {

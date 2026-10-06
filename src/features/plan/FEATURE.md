@@ -126,7 +126,7 @@
 | Сбой отправки — ошибка и «Повторить» рядом с доской, кнопки «Дальше» нет | integration | `theme-page.integration.test.tsx` |
 | Пропущенная задача показывается как «пропущено сегодня», а не «решено» | integration | `theme-page.integration.test.tsx` |
 | Альтернативный ход PGN — «неплохо, но есть лучше» оранжевым, а не решение: решают основную линию | unit + integration | `position-solver.test.tsx`, `position-alternatives.test.tsx` |
-| Ветки PGN видны в панели ходов под сыгранным ходом — со своими ходами и текстом | integration | `position-alternatives.test.tsx` |
+| Ветки PGN и их тексты видны в панели ходов после решения; клик по ходу ветки ставит её позицию | integration | `position-alternatives.test.tsx` |
 | Старый адрес `?mode=daily&themeId=` ведёт на страницу темы, без темы — в хаб | integration | `theme-page.integration.test.tsx` |
 | Чужая тема и сбой плана — объяснение с выходами, а не пустой экран | integration | `theme-page.integration.test.tsx` |
 

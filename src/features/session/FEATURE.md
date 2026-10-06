@@ -167,7 +167,9 @@
 | Альтернатива в задачах дня — «неплохо, но есть лучше»: оранжевый вердикт, откат, ошибкой не считается, зачёт чистый | unit | `position-solver.test.tsx` |
 | Оранжевый вердикт альтернативы на доске: текст, откат к позиции задачи, основная линия принимается | integration | `position-alternatives.test.tsx` |
 | Ветки хода в списке сыгранного: ходы, номера и тексты ветки едут к своему ходу, у несыгранного — нет | unit | `use-played-history.test.tsx`, `sequence-tokens.test.ts` |
-| Ход ветки — справка: показывается текстом, но не кнопка и перемотку не двигает | unit + integration | `move-list.test.tsx`, `position-alternatives.test.tsx` |
+| Тексты и ветки PGN список видит только у закрытой задачи: во время решения это спойлер | integration | `position-alternatives.test.tsx` |
+| Ветки в показе решения — узлы дерева: альтернатива рядом с ходом, главная линия идёт ответом | unit | `solution.test.ts` |
+| Клик по ходу ветки ставит её позицию на доске и подсвечивает ход; перемотка возвращает к сыгранному | unit + integration | `use-played-history.test.tsx`, `position-alternatives.test.tsx` |
 | Мат вне линии: с политикой `mateWins` — чистая победа, без неё — ошибка (метка вердикта: после ошибки / с подсказкой) | unit | `position-solver.test.tsx` |
 | Свободный ход: любая своя фигура и цель, чужая сторона не берётся | integration + unit | `session-solve.integration.test.tsx`, `use-board-input.test.tsx` |
 | Нелегальный ход и бросок на свою клетку — не ход и не ошибка игрока | unit | `use-board-input.test.tsx` |

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { play } from '@/features/board/chess-utils';
-import { lastMoveOf, type LastMove } from '@/features/board/move-targets';
+import { lastMoveOf, lastMoveOfUci, type LastMove } from '@/features/board/move-targets';
 import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
 import type { SolutionNote, SolutionPrefix } from '@/features/board/solution';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
@@ -54,6 +54,12 @@ export function usePlayedHistory(
 ): PlayedHistory {
   
   const [viewPly, setViewPly] = useState<number | null>(null);
+  
+  const [viewBranch, setViewBranch] = useState<{
+    fen: string;
+    id: string;
+    uci?: string | undefined;
+  } | null>(null);
 
   
   const all = useMemo<readonly MoveRecord[]>(
@@ -78,21 +84,30 @@ export function usePlayedHistory(
       ),
     [from, all, notes],
   );
-  const fen = useMemo(
-    () => (ply === null ? liveFen : fenAfter(from, all, ply)),
-    [ply, liveFen, from, all],
+  const fen = useMemo(() => {
+    if (viewBranch) return viewBranch.fen;
+    return ply === null ? liveFen : fenAfter(from, all, ply);
+  }, [viewBranch, ply, liveFen, from, all]);
+  const lastMove = useMemo(
+    () => (viewBranch ? lastMoveOfUci(viewBranch.uci) : lastMoveOf(all, ply)),
+    [viewBranch, all, ply],
   );
-  const lastMove = useMemo(() => lastMoveOf(all, ply), [all, ply]);
 
-  const toStart = useCallback(() => setViewPly(0), []);
+  
+  const toStart = useCallback(() => {
+    setViewBranch(null);
+    setViewPly(0);
+  }, []);
 
   
   const toPrev = useCallback(() => {
+    setViewBranch(null);
     setViewPly((prev) => Math.max(0, (prev ?? total) - 1));
   }, [total]);
 
   
   const toNext = useCallback(() => {
+    setViewBranch(null);
     setViewPly((prev) => {
       if (prev === null) return null;
       const next = prev + 1;
@@ -100,14 +115,25 @@ export function usePlayedHistory(
     });
   }, [total]);
 
-  const toEnd = useCallback(() => setViewPly(null), []);
+  const toEnd = useCallback(() => {
+    setViewBranch(null);
+    setViewPly(null);
+  }, []);
 
+  
   const jumpTo = useCallback(
     (nodeId: string) => {
+      const token = tokens.find((item) => item.kind === 'move' && item.nodeId === nodeId);
+      if (token?.kind === 'move' && token.fen) {
+        setViewBranch({ fen: token.fen, id: token.nodeId, uci: token.uci });
+        setViewPly(null);
+        return;
+      }
+      setViewBranch(null);
       const index = plyOfStepId(nodeId);
       setViewPly(Number.isFinite(index) ? (index >= total ? null : Math.max(0, index)) : null);
     },
-    [total],
+    [tokens, total],
   );
 
   
@@ -115,12 +141,12 @@ export function usePlayedHistory(
 
   return {
     fen,
-    viewing: ply !== null,
+    viewing: viewBranch !== null || ply !== null,
     tokens,
-    currentId: total > 0 ? historyStepId(ply ?? total) : null,
+    currentId: viewBranch?.id ?? (total > 0 ? historyStepId(ply ?? total) : null),
     lastMove,
-    canPrev: (ply ?? total) > 0,
-    canNext: ply !== null,
+    canPrev: viewBranch !== null || (ply ?? total) > 0,
+    canNext: viewBranch !== null || ply !== null,
     toStart,
     toPrev,
     toNext,

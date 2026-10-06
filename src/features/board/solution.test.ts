@@ -327,6 +327,22 @@ describe('Дерево просмотра решения: вся линия, в�
   });
 });
 
+describe('Дерево просмотра решения: ветки хода', () => {
+  it('ветка хода стоит рядом с ним, а ответы соперника продолжают главную линию', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 (1. d4 d5) e5 2. Nf3', 'w'));
+
+    
+    const tree = viewTreeFromSolution(line);
+
+    
+    expect(tree.rootChildren.map((node) => node.uciMove)).toEqual(['e2e4', 'd2d4']);
+    expect(tree.rootChildren[0]?.children?.map((node) => node.uciMove)).toEqual(['e7e5']);
+    
+    expect(tree.rootChildren[1]?.san).toBe('d4');
+  });
+});
+
 describe('Дерево просмотра из PGN (идея, партия)', () => {
   it('ходы обеих сторон — узлы, точки решения не выставляются', () => {
     
@@ -558,7 +574,7 @@ describe('Комментарии линии по UCI (lineNotes)', () => {
     
     expect(tokens[0]).toEqual({ kind: 'open' });
     expect(tokens).toContainEqual(
-      expect.objectContaining({ kind: 'move', san: 'd4', depth: 1, static: true }),
+      expect.objectContaining({ kind: 'move', san: 'd4', depth: 1, uci: 'd2d4' }),
     );
     expect(tokens).toContainEqual(
       expect.objectContaining({ kind: 'comment', text: 'не то', depth: 1 }),
@@ -574,7 +590,7 @@ describe('Комментарии линии по UCI (lineNotes)', () => {
 
     
     expect(tokens).toContainEqual(
-      expect.objectContaining({ kind: 'move', san: 'd4', depth: 1, static: true }),
+      expect.objectContaining({ kind: 'move', san: 'd4', depth: 1, uci: 'd2d4' }),
     );
   });
 
