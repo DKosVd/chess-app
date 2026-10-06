@@ -167,6 +167,7 @@ export function SolutionBoardBody({
   onAttempt,
   allowEngine = true,
   mateWins = false,
+  submitOnSolve = false,
   send,
   exit,
   onRevealNext,
@@ -183,6 +184,8 @@ export function SolutionBoardBody({
   allowEngine?: boolean;
   
   mateWins?: boolean;
+  
+  submitOnSolve?: boolean;
   send?: BoardSendState;
   
   exit: TaskExit;
@@ -224,7 +227,11 @@ export function SolutionBoardBody({
     analysisEval,
     analyzeTarget,
     advanceNow,
-  } = usePositionSolve(line, onAttempt, { engineAfter: allowEngine, mateWins });
+  } = usePositionSolve(line, onAttempt, {
+    engineAfter: allowEngine,
+    mateWins,
+    submitOnSolve,
+  });
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   
@@ -372,7 +379,7 @@ export function SolutionBoardBody({
                       </Button>
                     </div>
                   )
-                ) : (
+                ) : submitOnSolve ? null : (
                   <>
                     {allowEngine ? (
                       <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">

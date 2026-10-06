@@ -1,11 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { puzzlesApi, type PuzzleCompleteResponse } from '@/api/puzzles';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { useProfileStore } from '@/features/profile/profile-store';
 import type { SolvedAttempt } from '@/features/session/position-solver';
-import type { PuzzlePool } from './constants';
+import { AUTO_NEXT_MS, type PuzzlePool } from './constants';
+import { usePuzzleAutoNext } from './puzzle-auto-next-store';
 import { nextPuzzleQueryOptions, puzzleKeys } from './queries';
 
 
@@ -26,6 +27,8 @@ export function usePuzzleRun(pool: PuzzlePool) {
   
   const [lastHinted, setLastHinted] = useState(false);
   const queryClient = useQueryClient();
+  
+  const autoNext = usePuzzleAutoNext();
 
   const next = useQuery(nextPuzzleQueryOptions(pool, round));
 
@@ -75,6 +78,13 @@ export function usePuzzleRun(pool: PuzzlePool) {
     setLastWin(null);
     setLastHinted(false);
   }, []);
+
+  
+  useEffect(() => {
+    if (!autoNext || !outcome || isError) return;
+    const timer = window.setTimeout(nextPuzzle, AUTO_NEXT_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoNext, outcome, isError, nextPuzzle]);
 
   return {
     

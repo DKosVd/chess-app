@@ -13,6 +13,10 @@ import { readStoredBoardSound, useBoardSoundStore } from '@/features/board/sound
 import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
 import { useFightStore } from '@/features/playground/fight-store';
 import { useProfileStore } from '@/features/profile/profile-store';
+import {
+  readStoredPuzzleAutoNext,
+  usePuzzleAutoNextStore,
+} from '@/features/puzzles/puzzle-auto-next-store';
 import { DEFAULT_CHROME } from '@/features/shell/chrome';
 import { openByChrome } from '@/features/shell/sidebar-mode';
 import { useSidebarStore } from '@/features/shell/sidebar-store';
@@ -107,6 +111,10 @@ afterEach(() => {
   
   
   useBoardSizeStore.setState({ size: null });
+  
+  
+  
+  usePuzzleAutoNextStore.setState({ autoNext: readStoredPuzzleAutoNext() });
   
   
   useThemeStore.setState({ choice: 'system' });

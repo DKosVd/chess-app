@@ -11,11 +11,16 @@ import { pgnFromSans } from '@/lib/pgn';
 const SKIP_ADVANCE_MS = 900;
 
 
+const SOLVE_SUBMIT_MS = 400;
+
+
 export interface PositionSolvePolicy {
   
   engineAfter?: boolean;
   
   mateWins?: boolean;
+  
+  submitOnSolve?: boolean;
 }
 
 
@@ -24,7 +29,7 @@ export function usePositionSolve(
   onAttempt: (attempt: SolvedAttempt) => void,
   policy: PositionSolvePolicy = {},
 ) {
-  const { engineAfter = true, mateWins = false } = policy;
+  const { engineAfter = true, mateWins = false, submitOnSolve = false } = policy;
   const [pending, setPending] = useState<SolvedAttempt | null>(null);
   const [engineOn, setEngineOn] = useState(false);
   
@@ -59,6 +64,13 @@ export function usePositionSolve(
     const timer = window.setTimeout(() => fire(pending), SKIP_ADVANCE_MS);
     return () => window.clearTimeout(timer);
   }, [pending, fire]);
+
+  
+  useEffect(() => {
+    if (!submitOnSolve || !pending || pending.result === 'SKIPPED') return;
+    const timer = window.setTimeout(() => fire(pending), SOLVE_SUBMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [submitOnSolve, pending, fire]);
 
   const advanceNow = useCallback(() => {
     if (!pending || firedRef.current) return;

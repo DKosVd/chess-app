@@ -10,6 +10,7 @@ import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { completePuzzle, puzzleCatalog } from '@/mocks/state/puzzles';
 import { formatRatingDelta, puzzleRunHref } from './constants';
+import { PUZZLE_AUTO_NEXT_KEY, usePuzzleAutoNextStore } from './puzzle-auto-next-store';
 import { FREQUENT_THEMES_LIMIT, catalogSize } from './suggestions';
 
 
@@ -378,7 +379,6 @@ describe('Пазлы: страница прогона', () => {
   it('второй мат в конце зачитывается победой: в дампе записан только один', async () => {
     
     const completes = captureCompletes();
-    const user = userEvent.setup();
     await renderApp(puzzleRunHref('mix'));
     expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
 
@@ -387,7 +387,6 @@ describe('Пазлы: страница прогона', () => {
 
     
     expect(await screen.findByText(SOLVED)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: ADVANCE }));
     await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: true }]));
     expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
   });
@@ -408,7 +407,6 @@ describe('Пазлы: страница прогона', () => {
     
     await playMoveAndWait('f7', 'g7');
     expect(await screen.findByText(SOLVED)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: ADVANCE }));
 
     
     await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: false }]));
@@ -428,7 +426,6 @@ describe('Пазлы: страница прогона', () => {
     expect(await screen.findByText(STR.puzzles.hintNotice)).toBeInTheDocument();
     await playMoveAndWait('f7', 'g7');
     expect(await screen.findByText(SOLVED)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: ADVANCE }));
 
     
     await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: false }]));
@@ -451,7 +448,7 @@ describe('Пазлы: страница прогона', () => {
     
     await playMoveAndWait('f7', 'g7');
     await screen.findByText(SOLVED);
-    await user.click(screen.getByRole('button', { name: ADVANCE }));
+    expect(screen.queryByRole('button', { name: ADVANCE })).not.toBeInTheDocument();
 
     
     await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: true }]));
@@ -654,5 +651,74 @@ describe('Пазлы: страница прогона', () => {
     await user.click(screen.getByRole('link', { name: PICK }));
     expect(window.location.pathname).toBe(ROUTES.trainPuzzles);
     await pickRating(1488);
+  });
+});
+
+
+describe('Пазлы: решение уходит само, автопереход — по выбору', () => {
+  it('решённый пазл отправляется без нажатия: кнопки «Дальше» у доски нет', async () => {
+    
+    const completes = captureCompletes();
+    await renderApp(puzzleRunHref('mix'));
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
+
+    
+    await playMoveAndWait('f7', 'g7');
+    expect(await screen.findByText(SOLVED)).toBeInTheDocument();
+
+    
+    expect(screen.queryByRole('button', { name: ADVANCE })).not.toBeInTheDocument();
+
+    
+    await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: true }]));
+    expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
+  });
+
+  it('чекбокс «сразу к следующей задаче» стоит в панели, включается в решении и ведёт дальше сам', async () => {
+    
+    const completes = captureCompletes();
+    const user = userEvent.setup();
+    await renderApp(puzzleRunHref('mix'));
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
+
+    const toggle = screen.getByRole('switch', { name: STR.puzzles.autoNextLabel });
+    const panel = document.querySelector('[data-play-panel]');
+    expect(panel).not.toBeNull();
+    
+    expect(within(panel as HTMLElement).getByRole('switch')).not.toBeChecked();
+    expect(screen.getByText(STR.puzzles.autoNextHint)).toBeInTheDocument();
+
+    
+    await user.click(toggle);
+    await playMoveAndWait('f7', 'g7');
+    expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
+
+    
+    expect(await puzzleOnBoard('YYGP3')).toBeInTheDocument();
+    expect(screen.queryByText(STR.puzzles.winText)).not.toBeInTheDocument();
+    expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: true }]);
+
+    
+    expect(localStorage.getItem(PUZZLE_AUTO_NEXT_KEY)).toBe('true');
+  });
+
+  it('выключенный на итоге автопереход останавливает прогон: вердикт остаётся на экране', async () => {
+    
+    captureCompletes();
+    const user = userEvent.setup();
+    usePuzzleAutoNextStore.setState({ autoNext: true });
+    await renderApp(puzzleRunHref('mix'));
+    expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
+
+    
+    await playMoveAndWait('f7', 'g7');
+    expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
+    await user.click(screen.getByRole('switch', { name: STR.puzzles.autoNextLabel }));
+
+    
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    expect(screen.getByText(STR.puzzles.winText)).toBeInTheDocument();
+    expect(screen.getByText('ciPYw', { exact: false })).toBeInTheDocument();
+    expect(localStorage.getItem(PUZZLE_AUTO_NEXT_KEY)).toBeNull();
   });
 });

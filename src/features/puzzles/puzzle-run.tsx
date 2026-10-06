@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { VERDICT_TONE_CLASS } from '@/ui/tone';
 import { PUZZLES_HUB_HREF, formatRatingDelta, poolLabel } from './constants';
+import { PuzzleAutoNextToggle } from './puzzle-auto-next-toggle';
 import {
   categoryNameOf,
   ratingChangeOf,
@@ -247,6 +248,7 @@ export function PuzzleRun({
         </div>
       ) : null}
       {outcome ? <PuzzleOutcome outcome={outcome} hinted={hinted} onNext={onNext} /> : null}
+      <PuzzleAutoNextToggle />
     </>
   );
   
@@ -281,6 +283,8 @@ export function PuzzleRun({
         allowEngine={false}
         
         mateWins
+        
+        submitOnSolve
         
         hintNotice={STR.puzzles.hintNotice}
         header={<PuzzleRunHeader card={card} ratings={ratings} />}

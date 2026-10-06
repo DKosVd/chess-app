@@ -31,6 +31,9 @@ export function openingLabel(token: string): string {
 export const PUZZLE_ANGLES: readonly PuzzleAngle[] = ['mix', 'endgame'];
 
 
+export const AUTO_NEXT_MS = 900;
+
+
 export const PUZZLE_ANGLE_ICONS: Record<PuzzleAngle, LucideIcon> = {
   mix: Shuffle,
   endgame: Flag,
