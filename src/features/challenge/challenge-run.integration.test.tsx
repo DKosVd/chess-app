@@ -223,6 +223,9 @@ describe('Челлендж: прохождение', () => {
     expect(target.pathname).toBe(ROUTES.analysis);
     expect(target.searchParams.has('pgn')).toBe(false);
     expect(target.searchParams.get('fen')).not.toBe('');
+    
+    
+    expect(target.searchParams.get('orientation')).toMatch(/^(white|black)$/);
   });
 
   it('таймер идёт на весь челлендж, а не начинает отсчёт на каждом пазле', async () => {

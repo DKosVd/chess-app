@@ -76,7 +76,18 @@ describe('Ссылка «Анализировать»', () => {
     
     expect(params.has('pgn')).toBe(false);
     expect(params.get('fen')).toBe(FEN);
-    expect(params.has('orientation')).toBe(false);
+    expect(params.get('orientation')).toBe('white');
+  });
+
+  it('сторону без подсказки берёт из позиции: ход чёрных — чёрные снизу', () => {
+    
+    const blackToMove = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2';
+
+    
+    const params = new URLSearchParams(searchOf(analysisTargetHref({ fen: blackToMove })));
+
+    
+    expect(params.get('orientation')).toBe('black');
   });
 
   it('сторона из ссылки читается только известная, мусор — null', () => {

@@ -1,5 +1,5 @@
 import { DEFAULT_POSITION } from 'chess.js';
-import { normalizeFen } from '@/features/board/chess-utils';
+import { normalizeFen, orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { ARROW_COLORS } from '@/features/board/constants';
 import {
   ROOT_NODE_ID,
@@ -78,7 +78,10 @@ export function analysisTargetHref(target: AnalysisTarget): string {
   const query = new URLSearchParams();
   if (target.pgn) query.set(PGN_QUERY_PARAM, compressLine(target.pgn));
   query.set(FEN_QUERY_PARAM, target.fen);
-  if (target.orientation) query.set(ORIENTATION_QUERY_PARAM, target.orientation);
+  query.set(
+    ORIENTATION_QUERY_PARAM,
+    target.orientation ?? orientationForSide(turnOf(target.fen), false),
+  );
   return `${ROUTES.analysis}?${query.toString()}`;
 }
 
