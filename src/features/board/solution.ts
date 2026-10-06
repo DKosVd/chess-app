@@ -1,6 +1,7 @@
 import { normalizeFen, play, turnOf, type Side } from './chess-utils';
 import type { MoveListToken } from '@/lib/move-tree';
 import { parsePgn, variationTokens, type PgnMove } from '@/lib/pgn';
+import type { PgnMarkup } from '@/lib/pgn-markup';
 
 
 
@@ -21,6 +22,8 @@ export interface SolutionNode {
   beforeComment?: string | null;
   
   replyComment?: string | null;
+  
+  markup?: PgnMarkup;
   
   variations?: readonly (readonly PgnMove[])[];
   children?: SolutionNode[];
@@ -44,6 +47,8 @@ export interface SolutionPrefix {
     beforeComment?: string;
     
     variations?: readonly (readonly PgnMove[])[];
+    
+    markup?: PgnMarkup;
   }[];
 }
 
@@ -103,6 +108,8 @@ interface LinePly {
   comment?: string;
   
   beforeComment?: string;
+  
+  markup?: PgnMarkup;
 }
 
 
@@ -149,6 +156,7 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
       children,
       ...(ply.comment ? { comment: ply.comment } : {}),
       ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
+      ...(ply.markup ? { markup: ply.markup } : {}),
       ...(ply.variations.length > 0 ? { variations: ply.variations } : {}),
     };
     level.push(node);
@@ -173,6 +181,8 @@ function pliesFromPgn(nodes: readonly PgnMove[]): LinePly[] {
     
     ...(node.comment ? { comment: node.comment } : {}),
     ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
+    
+    ...(node.markup ? { markup: node.markup } : {}),
   }));
 }
 
@@ -201,6 +211,7 @@ export function solutionFromPgn(
         uci: ply.uci,
         ...(ply.comment ? { comment: ply.comment } : {}),
         ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
+        ...(ply.markup ? { markup: ply.markup } : {}),
         ...(ply.variations.length > 0 ? { variations: ply.variations } : {}),
       })),
     };
@@ -237,7 +248,11 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
 
   
   const put = (uci: string, note: SolutionNote): void => {
-    if (note.comment || note.beforeComment || note.variations?.length) notes.set(uci, note);
+    
+    
+    if (note.comment || note.beforeComment || note.variations?.length || note.markup) {
+      notes.set(uci, note);
+    }
   };
 
   
@@ -252,6 +267,7 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
       comment: move.comment,
       beforeComment: move.beforeComment,
       variations: branchTokens(move.variations, `p${index}`),
+      ...(move.markup ? { markup: move.markup } : {}),
     });
   }
 
@@ -261,6 +277,7 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
         comment: node.comment,
         beforeComment: node.beforeComment,
         variations: branchTokens(node.variations, node.id),
+        ...(node.markup ? { markup: node.markup } : {}),
       });
       
       if (node.replyUci) put(node.replyUci, { comment: node.replyComment });
@@ -278,6 +295,20 @@ export interface SolutionNote {
   beforeComment?: string | null;
   
   variations?: MoveListToken[];
+  
+  markup?: PgnMarkup;
+}
+
+
+export function solutionNodeById(tree: SolutionTree, nodeId: string): SolutionNode | null {
+  const stack = [...tree.rootChildren];
+  while (stack.length > 0) {
+    
+    const node = stack.pop()!;
+    if (node.id === nodeId) return node;
+    stack.push(...(node.children ?? []));
+  }
+  return null;
 }
 
 
@@ -317,6 +348,7 @@ function viewNode(node: PgnMove, children: SolutionNode[], seq: { value: number 
     children,
     ...(node.comment ? { comment: node.comment } : {}),
     ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
+    ...(node.markup ? { markup: node.markup } : {}),
   };
 }
 
@@ -368,6 +400,7 @@ function viewSolutionNode(
     
     ...(node.comment ? { comment: node.comment } : {}),
     ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
+    ...(node.markup ? { markup: node.markup } : {}),
     children:
       replyUci !== null && reply !== null
         ? [viewReplyNode(replyUci, reply.san, children, seq, node.replyComment ?? null)]

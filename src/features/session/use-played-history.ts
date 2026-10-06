@@ -5,6 +5,7 @@ import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/seq
 import type { SolutionNote, SolutionPrefix } from '@/features/board/solution';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import type { MoveListToken } from '@/lib/move-tree';
+import type { PgnMarkup } from '@/lib/pgn-markup';
 import type { MoveRecord } from './position-solver';
 
 
@@ -29,6 +30,8 @@ export interface PlayedHistory {
   toEnd: () => void;
   
   jumpTo: (nodeId: string) => void;
+  
+  markup: PgnMarkup | undefined;
 }
 
 
@@ -94,6 +97,13 @@ export function usePlayedHistory(
   );
 
   
+  const markup = useMemo(() => {
+    if (viewBranch) return undefined;
+    const move = ply === null ? all[all.length - 1] : all[ply - 1];
+    return move ? notes?.get(move.uci)?.markup : undefined;
+  }, [viewBranch, ply, all, notes]);
+
+  
   const toStart = useCallback(() => {
     setViewBranch(null);
     setViewPly(0);
@@ -152,5 +162,6 @@ export function usePlayedHistory(
     toNext,
     toEnd,
     jumpTo,
+    markup,
   };
 }

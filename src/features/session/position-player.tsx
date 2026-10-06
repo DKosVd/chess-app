@@ -18,6 +18,8 @@ import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { SolvedAttempt } from '@/features/session/position-solver';
+import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
+import { solutionNodeById } from '@/features/board/solution';
 import { VideoBlock } from '@/features/video/video-block';
 import { videoSourceOf } from '@/features/video/video-source';
 import { GameHistoryNav } from '@/features/board/game-history';
@@ -301,6 +303,13 @@ export function SolutionBoardBody({
   const viewTree = useMemo(() => viewTreeFromSolution(line), [line]);
   const viewer = useTreeViewer(viewTree, line.fen, revealed);
   
+  
+  const markup = revealed
+    ? (solutionNodeById(viewTree, viewer.currentNodeId ?? '')?.markup ?? undefined)
+    : history.markup;
+  const markupArrowsOfBoard = useMemo(() => markupArrows(markup), [markup]);
+  const markupStyles = useMemo(() => markupSquareStyles(markup), [markup]);
+
   const toEnd = viewer.toEnd;
   const jumpedToEndRef = useRef(false);
   useEffect(() => {
@@ -334,7 +343,7 @@ export function SolutionBoardBody({
           fen={revealed ? viewer.fen : history.fen}
           
           
-          arrows={engineArrows as BoardArrow[]}
+          arrows={[...engineArrows, ...markupArrowsOfBoard] as BoardArrow[]}
           
           lastMove={revealed ? viewer.lastMove : history.lastMove}
           
@@ -343,7 +352,8 @@ export function SolutionBoardBody({
           
           
           
-          squareStyles={frozen ? undefined : squareStyles}
+          
+          squareStyles={frozen ? markupStyles : { ...squareStyles, ...markupStyles }}
           look={look}
           showNotation={prefs.showNotation}
           onPieceDrop={frozen ? undefined : makeDrop}

@@ -17,6 +17,20 @@ const FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 const PGN = `[SetUp "1"]\n[FEN "${FEN}"]\n\n1. e4 (1. d4 {ферзевая структура} d5) 1... e5 2. Nf3 *`;
 
+
+const MARKUP_PGN = `[SetUp "1"]\n[FEN "${FEN}"]\n\n1. e4 { [%cal Ge2e4] [%csl Gd4] } 1... e5 2. Nf3 *`;
+
+const MARKUP_POSITION: Position = {
+  id: 'aaaaaaaa-bbbb-4ccc-8ddd-000000000003',
+  pgn: MARKUP_PGN,
+  fen: FEN,
+  sideToMove: 'w',
+  topic: 'Разметка',
+  editorialRating: 1200,
+  questionTitle: 'Найди ход с разметкой',
+  status: 'PUBLISHED',
+};
+
 const POSITION: Position = {
   id: 'aaaaaaaa-bbbb-4ccc-8ddd-000000000002',
   pgn: PGN,
@@ -47,7 +61,7 @@ function ArrowPanel({ onArrows }: { onArrows: (arrows: BoardArrow[]) => void }) 
 }
 
 
-function renderBoard(enginePanel?: EnginePanel): void {
+function renderBoard(enginePanel?: EnginePanel, position: Position = POSITION): void {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -55,7 +69,7 @@ function renderBoard(enginePanel?: EnginePanel): void {
     <QueryClientProvider client={queryClient}>
       <PositionBoardBody
         header={null}
-        position={POSITION}
+        position={position}
         onAttempt={vi.fn()}
         allowEngine={false}
         
@@ -199,6 +213,38 @@ describe('Задачи дня: альтернатива на доске', () => 
     expect(params.get('pgn')).toBeTruthy();
     expect(params.get('fen')).toContain('b KQkq');
     expect(params.get('orientation')).toBe('white');
+  });
+
+  it('разметка PGN рисуется на доске: стрелка и клетка из комментария', async () => {
+    
+    const user = userEvent.setup();
+    renderBoard(undefined, MARKUP_POSITION);
+
+    
+    expect(document.querySelector('path[marker-end*="e2-e4"]')).toBeNull();
+
+    
+    clickSquare('e2');
+    clickSquare('e4');
+    await waitFor(() => expect(hasPiece('e5')).toBe(true));
+    clickSquare('g1');
+    clickSquare('f3');
+    await screen.findByText(STR.session.solvedText);
+
+    
+    await user.click(screen.getByRole('button', { name: 'e4' }));
+
+    
+    await waitFor(() => expect(document.querySelector('path[marker-end*="e2-e4"]')).not.toBeNull());
+
+    
+    
+    const circle = await waitFor(() => {
+      const layer = document.querySelector<HTMLElement>('[data-square="d4"] > div');
+      expect(layer?.getAttribute('style')).toContain('radial-gradient');
+      return layer;
+    });
+    expect(circle?.getAttribute('style')).not.toContain('background-color');
   });
 
   it('основная линия по-прежнему принимается как ход решения', async () => {

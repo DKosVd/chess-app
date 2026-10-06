@@ -8,6 +8,7 @@ import {
   solutionFromPgn,
   solutionFromUci,
   lineNotes,
+  solutionNodeById,
   viewTreeFromPgn,
   viewTreeFromSolution,
   type SolutionLine,
@@ -600,5 +601,91 @@ describe('Комментарии линии по UCI (lineNotes)', () => {
 
     
     expect(lineNotes(line).get('e2e4')?.variations).toBeUndefined();
+  });
+});
+
+describe('Узел дерева по id', () => {
+  it('находит и корневой узел, и вложенный: по нему берут разметку позиции', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 e5 2. Nf3 (2. Bc4 Nf6) Nc6'));
+    const tree = viewTreeFromSolution(line);
+    const ids = nodesOf(tree).map((node) => node.id);
+    const last = ids[ids.length - 1] ?? '';
+
+    
+    expect(solutionNodeById(tree, tree.rootChildren[0]?.id ?? '')).toBe(
+      tree.rootChildren[0] ?? null,
+    );
+    expect(solutionNodeById(tree, last)?.id).toBe(last);
+    expect(solutionNodeById(tree, 'нет-такого')).toBeNull();
+  });
+});
+
+describe('Разметка PGN в префиксе партии', () => {
+  it('разметка ходов до задачи остаётся при них: префикс её не теряет', () => {
+    
+    const pgn = '1. e4 { [%cal Ge2e4] } e5 2. Nf3 Nc6 3. Bb5 a6';
+    const taskFen = fenAfter(
+      fenAfter(fenAfter(fenAfter(DEFAULT_POSITION, 'e2e4'), 'e7e5'), 'g1f3'),
+      'b8c6',
+    );
+
+    
+    const line = lineOf(solutionFromPgn(pgn, 'w', taskFen));
+
+    
+    expect(line.prefix?.moves[0]?.markup?.arrows).toEqual([
+      { from: 'e2', to: 'e4', color: 'green' },
+    ]);
+    expect(lineNotes(line).get('e2e4')?.markup?.arrows).toHaveLength(1);
+    
+    expect(line.prefix?.moves[1]?.markup).toBeUndefined();
+  });
+});
+
+describe('Разметка PGN в линии решения', () => {
+  it('разметка хода едет в узел решения и в дерево показа', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 { [%cal Ge2e4] [%csl Gd4] } e5'));
+
+    
+    const node = nodesOf(line.tree)[0];
+    expect(node?.markup?.arrows).toEqual([{ from: 'e2', to: 'e4', color: 'green' }]);
+    
+    expect(nodesOf(viewTreeFromSolution(line))[0]?.markup?.squares).toEqual([
+      { square: 'd4', color: 'green' },
+    ]);
+  });
+
+  it('заметки несут разметку: по ним доска рисует разметку сыгранного хода', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 { [%cal Ge2e4] } e5'));
+
+    
+    const notes = lineNotes(line);
+
+    
+    expect(notes.get('e2e4')?.markup?.arrows).toEqual([{ from: 'e2', to: 'e4', color: 'green' }]);
+  });
+
+  it('просмотр каталога несёт разметку и текст из шапки партии', () => {
+    
+    const line = lineOf(viewTreeFromPgn('{ начало } 1. e4 { [%csl Gd4] } e5'));
+
+    
+    const node = nodesOf(line.tree)[0];
+
+    
+    expect(node?.beforeComment).toBe('начало');
+    expect(node?.markup?.squares).toEqual([{ square: 'd4', color: 'green' }]);
+  });
+
+  it('узел без детей ищется так же: дерево бывает и неполным', () => {
+    
+    const tree = { rootChildren: [{ id: 'x', uciMove: 'e2e4' }] };
+
+    
+    expect(solutionNodeById(tree, 'x')?.id).toBe('x');
+    expect(solutionNodeById(tree, 'нет-такого')).toBeNull();
   });
 });
