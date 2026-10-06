@@ -94,6 +94,7 @@ export function PositionBoardBody({
   onAttempt,
   allowEngine = true,
   enginePanel,
+  warnAlternatives = false,
   send,
   exit,
   onRevealNext,
@@ -109,6 +110,8 @@ export function PositionBoardBody({
   allowEngine?: boolean;
   
   enginePanel?: (view: { fen: string; turn: Side }) => ReactNode;
+  
+  warnAlternatives?: boolean;
   
   send?: BoardSendState;
   
@@ -137,6 +140,7 @@ export function PositionBoardBody({
       onAttempt={onAttempt}
       allowEngine={allowEngine}
       enginePanel={enginePanel}
+      warnAlternatives={warnAlternatives}
       send={send}
       exit={exit}
       onRevealNext={onRevealNext}
@@ -173,6 +177,7 @@ export function SolutionBoardBody({
   allowEngine = true,
   mateWins = false,
   submitOnSolve = false,
+  warnAlternatives = false,
   enginePanel,
   send,
   exit,
@@ -192,6 +197,8 @@ export function SolutionBoardBody({
   mateWins?: boolean;
   
   submitOnSolve?: boolean;
+  
+  warnAlternatives?: boolean;
   
   enginePanel?: (view: { fen: string; turn: Side }) => ReactNode;
   send?: BoardSendState;
@@ -239,6 +246,7 @@ export function SolutionBoardBody({
     engineAfter: allowEngine,
     mateWins,
     submitOnSolve,
+    warnAlternatives,
   });
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -345,9 +353,22 @@ export function SolutionBoardBody({
               </p>
             ) : !pending ? (
               <>
+                
                 {feedback === 'wrong' && (
-                  <p role="alert" className="text-sm text-miss-text">
+                  <p
+                    role="alert"
+                    className="rounded-md border border-miss-edge bg-miss-soft px-3 py-2 text-sm font-medium text-miss-text"
+                  >
                     {STR.session.wrongText}
+                  </p>
+                )}
+                
+                {feedback === 'alternative' && (
+                  <p
+                    role="alert"
+                    className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-sm font-medium text-hint-text"
+                  >
+                    {STR.session.alternativeText}
                   </p>
                 )}
                 

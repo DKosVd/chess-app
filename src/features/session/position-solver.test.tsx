@@ -297,6 +297,118 @@ describe('Сессия: решение по дереву', () => {
 });
 
 
+describe('Задачи дня: альтернатива — не решение', () => {
+  it('ход в альтернативу показывается оранжевым и откатывается назад', () => {
+    
+    vi.useFakeTimers();
+    const { result } = solverOf(TWO_STEP, { warnAlternatives: true });
+
+    
+    act(() => {
+      result.current.makeMove('d2', 'd4');
+    });
+
+    
+    expect(result.current.feedback).toBe('alternative');
+    expect(result.current.moveHistory.map((move) => move.san)).toEqual(['d4']);
+
+    
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    
+    expect(result.current.fen).toBe(START_FEN);
+    expect(result.current.moveHistory).toHaveLength(0);
+    expect(result.current.feedback).toBe('idle');
+    vi.useRealTimers();
+  });
+
+  it('альтернатива не считается ошибкой: попытка остаётся чистым решением', () => {
+    
+    vi.useFakeTimers();
+    const { result, onFinish } = solverOf(TWO_STEP, { warnAlternatives: true });
+
+    
+    act(() => {
+      result.current.makeMove('d2', 'd4');
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+    });
+    act(() => {
+      result.current.makeMove('g1', 'f3');
+    });
+
+    
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({
+      result: 'SOLVED',
+      hadError: false,
+      wrongMoves: [],
+      pathNodeIds: ['n1', 'n2'],
+    });
+    vi.useRealTimers();
+  });
+
+  it('промах после альтернативы всё равно ошибка', () => {
+    
+    vi.useFakeTimers();
+    const { result, onFinish } = solverOf(TWO_STEP, { warnAlternatives: true });
+
+    
+    act(() => {
+      result.current.makeMove('d2', 'd4');
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    act(() => {
+      result.current.makeMove('e2', 'e3');
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+    });
+    act(() => {
+      result.current.makeMove('g1', 'f3');
+    });
+
+    
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({
+      result: 'SOLVED_AFTER_ERROR',
+      hadError: true,
+      wrongMoves: ['e2e3'],
+    });
+    vi.useRealTimers();
+  });
+
+  it('подсказка «фигура» ведёт только в основную линию', () => {
+    
+    const { result } = solverOf(TWO_STEP, { warnAlternatives: true });
+
+    
+    act(() => {
+      result.current.hintPiece();
+    });
+
+    
+    expect(result.current.pieceHint).toEqual(['e2']);
+  });
+});
+
+
 describe('Пазлы: другой мат в конце линии', () => {
   
   const TWO_MATES_FEN = '6k1/5ppp/8/8/8/8/1R6/R5K1 b - - 0 1';

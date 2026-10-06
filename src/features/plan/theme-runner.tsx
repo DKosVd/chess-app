@@ -42,6 +42,8 @@ export function ThemeRunner({
       
       enginePanel={({ fen, turn }) => <BoardEnginePanel fen={fen} turn={turn} />}
       
+      warnAlternatives
+      
       exit={{
         label: STR.daily.backToTasks,
         onExit,

@@ -20,6 +20,8 @@ export interface PositionSolvePolicy {
   
   mateWins?: boolean;
   
+  warnAlternatives?: boolean;
+  
   submitOnSolve?: boolean;
 }
 
@@ -29,7 +31,12 @@ export function usePositionSolve(
   onAttempt: (attempt: SolvedAttempt) => void,
   policy: PositionSolvePolicy = {},
 ) {
-  const { engineAfter = true, mateWins = false, submitOnSolve = false } = policy;
+  const {
+    engineAfter = true,
+    mateWins = false,
+    submitOnSolve = false,
+    warnAlternatives = false,
+  } = policy;
   const [pending, setPending] = useState<SolvedAttempt | null>(null);
   const [engineOn, setEngineOn] = useState(false);
   
@@ -38,7 +45,7 @@ export function usePositionSolve(
   const handleFinish = (attempt: SolvedAttempt) => setPending(attempt);
   
   
-  const solver = usePositionSolver(line, handleFinish, { mateWins });
+  const solver = usePositionSolver(line, handleFinish, { mateWins, warnAlternatives });
   
   const { clearSelection } = solver;
 

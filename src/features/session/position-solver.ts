@@ -6,7 +6,7 @@ import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 import type { SolutionLine, SolutionNode } from '@/features/board/solution';
 
-export type SolveFeedback = 'idle' | 'wrong';
+export type SolveFeedback = 'idle' | 'wrong' | 'alternative';
 
 
 export interface SolvedAttempt {
@@ -48,8 +48,14 @@ const WRONG_REVERT_MS = 900;
 
 const NO_HINT_SQUARES: readonly string[] = [];
 
-function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
-  return nodes.find((n) => n.uciMove === uci || (n.acceptedAlternatives ?? []).includes(uci));
+
+function mainNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
+  return nodes.find((n) => n.uciMove === uci);
+}
+
+
+function alternativeNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined {
+  return nodes.find((n) => (n.acceptedAlternatives ?? []).includes(uci));
 }
 
 
@@ -57,6 +63,8 @@ function matchNode(nodes: SolutionNode[], uci: string): SolutionNode | undefined
 export interface SolverPolicy {
   
   mateWins?: boolean;
+  
+  warnAlternatives?: boolean;
 }
 
 export function usePositionSolver(
@@ -64,7 +72,7 @@ export function usePositionSolver(
   onFinish: (attempt: SolvedAttempt) => void,
   policy: SolverPolicy = {},
 ) {
-  const { mateWins = false } = policy;
+  const { mateWins = false, warnAlternatives = false } = policy;
   const game = useChessGame(line.fen);
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
   const [pieceHint, setPieceHint] = useState<readonly string[]>(NO_HINT_SQUARES);
@@ -98,7 +106,9 @@ export function usePositionSolver(
 
   
   const acceptUcis = (): string[] =>
-    candidates().flatMap((node) => [node.uciMove, ...(node.acceptedAlternatives ?? [])]);
+    warnAlternatives
+      ? candidates().map((node) => node.uciMove)
+      : candidates().flatMap((node) => [node.uciMove, ...(node.acceptedAlternatives ?? [])]);
 
   
   const hintPieceSquares = (): string[] =>
@@ -133,12 +143,31 @@ export function usePositionSolver(
   }, []);
 
   
+  const playAndRevert = useCallback(
+    (uci: string): boolean => {
+      const pliesBefore = game.moveHistory.length;
+      const played = game.play(uci);
+      revertRef.current = window.setTimeout(() => {
+        revertRef.current = null;
+        if (played) game.truncateTo(pliesBefore);
+        setFeedback('idle');
+      }, WRONG_REVERT_MS);
+      return played !== null;
+    },
+    [game],
+  );
+
+  
   const makeMove = useCallback(
     (source: string, target: string, promotion?: string): boolean => {
       if (finishedRef.current || revertRef.current !== null) return false;
       const uci = `${source}${target}${promotion ?? ''}`;
       const fenBefore = game.fen;
-      const node = matchNode(candidates(), uci);
+      const main = mainNode(candidates(), uci);
+      
+      
+      const alternative = main ? undefined : alternativeNode(candidates(), uci);
+      const node = warnAlternatives ? main : (main ?? alternative);
       attemptsRef.current += 1;
 
       
@@ -151,19 +180,17 @@ export function usePositionSolver(
       }
 
       if (!node) {
+        
+        
+        
+        if (warnAlternatives && alternative) {
+          setFeedback('alternative');
+          return playAndRevert(uci);
+        }
         errorRef.current = true;
         wrongRef.current = [...wrongRef.current, uci];
         setFeedback('wrong');
-        
-        
-        const pliesBefore = game.moveHistory.length;
-        const played = game.play(uci);
-        revertRef.current = window.setTimeout(() => {
-          revertRef.current = null;
-          if (played) game.truncateTo(pliesBefore);
-          setFeedback('idle');
-        }, WRONG_REVERT_MS);
-        return played !== null;
+        return playAndRevert(uci);
       }
 
       
@@ -192,7 +219,7 @@ export function usePositionSolver(
       childrenRef.current = children;
       return true;
     },
-    [game, finish, mateWins, solvedResult],
+    [finish, mateWins, playAndRevert, solvedResult, warnAlternatives],
   );
 
   const input = useBoardInput({
