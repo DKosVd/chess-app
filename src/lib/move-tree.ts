@@ -1,3 +1,5 @@
+import type { PgnMarkup } from './pgn-markup.ts';
+
 
 
 
@@ -22,6 +24,10 @@ export interface MoveNode {
   beforeComment?: string;
   
   glyph?: string;
+  
+  markup?: PgnMarkup;
+  
+  beforeMarkup?: PgnMarkup;
 }
 
 export interface MoveTree {
@@ -46,6 +52,10 @@ export interface PlayedMoveData {
   beforeComment?: string;
   
   glyph?: string;
+  
+  markup?: PgnMarkup;
+  
+  beforeMarkup?: PgnMarkup;
 }
 
 
@@ -88,6 +98,8 @@ export function appendMove(
     ...(move.comment ? { comment: move.comment } : {}),
     ...(move.beforeComment ? { beforeComment: move.beforeComment } : {}),
     ...(move.glyph ? { glyph: move.glyph } : {}),
+    ...(move.markup ? { markup: move.markup } : {}),
+    ...(move.beforeMarkup ? { beforeMarkup: move.beforeMarkup } : {}),
   };
   const nodes = new Map(tree.nodes);
   nodes.set(nodeId, node);

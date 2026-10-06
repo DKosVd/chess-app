@@ -8,6 +8,7 @@ import {
   type MoveListToken,
   type MoveTree,
 } from './move-tree.ts';
+import { formatPgnMarkup, mergePgnMarkup, parsePgnMarkup, type PgnMarkup } from './pgn-markup.ts';
 
 
 
@@ -31,6 +32,10 @@ export interface PgnMove {
   comment?: string;
   
   beforeComment?: string;
+  
+  markup?: PgnMarkup;
+  
+  beforeMarkup?: PgnMarkup;
   
   glyph?: string;
 }
@@ -213,7 +218,7 @@ function parseHeaders(head: string): Record<string, string> {
 
 type PgnToken =
   | { kind: 'move'; san: string; glyph?: string }
-  | { kind: 'comment'; text: string }
+  | { kind: 'comment'; text: string; markup?: PgnMarkup }
   | { kind: 'open' }
   | { kind: 'close' }
   | { kind: 'end' };
@@ -293,8 +298,13 @@ function tokenizeMovetext(movetext: string): PgnToken[] {
 
   for (const match of movetext.matchAll(COMMENT_RE)) {
     pushCodeTokens(movetext.slice(cursor, match.index), tokens);
-    const text = cleanPgnComment(match[0].replace(COMMENT_MARK_RE, ''));
-    if (text) tokens.push({ kind: 'comment', text });
+    const raw = match[0].replace(COMMENT_MARK_RE, '');
+    
+    const markup = parsePgnMarkup(raw);
+    const text = cleanPgnComment(raw);
+    
+    
+    if (text || markup) tokens.push({ kind: 'comment', text, ...(markup ? { markup } : {}) });
     cursor = match.index + match[0].length;
   }
   pushCodeTokens(movetext.slice(cursor), tokens);
@@ -349,6 +359,8 @@ function parseSequence(
   let failed = false;
   
   let pendingBefore = '';
+  
+  let pendingMarkup: PgnMarkup | undefined;
 
   while (index < tokens.length) {
     const token = tokens[index];
@@ -368,8 +380,16 @@ function parseSequence(
       
       if (failed) continue;
       const last = moves[moves.length - 1];
-      if (last) last.comment = joinComment(last.comment, token.text);
-      else pendingBefore = joinComment(pendingBefore, token.text);
+      
+      
+      if (last) {
+        if (token.text) last.comment = joinComment(last.comment, token.text);
+        const merged = mergePgnMarkup(last.markup, token.markup);
+        if (merged) last.markup = merged;
+      } else {
+        if (token.text) pendingBefore = joinComment(pendingBefore, token.text);
+        pendingMarkup = mergePgnMarkup(pendingMarkup, token.markup);
+      }
       continue;
     }
     if (token.kind === 'open') {
@@ -411,9 +431,11 @@ function parseSequence(
       after: played.after,
       variations: [],
       ...(pendingBefore ? { beforeComment: pendingBefore } : {}),
+      ...(pendingMarkup ? { beforeMarkup: pendingMarkup } : {}),
       ...(token.glyph ? { glyph: token.glyph } : {}),
     });
     pendingBefore = '';
+    pendingMarkup = undefined;
     fen = played.after;
     index += 1;
   }
@@ -484,6 +506,10 @@ export function treeFromPgnNodes(startFen: string, nodes: readonly PgnMove[]): M
         
         ...(move.comment ? { comment: move.comment } : {}),
         ...(move.beforeComment ? { beforeComment: move.beforeComment } : {}),
+        
+        
+        ...(move.markup ? { markup: move.markup } : {}),
+        ...(move.beforeMarkup ? { beforeMarkup: move.beforeMarkup } : {}),
         
         
         ...(move.glyph ? { glyph: move.glyph } : {}),
@@ -559,15 +585,21 @@ export function pgnFromSans(startFen: string, sans: readonly string[]): string {
 
 export function treeToPgn(tree: MoveTree): string {
   const tokens = moveListTokens(tree);
-  const parts = tokens.map((token) => {
-    if (token.kind === 'number') return token.text;
+  const parts = tokens.flatMap((token) => {
+    if (token.kind === 'number') return [token.text];
+    if (token.kind === 'move') {
+      
+      
+      const move = `${token.san}${token.glyph ?? ''}`;
+      
+      
+      const markup = tree.nodes.get(token.nodeId)?.markup;
+      return markup ? [move, `{ ${formatPgnMarkup(markup)} }`] : [move];
+    }
     
     
-    if (token.kind === 'move') return `${token.san}${token.glyph ?? ''}`;
-    
-    
-    if (token.kind === 'comment') return `{ ${token.text} }`;
-    return token.kind === 'open' ? '(' : ')';
+    if (token.kind === 'comment') return [`{ ${token.text} }`];
+    return [token.kind === 'open' ? '(' : ')'];
   });
   return `${headerFor(tree.rootFen)}${joinParts(parts)}`.trim();
 }

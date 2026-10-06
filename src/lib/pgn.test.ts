@@ -538,6 +538,71 @@ describe('PGN: значки качества хода (NAG)', () => {
   });
 });
 
+describe('PGN: разметка позиции ([%cal]/[%csl])', () => {
+  it('разметка комментария относится к позиции после хода', () => {
+    
+    const pgn = parsed('1. e4 { [%cal Rd1d4,Ge2e4] [%csl Gf3] } e5');
+
+    
+    expect(pgn.nodes[0]?.comment).toBeUndefined();
+    expect(pgn.nodes[0]?.markup).toEqual({
+      arrows: [
+        { from: 'd1', to: 'd4', color: 'red' },
+        { from: 'e2', to: 'e4', color: 'green' },
+      ],
+      squares: [{ square: 'f3', color: 'green' }],
+    });
+    
+    expect(pgn.nodes[1]?.markup).toBeUndefined();
+  });
+
+  it('разметка комментария до первого хода — про стартовую позицию', () => {
+    
+    const pgn = parsed('{ [%csl Be4] } 1. e4 e5');
+
+    
+    expect(pgn.nodes[0]?.beforeMarkup).toEqual({
+      arrows: [],
+      squares: [{ square: 'e4', color: 'blue' }],
+    });
+  });
+
+  it('разметка едет в дерево разбора: её рисует доска по позиции узла', () => {
+    
+    const pgn = parsed('{ [%csl Be4] } 1. e4 { [%cal Ge2e4] } e5');
+
+    
+    const tree = treeFromPgnNodes(pgn.startFen, pgn.nodes);
+    const firstMove = tree.nodes.get(tree.nodes.get(ROOT_NODE_ID)?.children[0] ?? '');
+
+    
+    expect(firstMove?.markup?.arrows).toEqual([{ from: 'e2', to: 'e4', color: 'green' }]);
+    expect(firstMove?.beforeMarkup?.squares).toEqual([{ square: 'e4', color: 'blue' }]);
+  });
+
+  it('комментарий без текста, но с разметкой, партию не теряет', () => {
+    
+    const pgn = parsed('1. e4 { [%cal Ge2e4] } e5');
+
+    
+    expect(sansOf(pgn.nodes)).toBe('e4 e5');
+    expect(pgn.nodes[0]?.markup?.arrows).toHaveLength(1);
+  });
+
+  it('экспорт печатает разметку блоком: круг остаётся обратимым', () => {
+    
+    const pgn = parsed('1. e4 { [%cal Rd1d4] [%csl Gf3] } e5');
+
+    
+    const text = treeToPgn(treeFromPgnNodes(pgn.startFen, pgn.nodes));
+
+    
+    expect(text).toContain('e4 { [%cal Rd1d4] [%csl Gf3] }');
+    const again = parsed(text);
+    expect(again.nodes[0]?.markup).toEqual(pgn.nodes[0]?.markup);
+  });
+});
+
 describe('PGN: чистка аннотаций', () => {
   it('комментарии и аннотации убираются, ходы остаются', () => {
     
