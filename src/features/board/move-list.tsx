@@ -57,6 +57,11 @@ export interface MoveListAnnotation {
 type RegisterItem = (nodeId: string, element: HTMLButtonElement | null) => void;
 
 
+function sanWithGlyph(token: MoveRowStep): string {
+  return `${token.san}${token.glyph ?? ''}`;
+}
+
+
 function QualityBadge({ quality }: { quality: MoveQualityBand }) {
   return (
     <span
@@ -134,8 +139,8 @@ function StepButton({
   
   if (!interactive) {
     return (
-      <span className={className} title={token.san}>
-        <span className="min-w-0 truncate">{token.san}</span>
+      <span className={className} title={sanWithGlyph(token)}>
+        <span className="min-w-0 truncate">{sanWithGlyph(token)}</span>
         {label}
         {mark}
         {showQuality && quality ? <QualityBadge quality={quality} /> : null}
@@ -155,11 +160,11 @@ function StepButton({
       
       aria-haspopup={hasMenu ? 'menu' : undefined}
       
-      title={token.san}
+      title={sanWithGlyph(token)}
       className={className}
     >
       
-      <span className="min-w-0 truncate">{token.san}</span>
+      <span className="min-w-0 truncate">{sanWithGlyph(token)}</span>
       {label}
       {mark}
       {showQuality && quality ? <QualityBadge quality={quality} /> : null}

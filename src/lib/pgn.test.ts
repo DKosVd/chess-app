@@ -442,6 +442,102 @@ describe('PGN: перенос строк при сборке', () => {
   });
 });
 
+describe('PGN: значки качества хода (NAG)', () => {
+  it('значок из NAG становится пометкой хода: `$6` — это `?!`', () => {
+    
+    const pgn = parsed('1. e4 $1 e5 2. Nf3 $6 Nc6');
+
+    
+    expect(pgn.nodes.map((move) => [move.san, move.glyph ?? null])).toEqual([
+      ['e4', '!'],
+      ['e5', null],
+      ['Nf3', '?!'],
+      ['Nc6', null],
+    ]);
+  });
+
+  it('значок, записанный у хода, читается так же, как NAG', () => {
+    
+    const pgn = parsed('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6?! dxc6');
+
+    
+    expect(pgn.nodes[6]?.san).toBe('Bxc6');
+    expect(pgn.nodes[6]?.glyph).toBe('?!');
+  });
+
+  it('NAG может быть приклеен к ходу: `Nf3$6` — тот же `?!`', () => {
+    
+    const pgn = parsed('1. e4 e5 2. Nf3$6 Nc6');
+
+    
+    expect(pgn.nodes[2]?.san).toBe('Nf3');
+    expect(pgn.nodes[2]?.glyph).toBe('?!');
+  });
+
+  it('отдельно стоящий значок (`e4 ?!`) — тоже пометка, а не ход', () => {
+    
+    const pgn = parsed('1. e4 ?! e5 2. Nf3');
+
+    
+    expect(pgn.nodes.map((move) => [move.san, move.glyph ?? null])).toEqual([
+      ['e4', '?!'],
+      ['e5', null],
+      ['Nf3', null],
+    ]);
+  });
+
+  it('второй значок у хода запись не переписывает: первый важнее', () => {
+    
+    const pgn = parsed('1. e4?! ?! e5');
+
+    
+    expect(pgn.nodes[0]?.glyph).toBe('?!');
+  });
+
+  it('значок без предыдущего хода никому не достаётся и партию не ломает', () => {
+    
+    const pgn = parsed('?! 1. e4 e5');
+
+    
+    expect(pgn.nodes.map((move) => move.glyph ?? null)).toEqual([null, null]);
+  });
+
+  it('оценка позиции значком хода не становится: `$15` — не пометка', () => {
+    
+    const pgn = parsed('1. e4 e5 2. Nf3 $15 Nc6');
+
+    
+    expect(pgn.nodes.map((move) => move.glyph ?? null)).toEqual([null, null, null, null]);
+  });
+
+  it('значок печатается обратно при сборке PGN: круг остаётся обратимым', () => {
+    
+    const pgn = parsed('1. e4 $1 e5 2. Nf3 $6 Nc6');
+
+    
+    const text = treeToPgn(treeFromPgnNodes(pgn.startFen, pgn.nodes));
+
+    
+    expect(text).toContain('e4! e5');
+    expect(text).toContain('Nf3?! Nc6');
+  });
+
+  it('значок виден и у хода вариации', () => {
+    
+    const pgn = parsed('1. e4 e5 (1... c5 $2 2. Nf3) 2. Nf3');
+
+    
+    const tokens = variationTokens(pgn.nodes[1]?.variations ?? [], 'v1');
+    const moves = tokens.filter((token) => token.kind === 'move');
+
+    
+    expect(moves).toEqual([
+      expect.objectContaining({ san: 'c5', glyph: '?' }),
+      expect.objectContaining({ san: 'Nf3' }),
+    ]);
+  });
+});
+
 describe('PGN: чистка аннотаций', () => {
   it('комментарии и аннотации убираются, ходы остаются', () => {
     

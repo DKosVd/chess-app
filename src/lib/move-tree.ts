@@ -20,6 +20,8 @@ export interface MoveNode {
   comment?: string;
   
   beforeComment?: string;
+  
+  glyph?: string;
 }
 
 export interface MoveTree {
@@ -42,6 +44,8 @@ export interface PlayedMoveData {
   comment?: string;
   
   beforeComment?: string;
+  
+  glyph?: string;
 }
 
 
@@ -83,6 +87,7 @@ export function appendMove(
     ply: parent.ply + 1,
     ...(move.comment ? { comment: move.comment } : {}),
     ...(move.beforeComment ? { beforeComment: move.beforeComment } : {}),
+    ...(move.glyph ? { glyph: move.glyph } : {}),
   };
   const nodes = new Map(tree.nodes);
   nodes.set(nodeId, node);
@@ -257,6 +262,8 @@ export type MoveListToken =
       depth: number;
       fen?: string;
       uci?: string;
+      
+      glyph?: string;
     }
   
   | {
@@ -349,7 +356,14 @@ function emitLine(
     if (state.needNumber || isWhiteMove(state.base, node.ply)) {
       tokens.push({ kind: 'number', text: numberLabel(state.base, node.ply) });
     }
-    tokens.push({ kind: 'move', nodeId: node.id, san: node.san ?? '', ply: node.ply, depth });
+    tokens.push({
+      kind: 'move',
+      nodeId: node.id,
+      san: node.san ?? '',
+      ply: node.ply,
+      depth,
+      ...(node.glyph ? { glyph: node.glyph } : {}),
+    });
     
     if (node.comment) {
       tokens.push({

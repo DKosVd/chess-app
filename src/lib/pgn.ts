@@ -31,6 +31,8 @@ export interface PgnMove {
   comment?: string;
   
   beforeComment?: string;
+  
+  glyph?: string;
 }
 
 
@@ -130,6 +132,7 @@ export function variationTokens(
         depth,
         fen: move.after,
         uci: move.uci,
+        ...(move.glyph ? { glyph: move.glyph } : {}),
       });
       if (move.comment) {
         tokens.push({ kind: 'comment', nodeId, text: move.comment, placement: 'after', depth });
@@ -209,11 +212,21 @@ function parseHeaders(head: string): Record<string, string> {
 
 
 type PgnToken =
-  | { kind: 'move'; san: string }
+  | { kind: 'move'; san: string; glyph?: string }
   | { kind: 'comment'; text: string }
   | { kind: 'open' }
   | { kind: 'close' }
   | { kind: 'end' };
+
+
+const NAG_GLYPHS: Record<number, string> = {
+  1: '!',
+  2: '?',
+  3: '!!',
+  4: '??',
+  5: '!?',
+  6: '?!',
+};
 
 
 export function cleanPgnComment(text: string): string {
@@ -221,13 +234,17 @@ export function cleanPgnComment(text: string): string {
 }
 
 
+function attachGlyph(tokens: PgnToken[], glyph: string | undefined): void {
+  if (!glyph) return;
+  const last = tokens[tokens.length - 1];
+  if (last?.kind === 'move' && !last.glyph) last.glyph = glyph;
+}
+
+
 function pushCodeTokens(code: string, tokens: PgnToken[]): void {
   
   
-  const spaced = code
-    .replace(NAG_RE, ' ')
-    .replace(OPEN_PAREN_RE, ' ( ')
-    .replace(CLOSE_PAREN_RE, ' ) ');
+  const spaced = code.replace(OPEN_PAREN_RE, ' ( ').replace(CLOSE_PAREN_RE, ' ) ');
   for (const raw of spaced.split(SPACES_SPLIT_RE)) {
     const token = raw.trim();
     if (!token) continue;
@@ -244,9 +261,28 @@ function pushCodeTokens(code: string, tokens: PgnToken[]): void {
       continue;
     }
     
-    const san = token.replace(MOVE_NUMBER_RE, '').replace(ANNOTATION_RE, '').trim();
-    if (!san) continue;
-    tokens.push({ kind: 'move', san });
+    
+    const nags = token.match(NAG_RE);
+    const named = token.replace(NAG_RE, '').replace(MOVE_NUMBER_RE, '').trim();
+    const nagGlyph = nags ? NAG_GLYPHS[Number(nags[0].slice(1))] : undefined;
+    
+    
+    if (!named) {
+      attachGlyph(tokens, nagGlyph);
+      continue;
+    }
+    
+    
+    const suffix = named.match(ANNOTATION_RE)?.[0];
+    const san = named.replace(ANNOTATION_RE, '').trim();
+    
+    
+    if (!san) {
+      attachGlyph(tokens, suffix);
+      continue;
+    }
+    const glyph = suffix ?? nagGlyph;
+    tokens.push({ kind: 'move', san, ...(glyph ? { glyph } : {}) });
   }
 }
 
@@ -375,6 +411,7 @@ function parseSequence(
       after: played.after,
       variations: [],
       ...(pendingBefore ? { beforeComment: pendingBefore } : {}),
+      ...(token.glyph ? { glyph: token.glyph } : {}),
     });
     pendingBefore = '';
     fen = played.after;
@@ -447,6 +484,9 @@ export function treeFromPgnNodes(startFen: string, nodes: readonly PgnMove[]): M
         
         ...(move.comment ? { comment: move.comment } : {}),
         ...(move.beforeComment ? { beforeComment: move.beforeComment } : {}),
+        
+        
+        ...(move.glyph ? { glyph: move.glyph } : {}),
       });
       tree = added.tree;
       for (const variation of move.variations) appendSequence(currentParent, variation);
@@ -521,7 +561,9 @@ export function treeToPgn(tree: MoveTree): string {
   const tokens = moveListTokens(tree);
   const parts = tokens.map((token) => {
     if (token.kind === 'number') return token.text;
-    if (token.kind === 'move') return token.san;
+    
+    
+    if (token.kind === 'move') return `${token.san}${token.glyph ?? ''}`;
     
     
     if (token.kind === 'comment') return `{ ${token.text} }`;

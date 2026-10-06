@@ -265,6 +265,25 @@ describe('Список ходов: раскладка строками', () => {
   });
 });
 
+it('значок качества из PGN стоит вплотную к ходу: «Nf3?!»', () => {
+  
+  const tokens: MoveListToken[] = [
+    { kind: 'number', text: '2.' },
+    { kind: 'move', nodeId: 'n-nf3', san: 'Nf3', ply: 3, depth: 0, glyph: '?!' },
+    { kind: 'move', nodeId: 'n-nc6', san: 'Nc6', ply: 4, depth: 0 },
+  ];
+
+  
+  renderList(tokens);
+
+  
+  const row = screen.getByRole('button', { name: 'Nf3?!' });
+  expect(row).toHaveAttribute('title', 'Nf3?!');
+  expect(screen.queryByRole('button', { name: 'Nf3' })).not.toBeInTheDocument();
+  
+  expect(screen.getByRole('button', { name: 'Nc6' })).toBeInTheDocument();
+});
+
 describe('Список ходов: одно меню и делегирование', () => {
   beforeEach(() => {
     menu.mounts = 0;
