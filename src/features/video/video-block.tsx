@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Play } from 'lucide-react';
+import { ChevronDown, Play, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { STR } from '@/ui/strings';
@@ -50,22 +50,23 @@ function VideoBlockBody({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           layer="viewport"
-          className="flex h-[90dvh] w-[90vw] max-w-none items-stretch"
+          className="relative w-[min(90vw,calc(90dvh*16/9))] max-w-none gap-0 rounded-none border-0 bg-transparent p-0 sm:p-0"
         >
-          <DialogTitle className="shrink-0 text-[17px] font-semibold tracking-[-0.01em] text-ink">
-            {title}
-          </DialogTitle>
           
-          <div className="flex min-h-0 flex-1 items-center justify-center">
-            <VideoPlayer source={source} title={title} onRefresh={onRefresh} />
-          </div>
-          <div className="flex shrink-0 justify-end">
-            <DialogClose>
-              <Button variant="ghost" size="sm">
-                {STR.common.close}
-              </Button>
-            </DialogClose>
-          </div>
+          <DialogTitle className="sr-only">{title}</DialogTitle>
+          
+          <VideoPlayer source={source} title={title} onRefresh={onRefresh} chrome="bare" />
+          
+          <DialogClose>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={STR.common.close}
+              className="absolute top-2 right-2 h-8 w-8 bg-surface/85 text-ink-2 hover:bg-surface hover:text-ink"
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </DialogClose>
         </DialogContent>
       </Dialog>
     </>

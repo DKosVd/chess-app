@@ -91,11 +91,14 @@ export function VideoPlayer({
   source,
   title,
   onRefresh,
+  chrome = 'block',
 }: {
   source: VideoSource | null;
   title: string;
   
   onRefresh?: () => void;
+  
+  chrome?: 'block' | 'bare';
 }) {
   
   
@@ -103,11 +106,16 @@ export function VideoPlayer({
   const ask = useMediaRefresh(source, onRefresh);
   if (!source) return null;
 
+  
+  
+  const frame = <VideoPlayerBody key={source.url} source={source} title={title} ask={ask} />;
+
+  if (chrome === 'bare') return frame;
+
   return (
     <section className="flex w-full max-w-2xl flex-col gap-2">
       <VideoPlayerHeader title={title} />
-      
-      <VideoPlayerBody key={source.url} source={source} title={title} ask={ask} />
+      {frame}
     </section>
   );
 }

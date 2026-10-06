@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { STR } from '@/ui/strings';
@@ -47,7 +47,7 @@ describe('Видео разбора: компактный блок', () => {
     expect(container.querySelector('video')?.getAttribute('src')).toBe(URL);
   });
 
-  it('модальное окно раскрывается почти на весь вьюпорт', async () => {
+  it('видео занимает всё модальное окно: окно облегает кадр, полей нет', async () => {
     
     const user = userEvent.setup();
     const { container } = render(<VideoBlock source={fileSource()} title={TITLE} />);
@@ -56,9 +56,43 @@ describe('Видео разбора: компактный блок', () => {
     await user.click(screen.getByRole('button', { name: STR.video.watch }));
 
     
-    expect(await screen.findByRole('dialog')).toHaveClass('h-[90dvh]', 'w-[90vw]');
+    
+    
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveClass(
+      'w-[min(90vw,calc(90dvh*16/9))]',
+      'p-0',
+      'gap-0',
+      'border-0',
+      'bg-transparent',
+    );
+
+    
+    
+    
     const frame = container.querySelector('video')?.closest('div');
-    expect(frame).toHaveClass('max-h-full');
+    expect(frame).toHaveClass('aspect-video', 'w-full');
+    expect(frame).not.toHaveClass('max-w-2xl');
+
+    
+    
+    expect(dialog.querySelector('p')).toBeNull();
+    expect(screen.getByRole('heading', { name: TITLE })).toHaveClass('sr-only');
+  });
+
+  it('крестик закрывает окно и лежит поверх кадра, а не полосой под ним', async () => {
+    
+    const user = userEvent.setup();
+    render(<VideoBlock source={fileSource()} title={TITLE} />);
+    await user.click(screen.getByRole('button', { name: STR.video.watch }));
+    const dialog = await screen.findByRole('dialog');
+
+    
+    await user.click(screen.getByRole('button', { name: STR.common.close }));
+
+    
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(dialog).not.toBeInTheDocument();
   });
 
   it('блок сворачивается: подпись остаётся, превью прячется', async () => {
