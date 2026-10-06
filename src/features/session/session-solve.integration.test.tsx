@@ -19,7 +19,7 @@ import { STR } from '@/ui/strings';
 const SKIP = STR.session.skip;
 const NEXT = STR.session.next;
 const SOLVED = STR.session.solvedText;
-const SKIPPED = STR.session.skippedText;
+const REVEAL = STR.taskActions.reveal;
 
 const EXIT = STR.review.exit;
 const FIRST_POSITION = 'Ферзевый мат';
@@ -59,6 +59,20 @@ async function solveMate() {
   await screen.findByText(FIRST_POSITION);
   await playMoveAndWait('f7', 'g7');
   await screen.findByText(SOLVED);
+}
+
+
+async function solveFirstMove(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByText(SECOND_POSITION);
+  await playMoveAndWait('e2', 'e4');
+  await screen.findByText(SOLVED);
+  await user.click(screen.getByRole('button', { name: NEXT }));
+}
+
+
+async function closeByReveal(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: REVEAL }));
+  await user.click(await screen.findByRole('button', { name: NEXT }));
 }
 
 describe('Сессия: решение позиций', () => {
@@ -196,7 +210,7 @@ describe('Сессия: решение позиций', () => {
     await user.click(screen.getByRole('button', { name: NEXT }));
 
     
-    await user.click(await screen.findByRole('button', { name: SKIP }));
+    await solveFirstMove(user);
 
     
     await waitFor(() => expect(attempts.current).toHaveLength(2));
@@ -210,19 +224,20 @@ describe('Сессия: решение позиций', () => {
     });
   });
 
-  it('пропуск уходит сам, ничего не дожидаясь', async () => {
+  it('пропуска в пересмотре нет: задачу закрывает решение или показ решения', async () => {
     
     const user = await startSession();
     await screen.findByText(FIRST_POSITION);
 
     
-    await user.click(screen.getByRole('button', { name: SKIP }));
+    expect(screen.queryByRole('button', { name: SKIP })).not.toBeInTheDocument();
 
     
-    expect(await screen.findByText(SKIPPED)).toBeInTheDocument();
+    await closeByReveal(user);
+    expect(screen.queryByRole('button', { name: SKIP })).not.toBeInTheDocument();
 
     
-    expect(await screen.findByText(SECOND_POSITION, {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(await screen.findByText(SECOND_POSITION)).toBeInTheDocument();
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
   });
 
@@ -234,7 +249,7 @@ describe('Сессия: решение позиций', () => {
     
     await solveMate();
     await user.click(screen.getByRole('button', { name: NEXT }));
-    await user.click(await screen.findByRole('button', { name: SKIP }));
+    await solveFirstMove(user);
 
     
     expect(await screen.findByText(STR.review.summaryTitle)).toBeInTheDocument();
@@ -243,8 +258,8 @@ describe('Сессия: решение позиций', () => {
       if (!element) throw new Error(`Блок итога «${label}» не найден`);
       return within(element);
     };
-    expect(block(STR.session.summarySolved).getByText('1')).toBeInTheDocument();
-    expect(block(STR.session.summarySkipped).getByText('1')).toBeInTheDocument();
+    expect(block(STR.session.summarySolved).getByText('2')).toBeInTheDocument();
+    expect(block(STR.session.summarySkipped).getByText('0')).toBeInTheDocument();
     expect(block(STR.session.summaryPositions).getByText('2')).toBeInTheDocument();
 
     
@@ -253,7 +268,7 @@ describe('Сессия: решение позиций', () => {
       DEMO_POSITION_IDS[0],
       DEMO_POSITION_IDS[1],
     ]);
-    expect(attempts.current.map((attempt) => attempt.result)).toEqual(['SOLVED', 'SKIPPED']);
+    expect(attempts.current.map((attempt) => attempt.result)).toEqual(['SOLVED', 'SOLVED']);
     expect(attempts.current[0]).toMatchObject({
       hadError: false,
       hintPieceUsed: false,

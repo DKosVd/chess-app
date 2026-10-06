@@ -448,6 +448,11 @@ function ReviewFlow() {
         pageMeta={<ReviewHeader compact />}
         onAttempt={(attempt) => flow.onAttempt(attempt)}
         
+        
+        allowSkip={false}
+        
+        
+        revealSkip={false}
         onRevealNext={flow.advance}
         
         exit={{ label: STR.review.exit, onExit: flow.backHome }}

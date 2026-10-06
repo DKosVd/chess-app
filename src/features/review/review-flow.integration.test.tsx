@@ -142,10 +142,16 @@ describe('Ревью: задача пересмотра', () => {
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
     
     expect(screen.getAllByRole('button', { name: STR.review.toList })).toHaveLength(1);
+    
+    expect(screen.queryByRole('button', { name: STR.session.skip })).not.toBeInTheDocument();
+    
+    expect(screen.queryByText(STR.video.titles.position)).not.toBeInTheDocument();
     solveFirstPosition();
     expect(await screen.findByText(STR.session.solvedText)).toBeInTheDocument();
     
     expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
+    
+    expect(screen.getByText(STR.video.titles.position)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: STR.review.done }));
 
     
@@ -172,6 +178,13 @@ describe('Ревью: задача пересмотра', () => {
     
     expect(await screen.findByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: STR.review.openTask })).not.toBeInTheDocument();
+    
+    expect(screen.queryByRole('button', { name: STR.session.skip })).not.toBeInTheDocument();
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
+    expect(screen.queryByRole('button', { name: STR.session.skip })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: STR.session.next }));
+    expect(await screen.findByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
   });
 });
 
@@ -183,11 +196,14 @@ describe('Ревью: итоги пересмотра', () => {
     await user.click(
       await screen.findByRole('button', { name: new RegExp(STR.review.startReview) }),
     );
-    await screen.findByRole('button', { name: STR.session.skip });
+    await screen.findByRole('button', { name: STR.session.hintMove });
 
     
-    await user.click(screen.getByRole('button', { name: STR.session.skip }));
-    await user.click(await screen.findByRole('button', { name: STR.session.skip }));
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
+    await user.click(await screen.findByRole('button', { name: STR.session.next }));
+    await user.click(await screen.findByRole('button', { name: STR.taskActions.reveal }));
+    await user.click(await screen.findByRole('button', { name: STR.session.next }));
     expect(await screen.findByText(STR.review.summaryTitle)).toBeInTheDocument();
 
     

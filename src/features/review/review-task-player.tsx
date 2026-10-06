@@ -16,9 +16,10 @@ import { useReviewTaskSolve } from '@/features/review/use-review-task-solve';
 import { positionLine } from '@/features/session/position-line';
 import { PositionNotice } from '@/features/session/position-player';
 import { usePlayedHistory } from '@/features/session/use-played-history';
-import { TaskActions } from '@/features/task-actions/task-actions';
 import { TaskBack } from '@/features/task-actions/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
+import { VideoBlock } from '@/features/video/video-block';
+import { videoSourceOf } from '@/features/video/video-source';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -27,17 +28,28 @@ export function ReviewTaskPlayer({
   position,
   header,
   exit,
+  mediaRefresh,
 }: {
   position: Position;
   
   header?: ReactNode;
   
   exit: TaskExit;
+  
+  mediaRefresh?: () => void;
 }) {
   const line = positionLine(position);
   if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
 
-  return <ReviewTaskBoard position={position} line={line} header={header} exit={exit} />;
+  return (
+    <ReviewTaskBoard
+      position={position}
+      line={line}
+      header={header}
+      exit={exit}
+      mediaRefresh={mediaRefresh}
+    />
+  );
 }
 
 
@@ -46,11 +58,13 @@ function ReviewTaskBoard({
   line,
   header,
   exit,
+  mediaRefresh,
 }: {
   position: Position;
   line: SolutionLine;
   header?: ReactNode;
   exit: TaskExit;
+  mediaRefresh?: () => void;
 }) {
   const userId = useAuthStore((s) => s.user?.id);
   const { finished, solved, ...solver } = useReviewTaskSolve(line);
@@ -125,8 +139,6 @@ function ReviewTaskBoard({
               <Button variant="outline" size="sm" onClick={solver.hintMove}>
                 {STR.session.hintMove}
               </Button>
-              
-              <TaskActions onSkip={solver.skip} />
             </>
           ) : attempt.isSuccess ? (
             <p
@@ -161,6 +173,15 @@ function ReviewTaskBoard({
               </div>
             </>
           )}
+
+          
+          {finished ? (
+            <VideoBlock
+              source={videoSourceOf(position)}
+              title={STR.video.titles.position}
+              onRefresh={mediaRefresh}
+            />
+          ) : null}
         </>
       }
     />

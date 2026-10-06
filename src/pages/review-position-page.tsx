@@ -53,6 +53,8 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
         onExit: () => navigate(ROUTES.review),
       }}
       
+      mediaRefresh={() => void refetch()}
+      
       header={
         <PageHeader
           compact

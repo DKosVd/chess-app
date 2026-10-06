@@ -93,6 +93,7 @@ export function PositionBoardBody({
   position,
   onAttempt,
   allowEngine = true,
+  allowSkip = true,
   enginePanel,
   warnAlternatives = false,
   send,
@@ -108,6 +109,8 @@ export function PositionBoardBody({
   position: Position;
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
+  
+  allowSkip?: boolean;
   
   enginePanel?: (view: {
     fen: string;
@@ -143,6 +146,7 @@ export function PositionBoardBody({
       line={line}
       onAttempt={onAttempt}
       allowEngine={allowEngine}
+      allowSkip={allowSkip}
       enginePanel={enginePanel}
       warnAlternatives={warnAlternatives}
       
@@ -183,6 +187,7 @@ export function SolutionBoardBody({
   line,
   onAttempt,
   allowEngine = true,
+  allowSkip = true,
   mateWins = false,
   submitOnSolve = false,
   warnAlternatives = false,
@@ -203,6 +208,8 @@ export function SolutionBoardBody({
   line: SolutionLine;
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
+  
+  allowSkip?: boolean;
   
   mateWins?: boolean;
   
@@ -496,7 +503,7 @@ export function SolutionBoardBody({
                 </div>
                 
                 {revealNotice ? <p className="text-[13px] text-ink-2">{revealNotice}</p> : null}
-                <TaskActions onSkip={skip} onReveal={reveal} />
+                <TaskActions onSkip={allowSkip ? skip : undefined} onReveal={reveal} />
               </>
             ) : solved ? null : (
               
@@ -525,6 +532,7 @@ function PositionBoard({
   total,
   onAttempt,
   allowEngine = true,
+  allowSkip = true,
   pageMeta,
   exit,
   onRevealNext,
@@ -538,6 +546,8 @@ function PositionBoard({
   total: number;
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
+  
+  allowSkip?: boolean;
   
   pageMeta?: ReactNode;
   
@@ -558,6 +568,7 @@ function PositionBoard({
       position={position}
       onAttempt={onAttempt}
       allowEngine={allowEngine}
+      allowSkip={allowSkip}
       exit={exit}
       onRevealNext={onRevealNext}
       revealSkip={revealSkip}
@@ -598,6 +609,7 @@ export function PositionPlayer({
   total,
   onAttempt,
   allowEngine = true,
+  allowSkip = true,
   pageMeta,
   exit,
   onRevealNext,
@@ -609,6 +621,8 @@ export function PositionPlayer({
   onAttempt: (attempt: SolvedAttempt) => void;
   
   allowEngine?: boolean;
+  
+  allowSkip?: boolean;
   
   pageMeta?: ReactNode;
   
@@ -645,6 +659,7 @@ export function PositionPlayer({
       total={total}
       onAttempt={onAttempt}
       allowEngine={allowEngine}
+      allowSkip={allowSkip}
       pageMeta={pageMeta}
       exit={exit}
       onRevealNext={onRevealNext}
