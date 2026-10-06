@@ -14,6 +14,12 @@ export interface SolutionNode {
   acceptedAlternatives?: string[];
   
   replyUci?: string | null;
+  
+  comment?: string | null;
+  
+  beforeComment?: string | null;
+  
+  replyComment?: string | null;
   children?: SolutionNode[];
 }
 
@@ -80,6 +86,10 @@ interface LinePly {
   before: string;
   
   alternatives: string[];
+  
+  comment?: string;
+  
+  beforeComment?: string;
 }
 
 
@@ -104,7 +114,12 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
 
     
     if (turnOf(ply.before) !== player) {
-      if (awaiting) awaiting.replyUci = ply.uci;
+      if (awaiting) {
+        awaiting.replyUci = ply.uci;
+        
+        
+        if (ply.comment) awaiting.replyComment = ply.comment;
+      }
       awaiting = null;
       continue;
     }
@@ -119,6 +134,8 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
       isDecisionPoint: ply.alternatives.length > 0,
       replyUci: null,
       children,
+      ...(ply.comment ? { comment: ply.comment } : {}),
+      ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
     };
     level.push(node);
     level = children;
@@ -138,6 +155,9 @@ function pliesFromPgn(nodes: readonly PgnMove[]): LinePly[] {
     
     
     alternatives: node.variations.map((line) => line[0]!.uci),
+    
+    ...(node.comment ? { comment: node.comment } : {}),
+    ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
   }));
 }
 
@@ -226,6 +246,8 @@ function viewNode(node: PgnMove, children: SolutionNode[], seq: { value: number 
     isDecisionPoint: false,
     replyUci: null,
     children,
+    ...(node.comment ? { comment: node.comment } : {}),
+    ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
   };
 }
 
@@ -264,9 +286,13 @@ function viewSolutionNode(
     acceptedAlternatives: [],
     isDecisionPoint: false,
     replyUci: null,
+    
+    
+    ...(node.comment ? { comment: node.comment } : {}),
+    ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
     children:
       replyUci !== null && reply !== null
-        ? [viewReplyNode(replyUci, reply.san, children, seq)]
+        ? [viewReplyNode(replyUci, reply.san, children, seq, node.replyComment ?? null)]
         : children,
   };
 }
@@ -277,6 +303,8 @@ function viewReplyNode(
   san: string,
   children: SolutionNode[],
   seq: { value: number },
+  
+  comment: string | null,
 ): SolutionNode {
   seq.value += 1;
   return {
@@ -286,6 +314,7 @@ function viewReplyNode(
     acceptedAlternatives: [],
     isDecisionPoint: false,
     replyUci: null,
+    ...(comment ? { comment } : {}),
     children,
   };
 }

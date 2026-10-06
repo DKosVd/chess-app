@@ -26,6 +26,10 @@ export interface PgnMove {
   after: string;
   
   variations: PgnMove[][];
+  
+  comment?: string;
+  
+  beforeComment?: string;
 }
 
 
@@ -50,6 +54,8 @@ const LINE_BREAK_RE = /\r?\n/;
 const LINE_COMMENT_RE = /;[^\n]*/g;
 const BLOCK_COMMENT_RE = /\{[^}]*\}/g;
 const NAG_RE = /\$\d+/g;
+
+const PERCENT_ANNOTATION_RE = /\[%[^\]]*\]/g;
 const SPACES_RE = /\s+/g;
 const SPACES_SPLIT_RE = /\s+/;
 const HEADER_RE = /^\[(\w+)\s+"([^"]*)"\]/;
@@ -71,7 +77,9 @@ function splitHead(pgn: string): { head: string; movetext: string } {
   }
   return {
     head: lines.slice(0, index).join('\n'),
-    movetext: lines.slice(index).join(' '),
+    
+    
+    movetext: lines.slice(index).join('\n'),
   };
 }
 
@@ -125,8 +133,6 @@ function parseHeaders(head: string): Record<string, string> {
 }
 
 
-
-
 type PgnToken =
   | { kind: 'move'; san: string }
   | { kind: 'open' }
@@ -134,10 +140,16 @@ type PgnToken =
   | { kind: 'end' };
 
 
-function tokenizeMovetext(movetext: string): PgnToken[] {
-  const tokens: PgnToken[] = [];
+export function cleanPgnComment(text: string): string {
+  return text.replace(PERCENT_ANNOTATION_RE, ' ').split(SPACES_SPLIT_RE).filter(Boolean).join(' ');
+}
+
+
+function pushCodeTokens(code: string, tokens: PgnToken[]): void {
   
-  const spaced = bareMovetext(movetext)
+  
+  const spaced = code
+    .replace(NAG_RE, ' ')
     .replace(OPEN_PAREN_RE, ' ( ')
     .replace(CLOSE_PAREN_RE, ' ) ');
   for (const raw of spaced.split(SPACES_SPLIT_RE)) {
@@ -160,6 +172,12 @@ function tokenizeMovetext(movetext: string): PgnToken[] {
     if (!san) continue;
     tokens.push({ kind: 'move', san });
   }
+}
+
+
+function tokenizeMovetext(movetext: string): PgnToken[] {
+  const tokens: PgnToken[] = [];
+  pushCodeTokens(bareMovetext(movetext), tokens);
   return tokens;
 }
 
@@ -185,6 +203,38 @@ function playSan(fen: string, san: string): { san: string; uci: string; after: s
 
 interface ParseCounters {
   dropped: number;
+}
+
+
+function pgnComments(startFen: string, movetext: string): Map<string, string> {
+  const chess = new Chess(startFen);
+  try {
+    
+    chess.loadPgn(movetext);
+  } catch {
+    return new Map();
+  }
+
+  const byFen = new Map<string, string>();
+  for (const entry of chess.getComments()) {
+    const text = cleanPgnComment(entry.comment);
+    if (text) byFen.set(entry.fen, text);
+  }
+  return byFen;
+}
+
+
+function attachComments(moves: readonly PgnMove[], comments: ReadonlyMap<string, string>): void {
+  const head = moves[0];
+  if (head) {
+    const intro = comments.get(head.before);
+    if (intro) head.beforeComment = intro;
+  }
+  for (const move of moves) {
+    const text = comments.get(move.after);
+    if (text) move.comment = text;
+    for (const variation of move.variations) attachComments(variation, comments);
+  }
 }
 
 
@@ -283,6 +333,9 @@ export function parsePgn(text: string): PgnParseResult {
   }
   if (parsed.failed) return { ok: false, error: 'illegalMove' };
   const nodes = parsed.moves;
+  
+  
+  attachComments(nodes, pgnComments(startFen, movetext));
 
   return {
     ok: true,
@@ -311,6 +364,10 @@ export function treeFromPgnNodes(startFen: string, nodes: readonly PgnMove[]): M
         uci: move.uci,
         before: move.before,
         after: move.after,
+        
+        
+        ...(move.comment ? { comment: move.comment } : {}),
+        ...(move.beforeComment ? { beforeComment: move.beforeComment } : {}),
       });
       tree = added.tree;
       for (const variation of move.variations) appendSequence(currentParent, variation);
@@ -386,6 +443,9 @@ export function treeToPgn(tree: MoveTree): string {
   const parts = tokens.map((token) => {
     if (token.kind === 'number') return token.text;
     if (token.kind === 'move') return token.san;
+    
+    
+    if (token.kind === 'comment') return `{ ${token.text} }`;
     return token.kind === 'open' ? '(' : ')';
   });
   return `${headerFor(tree.rootFen)}${joinParts(parts)}`.trim();

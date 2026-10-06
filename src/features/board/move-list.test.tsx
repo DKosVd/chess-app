@@ -117,6 +117,46 @@ describe('Список ходов: раскладка строками', () => {
     expect(rows[1].textContent).toBe('2.Nf3');
   });
 
+  it('комментарий PGN — отдельной строкой рядом с ходом, а не клеткой хода', () => {
+    
+    const tokens: MoveListToken[] = [
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'n-e4', san: 'e4', ply: 1, depth: 0 },
+      { kind: 'comment', nodeId: 'n-e4', text: 'захват центра', placement: 'after', depth: 0 },
+      { kind: 'move', nodeId: 'n-e5', san: 'e5', ply: 2, depth: 0 },
+    ];
+
+    
+    renderList(tokens);
+
+    
+    const note = screen.getByText('захват центра');
+    expect(note).toHaveAttribute('data-move-note');
+    expect(note).not.toHaveAttribute('data-node-id');
+    
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('e4');
+    expect(items[1]).toHaveAttribute('data-move-note');
+  });
+
+  it('текст «до хода» (шапка партии) стоит перед строкой хода', () => {
+    
+    const tokens: MoveListToken[] = [
+      { kind: 'comment', nodeId: 'n-e4', text: 'разбор партии', placement: 'before', depth: 0 },
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'n-e4', san: 'e4', ply: 1, depth: 0 },
+    ];
+
+    
+    renderList(tokens);
+
+    
+    const items = screen.getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('разбор партии');
+    expect(items[1]).toHaveTextContent('e4');
+  });
+
   it('вариация — отдельная строка в скобках и с отступом от главной линии', () => {
     
     const tokens: MoveListToken[] = [

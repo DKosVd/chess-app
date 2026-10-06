@@ -68,4 +68,27 @@ describe('Строки списка ходов', () => {
   it('пустой список ходов — пустая раскладка', () => {
     expect(moveRows([])).toEqual([]);
   });
+
+  it('комментарий PGN становится заметкой строки: текст шапки — перед первой', () => {
+    
+    const rows = rowsOf('{ разбор партии } 1. e4 { захват центра } e5');
+
+    
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.notes.map((note) => [note.text, note.placement])).toEqual([
+      ['разбор партии', 'before'],
+      ['захват центра', 'after'],
+    ]);
+    
+    expect(rows[0]?.notes[1]?.nodeId).toBe(rows[0]?.white?.nodeId);
+  });
+
+  it('заметка второй строки не уезжает в первую, а ходы без текста заметок не имеют', () => {
+    
+    const rows = rowsOf('1. e4 e5 2. Nf3 { развиваемся } Nc6');
+
+    
+    expect(rows[0]?.notes).toEqual([]);
+    expect(rows[1]?.notes.map((note) => note.text)).toEqual(['развиваемся']);
+  });
 });

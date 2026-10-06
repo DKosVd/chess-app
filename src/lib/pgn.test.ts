@@ -1,6 +1,12 @@
 import { Chess, DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { ROOT_NODE_ID, appendMove, createMoveTree, type MoveTree } from './move-tree';
+import {
+  ROOT_NODE_ID,
+  appendMove,
+  createMoveTree,
+  moveListTokens,
+  type MoveTree,
+} from './move-tree';
 import {
   MAX_VARIATION_DEPTH,
   parsePgn,
@@ -216,6 +222,61 @@ describe('PGN: разбор', () => {
 
     
     expect(parsePgn(nested)).toEqual({ ok: false, error: 'invalid' });
+  });
+});
+
+describe('PGN: комментарии', () => {
+  it('текст после хода едет в ход, служебные `[%…]` вычищаются', () => {
+    
+    const pgn = parsed('1. e4 { [%eval 0.24] [%clk 1:30:54] захват центра } e5 { симметрия }');
+
+    
+    expect(pgn.nodes[0]?.comment).toBe('захват центра');
+    expect(pgn.nodes[1]?.comment).toBe('симметрия');
+  });
+
+  it('многострочный текст и строчный комментарий не теряют партию', () => {
+    
+    const pgn = parsed('1. e4 e5 ; короткая строчка\n2. Nf3 {идея:\nразвиваемся} Nc6');
+
+    
+    expect(sansOf(pgn.nodes)).toBe('e4 e5 Nf3 Nc6');
+    expect(pgn.nodes[1]?.comment).toBe('короткая строчка');
+    expect(pgn.nodes[2]?.comment).toBe('идея: развиваемся');
+  });
+
+  it('комментарий к стартовой позиции стоит перед первым ходом', () => {
+    
+    const pgn = parsed('{ разбор партии } 1. e4 e5');
+
+    
+    expect(pgn.nodes[0]?.beforeComment).toBe('разбор партии');
+    expect(pgn.nodes[0]?.comment).toBeUndefined();
+  });
+
+  it('комментарий доезжает до дерева и до списка ходов', () => {
+    
+    const pgn = parsed('1. e4 { захват центра } e5');
+    const tokens = moveListTokens(treeFromPgnNodes(pgn.startFen, pgn.nodes));
+    const comments = tokens.filter((token) => token.kind === 'comment');
+
+    
+    expect(comments.map((token) => [token.text, token.placement])).toEqual([
+      ['захват центра', 'after'],
+    ]);
+    expect(tokens.findIndex((token) => token.kind === 'comment')).toBeGreaterThan(
+      tokens.findIndex((token) => token.kind === 'move'),
+    );
+  });
+
+  it('сборка PGN не теряет текст: импорт и экспорт сходятся', () => {
+    
+    const pgn = parsed('1. e4 {захват центра} e5');
+    const text = treeToPgn(treeFromPgnNodes(pgn.startFen, pgn.nodes));
+
+    
+    expect(text).toContain('{ захват центра }');
+    expect(parsed(text).nodes[0]?.comment).toBe('захват центра');
   });
 });
 

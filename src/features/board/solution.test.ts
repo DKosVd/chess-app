@@ -443,3 +443,53 @@ describe('Решение из дампа Lichess (fen + UCI-строка)', () =
     expect(chainOf(line.tree)).toEqual([{ id: 'n1', uci: 'e7e5', reply: null }]);
   });
 });
+
+describe('Комментарии PGN в линии решения', () => {
+  it('текст хода игрока, ответа соперника и шапки едет в узлы', () => {
+    
+    const line = lineOf(
+      solutionFromPgn(
+        '{ разбор игры } 1. e4 { захват центра } e5 { симметрия } 2. Nf3 { развиваемся } Nc6',
+      ),
+    );
+
+    
+    expect(nodeAt(line, 0).beforeComment).toBe('разбор игры');
+    expect(nodeAt(line, 0).comment).toBe('захват центра');
+    expect(nodeAt(line, 0).replyComment).toBe('симметрия');
+    expect(nodeAt(line, 1).comment).toBe('развиваемся');
+    expect(nodeAt(line, 1).replyComment).toBeUndefined();
+  });
+
+  it('дерево просмотра несёт тот же текст, и он на своём ходу', () => {
+    
+    const line = lineOf(viewTreeFromPgn('1. e4 { захват центра } e5 { симметрия }'));
+
+    
+    const nodes = nodesOf(line.tree);
+    expect(nodes.map((node) => node.san)).toEqual(['e4', 'e5']);
+    expect(nodes[0]?.comment).toBe('захват центра');
+    expect(nodes[1]?.comment).toBe('симметрия');
+  });
+
+  it('текст шапки партии остаётся «до хода» и в дереве просмотра', () => {
+    
+    const line = lineOf(solutionFromPgn('{ разбор игры } 1. e4 e5 2. d4'));
+    const view = viewTreeFromSolution(line);
+
+    
+    expect(nodesOf(view)[0]?.beforeComment).toBe('разбор игры');
+    expect(nodesOf(view)[0]?.comment).toBeUndefined();
+  });
+
+  it('показ решения берёт текст из узлов решения, включая ответ соперника', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 { захват центра } e5 { симметрия }'));
+    const view = viewTreeFromSolution(line);
+
+    
+    const nodes = nodesOf(view);
+    expect(nodes.map((node) => node.san)).toEqual(['e4', 'e5']);
+    expect(nodes.map((node) => node.comment)).toEqual(['захват центра', 'симметрия']);
+  });
+});

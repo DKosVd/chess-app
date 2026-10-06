@@ -10,24 +10,25 @@ import { cn } from '@/lib/cn';
 
 
 
-export const BOARD_COLUMN = 'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_19.5rem))_18rem]';
+export const BOARD_COLUMN =
+  'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_19.5rem))_minmax(18rem,21rem)]';
 
 
 export const BOARD_COLUMN_WIDE =
-  'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_22.5rem))_21rem]';
+  'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_22.5rem))_minmax(21rem,24rem)]';
 
 
 export const BOARD_COLUMN_BACK =
-  'lg:grid-cols-[minmax(2.75rem,6rem)_min(calc(100dvh_-_3rem),calc(100%_-_23.75rem))_18rem]';
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(calc(100dvh_-_3rem),calc(100%_-_23.75rem))_minmax(18rem,21rem)]';
 export const BOARD_COLUMN_WIDE_BACK =
-  'lg:grid-cols-[minmax(2.75rem,6rem)_min(calc(100dvh_-_3rem),calc(100%_-_26.75rem))_21rem]';
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(calc(100dvh_-_3rem),calc(100%_-_26.75rem))_minmax(21rem,24rem)]';
 
 
 export type PanelWidth = 'default' | 'wide';
 
 
 export const BOARD_GRID =
-  'grid grid-cols-1 items-start gap-4 lg:min-h-[calc(100dvh-2rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-6 lg:justify-center';
+  'grid grid-cols-1 items-start gap-4 lg:min-h-[calc(100dvh-2rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-6';
 
 
 const LAYOUT_CELLS = {

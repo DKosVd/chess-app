@@ -16,6 +16,10 @@ export interface MoveNode {
   after: string;
   
   ply: number;
+  
+  comment?: string;
+  
+  beforeComment?: string;
 }
 
 export interface MoveTree {
@@ -34,6 +38,10 @@ export interface PlayedMoveData {
   uci: string;
   before: string;
   after: string;
+  
+  comment?: string;
+  
+  beforeComment?: string;
 }
 
 
@@ -73,6 +81,8 @@ export function appendMove(
     before: move.before,
     after: move.after,
     ply: parent.ply + 1,
+    ...(move.comment ? { comment: move.comment } : {}),
+    ...(move.beforeComment ? { beforeComment: move.beforeComment } : {}),
   };
   const nodes = new Map(tree.nodes);
   nodes.set(nodeId, node);
@@ -240,6 +250,14 @@ export type MoveListToken =
   | { kind: 'number'; text: string }
   
   | { kind: 'move'; nodeId: string; san: string; ply: number; depth: number }
+  
+  | {
+      kind: 'comment';
+      nodeId: string;
+      text: string;
+      placement: 'before' | 'after';
+      depth: number;
+    }
   | { kind: 'open' }
   | { kind: 'close' };
 
@@ -310,10 +328,30 @@ function emitLine(
   while (nodeId !== null) {
     const node = tree.nodes.get(nodeId);
     if (!node) return;
+    
+    if (node.beforeComment) {
+      tokens.push({
+        kind: 'comment',
+        nodeId: node.id,
+        text: node.beforeComment,
+        placement: 'before',
+        depth,
+      });
+    }
     if (state.needNumber || isWhiteMove(state.base, node.ply)) {
       tokens.push({ kind: 'number', text: numberLabel(state.base, node.ply) });
     }
     tokens.push({ kind: 'move', nodeId: node.id, san: node.san ?? '', ply: node.ply, depth });
+    
+    if (node.comment) {
+      tokens.push({
+        kind: 'comment',
+        nodeId: node.id,
+        text: node.comment,
+        placement: 'after',
+        depth,
+      });
+    }
     state.needNumber = false;
 
     

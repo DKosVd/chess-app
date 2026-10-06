@@ -1,4 +1,5 @@
 import {
+  Fragment,
   memo,
   useCallback,
   useEffect,
@@ -23,7 +24,7 @@ import type { MoveQualityBand } from '@/lib/move-quality';
 import type { MoveListToken } from '@/lib/move-tree';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
-import { moveRows, type MoveRow, type MoveRowStep } from './move-rows';
+import { moveRows, type MoveRow, type MoveRowNote, type MoveRowStep } from './move-rows';
 import { scrollTopForItem } from './move-list-scroll';
 
 
@@ -203,6 +204,19 @@ const Step = memo(StepButton, isSameMoveRow);
 
 
 const NUMBER_CELL = 'flex w-14 items-center justify-end gap-0.5 font-mono text-[13px] text-ink-3';
+
+
+function MoveNote({ note, depth }: { note: MoveRowNote; depth: number }) {
+  return (
+    <li
+      data-move-note=""
+      style={{ paddingInlineStart: depth * 16 }}
+      className="px-2 py-0.5 text-[13px] leading-snug break-words text-ink-2"
+    >
+      {note.text}
+    </li>
+  );
+}
 
 
 export interface MoveListProps {
@@ -392,29 +406,44 @@ export const MoveList = memo(function MoveList({
         
         const steps = [row.white, row.black].filter((step): step is MoveRowStep => Boolean(step));
         return (
-          <li
+          <Fragment
             key={`${row.depth}-${row.number}-${row.white?.nodeId ?? row.black?.nodeId ?? ''}`}
-            
-            style={{ paddingInlineStart: row.depth * 16 }}
-            className="grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1"
           >
-            <span className={NUMBER_CELL}>
-              {row.open ? <span aria-hidden>(</span> : null}
-              <span>{row.number}</span>
-            </span>
-            {steps.map((step, index) => (
+            
+            {row.notes
+              .filter((note) => note.placement === 'before')
+              .map((note) => (
+                <MoveNote key={`${note.nodeId}-before`} note={note} depth={row.depth} />
+              ))}
+            <li
               
-              
-              <span key={step.nodeId} className="flex min-w-0 items-center gap-0.5">
-                {cell(step)}
-                {row.close && index === steps.length - 1 ? (
-                  <span aria-hidden className="font-mono text-[13px] text-ink-3">
-                    )
-                  </span>
-                ) : null}
+              style={{ paddingInlineStart: row.depth * 16 }}
+              className="grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1"
+            >
+              <span className={NUMBER_CELL}>
+                {row.open ? <span aria-hidden>(</span> : null}
+                <span>{row.number}</span>
               </span>
-            ))}
-          </li>
+              {steps.map((step, index) => (
+                
+                
+                <span key={step.nodeId} className="flex min-w-0 items-center gap-0.5">
+                  {cell(step)}
+                  {row.close && index === steps.length - 1 ? (
+                    <span aria-hidden className="font-mono text-[13px] text-ink-3">
+                      )
+                    </span>
+                  ) : null}
+                </span>
+              ))}
+            </li>
+            
+            {row.notes
+              .filter((note) => note.placement === 'after')
+              .map((note) => (
+                <MoveNote key={`${note.nodeId}-after`} note={note} depth={row.depth} />
+              ))}
+          </Fragment>
         );
       })}
     </ol>

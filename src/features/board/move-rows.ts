@@ -6,6 +6,15 @@ import type { MoveListToken } from '@/lib/move-tree';
 export type MoveRowStep = Extract<MoveListToken, { kind: 'move' }>;
 
 
+export interface MoveRowNote {
+  
+  nodeId: string;
+  text: string;
+  
+  placement: 'before' | 'after';
+}
+
+
 export interface MoveRow {
   
   number: string;
@@ -19,6 +28,8 @@ export interface MoveRow {
   open: boolean;
   
   close: boolean;
+  
+  notes: MoveRowNote[];
 }
 
 
@@ -31,6 +42,8 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
   
   let parenDepth = 0;
   let row: MoveRow | null = null;
+  
+  let pendingNotes: MoveRowNote[] = [];
 
   
   const currentRow = (depth: number): MoveRow => {
@@ -40,9 +53,11 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
       depth,
       open: openParen,
       close: false,
+      notes: pendingNotes,
     };
     pendingNumber = null;
     openParen = false;
+    pendingNotes = [];
     rows.push(row);
     return row;
   };
@@ -51,6 +66,19 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
   const activeRow = (): MoveRow | null => row;
 
   for (const token of tokens) {
+    if (token.kind === 'comment') {
+      const note: MoveRowNote = {
+        nodeId: token.nodeId,
+        text: token.text,
+        placement: token.placement,
+      };
+      
+      
+      const target = token.placement === 'after' ? activeRow() : null;
+      if (target) target.notes.push(note);
+      else pendingNotes.push(note);
+      continue;
+    }
     if (token.kind === 'open') {
       parenDepth += 1;
       openParen = true;

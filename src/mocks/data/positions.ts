@@ -169,9 +169,15 @@ const DEMO: PositionSeed[] = [
   },
 ];
 
-export const DEMO_POSITIONS: Position[] = DEMO.map(({ solution, ...position }) => ({
-  ...position,
-  pgn: pgnFromSans(position.fen, seedLine(solution)),
-}));
+
+const DEMO_COMMENT = 'Ферзь подходит с шахом вплотную: взятие невозможно — поле держит король.';
+
+export const DEMO_POSITIONS: Position[] = DEMO.map(({ solution, ...position }, index) => {
+  const pgn = pgnFromSans(position.fen, seedLine(solution));
+  return {
+    ...position,
+    pgn: index === 0 ? `${pgn} {${DEMO_COMMENT}}` : pgn,
+  };
+});
 
 export const DEMO_POSITION_IDS = DEMO_POSITIONS.map((p) => p.id);

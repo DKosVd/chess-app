@@ -24,9 +24,12 @@ function analysisRows(pgn: string): MoveRow[] {
 
 
 function asText(rows: MoveRow[]): string[] {
-  return rows.map((row) => {
+  return rows.flatMap((row) => {
     const moves = [row.white?.san, row.black?.san].filter(Boolean).join(' ');
-    return `${row.open ? '(' : ''}${row.number} ${moves}${row.close ? ')' : ''}`.trim();
+    const line = `${row.open ? '(' : ''}${row.number} ${moves}${row.close ? ')' : ''}`.trim();
+    
+    
+    return [line, ...row.notes.map((note) => `${note.placement}: ${note.text}`)];
   });
 }
 
@@ -37,6 +40,8 @@ describe('Список ходов просмотра', () => {
       '1. e4 e5 2. Nf3 (2. Bc4 Nc6) Nc6',
       '1. e4 (1. d4 d5 2. c4 e6) 1... e5 2. Nf3',
       '[FEN "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"]\n1... Nc6 2. Nf3',
+      
+      '{ разбор } 1. e4 { захват центра } e5 2. Nf3 { развиваемся } (2. Bc4 { итальянец })',
     ];
 
     for (const pgn of lines) {

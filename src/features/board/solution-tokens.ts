@@ -21,6 +21,16 @@ export function solutionTokens(tree: SolutionTree, startFen: string): MoveListTo
     let currentPly = ply;
     let siblings = level;
     while (node) {
+      
+      if (node.beforeComment) {
+        tokens.push({
+          kind: 'comment',
+          nodeId: node.id,
+          text: node.beforeComment,
+          placement: 'before',
+          depth,
+        });
+      }
       if (needNumber || isWhiteMovePly(startFen, currentPly)) {
         tokens.push({ kind: 'number', text: moveNumberLabel(startFen, currentPly) });
       }
@@ -31,6 +41,16 @@ export function solutionTokens(tree: SolutionTree, startFen: string): MoveListTo
         ply: currentPly,
         depth,
       });
+      
+      if (node.comment) {
+        tokens.push({
+          kind: 'comment',
+          nodeId: node.id,
+          text: node.comment,
+          placement: 'after',
+          depth,
+        });
+      }
       needNumber = false;
 
       for (const alternative of siblings.slice(1)) {
