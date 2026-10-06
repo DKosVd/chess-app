@@ -71,6 +71,9 @@ function TreeViewerBody({
           orientation={flip.flipped ? 'black' : 'white'}
           look={look}
           showNotation={prefs.showNotation}
+          
+          arrows={state.arrows}
+          squareStyles={state.squareStyles}
         />
       }
       panel={

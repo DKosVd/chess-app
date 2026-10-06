@@ -18,6 +18,8 @@ import {
   readOrientationParam,
   type AnalysisInitial,
 } from './constants';
+import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
+import type { CSSProperties } from 'react';
 import { useAnalysisArrows } from './use-analysis-arrows';
 import { useAnalysisEngine, type AnalysisEngine } from './use-analysis-engine';
 import { useAnalysisGame, type AnalysisGame } from './use-analysis-game';
@@ -35,6 +37,8 @@ export interface AnalysisBoardView {
   showNotation: boolean;
   
   arrows: BoardArrow[];
+  
+  squareStyles: Record<string, CSSProperties>;
   
   arrowsOn: boolean;
   
@@ -126,6 +130,17 @@ export function useAnalysisScreen(): AnalysisScreen {
   
   
   const arrows = engine.settings.showArrows ? lineArrows : NO_ARROWS;
+  
+  const markup = tree.nodes.get(game.currentId)?.markup;
+  
+  
+  const boardArrows = useMemo(() => [...arrows, ...markupArrows(markup)], [arrows, markup]);
+  
+  
+  const boardSquareStyles = useMemo(
+    () => ({ ...game.input.squareStyles, ...markupSquareStyles(markup) }),
+    [game.input.squareStyles, markup],
+  );
   const quality = useAnalysisMoveQuality(nodes, engine.policy);
   useHistoryKeyboard(game);
 
@@ -136,7 +151,8 @@ export function useAnalysisScreen(): AnalysisScreen {
         : prefs.boardOrientation,
       look,
       showNotation: prefs.showNotation,
-      arrows,
+      arrows: boardArrows,
+      squareStyles: boardSquareStyles,
       arrowsOn: engine.settings.showArrows,
       flip,
     },

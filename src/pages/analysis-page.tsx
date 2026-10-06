@@ -59,7 +59,9 @@ function AnalysisBody({ header }: { header: ReactNode }) {
               look={board.look}
               showNotation={board.showNotation}
               arrows={board.arrows}
-              squareStyles={game.input.squareStyles}
+              
+              
+              squareStyles={board.squareStyles}
               onPieceDrop={game.input.makeDrop}
               onSquareClick={game.input.selectSquare}
               promotion={game.input.pendingPromotion}

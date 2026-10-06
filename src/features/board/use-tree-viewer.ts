@@ -1,7 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import { play } from '@/features/board/chess-utils';
+import type { CSSProperties } from 'react';
+import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
 import { lastMoveOfUci, type LastMove } from '@/features/board/move-targets';
+import type { BoardArrow } from '@/features/board/interactive-board';
 import { solutionTokens } from '@/features/board/solution-tokens';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import type { MoveListToken } from '@/lib/move-tree';
@@ -29,6 +32,10 @@ export interface TreeViewerState {
   toNext: () => void;
   
   toEnd: () => void;
+  
+  arrows: BoardArrow[];
+  
+  squareStyles: Record<string, CSSProperties>;
 }
 
 
@@ -151,6 +158,11 @@ export function useTreeViewer(
     toEnd: active ? toEnd : noop,
   });
 
+  
+  const markup = currentNode?.markup;
+  const arrows = useMemo(() => markupArrows(markup), [markup]);
+  const squareStyles = useMemo(() => markupSquareStyles(markup), [markup]);
+
   return {
     fen,
     tokens,
@@ -163,5 +175,7 @@ export function useTreeViewer(
     reset,
     toNext,
     toEnd,
+    arrows,
+    squareStyles,
   };
 }
