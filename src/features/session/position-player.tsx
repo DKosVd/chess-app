@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Lightbulb, MoveUpRight } from 'lucide-react';
+import { ArrowRight, Lightbulb, MoveUpRight, Type } from 'lucide-react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { AreaLoader } from '@/components/ui/loader';
@@ -18,7 +18,7 @@ import { usePosition } from '@/features/session/use-position';
 import { usePositionSolve } from '@/features/session/use-position-solve';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { SolvedAttempt } from '@/features/session/position-solver';
-import { VideoPlayer } from '@/features/video/video-player';
+import { VideoBlock } from '@/features/video/video-block';
 import { videoSourceOf } from '@/features/video/video-source';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
@@ -43,8 +43,6 @@ export function PositionHeader({
   index: number;
   total: number;
 }) {
-  const meta = positionMeta(position);
-
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -55,7 +53,6 @@ export function PositionHeader({
           {index + 1} / {total}
         </span>
       </div>
-      {meta ? <p className="text-[13px] text-ink-3">{meta}</p> : null}
       {position.questionDescription && (
         <p className="mt-1 max-w-[68ch] text-sm text-ink-2">{position.questionDescription}</p>
       )}
@@ -148,6 +145,8 @@ export function PositionBoardBody({
       allowEngine={allowEngine}
       enginePanel={enginePanel}
       warnAlternatives={warnAlternatives}
+      
+      wordsHint={positionMeta(position)}
       send={send}
       exit={exit}
       onRevealNext={onRevealNext}
@@ -156,7 +155,7 @@ export function PositionBoardBody({
       panelExtra={panelExtra}
       
       video={
-        <VideoPlayer
+        <VideoBlock
           source={videoSourceOf(position)}
           title={STR.video.titles.position}
           onRefresh={mediaRefresh}
@@ -185,6 +184,7 @@ export function SolutionBoardBody({
   mateWins = false,
   submitOnSolve = false,
   warnAlternatives = false,
+  wordsHint,
   enginePanel,
   send,
   exit,
@@ -206,6 +206,8 @@ export function SolutionBoardBody({
   submitOnSolve?: boolean;
   
   warnAlternatives?: boolean;
+  
+  wordsHint?: string;
   
   enginePanel?: (view: {
     fen: string;
@@ -244,6 +246,8 @@ export function SolutionBoardBody({
     pickPromotion,
     cancelPromotion,
     hintPiece,
+    hintWords,
+    wordsShown,
     hintMove,
     skip,
     squareStyles,
@@ -348,71 +352,8 @@ export function SolutionBoardBody({
         ) : (
           <>
             
-            {enginePanel && solved
-              ? enginePanel({
-                  fen: history.fen,
-                  turn: turnOf(history.fen),
-                  onArrows: setEngineArrows,
-                })
-              : null}
-            <GameHistoryNav
-              canPrev={history.canPrev}
-              canNext={history.canNext}
-              onStart={history.toStart}
-              onPrev={history.toPrev}
-              onNext={history.toNext}
-              onEnd={history.toEnd}
-            />
-            <MoveList
-              tokens={history.tokens}
-              currentId={history.currentId}
-              onJump={history.jumpTo}
-              empty={STR.session.historyEmpty}
-            />
-
-            {history.viewing ? (
-              <p role="status" className="text-[13px] text-hint-text">
-                {STR.session.historyViewing}
-              </p>
-            ) : !pending ? (
-              <>
-                
-                {feedback === 'wrong' && (
-                  <p
-                    role="alert"
-                    className="rounded-md border border-miss-edge bg-miss-soft px-3 py-2 text-sm font-medium text-miss-text"
-                  >
-                    {STR.session.wrongText}
-                  </p>
-                )}
-                
-                {feedback === 'alternative' && (
-                  <p
-                    role="alert"
-                    className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-sm font-medium text-hint-text"
-                  >
-                    {STR.session.alternativeText}
-                  </p>
-                )}
-                
-                <div className="flex flex-col gap-2 border-t border-border pt-3">
-                  <p className="text-[13px] font-medium text-ink-3">{STR.session.hintsTitle}</p>
-                  <Button variant="outline" onClick={hintPiece}>
-                    <Lightbulb aria-hidden="true" />
-                    {STR.session.hintPiece}
-                  </Button>
-                  <Button variant="outline" onClick={hintMove}>
-                    <MoveUpRight aria-hidden="true" />
-                    {STR.session.hintMove}
-                  </Button>
-                  
-                  <HintNotice text={hintUsed ? hintNotice : undefined} />
-                </div>
-                
-                {revealNotice ? <p className="text-[13px] text-ink-2">{revealNotice}</p> : null}
-                <TaskActions onSkip={skip} onReveal={reveal} />
-              </>
-            ) : solved ? (
+            
+            {solved ? (
               <>
                 <p
                   className={cn(
@@ -472,7 +413,88 @@ export function SolutionBoardBody({
                 
                 {video}
               </>
-            ) : (
+            ) : null}
+
+            
+            {enginePanel && solved
+              ? enginePanel({
+                  fen: history.fen,
+                  turn: turnOf(history.fen),
+                  onArrows: setEngineArrows,
+                })
+              : null}
+            <MoveList
+              tokens={history.tokens}
+              currentId={history.currentId}
+              onJump={history.jumpTo}
+              empty={STR.session.historyEmpty}
+            />
+            
+            <GameHistoryNav
+              canPrev={history.canPrev}
+              canNext={history.canNext}
+              onStart={history.toStart}
+              onPrev={history.toPrev}
+              onNext={history.toNext}
+              onEnd={history.toEnd}
+            />
+
+            {history.viewing ? (
+              <p role="status" className="text-[13px] text-hint-text">
+                {STR.session.historyViewing}
+              </p>
+            ) : !pending ? (
+              <>
+                
+                {feedback === 'wrong' && (
+                  <p
+                    role="alert"
+                    className="rounded-md border border-miss-edge bg-miss-soft px-3 py-2 text-sm font-medium text-miss-text"
+                  >
+                    {STR.session.wrongText}
+                  </p>
+                )}
+                
+                {feedback === 'alternative' && (
+                  <p
+                    role="alert"
+                    className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-sm font-medium text-hint-text"
+                  >
+                    {STR.session.alternativeText}
+                  </p>
+                )}
+                
+                <div className="flex flex-col gap-2 border-t border-border pt-3">
+                  <p className="text-[13px] font-medium text-ink-3">{STR.session.hintsTitle}</p>
+                  
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={hintPiece} className="flex-1">
+                      <Lightbulb aria-hidden="true" />
+                      {STR.session.hintHighlight}
+                    </Button>
+                    {wordsHint ? (
+                      <Button variant="outline" onClick={hintWords} className="flex-1">
+                        <Type aria-hidden="true" />
+                        {STR.session.hintWords}
+                      </Button>
+                    ) : null}
+                  </div>
+                  
+                  {wordsShown && wordsHint ? <HintNotice text={wordsHint} /> : null}
+                  <Button variant="outline" onClick={hintMove}>
+                    <MoveUpRight aria-hidden="true" />
+                    {STR.session.hintMove}
+                  </Button>
+                  
+                  <HintNotice text={hintUsed ? hintNotice : undefined} />
+                </div>
+                
+                {revealNotice ? <p className="text-[13px] text-ink-2">{revealNotice}</p> : null}
+                <TaskActions onSkip={skip} onReveal={reveal} />
+              </>
+            ) : solved ? null : (
+              
+              
               <p
                 className={cn(
                   'rounded-md border border-border bg-surface-2 px-3 py-2 text-sm font-medium text-ink-2',

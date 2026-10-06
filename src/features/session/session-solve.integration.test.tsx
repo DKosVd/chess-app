@@ -98,6 +98,18 @@ describe('Сессия: решение позиций', () => {
     expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
   });
 
+  it('решённая задача не показывает «Пропущено»: вердикт стоит сверху и закрывает фазу', async () => {
+    
+    await startSession();
+
+    
+    await solveMate();
+
+    
+    expect(await screen.findByText(STR.session.solvedText)).toBeInTheDocument();
+    expect(screen.queryByText(STR.session.skippedText)).not.toBeInTheDocument();
+  });
+
   it('перемотка показывает пройденное, хода не принимает, «в конец» возвращает к решению', async () => {
     
     await startSession();
@@ -177,7 +189,7 @@ describe('Сессия: решение позиций', () => {
 
     
     await screen.findByText(FIRST_POSITION);
-    await user.click(screen.getByRole('button', { name: STR.session.hintPiece }));
+    await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));
     await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
     await playMoveAndWait('f7', 'g7');
     await screen.findByText(SOLVED);
@@ -356,16 +368,23 @@ describe('Сессия: решение позиций', () => {
     expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
   });
 
-  it('после решения показывает видео разбора: ссылка пришла в карточке позиции', async () => {
+  it('после решения показывает видео разбора: превью открывает плеер в модальном окне', async () => {
     
-    await startSession();
+    const user = await startSession();
 
     
     await solveMate();
 
     
     expect(await screen.findByText(STR.video.titles.position)).toBeInTheDocument();
+    expect(videoSrcs()).toEqual([]);
+
     
+    await user.click(screen.getByRole('button', { name: STR.video.watch }));
+
+    
+    
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(videoSrcs()).toEqual([DEMO_VIDEO_URL]);
   });
 });

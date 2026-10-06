@@ -260,6 +260,39 @@ describe('Сессия: решение по дереву', () => {
     expect(onFinish).not.toHaveBeenCalled();
   });
 
+  it('подсказка словами помечает итог, но клеток не красит', () => {
+    
+    const { result } = solverOf();
+
+    
+    act(() => {
+      result.current.hintWords();
+    });
+
+    
+    expect(result.current.hintUsed).toBe(true);
+    expect(result.current.wordsShown).toBe(true);
+    expect(result.current.pieceHint).toEqual([]);
+    expect(result.current.moveHint).toBeNull();
+  });
+
+  it('после завершения подсказка словами не берётся', () => {
+    
+    const { result } = solverOf();
+    act(() => {
+      result.current.skip();
+    });
+
+    
+    act(() => {
+      result.current.hintWords();
+    });
+
+    
+    expect(result.current.wordsShown).toBe(false);
+    expect(result.current.hintUsed).toBe(false);
+  });
+
   it('пропуск завершает позицию ровно один раз', () => {
     
     const { result, onFinish } = solverOf();

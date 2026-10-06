@@ -61,7 +61,7 @@ async function renderBoard(position: Position): Promise<void> {
 
   renderBoardOnly(position);
   
-  await screen.findByRole('button', { name: STR.session.hintPiece });
+  await screen.findByRole('button', { name: STR.session.hintHighlight });
 }
 
 describe('Ориентация доски в решении', () => {

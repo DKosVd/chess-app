@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Position } from '@/api/session';
 import type { BoardArrow } from '@/features/board/interactive-board';
@@ -66,6 +67,19 @@ function renderBoard(enginePanel?: EnginePanel): void {
 }
 
 describe('Задачи дня: альтернатива на доске', () => {
+  it('подсказка словами показывает тему задачи — из шапки её убрали', async () => {
+    
+    const user = userEvent.setup();
+    renderBoard();
+    expect(screen.queryByText(POSITION.topic)).not.toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.hintWords }));
+
+    
+    expect(await screen.findByText(POSITION.topic)).toBeInTheDocument();
+  });
+
   it('ход в альтернативу объявлен оранжевым, а не ошибкой', async () => {
     
     renderBoard();

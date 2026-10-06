@@ -422,7 +422,7 @@ describe('Пазлы: страница прогона', () => {
     expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
 
     
-    await user.click(screen.getByRole('button', { name: STR.session.hintPiece }));
+    await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));
     expect(await screen.findByText(STR.puzzles.hintNotice)).toBeInTheDocument();
     await playMoveAndWait('f7', 'g7');
     expect(await screen.findByText(SOLVED)).toBeInTheDocument();

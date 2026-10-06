@@ -79,6 +79,8 @@ export function usePositionSolver(
   const [moveHint, setMoveHint] = useState<string | null>(null);
   
   const [hintUsed, setHintUsed] = useState(false);
+  
+  const [wordsShown, setWordsShown] = useState(false);
 
   const childrenRef = useRef<SolutionNode[]>(line.tree.rootChildren);
   const pathRef = useRef<string[]>([]);
@@ -248,6 +250,14 @@ export function usePositionSolver(
     if (uci) setMoveHint(uci);
   }, []);
 
+  
+  const hintWords = useCallback(() => {
+    if (finishedRef.current) return;
+    pieceHintRef.current = true;
+    setHintUsed(true);
+    setWordsShown(true);
+  }, []);
+
   const skip = useCallback(() => {
     input.clearSelection();
     finish('SKIPPED');
@@ -287,6 +297,8 @@ export function usePositionSolver(
     moveHint,
     
     hintUsed,
+    
+    wordsShown,
     moveHistory,
     selectedFrom: input.selectedFrom,
     squareStyles,
@@ -298,6 +310,7 @@ export function usePositionSolver(
     pickPromotion: input.promote,
     cancelPromotion: input.cancelPromotion,
     hintPiece,
+    hintWords,
     hintMove,
     skip,
   };
