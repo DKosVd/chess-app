@@ -22,6 +22,45 @@ function history(liveFen = afterE5, moves = MOVES) {
   return renderHook(() => usePlayedHistory(START_FEN, liveFen, moves));
 }
 
+describe('Комментарии линии в списке сыгранного', () => {
+  it('текст хода и текст позиции до него едут в список по UCI', () => {
+    
+    const notes = new Map([
+      ['e2e4', { comment: 'захват центра' }],
+      ['e7e5', { beforeComment: 'симметрия' }],
+    ]);
+
+    
+    const { result } = renderHook(() =>
+      usePlayedHistory(START_FEN, afterE5, MOVES, undefined, notes),
+    );
+    const comments = result.current.tokens.filter((token) => token.kind === 'comment');
+
+    
+    expect(comments.map((note) => [note.nodeId, note.text, note.placement])).toEqual([
+      ['ply:1', 'захват центра', 'after'],
+      ['ply:2', 'симметрия', 'before'],
+    ]);
+  });
+
+  it('история короче линии: текст остаётся у сыгранного хода, чужих заметок нет', () => {
+    
+    const notes = new Map([
+      ['e2e4', { comment: 'захват центра' }],
+      ['e7e5', { comment: 'симметрия' }],
+    ]);
+
+    
+    const { result } = renderHook(() =>
+      usePlayedHistory(START_FEN, afterE4, [MOVES[0]!], undefined, notes),
+    );
+    const comments = result.current.tokens.filter((token) => token.kind === 'comment');
+
+    
+    expect(comments.map((note) => note.text)).toEqual(['захват центра']);
+  });
+});
+
 describe('Перемотка по сыгранному', () => {
   it('на живой позиции показывает решение: ход назад доступен, вперёд — нет', () => {
     const { result } = history();

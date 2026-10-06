@@ -13,16 +13,46 @@ export function plyOfStepId(id: string): number {
 }
 
 
-export function sequenceTokens(startFen: string, sans: readonly string[]): MoveListToken[] {
+export interface SequenceNote {
+  comment?: string | null;
+  beforeComment?: string | null;
+}
+
+
+export function sequenceTokens(
+  startFen: string,
+  sans: readonly string[],
+  notes?: readonly (SequenceNote | undefined)[],
+): MoveListToken[] {
   const tokens: MoveListToken[] = [];
   sans.forEach((san, index) => {
     const ply = index + 1;
+    const note = notes?.[index];
+    
+    if (note?.beforeComment) {
+      tokens.push({
+        kind: 'comment',
+        nodeId: historyStepId(ply),
+        text: note.beforeComment,
+        placement: 'before',
+        depth: 0,
+      });
+    }
     
     
     if (index === 0 || isWhiteMovePly(startFen, ply)) {
       tokens.push({ kind: 'number', text: moveNumberLabel(startFen, ply) });
     }
     tokens.push({ kind: 'move', nodeId: historyStepId(ply), san, ply, depth: 0 });
+    if (note?.comment) {
+      tokens.push({
+        kind: 'comment',
+        nodeId: historyStepId(ply),
+        text: note.comment,
+        placement: 'after',
+        depth: 0,
+      });
+    }
   });
   return tokens;
 }

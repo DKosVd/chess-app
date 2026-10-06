@@ -4,7 +4,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { SessionAttempt } from '@/api/session';
-import { DEMO_POSITIONS } from '@/mocks/data/positions';
+import { DEMO_POSITION_COMMENT, DEMO_POSITIONS } from '@/mocks/data/positions';
 import { getDailyPlan, recordPlanAttempt } from '@/mocks/state/plan';
 import { longDate } from '@/lib/format-date';
 import { ROUTES } from '@/routes';
@@ -233,6 +233,35 @@ describe('Тема дня: список задач', () => {
 });
 
 describe('Тема дня: прогон нерешённых', () => {
+  it('после решения показывает комментарий PGN рядом с ходом и включает движок сверху', async () => {
+    
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+
+    
+    expect(screen.queryByText(DEMO_POSITION_COMMENT)).not.toBeInTheDocument();
+    expect(screen.queryByText(STR.session.engineToggle)).not.toBeInTheDocument();
+
+    
+    await playMoveAndWait('f7', 'g7');
+    await screen.findByText(STR.session.solvedText);
+
+    
+    const note = await screen.findByText(DEMO_POSITION_COMMENT);
+    expect(note).toHaveAttribute('data-move-note');
+
+    
+    const engineToggle = screen.getByText(STR.session.engineToggle);
+    const list = document.querySelector('[data-play-panel]');
+    expect(list).not.toBeNull();
+    expect(list?.contains(engineToggle)).toBe(true);
+    
+    expect(
+      engineToggle.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('«Начать» идёт по задачам подряд: попытка уходит, статус обновляется', async () => {
     
     const attempts = captureAttempt();

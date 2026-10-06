@@ -8,7 +8,7 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { viewTreeFromSolution, type SolutionLine } from '@/features/board/solution';
+import { lineNotes, viewTreeFromSolution, type SolutionLine } from '@/features/board/solution';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
@@ -93,6 +93,7 @@ export function PositionBoardBody({
   position,
   onAttempt,
   allowEngine = true,
+  engineTop = false,
   send,
   exit,
   onRevealNext,
@@ -106,6 +107,8 @@ export function PositionBoardBody({
   position: Position;
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
+  
+  engineTop?: boolean;
   
   send?: BoardSendState;
   
@@ -133,6 +136,7 @@ export function PositionBoardBody({
       line={line}
       onAttempt={onAttempt}
       allowEngine={allowEngine}
+      engineTop={engineTop}
       send={send}
       exit={exit}
       onRevealNext={onRevealNext}
@@ -169,6 +173,7 @@ export function SolutionBoardBody({
   allowEngine = true,
   mateWins = false,
   submitOnSolve = false,
+  engineTop = false,
   send,
   exit,
   onRevealNext,
@@ -187,6 +192,8 @@ export function SolutionBoardBody({
   mateWins?: boolean;
   
   submitOnSolve?: boolean;
+  
+  engineTop?: boolean;
   send?: BoardSendState;
   
   exit: TaskExit;
@@ -239,7 +246,10 @@ export function SolutionBoardBody({
   const flip = useBoardFlip();
   
   
-  const history = usePlayedHistory(line.fen, fen, moveHistory, line.prefix);
+  
+  
+  const notes = useMemo(() => lineNotes(line), [line]);
+  const history = usePlayedHistory(line.fen, fen, moveHistory, line.prefix, notes);
   
   
   
@@ -310,6 +320,18 @@ export function SolutionBoardBody({
           />
         ) : (
           <>
+            
+            {engineTop && allowEngine && solved ? (
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
+                <input
+                  type="checkbox"
+                  checked={engineOn}
+                  onChange={toggleEngine}
+                  className="size-4 accent-accent"
+                />
+                {STR.session.engineToggle}
+              </label>
+            ) : null}
             <GameHistoryNav
               canPrev={history.canPrev}
               canNext={history.canNext}
@@ -383,7 +405,7 @@ export function SolutionBoardBody({
                   )
                 ) : submitOnSolve ? null : (
                   <>
-                    {allowEngine ? (
+                    {allowEngine && !engineTop ? (
                       <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
                         <input
                           type="checkbox"

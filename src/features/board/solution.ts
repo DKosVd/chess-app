@@ -33,7 +33,7 @@ export interface SolutionPrefix {
   
   startFen: string;
   
-  moves: { san: string; color: Side; uci: string }[];
+  moves: { san: string; color: Side; uci: string; comment?: string; beforeComment?: string }[];
 }
 
 
@@ -180,9 +180,13 @@ export function solutionFromPgn(
   if (cut > 0) {
     line.prefix = {
       startFen: parsed.value.startFen,
-      moves: plies
-        .slice(0, cut)
-        .map((ply) => ({ san: ply.san, color: turnOf(ply.before), uci: ply.uci })),
+      moves: plies.slice(0, cut).map((ply) => ({
+        san: ply.san,
+        color: turnOf(ply.before),
+        uci: ply.uci,
+        ...(ply.comment ? { comment: ply.comment } : {}),
+        ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
+      })),
     };
   }
   return line;
@@ -209,6 +213,38 @@ export function solutionFromCard(source: TaskLineSource, sideToMove?: Side): Sol
   if (pgn) return solutionFromPgn(pgn, sideToMove, source.fen);
   const moves = source.moves?.trim();
   return moves ? solutionFromUci(source.fen, moves, sideToMove) : null;
+}
+
+
+export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
+  const notes = new Map<string, SolutionNote>();
+
+  
+  const put = (uci: string, note: SolutionNote): void => {
+    if (note.comment || note.beforeComment) notes.set(uci, note);
+  };
+
+  for (const move of line.prefix?.moves ?? []) {
+    put(move.uci, { comment: move.comment, beforeComment: move.beforeComment });
+  }
+
+  const walk = (nodes: readonly SolutionNode[]): void => {
+    for (const node of nodes) {
+      put(node.uciMove, { comment: node.comment, beforeComment: node.beforeComment });
+      
+      if (node.replyUci) put(node.replyUci, { comment: node.replyComment });
+      walk(node.children ?? []);
+    }
+  };
+  walk(line.tree.rootChildren);
+
+  return notes;
+}
+
+
+export interface SolutionNote {
+  comment?: string | null;
+  beforeComment?: string | null;
 }
 
 

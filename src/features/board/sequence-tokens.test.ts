@@ -27,6 +27,33 @@ describe('Токены линейной истории', () => {
     expect(rowsText(['Nc6', 'Nf3'], blackFirst)).toEqual(['1... Nc6', '2. Nf3']);
   });
 
+  it('комментарий линии встаёт заметкой рядом со своим ходом', () => {
+    
+    const tokens = sequenceTokens(
+      START_FEN,
+      ['e4', 'e5'],
+      [{ comment: 'захват центра' }, { beforeComment: 'симметрия', comment: 'и равенство' }],
+    );
+    const notes = tokens.filter((token) => token.kind === 'comment');
+
+    
+    expect(notes.map((note) => [note.text, note.placement])).toEqual([
+      ['захват центра', 'after'],
+      ['симметрия', 'before'],
+      ['и равенство', 'after'],
+    ]);
+    
+    const firstMove = tokens.findIndex((token) => token.kind === 'move');
+    expect(tokens[firstMove]?.kind).toBe('move');
+    expect(tokens[firstMove + 1]?.kind).toBe('comment');
+    expect(notes[0]?.nodeId).toBe(historyStepId(1));
+    expect(notes[1]?.nodeId).toBe(historyStepId(2));
+  });
+
+  it('без заметок список остаётся прежним: комментарии не выдумываются', () => {
+    expect(sequenceTokens(START_FEN, ['e4']).some((token) => token.kind === 'comment')).toBe(false);
+  });
+
   it('id шага обратимо связывает список с полуходом истории', () => {
     expect(historyStepId(3)).toBe('ply:3');
     expect(plyOfStepId('ply:3')).toBe(3);

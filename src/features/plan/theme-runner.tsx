@@ -39,6 +39,8 @@ export function ThemeRunner({
       onAttempt={onAttempt}
       onRevealNext={onAdvance}
       
+      engineTop
+      
       exit={{
         label: STR.daily.backToTasks,
         onExit,

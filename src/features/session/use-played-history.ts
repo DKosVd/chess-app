@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { play } from '@/features/board/chess-utils';
 import { lastMoveOf, type LastMove } from '@/features/board/move-targets';
 import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
-import type { SolutionPrefix } from '@/features/board/solution';
+import type { SolutionNote, SolutionPrefix } from '@/features/board/solution';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
 import type { MoveListToken } from '@/lib/move-tree';
 import type { MoveRecord } from './position-solver';
@@ -49,6 +49,8 @@ export function usePlayedHistory(
   moves: readonly MoveRecord[],
   
   prefix?: SolutionPrefix,
+  
+  notes?: ReadonlyMap<string, SolutionNote>,
 ): PlayedHistory {
   
   const [viewPly, setViewPly] = useState<number | null>(null);
@@ -70,8 +72,11 @@ export function usePlayedHistory(
       sequenceTokens(
         from,
         all.map((move) => move.san),
+        
+        
+        notes ? all.map((move) => notes.get(move.uci)) : undefined,
       ),
-    [from, all],
+    [from, all, notes],
   );
   const fen = useMemo(
     () => (ply === null ? liveFen : fenAfter(from, all, ply)),

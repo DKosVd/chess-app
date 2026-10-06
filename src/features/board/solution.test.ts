@@ -7,6 +7,7 @@ import {
   solutionFromCard,
   solutionFromPgn,
   solutionFromUci,
+  lineNotes,
   viewTreeFromPgn,
   viewTreeFromSolution,
   type SolutionLine,
@@ -491,5 +492,59 @@ describe('Комментарии PGN в линии решения', () => {
     const nodes = nodesOf(view);
     expect(nodes.map((node) => node.san)).toEqual(['e4', 'e5']);
     expect(nodes.map((node) => node.comment)).toEqual(['захват центра', 'симметрия']);
+  });
+});
+
+describe('Комментарии линии по UCI (lineNotes)', () => {
+  
+  const TASK_FEN = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+
+  it('текст хода партии, решения и ответа соперника попадает в карту по UCI', () => {
+    
+    const line = lineOf(
+      solutionFromPgn(
+        '{ шапка партии } 1. e4 { захват центра } e5 2. Nf3 { развиваемся } Nc6 { ответ на развитие }',
+        'w',
+        TASK_FEN,
+      ),
+    );
+
+    
+    const notes = lineNotes(line);
+
+    
+    expect(notes.get('e2e4')?.beforeComment).toBe('шапка партии');
+    
+    expect(notes.get('e2e4')?.comment).toBe('захват центра');
+    expect(notes.get('g1f3')?.comment).toBe('развиваемся');
+    expect(notes.get('b8c6')?.comment).toBe('ответ на развитие');
+    
+    expect(notes.has('e7e5')).toBe(false);
+  });
+
+  it('текст «до хода» в префиксе и узел без детей — карта не теряет текст', () => {
+    
+    const line: SolutionLine = {
+      fen: TASK_FEN,
+      tree: {
+        rootChildren: [{ id: 'n1', uciMove: 'g1f3', san: 'Nf3', beforeComment: 'перед ходом' }],
+      },
+      prefix: {
+        startFen: DEFAULT_POSITION,
+        moves: [{ san: 'e4', color: 'w', uci: 'e2e4', beforeComment: 'шапка партии' }],
+      },
+    };
+
+    
+    const notes = lineNotes(line);
+
+    
+    expect(notes.get('e2e4')?.beforeComment).toBe('шапка партии');
+    expect(notes.get('g1f3')?.beforeComment).toBe('перед ходом');
+  });
+
+  it('линия без комментариев даёт пустую карту, а не записи с пустым текстом', () => {
+    const line = lineOf(solutionFromPgn('1. e4 e5 2. Nf3'));
+    expect(lineNotes(line).size).toBe(0);
   });
 });
