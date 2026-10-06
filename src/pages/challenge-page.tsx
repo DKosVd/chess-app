@@ -219,13 +219,13 @@ function ReadyPanel({
 
 
 function PuzzleMeta({
-  puzzle,
   index,
   total,
   date,
 }: {
-  puzzle: LichessPuzzleCard;
+  
   index: number;
+  
   total: number;
   
   date?: string;
@@ -234,17 +234,7 @@ function PuzzleMeta({
     <div className="flex flex-col gap-1.5">
       <ChallengeHeader compact date={date} />
       <p className="text-[13px] text-ink-3">
-        {index + 1} {STR.challenge.puzzleOf} {total}
-        <span aria-hidden="true"> · </span>
-        {STR.challenge.puzzleIdLabel}{' '}
-        <span className="font-mono text-ink-2">{puzzle.puzzleId}</span>
-        {typeof puzzle.rating === 'number' && (
-          <>
-            <span aria-hidden="true"> · </span>
-            {STR.challenge.puzzleRatingLabel}{' '}
-            <span className="figure text-ink-2">{puzzle.rating}</span>
-          </>
-        )}
+        {STR.challenge.puzzle} {index + 1} {STR.challenge.puzzleOf} {total}
       </p>
     </div>
   );
@@ -327,7 +317,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   if (!line)
     return (
       <PositionNotice
-        header={<PuzzleMeta puzzle={puzzle} index={index} total={total} date={date} />}
+        header={<PuzzleMeta index={index} total={total} date={date} />}
         text={STR.common.noSolution}
       />
     );
@@ -335,7 +325,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   return (
     <ChallengePuzzleBoard
       line={line}
-      header={<PuzzleMeta puzzle={puzzle} index={index} total={total} date={date} />}
+      header={<PuzzleMeta index={index} total={total} date={date} />}
       index={index}
       total={total}
       correct={correct}

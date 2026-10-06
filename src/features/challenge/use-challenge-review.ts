@@ -10,8 +10,6 @@ export type ChallengeVerdict = 'correct' | 'wrong' | 'skipped';
 export interface ChallengeReviewRow {
   key: string;
   number: number;
-  
-  puzzleId: string;
   verdict: ChallengeVerdict;
   
   playedSan: string | null;
@@ -31,7 +29,6 @@ export function challengeReviewRows(results: ChallengePuzzleResult[]): Challenge
     return {
       key: `${entry.number}-${entry.puzzle.puzzleId}`,
       number: entry.number,
-      puzzleId: entry.puzzle.puzzleId,
       verdict: entry.result,
       playedSan: entry.playedSan,
       expectedSan: entry.expectedSan,

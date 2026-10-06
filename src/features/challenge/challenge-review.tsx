@@ -49,9 +49,6 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
             <span className="figure">
               {STR.challenge.puzzle} {row.number}
             </span>
-            <span aria-hidden="true">·</span>
-            <span>{STR.challenge.puzzleIdLabel}</span>
-            <span className="font-mono text-ink">{row.puzzleId}</span>
           </span>
           <span
             className={cn(

@@ -211,8 +211,6 @@ describe('Челлендж: прохождение', () => {
     expect(screen.getByRole('heading', { name: STR.challenge.reviewTitle })).toBeInTheDocument();
     expect(screen.getAllByText(STR.challenge.wrongLabel)).toHaveLength(CHALLENGE_MAX_ERRORS);
     expect(screen.getByText(`${STR.challenge.puzzle} 1`)).toBeInTheDocument();
-    
-    expect(screen.getByText('ciPYw')).toBeInTheDocument();
 
     
     
@@ -346,9 +344,11 @@ describe('Челлендж: прохождение', () => {
     await startRun();
 
     
-    const meta = screen.getByText(TWO_MATE_CARD.puzzleId).closest('p');
-    expect(meta).toHaveTextContent(`${STR.challenge.puzzleIdLabel} ${TWO_MATE_CARD.puzzleId}`);
-    expect(meta).toHaveTextContent(`${STR.challenge.puzzleRatingLabel} ${TWO_MATE_CARD.rating}`);
+    const meta = screen
+      .getByText(new RegExp(`^${STR.challenge.puzzle} 1 ${STR.challenge.puzzleOf} `))
+      .closest('p');
+    expect(meta).not.toHaveTextContent(TWO_MATE_CARD.puzzleId);
+    expect(meta).not.toHaveTextContent(String(TWO_MATE_CARD.rating));
 
     
     

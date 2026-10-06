@@ -558,8 +558,6 @@
     "reasonTime": "Время вышло.",
     "reasonEnd": "Пазлы закончились.",
     "puzzle": "Пазл",
-    "puzzleIdLabel": "код",
-    "puzzleRatingLabel": "рейтинг пазла",
     "reviewTitle": "Разбор сыгранных пазлов",
     "reviewHint": "Открой позицию в анализе: там свой ход и оценка движка.",
     "reviewYourMove": "ваш ход",

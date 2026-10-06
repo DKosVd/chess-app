@@ -45,7 +45,7 @@ describe('Строки разбора челленджа', () => {
     expect(rows[0]?.target).toEqual({ fen: START_FEN });
     expect(rows[0]?.target.fen).not.toBe(CARD.fen);
     
-    expect(rows[0]?.puzzleId).toBe(CARD.puzzleId);
+    expect(rows[0]?.number).toBe(1);
     expect(rows[0]?.verdict).toBe('wrong');
     expect(rows[0]?.playedSan).toBe('Ra8#');
     expect(rows[0]?.expectedSan).toBe('Ra8#');
