@@ -73,6 +73,16 @@ const EARLY_SPACES_AFTER_PAREN_RE = /\([ \t]+/g;
 const SPACES_BEFORE_PAREN_RE = /[ \t]+\)/g;
 
 
+const ESCAPED_QUOTE_RE = /\\"/g;
+
+const ESCAPED_NEWLINE_RE = /\\r\\n|\\n|\\r/g;
+
+
+export function unescapePgnText(text: string): string {
+  return text.replace(ESCAPED_QUOTE_RE, '"').replace(ESCAPED_NEWLINE_RE, '\n');
+}
+
+
 function splitHead(pgn: string): { head: string; movetext: string } {
   const lines = pgn.split(LINE_BREAK_RE);
   let index = 0;
@@ -315,7 +325,9 @@ function parseSequence(
 
 
 export function parsePgn(text: string): PgnParseResult {
-  const source = text.trim();
+  
+  
+  const source = unescapePgnText(text).trim();
   if (!source) return { ok: false, error: 'empty' };
 
   const games = splitPgnGames(source);

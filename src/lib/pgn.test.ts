@@ -225,6 +225,44 @@ describe('PGN: разбор', () => {
   });
 });
 
+describe('PGN: экранированный текст', () => {
+  
+  const ESCAPED =
+    '[Event \\"Выбор хода. Уровень 2\\"]\\n[White \\"MAKE A CHOICE 2\\"]\\n' +
+    '[Result \\"0-1\\"]\\n[SetUp \\"1\\"]\\n' +
+    '[FEN \\"8/5R2/6p1/3Bkn1p/7P/4P1r1/5K2/8 b - - 0 70\\"]\\n\\n' +
+    '70... Rxe3 $1 {. Правильный подход.} ({Конечно, не} 70... Kxd5 $2 71. Rxf5+ gxf5 72. Kxg3 Ke4 73. Kf2 $10) ' +
+    '71. Rxf5+ $6 {. Проигрывает форсированно.} (71. Bc6 Rd3 72. Ra7 Nxh4 $19) 71... gxf5 72. Kxe3 Kxd5 0-1';
+
+  it('кавычки `\\"` и литеральные `\\n` не мешают разбору', () => {
+    
+    const pgn = parsed(ESCAPED);
+
+    
+    expect(pgn.headers.Event).toBe('Выбор хода. Уровень 2');
+    expect(pgn.startFen).not.toBe(DEFAULT_POSITION);
+    expect(sansOf(pgn.nodes)).toBe('Rxe3 Rxf5+ gxf5 Kxe3 Kxd5');
+  });
+
+  it('комментарии и вариации экранированного текста читаются как обычные', () => {
+    
+    const pgn = parsed(ESCAPED);
+
+    
+    expect(pgn.nodes[0]?.comment).toBe('. Правильный подход.');
+    const variation = pgn.nodes[0]?.variations[0] ?? [];
+    expect(variation.map((move) => move.san)).toEqual([
+      'Kxd5',
+      'Rxf5+',
+      'gxf5',
+      'Kxg3',
+      'Ke4',
+      'Kf2',
+    ]);
+    expect(variation[0]?.beforeComment).toBe('Конечно, не');
+  });
+});
+
 describe('PGN: комментарии', () => {
   it('текст после хода едет в ход, служебные `[%…]` вычищаются', () => {
     
