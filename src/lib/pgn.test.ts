@@ -245,6 +245,33 @@ describe('PGN: комментарии', () => {
     expect(pgn.nodes[2]?.comment).toBe('идея: развиваемся');
   });
 
+  it('два комментария к одному ходу склеиваются в один текст', () => {
+    
+    const pgn = parsed('1. e4 { захват центра } { и контроль поля d5 }');
+
+    
+    expect(pgn.nodes[0]?.comment).toBe('захват центра и контроль поля d5');
+  });
+
+  it('результат внутри вариации заканчивает ветку, а не всю партию', () => {
+    
+    const pgn = parsed('1. e4 (1. d4 d5 1-0) e5 2. Nf3');
+
+    
+    expect(sansOf(pgn.nodes)).toBe('e4 e5 Nf3');
+    expect(pgn.nodes[0]?.variations[0]?.map((move) => move.san)).toEqual(['d4', 'd5']);
+  });
+
+  it('комментарий внутри битой ветки партию не ломает', () => {
+    
+    const pgn = parsed('1. e4 e5 (1... Ke7 { текст про битую ветку }) 2. Nf3');
+
+    
+    expect(sansOf(pgn.nodes)).toBe('e4 e5 Nf3');
+    expect(pgn.droppedVariations).toBe(1);
+    expect(pgn.nodes[1]?.variations).toEqual([]);
+  });
+
   it('комментарий к стартовой позиции стоит перед первым ходом', () => {
     
     const pgn = parsed('{ разбор партии } 1. e4 e5');
@@ -277,6 +304,23 @@ describe('PGN: комментарии', () => {
     
     expect(text).toContain('{ захват центра }');
     expect(parsed(text).nodes[0]?.comment).toBe('захват центра');
+  });
+});
+
+describe('PGN: перенос строк при сборке', () => {
+  it('длинная запись переносится по строкам: PGN читается глазами', () => {
+    
+    const pgn = parsed(
+      '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3',
+    );
+
+    
+    const text = treeToPgn(treeFromPgnNodes(pgn.startFen, pgn.nodes));
+    const lines = text.split('\n');
+
+    
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.every((line) => line.length <= 80)).toBe(true);
   });
 });
 
@@ -389,5 +433,85 @@ describe('PGN: линия из сыгранных ходов', () => {
   it('битый стартовый FEN не роняет печать', () => {
     
     expect(pgnFromSans('не fen', ['e4'])).toBe('');
+  });
+});
+
+describe('PGN: комментарии в вариациях (материал Lichess)', () => {
+  
+  const STUDY = `[Event "*****"]
+[Date "????.??.??"]
+[White "Упражнение 2.4"]
+[Result "1-0"]
+[Variant "Standard"]
+[StudyName "QGD"]
+[ChapterName "Упражнение 2.4"]
+[Annotator "https://lichess.org/@/Sacrifice_chaser"]
+[FEN "b2rrbkB/p1qn1p1p/2n1p1pP/2p5/1pP3N1/1P1P1NP1/1Q3PB1/R3R1K1 w - - 0 29"]
+[SetUp "1"]
+
+{ Это блестяще сработало в партии, но лучшим и более красивым вариантом было }
+29. Qg7+!! (29. Bf6!? Ne7?? (29... Rc8 30. Be5 Qb6 (30... Qd8 31. Bd6 f6 32. Bxf8 Kxf8 33. d4 { с решающим перевесом у белых }) 31. Bd6 Nd4 32. Nxd4 cxd4 33. c5 { и у белых явно лучше. }) 30. Nfe5! { и черные сдались. 1-0 Ansell,S (2334) - Cyborowski,L (2505) Daventry 2020 }) 29... Bxg7 30. hxg7! h5 31. Nh6+ Kh7 32. Nxf7! Rxh8 33. gxh8=Q+ Rxh8 34. N3g5+! Kg8 35. Rxe6! { и белые выигрывают. } 1-0`;
+
+  
+  function textsOf(nodes: readonly PgnMove[]): string[] {
+    return nodes.flatMap((move) => [
+      ...(move.beforeComment ? [move.beforeComment] : []),
+      ...(move.comment ? [move.comment] : []),
+      ...move.variations.flatMap((line) => textsOf(line)),
+    ]);
+  }
+
+  
+  function findBySan(nodes: readonly PgnMove[], san: string): PgnMove | null {
+    for (const move of nodes) {
+      if (move.san === san) return move;
+      for (const line of move.variations) {
+        const found = findBySan(line, san);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  it('ни один текст не теряется: и шапка, и ветки целиком', () => {
+    
+    const pgn = parsed(STUDY);
+
+    
+    expect(textsOf(pgn.nodes)).toEqual([
+      'Это блестяще сработало в партии, но лучшим и более красивым вариантом было',
+      'с решающим перевесом у белых',
+      'и у белых явно лучше.',
+      'и черные сдались. 1-0 Ansell,S (2334) - Cyborowski,L (2505) Daventry 2020',
+      'и белые выигрывают.',
+    ]);
+  });
+
+  it('текст стоит на своём ходу: ветки и главная линия не перемешались', () => {
+    
+    const pgn = parsed(STUDY);
+
+    
+    expect(pgn.nodes[0]?.beforeComment).toContain('Это блестяще сработало');
+    expect(pgn.nodes[0]?.san).toBe('Qg7+');
+    expect(findBySan(pgn.nodes, 'Rxe6')?.comment).toBe('и белые выигрывают.');
+    expect(findBySan(pgn.nodes, 'Nfe5')?.comment).toContain('и черные сдались');
+    expect(findBySan(pgn.nodes, 'd4')?.comment).toBe('с решающим перевесом у белых');
+    expect(findBySan(pgn.nodes, 'c5')?.comment).toBe('и у белых явно лучше.');
+    
+    expect(sansOf(pgn.nodes)).toBe(
+      'Qg7+ Bxg7 hxg7 h5 Nh6+ Kh7 Nxf7 Rxh8 gxh8=Q+ Rxh8 N3g5+ Kg8 Rxe6',
+    );
+  });
+
+  it('текст из ветки доезжает до списка ходов вариации', () => {
+    
+    const pgn = parsed(STUDY);
+    const tokens = moveListTokens(treeFromPgnNodes(pgn.startFen, pgn.nodes));
+    const comments = tokens.filter((token) => token.kind === 'comment');
+
+    
+    const better = comments.find((token) => token.text === 'и у белых явно лучше.');
+    expect(better?.depth).toBeGreaterThan(0);
   });
 });

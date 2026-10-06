@@ -56,6 +56,10 @@ const BLOCK_COMMENT_RE = /\{[^}]*\}/g;
 const NAG_RE = /\$\d+/g;
 
 const PERCENT_ANNOTATION_RE = /\[%[^\]]*\]/g;
+
+const COMMENT_RE = /\{[^}]*\}|;[^\n]*/g;
+
+const COMMENT_MARK_RE = /^[{;\s]+|[\s}]+$/g;
 const SPACES_RE = /\s+/g;
 const SPACES_SPLIT_RE = /\s+/;
 const HEADER_RE = /^\[(\w+)\s+"([^"]*)"\]/;
@@ -135,6 +139,7 @@ function parseHeaders(head: string): Record<string, string> {
 
 type PgnToken =
   | { kind: 'move'; san: string }
+  | { kind: 'comment'; text: string }
   | { kind: 'open' }
   | { kind: 'close' }
   | { kind: 'end' };
@@ -177,7 +182,16 @@ function pushCodeTokens(code: string, tokens: PgnToken[]): void {
 
 function tokenizeMovetext(movetext: string): PgnToken[] {
   const tokens: PgnToken[] = [];
-  pushCodeTokens(bareMovetext(movetext), tokens);
+  let cursor = 0;
+
+  for (const match of movetext.matchAll(COMMENT_RE)) {
+    pushCodeTokens(movetext.slice(cursor, match.index), tokens);
+    const text = cleanPgnComment(match[0].replace(COMMENT_MARK_RE, ''));
+    if (text) tokens.push({ kind: 'comment', text });
+    cursor = match.index + match[0].length;
+  }
+  pushCodeTokens(movetext.slice(cursor), tokens);
+
   return tokens;
 }
 
@@ -206,35 +220,8 @@ interface ParseCounters {
 }
 
 
-function pgnComments(startFen: string, movetext: string): Map<string, string> {
-  const chess = new Chess(startFen);
-  try {
-    
-    chess.loadPgn(movetext);
-  } catch {
-    return new Map();
-  }
-
-  const byFen = new Map<string, string>();
-  for (const entry of chess.getComments()) {
-    const text = cleanPgnComment(entry.comment);
-    if (text) byFen.set(entry.fen, text);
-  }
-  return byFen;
-}
-
-
-function attachComments(moves: readonly PgnMove[], comments: ReadonlyMap<string, string>): void {
-  const head = moves[0];
-  if (head) {
-    const intro = comments.get(head.before);
-    if (intro) head.beforeComment = intro;
-  }
-  for (const move of moves) {
-    const text = comments.get(move.after);
-    if (text) move.comment = text;
-    for (const variation of move.variations) attachComments(variation, comments);
-  }
+function joinComment(existing: string | undefined, text: string): string {
+  return existing ? `${existing} ${text}` : text;
 }
 
 
@@ -253,11 +240,31 @@ function parseSequence(
   let index = start;
   
   let failed = false;
+  
+  let pendingBefore = '';
 
   while (index < tokens.length) {
     const token = tokens[index];
-    if (token.kind === 'end') break;
+    if (token.kind === 'end') {
+      
+      
+      
+      if (!isMainline) {
+        index += 1;
+        continue;
+      }
+      break;
+    }
     if (token.kind === 'close') return { moves, next: index + 1, failed };
+    if (token.kind === 'comment') {
+      index += 1;
+      
+      if (failed) continue;
+      const last = moves[moves.length - 1];
+      if (last) last.comment = joinComment(last.comment, token.text);
+      else pendingBefore = joinComment(pendingBefore, token.text);
+      continue;
+    }
     if (token.kind === 'open') {
       const parent = moves[moves.length - 1];
       if (!parent) {
@@ -296,7 +303,9 @@ function parseSequence(
       before: fen,
       after: played.after,
       variations: [],
+      ...(pendingBefore ? { beforeComment: pendingBefore } : {}),
     });
+    pendingBefore = '';
     fen = played.after;
     index += 1;
   }
@@ -333,9 +342,6 @@ export function parsePgn(text: string): PgnParseResult {
   }
   if (parsed.failed) return { ok: false, error: 'illegalMove' };
   const nodes = parsed.moves;
-  
-  
-  attachComments(nodes, pgnComments(startFen, movetext));
 
   return {
     ok: true,
