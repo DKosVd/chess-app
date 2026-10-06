@@ -68,7 +68,8 @@ export function EnginePanel({
   engine: AnalysisEngine;
   fen: string;
   turn: 'w' | 'b';
-  onPlayLine: (uci: string) => void;
+  
+  onPlayLine?: (uci: string) => void;
 }) {
   const { status, evaluation, settings } = engine;
   const isBroken = status === 'unsupported' || status === 'error';

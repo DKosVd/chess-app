@@ -233,7 +233,7 @@ describe('Тема дня: список задач', () => {
 });
 
 describe('Тема дня: прогон нерешённых', () => {
-  it('после решения показывает комментарий PGN рядом с ходом и включает движок сверху', async () => {
+  it('после решения показывает комментарий PGN и панель движка сверху, как на анализе', async () => {
     
     const user = userEvent.setup();
     await openTheme();
@@ -241,7 +241,9 @@ describe('Тема дня: прогон нерешённых', () => {
 
     
     expect(screen.queryByText(DEMO_POSITION_COMMENT)).not.toBeInTheDocument();
-    expect(screen.queryByText(STR.session.engineToggle)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('switch', { name: STR.analysisEngine.title }),
+    ).not.toBeInTheDocument();
 
     
     await playMoveAndWait('f7', 'g7');
@@ -252,7 +254,7 @@ describe('Тема дня: прогон нерешённых', () => {
     expect(note).toHaveAttribute('data-move-note');
 
     
-    const engineToggle = screen.getByText(STR.session.engineToggle);
+    const engineToggle = screen.getByRole('switch', { name: STR.analysisEngine.title });
     const list = document.querySelector('[data-play-panel]');
     expect(list).not.toBeNull();
     expect(list?.contains(engineToggle)).toBe(true);

@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { BoardEnginePanel } from '@/features/analysis/board-engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import type { Position } from '@/api/session';
@@ -39,7 +40,7 @@ export function ThemeRunner({
       onAttempt={onAttempt}
       onRevealNext={onAdvance}
       
-      engineTop
+      enginePanel={({ fen, turn }) => <BoardEnginePanel fen={fen} turn={turn} />}
       
       exit={{
         label: STR.daily.backToTasks,
