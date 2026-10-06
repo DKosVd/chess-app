@@ -644,6 +644,39 @@ describe('Разметка PGN в префиксе партии', () => {
 });
 
 describe('Разметка PGN в линии решения', () => {
+  it('значок качества едет в узел решения и в показ решения', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 $1 e5 2. Nf3 $6'));
+
+    
+    
+    expect(nodesOf(line.tree).map((node) => node.glyph ?? null)).toEqual(['!', '?!']);
+    expect(nodesOf(viewTreeFromSolution(line)).map((node) => node.glyph ?? null)).toEqual([
+      '!',
+      null,
+      '?!',
+    ]);
+    
+    expect(
+      nodesOf(lineOf(viewTreeFromPgn('1. e4 $1 e5')).tree).map((node) => node.glyph ?? null),
+    ).toEqual(['!', null]);
+  });
+
+  it('значок ответа соперника список тоже печатает', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 e5 $6 2. Nf3'));
+
+    
+    const nodes = nodesOf(viewTreeFromSolution(line));
+
+    
+    expect(nodes.map((node) => [node.san, node.glyph ?? null])).toEqual([
+      ['e4', null],
+      ['e5', '?!'],
+      ['Nf3', null],
+    ]);
+  });
+
   it('разметка хода едет в узел решения и в дерево показа', () => {
     
     const line = lineOf(solutionFromPgn('1. e4 { [%cal Ge2e4] [%csl Gd4] } e5'));

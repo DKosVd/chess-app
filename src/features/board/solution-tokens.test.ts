@@ -3,7 +3,7 @@ import type { SolutionNode } from '@/api/session';
 import { viewTreeFromPgn } from '@/features/board/solution';
 import { moveListTokens } from '@/lib/move-tree';
 import { parsePgn, treeFromPgnNodes } from '@/lib/pgn';
-import { moveRows, type MoveRow } from './move-rows';
+import { moveRows, type MoveRow, type MoveRowStep } from './move-rows';
 import { solutionTokens } from './solution-tokens';
 
 
@@ -23,9 +23,14 @@ function analysisRows(pgn: string): MoveRow[] {
 }
 
 
+function moveText(step: MoveRowStep | undefined): string | undefined {
+  return step ? `${step.san}${step.glyph ?? ''}` : undefined;
+}
+
+
 function asText(rows: MoveRow[]): string[] {
   return rows.flatMap((row) => {
-    const moves = [row.white?.san, row.black?.san].filter(Boolean).join(' ');
+    const moves = [moveText(row.white), moveText(row.black)].filter(Boolean).join(' ');
     const line = `${row.open ? '(' : ''}${row.number} ${moves}${row.close ? ')' : ''}`.trim();
     
     
@@ -42,6 +47,9 @@ describe('Список ходов просмотра', () => {
       '[FEN "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"]\n1... Nc6 2. Nf3',
       
       '{ разбор } 1. e4 { захват центра } e5 2. Nf3 { развиваемся } (2. Bc4 { итальянец })',
+      
+      
+      '1. e4 $1 e5 2. Nf3?! (2. Bc4 $6 Nc6) Nc6 $2',
     ];
 
     for (const pgn of lines) {

@@ -23,7 +23,11 @@ export interface SolutionNode {
   
   replyComment?: string | null;
   
+  replyGlyph?: string;
+  
   markup?: PgnMarkup;
+  
+  glyph?: string;
   
   variations?: readonly (readonly PgnMove[])[];
   children?: SolutionNode[];
@@ -110,6 +114,8 @@ interface LinePly {
   beforeComment?: string;
   
   markup?: PgnMarkup;
+  
+  glyph?: string;
 }
 
 
@@ -139,6 +145,8 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
         
         
         if (ply.comment) awaiting.replyComment = ply.comment;
+        
+        if (ply.glyph) awaiting.replyGlyph = ply.glyph;
       }
       awaiting = null;
       continue;
@@ -157,6 +165,7 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
       ...(ply.comment ? { comment: ply.comment } : {}),
       ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
       ...(ply.markup ? { markup: ply.markup } : {}),
+      ...(ply.glyph ? { glyph: ply.glyph } : {}),
       ...(ply.variations.length > 0 ? { variations: ply.variations } : {}),
     };
     level.push(node);
@@ -183,6 +192,8 @@ function pliesFromPgn(nodes: readonly PgnMove[]): LinePly[] {
     ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
     
     ...(node.markup ? { markup: node.markup } : {}),
+    
+    ...(node.glyph ? { glyph: node.glyph } : {}),
   }));
 }
 
@@ -349,6 +360,7 @@ function viewNode(node: PgnMove, children: SolutionNode[], seq: { value: number 
     ...(node.comment ? { comment: node.comment } : {}),
     ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
     ...(node.markup ? { markup: node.markup } : {}),
+    ...(node.glyph ? { glyph: node.glyph } : {}),
   };
 }
 
@@ -401,9 +413,19 @@ function viewSolutionNode(
     ...(node.comment ? { comment: node.comment } : {}),
     ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
     ...(node.markup ? { markup: node.markup } : {}),
+    ...(node.glyph ? { glyph: node.glyph } : {}),
     children:
       replyUci !== null && reply !== null
-        ? [viewReplyNode(replyUci, reply.san, children, seq, node.replyComment ?? null)]
+        ? [
+            viewReplyNode(
+              replyUci,
+              reply.san,
+              children,
+              seq,
+              node.replyComment ?? null,
+              node.replyGlyph,
+            ),
+          ]
         : children,
   };
 }
@@ -416,6 +438,8 @@ function viewReplyNode(
   seq: { value: number },
   
   comment: string | null,
+  
+  glyph: string | undefined,
 ): SolutionNode {
   seq.value += 1;
   return {
@@ -426,6 +450,7 @@ function viewReplyNode(
     isDecisionPoint: false,
     replyUci: null,
     ...(comment ? { comment } : {}),
+    ...(glyph ? { glyph } : {}),
     children,
   };
 }

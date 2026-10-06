@@ -40,6 +40,9 @@ export function solutionTokens(tree: SolutionTree, startFen: string): MoveListTo
         san: node.san ?? node.uciMove,
         ply: currentPly,
         depth,
+        
+        
+        ...(node.glyph ? { glyph: node.glyph } : {}),
       });
       
       if (node.comment) {
