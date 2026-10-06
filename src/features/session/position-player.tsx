@@ -24,6 +24,7 @@ import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
 import { useTreeViewer } from '@/features/board/use-tree-viewer';
 import { TaskActions } from '@/features/task-actions/task-actions';
+import { TaskBack } from '@/features/task-actions/task-back';
 import { SolutionRevealPanel } from '@/features/task-actions/solution-reveal';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
@@ -272,6 +273,8 @@ export function SolutionBoardBody({
     <BoardLayout
       header={header}
       
+      back={<TaskBack exit={exit} />}
+      
       
       turn={pending || revealed ? null : turnOf(history.fen)}
       flip={flip}
@@ -300,7 +303,6 @@ export function SolutionBoardBody({
         revealed ? (
           <SolutionRevealPanel
             viewer={viewer}
-            exit={exit}
             
             onSkip={revealSkip ? skip : undefined}
             onNext={onRevealNext}
@@ -350,7 +352,7 @@ export function SolutionBoardBody({
                 </div>
                 
                 {revealNotice ? <p className="text-[13px] text-ink-2">{revealNotice}</p> : null}
-                <TaskActions onSkip={skip} onReveal={reveal} exit={exit} />
+                <TaskActions onSkip={skip} onReveal={reveal} />
               </>
             ) : solved ? (
               <>
@@ -409,8 +411,6 @@ export function SolutionBoardBody({
                 )}
                 
                 {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}
-                
-                <TaskActions exit={exit} />
                 
                 {video}
               </>

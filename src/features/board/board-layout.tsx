@@ -17,6 +17,12 @@ export const BOARD_COLUMN_WIDE =
   'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_22.5rem))_21rem]';
 
 
+export const BOARD_COLUMN_BACK =
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(calc(100dvh_-_3rem),calc(100%_-_23.75rem))_18rem]';
+export const BOARD_COLUMN_WIDE_BACK =
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(calc(100dvh_-_3rem),calc(100%_-_26.75rem))_21rem]';
+
+
 export type PanelWidth = 'default' | 'wide';
 
 
@@ -24,20 +30,37 @@ export const BOARD_GRID =
   'grid grid-cols-1 items-start gap-4 lg:min-h-[calc(100dvh-2rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-6 lg:justify-center';
 
 
-export const BOARD_CELL =
-  'w-full min-w-0 max-w-[min(100%,calc(100dvh-3rem))] justify-self-center lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start';
+const LAYOUT_CELLS = {
+  plain: {
+    board:
+      'w-full min-w-0 max-w-[min(100%,calc(100dvh-3rem))] justify-self-center lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start',
+    
+    side: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1',
+    
+    panel: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2',
+  },
+  rail: {
+    
+    back: 'flex min-w-0 flex-col lg:sticky lg:top-4 lg:col-start-1 lg:row-start-1',
+    board:
+      'w-full min-w-0 max-w-[min(100%,calc(100dvh-3rem))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
+    side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1',
+    panel: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-2',
+  },
+} as const;
 
 
-export const SIDE_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1';
-
-
-export const PANEL_CELL = 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2';
+function columnsFor(panelWidth: PanelWidth, back: boolean): string {
+  if (panelWidth === 'wide') return back ? BOARD_COLUMN_WIDE_BACK : BOARD_COLUMN_WIDE;
+  return back ? BOARD_COLUMN_BACK : BOARD_COLUMN;
+}
 
 export function BoardLayout({
   header,
   turn,
   board,
   panel,
+  back,
   flip,
   panelWidth = 'default',
   className,
@@ -51,6 +74,8 @@ export function BoardLayout({
   
   panel: ReactNode;
   
+  back?: ReactNode;
+  
   flip?: BoardFlipState;
   
   panelWidth?: PanelWidth;
@@ -61,6 +86,7 @@ export function BoardLayout({
   const resize = useBoardResize(boxRef);
   const boardStyle: CSSProperties | undefined =
     resize.size === null ? undefined : { width: resize.size };
+  const cells = back ? LAYOUT_CELLS.rail : LAYOUT_CELLS.plain;
 
   return (
     <div
@@ -69,13 +95,18 @@ export function BoardLayout({
         
         
         BOARD_GRID,
-        panelWidth === 'wide' ? BOARD_COLUMN_WIDE : BOARD_COLUMN,
+        columnsFor(panelWidth, Boolean(back)),
         className,
       )}
       data-play-panel-width={panelWidth}
     >
+      {back ? (
+        <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
+          {back}
+        </div>
+      ) : null}
       {header || turn ? (
-        <div data-play-meta="" className={SIDE_CELL}>
+        <div data-play-meta="" className={cells.side}>
           
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">{header}</div>
@@ -85,7 +116,7 @@ export function BoardLayout({
           {turn ? <TurnHint turn={turn} /> : null}
         </div>
       ) : null}
-      <div data-play-board="" className={BOARD_CELL}>
+      <div data-play-board="" className={cells.board}>
         
         <div
           ref={boxRef}
@@ -102,7 +133,7 @@ export function BoardLayout({
           />
         </div>
       </div>
-      <div data-play-panel="" className={PANEL_CELL}>
+      <div data-play-panel="" className={cells.panel}>
         {panel}
       </div>
     </div>

@@ -6,20 +6,16 @@ import { MoveList } from '@/features/board/move-list';
 import type { TreeViewerState } from '@/features/board/use-tree-viewer';
 import { STR } from '@/ui/strings';
 import { TaskActions } from './task-actions';
-import type { TaskExit } from './constants';
 
 
 export function SolutionRevealPanel({
   viewer,
-  exit,
   onSkip,
   onNext,
   extra,
 }: {
   
   viewer: TreeViewerState;
-  
-  exit: TaskExit;
   
   onSkip?: () => void;
   
@@ -58,7 +54,7 @@ export function SolutionRevealPanel({
       
       {extra}
 
-      <TaskActions onSkip={onSkip} exit={exit} />
+      <TaskActions onSkip={onSkip} />
     </>
   );
 }

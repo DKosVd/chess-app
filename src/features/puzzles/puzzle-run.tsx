@@ -61,15 +61,6 @@ function PuzzleRunHeader({
           </div>
         </dl>
       </div>
-      <div className="flex items-center gap-3">
-        
-        <Link
-          href={PUZZLES_HUB_HREF}
-          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}
-        >
-          {STR.puzzles.toPick}
-        </Link>
-      </div>
     </div>
   );
 }

@@ -472,7 +472,8 @@ describe('Пазлы: страница прогона', () => {
     expect(screen.queryByText(STR.puzzles.winText)).not.toBeInTheDocument();
 
     
-    await user.click(screen.getByRole('link', { name: PICK }));
+    
+    await user.click(screen.getByRole('button', { name: PICK }));
     expect(window.location.pathname).toBe(ROUTES.trainPuzzles);
     await pickRating(1512);
   });

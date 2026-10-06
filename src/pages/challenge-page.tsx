@@ -37,6 +37,7 @@ import { solutionFromCard, type SolutionLine } from '@/features/board/solution';
 import { PositionNotice } from '@/features/session/position-player';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import { TaskActions } from '@/features/task-actions/task-actions';
+import { TaskBack } from '@/features/task-actions/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
 import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';
@@ -408,6 +409,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   return (
     <BoardLayout
       header={header}
+      
+      back={<TaskBack exit={exit} />}
       turn={phase === 'solving' ? turnOf(fen) : null}
       flip={flip}
       board={
@@ -467,9 +470,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               {STR.challenge.sending}
             </p>
           )}
-          {!submitting ? (
-            <TaskActions onSkip={phase === 'solving' ? skip : undefined} exit={exit} />
-          ) : null}
+          {!submitting ? <TaskActions onSkip={phase === 'solving' ? skip : undefined} /> : null}
           {solved && (
             
             <p

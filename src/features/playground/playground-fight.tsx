@@ -11,7 +11,7 @@ import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { TaskActions } from '@/features/task-actions/task-actions';
+import { TaskBack } from '@/features/task-actions/task-back';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, VERDICT_TONE_CLASS } from '@/ui/tone';
@@ -261,10 +261,16 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
   const history = usePlayedHistory(START_FEN, fight.fen, fight.records);
   
   const frozen = history.viewing || fight.phase !== 'fight';
+  
+  const exit = {
+    label: STR.playground.toLadderCta,
+    onExit: () => navigate(PLAYGROUND_HREF),
+  };
 
   return (
     <BoardLayout
       header={<BossHeader boss={fight.boss} />}
+      back={<TaskBack exit={exit} />}
       
       turn={fight.phase === 'fight' ? turnOf(fight.fen) : null}
       flip={fight.flip}
@@ -313,12 +319,6 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
           <BossStatus fight={fight} />
           <FightActions fight={fight} />
           <Verdict fight={fight} onRestart={fight.restart} />
-          <TaskActions
-            exit={{
-              label: STR.playground.toLadderCta,
-              onExit: () => navigate(PLAYGROUND_HREF),
-            }}
-          />
         </>
       }
     />

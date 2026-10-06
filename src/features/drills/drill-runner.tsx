@@ -17,7 +17,15 @@ import { useDrillRound } from './use-drill-round';
 import { drillNextQueryOptions } from './queries';
 
 
-function DrillRunnerHeader({ kind, filter }: { kind: DrillKind; filter: DrillFilter }) {
+function DrillRunnerHeader({
+  kind,
+  filter,
+  withBack = true,
+}: {
+  kind: DrillKind;
+  filter: DrillFilter;
+  withBack?: boolean;
+}) {
   const filterText = drillFilterText(filter);
   return (
     <div className="flex flex-col gap-4">
@@ -34,12 +42,14 @@ function DrillRunnerHeader({ kind, filter }: { kind: DrillKind; filter: DrillFil
           </p>
         ) : null}
       </div>
-      <Link
-        href={drillKindHref(kind)}
-        className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
-      >
-        {STR.drills.backToKind}
-      </Link>
+      {withBack ? (
+        <Link
+          href={drillKindHref(kind)}
+          className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
+        >
+          {STR.drills.backToKind}
+        </Link>
+      ) : null}
     </div>
   );
 }
@@ -117,13 +127,16 @@ function DrillRunnerBody({
     );
   }
 
+  
+  const boardHeader = <DrillRunnerHeader kind={kind} filter={filter} withBack={false} />;
+
   if (kind === GUESS_DRILL_KIND) {
     
     return (
       <DrillGuess
         key={`${items[0].id}:${round}`}
         item={items[0]}
-        header={header}
+        header={boardHeader}
         exit={exit}
         onNext={() => {
           nextRound();
@@ -140,7 +153,7 @@ function DrillRunnerBody({
         kind={kind}
         items={items}
         runId={runId ?? null}
-        header={header}
+        header={boardHeader}
         exit={exit}
       />
     );
@@ -150,7 +163,7 @@ function DrillRunnerBody({
     <DrillSingle
       key={items[0].id}
       item={items[0]}
-      header={header}
+      header={boardHeader}
       exit={exit}
       onNext={() => void query.refetch()}
     />

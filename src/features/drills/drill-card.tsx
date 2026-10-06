@@ -10,6 +10,8 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import { TaskBack } from '@/features/task-actions/task-back';
+import type { TaskExit } from '@/features/task-actions/constants';
 import { GameMeta } from './game-meta';
 import { answerScore, drillVerdict, verdictSourceLabel } from './drill-verdict';
 import { DrillSolution } from './drill-solution';
@@ -23,12 +25,15 @@ export function DrillCard({
   onAnswer,
   actions,
   header,
+  exit,
 }: {
   item: DrillItem;
   onAnswer: (answer: DrillAnswer) => void;
   actions?: ReactNode;
   
   header?: ReactNode;
+  
+  exit: TaskExit;
 }) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -48,6 +53,7 @@ export function DrillCard({
   return (
     <BoardLayout
       header={header}
+      back={<TaskBack exit={exit} />}
       flip={flip}
       
       turn={solver.isMoveKind && !answer && !solver.verdictPending ? sideToMove : null}

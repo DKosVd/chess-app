@@ -138,6 +138,7 @@ export function DrillStorm({
           item={storm.current}
           onAnswer={handleAnswer}
           header={header}
+          exit={exit}
           actions={
             storm.phase === 'review' && reviewMs > 0 ? (
               <Button type="button" onClick={storm.commit}>
@@ -145,7 +146,7 @@ export function DrillStorm({
               </Button>
             ) : storm.phase === 'solving' ? (
               
-              <TaskActions onSkip={storm.skip} exit={exit} />
+              <TaskActions onSkip={storm.skip} />
             ) : null
           }
         />

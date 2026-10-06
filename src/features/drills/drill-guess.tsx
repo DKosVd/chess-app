@@ -10,7 +10,7 @@ import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
 import { usePlayedHistory } from '@/features/session/use-played-history';
-import { TaskActions } from '@/features/task-actions/task-actions';
+import { TaskBack } from '@/features/task-actions/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { STR } from '@/ui/strings';
 import { DrillNotice } from './drill-notice';
@@ -90,6 +90,8 @@ function DrillGuessBody({
     <div className="flex flex-col gap-6">
       <BoardLayout
         header={header}
+        
+        back={<TaskBack exit={exit} />}
         turn={finished ? null : turnOf(history.fen)}
         flip={flip}
         board={
@@ -191,9 +193,6 @@ function DrillGuessBody({
                 )}
               </>
             ) : null}
-
-            
-            <TaskActions exit={exit} />
           </>
         }
       />

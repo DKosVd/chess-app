@@ -17,6 +17,7 @@ import { positionLine } from '@/features/session/position-line';
 import { PositionNotice } from '@/features/session/position-player';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import { TaskActions } from '@/features/task-actions/task-actions';
+import { TaskBack } from '@/features/task-actions/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -71,6 +72,8 @@ function ReviewTaskBoard({
   return (
     <BoardLayout
       header={header}
+      
+      back={<TaskBack exit={exit} />}
       turn={finished ? null : turnOf(history.fen)}
       flip={flip}
       board={
@@ -123,7 +126,7 @@ function ReviewTaskBoard({
                 {STR.session.hintMove}
               </Button>
               
-              <TaskActions onSkip={solver.skip} exit={exit} />
+              <TaskActions onSkip={solver.skip} />
             </>
           ) : attempt.isSuccess ? (
             <p
@@ -158,9 +161,6 @@ function ReviewTaskBoard({
               </div>
             </>
           )}
-
-          
-          {history.viewing || finished ? <TaskActions exit={exit} /> : null}
         </>
       }
     />

@@ -54,6 +54,7 @@ export function DrillSingle({
       item={item}
       onAnswer={handleAnswer}
       header={header}
+      exit={exit}
       actions={
         closed ? (
           <>
@@ -75,10 +76,9 @@ export function DrillSingle({
                   : STR.drills.next}
             </Button>
             
-            <TaskActions exit={exit} />
           </>
         ) : (
-          <TaskActions onSkip={handleSkip} exit={exit} />
+          <TaskActions onSkip={handleSkip} />
         )
       }
     />
