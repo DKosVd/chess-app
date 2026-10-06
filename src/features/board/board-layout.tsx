@@ -1,4 +1,5 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { BoardFlipButton } from './board-flip-button';
 import { BoardResizeHandle } from './board-resize-handle';
 import { BoardSettingsMenu } from './board-settings-menu';
 import type { Side } from './chess-utils';
@@ -106,13 +107,16 @@ export function BoardLayout({
           {back}
         </div>
       ) : null}
-      {header || turn ? (
+      {header || turn || flip ? (
         <div data-play-meta="" className={cells.side}>
           
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">{header}</div>
-            
-            <BoardSettingsMenu flipped={flip?.flipped} onFlip={flip?.flip} />
+            <div className="flex shrink-0 items-center gap-1">
+              
+              {flip ? <BoardFlipButton flipped={flip.flipped} onFlip={flip.flip} /> : null}
+              <BoardSettingsMenu flipped={flip?.flipped} onFlip={flip?.flip} />
+            </div>
           </div>
           {turn ? <TurnHint turn={turn} /> : null}
         </div>
