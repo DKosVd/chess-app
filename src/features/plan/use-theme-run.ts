@@ -34,7 +34,8 @@ export interface ThemeRun {
   sending: boolean;
   error: string | null;
   summary: ThemeRunSummary;
-  start: (positions: Position[]) => void;
+  
+  start: (positions: Position[], fromPositionId?: string) => void;
   
   onAttempt: (attempt: SolvedAttempt) => void;
   retry: () => void;
@@ -44,6 +45,13 @@ export interface ThemeRun {
   toList: () => void;
   
   outcomeOf: (positionId: string) => ThemeTaskOutcome | null;
+}
+
+
+export function themeQueue(positions: Position[], fromPositionId?: string): Position[] {
+  if (!fromPositionId) return positions;
+  const from = positions.findIndex((position) => position.id === fromPositionId);
+  return from === -1 ? positions : positions.slice(from);
 }
 
 
@@ -60,11 +68,12 @@ export function useThemeRun(): ThemeRun {
   
   const inflightRef = useRef<string | null>(null);
 
-  const start = useCallback((positions: Position[]) => {
-    if (positions.length === 0) return;
+  const start = useCallback((positions: Position[], fromPositionId?: string) => {
+    const queue = themeQueue(positions, fromPositionId);
+    if (queue.length === 0) return;
     lastAttemptRef.current = null;
     inflightRef.current = null;
-    setQueue(positions);
+    setQueue(queue);
     setIndex(0);
     setResults([]);
     setError(null);

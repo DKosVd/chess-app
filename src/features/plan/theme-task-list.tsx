@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
@@ -65,38 +66,68 @@ function TaskCard({
   task,
   number,
   outcome,
+  onPick,
 }: {
   task: ThemeTask;
   number: number;
   outcome: ThemeTaskOutcome | null;
+  onPick: (positionId: string) => void;
 }) {
   const { position, closed } = task;
 
+  const card = (
+    <Card
+      className={cn(
+        'flex h-full flex-col overflow-hidden',
+        
+        
+        !closed && 'transition-colors group-hover:border-border-strong group-hover:bg-surface-2',
+      )}
+    >
+      <div className="relative">
+        <TaskPreview fen={position.fen} />
+        <span className="figure absolute top-2 left-2 rounded-md border border-border bg-surface/90 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">
+          {number}
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <TaskStatus closed={closed} outcome={outcome} />
+          {closed ? (
+            <AnalyzeButton
+              fen={position.fen}
+              label={`${STR.analysisBoard.openInAnalysis} · №${number}`}
+              className="shrink-0"
+            />
+          ) : (
+            
+            <ChevronRight
+              aria-hidden="true"
+              className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
+            />
+          )}
+        </div>
+        <CardTitle className="line-clamp-2">{position.questionTitle}</CardTitle>
+        
+        <CardDescription className="text-ink-3">{position.topic}</CardDescription>
+      </div>
+    </Card>
+  );
+
   return (
     <li className="min-w-0">
-      <Card className="flex h-full flex-col overflow-hidden">
-        <div className="relative">
-          <TaskPreview fen={position.fen} />
-          <span className="figure absolute top-2 left-2 rounded-md border border-border bg-surface/90 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">
-            {number}
-          </span>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <TaskStatus closed={closed} outcome={outcome} />
-            {closed ? (
-              <AnalyzeButton
-                fen={position.fen}
-                label={`${STR.analysisBoard.openInAnalysis} · №${number}`}
-                className="shrink-0"
-              />
-            ) : null}
-          </div>
-          <CardTitle className="line-clamp-2">{position.questionTitle}</CardTitle>
-          
-          <CardDescription className="text-ink-3">{position.topic}</CardDescription>
-        </div>
-      </Card>
+      {closed ? (
+        card
+      ) : (
+        <button
+          type="button"
+          onClick={() => onPick(position.id)}
+          aria-label={`${STR.daily.solveTask} №${number}: ${position.questionTitle}`}
+          className="group block h-full w-full cursor-pointer rounded-lg text-left"
+        >
+          {card}
+        </button>
+      )}
     </li>
   );
 }
@@ -153,12 +184,15 @@ export function ThemeTaskList({
   tasks,
   done,
   onStart,
+  onSelect,
   outcomeOf,
 }: {
   topic: string;
   tasks: ThemeTask[];
   done: number;
   onStart: () => void;
+  
+  onSelect: (positionId: string) => void;
   
   outcomeOf: (positionId: string) => ThemeTaskOutcome | null;
 }) {
@@ -190,6 +224,7 @@ export function ThemeTaskList({
                 task={task}
                 number={position + 1}
                 outcome={outcomeOf(task.position.id)}
+                onPick={onSelect}
               />
             ))}
           </ul>

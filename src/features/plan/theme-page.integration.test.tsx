@@ -162,6 +162,35 @@ describe('Тема дня: список задач', () => {
     });
     expect(analyze).toHaveLength(1);
     expect(analyze[0]).toHaveAttribute('href', expect.stringContaining('fen='));
+
+    
+    
+    expect(
+      screen.queryByRole('button', { name: new RegExp(`№1: ${TASK.questionTitle}`) }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: new RegExp(`№2: ${NEXT_TASK.questionTitle}`) }),
+    ).toBeInTheDocument();
+  });
+
+  it('карточка задачи начинает прогон с неё, а не с первой в списке', async () => {
+    
+    await openTheme();
+    const user = userEvent.setup();
+
+    
+    await user.click(
+      screen.getByRole('button', { name: `${DAILY.solveTask} №2: ${NEXT_TASK.questionTitle}` }),
+    );
+
+    
+    
+    expect(
+      await screen.findByRole('heading', { name: NEXT_TASK.questionTitle, level: 2 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
+    
+    expect(screen.getByText('1 / 1')).toBeInTheDocument();
   });
 
   it('когда тема закрыта, «Начать» не предлагаем, а объясняем словами', async () => {

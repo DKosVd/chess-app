@@ -87,6 +87,8 @@ function ThemeFlow({ themeId }: { themeId: string }) {
       tasks={theme.tasks}
       done={theme.done}
       onStart={() => run.start(theme.unsolved)}
+      
+      onSelect={(positionId) => run.start(theme.unsolved, positionId)}
       outcomeOf={run.outcomeOf}
     />
   );
