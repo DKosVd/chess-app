@@ -40,7 +40,9 @@ export function ThemeRunner({
       onAttempt={onAttempt}
       onRevealNext={onAdvance}
       
-      enginePanel={({ fen, turn }) => <BoardEnginePanel fen={fen} turn={turn} />}
+      enginePanel={({ fen, turn, onArrows }) => (
+        <BoardEnginePanel fen={fen} turn={turn} onArrows={onArrows} />
+      )}
       
       warnAlternatives
       

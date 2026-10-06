@@ -1,7 +1,10 @@
+import { useEffect, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Position } from '@/api/session';
+import type { BoardArrow } from '@/features/board/interactive-board';
+import type { Side } from '@/features/board/chess-utils';
 import { clickSquare, hasPiece } from '@/test/board';
 import { STR } from '@/ui/strings';
 import { PositionBoardBody } from './position-player';
@@ -26,7 +29,23 @@ const POSITION: Position = {
 afterEach(cleanup);
 
 
-function renderBoard(): void {
+type EnginePanel = (view: {
+  fen: string;
+  turn: Side;
+  onArrows: (arrows: BoardArrow[]) => void;
+}) => ReactNode;
+
+
+function ArrowPanel({ onArrows }: { onArrows: (arrows: BoardArrow[]) => void }) {
+  useEffect(() => {
+    onArrows([{ startSquare: 'd2', endSquare: 'd4', color: '#f59e0b' }]);
+    return () => onArrows([]);
+  }, [onArrows]);
+  return <p>Панель анализа</p>;
+}
+
+
+function renderBoard(enginePanel?: EnginePanel): void {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -39,6 +58,7 @@ function renderBoard(): void {
         allowEngine={false}
         
         warnAlternatives
+        {...(enginePanel ? { enginePanel } : {})}
         exit={{ label: 'К списку', onExit: vi.fn() }}
       />
     </QueryClientProvider>,
@@ -104,6 +124,28 @@ describe('Задачи дня: альтернатива на доске', () => 
     
     await waitFor(() => expect(hasPiece('d4')).toBe(true));
     expect(screen.getByText(STR.session.historyViewing)).toBeInTheDocument();
+  });
+
+  it('линии панели анализа рисуются стрелками — но только у закрытой задачи', async () => {
+    
+    renderBoard(({ onArrows }) => <ArrowPanel onArrows={onArrows} />);
+
+    
+    clickSquare('e2');
+    clickSquare('e4');
+    await waitFor(() => expect(hasPiece('e4')).toBe(true));
+
+    
+    expect(document.querySelector('path[marker-end]')).toBeNull();
+
+    
+    await waitFor(() => expect(hasPiece('e5')).toBe(true));
+    clickSquare('g1');
+    clickSquare('f3');
+    await screen.findByText(STR.session.solvedText);
+
+    
+    await waitFor(() => expect(document.querySelector('path[marker-end*="d2-d4"]')).not.toBeNull());
   });
 
   it('основная линия по-прежнему принимается как ход решения', async () => {

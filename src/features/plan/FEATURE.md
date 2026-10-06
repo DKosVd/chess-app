@@ -127,6 +127,8 @@
 | Пропущенная задача показывается как «пропущено сегодня», а не «решено» | integration | `theme-page.integration.test.tsx` |
 | Альтернативный ход PGN — «неплохо, но есть лучше» оранжевым, а не решение: решают основную линию | unit + integration | `position-solver.test.tsx`, `position-alternatives.test.tsx` |
 | Ветки PGN и их тексты видны в панели ходов после решения; клик по ходу ветки ставит её позицию | integration | `position-alternatives.test.tsx` |
+| Линии панели анализа рисуются стрелками на доске — и только у закрытой задачи | integration | `position-alternatives.test.tsx` |
+| Панель отдаёт стрелки из оценки показанной позиции и снимает их при уходе | unit | `board-engine.test.tsx` |
 | Старый адрес `?mode=daily&themeId=` ведёт на страницу темы, без темы — в хаб | integration | `theme-page.integration.test.tsx` |
 | Чужая тема и сбой плана — объяснение с выходами, а не пустой экран | integration | `theme-page.integration.test.tsx` |
 

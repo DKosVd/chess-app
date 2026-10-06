@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Lightbulb, MoveUpRight } from 'lucide-react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
@@ -7,7 +7,7 @@ import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf, type Side } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
-import { InteractiveBoard } from '@/features/board/interactive-board';
+import { InteractiveBoard, type BoardArrow } from '@/features/board/interactive-board';
 import { lineNotes, viewTreeFromSolution, type SolutionLine } from '@/features/board/solution';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
@@ -29,6 +29,9 @@ import { SolutionRevealPanel } from '@/features/task-actions/solution-reveal';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+
+
+const NO_ARROWS: readonly BoardArrow[] = [];
 
 
 export function PositionHeader({
@@ -109,7 +112,11 @@ export function PositionBoardBody({
   onAttempt: (attempt: SolvedAttempt) => void;
   allowEngine?: boolean;
   
-  enginePanel?: (view: { fen: string; turn: Side }) => ReactNode;
+  enginePanel?: (view: {
+    fen: string;
+    turn: Side;
+    onArrows: (arrows: BoardArrow[]) => void;
+  }) => ReactNode;
   
   warnAlternatives?: boolean;
   
@@ -200,7 +207,11 @@ export function SolutionBoardBody({
   
   warnAlternatives?: boolean;
   
-  enginePanel?: (view: { fen: string; turn: Side }) => ReactNode;
+  enginePanel?: (view: {
+    fen: string;
+    turn: Side;
+    onArrows: (arrows: BoardArrow[]) => void;
+  }) => ReactNode;
   send?: BoardSendState;
   
   exit: TaskExit;
@@ -250,6 +261,8 @@ export function SolutionBoardBody({
   });
   
   const solved = pending !== null && pending.result !== 'SKIPPED';
+  
+  const [engineArrows, setEngineArrows] = useState<readonly BoardArrow[]>(NO_ARROWS);
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   
@@ -303,6 +316,9 @@ export function SolutionBoardBody({
         <InteractiveBoard
           fen={revealed ? viewer.fen : history.fen}
           
+          
+          arrows={engineArrows as BoardArrow[]}
+          
           lastMove={revealed ? viewer.lastMove : history.lastMove}
           
           
@@ -333,7 +349,11 @@ export function SolutionBoardBody({
           <>
             
             {enginePanel && solved
-              ? enginePanel({ fen: history.fen, turn: turnOf(history.fen) })
+              ? enginePanel({
+                  fen: history.fen,
+                  turn: turnOf(history.fen),
+                  onArrows: setEngineArrows,
+                })
               : null}
             <GameHistoryNav
               canPrev={history.canPrev}
