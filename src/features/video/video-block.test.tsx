@@ -47,6 +47,20 @@ describe('Видео разбора: компактный блок', () => {
     expect(container.querySelector('video')?.getAttribute('src')).toBe(URL);
   });
 
+  it('модальное окно раскрывается почти на весь вьюпорт', async () => {
+    
+    const user = userEvent.setup();
+    const { container } = render(<VideoBlock source={fileSource()} title={TITLE} />);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.video.watch }));
+
+    
+    expect(await screen.findByRole('dialog')).toHaveClass('h-[90dvh]', 'w-[90vw]');
+    const frame = container.querySelector('video')?.closest('div');
+    expect(frame).toHaveClass('max-h-full');
+  });
+
   it('блок сворачивается: подпись остаётся, превью прячется', async () => {
     
     const user = userEvent.setup();

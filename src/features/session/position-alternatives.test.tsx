@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Position } from '@/api/session';
 import type { BoardArrow } from '@/features/board/interactive-board';
 import type { Side } from '@/features/board/chess-utils';
+import { HINT } from '@/features/board/constants';
 import { clickSquare, hasPiece } from '@/test/board';
 import { STR } from '@/ui/strings';
 import { PositionBoardBody } from './position-player';
@@ -99,6 +100,21 @@ describe('Задачи дня: альтернатива на доске', () => 
     
     await waitFor(() => expect(hasPiece('d4')).toBe(false), { timeout: 3000 });
     expect(screen.queryByText(STR.session.alternativeText)).not.toBeInTheDocument();
+  });
+
+  it('подсветка фигуры заливает свою клетку — контрастным тоном, а не светлым', async () => {
+    
+    const user = userEvent.setup();
+    renderBoard();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));
+
+    
+    
+    const cell = document.querySelector<HTMLElement>('[data-square="e2"] div');
+    expect(cell).not.toBeNull();
+    expect(cell).toHaveStyle({ backgroundColor: HINT.piece });
   });
 
   it('до решения список не показывает ни веток, ни текстов PGN', async () => {

@@ -48,12 +48,18 @@ function VideoBlockBody({
       </button>
       
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent layer="viewport" className="w-full max-w-3xl items-stretch">
-          <DialogTitle className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
+        <DialogContent
+          layer="viewport"
+          className="flex h-[90dvh] w-[90vw] max-w-none items-stretch"
+        >
+          <DialogTitle className="shrink-0 text-[17px] font-semibold tracking-[-0.01em] text-ink">
             {title}
           </DialogTitle>
-          <VideoPlayer source={source} title={title} onRefresh={onRefresh} />
-          <div className="flex justify-end">
+          
+          <div className="flex min-h-0 flex-1 items-center justify-center">
+            <VideoPlayer source={source} title={title} onRefresh={onRefresh} />
+          </div>
+          <div className="flex shrink-0 justify-end">
             <DialogClose>
               <Button variant="ghost" size="sm">
                 {STR.common.close}

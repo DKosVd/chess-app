@@ -62,7 +62,7 @@ export const CAPTURE_FADE_OPACITY = 0.28;
 
 export const HINT = {
   
-  piece: 'rgba(238, 242, 246, 0.34)',
+  piece: 'rgba(245, 158, 11, 0.5)',
   
   moveFrom: 'rgba(127, 167, 220, 0.5)',
   

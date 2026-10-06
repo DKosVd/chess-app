@@ -50,7 +50,10 @@ function VideoPlayerBody({
   if (failed) return <VideoPlayerFallback url={source.url} />;
 
   return (
-    <div className="aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3">
+    
+    
+    
+    <div className="aspect-video max-h-full w-full overflow-hidden rounded-md border border-border bg-surface-3">
       {source.frame === 'iframe' ? (
         
         <iframe
