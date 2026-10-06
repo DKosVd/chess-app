@@ -5,6 +5,7 @@ import {
   appendMoveStrict,
   createMoveTree,
   moveListTokens,
+  type MoveListToken,
   type MoveTree,
 } from './move-tree.ts';
 
@@ -80,6 +81,58 @@ const ESCAPED_NEWLINE_RE = /\\r\\n|\\n|\\r/g;
 
 export function unescapePgnText(text: string): string {
   return text.replace(ESCAPED_QUOTE_RE, '"').replace(ESCAPED_NEWLINE_RE, '\n');
+}
+
+
+function moveMarkOf(before: string): { label: string; ply: number; isWhite: boolean } {
+  const fields = before.split(SPACES_SPLIT_RE);
+  const number = Number(fields[5]) || 1;
+  const isWhite = fields[1] !== 'b';
+  return {
+    label: `${number}${isWhite ? '.' : '...'}`,
+    ply: number * 2 - (isWhite ? 1 : 0),
+    isWhite,
+  };
+}
+
+
+export function variationTokens(
+  lines: readonly (readonly PgnMove[])[],
+  idPrefix: string,
+): MoveListToken[] {
+  const tokens: MoveListToken[] = [];
+  let seq = 0;
+
+  const emit = (moves: readonly PgnMove[], depth: number): void => {
+    tokens.push({ kind: 'open' });
+    moves.forEach((move, index) => {
+      seq += 1;
+      const nodeId = `${idPrefix}:${seq}`;
+      const mark = moveMarkOf(move.before);
+      
+      if (move.beforeComment) {
+        tokens.push({
+          kind: 'comment',
+          nodeId,
+          text: move.beforeComment,
+          placement: 'before',
+          depth,
+        });
+      }
+      
+      
+      if (index === 0 || mark.isWhite) tokens.push({ kind: 'number', text: mark.label });
+      tokens.push({ kind: 'move', nodeId, san: move.san, ply: mark.ply, depth, static: true });
+      if (move.comment) {
+        tokens.push({ kind: 'comment', nodeId, text: move.comment, placement: 'after', depth });
+      }
+      for (const sub of move.variations) emit(sub, depth + 1);
+    });
+    tokens.push({ kind: 'close' });
+  };
+
+  for (const line of lines) emit(line, 1);
+  return tokens;
 }
 
 

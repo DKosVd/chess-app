@@ -10,7 +10,7 @@ import { PositionBoardBody } from './position-player';
 
 const FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
-const PGN = `[SetUp "1"]\n[FEN "${FEN}"]\n\n1. e4 (1. d4 d5) 1... e5 2. Nf3 *`;
+const PGN = `[SetUp "1"]\n[FEN "${FEN}"]\n\n1. e4 (1. d4 {ферзевая структура} d5) 1... e5 2. Nf3 *`;
 
 const POSITION: Position = {
   id: 'aaaaaaaa-bbbb-4ccc-8ddd-000000000002',
@@ -65,6 +65,21 @@ describe('Задачи дня: альтернатива на доске', () => 
     
     await waitFor(() => expect(hasPiece('d4')).toBe(false), { timeout: 3000 });
     expect(screen.queryByText(STR.session.alternativeText)).not.toBeInTheDocument();
+  });
+
+  it('ветка PGN видна в панели ходов под сыгранным ходом — ходами и текстом', async () => {
+    
+    renderBoard();
+
+    
+    clickSquare('e2');
+    clickSquare('e4');
+
+    
+    
+    expect(await screen.findByText('d4')).toBeInTheDocument();
+    expect(await screen.findByText('ферзевая структура')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'd4' })).not.toBeInTheDocument();
   });
 
   it('основная линия по-прежнему принимается как ход решения', async () => {

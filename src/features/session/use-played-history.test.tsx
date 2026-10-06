@@ -1,7 +1,8 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { play } from '@/features/board/chess-utils';
-import type { SolutionPrefix } from '@/features/board/solution';
+import type { SolutionNote, SolutionPrefix } from '@/features/board/solution';
+import type { MoveListToken } from '@/lib/move-tree';
 import type { MoveRecord } from './position-solver';
 import { usePlayedHistory } from './use-played-history';
 
@@ -21,6 +22,32 @@ const afterE5 = play(afterE4, 'e7e5')!.fen;
 function history(liveFen = afterE5, moves = MOVES) {
   return renderHook(() => usePlayedHistory(START_FEN, liveFen, moves));
 }
+
+describe('Ветки линии в списке сыгранного', () => {
+  it('ветка сыгранного хода едет в список, ветка несыгранного — нет', () => {
+    
+    const branch: MoveListToken[] = [
+      { kind: 'open' },
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'close' },
+    ];
+    const notes = new Map<string, SolutionNote>([
+      ['e2e4', { variations: branch }],
+      ['e7e5', { variations: branch }],
+    ]);
+
+    
+    const { result } = renderHook(() =>
+      usePlayedHistory(START_FEN, afterE4, [MOVES[0]!], undefined, notes),
+    );
+
+    
+    expect(
+      result.current.tokens.filter((token) => token.kind === 'move').map((token) => token.san),
+    ).toEqual(['e4', 'd4']);
+  });
+});
 
 describe('Комментарии линии в списке сыгранного', () => {
   it('текст хода и текст позиции до него едут в список по UCI', () => {

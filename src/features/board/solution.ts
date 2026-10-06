@@ -1,5 +1,6 @@
 import { normalizeFen, play, turnOf, type Side } from './chess-utils';
-import { parsePgn, type PgnMove } from '@/lib/pgn';
+import type { MoveListToken } from '@/lib/move-tree';
+import { parsePgn, variationTokens, type PgnMove } from '@/lib/pgn';
 
 
 
@@ -20,6 +21,8 @@ export interface SolutionNode {
   beforeComment?: string | null;
   
   replyComment?: string | null;
+  
+  variations?: MoveListToken[];
   children?: SolutionNode[];
 }
 
@@ -33,7 +36,15 @@ export interface SolutionPrefix {
   
   startFen: string;
   
-  moves: { san: string; color: Side; uci: string; comment?: string; beforeComment?: string }[];
+  moves: {
+    san: string;
+    color: Side;
+    uci: string;
+    comment?: string;
+    beforeComment?: string;
+    
+    variations?: MoveListToken[];
+  }[];
 }
 
 
@@ -87,6 +98,8 @@ interface LinePly {
   
   alternatives: string[];
   
+  variations: readonly (readonly PgnMove[])[];
+  
   comment?: string;
   
   beforeComment?: string;
@@ -136,6 +149,9 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
       children,
       ...(ply.comment ? { comment: ply.comment } : {}),
       ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
+      ...(ply.variations.length > 0
+        ? { variations: variationTokens(ply.variations, `n${index}`) }
+        : {}),
     };
     level.push(node);
     level = children;
@@ -155,6 +171,7 @@ function pliesFromPgn(nodes: readonly PgnMove[]): LinePly[] {
     
     
     alternatives: node.variations.map((line) => line[0]!.uci),
+    variations: node.variations,
     
     ...(node.comment ? { comment: node.comment } : {}),
     ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
@@ -180,12 +197,15 @@ export function solutionFromPgn(
   if (cut > 0) {
     line.prefix = {
       startFen: parsed.value.startFen,
-      moves: plies.slice(0, cut).map((ply) => ({
+      moves: plies.slice(0, cut).map((ply, index) => ({
         san: ply.san,
         color: turnOf(ply.before),
         uci: ply.uci,
         ...(ply.comment ? { comment: ply.comment } : {}),
         ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
+        ...(ply.variations.length > 0
+          ? { variations: variationTokens(ply.variations, `p${index}`) }
+          : {}),
       })),
     };
   }
@@ -221,16 +241,24 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
 
   
   const put = (uci: string, note: SolutionNote): void => {
-    if (note.comment || note.beforeComment) notes.set(uci, note);
+    if (note.comment || note.beforeComment || note.variations?.length) notes.set(uci, note);
   };
 
   for (const move of line.prefix?.moves ?? []) {
-    put(move.uci, { comment: move.comment, beforeComment: move.beforeComment });
+    put(move.uci, {
+      comment: move.comment,
+      beforeComment: move.beforeComment,
+      variations: move.variations,
+    });
   }
 
   const walk = (nodes: readonly SolutionNode[]): void => {
     for (const node of nodes) {
-      put(node.uciMove, { comment: node.comment, beforeComment: node.beforeComment });
+      put(node.uciMove, {
+        comment: node.comment,
+        beforeComment: node.beforeComment,
+        variations: node.variations,
+      });
       
       if (node.replyUci) put(node.replyUci, { comment: node.replyComment });
       walk(node.children ?? []);
@@ -245,6 +273,8 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
 export interface SolutionNote {
   comment?: string | null;
   beforeComment?: string | null;
+  
+  variations?: MoveListToken[];
 }
 
 
@@ -371,7 +401,7 @@ export function solutionFromUci(
     if (!raw) continue;
     const played = play(cursor, canonicalUci(raw));
     if (!played) break;
-    plies.push({ uci: raw, san: played.san, before: cursor, alternatives: [] });
+    plies.push({ uci: raw, san: played.san, before: cursor, alternatives: [], variations: [] });
     cursor = played.fen;
     if (afterSetup === null) afterSetup = cursor;
   }

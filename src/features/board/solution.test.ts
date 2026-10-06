@@ -547,4 +547,42 @@ describe('Комментарии линии по UCI (lineNotes)', () => {
     const line = lineOf(solutionFromPgn('1. e4 e5 2. Nf3'));
     expect(lineNotes(line).size).toBe(0);
   });
+
+  it('вариации хода едут в заметку: ветка со своими ходами и текстами', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 (1. d4 {не то} d5) e5 2. Nf3', 'w'));
+
+    
+    const tokens = lineNotes(line).get('e2e4')?.variations ?? [];
+
+    
+    expect(tokens[0]).toEqual({ kind: 'open' });
+    expect(tokens).toContainEqual(
+      expect.objectContaining({ kind: 'move', san: 'd4', depth: 1, static: true }),
+    );
+    expect(tokens).toContainEqual(
+      expect.objectContaining({ kind: 'comment', text: 'не то', depth: 1 }),
+    );
+  });
+
+  it('вариации ходов префикса тоже едут в карту: ветки видны и до задачи', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 (1. d4 d5) e5 2. Nf3', 'w', TASK_FEN));
+
+    
+    const tokens = lineNotes(line).get('e2e4')?.variations ?? [];
+
+    
+    expect(tokens).toContainEqual(
+      expect.objectContaining({ kind: 'move', san: 'd4', depth: 1, static: true }),
+    );
+  });
+
+  it('ход без вариаций — в заметке нет пустого списка веток', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 {захват центра} e5', 'w'));
+
+    
+    expect(lineNotes(line).get('e2e4')?.variations).toBeUndefined();
+  });
 });

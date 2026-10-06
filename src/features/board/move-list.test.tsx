@@ -181,6 +181,27 @@ describe('Список ходов: раскладка строками', () => {
     expect(rows[2].textContent).toBe('1...e5');
   });
 
+  it('текст внутри ветки приглушён: справка не спорит с комментарием линии', () => {
+    
+    const tokens: MoveListToken[] = [
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'n-e4', san: 'e4', ply: 1, depth: 0 },
+      { kind: 'comment', nodeId: 'n-e4', text: 'захват центра', placement: 'after', depth: 0 },
+      { kind: 'open' },
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'comment', nodeId: 'v:1', text: 'ферзевая', placement: 'after', depth: 1 },
+      { kind: 'close' },
+    ];
+
+    
+    renderList(tokens);
+
+    
+    expect(screen.getByText('захват центра')).toHaveClass('text-ink');
+    expect(screen.getByText('ферзевая')).toHaveClass('text-ink-2');
+  });
+
   it('кнопка хода крупная: 36px по высоте, текст — шаг Machine (13px)', () => {
     renderList(lineTokens());
 
@@ -201,6 +222,27 @@ describe('Список ходов: раскладка строками', () => {
     expect(row.children).toHaveLength(2);
     expect(row.children[0]?.textContent).toBe('1...');
     expect(within(row).getByRole('button', { name: 'Nc6' })).toBeInTheDocument();
+  });
+
+  it('ход вариации — справка: виден текстом, но клик по нему ничего не делает', () => {
+    
+    const tokens: MoveListToken[] = [
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'n-e4', san: 'e4', ply: 1, depth: 0 },
+      { kind: 'open' },
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'close' },
+    ];
+
+    
+    const { onJump } = renderList(tokens);
+    fireEvent.click(screen.getByText('d4'));
+
+    
+    expect(screen.getByText('d4')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'd4' })).not.toBeInTheDocument();
+    expect(onJump).not.toHaveBeenCalled();
   });
 
   it('список без перехода — текст, а не кнопки, которые ничего не делают', () => {

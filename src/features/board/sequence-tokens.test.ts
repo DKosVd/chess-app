@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { MoveListToken } from '@/lib/move-tree';
 import { moveRows } from './move-rows';
 import { historyStepId, plyOfStepId, sequenceTokens } from './sequence-tokens';
 
@@ -52,6 +53,36 @@ describe('Токены линейной истории', () => {
 
   it('без заметок список остаётся прежним: комментарии не выдумываются', () => {
     expect(sequenceTokens(START_FEN, ['e4']).some((token) => token.kind === 'comment')).toBe(false);
+  });
+
+  it('вариации хода идут сразу за ним, а после ветки номер печатается снова', () => {
+    
+    const variations: MoveListToken[] = [
+      { kind: 'open' },
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'v:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'close' },
+    ];
+
+    
+    const tokens = sequenceTokens(START_FEN, ['e4', 'e5'], [{ variations }, undefined]);
+
+    
+    expect(tokens.map((token) => token.kind)).toEqual([
+      'number',
+      'move',
+      'open',
+      'number',
+      'move',
+      'close',
+      'number',
+      'move',
+    ]);
+    expect(
+      moveRows(tokens).map(
+        (row) => `${row.number}${[row.white?.san, row.black?.san].filter(Boolean).join(' ')}`,
+      ),
+    ).toEqual(['1.e4', '1.d4', '1...e5']);
   });
 
   it('id шага обратимо связывает список с полуходом истории', () => {

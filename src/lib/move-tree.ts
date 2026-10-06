@@ -249,7 +249,7 @@ export function siblingVariationId(
 export type MoveListToken =
   | { kind: 'number'; text: string }
   
-  | { kind: 'move'; nodeId: string; san: string; ply: number; depth: number }
+  | { kind: 'move'; nodeId: string; san: string; ply: number; depth: number; static?: boolean }
   
   | {
       kind: 'comment';

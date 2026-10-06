@@ -16,6 +16,8 @@ export function plyOfStepId(id: string): number {
 export interface SequenceNote {
   comment?: string | null;
   beforeComment?: string | null;
+  
+  variations?: readonly MoveListToken[];
 }
 
 
@@ -29,6 +31,9 @@ export function sequenceTokens(
     const ply = index + 1;
     const note = notes?.[index];
     
+    
+    const needsNumber = (notes?.[index - 1]?.variations?.length ?? 0) > 0;
+    
     if (note?.beforeComment) {
       tokens.push({
         kind: 'comment',
@@ -40,7 +45,8 @@ export function sequenceTokens(
     }
     
     
-    if (index === 0 || isWhiteMovePly(startFen, ply)) {
+    
+    if (index === 0 || needsNumber || isWhiteMovePly(startFen, ply)) {
       tokens.push({ kind: 'number', text: moveNumberLabel(startFen, ply) });
     }
     tokens.push({ kind: 'move', nodeId: historyStepId(ply), san, ply, depth: 0 });
@@ -53,6 +59,10 @@ export function sequenceTokens(
         depth: 0,
       });
     }
+    
+    
+    
+    if (note?.variations) tokens.push(...note.variations);
   });
   return tokens;
 }

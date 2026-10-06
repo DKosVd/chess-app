@@ -173,11 +173,14 @@ const DEMO: PositionSeed[] = [
 export const DEMO_POSITION_COMMENT =
   'Ферзь подходит с шахом вплотную: взятие невозможно — поле держит король.';
 
+
+export const DEMO_POSITION_VARIATION = ' (1. Qf8# {ферзь встаёт на f8 — тоже мат})';
+
 export const DEMO_POSITIONS: Position[] = DEMO.map(({ solution, ...position }, index) => {
   const pgn = pgnFromSans(position.fen, seedLine(solution));
   return {
     ...position,
-    pgn: index === 0 ? `${pgn} {${DEMO_POSITION_COMMENT}}` : pgn,
+    pgn: index === 0 ? `${pgn} {${DEMO_POSITION_COMMENT}}${DEMO_POSITION_VARIATION}` : pgn,
   };
 });
 

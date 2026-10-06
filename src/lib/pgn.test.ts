@@ -15,6 +15,7 @@ import {
   stripPgnAnnotations,
   treeFromPgnNodes,
   treeToPgn,
+  variationTokens,
   type PgnMove,
 } from './pgn';
 
@@ -222,6 +223,69 @@ describe('PGN: разбор', () => {
 
     
     expect(parsePgn(nested)).toEqual({ ok: false, error: 'invalid' });
+  });
+});
+
+describe('PGN: токены вариации для списка ходов', () => {
+  
+  const PGN = '1. e4 (1. d4 {ферзевая} d5 (1... Nf6)) e5';
+
+  it('ветка идёт в скобках, со своими номерами, ходами и текстом', () => {
+    
+    const tokens = variationTokens(parsed(PGN).nodes[0]!.variations, 'v1');
+
+    
+    expect(tokens).toEqual([
+      { kind: 'open' },
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'v1:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'comment', nodeId: 'v1:1', text: 'ферзевая', placement: 'after', depth: 1 },
+      { kind: 'move', nodeId: 'v1:2', san: 'd5', ply: 2, depth: 1, static: true },
+      { kind: 'open' },
+      { kind: 'number', text: '1...' },
+      { kind: 'move', nodeId: 'v1:3', san: 'Nf6', ply: 2, depth: 2, static: true },
+      { kind: 'close' },
+      { kind: 'close' },
+    ]);
+  });
+
+  it('текст «до хода» ветки стоит перед номером', () => {
+    
+    const tokens = variationTokens(
+      parsed('1. e4 ({конечно, не} 1. d4 d5) e5').nodes[0]!.variations,
+      'v1',
+    );
+
+    
+    expect(tokens).toEqual([
+      { kind: 'open' },
+      { kind: 'comment', nodeId: 'v1:1', text: 'конечно, не', placement: 'before', depth: 1 },
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'v1:1', san: 'd4', ply: 1, depth: 1, static: true },
+      { kind: 'move', nodeId: 'v1:2', san: 'd5', ply: 2, depth: 1, static: true },
+      { kind: 'close' },
+    ]);
+  });
+
+  it('FEN без счётчика ходов: номер считаем первым, а не `NaN`', () => {
+    
+    const move: PgnMove = {
+      san: 'e4',
+      uci: 'e2e4',
+      before: '8/8/8/8/8/8/8/8 w - -',
+      after: '8/8/8/8/8/8/8/8 b - -',
+      variations: [],
+    };
+
+    
+    const tokens = variationTokens([[move]], 'v1');
+
+    
+    expect(tokens).toContainEqual({ kind: 'number', text: '1.' });
+  });
+
+  it('нет вариаций — пустой список: пустых скобок список не рисует', () => {
+    expect(variationTokens([], 'v1')).toEqual([]);
   });
 });
 
