@@ -211,7 +211,7 @@ function MoveNote({ note, depth }: { note: MoveRowNote; depth: number }) {
     <li
       data-move-note=""
       style={{ paddingInlineStart: depth * 16 }}
-      className="px-2 py-0.5 text-[13px] leading-snug break-words text-ink-2"
+      className="my-0.5 rounded-sm border-s-2 border-border-strong bg-surface px-2.5 py-1.5 text-[13px] leading-relaxed break-words text-ink"
     >
       {note.text}
     </li>
