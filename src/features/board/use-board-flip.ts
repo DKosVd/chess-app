@@ -9,8 +9,11 @@ export interface BoardFlipState {
 }
 
 
-export function useBoardFlip(): BoardFlipState {
-  const [flipped, setFlipped] = useState(false);
+export function useBoardFlip(
+  
+  initialFlipped = false,
+): BoardFlipState {
+  const [flipped, setFlipped] = useState(initialFlipped);
 
   const flip = useCallback(() => {
     setFlipped((on) => !on);

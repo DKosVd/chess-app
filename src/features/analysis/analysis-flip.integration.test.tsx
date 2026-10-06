@@ -18,6 +18,15 @@ async function openFlipItem(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Анализ: переворот доски', () => {
+  it('открывается стороной задачи из ссылки — решали за чёрных, чёрные снизу', async () => {
+    
+    await renderApp(`/analysis?orientation=black`);
+
+    
+    await screen.findByText(STR.analysisBoard.movesTitle);
+    expect(firstSquare()).toBe('h1');
+  });
+
   it('переворачивает доску меню «три точки» и возвращает обратно', async () => {
     
     const user = userEvent.setup();

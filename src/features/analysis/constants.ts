@@ -1,7 +1,13 @@
 import { DEFAULT_POSITION } from 'chess.js';
 import { normalizeFen } from '@/features/board/chess-utils';
 import { ARROW_COLORS } from '@/features/board/constants';
-import { ROOT_NODE_ID, createMoveTree, mainlineEndId, type MoveTree } from '@/lib/move-tree';
+import {
+  ROOT_NODE_ID,
+  createMoveTree,
+  mainlineEndId,
+  nodePath,
+  type MoveTree,
+} from '@/lib/move-tree';
 import { parsePgn, treeFromPgnNodes } from '@/lib/pgn';
 import { compressLine, decompressLine } from '@/lib/share-link';
 import { ROUTES } from '@/routes';
@@ -31,6 +37,9 @@ export const FEN_QUERY_PARAM = 'fen';
 
 export const PGN_QUERY_PARAM = 'pgn';
 
+
+export const ORIENTATION_QUERY_PARAM = 'orientation';
+
 function readParam(search: string, name: string): string | null {
   const value = new URLSearchParams(search).get(name)?.trim();
   return value ? value : null;
@@ -47,6 +56,12 @@ export function readPgnParam(search: string): string | null {
 }
 
 
+export function readOrientationParam(search: string): 'white' | 'black' | null {
+  const value = readParam(search, ORIENTATION_QUERY_PARAM);
+  return value === 'white' || value === 'black' ? value : null;
+}
+
+
 export function fenHref(fen: string): string {
   const query = new URLSearchParams({ [FEN_QUERY_PARAM]: fen });
   return `${ROUTES.analysis}?${query.toString()}`;
@@ -55,6 +70,15 @@ export function fenHref(fen: string): string {
 
 export function pgnHref(pgn: string): string {
   const query = new URLSearchParams({ [PGN_QUERY_PARAM]: compressLine(pgn) });
+  return `${ROUTES.analysis}?${query.toString()}`;
+}
+
+
+export function analysisTargetHref(target: AnalysisTarget): string {
+  const query = new URLSearchParams();
+  if (target.pgn) query.set(PGN_QUERY_PARAM, compressLine(target.pgn));
+  query.set(FEN_QUERY_PARAM, target.fen);
+  if (target.orientation) query.set(ORIENTATION_QUERY_PARAM, target.orientation);
   return `${ROUTES.analysis}?${query.toString()}`;
 }
 
@@ -86,7 +110,10 @@ function initialFromSources(fenText: string | null, pgnText: string | null): Ana
     const parsed = parsePgn(text);
     if (parsed.ok) {
       const tree = treeFromPgnNodes(parsed.value.startFen, parsed.value.nodes);
-      return { tree, currentId: mainlineEndId(tree, ROOT_NODE_ID), broken: false };
+      
+      
+      const nodeId = nodeWithFen(tree, fenText) ?? mainlineEndId(tree, ROOT_NODE_ID);
+      return { tree, currentId: nodeId, broken: false };
     }
   }
 
@@ -94,6 +121,17 @@ function initialFromSources(fenText: string | null, pgnText: string | null): Ana
   
   const broken = pgnText !== null || (fenText !== null && fromFen === null);
   return { tree: createMoveTree(fromFen ?? ANALYSIS_START_FEN), currentId: ROOT_NODE_ID, broken };
+}
+
+
+function nodeWithFen(tree: MoveTree, fenText: string | null): string | null {
+  const target = fenText ? normalizeFen(fenText) : null;
+  if (!target) return null;
+  
+  
+  const mainline = nodePath(tree, mainlineEndId(tree, ROOT_NODE_ID));
+  const hit = mainline.find((node) => normalizeFen(node.after) === target);
+  return hit?.id ?? null;
 }
 
 
@@ -105,4 +143,6 @@ export function readInitialPosition(search: string): AnalysisInitial {
 export interface AnalysisTarget {
   fen: string;
   pgn?: string;
+  
+  orientation?: 'white' | 'black';
 }

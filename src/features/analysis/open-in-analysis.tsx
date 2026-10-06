@@ -2,12 +2,13 @@ import { buttonVariants } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import { fenHref, pgnHref, type AnalysisTarget } from './constants';
+import { analysisTargetHref, type AnalysisTarget } from './constants';
 
 
 export function AnalyzeButton({
   fen,
   pgn,
+  orientation,
   
   text,
   
@@ -21,7 +22,9 @@ export function AnalyzeButton({
   return (
     <Tooltip label={STR.analysisBoard.openHint}>
       <a
-        href={pgn ? pgnHref(pgn) : fenHref(fen)}
+        
+        
+        href={analysisTargetHref({ fen, pgn, orientation })}
         
         
         target="_blank"

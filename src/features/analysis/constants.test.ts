@@ -1,16 +1,19 @@
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { ROOT_NODE_ID, mainlineEndId, mainlineSans } from '@/lib/move-tree';
+import { ROOT_NODE_ID, mainlineEndId, mainlineSans, pathSans } from '@/lib/move-tree';
 import { compressLine } from '@/lib/share-link';
 import {
   ANALYSIS_LINE_COLORS,
   ANALYSIS_START_FEN,
   analysisLineColor,
+  analysisTargetHref,
   fenHref,
   hasShareParams,
+  ORIENTATION_QUERY_PARAM,
   pgnHref,
   readFenParam,
   readInitialPosition,
+  readOrientationParam,
   readPgnParam,
 } from './constants';
 
@@ -51,7 +54,90 @@ describe('Параметры ссылки', () => {
   });
 });
 
+describe('Ссылка «Анализировать»', () => {
+  const FEN = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+
+  it('несёт линию, показанную позицию и сторону задачи', () => {
+    
+    const params = new URLSearchParams(
+      searchOf(analysisTargetHref({ fen: FEN, pgn: '1. e4 e5', orientation: 'black' })),
+    );
+
+    
+    expect(params.get('pgn')).toBe(compressLine('1. e4 e5'));
+    expect(params.get('fen')).toBe(FEN);
+    expect(params.get('orientation')).toBe('black');
+  });
+
+  it('без линии несёт только позицию — как у пазла с дампом ходов', () => {
+    
+    const params = new URLSearchParams(searchOf(analysisTargetHref({ fen: FEN })));
+
+    
+    expect(params.has('pgn')).toBe(false);
+    expect(params.get('fen')).toBe(FEN);
+    expect(params.has('orientation')).toBe(false);
+  });
+
+  it('сторона из ссылки читается только известная, мусор — null', () => {
+    
+    expect(readOrientationParam('?orientation=black')).toBe('black');
+    expect(readOrientationParam('?orientation=white')).toBe('white');
+    expect(readOrientationParam('?orientation=green')).toBeNull();
+    expect(readOrientationParam('?pgn=x')).toBeNull();
+    expect(ORIENTATION_QUERY_PARAM).toBe('orientation');
+  });
+});
+
 describe('Начальное состояние разбора', () => {
+  it('с линией и позицией встаёт на позицию, а не на конец линии', () => {
+    
+    const fen = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+    const search = searchOf(analysisTargetHref({ fen, pgn: '1. e4 e5 2. Nf3' }));
+
+    
+    const initial = readInitialPosition(search);
+
+    
+    expect(pathSans(initial.tree, initial.currentId)).toEqual(['e4', 'e5']);
+    expect(initial.broken).toBe(false);
+  });
+
+  it('с одной линией (без позиции) встаёт на её конец', () => {
+    
+    const initial = readInitialPosition(searchOf(pgnHref('1. e4 e5 2. Nf3')));
+
+    
+    expect(pathSans(initial.tree, initial.currentId)).toEqual(['e4', 'e5', 'Nf3']);
+  });
+
+  it('позиции нет в линии — показываем конец линии, а не пустую доску', () => {
+    
+    const search = searchOf(
+      analysisTargetHref({ fen: '8/8/8/8/8/8/8/K6k w - - 0 1', pgn: '1. e4 e5 2. Nf3' }),
+    );
+
+    
+    const initial = readInitialPosition(search);
+
+    
+    expect(pathSans(initial.tree, initial.currentId)).toEqual(['e4', 'e5', 'Nf3']);
+  });
+
+  it('битая линия не ломает разбор: остаётся позиция из ссылки', () => {
+    
+    const fen = '8/8/8/8/8/8/8/K6k w - - 0 1';
+    const search = `?pgn=${encodeURIComponent('это не pgn')}&fen=${encodeURIComponent(fen)}`;
+
+    
+    const initial = readInitialPosition(search);
+
+    
+    expect(initial.tree.nodes.get(ROOT_NODE_ID)?.after).toBe(fen);
+    expect(initial.currentId).toBe(ROOT_NODE_ID);
+    expect(initial.broken).toBe(true);
+  });
+
   it('без параметров показывает стартовую позицию', () => {
     
     const initial = readInitialPosition('');

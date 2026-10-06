@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AnalysisTarget } from '@/features/analysis/constants';
 import type { SolutionLine } from '@/features/board/solution';
+import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/position-solver';
 import { useEngineAnalysis } from '@/features/engine/use-engine-analysis';
 import type { EngineAnalysisStatus } from '@/features/engine/use-engine-analysis';
 import type { EngineEval } from '@/features/engine/engine-client';
-import { pgnFromSans } from '@/lib/pgn';
 
 
 const SKIP_ADVANCE_MS = 900;
@@ -23,6 +23,8 @@ export interface PositionSolvePolicy {
   warnAlternatives?: boolean;
   
   submitOnSolve?: boolean;
+  
+  sourcePgn?: string;
 }
 
 
@@ -32,6 +34,7 @@ export function usePositionSolve(
   policy: PositionSolvePolicy = {},
 ) {
   const {
+    sourcePgn,
     engineAfter = true,
     mateWins = false,
     submitOnSolve = false,
@@ -99,11 +102,12 @@ export function usePositionSolve(
   
   const analyzeTarget = useMemo<AnalysisTarget | null>(() => {
     if (!pending) return null;
-    const sans = solver.moveHistory.map((move) => move.san);
-    return sans.length > 0
-      ? { fen: solver.fen, pgn: pgnFromSans(line.fen, sans) }
-      : { fen: solver.fen };
-  }, [pending, solver.fen, solver.moveHistory, line.fen]);
+    return {
+      fen: solver.fen,
+      ...(sourcePgn ? { pgn: sourcePgn } : {}),
+      orientation: orientationForSide(turnOf(line.fen), false),
+    };
+  }, [pending, solver.fen, sourcePgn, line.fen]);
 
   return {
     ...solver,

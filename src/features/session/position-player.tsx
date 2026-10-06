@@ -147,6 +147,8 @@ export function PositionBoardBody({
       warnAlternatives={warnAlternatives}
       
       wordsHint={positionMeta(position)}
+      
+      analyzePgn={position.pgn}
       send={send}
       exit={exit}
       onRevealNext={onRevealNext}
@@ -185,6 +187,7 @@ export function SolutionBoardBody({
   submitOnSolve = false,
   warnAlternatives = false,
   wordsHint,
+  analyzePgn,
   enginePanel,
   send,
   exit,
@@ -206,6 +209,8 @@ export function SolutionBoardBody({
   submitOnSolve?: boolean;
   
   warnAlternatives?: boolean;
+  
+  analyzePgn?: string;
   
   wordsHint?: string;
   
@@ -262,6 +267,7 @@ export function SolutionBoardBody({
     mateWins,
     submitOnSolve,
     warnAlternatives,
+    sourcePgn: analyzePgn,
   });
   
   const solved = pending !== null && pending.result !== 'SKIPPED';

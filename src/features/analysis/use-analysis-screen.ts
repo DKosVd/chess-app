@@ -15,6 +15,7 @@ import {
   hasShareParams,
   pgnHref,
   readInitialPosition,
+  readOrientationParam,
   type AnalysisInitial,
 } from './constants';
 import { useAnalysisArrows } from './use-analysis-arrows';
@@ -68,7 +69,13 @@ export function useAnalysisScreen(): AnalysisScreen {
   const { loadPosition, loadTree, rootFen, nodes, tree } = game;
 
   
-  const flip = useBoardFlip();
+  
+  
+  
+  const flip = useBoardFlip(
+    readOrientationParam(search) !== null &&
+      readOrientationParam(search) !== prefs.boardOrientation,
+  );
 
   
   

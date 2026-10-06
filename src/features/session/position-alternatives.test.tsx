@@ -178,6 +178,29 @@ describe('Задачи дня: альтернатива на доске', () => 
     await waitFor(() => expect(document.querySelector('path[marker-end*="d2-d4"]')).not.toBeNull());
   });
 
+  it('«Анализировать» несёт PGN задачи, показанную позицию и сторону решения', async () => {
+    
+    renderBoard();
+
+    
+    clickSquare('e2');
+    clickSquare('e4');
+    await waitFor(() => expect(hasPiece('e5')).toBe(true));
+    clickSquare('g1');
+    clickSquare('f3');
+    await screen.findByText(STR.session.solvedText);
+
+    
+    
+    const href = screen
+      .getByRole('link', { name: STR.analysisBoard.openInAnalysis })
+      .getAttribute('href');
+    const params = new URLSearchParams(new URL(href ?? '', 'http://x').search);
+    expect(params.get('pgn')).toBeTruthy();
+    expect(params.get('fen')).toContain('b KQkq');
+    expect(params.get('orientation')).toBe('white');
+  });
+
   it('основная линия по-прежнему принимается как ход решения', async () => {
     
     renderBoard();
