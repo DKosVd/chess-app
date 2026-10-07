@@ -5,6 +5,7 @@ export function Meter({
   percent,
   label,
   showValue = true,
+  tone = 'surface',
   className,
 }: {
   
@@ -13,10 +14,13 @@ export function Meter({
   label: string;
   
   showValue?: boolean;
+  
+  tone?: 'surface' | 'on-accent';
   className?: string;
 }) {
   const safe = Number.isFinite(percent) ? Math.round(percent) : 0;
   const clamped = Math.min(100, Math.max(0, safe));
+  const onAccent = tone === 'on-accent';
 
   return (
     <div className={cn('flex items-center gap-3', className)}>
@@ -26,12 +30,25 @@ export function Meter({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={clamped}
-        className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3"
+        className={cn(
+          'h-1.5 flex-1 overflow-hidden rounded-full',
+          onAccent ? 'bg-accent-ink-2/30' : 'bg-surface-3',
+        )}
       >
-        <span className="block h-full rounded-full bg-accent" style={{ width: `${clamped}%` }} />
+        <span
+          className={cn('block h-full rounded-full', onAccent ? 'bg-accent-ink' : 'bg-accent')}
+          style={{ width: `${clamped}%` }}
+        />
       </span>
       {showValue ? (
-        <span className="figure w-9 shrink-0 text-right text-[13px] text-ink-2">{clamped}%</span>
+        <span
+          className={cn(
+            'figure w-9 shrink-0 text-right text-[13px]',
+            onAccent ? 'text-accent-ink-2' : 'text-ink-2',
+          )}
+        >
+          {clamped}%
+        </span>
       ) : null}
     </div>
   );

@@ -27,6 +27,10 @@
   --accent-edge: rgba(59, 130, 246, 0.35); 
 
   
+  --accent-deep: #1d4ed8; 
+  --accent-ink-2: #dbe7ff; 
+
+  
   --gold: #d4af7f;
   --gold-text: #e6c89f;
   --gold-soft: rgba(212, 175, 127, 0.08);
@@ -142,6 +146,10 @@
   --accent-text: #1d4ed8;
   --accent-soft: rgba(37, 99, 235, 0.08);
   --accent-edge: rgba(37, 99, 235, 0.3);
+
+  
+  --accent-deep: #1d4ed8;
+  --accent-ink-2: #dbe7ff;
 
   --gold: #b8915a;
   --gold-text: #7a5a2b;

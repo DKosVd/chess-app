@@ -39,7 +39,9 @@ const REQUIRED = [
   '--ink-3',
   '--accent',
   '--accent-hover',
+  '--accent-deep',
   '--accent-ink',
+  '--accent-ink-2',
   '--accent-text',
   '--accent-soft',
   '--gold',
@@ -210,6 +212,22 @@ describe.each([
       const ratio = contrast(theme['--accent-text'] as string, theme[layer] as string);
       expect(ratio, `--accent-text на ${layer}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(AA);
     }
+  });
+
+  it('чернила области читаются на её заливке, а действие — наоборот', () => {
+    
+    
+    
+    for (const ink of ['--accent-ink', '--accent-ink-2'] as const) {
+      const ratio = contrast(theme[ink] as string, theme['--accent-deep'] as string);
+      expect(ratio, `${ink} на --accent-deep: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(AA);
+    }
+    expect(
+      contrast(theme['--accent-deep'] as string, theme['--accent-ink'] as string),
+    ).toBeGreaterThanOrEqual(AA);
+    
+    
+    expect(theme['--accent-deep']).not.toBe(theme['--accent']);
   });
 
   it('вердикты и живое читаются на карточке', () => {

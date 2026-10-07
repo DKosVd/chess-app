@@ -20,7 +20,9 @@
 
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-deep: var(--accent-deep);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-ink-2: var(--accent-ink-2);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
   --color-accent-edge: var(--accent-edge);

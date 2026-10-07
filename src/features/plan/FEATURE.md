@@ -114,6 +114,7 @@
 | Задачи и статусы темы | `features/plan/use-theme-tasks.ts` (чистая `themeTasksOf`) |
 | Очередь, отправка и итог прогона | `features/plan/use-theme-run.ts` |
 | Ссылка на тему | `features/plan/constants.ts` (`themeHref`) |
+| Область акцента панели дня | `features/plan/constants.ts` (`PLAN_PANEL*`), `pages/home-page.tsx` |
 | Запрос плана | `features/plan/use-daily-plan.ts`, `queries.ts` |
 | API | `src/api/daily-plan.ts` (`GET /plans/daily`, `POST /attempts` → план) |
 | Приём попытки | мок-хендлер `POST /attempts` → SRS/план |
@@ -133,6 +134,8 @@
 | Закрытая карточка — не кнопка запуска (только путь в разбор) | integration | `theme-page.integration.test.tsx` |
 | Карточка плана: темы с квотами, итог дня, ссылка на тему и «Начать» в первую незакрытую | integration | `theme-page.integration.test.tsx` |
 | День закрыт — итог дня и выходы в повторение/тренинг-рум вместо «Начать» и полосы | integration | `home-page.integration.test.tsx` |
+| День открыт — панель залита акцентом, действие внутри светлое; день закрыт — заливки нет | integration | `home-page.integration.test.tsx` |
+| Шкала на заливке акцента берёт дорожку и чернила области, а не слои страницы | unit | `components/ui/meter.test.tsx` |
 | «День закрыт» считается по квотам тем, пустой план закрытым не считается | unit | `plan-complete.test.ts` |
 | Тема дня: все задачи со статусами, «Начать» только при нерешённых | integration | `theme-page.integration.test.tsx` |
 | На FREE темы нет: плашка вместо задач, и запрос к плану дня не уходит | integration | `theme-page.integration.test.tsx` |

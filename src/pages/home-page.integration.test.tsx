@@ -137,6 +137,38 @@ describe('Главная: план дня', () => {
     ).toBeInTheDocument();
   });
 
+  it('день открыт — панель плана залита акцентом, и действие внутри неё светлое', async () => {
+    
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const cta = await screen.findByRole('link', { name: STR.home.planOpen });
+
+    
+    
+    const panel = container.querySelector<HTMLElement>('[class*="bg-accent-deep"]');
+    expect(panel).not.toBeNull();
+    expect(panel?.className).toContain('text-accent-ink');
+
+    
+    
+    expect(cta.className).toContain('bg-accent-ink');
+    expect(cta.className).toContain('text-accent-deep');
+  });
+
+  it('день закрыт — заливки нет: заливка это состояние, а не оформление карточки', async () => {
+    
+    stubPlan(closedPlan());
+
+    
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.planDoneTitle);
+
+    
+    
+    expect(container.querySelector('[class*="bg-accent-deep"]')).toBeNull();
+  });
+
   it('у FREE плана нет: компактная плашка вместо дня и ни одного запроса', async () => {
     
     const requests = watchRequests(['/plans/daily']);

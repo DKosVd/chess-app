@@ -4,3 +4,13 @@ import { ROUTES } from '@/routes';
 export function themeHref(themeId: string): string {
   return ROUTES.theme.replace(':themeId', encodeURIComponent(themeId));
 }
+
+
+export const PLAN_PANEL = 'border-accent-deep bg-accent-deep text-accent-ink';
+
+export const PLAN_PANEL_MUTED = 'text-accent-ink-2';
+
+export const PLAN_PANEL_ROW = 'hover:bg-accent-ink/10';
+
+export const PLAN_PANEL_ACTION =
+  'bg-accent-ink text-accent-deep hover:bg-accent-ink-2 hover:text-accent-deep';

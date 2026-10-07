@@ -12,9 +12,15 @@ import { PaidPlaceholder } from '@/features/access/paid-placeholder';
 import { usePaidAction } from '@/features/access/use-paid-action';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
-import { themeHref } from '@/features/plan/constants';
 import { useOnboardingDone } from '@/features/onboarding/onboarding-status';
 import { budgetLabel } from '@/features/plan/budget-label';
+import {
+  PLAN_PANEL,
+  PLAN_PANEL_ACTION,
+  PLAN_PANEL_MUTED,
+  PLAN_PANEL_ROW,
+  themeHref,
+} from '@/features/plan/constants';
 import { isPlanComplete } from '@/features/plan/plan-complete';
 import { useDayIndex } from '@/features/plan/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/use-training-room-links';
@@ -34,28 +40,58 @@ function blockPercent(block: DailyPlanBlock): number {
 }
 
 
-function BlockRow({ block, complete }: { block: DailyPlanBlock; complete: boolean }) {
+function BlockRow({
+  block,
+  complete,
+  onAccent,
+}: {
+  block: DailyPlanBlock;
+  complete: boolean;
+  
+  onAccent: boolean;
+}) {
   return (
     <li>
       <Link
         href={themeHref(block.themeId)}
-        className="group flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors hover:bg-surface-2"
+        className={cn(
+          'group flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors',
+          onAccent ? PLAN_PANEL_ROW : 'hover:bg-surface-2',
+        )}
       >
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{block.topic}</span>
+        <span
+          className={cn('min-w-0 flex-1 truncate text-sm font-medium', !onAccent && 'text-ink')}
+        >
+          {block.topic}
+        </span>
         {complete ? (
           <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
         ) : (
           <span aria-hidden="true" className="hidden w-24 shrink-0 sm:block">
-            <Meter percent={blockPercent(block)} label={block.topic} showValue={false} />
+            <Meter
+              percent={blockPercent(block)}
+              label={block.topic}
+              showValue={false}
+              tone={onAccent ? 'on-accent' : 'surface'}
+            />
           </span>
         )}
         
-        <span aria-hidden="true" className="figure w-10 shrink-0 text-right text-[13px] text-ink-3">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'figure w-10 shrink-0 text-right text-[13px]',
+            onAccent ? PLAN_PANEL_MUTED : 'text-ink-3',
+          )}
+        >
           {block.done}/{block.coreCount}
         </span>
         <ChevronRight
           aria-hidden="true"
-          className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
+          className={cn(
+            'size-4 shrink-0 transition-colors',
+            onAccent ? 'text-accent-ink-2 group-hover:text-accent-ink' : 'text-ink-3',
+          )}
         />
       </Link>
     </li>
@@ -75,13 +111,20 @@ function PlanOpenCard({
   const blocks = plan.data?.blocks ?? [];
   const firstOpen = blocks.find((block) => block.done < block.coreCount) ?? blocks[0];
   const complete = isPlanComplete(plan.data);
+  
+  
+  
+  
+  const onAccent = Boolean(plan.data) && !complete;
 
   return (
-    <Card>
+    <Card className={onAccent ? PLAN_PANEL : undefined}>
       <CardHeader className="flex-row items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <CardTitle>{complete ? STR.home.planDoneTitle : STR.home.planTitle}</CardTitle>
-          <CardDescription>{complete ? STR.home.planDoneText : STR.home.planText}</CardDescription>
+          <CardDescription className={onAccent ? PLAN_PANEL_MUTED : undefined}>
+            {complete ? STR.home.planDoneText : STR.home.planText}
+          </CardDescription>
         </div>
         {complete ? (
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -99,7 +142,11 @@ function PlanOpenCard({
         ) : firstOpen ? (
           <Link
             href={themeHref(firstOpen.themeId)}
-            className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-2')}
+            className={cn(
+              buttonVariants({ size: 'sm' }),
+              'shrink-0 gap-2',
+              onAccent && PLAN_PANEL_ACTION,
+            )}
           >
             {STR.home.planOpen}
           </Link>
@@ -121,16 +168,27 @@ function PlanOpenCard({
               <Meter
                 percent={plan.data.progressPercent}
                 label={STR.home.queueProgress}
+                tone={onAccent ? 'on-accent' : 'surface'}
                 className="px-2.5"
               />
             )}
             <ul className="flex flex-col gap-0.5">
               {plan.data.blocks.map((block) => (
-                <BlockRow key={block.themeId} block={block} complete={complete} />
+                <BlockRow
+                  key={block.themeId}
+                  block={block}
+                  complete={complete}
+                  onAccent={onAccent}
+                />
               ))}
             </ul>
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px] text-ink-3">
-              <span className="figure text-ink-2">
+            <p
+              className={cn(
+                'flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px]',
+                onAccent ? PLAN_PANEL_MUTED : 'text-ink-3',
+              )}
+            >
+              <span className={cn('figure', onAccent ? 'text-accent-ink' : 'text-ink-2')}>
                 {complete
                   ? `${STR.home.labels.solved} ${plan.data.done} ${STR.home.labels.of} ${plan.data.plannedCount} ${STR.home.labels.planned}`
                   : `${plan.data.done}/${plan.data.plannedCount} ${STR.home.labels.planned}`}
@@ -192,7 +250,7 @@ function ReviewCard({
           <LoadingArea />
         ) : (
           <>
-            <Figure value={due} label={STR.home.labels.due} size="lg" tone="accent" />
+            <Figure value={due} label={STR.home.labels.due} size="lg" tone="live" />
             <Link
               href={ROUTES.review}
               className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
@@ -228,7 +286,7 @@ function TrainingRoomCard() {
               
               className="flex min-h-11 items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2"
             >
-              <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+              <Icon aria-hidden="true" className="size-4 shrink-0 text-accent-text" />
               <span className="min-w-0 flex-1 truncate">{link.label}</span>
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
             </Link>
@@ -275,12 +333,25 @@ function ProgressCard({
               value={Math.round(progress.data.trainingRating)}
               label={STR.home.labels.trainingRating}
               size="lg"
+              tone="accent"
             />
             <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-border pt-5">
-              <Figure value={progress.data.streak} label={STR.home.labels.days} />
-              <Figure value={progress.data.positions30} label={STR.home.labels.positions30} />
-              <Figure value={progress.data.trainingDays30} label={STR.home.labels.trainingDays30} />
-              <Figure value={progress.data.masteredCount} label={STR.home.labels.mastered} />
+              <Figure value={progress.data.streak} label={STR.home.labels.days} tone="muted" />
+              <Figure
+                value={progress.data.positions30}
+                label={STR.home.labels.positions30}
+                tone="muted"
+              />
+              <Figure
+                value={progress.data.trainingDays30}
+                label={STR.home.labels.trainingDays30}
+                tone="muted"
+              />
+              <Figure
+                value={progress.data.masteredCount}
+                label={STR.home.labels.mastered}
+                tone="muted"
+              />
             </div>
           </div>
         )}
