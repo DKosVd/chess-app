@@ -1,7 +1,7 @@
 import { normalizeFen, play, turnOf, type Side } from './chess-utils';
 import type { MoveListToken } from '@/lib/move-tree';
 import { parsePgn, variationTokens, type PgnMove } from '@/lib/pgn';
-import type { PgnEvaluation } from '@/lib/pgn-eval';
+import type { PgnEvalScore, PgnEvaluation } from '@/lib/pgn-eval';
 import type { PgnMarkup } from '@/lib/pgn-markup';
 
 
@@ -28,11 +28,15 @@ export interface SolutionNode {
   
   replyEvaluation?: PgnEvaluation;
   
+  replyEvalCp?: PgnEvalScore;
+  
   markup?: PgnMarkup;
   
   glyph?: string;
   
   evaluation?: PgnEvaluation;
+  
+  evalCp?: PgnEvalScore;
   
   variations?: readonly (readonly PgnMove[])[];
   children?: SolutionNode[];
@@ -62,6 +66,8 @@ export interface SolutionPrefix {
     glyph?: string;
     
     evaluation?: PgnEvaluation;
+    
+    evalCp?: PgnEvalScore;
   }[];
 }
 
@@ -134,6 +140,8 @@ interface LinePly {
   glyph?: string;
   
   evaluation?: PgnEvaluation;
+  
+  evalCp?: PgnEvalScore;
 }
 
 
@@ -167,6 +175,7 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
         
         if (ply.glyph) awaiting.replyGlyph = ply.glyph;
         if (ply.evaluation) awaiting.replyEvaluation = ply.evaluation;
+        if (ply.evalCp !== undefined) awaiting.replyEvalCp = ply.evalCp;
       }
       awaiting = null;
       continue;
@@ -187,6 +196,7 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
       ...(ply.markup ? { markup: ply.markup } : {}),
       ...(ply.glyph ? { glyph: ply.glyph } : {}),
       ...(ply.evaluation ? { evaluation: ply.evaluation } : {}),
+      ...(ply.evalCp !== undefined ? { evalCp: ply.evalCp } : {}),
       ...(ply.variations.length > 0 ? { variations: ply.variations } : {}),
     };
     level.push(node);
@@ -217,6 +227,7 @@ function pliesFromPgn(nodes: readonly PgnMove[]): LinePly[] {
     
     ...(node.glyph ? { glyph: node.glyph } : {}),
     ...(node.evaluation ? { evaluation: node.evaluation } : {}),
+    ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
   }));
 }
 
@@ -252,6 +263,7 @@ export function solutionFromPgn(
         ...(ply.markup ? { markup: ply.markup } : {}),
         ...(ply.glyph ? { glyph: ply.glyph } : {}),
         ...(ply.evaluation ? { evaluation: ply.evaluation } : {}),
+        ...(ply.evalCp !== undefined ? { evalCp: ply.evalCp } : {}),
         ...(ply.variations.length > 0 ? { variations: ply.variations } : {}),
       })),
     };
@@ -296,7 +308,8 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
       note.variations?.length ||
       note.markup ||
       note.glyph ||
-      note.evaluation
+      note.evaluation ||
+      note.evalCp !== undefined
     ) {
       notes.set(uci, note);
     }
@@ -317,6 +330,7 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
       ...(move.markup ? { markup: move.markup } : {}),
       ...(move.glyph ? { glyph: move.glyph } : {}),
       ...(move.evaluation ? { evaluation: move.evaluation } : {}),
+      ...(move.evalCp !== undefined ? { evalCp: move.evalCp } : {}),
     });
   }
 
@@ -329,6 +343,7 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
         ...(node.markup ? { markup: node.markup } : {}),
         ...(node.glyph ? { glyph: node.glyph } : {}),
         ...(node.evaluation ? { evaluation: node.evaluation } : {}),
+        ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
       });
       
       
@@ -337,6 +352,7 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
           comment: node.replyComment,
           ...(node.replyGlyph ? { glyph: node.replyGlyph } : {}),
           ...(node.replyEvaluation ? { evaluation: node.replyEvaluation } : {}),
+          ...(node.replyEvalCp !== undefined ? { evalCp: node.replyEvalCp } : {}),
         });
       }
       walk(node.children ?? []);
@@ -351,6 +367,8 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
 export interface SolutionNote {
   comment?: string | null;
   beforeComment?: string | null;
+  
+  evalCp?: PgnEvalScore;
   
   variations?: MoveListToken[];
   
@@ -413,6 +431,7 @@ function viewNode(node: PgnMove, children: SolutionNode[], seq: { value: number 
     ...(node.markup ? { markup: node.markup } : {}),
     ...(node.glyph ? { glyph: node.glyph } : {}),
     ...(node.evaluation ? { evaluation: node.evaluation } : {}),
+    ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
   };
 }
 
@@ -467,6 +486,7 @@ function viewSolutionNode(
     ...(node.markup ? { markup: node.markup } : {}),
     ...(node.glyph ? { glyph: node.glyph } : {}),
     ...(node.evaluation ? { evaluation: node.evaluation } : {}),
+    ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
     children:
       replyUci !== null && reply !== null
         ? [
@@ -478,6 +498,7 @@ function viewSolutionNode(
               node.replyComment ?? null,
               node.replyGlyph,
               node.replyEvaluation,
+              node.replyEvalCp,
             ),
           ]
         : children,
@@ -496,6 +517,8 @@ function viewReplyNode(
   glyph: string | undefined,
   
   evaluation: PgnEvaluation | undefined,
+  
+  evalCp: PgnEvalScore | undefined,
 ): SolutionNode {
   seq.value += 1;
   return {
@@ -508,6 +531,7 @@ function viewReplyNode(
     ...(comment ? { comment } : {}),
     ...(glyph ? { glyph } : {}),
     ...(evaluation ? { evaluation } : {}),
+    ...(evalCp !== undefined ? { evalCp } : {}),
     children,
   };
 }

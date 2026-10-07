@@ -20,6 +20,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { cn } from '@/lib/cn';
+import { formatEvaluation } from '@/lib/format-eval';
 import { useMoveAnnotations } from './board-extras-store';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { PgnEvaluation } from '@/lib/pgn-eval';
@@ -70,6 +71,18 @@ function EvaluationMark({ evaluation }: { evaluation: PgnEvaluation }) {
   return (
     <span className="shrink-0 text-[11px] text-ink-3" title={label}>
       <span aria-hidden="true">{evaluation}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+
+function EvalNumber({ evalCp }: { evalCp: number }) {
+  const text = formatEvaluation(evalCp);
+  const label = `${STR.evaluation.record}: ${text}`;
+  return (
+    <span className="shrink-0 text-[11px] text-ink-3" title={label}>
+      <span aria-hidden="true">{text}</span>
       <span className="sr-only">{label}</span>
     </span>
   );
@@ -149,6 +162,7 @@ function StepButton({
     return (
       <span className={className} title={sanWithGlyph(token)}>
         <span className="min-w-0 truncate">{sanWithGlyph(token)}</span>
+        {token.evalCp !== undefined ? <EvalNumber evalCp={token.evalCp} /> : null}
         {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
         {mark}
         {showQuality && quality ? <QualityBadge quality={quality} /> : null}
@@ -173,6 +187,7 @@ function StepButton({
     >
       
       <span className="min-w-0 truncate">{sanWithGlyph(token)}</span>
+      {token.evalCp !== undefined ? <EvalNumber evalCp={token.evalCp} /> : null}
       {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
       {mark}
       {showQuality && quality ? <QualityBadge quality={quality} /> : null}

@@ -1,7 +1,7 @@
 import type { CourseVariation } from '@/api/catalog';
 import { turnOf, normalizeFen, type Side } from '@/features/board/chess-utils';
 import { parsePgn } from '@/lib/pgn';
-import type { PgnEvaluation } from '@/lib/pgn-eval';
+import type { PgnEvalScore, PgnEvaluation } from '@/lib/pgn-eval';
 import type { PgnMarkup } from '@/lib/pgn-markup';
 import { CATALOG_PGN_MAX_CHARS } from './constants';
 
@@ -16,6 +16,8 @@ export interface CoursePly {
   beforeComment?: string;
   glyph?: string;
   evaluation?: PgnEvaluation;
+  
+  evalCp?: PgnEvalScore;
   
   markup?: PgnMarkup;
 }
@@ -78,6 +80,7 @@ export function courseLine(
     ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
     ...(node.glyph ? { glyph: node.glyph } : {}),
     ...(node.evaluation ? { evaluation: node.evaluation } : {}),
+    ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
     ...(node.markup ? { markup: node.markup } : {}),
   }));
 

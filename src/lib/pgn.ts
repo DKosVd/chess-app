@@ -9,7 +9,13 @@ import {
   type MoveTree,
 } from './move-tree.ts';
 import { formatPgnMarkup, mergePgnMarkup, parsePgnMarkup, type PgnMarkup } from './pgn-markup.ts';
-import { evaluationToNag, nagToEvaluation, type PgnEvaluation } from './pgn-eval.ts';
+import {
+  evaluationToNag,
+  nagToEvaluation,
+  parsePgnEval,
+  type PgnEvalScore,
+  type PgnEvaluation,
+} from './pgn-eval.ts';
 
 
 
@@ -39,6 +45,8 @@ export interface PgnMove {
   beforeMarkup?: PgnMarkup;
   
   evaluation?: PgnEvaluation;
+  
+  evalCp?: PgnEvalScore;
   
   glyph?: string;
 }
@@ -142,6 +150,7 @@ export function variationTokens(
         uci: move.uci,
         ...(move.glyph ? { glyph: move.glyph } : {}),
         ...(move.evaluation ? { evaluation: move.evaluation } : {}),
+        ...(move.evalCp !== undefined ? { evalCp: move.evalCp } : {}),
       });
       if (move.comment) {
         tokens.push({ kind: 'comment', nodeId, text: move.comment, placement: 'after', depth });
@@ -221,7 +230,14 @@ function parseHeaders(head: string): Record<string, string> {
 
 
 type PgnToken =
-  | { kind: 'move'; san: string; glyph?: string; evaluation?: PgnEvaluation }
+  | {
+      kind: 'move';
+      san: string;
+      glyph?: string;
+      evaluation?: PgnEvaluation;
+      
+      evalCp?: PgnEvalScore;
+    }
   | { kind: 'comment'; text: string; markup?: PgnMarkup }
   | { kind: 'open' }
   | { kind: 'close' }
@@ -240,6 +256,16 @@ const NAG_GLYPHS: Record<number, string> = {
 
 export function cleanPgnComment(text: string): string {
   return text.replace(PERCENT_ANNOTATION_RE, ' ').split(SPACES_SPLIT_RE).filter(Boolean).join(' ');
+}
+
+
+function evalCpOfComment(text: string): PgnEvalScore | undefined {
+  for (const annotation of text.match(PERCENT_ANNOTATION_RE) ?? []) {
+    const value = /\[%eval\s+([^\]]*)\]/.exec(annotation)?.[1];
+    const evalCp = value === undefined ? undefined : parsePgnEval(value);
+    if (evalCp !== undefined) return evalCp;
+  }
+  return undefined;
 }
 
 
@@ -264,6 +290,13 @@ function attachEvaluation(tokens: PgnToken[], evaluation: PgnEvaluation | undefi
   if (!evaluation) return;
   const last = lastMoveToken(tokens);
   if (last && !last.evaluation) last.evaluation = evaluation;
+}
+
+
+function attachEvalCp(tokens: PgnToken[], evalCp: PgnEvalScore | undefined): void {
+  if (evalCp === undefined) return;
+  const last = lastMoveToken(tokens);
+  if (last && last.evalCp === undefined) last.evalCp = evalCp;
 }
 
 
@@ -330,6 +363,9 @@ function tokenizeMovetext(movetext: string): PgnToken[] {
     const raw = match[0].replace(COMMENT_MARK_RE, '');
     
     const markup = parsePgnMarkup(raw);
+    
+    
+    attachEvalCp(tokens, evalCpOfComment(raw));
     const text = cleanPgnComment(raw);
     
     
@@ -463,6 +499,7 @@ function parseSequence(
       ...(pendingMarkup ? { beforeMarkup: pendingMarkup } : {}),
       ...(token.glyph ? { glyph: token.glyph } : {}),
       ...(token.evaluation ? { evaluation: token.evaluation } : {}),
+      ...(token.evalCp !== undefined ? { evalCp: token.evalCp } : {}),
     });
     pendingBefore = '';
     pendingMarkup = undefined;
@@ -545,6 +582,7 @@ export function treeFromPgnNodes(startFen: string, nodes: readonly PgnMove[]): M
         
         ...(move.glyph ? { glyph: move.glyph } : {}),
         ...(move.evaluation ? { evaluation: move.evaluation } : {}),
+        ...(move.evalCp !== undefined ? { evalCp: move.evalCp } : {}),
       });
       tree = added.tree;
       for (const variation of move.variations) appendSequence(currentParent, variation);

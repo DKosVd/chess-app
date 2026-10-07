@@ -58,7 +58,8 @@
     "whiteModerate": "у белых лучше",
     "blackModerate": "у чёрных лучше",
     "whiteDecisive": "у белых решающее преимущество",
-    "blackDecisive": "у чёрных решающее преимущество"
+    "blackDecisive": "у чёрных решающее преимущество",
+    "record": "Оценка из записи"
   },
   "quality": {
     "best": "лучший ход",

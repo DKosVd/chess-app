@@ -1,4 +1,4 @@
-import type { PgnEvaluation } from '@/lib/pgn-eval';
+import type { PgnEvalScore, PgnEvaluation } from '@/lib/pgn-eval';
 import { isWhiteMovePly, moveNumberLabel, type MoveListToken } from '@/lib/move-tree';
 
 
@@ -23,6 +23,8 @@ export interface SequenceNote {
   glyph?: string;
   
   evaluation?: PgnEvaluation;
+  
+  evalCp?: PgnEvalScore;
 }
 
 
@@ -63,6 +65,7 @@ export function sequenceTokens(
       
       ...(note?.glyph ? { glyph: note.glyph } : {}),
       ...(note?.evaluation ? { evaluation: note.evaluation } : {}),
+      ...(note?.evalCp !== undefined ? { evalCp: note.evalCp } : {}),
     });
     if (note?.comment) {
       tokens.push({

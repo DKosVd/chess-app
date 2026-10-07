@@ -81,6 +81,7 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
           ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
           ...(ply.glyph ? { glyph: ply.glyph } : {}),
           ...(ply.evaluation ? { evaluation: ply.evaluation } : {}),
+          ...(ply.evalCp !== undefined ? { evalCp: ply.evalCp } : {}),
         })),
       ),
     [line, sans],

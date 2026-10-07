@@ -630,6 +630,83 @@ describe('Комментарии линии по UCI (lineNotes)', () => {
   });
 });
 
+describe('Числовая оценка записи в решении (`[%eval]`)', () => {
+  
+  const TASK_FEN = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+
+  it('оценка едет в узел решения, в ответ соперника и в показ решения', () => {
+    
+    const line = lineOf(
+      solutionFromPgn('1. e4 { [%eval 0.24] } e5 { [%eval -0.5] } 2. Nf3 { [%eval 1.1] } Nc6'),
+    );
+
+    
+    expect(nodesOf(line.tree).map((node) => node.evalCp ?? null)).toEqual([24, 110]);
+    expect(nodeAt(line, 0).replyEvalCp).toBe(-50);
+    
+    expect(nodesOf(viewTreeFromSolution(line)).map((node) => node.evalCp ?? null)).toEqual([
+      24,
+      -50,
+      110,
+      null,
+    ]);
+  });
+
+  it('префикс партии несёт оценку своих ходов: список печатает её при прокрутке', () => {
+    
+    const line = lineOf(
+      solutionFromPgn('1. e4 { [%eval 0.24] } e5 { [%eval -0.5] } 2. Nf3 Nc6', 'w', TASK_FEN),
+    );
+
+    
+    expect(line.prefix?.moves[0]?.evalCp).toBe(24);
+    expect(line.prefix?.moves[1]?.evalCp).toBe(-50);
+    expect(nodesOf(line.tree)[0]?.san).toBe('Nf3');
+  });
+
+  it('просмотр каталога из PGN видит те же числа', () => {
+    
+    const line = lineOf(viewTreeFromPgn('1. e4 { [%eval 0.3] } e5 { [%eval #-3] }'));
+
+    
+    expect(nodesOf(line.tree).map((node) => node.evalCp ?? null)).toEqual([30, -10000]);
+  });
+
+  it('заметки по UCI несут оценку хода, ответа и хода префикса', () => {
+    
+    
+    const line = lineOf(
+      solutionFromPgn(
+        '1. e4 { [%eval 0.24] } e5 { [%eval -0.4] } 2. Nf3 { [%eval 0.9] } Nc6',
+        'w',
+        TASK_FEN,
+      ),
+    );
+
+    
+    const notes = lineNotes(line);
+
+    
+    expect(notes.get('e2e4')?.evalCp).toBe(24);
+    expect(notes.get('e7e5')?.evalCp).toBe(-40);
+    expect(notes.get('g1f3')?.evalCp).toBe(90);
+    
+    expect(notes.has('b8c6')).toBe(false);
+    
+    const replyRated = lineOf(solutionFromPgn('1. e4 e5 { [%eval -0.4] } 2. Nf3'));
+    expect(lineNotes(replyRated).get('e7e5')?.evalCp).toBe(-40);
+  });
+
+  it('ходам без числа лишнего поля не достаётся', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 e5 2. Nf3'));
+
+    
+    expect(nodesOf(line.tree)[0]?.evalCp).toBeUndefined();
+    expect(nodesOf(viewTreeFromSolution(line))[1]?.evalCp).toBeUndefined();
+  });
+});
+
 describe('Узел дерева по id', () => {
   it('находит и корневой узел, и вложенный: по нему берут разметку позиции', () => {
     

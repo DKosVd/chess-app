@@ -1,5 +1,6 @@
 import { Chess, DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it } from 'vitest';
+import { MATE_SCORE_CP } from './format-eval';
 import {
   ROOT_NODE_ID,
   appendMove,
@@ -683,6 +684,91 @@ describe('PGN: оценка позиции ([%cal]-соседи, NAG 10…19)', 
 
     
     expect(moves[0]).toEqual(expect.objectContaining({ san: 'c5', evaluation: '±' }));
+  });
+});
+
+describe('PGN: числовая оценка записи ([%eval])', () => {
+  it('оценка из комментария становится числом у своего хода', () => {
+    
+    const pgn = parsed('1. e4 { [%eval 0.24] захват центра } e5 { [%eval -1.2] }');
+
+    
+    expect(pgn.nodes.map((move) => [move.san, move.evalCp ?? null])).toEqual([
+      ['e4', 24],
+      ['e5', -120],
+    ]);
+  });
+
+  it('мат из записи читается крайним значением', () => {
+    
+    const pgn = parsed('1. e4 { [%eval #-3] } e5');
+
+    
+    expect(pgn.nodes[0]?.evalCp).toBe(-MATE_SCORE_CP);
+  });
+
+  it('оценка не портит текст комментария и доезжает до вариации', () => {
+    
+    const pgn = parsed('1. e4 e5 (1... c5 { [%eval 0.4] сицилианская } 2. Nf3)');
+
+    
+    expect(pgn.nodes[1]?.comment).toBeUndefined();
+    expect(pgn.nodes[1]?.variations?.[0]?.[0]?.comment).toBe('сицилианская');
+    const moves = variationTokens(pgn.nodes[1]?.variations ?? [], 'v1').filter(
+      (token) => token.kind === 'move',
+    );
+    expect(moves[0]).toEqual(expect.objectContaining({ san: 'c5', evalCp: 40 }));
+  });
+
+  it('оценка без числа и повтор у хода: первая остаётся, вторая не переписывает', () => {
+    
+    const pgn = parsed('1. e4 { [%eval ?] } e5 { [%eval 0.5] } { [%eval 0.9] } Nf3');
+
+    
+    expect(pgn.nodes[0]?.evalCp).toBeUndefined();
+    expect(pgn.nodes[1]?.evalCp).toBe(50);
+    expect(pgn.nodes[2]?.evalCp).toBeUndefined();
+  });
+
+  it('оценка до первого хода никому не достаётся: у неё нет хода', () => {
+    
+    const pgn = parsed('{ [%eval 0.3] } 1. e4 e5');
+
+    
+    expect(pgn.nodes.map((move) => [move.san, move.evalCp ?? null])).toEqual([
+      ['e4', null],
+      ['e5', null],
+    ]);
+  });
+
+  it('оценка едет и в токены списка ходов: числа видно рядом с ходом', () => {
+    
+    const pgn = parsed('1. e4 { [%eval 0.24] } e5 { [%eval #-3] }');
+
+    
+    const tree = treeFromPgnNodes(pgn.startFen, pgn.nodes);
+    const moves = moveListTokens(tree).filter((token) => token.kind === 'move');
+
+    
+    expect(moves.map((token) => [token.san, token.evalCp ?? null])).toEqual([
+      ['e4', 24],
+      ['e5', -MATE_SCORE_CP],
+    ]);
+  });
+
+  it('числовая оценка едет в дерево и в токены списка', () => {
+    
+    const pgn = parsed('1. e4 { [%eval 0.24] } e5');
+
+    
+    const tree = treeFromPgnNodes(pgn.startFen, pgn.nodes);
+    const first = tree.nodes.get(tree.nodes.get(ROOT_NODE_ID)?.children[0] ?? '');
+
+    
+    
+    
+    expect(first?.evalCp).toBe(24);
+    expect(first?.evaluation).toBeUndefined();
   });
 });
 

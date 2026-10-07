@@ -78,6 +78,15 @@ describe('Курс: линия из pgn', () => {
     expect(line?.plies[1]).toEqual({ san: 'e5', uci: 'e7e5', key: false, glyph: '?!' });
   });
 
+  it('числовая оценка записи (`[%eval]`) едет с ходом: список печатает её числом', () => {
+    
+    const line = courseLine({ pgn: '1. e4 { [%eval 0.24] } e5 { [%eval -1.2] }' }, 'WHITE');
+
+    
+    expect(line?.plies[0]?.evalCp).toBe(24);
+    expect(line?.plies[1]?.evalCp).toBe(-120);
+  });
+
   it('разметка позиции из комментария едет с ходом: стрелки и клетки', () => {
     
     const line = courseLine({ pgn: '1. e4 { [%cal Ge2e4] [%csl Gd4] } e5' }, 'WHITE');

@@ -45,6 +45,7 @@ export function solutionTokens(tree: SolutionTree, startFen: string): MoveListTo
         
         ...(node.glyph ? { glyph: node.glyph } : {}),
         ...(node.evaluation ? { evaluation: node.evaluation } : {}),
+        ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
       });
       
       if (node.comment) {

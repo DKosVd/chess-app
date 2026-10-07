@@ -332,6 +332,42 @@ it('оценка позиции из PGN стоит знаком рядом с �
   expect(screen.getByRole('button', { name: 'Bd2' })).not.toHaveTextContent('⩱');
 });
 
+it('числовая оценка из записи стоит числом рядом с ходом', () => {
+  
+  const tokens: MoveListToken[] = [
+    { kind: 'number', text: '9.' },
+    { kind: 'move', nodeId: 'n-e4', san: 'e4', ply: 17, depth: 0, evalCp: 24 },
+    { kind: 'move', nodeId: 'n-e5', san: 'e5', ply: 18, depth: 0, evalCp: -120 },
+  ];
+
+  
+  renderList(tokens);
+
+  
+  
+  const white = screen.getByRole('button', { name: /e4/ });
+  expect(white).toHaveTextContent('+0.24');
+  expect(white).toHaveAccessibleName(expect.stringContaining(`${STR.evaluation.record}: +0.24`));
+  expect(screen.getByRole('button', { name: /e5/ })).toHaveTextContent('-1.20');
+});
+
+it('числовая оценка и знак из NAG живут вместе, а без оценки ход чистый', () => {
+  
+  const tokens: MoveListToken[] = [
+    { kind: 'move', nodeId: 'n-nf3', san: 'Nf3', ply: 3, depth: 0, evalCp: 24, evaluation: '=' },
+    { kind: 'move', nodeId: 'n-nc6', san: 'Nc6', ply: 4, depth: 0 },
+  ];
+
+  
+  renderList(tokens);
+
+  
+  const row = screen.getByRole('button', { name: /Nf3/ });
+  expect(row).toHaveTextContent('+0.24');
+  expect(row).toHaveTextContent('=');
+  expect(screen.getByRole('button', { name: 'Nc6' })).not.toHaveTextContent('+');
+});
+
 describe('Список ходов: одно меню и делегирование', () => {
   beforeEach(() => {
     menu.mounts = 0;
