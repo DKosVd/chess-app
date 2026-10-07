@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mondayIso, shortDate } from './stats-utils';
+import {
+  ACCURACY_GOOD,
+  ACCURACY_MISS,
+  ACCURACY_TONE_CLASS,
+  accuracySign,
+  mondayIso,
+  shortDate,
+} from './stats-utils';
 
 
 
@@ -35,5 +42,24 @@ describe('Статистика: утилиты', () => {
     expect(shortDate('2026-99-99')).toBe('99.99');
     
     expect(shortDate('мусор')).toBe('мусор');
+  });
+});
+
+describe('Статистика: оценка точности режима', () => {
+  it('пороги — 80 % и 50 %: освоено, середина, промах', () => {
+    
+    expect(accuracySign(ACCURACY_GOOD)).toBe('good');
+    expect(accuracySign(100)).toBe('good');
+    expect(accuracySign(ACCURACY_MISS)).toBe('none');
+    expect(accuracySign(ACCURACY_GOOD - 1)).toBe('none');
+    expect(accuracySign(ACCURACY_MISS - 1)).toBe('miss');
+    expect(accuracySign(0)).toBe('miss');
+  });
+
+  it('тон — роль палитры, а не оттенок', () => {
+    
+    expect(ACCURACY_TONE_CLASS.good).toBe('text-good-text');
+    expect(ACCURACY_TONE_CLASS.miss).toBe('text-miss-text');
+    expect(ACCURACY_TONE_CLASS.none).toBe('text-ink');
   });
 });

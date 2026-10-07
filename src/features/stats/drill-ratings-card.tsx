@@ -3,7 +3,9 @@ import { DIVIDER_ROW } from '@/components/ui/list-row';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatsError } from './stats-error';
 import { useProfileStore } from '@/features/profile/profile-store';
+import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import { ACCURACY_TONE_CLASS, accuracySign } from './stats-utils';
 import { useModeAccuracy, type ModeAccuracy } from './use-mode-accuracy';
 
 
@@ -17,7 +19,14 @@ function ModeRow({ label, mode }: { label: string; mode: ModeAccuracy }) {
         </span>
         
         {mode.attempted > 0 ? (
-          <span className="figure text-[15px] font-semibold text-ink">{mode.percentCorrect}%</span>
+          <span
+            className={cn(
+              'figure text-[15px] font-semibold',
+              ACCURACY_TONE_CLASS[accuracySign(mode.percentCorrect)],
+            )}
+          >
+            {mode.percentCorrect}%
+          </span>
         ) : (
           <span className="text-[12px] text-ink-3">{STR.drills.noAttempts}</span>
         )}

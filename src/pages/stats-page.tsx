@@ -29,12 +29,18 @@ function OverviewCards({ userId }: { userId?: string }) {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
-      <Figure value={Math.round(data.trainingRating)} label={STR.stats.labels.trainingRating} />
-      <Figure value={data.streak} label={STR.stats.labels.streak} />
-      <Figure value={data.trainingDays30} label={STR.stats.labels.days30} />
-      <Figure value={data.positions30} label={STR.stats.labels.positions30} />
-      <Figure value={data.masteredCount} label={STR.stats.labels.mastered} />
+    <div className="grid grid-cols-2 items-baseline gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+      
+      <Figure
+        value={Math.round(data.trainingRating)}
+        label={STR.stats.labels.trainingRating}
+        size="lg"
+        tone="accent"
+      />
+      <Figure value={data.streak} label={STR.stats.labels.streak} tone="muted" />
+      <Figure value={data.trainingDays30} label={STR.stats.labels.days30} tone="muted" />
+      <Figure value={data.positions30} label={STR.stats.labels.positions30} tone="muted" />
+      <Figure value={data.masteredCount} label={STR.stats.labels.mastered} tone="muted" />
     </div>
   );
 }
