@@ -59,6 +59,8 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     selected,
     
     series: reps.series,
+    
+    firstPass: reps.firstPass,
     openLine: (variationId: string) => navigate(courseReviewHref(courseId as string, variationId)),
     closeLine: () => navigate(courseReviewHref(courseId as string)),
 

@@ -153,6 +153,8 @@ function CourseReviewBody() {
         onExit={view.closeLine}
         
         series={view.series}
+        
+        firstPass={view.firstPass}
       />
     );
   }

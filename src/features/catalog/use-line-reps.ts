@@ -43,18 +43,26 @@ export function useLineReps({
   });
 
   const fresh = rep.data && rep.data.variationId === lineId ? rep.data : undefined;
+  
+  const current = fresh ?? progress;
+
+  
+  const firstPass = (current?.trainedCount ?? 0) === 0;
 
   
   const series: TrainerSeries | undefined =
     lineId && requiredAttempts !== null
       ? {
-          done: fresh?.independentSolves ?? progress?.independentSolves ?? 0,
+          done: current?.trainedCount ?? 0,
           target: requiredAttempts,
+          solved: current?.status !== undefined && current.status !== 'LEARNING',
         }
       : undefined;
 
   return {
     series,
+    
+    firstPass,
     
     recordRep: (correct: boolean) => {
       if (!lineId) return;

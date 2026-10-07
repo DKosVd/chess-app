@@ -25,6 +25,8 @@ import { STR } from '@/ui/strings';
 export interface TrainerSeries {
   done: number;
   target: number;
+  
+  solved: boolean;
 }
 
 
@@ -93,6 +95,7 @@ function MoveTrainerBody({
   exitLabel,
   series,
   note,
+  firstPass = false,
 }: {
   variation: CourseVariation;
   
@@ -108,8 +111,10 @@ function MoveTrainerBody({
   series?: TrainerSeries | undefined;
   
   note?: ReactNode;
+  
+  firstPass?: boolean;
 }) {
-  const trainer = useMoveTrainer(line, onComplete);
+  const trainer = useMoveTrainer(line, onComplete, { firstPass });
   
   const view = useLineView(line, {
     fen: trainer.fen,
@@ -186,9 +191,11 @@ function MoveTrainerBody({
                   {STR.trainer.wrongText}
                 </p>
               )}
-              <Button variant="outline" size="sm" type="button" onClick={trainer.revealMove}>
-                {STR.trainer.showMove}
-              </Button>
+              {firstPass && trainer.hasKeys ? (
+                <Button variant="outline" size="sm" type="button" onClick={trainer.revealMove}>
+                  {STR.trainer.showMove}
+                </Button>
+              ) : null}
             </>
           ) : null}
 
@@ -200,7 +207,7 @@ function MoveTrainerBody({
                 
                 {Math.min(series.done, series.target)} / {series.target}
               </p>
-              {series.done >= series.target ? (
+              {series.solved ? (
                 <span className="flex items-center gap-1.5 text-[13px]">
                   <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
                   <span className="text-good-text">{STR.trainer.seriesDone}</span>
@@ -268,6 +275,7 @@ export function MoveTrainer({
   exitLabel,
   series,
   note,
+  firstPass,
 }: {
   variation: CourseVariation;
   
@@ -283,6 +291,8 @@ export function MoveTrainer({
   series?: TrainerSeries | undefined;
   
   note?: ReactNode;
+  
+  firstPass?: boolean;
 }) {
   const line = useCourseLine(variation, courseColor);
 
@@ -296,6 +306,7 @@ export function MoveTrainer({
       exitLabel={exitLabel}
       series={series}
       note={note}
+      firstPass={firstPass}
     />
   ) : (
     

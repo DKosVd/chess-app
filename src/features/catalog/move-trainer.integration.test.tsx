@@ -139,9 +139,11 @@ function watchAttempts() {
       `/api/v1/catalog/courses/${FIXTURE.page.id}/variations/${FIXTURE.variation.id}/attempts`,
       async ({ request }) => {
         bodies.push(await request.json());
+        
+        
         return HttpResponse.json({
           variationId: FIXTURE.variation.id,
-          status: 'LEARNING',
+          status: 'SCHEDULED',
           trainedCount: 1,
           independentSolves: 1,
         });
@@ -153,20 +155,40 @@ function watchAttempts() {
 
 
 function mockRepIgnored() {
-  const before = FIXTURE.page.progress.variations.find(
-    (item) => item.variationId === FIXTURE.variation.id,
-  );
-  const unchanged: VariationProgress = before ?? {
-    variationId: FIXTURE.variation.id,
-    status: 'LEARNING',
-    trainedCount: 0,
-    independentSolves: 0,
-    failures: 0,
-  };
   server.use(
     http.post(
       `/api/v1/catalog/courses/${FIXTURE.page.id}/variations/${FIXTURE.variation.id}/attempts`,
-      () => HttpResponse.json(unchanged),
+      () => HttpResponse.json(lineProgress(LINE_TRAINED)),
+    ),
+  );
+}
+
+
+function lineProgress(trainedCount: number): VariationProgress {
+  return {
+    variationId: FIXTURE.variation.id,
+    status: 'LEARNING',
+    trainedCount,
+    independentSolves: trainedCount,
+    failures: 0,
+  };
+}
+
+
+const LINE_TRAINED = 1;
+
+
+function mockLineProgress(trainedCount: number) {
+  server.use(
+    http.get(`/api/v1/catalog/courses/${FIXTURE.page.id}/progress`, () =>
+      HttpResponse.json({
+        courseId: FIXTURE.page.id,
+        learned: 1,
+        total: FIXTURE.page.chapters.flatMap((chapter) => chapter.variations).length,
+        due: 1,
+        percent: 50,
+        variations: [lineProgress(trainedCount)],
+      }),
     ),
   );
 }
@@ -227,13 +249,18 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByText(TURN_HINT)).not.toBeInTheDocument();
   });
 
-  it('на ошибку не двигает позицию: тот же ход ждут снова, ошибка идёт в итог', async () => {
+  it('в повторном проходе ошибка идёт в итог, и позиция не двигается', async () => {
+    
+    mockLineProgress(1);
     
     const before = courseLine(FIXTURE.variation, FIXTURE.page.color);
     const decoy = legalDecoy(before?.fen ?? '', FIXTURE.keyMove.uci);
 
     
     await startTrainer();
+
+    
+    expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
 
     
     playUci(decoy);
@@ -257,15 +284,49 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByText(STR.trainer.donePerfect)).toBeNull();
   });
 
-  it('«Показать ход» продолжает линию, но не засчитывает её как «без ошибок»', async () => {
+  it('в первом проходе ошибки не считаются: это знакомство с линией', async () => {
+    
+    mockLineProgress(0);
+    const before = courseLine(FIXTURE.variation, FIXTURE.page.color);
+    const decoy = legalDecoy(before?.fen ?? '', FIXTURE.keyMove.uci);
+
     
     await startTrainer();
-    fireEvent.click(screen.getByRole('button', { name: STR.trainer.showMove }));
+
+    
+    playUci(decoy);
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.trainer.wrongText);
+
+    
+    playUci(FIXTURE.keyMove.uci);
 
     
     expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
-    expect(screen.getByText(STR.trainer.doneMistakes)).toBeInTheDocument();
-    expect(screen.queryByText(STR.trainer.donePerfect)).toBeNull();
+    expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
+    expect(screen.queryByText(STR.trainer.doneMistakes)).toBeNull();
+  });
+
+  it('«Показать ход» показывает ход и откатывает его — свой ход делаешь сам', async () => {
+    
+    mockLineProgress(0);
+    await startTrainer();
+    const startSignature = boardSignature();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.trainer.showMove }));
+
+    
+    
+    await waitFor(() => expect(boardSignature()).not.toBe(startSignature));
+    await waitFor(() => expect(boardSignature()).toBe(startSignature));
+    expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
+
+    
+    playUci(FIXTURE.keyMove.uci);
+
+    
+    expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
   });
 
   it('после линии перечитывает прогресс, а не всю страницу курса', async () => {
@@ -307,6 +368,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
   it('если сервер проход не зачёл, об этом говорят словами', async () => {
     
     
+    mockLineProgress(LINE_TRAINED);
     mockRepIgnored();
 
     
@@ -334,10 +396,11 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     
     expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: STR.trainer.showMove })).toBeInTheDocument();
     expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
     
     expect(boardSignature()).toBe(startSignature);
+    
+    expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
 
     
     playUci(FIXTURE.keyMove.uci);
@@ -347,7 +410,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     await waitFor(() => expect(bodies).toEqual([{ correct: true }, { correct: true }]));
   });
 
-  it('в панели линии видны повторы, а настроек курса в ней нет', async () => {
+  it('в панели линии видны проходы, а настроек курса в ней нет', async () => {
     
     mockRequiredAttempts(1);
 
@@ -355,13 +418,14 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     await startTrainer();
 
     
-    const panelNode = document.querySelector('[data-play-panel]');
-    if (!panelNode) throw new Error('Правая панель доски не найдена');
-    const rightPanel = within(panelNode as HTMLElement);
-    expect(await screen.findByText(STR.trainer.seriesTitle)).toBeInTheDocument();
+    expect(await screen.findByText('0 / 1')).toBeInTheDocument();
+    expect(screen.getByText(STR.trainer.seriesHint)).toBeInTheDocument();
 
     
     
+    const panelNode = document.querySelector('[data-play-panel]');
+    if (!panelNode) throw new Error('Правая панель доски не найдена');
+    const rightPanel = within(panelNode as HTMLElement);
     expect(rightPanel.queryByRole('tablist', { name: STR.courseReview.settingsTitle })).toBeNull();
 
     
@@ -370,7 +434,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     expect(await screen.findByText(STR.courseReview.resultSent)).toBeInTheDocument();
-    expect(await screen.findByText(STR.trainer.seriesDone)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('1 / 1')).toBeInTheDocument());
   });
 
   it('выход к курсу стоит в меню и до линии, и после неё', async () => {
@@ -467,7 +531,7 @@ describe('Каталог: чтение линии курса', () => {
     expect(boardSignature()).toBe(shown);
   });
 
-  it('материал линии открывается после прохождения, а не во время', async () => {
+  it('в чтении видно всё содержимое линии — и до прохождения тоже', async () => {
     
     const seed = commentedLine();
     await renderApp(courseLineHref(seed.page.id, seed.chapter.id, seed.variation.id));
@@ -478,15 +542,15 @@ describe('Каталог: чтение линии курса', () => {
 
     
     
+    
     expect(screen.getByText(seed.line.plies[0].san)).toBeInTheDocument();
-    expect(screen.queryByText(seed.comment)).toBeNull();
+    expect(await screen.findByText(seed.comment)).toBeInTheDocument();
 
     
     toggleReading();
-    playUci(seed.line.plies[0].uci);
-    await screen.findByText(STR.trainer.doneTitle);
 
     
-    expect(await screen.findByText(seed.comment)).toBeInTheDocument();
+    expect(screen.queryByText(seed.comment)).toBeNull();
+    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
   });
 });

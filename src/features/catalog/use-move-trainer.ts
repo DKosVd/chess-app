@@ -1,10 +1,13 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CourseLine } from './course-line';
 import { play, turnOf, type Side } from '@/features/board/chess-utils';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { historyStepId, sequenceTokens } from '@/features/board/sequence-tokens';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
+
+
+const HINT_SHOW_MS = BOARD_ANIMATION_MS * 3;
 
 export type TrainerPhase = 'running' | 'done';
 
@@ -17,7 +20,14 @@ export interface TrainerResult {
 export type LineMoveState = 'played' | 'current' | 'upcoming';
 
 
-export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerResult) => void) {
+export function useMoveTrainer(
+  line: CourseLine,
+  onComplete: (result: TrainerResult) => void,
+  {
+    
+    firstPass = false,
+  }: { firstPass?: boolean } = {},
+) {
   const moves = line.plies;
   const keyIndices = useMemo(
     () => moves.map((m, i) => (m.key ? i : -1)).filter((i) => i >= 0),
@@ -52,8 +62,20 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
   const expectedIdxRef = useRef(firstKeyIdx);
   expectedIdxRef.current = expectedIdx;
   const mistakesRef = useRef(0);
-  const revealedRef = useRef(false);
   const doneRef = useRef(!hasKeys);
+  
+  const firstPassRef = useRef(firstPass);
+  firstPassRef.current = firstPass;
+  
+  const hintTimerRef = useRef<number | null>(null);
+
+  const cancelHint = useCallback(() => {
+    if (hintTimerRef.current === null) return;
+    window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = null;
+  }, []);
+
+  useEffect(() => cancelHint, [cancelHint]);
 
   const finish = useCallback(
     (finished: TrainerResult) => {
@@ -79,7 +101,7 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
       game.playSequence(tail, BOARD_ANIMATION_MS, () => {
         if (nextIdx >= moves.length) {
           finish({
-            perfect: mistakesRef.current === 0 && !revealedRef.current,
+            perfect: mistakesRef.current === 0,
             mistakes: mistakesRef.current,
           });
         } else {
@@ -119,9 +141,11 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
       }
 
       
+      
+      setFeedback('wrong');
+      if (firstPassRef.current) return true;
       mistakesRef.current += 1;
       setMistakes(mistakesRef.current);
-      setFeedback('wrong');
       return true;
     },
     [game, moves, userColor, applyCorrect],
@@ -129,16 +153,23 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
 
   
   const revealMove = useCallback(() => {
-    if (phaseRef.current !== 'running') return;
-    revealedRef.current = true;
-    applyCorrect(expectedIdxRef.current);
-  }, [applyCorrect]);
+    if (phaseRef.current !== 'running' || !firstPassRef.current) return;
+    const move = moves[expectedIdxRef.current];
+    if (!move) return;
+    cancelHint();
+    game.play(move.uci);
+    hintTimerRef.current = window.setTimeout(() => {
+      hintTimerRef.current = null;
+      
+      game.revert();
+    }, HINT_SHOW_MS);
+  }, [cancelHint, game, moves]);
 
   
   const reset = useCallback(() => {
+    cancelHint();
     doneRef.current = false;
     mistakesRef.current = 0;
-    revealedRef.current = false;
     setResult(null);
     setMistakes(0);
     setFeedback('idle');
@@ -146,7 +177,7 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
     expectedIdxRef.current = firstKeyIdx;
     setExpectedIdx(firstKeyIdx);
     setPhase(hasKeys ? 'running' : 'done');
-  }, [game, initialFen, firstKeyIdx]);
+  }, [cancelHint, game, initialFen, firstKeyIdx, hasKeys]);
 
   const input = useBoardInput({ fen: game.fen, onMove: makeMove });
 

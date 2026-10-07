@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Chess } from 'chess.js';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
@@ -7,6 +8,7 @@ import { server } from '@/test/setup-tests';
 import { clickSquare } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
+import { play } from '@/features/board/chess-utils';
 import { courseLine } from './course-line';
 import { courseHref, courseReviewHref } from './constants';
 
@@ -37,6 +39,36 @@ function keyUci(variationId: string): string {
   const key = line?.plies.find((ply) => ply.key);
   if (!key) throw new Error(`У линии ${variationId} нет ключевого хода`);
   return key.uci;
+}
+
+
+function playWrong(variationId: string): void {
+  const line = courseLine(lineById(variationId), COURSE.color);
+  if (!line) throw new Error(`Линия ${variationId} не собралась`);
+  const key = line.plies.find((ply) => ply.key);
+  if (!key) throw new Error(`У линии ${variationId} нет ключевого хода`);
+  const before = line.plies[line.plies.indexOf(key) - 1];
+  const position = before ? positionAfter(line, before.uci) : line.fen;
+  const decoy = new Chess(position)
+    .moves({ verbose: true })
+    .find((move) => `${move.from}${move.to}${move.promotion ?? ''}` !== key.uci);
+  if (!decoy) throw new Error(`Нет хода-обманки для линии ${variationId}`);
+
+  for (const square of [decoy.from, decoy.to, key.uci.slice(0, 2), key.uci.slice(2, 4)]) {
+    clickSquare(square);
+  }
+}
+
+
+function positionAfter(line: NonNullable<ReturnType<typeof courseLine>>, uci: string): string {
+  let fen = line.fen;
+  for (const ply of line.plies) {
+    const next = play(fen, ply.uci);
+    if (!next) break;
+    fen = next.fen;
+    if (ply.uci === uci) break;
+  }
+  return fen;
 }
 
 
@@ -198,7 +230,7 @@ describe('Каталог: повторение линий курса', () => {
     
     fireEvent.click(queueRow(LEARNING_LINE_ID));
     await screen.findByText(STR.trainer.movesHidden);
-    fireEvent.click(screen.getByRole('button', { name: STR.trainer.showMove }));
+    playWrong(LEARNING_LINE_ID);
 
     
     await screen.findByText(STR.trainer.doneTitle);

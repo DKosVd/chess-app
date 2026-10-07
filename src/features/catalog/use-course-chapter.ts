@@ -34,6 +34,8 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
 
     
     series: reps.series,
+    
+    firstPass: reps.firstPass,
     recordRep: reps.recordRep,
     repSent: reps.repSent,
     repError: reps.repError,

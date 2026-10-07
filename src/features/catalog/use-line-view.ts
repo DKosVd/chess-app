@@ -56,8 +56,6 @@ export interface LineView {
   
   interactive: boolean;
   
-  materialOpen: boolean;
-  
   arrows: BoardArrow[];
   
   squareStyles: Record<string, CSSProperties>;
@@ -78,16 +76,14 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
       sequenceTokens(
         line.fen,
         sans,
-        finished
-          ? line.plies.map((ply) => ({
-              ...(ply.comment ? { comment: ply.comment } : {}),
-              ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
-              ...(ply.glyph ? { glyph: ply.glyph } : {}),
-              ...(ply.evaluation ? { evaluation: ply.evaluation } : {}),
-            }))
-          : undefined,
+        line.plies.map((ply) => ({
+          ...(ply.comment ? { comment: ply.comment } : {}),
+          ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
+          ...(ply.glyph ? { glyph: ply.glyph } : {}),
+          ...(ply.evaluation ? { evaluation: ply.evaluation } : {}),
+        })),
       ),
-    [line, sans, finished],
+    [line, sans],
   );
 
   
@@ -158,8 +154,7 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
   );
 
   
-  const markup =
-    finished && readPly !== null && readPly > 0 ? line.plies[readPly - 1]?.markup : undefined;
+  const markup = readPly !== null && readPly > 0 ? line.plies[readPly - 1]?.markup : undefined;
   const arrows = useMemo(() => (markup ? markupArrows(markup) : NO_ARROWS), [markup]);
   const squareStyles = useMemo(() => (markup ? markupSquareStyles(markup) : NO_STYLES), [markup]);
 
@@ -174,7 +169,6 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
       onJump: undefined,
       nav: null,
       interactive: true,
-      materialOpen: finished,
       arrows: NO_ARROWS,
       squareStyles: NO_STYLES,
     };
@@ -190,7 +184,6 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
     currentId: readPly > 0 ? historyStepId(readPly) : null,
     tokens,
     onJump: jumpTo,
-    materialOpen: finished,
     arrows,
     squareStyles,
     nav: {

@@ -147,33 +147,44 @@ describe('Линия курса: чтение', () => {
     expect(result.current.nav?.ply).toBe(LINE.plies.length);
   });
 
-  it('материал линии закрыт, пока линия не пройдена: список — просто ходы', () => {
+  it('в чтении видно всё содержимое линии, даже если она не пройдена', () => {
     
     const { result } = renderHook(() => useLineView(LINE, TRAINING));
     act(() => result.current.toggle());
 
     
     
-    expect(result.current.materialOpen).toBe(false);
-    expect(result.current.tokens.some((token) => token.kind === 'comment')).toBe(false);
+    
+    expect(result.current.reading).toBe(true);
+    expect(result.current.tokens.find((token) => token.kind === 'comment')).toMatchObject({
+      text: 'захват центра',
+      placement: 'after',
+    });
     expect(
       result.current.tokens.find((token) => token.kind === 'move' && token.san === 'e4'),
-    ).not.toHaveProperty('evaluation');
+    ).toMatchObject({ evaluation: '⩱' });
     expect(
       result.current.tokens.find((token) => token.kind === 'move' && token.san === 'e5'),
-    ).not.toHaveProperty('glyph');
+    ).toMatchObject({ glyph: '?!' });
+
     
-    expect(result.current.arrows).toEqual([]);
-    expect(result.current.squareStyles).toEqual({});
+    
+    expect(result.current.nav?.ply).toBe(TRAINING.ply);
+
+    
+    expect(result.current.arrows).toEqual([
+      { startSquare: 'e7', endSquare: 'e5', color: expect.any(String) },
+    ]);
+    expect(result.current.squareStyles.d5).toBeTruthy();
   });
 
-  it('до прохождения материал закрыт и не открывается сам', () => {
+  it('до прохождения список не открывается сам', () => {
     
     const { result } = renderHook(() => useLineView(LINE, TRAINING));
 
     
     expect(result.current.reading).toBe(false);
-    expect(result.current.materialOpen).toBe(false);
+    expect(result.current.tokens).toEqual([]);
   });
 
   it('пройденная линия открывается сама, с материалом и разметкой', () => {
@@ -182,7 +193,6 @@ describe('Линия курса: чтение', () => {
 
     
     expect(result.current.reading).toBe(true);
-    expect(result.current.materialOpen).toBe(true);
     expect(result.current.fen).toBe(PASSED.fen);
     expect(result.current.nav?.ply).toBe(LINE.plies.length);
 
@@ -220,7 +230,6 @@ describe('Линия курса: чтение', () => {
     
     expect(result.current.reading).toBe(false);
     expect(result.current.tokens).toEqual([]);
-    expect(result.current.materialOpen).toBe(true);
 
     
     act(() => result.current.toggle());
