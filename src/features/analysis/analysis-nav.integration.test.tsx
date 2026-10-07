@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { currentMove } from '@/test/analysis';
+import { currentMove, waitForMoves } from '@/test/analysis';
 import { expandPositionPanel } from '@/test/analysis-panel';
 import { hasPiece } from '@/test/board';
 import { renderApp } from '@/test/render-app';
@@ -23,7 +23,7 @@ function navButton(name: string): HTMLElement {
 
 async function openLine(line: string) {
   await renderApp(pgnHref(line));
-  await screen.findByText(STR.analysisBoard.movesTitle);
+  await waitForMoves();
 }
 
 describe('Анализ: перемотка по дереву', () => {

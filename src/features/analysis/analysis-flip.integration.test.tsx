@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { waitForAnalysisPanel } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
@@ -23,7 +24,7 @@ describe('Анализ: переворот доски', () => {
     await renderApp(`/analysis?orientation=black`);
 
     
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await waitForAnalysisPanel();
     expect(firstSquare()).toBe('h1');
   });
 
@@ -31,7 +32,7 @@ describe('Анализ: переворот доски', () => {
     
     const user = userEvent.setup();
     await renderApp('/analysis');
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await waitForAnalysisPanel();
     expect(firstSquare()).toBe('a8');
 
     

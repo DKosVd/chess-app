@@ -1,6 +1,22 @@
 import { screen } from '@testing-library/react';
+import { STR } from '@/ui/strings';
 
 
+
+
+export function movesList(name: string = STR.analysisBoard.movesTitle): HTMLElement {
+  return screen.getByRole('list', { name });
+}
+
+
+export function waitForMoves(name: string = STR.analysisBoard.movesTitle): Promise<HTMLElement> {
+  return screen.findByRole('list', { name });
+}
+
+
+export function waitForAnalysisPanel(): Promise<HTMLElement> {
+  return screen.findByRole('switch', { name: STR.analysisEngine.title });
+}
 
 
 export function currentMove(): string | null {

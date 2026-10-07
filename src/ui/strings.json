@@ -1418,7 +1418,6 @@
     "threadsUnavailable": "Считаем одним потоком: браузер не разрешает потоки без заголовков SharedArrayBuffer (COOP/COEP).",
     "statusSearching": "Ищу…",
     "statusReady": "Готово",
-    "offTitle": "Движок выключен",
     "depthShort": "гл.",
     "stop": "Стоп",
     "searchAgain": "Считать ещё",

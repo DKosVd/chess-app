@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnalyzeOptions, EngineEval } from '@/features/engine/engine-client';
 import { renderApp } from '@/test/render-app';
+import { waitForAnalysisPanel } from '@/test/analysis';
 import { expandPositionPanel } from '@/test/analysis-panel';
 import { STR } from '@/ui/strings';
 import {
@@ -111,7 +112,7 @@ describe('Доска: стабильность пропсов', () => {
       cancel: vi.fn(),
     });
     await renderApp('/analysis');
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await waitForAnalysisPanel();
     fireEvent.click(screen.getByRole('switch', { name: STR.analysisEngine.title }));
     await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalled());
 

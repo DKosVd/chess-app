@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, renderHook, screen, waitFor } from '@testing-l
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SHARE_COMPRESSED_MAX_CHARS, compressLine, decompressLine } from '@/lib/share-link';
 import { ROUTES } from '@/routes';
-import { moveNames } from '@/test/analysis';
+import { moveNames, waitForAnalysisPanel, waitForMoves } from '@/test/analysis';
 import { expandPositionPanel } from '@/test/analysis-panel';
 import { playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
@@ -34,7 +34,7 @@ function stubExecCommand(result = true) {
 
 async function openLine(line?: string) {
   await renderApp(line ? pgnHref(line) : ROUTES.analysis);
-  await screen.findByText(STR.analysisBoard.movesTitle);
+  await waitForAnalysisPanel();
   
   expandPositionPanel();
 }
@@ -88,7 +88,7 @@ describe('Анализ: ссылка на разбор', () => {
     await renderApp(`${shared.pathname}${shared.search}`);
 
     
-    expect(await screen.findByText(STR.analysisBoard.movesTitle)).toBeInTheDocument();
+    expect(await waitForMoves()).toBeInTheDocument();
     expect(moveNames()).toEqual(['e4', 'e5', 'Nf3']);
     expect(screen.getByRole('button', { name: 'Nf3' })).toHaveAttribute('aria-current', 'step');
   });

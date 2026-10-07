@@ -77,11 +77,17 @@ function AnalysisBody({ header }: { header: ReactNode }) {
               {linkError}
             </p>
           )}
-          <EnginePanel engine={engine} fen={game.fen} turn={game.turn} onPlayLine={game.playUci} />
-
           
           <div className="flex flex-col gap-2">
             <MoveList
+              header={
+                <EnginePanel
+                  engine={engine}
+                  fen={game.fen}
+                  turn={game.turn}
+                  onPlayLine={game.playUci}
+                />
+              }
               tokens={game.tokens}
               qualities={quality}
               currentId={game.currentId}

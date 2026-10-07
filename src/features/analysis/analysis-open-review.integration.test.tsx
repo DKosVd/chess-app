@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
+import { waitForAnalysisPanel, waitForMoves } from '@/test/analysis';
 import { playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -17,7 +18,7 @@ describe('Анализ: путь в оценку игры', () => {
   it('открытая партия даёт ссылку на оценку игры с тем же PGN', async () => {
     
     await renderApp(pgnHref('1. e4 e5'));
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await waitForMoves();
 
     
     const link = screen.getByRole('link', { name: new RegExp(STR.gameReview.openInReview, 'u') });
@@ -34,7 +35,7 @@ describe('Анализ: путь в оценку игры', () => {
     await renderApp(ROUTES.analysis);
 
     
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await waitForAnalysisPanel();
     expect(
       screen.queryByRole('link', { name: new RegExp(STR.gameReview.openInReview, 'u') }),
     ).toBeNull();
@@ -43,7 +44,7 @@ describe('Анализ: путь в оценку игры', () => {
   it('ход, сделанный в разборе, попадает в ссылку', async () => {
     
     await renderApp(ROUTES.analysis);
-    await screen.findByText(STR.analysisBoard.movesTitle);
+    await waitForAnalysisPanel();
 
     
     await playMoveAndWait('e2', 'e4');

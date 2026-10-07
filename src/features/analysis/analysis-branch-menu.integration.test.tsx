@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { currentMove, moveButton, moveNames, variationCount } from '@/test/analysis';
+import { currentMove, moveButton, moveNames, variationCount, waitForMoves } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { pgnHref } from './constants';
@@ -14,7 +14,7 @@ const REMOVE = STR.gameHistory.moveRemove;
 
 async function openLine(line: string) {
   await renderApp(pgnHref(line));
-  await screen.findByText(STR.analysisBoard.movesTitle);
+  await waitForMoves();
 }
 
 

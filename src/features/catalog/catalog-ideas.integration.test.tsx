@@ -158,7 +158,7 @@ describe('Каталог: идея дня', () => {
     
     expect(await screen.findByText(/^Ход (белых|чёрных)$/)).toBeInTheDocument();
     
-    expect(screen.getByText(STR.gameHistory.title)).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: STR.gameHistory.title })).toBeInTheDocument();
     
     expect(screen.getByText(TURN_HINT)).toBeInTheDocument();
     expect(stepButton(mainMove)).toBeInTheDocument();
@@ -219,7 +219,7 @@ describe('Каталог: просмотр мастер-партии', () => {
 
     
     
-    await screen.findByText(STR.gameHistory.title);
+    await screen.findByRole('list', { name: STR.gameHistory.title });
     expect(stepButton(passed[0])).toBeInTheDocument();
 
     

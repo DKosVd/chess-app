@@ -6,6 +6,7 @@ import { play } from '@/features/board/chess-utils';
 import { DEFAULT_ANALYSIS_SETTINGS } from './analysis-settings';
 import { ANALYSIS_START_FEN } from './constants';
 import { rememberEvaluation } from './eval-cache';
+import { waitForMoves } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { pgnHref } from './constants';
@@ -30,7 +31,7 @@ function fenAfter(uci: string): string {
 
 async function openLine() {
   await renderApp(pgnHref('1. e4 e5'));
-  await screen.findByText(STR.analysisBoard.movesTitle);
+  await waitForMoves();
 }
 
 

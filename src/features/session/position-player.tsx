@@ -439,14 +439,16 @@ export function SolutionBoardBody({
             ) : null}
 
             
-            {enginePanel && solved
-              ? enginePanel({
-                  fen: history.fen,
-                  turn: turnOf(history.fen),
-                  onArrows: setEngineArrows,
-                })
-              : null}
             <MoveList
+              header={
+                enginePanel && solved
+                  ? enginePanel({
+                      fen: history.fen,
+                      turn: turnOf(history.fen),
+                      onArrows: setEngineArrows,
+                    })
+                  : null
+              }
               tokens={history.tokens}
               currentId={history.currentId}
               onJump={history.jumpTo}

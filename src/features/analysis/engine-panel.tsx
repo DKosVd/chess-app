@@ -77,7 +77,7 @@ export function EnginePanel({
   const depth = evaluation ? `${STR.analysisEngine.depthShort} ${evaluation.depth}` : '';
 
   return (
-    <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3">
+    <div className="flex flex-col gap-2">
       
       <div className="flex items-center gap-2">
         <Cpu aria-hidden className="size-4 shrink-0 text-ink-2" />
@@ -151,12 +151,7 @@ export function EnginePanel({
             />
           ) : null}
         </div>
-      ) : (
-        
-        <div className="flex flex-col items-start gap-2">
-          <p className="text-xs font-medium text-ink-2">{STR.analysisEngine.offTitle}</p>
-        </div>
-      )}
-    </section>
+      ) : null}
+    </div>
   );
 }

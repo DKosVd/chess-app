@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { currentMove, moveNames, variationCount } from '@/test/analysis';
+import { currentMove, moveNames, variationCount, waitForMoves } from '@/test/analysis';
 import { hasPiece, pieceCount, playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -11,7 +11,7 @@ import { pgnHref } from './constants';
 
 async function openLine(line: string) {
   await renderApp(pgnHref(line));
-  await screen.findByText(STR.analysisBoard.movesTitle);
+  await waitForMoves();
 }
 
 

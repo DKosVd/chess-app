@@ -4,7 +4,7 @@ import type { EngineEval } from '@/features/engine/engine-client';
 import { gameReviewHref } from '@/features/game-review/constants';
 import { DEFAULT_DEPTH, positionBudgetMs } from '@/features/game-review/depth';
 import { fill } from '@/features/game-review/fill';
-import { moveNames } from '@/test/analysis';
+import { moveNames, waitForMoves } from '@/test/analysis';
 import { hasPiece } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -109,7 +109,7 @@ describe('Оценка игры: импорт партии', () => {
     expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toBeInTheDocument();
     
     expect(screen.queryByText(STR.board.turnWhite)).toBeNull();
-    expect(screen.queryByText(STR.gameReview.movesTitle)).toBeNull();
+    expect(screen.queryByRole('list', { name: STR.gameReview.movesTitle })).toBeNull();
     expect(screen.queryByRole('button', { name: STR.gameReview.runCta })).toBeNull();
   });
 
@@ -127,7 +127,7 @@ describe('Оценка игры: импорт партии', () => {
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.gameReview.depth.cancel }));
-    expect(await screen.findByText(STR.gameReview.movesTitle)).toBeInTheDocument();
+    expect(await waitForMoves(STR.gameReview.movesTitle)).toBeInTheDocument();
     expect(moveNames()).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
@@ -156,7 +156,7 @@ describe('Оценка игры: импорт партии', () => {
     await renderApp(gameReviewHref(GAME));
 
     
-    expect(await screen.findByText(STR.gameReview.movesTitle)).toBeInTheDocument();
+    expect(await waitForMoves(STR.gameReview.movesTitle)).toBeInTheDocument();
     expect(moveNames()).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
@@ -210,7 +210,7 @@ describe('Оценка игры: импорт партии', () => {
     await loadGame(GAME);
 
     
-    expect(await screen.findByText(STR.gameReview.movesTitle)).toBeInTheDocument();
+    expect(await waitForMoves(STR.gameReview.movesTitle)).toBeInTheDocument();
     expect(screen.queryByText(STR.gameReview.hintTitle)).toBeNull();
   });
 
@@ -231,7 +231,7 @@ describe('Оценка игры: импорт партии', () => {
     
     await renderApp('/game-review');
     await loadGame(GAME);
-    expect(await screen.findByText(STR.gameReview.movesTitle)).toBeInTheDocument();
+    expect(await waitForMoves(STR.gameReview.movesTitle)).toBeInTheDocument();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyTitle }));

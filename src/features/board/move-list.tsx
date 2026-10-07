@@ -9,6 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
 } from 'react';
 import {
   ContextMenu,
@@ -262,6 +263,8 @@ export interface MoveListProps {
   
   annotationOf?: (nodeId: string) => MoveListAnnotation | null;
   
+  header?: ReactNode;
+  
   title?: string;
   
   empty?: string;
@@ -277,6 +280,7 @@ export const MoveList = memo(function MoveList({
   menu,
   badgeOf,
   annotationOf,
+  header,
   title = STR.gameHistory.title,
   empty = STR.gameHistory.empty,
 }: MoveListProps) {
@@ -410,6 +414,9 @@ export const MoveList = memo(function MoveList({
   const list = (
     <ol
       ref={listRef}
+      
+      
+      aria-label={title}
       onClick={onJump ? handleClick : undefined}
       onContextMenuCapture={menu ? handleContextMenu : undefined}
       onPointerDown={menu ? handlePointerDown : undefined}
@@ -425,7 +432,7 @@ export const MoveList = memo(function MoveList({
       
       
       
-      className="relative flex max-h-[420px] flex-col gap-0.5 overflow-y-auto rounded-md border border-border bg-surface-2 p-1.5"
+      className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1.5"
     >
       {rows.map((row: MoveRow) => {
         
@@ -474,24 +481,18 @@ export const MoveList = memo(function MoveList({
     </ol>
   );
 
-  return (
-    
-    
-    
-    
-    
-    <div
-      ref={boxRef}
-      tabIndex={-1}
-      title={menu ? STR.gameHistory.moveMenuHint : onJump ? STR.gameHistory.jumpHint : undefined}
-      className="flex flex-col gap-2"
-    >
-      
-      <p className="text-[13px] font-medium text-ink-3">{title}</p>
+  
+  const box = (
+    <div className="flex max-h-[420px] min-h-0 flex-col overflow-hidden rounded-md border border-border bg-surface-2">
+      {header ? (
+        
+        
+        <div className="shrink-0 border-b border-border bg-surface p-2">{header}</div>
+      ) : null}
 
       {rows.length === 0 ? (
         
-        <p className="text-[13px] text-ink-2">{empty}</p>
+        <p className="p-2 text-[13px] text-ink-2">{empty}</p>
       ) : menu ? (
         
         <ContextMenu open={open} onOpenChange={handleOpenChange}>
@@ -524,6 +525,31 @@ export const MoveList = memo(function MoveList({
         </ContextMenu>
       ) : (
         list
+      )}
+    </div>
+  );
+
+  return (
+    
+    
+    
+    
+    
+    <div
+      ref={boxRef}
+      tabIndex={-1}
+      
+      
+      data-move-list=""
+      title={menu ? STR.gameHistory.moveMenuHint : onJump ? STR.gameHistory.jumpHint : undefined}
+      className="flex flex-col"
+    >
+      {rows.length === 0 && !header ? (
+        
+        
+        <p className="text-[13px] text-ink-2">{empty}</p>
+      ) : (
+        box
       )}
     </div>
   );

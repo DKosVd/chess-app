@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { currentMove, moveNames } from '@/test/analysis';
+import { currentMove, moveNames, waitForMoves } from '@/test/analysis';
 import { hasPiece, pieceCount } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -14,7 +14,7 @@ describe('Анализ: ссылка на разбор', () => {
     await renderApp(pgnHref('1. e4 e5'));
 
     
-    expect(await screen.findByText(STR.analysisBoard.movesTitle)).toBeInTheDocument();
+    expect(await waitForMoves()).toBeInTheDocument();
     expect(moveNames()).toEqual(['e4', 'e5']);
     expect(currentMove()).toBe('e5');
     expect(hasPiece('e5')).toBe(true);
@@ -29,7 +29,7 @@ describe('Анализ: ссылка на разбор', () => {
     await renderApp(pgnHref('1. e4 e5 2. Nf3 { [%cal Gg1f3] [%csl Gd4] }'));
 
     
-    expect(await screen.findByText(STR.analysisBoard.movesTitle)).toBeInTheDocument();
+    expect(await waitForMoves()).toBeInTheDocument();
     expect(currentMove()).toBe('Nf3');
     expect(document.querySelector('path[marker-end*="g1-f3"]')).not.toBeNull();
     const layer = document.querySelector<HTMLElement>('[data-square="d4"] > div');

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnalyzeOptions, EngineEval, EngineHandle } from '@/features/engine/engine-client';
 import { evalBarLabel } from '@/features/engine/score-label';
 import { whiteWinPercent } from '@/lib/eval-score';
+import { waitForAnalysisPanel } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import {
@@ -87,7 +88,7 @@ function engineToggle(): HTMLElement {
 
 async function openAnalysis() {
   await renderApp('/analysis');
-  await screen.findByText(STR.analysisBoard.movesTitle);
+  await waitForAnalysisPanel();
 }
 
 
@@ -119,13 +120,22 @@ describe('Анализ: движок', () => {
     expect(lastSearch().threads).toBe(4);
   });
 
-  it('выключенный движок объясняет себя, а включает его тот же тумблер', async () => {
+  it('выключенный движок — тихая строка в шапке ходов, включить можно тем же тумблером', async () => {
     
     await openAnalysis();
 
     
     
-    expect(screen.getByText(STR.analysisEngine.offTitle)).toBeInTheDocument();
+    expect(engineToggle()).toHaveAttribute('aria-checked', 'false');
+
+    
+    
+    
+    const panel = document.querySelector('[data-move-list]');
+    expect(panel).not.toBeNull();
+    expect(panel).toContainElement(engineToggle());
+    expect(panel).toContainElement(screen.getByText(STR.analysisBoard.movesEmpty));
+    expect(screen.queryByText(STR.analysisBoard.movesTitle)).toBeNull();
 
     
     

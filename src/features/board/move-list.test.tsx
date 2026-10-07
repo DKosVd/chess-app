@@ -81,7 +81,10 @@ function longTokens(moves: number): MoveListToken[] {
   return tokens;
 }
 
-function renderList(tokens: MoveListToken[], over: { menu?: Partial<MoveListMenu> } = {}) {
+function renderList(
+  tokens: MoveListToken[],
+  over: { menu?: Partial<MoveListMenu>; header?: ReactNode } = {},
+) {
   const onJump = vi.fn();
   const onPromote = vi.fn();
   const onRemove = vi.fn();
@@ -93,6 +96,7 @@ function renderList(tokens: MoveListToken[], over: { menu?: Partial<MoveListMenu
       onJump={onJump}
       focus={null}
       menu={{ canPromote: () => true, onPromote, onRemove, ...over.menu }}
+      {...(over.header ? { header: over.header } : {})}
     />,
   );
   return { onJump, onPromote, onRemove };
@@ -575,5 +579,54 @@ describe('Список ходов: метка режима', () => {
     const list = screen.getByRole('list');
     expect(list).toHaveClass('relative', 'overflow-y-auto');
     expect(list).toContainElement(screen.getByText(BLUNDER_MARK.title, { selector: '.sr-only' }));
+  });
+});
+
+
+describe('Список ходов: шапка карточки', () => {
+  const header = <span>движок</span>;
+
+  it('шапка и список — одна коробка: рамка у карточки, список только прокручивается', () => {
+    
+    renderList(lineTokens(), { header });
+
+    
+    const headerNode = screen.getByText('движок');
+    const list = screen.getByRole('list', { name: STR.gameHistory.title });
+    const headerBox = headerNode.parentElement;
+    expect(headerBox?.parentElement).toContainElement(list);
+    expect(headerBox).toHaveClass('border-b');
+    expect(headerBox?.parentElement).toHaveClass('border', 'max-h-[420px]');
+    expect(list).not.toHaveClass('border');
+    
+    expect(headerNode.closest('ol')).toBeNull();
+  });
+
+  it('подписи «Ходы» над списком нет — имя списка читается диктором', () => {
+    
+    renderList(lineTokens(), { header });
+
+    
+    expect(screen.queryByText(STR.gameHistory.title)).toBeNull();
+    expect(screen.getByRole('list', { name: STR.gameHistory.title })).toBeInTheDocument();
+  });
+
+  it('пустой список с шапкой остаётся коробкой: шапка и текст в ней же', () => {
+    
+    renderList([], { header });
+
+    
+    const panel = document.querySelector('[data-move-list]');
+    expect(panel).toContainElement(screen.getByText('движок'));
+    expect(panel).toContainElement(screen.getByText(STR.gameHistory.empty));
+    expect(screen.queryByRole('list')).toBeNull();
+  });
+
+  it('без шапки пустой список — просто текст, без пустой коробки', () => {
+    
+    renderList([]);
+
+    
+    expect(screen.getByText(STR.gameHistory.empty).parentElement).toHaveAttribute('data-move-list');
   });
 });

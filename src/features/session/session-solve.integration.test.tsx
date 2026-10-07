@@ -162,7 +162,7 @@ describe('Сессия: решение позиций', () => {
     const layout = hint.closest('[data-play-layout]');
     expect(layout).not.toBeNull();
     expect(layout).toContainElement(document.querySelector<HTMLElement>('[data-square="e4"]'));
-    expect(layout).toContainElement(screen.getByText(STR.gameHistory.title));
+    expect(layout).toContainElement(document.querySelector<HTMLElement>('[data-move-list]'));
 
     
     await playMoveAndWait('f7', 'g7');
