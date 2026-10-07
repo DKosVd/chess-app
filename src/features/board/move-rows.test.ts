@@ -81,6 +81,7 @@ describe('Строки списка ходов', () => {
     ]);
     
     expect(rows[0]?.notes[1]?.nodeId).toBe(rows[0]?.white?.nodeId);
+    expect(rows[0]?.notes[1]?.move).toBe('1. e4');
   });
 
   it('заметка второй строки не уезжает в первую, а ходы без текста заметок не имеют', () => {
@@ -90,5 +91,24 @@ describe('Строки списка ходов', () => {
     
     expect(rows[0]?.notes).toEqual([]);
     expect(rows[1]?.notes.map((note) => note.text)).toEqual(['развиваемся']);
+  });
+
+  it('заметка подписана своим ходом: у белого `1. Nf3`, у чёрного `1... Nc6`', () => {
+    
+    const rows = rowsOf('1. Nf3 { первый } Nc6 { второй }');
+
+    
+    
+    expect(rows[0]?.notes.map((note) => note.move)).toEqual(['1. Nf3', '1... Nc6']);
+  });
+
+  it('текст перед первым ходом (шапка партии) подписан ходом, который открывает', () => {
+    
+    const rows = rowsOf('{ разбор партии } 1. e4 e5');
+
+    
+    expect(rows[0]?.notes.map((note) => [note.placement, note.move])).toEqual([
+      ['before', '1. e4'],
+    ]);
   });
 });

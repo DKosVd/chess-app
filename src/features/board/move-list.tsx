@@ -217,19 +217,28 @@ const Step = memo(StepButton, isSameMoveRow);
 const NUMBER_CELL = 'flex w-14 items-center justify-end gap-0.5 font-mono text-[13px] text-ink-3';
 
 
+
 function MoveNote({ note, depth }: { note: MoveRowNote; depth: number }) {
   return (
     <li
       data-move-note=""
       style={{ paddingInlineStart: depth * 16 }}
       className={cn(
-        'my-0.5 rounded-sm border-s-2 border-border-strong bg-surface px-2.5 py-1.5 text-[13px] leading-relaxed break-words',
+        
+        
+        
+        
+        'my-1 flex flex-col gap-0.5 rounded-sm bg-surface px-2.5 py-1.5 text-[13px] leading-relaxed break-words',
         
         
         depth > 0 ? 'text-ink-2' : 'text-ink',
       )}
     >
-      {note.text}
+      {note.move ? (
+        
+        <span className="font-mono text-[12px] text-ink-3">{note.move}</span>
+      ) : null}
+      <span>{note.text}</span>
     </li>
   );
 }

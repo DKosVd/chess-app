@@ -12,6 +12,8 @@ export interface MoveRowNote {
   text: string;
   
   placement: 'before' | 'after';
+  
+  move: string;
 }
 
 
@@ -71,6 +73,8 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
         nodeId: token.nodeId,
         text: token.text,
         placement: token.placement,
+        
+        move: '',
       };
       
       
@@ -116,5 +120,25 @@ export function moveRows(tokens: MoveListToken[]): MoveRow[] {
     }
   }
 
+  
+  
+  for (const note of rows.flatMap((row) => row.notes)) note.move = noteMoveLabel(rows, note);
+
   return rows;
+}
+
+
+function noteMoveLabel(rows: MoveRow[], note: MoveRowNote): string {
+  for (const row of rows) {
+    if (!row.notes.includes(note)) continue;
+    const byNode = [row.white, row.black].find((step) => step?.nodeId === note.nodeId);
+    const fallback =
+      note.placement === 'after' ? (row.black ?? row.white) : (row.white ?? row.black);
+    const step = byNode ?? fallback;
+    if (!step) return '';
+    const number = row.number.replace(/\.+$/, '');
+    
+    return `${number}${step === row.black ? '...' : '.'} ${step.san}`;
+  }
+  return '';
 }

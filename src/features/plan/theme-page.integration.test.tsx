@@ -279,8 +279,9 @@ describe('Тема дня: прогон нерешённых', () => {
     await screen.findByText(STR.session.solvedText);
 
     
-    const note = await screen.findByText(DEMO_POSITION_COMMENT);
-    expect(note).toHaveAttribute('data-move-note');
+    
+    const note = (await screen.findByText(DEMO_POSITION_COMMENT)).closest('[data-move-note]');
+    if (!note) throw new Error('Заметка комментария не найдена в списке ходов');
 
     
     const engineToggle = screen.getByRole('switch', { name: STR.analysisEngine.title });

@@ -134,14 +134,38 @@ describe('Список ходов: раскладка строками', () => {
     renderList(tokens);
 
     
-    const note = screen.getByText('захват центра');
-    expect(note).toHaveAttribute('data-move-note');
+    const note = document.querySelector('[data-move-note]');
+    if (!note) throw new Error('Заметка не найдена');
+    expect(note).toBeInTheDocument();
     expect(note).not.toHaveAttribute('data-node-id');
+    expect(note).toHaveTextContent('захват центра');
+    
+    expect(note).toHaveTextContent('1. e4');
     
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveTextContent('e4');
     expect(items[1]).toHaveAttribute('data-move-note');
+  });
+
+  it('заметка называет свой ход: у белого — `12. Nf3`, у чёрного — `12... Nc6`', () => {
+    
+    const tokens: MoveListToken[] = [
+      { kind: 'number', text: '12.' },
+      { kind: 'move', nodeId: 'n-nf3', san: 'Nf3', ply: 23, depth: 0 },
+      { kind: 'comment', nodeId: 'n-nf3', text: 'первый', placement: 'after', depth: 0 },
+      { kind: 'move', nodeId: 'n-nc6', san: 'Nc6', ply: 24, depth: 0 },
+      { kind: 'comment', nodeId: 'n-nc6', text: 'второй', placement: 'after', depth: 0 },
+    ];
+
+    
+    renderList(tokens);
+
+    
+    const notes = document.querySelectorAll('[data-move-note]');
+    expect(notes).toHaveLength(2);
+    expect(notes[0]).toHaveTextContent('12. Nf3');
+    expect(notes[1]).toHaveTextContent('12... Nc6');
   });
 
   it('текст «до хода» (шапка партии) стоит перед строкой хода', () => {
@@ -202,8 +226,9 @@ describe('Список ходов: раскладка строками', () => {
     renderList(tokens);
 
     
-    expect(screen.getByText('захват центра')).toHaveClass('text-ink');
-    expect(screen.getByText('ферзевая')).toHaveClass('text-ink-2');
+    
+    expect(screen.getByText('захват центра').closest('[data-move-note]')).toHaveClass('text-ink');
+    expect(screen.getByText('ферзевая').closest('[data-move-note]')).toHaveClass('text-ink-2');
   });
 
   it('кнопка хода крупная: 36px по высоте, текст — шаг Machine (13px)', () => {
