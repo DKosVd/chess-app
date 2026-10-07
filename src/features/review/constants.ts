@@ -14,10 +14,11 @@ import type { ReviewBadge, ReviewChipKey } from './review-badge';
 
 export const REVIEW_FILTERS: ReviewFilter[] = [
   'ALL',
-  'PLAY_NOW',
-  'DUE',
-  'LEARNING',
+  'QUEUE',
+  'READY',
+  'SCHEDULED',
   'ERRORS',
+  'REVIEW',
   'HISTORY',
   'WITH_HELP',
   'MASTERED',
@@ -35,18 +36,16 @@ export { supportsReviewKind };
 
 
 export const REVIEW_BADGE_TONE: Record<ReviewBadge, string> = {
-  DUE_PLAY_NOW: TONE.warning,
-  LEARNING_PLAY_NOW: TONE.info,
-  WAITING: NEUTRAL_TONE_CLASS,
+  READY: TONE.warning,
+  SCHEDULED: NEUTRAL_TONE_CLASS,
   MASTERED: VERDICT_TONE_CLASS.success,
   NONE: QUIET_TONE_CLASS,
 };
 
 
 export const REVIEW_CHIP_LABEL: Record<ReviewChipKey, string> = {
-  DUE_PLAY_NOW: STR.review.badge.DUE_PLAY_NOW,
-  LEARNING_PLAY_NOW: STR.review.badge.LEARNING_PLAY_NOW,
-  WAITING: STR.review.badge.WAITING,
+  READY: STR.review.badge.READY,
+  SCHEDULED: STR.review.badge.SCHEDULED,
   MASTERED: STR.review.badge.MASTERED,
   NONE: STR.review.badge.NONE,
   MISTAKES: STR.review.filters.ERRORS,

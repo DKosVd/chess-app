@@ -36,11 +36,8 @@ function progressWith(over: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
     trainingRating: 1500,
     ratedPositionsCount: 2,
     masteredCount: 12,
-    dueReviewCount: 0,
-    duePlayNowCount: 0,
-    learningPlayNowCount: 0,
-    dueCount: 0,
-    learningCount: 0,
+    readyCount: 0,
+    scheduledCount: 0,
     learningQueue: [],
     history: [
       { date: '2026-09-13', ratingBefore: 1488, ratingAfter: 1494, delta: 6, ratedPositions: 4 },

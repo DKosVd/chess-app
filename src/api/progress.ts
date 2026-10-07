@@ -27,9 +27,7 @@ export interface ThemeRatingHistory {
 
 export interface LearningQueueItem {
   positionId: string;
-  reviewStatus: 'DUE' | 'LEARNING';
-  
-  playNow: boolean;
+  reviewStatus: 'READY' | 'SCHEDULED';
   nextReviewAt: string | null;
   failures: number;
   independentSolves: number;
@@ -45,15 +43,8 @@ export interface ProgressSnapshot {
   ratedPositionsCount: number;
   masteredCount: number;
   
-  dueReviewCount: number;
-  
-  duePlayNowCount: number;
-  
-  learningPlayNowCount: number;
-  
-  dueCount: number;
-  
-  learningCount: number;
+  readyCount: number;
+  scheduledCount: number;
   
   learningQueue: LearningQueueItem[];
   

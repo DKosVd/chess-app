@@ -8,11 +8,13 @@ export function useNavMetrics(userId: string | undefined): NavMetrics {
   const { data } = useProgress(userId);
 
   return useMemo<NavMetrics>(() => {
-    const due = data?.dueReviewCount ?? 0;
-    if (due <= 0) return {};
+    
+    
+    const queue = (data?.readyCount ?? 0) + (data?.scheduledCount ?? 0);
+    if (queue <= 0) return {};
 
     return {
-      review: { value: String(due), title: STR.navMetrics.due },
+      review: { value: String(queue), title: STR.navMetrics.due },
     };
   }, [data]);
 }

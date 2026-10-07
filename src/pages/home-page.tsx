@@ -236,9 +236,14 @@ function PlanCard(props: {
 function ReviewCard({
   progress,
 }: {
-  progress: { data: { dueReviewCount: number } | undefined; isLoading: boolean };
+  progress: {
+    data: { readyCount: number; scheduledCount: number } | undefined;
+    isLoading: boolean;
+  };
 }) {
-  const due = progress.data?.dueReviewCount ?? 0;
+  
+  
+  const due = (progress.data?.readyCount ?? 0) + (progress.data?.scheduledCount ?? 0);
 
   return (
     <Card>

@@ -39,7 +39,7 @@ describe('Ревью: очередь повторений', () => {
     await renderApp(ROUTES.review);
 
     
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.LEARNING }));
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.SCHEDULED }));
 
     
     let card: HTMLElement | undefined;
@@ -49,7 +49,7 @@ describe('Ревью: очередь повторений', () => {
       card = cards[0];
     });
     const scope = within(card as HTMLElement);
-    expect(scope.getByText(STR.review.badge.WAITING)).toBeInTheDocument();
+    expect(scope.getByText(STR.review.badge.SCHEDULED)).toBeInTheDocument();
     
     
     const preview = card!.querySelector('img');
@@ -86,7 +86,7 @@ describe('Ревью: очередь повторений', () => {
       
       waitingRow = rows
         .map(reviewRowOf)
-        .find((row) => within(row).queryByText(STR.review.badge.WAITING) !== null);
+        .find((row) => within(row).queryByText(STR.review.badge.SCHEDULED) !== null);
       expect(waitingRow).toBeDefined();
     });
 
@@ -159,7 +159,7 @@ describe('Ревью: задача пересмотра', () => {
 
     
     await user.click(screen.getByRole('button', { name: STR.review.toList }));
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.DUE }));
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.READY }));
 
     
     await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));

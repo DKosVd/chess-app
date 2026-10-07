@@ -292,10 +292,10 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
       <div className="flex flex-col items-start gap-1.5 border-t border-border pt-4">
         <Button
           type="button"
-          disabled={panel.isLoading || panel.playNowCount === 0}
+          disabled={panel.isLoading || panel.readyCount === 0}
           onClick={onStart}
         >
-          {STR.review.startReview} ({panel.playNowCount})
+          {STR.review.startReview} ({panel.readyCount})
         </Button>
       </div>
     </div>

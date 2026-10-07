@@ -5,14 +5,15 @@ import type { Session, SessionAttempt } from '@/api/session';
 
 
 
-export type ReviewStatus = 'NONE' | 'DUE' | 'LEARNING' | 'MASTERED';
+export type ReviewStatus = 'READY' | 'SCHEDULED' | 'MASTERED';
 
 
 export type ReviewFilter =
   | 'ALL'
-  | 'DUE'
-  | 'LEARNING'
-  | 'PLAY_NOW'
+  | 'READY'
+  | 'SCHEDULED'
+  | 'QUEUE'
+  | 'REVIEW'
   | 'ERRORS'
   | 'HISTORY'
   | 'WITH_HELP'
@@ -47,22 +48,17 @@ export type ReviewSessionType = 'DAILY_PLAN' | 'TRAINING_ROOM' | 'CHALLENGE' | '
 
 export interface ReviewCounts {
   
-  duePlayNowCount: number;
+  readyCount: number;
   
-  learningPlayNowCount: number;
-  
-  dueCount: number;
-  
-  learningCount: number;
+  scheduledCount: number;
 }
 
 
 export interface ReviewItem {
   
   positionId: string | null;
-  reviewStatus: ReviewStatus;
   
-  playNow: boolean;
+  reviewStatus: ReviewStatus | null;
   
   boardSvg?: string;
   nextReviewAt: string | null;
@@ -80,7 +76,6 @@ export interface ReviewItem {
   questionTitle: string;
   editorialRating: number;
   themeId: string | null;
-  difficulty: number;
   tags: string[];
   
   sourceType?: ReviewSourceType | null;

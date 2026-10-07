@@ -17,7 +17,7 @@ describe('Ревью: вид записи в журнале', () => {
     
     expect(supportsReviewKind('ALL')).toBe(true);
     expect(supportsReviewKind('HISTORY')).toBe(true);
-    expect(supportsReviewKind('PLAY_NOW')).toBe(false);
+    expect(supportsReviewKind('READY')).toBe(false);
     expect(supportsReviewKind('ERRORS')).toBe(false);
     expect(supportsReviewKind('MASTERED')).toBe(false);
   });
@@ -33,7 +33,7 @@ describe('Ревью: вид записи в журнале', () => {
     expect(select).toHaveValue('');
 
     
-    await user.click(chip('PLAY_NOW'));
+    await user.click(chip('QUEUE'));
 
     
     await waitFor(() => expect(screen.queryByRole('combobox')).not.toBeInTheDocument());
@@ -78,20 +78,56 @@ describe('Ревью: вид записи в журнале', () => {
   });
 });
 
-describe('Ревью: новые очереди', () => {
-  it('«Пора играть» показывает только позиции с наступившим сроком', async () => {
+describe('Ревью: очереди SRS', () => {
+  it('«Пора решать» показывает только созревшие позиции', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
 
     
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.PLAY_NOW }));
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.READY }));
 
     
     await waitFor(() => expect(reviewTaskCards()).toHaveLength(2));
     for (const row of reviewTaskCards()) {
-      expect(row.closest('li')).toHaveTextContent(STR.review.badge.DUE_PLAY_NOW);
+      expect(row.closest('li')).toHaveTextContent(STR.review.badge.READY);
     }
+  });
+
+  it('«К повторению» — вся лестница: созревшие плюс ждущие срока', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.review);
+
+    
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.QUEUE }));
+
+    
+    await waitFor(() => expect(reviewTaskCards()).toHaveLength(3));
+  });
+
+  it('«Ждёт срока» оставляет только нecозревшие', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.review);
+
+    
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.SCHEDULED }));
+
+    
+    await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));
+  });
+
+  it('«Все стадии» — лестница плюс вышедшие из неё', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.review);
+
+    
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.REVIEW }));
+
+    
+    await waitFor(() => expect(reviewTaskCards()).toHaveLength(5));
   });
 
   it('«С ошибками» оставляет записи, где ошибка была', async () => {

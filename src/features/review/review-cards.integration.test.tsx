@@ -44,7 +44,8 @@ describe('Ревью: карточка позиции', () => {
     expect(cardWithText(STR.review.filters.ERRORS)).not.toBeNull();
     expect(cardWithText(STR.review.filters.WITH_HELP)).not.toBeNull();
     
-    const clean = cardWithText(STR.review.badge.WAITING) ?? cardWithText(STR.review.badge.MASTERED);
+    const clean =
+      cardWithText(STR.review.badge.SCHEDULED) ?? cardWithText(STR.review.badge.MASTERED);
     expect(clean).not.toBeNull();
     expect(within(clean!).queryByText(STR.review.filters.ERRORS)).toBeNull();
     expect(within(clean!).queryByText(STR.review.filters.WITH_HELP)).toBeNull();
@@ -140,7 +141,7 @@ describe('Ревью: карточка позиции', () => {
     await waitForCards();
 
     
-    const chip = screen.getByRole('button', { name: STR.review.filters.PLAY_NOW });
+    const chip = screen.getByRole('button', { name: STR.review.filters.READY });
     await user.click(chip);
 
     

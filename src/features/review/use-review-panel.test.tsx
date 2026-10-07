@@ -11,10 +11,8 @@ const PAGE: ReviewPage = {
   page: 1,
   pageSize: 20,
   total: 40,
-  duePlayNowCount: 0,
-  learningPlayNowCount: 0,
-  dueCount: 0,
-  learningCount: 0,
+  readyCount: 0,
+  scheduledCount: 0,
 };
 
 vi.mock('@/api/review', async (importOriginal) => {

@@ -12,10 +12,8 @@ import { reviewKeys, reviewListQueryOptions, REVIEW_PAGE_SIZE } from './queries'
 
 
 const EMPTY_COUNTS: ReviewCounts = {
-  duePlayNowCount: 0,
-  learningPlayNowCount: 0,
-  dueCount: 0,
-  learningCount: 0,
+  readyCount: 0,
+  scheduledCount: 0,
 };
 
 export function useReviewList(
@@ -110,6 +108,8 @@ export function useReviewPanel(userId: string | undefined) {
     favouritePendingId: favourite.pendingId,
     counts: list.counts,
     
-    playNowCount: list.counts.duePlayNowCount + list.counts.learningPlayNowCount,
+    readyCount: list.counts.readyCount,
+    
+    queueCount: list.counts.readyCount + list.counts.scheduledCount,
   };
 }

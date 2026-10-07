@@ -3,25 +3,20 @@ import { reviewBadge, reviewChips } from './review-badge';
 
 
 describe('Ревью: бейдж готовности', () => {
-  it('DUE с наступившим сроком — играть сейчас', () => {
-    expect(reviewBadge({ reviewStatus: 'DUE', playNow: true })).toBe('DUE_PLAY_NOW');
+  it('READY — решать сейчас', () => {
+    expect(reviewBadge({ reviewStatus: 'READY' })).toBe('READY');
   });
 
-  it('LEARNING с наступившим сроком — повторить сейчас', () => {
-    expect(reviewBadge({ reviewStatus: 'LEARNING', playNow: true })).toBe('LEARNING_PLAY_NOW');
+  it('SCHEDULED — ждёт срока', () => {
+    expect(reviewBadge({ reviewStatus: 'SCHEDULED' })).toBe('SCHEDULED');
   });
 
-  it('очередь без наступившего срока — ждёт срока', () => {
-    expect(reviewBadge({ reviewStatus: 'DUE', playNow: false })).toBe('WAITING');
-    expect(reviewBadge({ reviewStatus: 'LEARNING', playNow: false })).toBe('WAITING');
+  it('MASTERED — освоено', () => {
+    expect(reviewBadge({ reviewStatus: 'MASTERED' })).toBe('MASTERED');
   });
 
-  it('вне очереди — вне квоты (drill-строки лога)', () => {
-    expect(reviewBadge({ reviewStatus: 'NONE', playNow: false })).toBe('NONE');
-  });
-
-  it('освоенное не предлагаем играть, даже если срок пришёл', () => {
-    expect(reviewBadge({ reviewStatus: 'MASTERED', playNow: true })).toBe('MASTERED');
+  it('null — позиция вне лестницы (строки журнала и drill-записи)', () => {
+    expect(reviewBadge({ reviewStatus: null })).toBe('NONE');
   });
 });
 
@@ -30,7 +25,6 @@ describe('Ревью: чипы состояния карточки', () => {
     
     const chips = reviewChips({
       reviewStatus: 'MASTERED',
-      playNow: true,
       failures: 0,
       hintsUsed: 0,
     });
@@ -39,11 +33,10 @@ describe('Ревью: чипы состояния карточки', () => {
     expect(chips).toEqual(['MASTERED']);
   });
 
-  it('не показывает «вне квоты»: у внеочередной строки статуса нет вовсе', () => {
+  it('не показывает «вне расписания»: у внеочередной строки статуса нет вовсе', () => {
     
     const chips = reviewChips({
-      reviewStatus: 'NONE',
-      playNow: false,
+      reviewStatus: null,
       failures: 0,
       hintsUsed: 0,
     });
@@ -51,21 +44,19 @@ describe('Ревью: чипы состояния карточки', () => {
     
     expect(chips).toEqual([]);
     
-    expect(
-      reviewChips({ reviewStatus: 'NONE', playNow: false, failures: 1, hintsUsed: 0 }),
-    ).toEqual(['MISTAKES']);
+    expect(reviewChips({ reviewStatus: null, failures: 1, hintsUsed: 0 })).toEqual(['MISTAKES']);
   });
 
   it('показывает признаки истории только когда они есть', () => {
     
-    const clean = { reviewStatus: 'DUE' as const, playNow: true, failures: 0, hintsUsed: 0 };
+    const clean = { reviewStatus: 'READY' as const, failures: 0, hintsUsed: 0 };
 
     
-    expect(reviewChips(clean)).toEqual(['DUE_PLAY_NOW']);
-    expect(reviewChips({ ...clean, failures: 2 })).toEqual(['DUE_PLAY_NOW', 'MISTAKES']);
-    expect(reviewChips({ ...clean, hintsUsed: 1 })).toEqual(['DUE_PLAY_NOW', 'WITH_HELP']);
+    expect(reviewChips(clean)).toEqual(['READY']);
+    expect(reviewChips({ ...clean, failures: 2 })).toEqual(['READY', 'MISTAKES']);
+    expect(reviewChips({ ...clean, hintsUsed: 1 })).toEqual(['READY', 'WITH_HELP']);
     expect(reviewChips({ ...clean, failures: 1, hintsUsed: 1 })).toEqual([
-      'DUE_PLAY_NOW',
+      'READY',
       'MISTAKES',
       'WITH_HELP',
     ]);

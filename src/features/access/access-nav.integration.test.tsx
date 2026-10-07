@@ -261,10 +261,11 @@ describe('Оглавление: бейджи ожидающего действи
 
   it('бейдж стоит только у пункта, где ждёт работа', async () => {
     
+    
     await openHome('lite');
 
     
-    await waitFor(() => expect(navRow(STR.nav.review)).toHaveTextContent('2'));
+    await waitFor(() => expect(navRow(STR.nav.review)).toHaveTextContent('3'));
 
     
     
@@ -276,7 +277,7 @@ describe('Оглавление: бейджи ожидающего действи
   it('доступное имя пункта остаётся названием раздела', async () => {
     
     await openHome('lite');
-    await waitFor(() => expect(navRow(STR.nav.review)).toHaveTextContent('2'));
+    await waitFor(() => expect(navRow(STR.nav.review)).toHaveTextContent('3'));
 
     
     

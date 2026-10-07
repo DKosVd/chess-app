@@ -18,8 +18,17 @@ import { setReviewCounts } from './progress';
 
 
 
+
+const FIRST_STEP_DAYS = 7;
+const SECOND_STEP_DAYS = 14;
+const ERROR_DAYS = 2;
+const MASTER_SOLVES = 3;
+
+
+type ReviewStage = Exclude<ReviewStatus, 'READY'> | null;
+
 interface ReviewRecord {
-  reviewStatus: ReviewStatus;
+  reviewStatus: ReviewStage;
   nextReviewAt: string | null;
   masteredAt: string | null;
   savedByUser: boolean;
@@ -36,7 +45,7 @@ function isoDaysFromNow(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString();
 }
 
-function record(reviewStatus: ReviewStatus, over: Partial<ReviewRecord> = {}): ReviewRecord {
+function record(reviewStatus: ReviewStage, over: Partial<ReviewRecord> = {}): ReviewRecord {
   return {
     reviewStatus,
     nextReviewAt: null,
@@ -53,17 +62,17 @@ function record(reviewStatus: ReviewStatus, over: Partial<ReviewRecord> = {}): R
 
 function liteProfile(): UserReviews {
   return {
-    'aaaaaaaa-bbbb-4ccc-8ddd-111111111111': record('DUE', {
+    'aaaaaaaa-bbbb-4ccc-8ddd-111111111111': record('SCHEDULED', {
       timesSeen: 3,
       failures: 1,
       nextReviewAt: isoDaysFromNow(0),
     }),
-    'aaaaaaaa-bbbb-4ccc-8ddd-222222222222': record('DUE', {
+    'aaaaaaaa-bbbb-4ccc-8ddd-222222222222': record('SCHEDULED', {
       timesSeen: 2,
       hintsUsed: 1,
       nextReviewAt: isoDaysFromNow(0),
     }),
-    'aaaaaaaa-bbbb-4ccc-8ddd-333333333333': record('LEARNING', {
+    'aaaaaaaa-bbbb-4ccc-8ddd-333333333333': record('SCHEDULED', {
       timesSeen: 2,
       independentSolves: 1,
       savedByUser: true,
@@ -86,10 +95,10 @@ function liteProfile(): UserReviews {
 
 function proProfile(): UserReviews {
   return {
-    'aaaaaaaa-bbbb-4ccc-8ddd-111111111111': record('DUE', {
+    'aaaaaaaa-bbbb-4ccc-8ddd-111111111111': record('SCHEDULED', {
       nextReviewAt: isoDaysFromNow(0),
     }),
-    'aaaaaaaa-bbbb-4ccc-8ddd-333333333333': record('LEARNING', {
+    'aaaaaaaa-bbbb-4ccc-8ddd-333333333333': record('SCHEDULED', {
       savedByUser: true,
       nextReviewAt: isoDaysFromNow(1),
     }),
@@ -142,9 +151,14 @@ function isDue(r: ReviewRecord): boolean {
 }
 
 
-function playNowFor(r: ReviewRecord): boolean {
-  const inQueue = r.reviewStatus === 'DUE' || r.reviewStatus === 'LEARNING';
-  return inQueue && isDue(r);
+function statusOf(r: ReviewRecord): ReviewStatus | null {
+  if (r.reviewStatus === 'SCHEDULED' && isDue(r)) return 'READY';
+  return r.reviewStatus;
+}
+
+
+function stepDays(independentSolves: number): number {
+  return independentSolves <= 1 ? FIRST_STEP_DAYS : SECOND_STEP_DAYS;
 }
 
 function toItem(positionId: string, r: ReviewRecord, log = false): ReviewItem {
@@ -152,8 +166,7 @@ function toItem(positionId: string, r: ReviewRecord, log = false): ReviewItem {
   const fen = pos?.fen ?? EMPTY_FEN;
   return {
     positionId,
-    reviewStatus: r.reviewStatus,
-    playNow: playNowFor(r),
+    reviewStatus: statusOf(r),
     
     boardSvg: fenToBoardSvg(fen) ?? '',
     nextReviewAt: r.nextReviewAt,
@@ -171,7 +184,6 @@ function toItem(positionId: string, r: ReviewRecord, log = false): ReviewItem {
     questionTitle: pos?.questionTitle ?? '',
     editorialRating: pos?.editorialRating ?? 0,
     themeId: null,
-    difficulty: 1,
     tags: [],
     
     sourceType: log ? 'POSITION' : null,
@@ -190,8 +202,7 @@ function drillLogRow(card: DrillItem): ReviewItem {
   const topic = DRILL_LOG_TOPIC[card.kind] ?? card.kind;
   return {
     positionId: null,
-    reviewStatus: 'NONE',
-    playNow: false,
+    reviewStatus: null,
     boardSvg: fenToBoardSvg(fen) ?? '',
     nextReviewAt: null,
     masteredAt: null,
@@ -207,7 +218,6 @@ function drillLogRow(card: DrillItem): ReviewItem {
     questionTitle: topic,
     editorialRating: card.rating,
     themeId: null,
-    difficulty: 1,
     tags: [],
     sourceType: 'DRILL',
     sessionType: 'DRILL',
@@ -230,30 +240,34 @@ function drillLogRows(): ReviewItem[] {
 
 
 function matches(r: ReviewRecord, filter: ReviewFilter): boolean {
+  const status = statusOf(r);
   switch (filter) {
     case 'ALL':
     case 'HISTORY':
       return true;
-    case 'PLAY_NOW':
-      return playNowFor(r);
+    case 'QUEUE':
+      return status === 'READY' || status === 'SCHEDULED';
+    case 'READY':
+      return status === 'READY';
+    case 'SCHEDULED':
+      return status === 'SCHEDULED';
+    case 'REVIEW':
+      return status !== null || r.savedByUser;
     case 'ERRORS':
       return r.failures > 0;
-    case 'DUE':
-      return r.reviewStatus === 'DUE';
-    case 'LEARNING':
-      return r.reviewStatus === 'LEARNING';
     case 'WITH_HELP':
       return r.hintsUsed > 0;
     case 'MASTERED':
-      return r.reviewStatus === 'MASTERED';
+      return status === 'MASTERED';
     case 'FAVORITES':
       return r.savedByUser;
   }
 }
 
+
 function duePositionIds(records: UserReviews): string[] {
   return Object.entries(records)
-    .filter(([, r]) => r.reviewStatus === 'DUE')
+    .filter(([, r]) => statusOf(r) === 'READY')
     .map(([id]) => id);
 }
 
@@ -262,12 +276,12 @@ export function learningQueueFor(userId: string): LearningQueueItem[] {
   const records = recordsFor(userId);
   return DEMO_POSITION_IDS.flatMap((positionId) => {
     const rec = records[positionId];
-    if (!rec || (rec.reviewStatus !== 'DUE' && rec.reviewStatus !== 'LEARNING')) return [];
+    const status = rec ? statusOf(rec) : null;
+    if (!rec || (status !== 'READY' && status !== 'SCHEDULED')) return [];
     return [
       {
         positionId,
-        reviewStatus: rec.reviewStatus,
-        playNow: playNowFor(rec),
+        reviewStatus: status,
         nextReviewAt: rec.nextReviewAt,
         failures: rec.failures,
         independentSolves: rec.independentSolves,
@@ -283,20 +297,6 @@ function syncReviewCounts(userId: string): void {
 }
 
 
-function nextAfterClean(status: ReviewStatus): ReviewStatus {
-  switch (status) {
-    case 'DUE':
-      return 'LEARNING';
-    case 'LEARNING':
-      return 'MASTERED';
-    case 'MASTERED':
-      return 'MASTERED';
-    case 'NONE':
-      return 'LEARNING';
-  }
-}
-
-
 function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]): void {
   if (!userId) return;
   const records = recordsFor(userId);
@@ -305,27 +305,29 @@ function applyReviewComplete(userId: string | null, attempts: SessionAttempt[]):
     const rec = records[a.positionId];
     if (!rec) continue;
     rec.timesSeen += 1;
-    const clean = a.result === 'SOLVED';
-    const helped = a.result === 'SOLVED_AFTER_ERROR' || a.result === 'SOLVED_WITH_HELP';
-    if (clean) {
-      rec.independentSolves += 1;
-      rec.reviewStatus = nextAfterClean(rec.reviewStatus);
-    } else if (helped) {
-      rec.reviewStatus = 'LEARNING';
-    } else {
-      
-      rec.reviewStatus = 'DUE';
-    }
     if (a.hadError) rec.failures += 1;
     if (a.hintPieceUsed || a.hintMoveUsed) rec.hintsUsed += 1;
-    if (rec.reviewStatus === 'MASTERED') {
-      rec.masteredAt = new Date().toISOString();
-      rec.nextReviewAt = null;
-    } else if (rec.reviewStatus === 'DUE') {
-      rec.nextReviewAt = isoDaysFromNow(0);
-    } else {
-      rec.nextReviewAt = isoDaysFromNow(1);
+
+    
+    
+    if (rec.reviewStatus === 'SCHEDULED' && !isDue(rec)) continue;
+
+    if (a.result === 'SOLVED') {
+      rec.independentSolves += 1;
+      if (rec.independentSolves >= MASTER_SOLVES) {
+        rec.reviewStatus = 'MASTERED';
+        rec.masteredAt = new Date().toISOString();
+        rec.nextReviewAt = null;
+      } else {
+        rec.reviewStatus = 'SCHEDULED';
+        rec.nextReviewAt = isoDaysFromNow(stepDays(rec.independentSolves));
+      }
+      continue;
     }
+
+    const solvedWithHelp = a.result === 'SOLVED_AFTER_ERROR' || a.result === 'SOLVED_WITH_HELP';
+    rec.reviewStatus = 'SCHEDULED';
+    rec.nextReviewAt = isoDaysFromNow(solvedWithHelp ? ERROR_DAYS : 0);
   }
   syncReviewCounts(userId);
 }
@@ -361,10 +363,8 @@ export function listReviews(
 export function reviewCounts(userId: string): ReviewCounts {
   const rows = Object.values(recordsFor(userId));
   return {
-    duePlayNowCount: rows.filter((r) => r.reviewStatus === 'DUE' && isDue(r)).length,
-    learningPlayNowCount: rows.filter((r) => r.reviewStatus === 'LEARNING' && isDue(r)).length,
-    dueCount: rows.filter((r) => r.reviewStatus === 'DUE').length,
-    learningCount: rows.filter((r) => r.reviewStatus === 'LEARNING').length,
+    readyCount: rows.filter((r) => statusOf(r) === 'READY').length,
+    scheduledCount: rows.filter((r) => statusOf(r) === 'SCHEDULED').length,
   };
 }
 
@@ -385,7 +385,7 @@ export function startReviewSession(userId: string): Session {
 export function toggleFavorite(userId: string, positionId: string): ReviewItem {
   const records = ensureUserRecords(userId);
   if (!(positionId in records)) {
-    records[positionId] = record('NONE');
+    records[positionId] = record(null);
   }
   const rec = records[positionId];
   rec.savedByUser = !rec.savedByUser;

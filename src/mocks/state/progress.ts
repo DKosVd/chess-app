@@ -50,11 +50,8 @@ function snapshot(over: Partial<Snapshot> & Pick<Snapshot, 'trainingRating'>): S
     positions30: 0,
     streak: 0,
     masteredCount: 0,
-    dueReviewCount: 0,
-    duePlayNowCount: 0,
-    learningPlayNowCount: 0,
-    dueCount: 0,
-    learningCount: 0,
+    readyCount: 0,
+    scheduledCount: 0,
     learningQueue: [],
     ratedPositionsCount: history.length,
     history,
@@ -70,11 +67,8 @@ const INITIAL: Record<string, Snapshot> = {
     positions30: 34,
     trainingDays30: 18,
     masteredCount: 12,
-    dueReviewCount: 2,
-    duePlayNowCount: 2,
-    learningPlayNowCount: 0,
-    dueCount: 2,
-    learningCount: 1,
+    readyCount: 2,
+    scheduledCount: 1,
   }),
   
   '33333333-3333-4333-8333-333333333333': snapshot({
@@ -83,7 +77,6 @@ const INITIAL: Record<string, Snapshot> = {
     positions30: 2,
     trainingDays30: 1,
     masteredCount: 0,
-    dueReviewCount: 0,
   }),
   
   '0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a': snapshot({
@@ -92,11 +85,8 @@ const INITIAL: Record<string, Snapshot> = {
     positions30: 28,
     trainingDays30: 16,
     masteredCount: 9,
-    dueReviewCount: 1,
-    duePlayNowCount: 1,
-    learningPlayNowCount: 0,
-    dueCount: 1,
-    learningCount: 1,
+    readyCount: 1,
+    scheduledCount: 1,
   }),
 };
 
@@ -120,11 +110,8 @@ function fallback(): Snapshot {
     positions30: 0,
     trainingDays30: 0,
     masteredCount: 0,
-    dueReviewCount: 0,
-    duePlayNowCount: 0,
-    learningPlayNowCount: 0,
-    dueCount: 0,
-    learningCount: 0,
+    readyCount: 0,
+    scheduledCount: 0,
     learningQueue: [],
     ratedPositionsCount: 0,
     history: [],
@@ -142,11 +129,8 @@ export function setReviewCounts(
   queue: LearningQueueItem[],
 ): void {
   const current = state[userId] ? structuredClone(state[userId]) : fallback();
-  current.duePlayNowCount = counts.duePlayNowCount;
-  current.learningPlayNowCount = counts.learningPlayNowCount;
-  current.dueCount = counts.dueCount;
-  current.learningCount = counts.learningCount;
-  current.dueReviewCount = counts.duePlayNowCount + counts.learningPlayNowCount;
+  current.readyCount = counts.readyCount;
+  current.scheduledCount = counts.scheduledCount;
   current.learningQueue = queue;
   state[userId] = current;
 }
