@@ -60,7 +60,13 @@ function GameReviewSession({
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
             <div className="hidden w-2.5 lg:col-start-1 lg:row-start-1 lg:block">
               {run.analysis ? (
-                <EvalBarVertical score={screen.score} turn={view.turn} className="h-full" />
+                <EvalBarVertical
+                  score={screen.score}
+                  turn={view.turn}
+                  
+                  orientation={view.orientation}
+                  className="h-full"
+                />
               ) : null}
             </div>
             <div className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1">

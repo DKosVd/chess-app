@@ -45,7 +45,13 @@ function AnalysisBody({ header }: { header: ReactNode }) {
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
           <div className="hidden w-2.5 lg:col-start-1 lg:row-start-1 lg:block">
             {engine.settings.enabled ? (
-              <EvalBarVertical score={engine.score} turn={game.turn} className="h-full" />
+              <EvalBarVertical
+                score={engine.score}
+                turn={game.turn}
+                
+                orientation={board.orientation}
+                className="h-full"
+              />
             ) : null}
           </div>
 

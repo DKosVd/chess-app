@@ -216,6 +216,11 @@
     transform-origin: bottom;
   }
 
+  
+  .eval-bar-v-flipped .eval-bar-fill {
+    transform-origin: top;
+  }
+
   .no-scrollbar {
     scrollbar-width: none;
   }

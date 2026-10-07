@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { BoardOrientation } from '@/features/board/chess-utils';
 import type { EngineScore } from '@/features/engine/engine-client';
 import { evalBarLabel } from '@/features/engine/score-label';
 import { cn } from '@/lib/cn';
@@ -24,10 +25,13 @@ function barParts(score: EngineScore | null, turn: 'w' | 'b') {
 export function EvalBarVertical({
   score,
   turn,
+  orientation,
   className,
 }: {
   score: EngineScore | null;
   turn: 'w' | 'b';
+  
+  orientation: BoardOrientation;
   className?: string;
 }) {
   const { share, label } = barParts(score, turn);
@@ -37,6 +41,8 @@ export function EvalBarVertical({
       aria-label={label}
       className={cn(
         'eval-bar eval-bar-v w-2.5 shrink-0 rounded-full border border-border-strong',
+        
+        orientation === 'black' && 'eval-bar-v-flipped',
         className,
       )}
       style={{ '--eval-percent': share } as CSSProperties}
