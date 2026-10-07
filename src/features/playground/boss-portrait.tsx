@@ -214,7 +214,13 @@ export function BossPortrait({ boss, className }: { boss: BossProfile; className
       data-piece={boss.look.piece}
       className={cn('size-20 shrink-0', className)}
     >
-      <circle cx="60" cy="60" r="56" className="fill-surface-2 stroke-border" strokeWidth="1.5" />
+      <circle
+        cx="60"
+        cy="60"
+        r="56"
+        className="fill-accent-soft stroke-accent-edge"
+        strokeWidth="1.5"
+      />
       
       <g className="fill-ink text-ink">
         <g transform={`translate(60 ${BODY_BASE_Y}) scale(${scale})`}>

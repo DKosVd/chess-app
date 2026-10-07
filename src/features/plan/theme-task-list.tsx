@@ -86,7 +86,8 @@ function TaskCard({
     >
       <div className="relative">
         <TaskPreview fen={position.fen} />
-        <span className="figure absolute top-2 left-2 rounded-md border border-border bg-surface/90 px-1.5 py-0.5 text-[12px] font-medium text-ink-2">
+        
+        <span className="figure absolute top-2 left-2 rounded-md border border-accent-edge bg-accent-soft px-1.5 py-0.5 text-[12px] font-medium text-accent-text">
           {number}
         </span>
       </div>

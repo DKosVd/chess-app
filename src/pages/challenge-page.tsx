@@ -152,10 +152,13 @@ function LeaderboardPanel({
               </span>
               
               <span className="figure text-[13px] text-ink-2">
-                {STR.challenge.runSolved} {entry.correct} {STR.challenge.outOf}{' '}
-                {entry.correct + entry.errors}
+                {STR.challenge.runSolved} <span className="text-good-text">{entry.correct}</span>{' '}
+                {STR.challenge.outOf} {entry.correct + entry.errors}
                 <span aria-hidden="true"> · </span>
-                {STR.challenge.runErrors} {entry.errors}
+                {STR.challenge.runErrors}{' '}
+                <span className={entry.errors > 0 ? 'text-miss-text' : undefined}>
+                  {entry.errors}
+                </span>
                 <span aria-hidden="true"> · </span>
                 {STR.challenge.timeText} {formatTime(entry.timeSpentSeconds)}
               </span>

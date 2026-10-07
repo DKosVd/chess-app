@@ -30,7 +30,7 @@ export function ReviewRunBlock({
     return (
       <section className={BLOCK}>
         
-        <p role="status" className="figure text-[13px] text-ink-2">
+        <p role="status" className="figure text-[13px] text-live-text">
           {fill(STR.gameReview.runProgress, {
             done: String(run.done),
             total: String(run.total),
