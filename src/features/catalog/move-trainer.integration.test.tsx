@@ -319,6 +319,34 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByText(STR.courseReview.resultSent)).toBeNull();
   });
 
+  it('«Повторить линию» начинает её заново: доска снова в тренировке', async () => {
+    
+    const bodies = watchAttempts();
+    await startTrainer();
+    const startSignature = boardSignature();
+    playUci(FIXTURE.keyMove.uci);
+    await screen.findByText(STR.trainer.doneTitle);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.trainer.repeat }));
+
+    
+    
+    
+    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.trainer.showMove })).toBeInTheDocument();
+    expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
+    
+    expect(boardSignature()).toBe(startSignature);
+
+    
+    playUci(FIXTURE.keyMove.uci);
+    await screen.findByText(STR.trainer.doneTitle);
+
+    
+    await waitFor(() => expect(bodies).toEqual([{ correct: true }, { correct: true }]));
+  });
+
   it('в панели линии видны повторы, а настроек курса в ней нет', async () => {
     
     mockRequiredAttempts(1);

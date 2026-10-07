@@ -110,6 +110,7 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
   useEffect(() => {
     if (!finished) {
       setAutoOpened(false);
+      setReadPly(null);
       return;
     }
     if (autoOpened) return;

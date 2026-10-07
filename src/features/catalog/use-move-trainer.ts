@@ -145,7 +145,7 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
     game.setPosition(initialFen);
     expectedIdxRef.current = firstKeyIdx;
     setExpectedIdx(firstKeyIdx);
-    setPhase('running');
+    setPhase(hasKeys ? 'running' : 'done');
   }, [game, initialFen, firstKeyIdx]);
 
   const input = useBoardInput({ fen: game.fen, onMove: makeMove });

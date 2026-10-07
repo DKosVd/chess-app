@@ -230,9 +230,12 @@ function MoveTrainerBody({
                   )}
                 </p>
               </div>
-              <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
-                {STR.trainer.repeat}
-              </Button>
+              
+              {trainer.hasKeys ? (
+                <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
+                  {STR.trainer.repeat}
+                </Button>
+              ) : null}
             </>
           )}
 
