@@ -1,6 +1,7 @@
 import type {
   CourseCardPage,
   CourseChapterPage,
+  CourseFilters,
   CoursePage,
   Idea,
   MasterGame,
@@ -18,11 +19,24 @@ const pagesById = new Map<string, CoursePage>(COURSE_PAGES.map((p) => [p.id, p])
 const gamesById = new Map<string, MasterGame>(MASTER_GAMES.map((g) => [g.id, g]));
 
 
-export function listCourseCards(page = 1, pageSize = 20): CourseCardPage {
-  const cards = CATALOG_COURSE_CARDS.filter((c) => c.status === 'PUBLISHED').map((card) => ({
-    ...card,
-    progressPercent: pagesById.get(card.id)?.progress.percent ?? card.progressPercent,
-  }));
+export function listCourseCards(
+  page = 1,
+  pageSize = 20,
+  filters: CourseFilters = {},
+): CourseCardPage {
+  const cards = CATALOG_COURSE_CARDS.filter((c) => c.status === 'PUBLISHED')
+    .map((card) => ({
+      ...card,
+      progressPercent: pagesById.get(card.id)?.progress.percent ?? card.progressPercent,
+    }))
+    .filter((card) => {
+      if (filters.premium !== undefined && card.premium !== filters.premium) return false;
+      if (filters.kind && card.kind !== filters.kind) return false;
+      if (filters.inProgress !== undefined && card.progressPercent > 0 !== filters.inProgress) {
+        return false;
+      }
+      return true;
+    });
   const safePage = Math.max(1, Math.floor(page));
   
   const safeSize = Math.min(50, Math.max(1, Math.floor(pageSize)));

@@ -1,4 +1,12 @@
-import type { CourseChapter, CoursePage } from '@/api/catalog';
+import {
+  COURSE_FILTER_PARAM,
+  COURSE_KINDS,
+  courseFilterParams,
+  type CourseChapter,
+  type CourseFilters,
+  type CourseKind,
+  type CoursePage,
+} from '@/api/catalog';
 import { LIMITS } from '@/features/access/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -84,7 +92,41 @@ export type CatalogTabId = (typeof CATALOG_TABS)[number];
 
 
 export function catalogTabHref(tab: CatalogTabId): string {
-  return `${ROUTES.catalog}?${CATALOG_TAB_PARAM}=${tab}`;
+  return catalogHref(tab);
+}
+
+
+export function catalogHref(tab: CatalogTabId, filters: CourseFilters = {}): string {
+  const params = new URLSearchParams({ [CATALOG_TAB_PARAM]: tab });
+  for (const [name, value] of courseFilterParams(filters)) params.set(name, value);
+  return `${ROUTES.catalog}?${params.toString()}`;
+}
+
+
+export function courseFiltersFromSearch(search: string): CourseFilters {
+  const params = new URLSearchParams(search);
+  const premium = params.get(COURSE_FILTER_PARAM.premium);
+  const kind = params.get(COURSE_FILTER_PARAM.kind);
+  const inProgress = params.get(COURSE_FILTER_PARAM.inProgress);
+  return {
+    ...(premium === 'true' || premium === 'false' ? { premium: premium === 'true' } : {}),
+    ...(COURSE_KINDS.some((known) => known === kind) ? { kind: kind as CourseKind } : {}),
+    ...(inProgress === 'true' || inProgress === 'false'
+      ? { inProgress: inProgress === 'true' }
+      : {}),
+  };
+}
+
+
+export function hasCourseFilters(filters: CourseFilters): boolean {
+  return (
+    filters.premium !== undefined || filters.kind !== undefined || filters.inProgress !== undefined
+  );
+}
+
+
+export function courseFiltersKey(filters: CourseFilters): string {
+  return courseFilterParams(filters).toString();
 }
 
 

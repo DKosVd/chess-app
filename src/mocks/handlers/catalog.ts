@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw';
+import { COURSE_KINDS, type CourseKind } from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import {
   courseChapterPageOr404,
@@ -20,13 +21,29 @@ function pageParam(raw: string | null, fallback: number): number {
   return Number.isFinite(parsed) && parsed >= 1 ? parsed : fallback;
 }
 
+
+function flagParam(raw: string | null): boolean | undefined {
+  if (raw === 'true') return true;
+  if (raw === 'false') return false;
+  return undefined;
+}
+
+
+function kindParam(raw: string | null): CourseKind | undefined {
+  return COURSE_KINDS.find((kind) => kind === raw);
+}
+
 export const catalogHandlers = [
   http.get('/api/v1/catalog/courses', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
     const params = new URL(request.url).searchParams;
     return HttpResponse.json(
-      listCourseCards(pageParam(params.get('page'), 1), pageParam(params.get('pageSize'), 20)),
+      listCourseCards(pageParam(params.get('page'), 1), pageParam(params.get('pageSize'), 20), {
+        premium: flagParam(params.get('premium')),
+        kind: kindParam(params.get('kind')),
+        inProgress: flagParam(params.get('inProgress')),
+      }),
     );
   }),
 

@@ -24,8 +24,10 @@ import {
   ideaHref,
   type CatalogTabId,
 } from '@/features/catalog/constants';
+import { CourseFilterBar } from '@/features/catalog/course-filter-bar';
 import { useCatalogCourses } from '@/features/catalog/use-catalog';
 import { useCatalogTab } from '@/features/catalog/use-catalog-tab';
+import { useCourseFilters } from '@/features/catalog/use-course-filters';
 import {
   formatIdeaDate,
   useCatalogIdeas,
@@ -136,8 +138,11 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
 
 
 function CoursesSection() {
+  
+  
+  const { filters, setFilters, reset, hasFilters } = useCourseFilters();
   const { courses, page, setPage, totalPages, total, isLoading, isError, isFetching, refetch } =
-    useCatalogCourses();
+    useCatalogCourses(filters);
   
   const firstLoad = isLoading && courses.length === 0;
 
@@ -150,6 +155,8 @@ function CoursesSection() {
         <p className="mt-1 text-sm text-ink-2">{STR.catalog.coursesHint}</p>
       </div>
 
+      <CourseFilterBar filters={filters} onChange={setFilters} onReset={reset} />
+
       {firstLoad ? (
         <LoadingArea />
       ) : isError ? (
@@ -158,18 +165,26 @@ function CoursesSection() {
         
         
         
+        
         <div className="flex max-w-xl flex-col items-start gap-3">
-          <p className="text-sm text-ink-2">
-            {total > 0 ? STR.catalog.emptyPage : STR.catalog.empty}
-          </p>
-          {total > 0 ? (
-            <Link
-              href={ROUTES.billing}
-              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-            >
-              {STR.catalog.gateCta}
-            </Link>
-          ) : null}
+          {hasFilters ? (
+            <p className="text-sm text-ink-2">{STR.catalog.filtersEmpty}</p>
+          ) : (
+            <>
+              
+              <p className="text-sm text-ink-2">
+                {total > 0 ? STR.catalog.emptyPage : STR.catalog.empty}
+              </p>
+              {total > 0 ? (
+                <Link
+                  href={ROUTES.billing}
+                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+                >
+                  {STR.catalog.gateCta}
+                </Link>
+              ) : null}
+            </>
+          )}
         </div>
       ) : (
         <ul aria-busy={isFetching} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,14 +1,14 @@
 import { queryOptions } from '@tanstack/react-query';
-import { catalogApi } from '@/api/catalog';
+import { catalogApi, type CourseFilters } from '@/api/catalog';
 import { mediaApi } from '@/api/media';
-import { CHAPTER_PAGE_SIZE, COURSE_PAGE_SIZE } from './constants';
+import { CHAPTER_PAGE_SIZE, COURSE_PAGE_SIZE, courseFiltersKey } from './constants';
 
 
 export const catalogKeys = {
   all: ['catalog'] as const,
   
-  courses: (userId: string | undefined, page: number) =>
-    ['catalog', 'courses', userId, page, COURSE_PAGE_SIZE] as const,
+  courses: (userId: string | undefined, page: number, filters: CourseFilters) =>
+    ['catalog', 'courses', userId, page, COURSE_PAGE_SIZE, courseFiltersKey(filters)] as const,
   course: (id: string | undefined, userId: string | undefined) =>
     ['catalog', 'course', id, userId] as const,
   
@@ -29,10 +29,14 @@ export const catalogKeys = {
 };
 
 
-export function catalogCoursesQueryOptions(userId: string | undefined, page: number) {
+export function catalogCoursesQueryOptions(
+  userId: string | undefined,
+  page: number,
+  filters: CourseFilters = {},
+) {
   return queryOptions({
-    queryKey: catalogKeys.courses(userId, page),
-    queryFn: () => catalogApi.listCourses(page, COURSE_PAGE_SIZE),
+    queryKey: catalogKeys.courses(userId, page, filters),
+    queryFn: () => catalogApi.listCourses(page, COURSE_PAGE_SIZE, filters),
     enabled: Boolean(userId),
     staleTime: 60_000,
     placeholderData: (previous) => previous,

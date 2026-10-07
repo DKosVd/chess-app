@@ -81,6 +81,40 @@ export interface CourseCard {
 }
 
 
+export const COURSE_KINDS = ['OPENING', 'TACTICS', 'ENDGAME', 'STRATEGY', 'MIXED'] as const;
+
+export type CourseKind = (typeof COURSE_KINDS)[number];
+
+
+export interface CourseFilters {
+  
+  premium?: boolean;
+  kind?: CourseKind;
+  
+  inProgress?: boolean;
+}
+
+
+export const COURSE_FILTER_PARAM = {
+  premium: 'premium',
+  kind: 'kind',
+  inProgress: 'inProgress',
+} as const;
+
+
+export function courseFilterParams(filters: CourseFilters = {}): URLSearchParams {
+  const params = new URLSearchParams();
+  if (filters.premium !== undefined) {
+    params.set(COURSE_FILTER_PARAM.premium, String(filters.premium));
+  }
+  if (filters.kind) params.set(COURSE_FILTER_PARAM.kind, filters.kind);
+  if (filters.inProgress !== undefined) {
+    params.set(COURSE_FILTER_PARAM.inProgress, String(filters.inProgress));
+  }
+  return params;
+}
+
+
 export interface CourseCardPage {
   items: CourseCard[];
   page: number;
@@ -154,8 +188,9 @@ export interface MasterGame extends MasterGameSummary {
 
 export const catalogApi = {
   
-  async listCourses(page = 1, pageSize = 20): Promise<CourseCardPage> {
+  async listCourses(page = 1, pageSize = 20, filters: CourseFilters = {}): Promise<CourseCardPage> {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+    for (const [name, value] of courseFilterParams(filters)) params.set(name, value);
     return request<CourseCardPage>(`/catalog/courses?${params.toString()}`);
   },
 

@@ -1,18 +1,28 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import type { CourseCard } from '@/api/catalog';
+import type { CourseCard, CourseFilters } from '@/api/catalog';
 import { useAccess } from '@/features/access/use-access';
 import { useAuthStore } from '@/features/auth/auth-store';
-import { COURSE_PAGE_SIZE } from './constants';
+import { COURSE_PAGE_SIZE, courseFiltersKey } from './constants';
 import { catalogCoursesQueryOptions } from './queries';
 
 
-export function useCatalogCourses() {
+export function useCatalogCourses(filters: CourseFilters = {}) {
   const userId = useAuthStore((s) => s.user?.id);
   const { canSeePremium } = useAccess();
   const [page, setPage] = useState(1);
 
-  const query = useQuery(catalogCoursesQueryOptions(userId, page));
+  
+  
+  
+  const filtersKey = courseFiltersKey(filters);
+  const [appliedKey, setAppliedKey] = useState(filtersKey);
+  if (appliedKey !== filtersKey) {
+    setAppliedKey(filtersKey);
+    setPage(1);
+  }
+
+  const query = useQuery(catalogCoursesQueryOptions(userId, page, filters));
 
   const courses = useMemo<CourseCard[]>(
     () => (query.data?.items ?? []).filter((course) => canSeePremium(course.premium)),
