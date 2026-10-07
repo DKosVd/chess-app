@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { ChevronDown, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -272,20 +272,31 @@ function SidebarCloseOnNavigate() {
 export function AppSidebar({
   items,
   metrics,
+  section,
 }: {
   items: readonly NavItem[];
   metrics?: NavMetrics;
+  
+  section?: ReactNode;
 }) {
   return (
     <Sidebar title={STR.appName} sheetTitle={STR.shell.menu} closeLabel={STR.shell.close}>
       <SidebarCloseOnNavigate />
-      <AppSidebarBody items={items} metrics={metrics} />
+      <AppSidebarBody items={items} metrics={metrics} section={section} />
     </Sidebar>
   );
 }
 
 
-function AppSidebarBody({ items, metrics }: { items: readonly NavItem[]; metrics?: NavMetrics }) {
+function AppSidebarBody({
+  items,
+  metrics,
+  section,
+}: {
+  items: readonly NavItem[];
+  metrics?: NavMetrics;
+  section?: ReactNode;
+}) {
   const { isMobile } = useSidebar();
 
   return (
@@ -299,7 +310,8 @@ function AppSidebarBody({ items, metrics }: { items: readonly NavItem[]; metrics
       )}
 
       <SidebarContent>
-        {items.length > 0 ? <AppSidebarNavBody items={items} metrics={metrics} /> : null}
+        {section ??
+          (items.length > 0 ? <AppSidebarNavBody items={items} metrics={metrics} /> : null)}
       </SidebarContent>
 
       <SidebarFooter>

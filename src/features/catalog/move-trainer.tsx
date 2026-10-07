@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react';
+import { useCallback } from 'react';
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
@@ -9,6 +9,8 @@ import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { PositionNotice } from '@/features/session/position-player';
+import { VideoBlock } from '@/features/video/video-block';
+import { videoSourceOf } from '@/features/video/video-source';
 import type { CourseLine } from '@/features/catalog/course-line';
 import { useCourseLine } from '@/features/catalog/use-course-line';
 import {
@@ -31,22 +33,6 @@ function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
 }
 
 
-function MoveTrainerMeta({
-  variation,
-  pageMeta,
-}: {
-  variation: CourseVariation;
-  pageMeta?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-3">
-      {pageMeta}
-      <MoveTrainerHeader variation={variation} />
-    </div>
-  );
-}
-
-
 const MARK_LABEL: Record<Exclude<LineMoveMark, null>, string> = {
   your: STR.trainer.yourMove,
   auto: STR.trainer.autoMove,
@@ -57,17 +43,20 @@ const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
 
 
 function MoveTrainerBody({
-  header,
+  variation,
   line,
+  onRefresh,
   onComplete,
   onExit,
 }: {
-  
-  header?: ReactNode;
+  variation: CourseVariation;
   
   line: CourseLine;
+  
+  onRefresh?: (() => void) | undefined;
   onComplete: (result: TrainerResult) => void;
-  onExit: () => void;
+  
+  onExit?: (() => void) | undefined;
 }) {
   const trainer = useMoveTrainer(line, onComplete);
   const { prefs } = useBoardPrefs();
@@ -89,7 +78,7 @@ function MoveTrainerBody({
 
   return (
     <BoardLayout
-      header={header}
+      header={<MoveTrainerHeader variation={variation} />}
       turn={running ? turnOf(trainer.fen) : null}
       flip={flip}
       board={
@@ -149,9 +138,18 @@ function MoveTrainerBody({
           )}
 
           
-          <Button variant="ghost" size="sm" type="button" className="self-start" onClick={onExit}>
-            {STR.trainer.backToVariations}
-          </Button>
+          <VideoBlock
+            source={videoSourceOf(variation)}
+            title={STR.video.titles.line}
+            onRefresh={onRefresh}
+          />
+
+          
+          {onExit ? (
+            <Button variant="ghost" size="sm" type="button" className="self-start" onClick={onExit}>
+              {STR.trainer.backToVariations}
+            </Button>
+          ) : null}
         </>
       }
     />
@@ -162,7 +160,7 @@ function MoveTrainerBody({
 export function MoveTrainer({
   variation,
   courseColor,
-  pageMeta,
+  onRefresh,
   onComplete,
   onExit,
 }: {
@@ -170,23 +168,29 @@ export function MoveTrainer({
   
   courseColor: string;
   
-  pageMeta?: ReactNode;
+  onRefresh?: (() => void) | undefined;
   onComplete: (result: TrainerResult) => void;
-  onExit: () => void;
+  
+  onExit?: (() => void) | undefined;
 }) {
   const line = useCourseLine(variation, courseColor);
-  const meta = <MoveTrainerMeta variation={variation} pageMeta={pageMeta} />;
 
   return line ? (
-    <MoveTrainerBody line={line} onComplete={onComplete} onExit={onExit} header={meta} />
+    <MoveTrainerBody
+      variation={variation}
+      line={line}
+      onRefresh={onRefresh}
+      onComplete={onComplete}
+      onExit={onExit}
+    />
   ) : (
     
     
     <div className="flex flex-col items-start gap-3">
-      <PositionNotice header={meta} text={STR.course.noLine} />
-      <Button variant="outline" size="sm" type="button" onClick={onExit}>
-        {STR.trainer.backToVariations}
-      </Button>
+      <PositionNotice
+        header={<MoveTrainerHeader variation={variation} />}
+        text={STR.course.noLine}
+      />
     </div>
   );
 }

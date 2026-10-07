@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG_PGN_MAX_CHARS } from './constants';
-import { courseLine, traineeSide } from './course-line';
+import { courseLine, lineText, traineeSide } from './course-line';
 
 
 
@@ -86,5 +86,30 @@ describe('Курс: линия из pgn', () => {
 
     
     expect(line?.plies.map((p) => p.san)).toEqual(['e4', 'e5', 'Nf3']);
+  });
+});
+
+describe('Курс: читаемый текст линии', () => {
+  it('оставляет ходы одной строкой, убирая теги и комментарии', () => {
+    
+    const text = lineText(
+      '[FEN "r3k3/8/8/3N4/8/8/8/6K1 w - - 0 1"]\n\n1. Nc7+ {Вилка: ладья a8 не защищена.}',
+    );
+
+    
+    expect(text).toBe('1. Nc7+');
+  });
+
+  it('схлопывает переносы и лишние пробелы между ходами', () => {
+    
+    const text = lineText('1. e4\ne5\n\n2. Nf3    Nc6\n');
+
+    
+    expect(text).toBe('1. e4 e5 2. Nf3 Nc6');
+  });
+
+  it('без ходов отдаёт пустую строку, а не мусор', () => {
+    expect(lineText('[Event "Пустая линия"]\n[Site "?"]')).toBe('');
+    expect(lineText('')).toBe('');
   });
 });

@@ -182,10 +182,13 @@ describe('Каталог: премиум-курс по прямой ссылке
     await renderApp(courseHref(premiumCourse.id), { as: 'free' });
 
     
+    
     expect(await screen.findByText(STR.course.premiumGateTitle)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.course.premiumGateCta })).toBeInTheDocument();
     expect(screen.queryByText(page.chapters[0].title)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: STR.course.train })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: `${STR.course.openChapter}: ${page.chapters[0].title}` }),
+    ).not.toBeInTheDocument();
   });
 
   it('LITE открывает тот же курс с главами и кнопкой тренировки', async () => {
@@ -198,13 +201,12 @@ describe('Каталог: премиум-курс по прямой ссылке
     await renderApp(courseHref(premiumCourse.id));
 
     
-    
     expect(
-      await screen.findByRole('heading', { name: page.chapters[0].title }),
+      await screen.findByRole('heading', { name: page.chapters[0].title, level: 3 }),
     ).toBeInTheDocument();
     expect(screen.queryByText(STR.course.premiumGateTitle)).not.toBeInTheDocument();
     expect(
-      (await screen.findAllByRole('button', { name: STR.course.train })).length,
-    ).toBeGreaterThan(0);
+      screen.getByRole('link', { name: `${STR.course.openChapter}: ${page.chapters[0].title}` }),
+    ).toBeInTheDocument();
   });
 });

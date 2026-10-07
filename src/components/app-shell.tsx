@@ -18,7 +18,16 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
-export function AppShell({ chrome, children }: { chrome: ChromeKind; children: ReactNode }) {
+export function AppShell({
+  chrome,
+  sidebarSection,
+  children,
+}: {
+  chrome: ChromeKind;
+  
+  sidebarSection?: ReactNode;
+  children: ReactNode;
+}) {
   const { status, user } = useAuth();
   const access = useAccess();
   useTheme();
@@ -38,12 +47,19 @@ export function AppShell({ chrome, children }: { chrome: ChromeKind; children: R
   
   const showNav = isAuthed && access.status === 'ready';
   
-  const navMetrics = useNavMetrics(showNav ? user?.id : undefined);
+  
+  const navMetrics = useNavMetrics(showNav && !sidebarSection ? user?.id : undefined);
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <div className={cn('flex min-h-dvh bg-bg text-ink', showMenu && 'pad-nav-bar lg:pb-0')}>
-        {showMenu ? <AppSidebar items={showNav ? navItems : []} metrics={navMetrics} /> : null}
+        {showMenu ? (
+          <AppSidebar
+            items={showNav ? navItems : []}
+            metrics={navMetrics}
+            section={sidebarSection}
+          />
+        ) : null}
 
         <SidebarInset>
           

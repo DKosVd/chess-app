@@ -1,17 +1,18 @@
 import { Chess } from 'chess.js';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { CoursePage, CourseVariation } from '@/api/catalog';
+import type { CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { courseLine, type CoursePly } from './course-line';
-import { courseHref } from './constants';
+import { courseHref, courseLineHref } from './constants';
 
 
 
 interface TrainerFixture {
   page: CoursePage;
+  chapter: CourseChapter;
   variation: CourseVariation;
   
   keyIndex: number;
@@ -32,7 +33,7 @@ function trainerFixture(): TrainerFixture {
         const isOnlyKey = keyIndex >= 0 && plies.filter((ply) => ply.key).length === 1;
         const replyMove = plies[keyIndex + 1];
         if (isOnlyKey && replyMove && !replyMove.key) {
-          return { page, variation, keyIndex, keyMove: plies[keyIndex], replyMove };
+          return { page, chapter, variation, keyIndex, keyMove: plies[keyIndex], replyMove };
         }
       }
     }
@@ -75,12 +76,16 @@ function lineMove(san: string) {
 }
 
 
+function menu(): ReturnType<typeof within> {
+  const node = document.querySelector('[data-course-nav]');
+  if (!node) throw new Error('Дерево курса в меню не найдено');
+  return within(node as HTMLElement);
+}
+
+
 async function startTrainer() {
-  await renderApp(courseHref(FIXTURE.page.id));
-  const title = await screen.findByText(FIXTURE.variation.title);
-  const row = title.closest('li');
-  if (!row) throw new Error('Строка вариации не найдена на странице курса');
-  fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
+  await renderApp(courseLineHref(FIXTURE.page.id, FIXTURE.chapter.id, FIXTURE.variation.id));
+  await screen.findByRole('heading', { name: FIXTURE.variation.title });
 }
 
 describe('Каталог: MoveTrainer спрашивает своё и доигрывает чужое', () => {
@@ -144,17 +149,24 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByText(STR.trainer.donePerfect)).toBeNull();
   });
 
-  it('после линии возвращает к списку вариаций курса', async () => {
+  it('выход к курсу стоит в меню и до линии, и после неё', async () => {
     
     await startTrainer();
+    expect(menu().getByRole('link', { name: STR.course.backToCourse })).toBeInTheDocument();
+
+    
     playUci(FIXTURE.keyMove.uci);
     await screen.findByText(STR.trainer.doneTitle);
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.trainer.backToVariations }));
+    expect(menu().getByRole('link', { name: STR.course.backToCourse })).toBeInTheDocument();
 
     
-    expect(screen.getAllByRole('button', { name: STR.course.train }).length).toBeGreaterThan(0);
+    fireEvent.click(menu().getByRole('link', { name: STR.course.backToCourse }));
+
+    
+    expect(window.location.pathname).toBe(courseHref(FIXTURE.page.id));
+    await screen.findByRole('heading', { name: FIXTURE.page.title, level: 1 });
     expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
     expect(screen.queryByText(STR.trainer.yourMove)).toBeNull();
   });

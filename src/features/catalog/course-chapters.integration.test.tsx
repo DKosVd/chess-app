@@ -1,11 +1,10 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
-import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
 import { renderApp } from '@/test/render-app';
 import { videoSrcs } from '@/test/video';
 import { STR } from '@/ui/strings';
-import { courseHref } from './constants';
+import { courseChapterHref, courseHref, courseLineHref } from './constants';
 
 
 
@@ -20,125 +19,93 @@ const courseWithoutVideo = COURSE_PAGES.find((page) => !page.video);
 if (!courseWithoutVideo) throw new Error('В сидах все курсы с видео');
 
 
-const chapterTab = (title: string) => screen.getByRole('button', { name: new RegExp(title) });
+const chapterLink = (title: string) =>
+  screen.getByRole('link', { name: `${STR.course.openChapter}: ${title}` });
 
-describe('Страница курса: главы и линии', () => {
-  it('открывает первую главу и показывает её линии, а не весь курс', async () => {
+
+function menu(): ReturnType<typeof within> {
+  const node = document.querySelector('[data-course-nav]');
+  if (!node) throw new Error('Дерево курса в меню не найдено');
+  return within(node as HTMLElement);
+}
+describe('Страница курса: главы карточками', () => {
+  it('показывает главы карточками-ссылками и ни одной линии курса', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
 
     
     expect(
-      await screen.findByRole('group', { name: STR.course.chaptersLabel }),
+      await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 }),
     ).toBeInTheDocument();
-    expect(chapterTab(firstChapter.title)).toHaveAttribute('aria-pressed', 'true');
+    expect(chapterLink(firstChapter.title)).toBeInTheDocument();
+    expect(chapterLink(secondChapter.title)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: firstChapter.title, level: 3 })).toBeInTheDocument();
 
     
-    expect(await screen.findByText(firstChapter.variations[0].title)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.nav.catalog })).toBeInTheDocument();
+    expect(document.querySelector('[data-course-nav]')).toBeNull();
+    expect(document.querySelector('[data-play-board]')).toBeNull();
   });
 
-  it('переключение главы грузит её линии, а не оставляет старые', async () => {
+  it('карточка главы ведёт в главу: список линий, а не доска', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
-    await screen.findByText(firstChapter.variations[0].title);
 
     
-    fireEvent.click(chapterTab(secondChapter.title));
-
-    
-    expect(chapterTab(secondChapter.title)).toHaveAttribute('aria-pressed', 'true');
-    expect(await screen.findByText(secondChapter.variations[0].title)).toBeInTheDocument();
-    expect(screen.queryByText(firstChapter.variations[0].title)).not.toBeInTheDocument();
-  });
-
-  it('возврат из тренажёра оставляет выбранную главу', async () => {
-    
-    await renderApp(courseHref(multiChapterCourse.id));
-    await screen.findByText(firstChapter.variations[0].title);
-    fireEvent.click(chapterTab(secondChapter.title));
-    const title = await screen.findByText(secondChapter.variations[0].title);
-    const row = title.closest('li');
-    if (!row) throw new Error('Строка линии не найдена');
-    fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
-    await screen.findByRole('heading', { name: secondChapter.variations[0].title });
-
-    
-    fireEvent.click(await screen.findByRole('button', { name: STR.trainer.backToVariations }));
-
-    
-    expect(chapterTab(secondChapter.title)).toHaveAttribute('aria-pressed', 'true');
-    expect(await screen.findByText(secondChapter.variations[0].title)).toBeInTheDocument();
-  });
-
-  it('тренировка открывается на линии выбранной главы', async () => {
-    
-    await renderApp(courseHref(multiChapterCourse.id));
-    await screen.findByText(firstChapter.variations[0].title);
-    fireEvent.click(chapterTab(secondChapter.title));
-    const title = await screen.findByText(secondChapter.variations[0].title);
-
-    
-    const row = title.closest('li');
-    if (!row) throw new Error('Строка линии не найдена');
-    fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
-
-    
-    expect(
-      await screen.findByRole('heading', { name: secondChapter.variations[0].title }),
-    ).toBeInTheDocument();
-  });
-
-  it('мета курса уходит в столбец рядом с доской, пока открыт тренажёр', async () => {
-    
-    await renderApp(courseHref(multiChapterCourse.id));
-    const listHeading = await screen.findByRole('heading', {
-      name: multiChapterCourse.title,
-      level: 1,
-    });
-    expect(listHeading.closest('[data-play-meta]')).toBeNull();
-
-    
-    await screen.findByText(firstChapter.variations[0].title);
-    fireEvent.click(chapterTab(secondChapter.title));
-    const title = await screen.findByText(secondChapter.variations[0].title);
-    const row = title.closest('li');
-    if (!row) throw new Error('Строка линии не найдена');
-    fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
-
-    
-    const heading = screen.getByRole('heading', { name: multiChapterCourse.title, level: 1 });
-    const meta = heading.closest('[data-play-meta]');
-    expect(meta).not.toBeNull();
-    expect(meta).toContainElement(screen.getByText(STR.course.progressTitle));
-    expect(meta).toContainElement(
-      screen.getByRole('heading', { name: secondChapter.variations[0].title }),
+    fireEvent.click(
+      await screen.findByRole('link', {
+        name: `${STR.course.openChapter}: ${secondChapter.title}`,
+      }),
     );
+
     
-    expect(
-      heading.compareDocumentPosition(
-        screen.getByRole('heading', { name: secondChapter.variations[0].title }),
+    expect(window.location.pathname).toBe(
+      courseChapterHref(multiChapterCourse.id, secondChapter.id),
+    );
+
+    
+    const line = secondChapter.variations[0];
+    const heading = await screen.findByRole('heading', { name: secondChapter.title, level: 1 });
+    const page = heading.closest('article');
+    if (!page) throw new Error('Страница главы не найдена');
+    expect(within(page).getByRole('link', { name: new RegExp(line.title) })).toBeInTheDocument();
+    
+    expect(document.querySelector('[data-play-board]')).toBeNull();
+
+    
+    expect(menu().getByRole('link', { name: STR.course.backToCourse })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(menu().getByRole('link', { name: new RegExp(line.title) })).toHaveAttribute(
+        'href',
+        courseLineHref(multiChapterCourse.id, secondChapter.id, line.id),
       ),
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    );
   });
 
-  it('показывает видео курса и открытой главы, когда контракт дал ссылки', async () => {
+  it('интро курса стоит строкой: плеер не грузится, пока строку не раскрыли', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
+    const summary = await screen.findByText(STR.video.titles.course);
 
     
-    expect(await screen.findByText(STR.video.titles.course)).toBeInTheDocument();
-    expect(await screen.findByText(STR.video.titles.chapter)).toBeInTheDocument();
+    expect(summary.closest('details')).not.toHaveAttribute('open');
+    expect(videoSrcs()).toEqual([]);
+
     
-    await waitFor(() => expect(videoSrcs()).toEqual([DEMO_VIDEO_URL, DEMO_VIDEO_URL]));
+    fireEvent.click(summary);
+
+    
+    expect(await screen.findByText(STR.video.watch)).toBeInTheDocument();
+    expect(videoSrcs()).toEqual([]);
   });
 
-  it('у курса без ссылки плеера нет: пустого блока «видео» не бывает', async () => {
+  it('у курса без видео строки интро нет: пустого блока «видео» не бывает', async () => {
     
     await renderApp(courseHref(courseWithoutVideo.id));
 
     
     expect(
-      await screen.findByRole('heading', { name: courseWithoutVideo.title }),
+      await screen.findByRole('heading', { name: courseWithoutVideo.title, level: 1 }),
     ).toBeInTheDocument();
     expect(screen.queryByText(STR.video.titles.course)).not.toBeInTheDocument();
     expect(videoSrcs()).toEqual([]);

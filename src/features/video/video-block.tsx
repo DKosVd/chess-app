@@ -77,17 +77,20 @@ function VideoBlockBody({
 export function VideoBlock({
   source,
   title,
+  defaultOpen = true,
   onRefresh,
 }: {
   source: VideoSource | null | undefined;
   title: string;
+  
+  defaultOpen?: boolean;
   onRefresh?: (() => void) | undefined;
 }) {
   if (!source) return null;
 
   return (
     <details
-      open
+      open={defaultOpen}
       className="group flex flex-col gap-2 rounded-md border border-border bg-surface-2 p-2"
     >
       

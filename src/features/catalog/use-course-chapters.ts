@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import type { CourseVariation } from '@/api/catalog';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { CHAPTER_PAGE_SIZE } from './constants';
 import { catalogChapterQueryOptions } from './queries';
@@ -39,4 +38,4 @@ export function useCourseChapters(courseId: string | undefined, chapterId: strin
 }
 
 
-export type CourseLineRow = CourseVariation;
+export type CourseLines = ReturnType<typeof useCourseChapters>;

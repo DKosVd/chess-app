@@ -1,12 +1,13 @@
 import { Suspense } from 'react';
 import { Route, Switch } from 'wouter';
-import { useAppChrome } from '@/app-chrome';
+import { useAppChrome, useAppSidebarNav } from '@/app-chrome';
 import { APP_ROUTES, type AppRouteEntry } from '@/app-routes';
 import { AppShell } from '@/components/app-shell';
 import { AreaLoader } from '@/components/ui/loader';
 import { ProfileError } from '@/features/access/profile-error';
 import { useAccess } from '@/features/access/use-access';
 import { GuestOnly, RequireAuth } from '@/features/auth/route-guards';
+import { CourseNavSection } from '@/features/catalog/course-nav';
 import { ROUTES } from '@/routes';
 import { ForbiddenPage } from '@/pages/forbidden-page';
 import { NotFoundPage } from '@/pages/not-found-page';
@@ -16,9 +17,14 @@ import { STR } from '@/ui/strings';
 export function App() {
   
   const chrome = useAppChrome();
+  
+  const sidebarNav = useAppSidebarNav();
 
   return (
-    <AppShell chrome={chrome}>
+    <AppShell
+      chrome={chrome}
+      sidebarSection={sidebarNav === 'course' ? <CourseNavSection /> : null}
+    >
       <Suspense fallback={<AreaLoader />}>
         <Switch>
           {APP_ROUTES.map((entry) => (

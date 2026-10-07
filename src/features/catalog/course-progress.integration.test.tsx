@@ -4,7 +4,7 @@ import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { courseLine } from './course-line';
-import { courseHref } from './constants';
+import { courseChapterHref, courseHref, courseLineHref } from './constants';
 
 
 
@@ -21,6 +21,14 @@ const progress = seededCourse.progress;
 const variations = course.chapters.flatMap((chapter) => chapter.variations);
 
 
+const trained = progress.variations[0];
+const trainedVariation = variations.find((variation) => variation.id === trained.variationId);
+const trainedChapter = course.chapters.find((chapter) =>
+  chapter.variations.some((variation) => variation.id === trained.variationId),
+);
+if (!trainedVariation || !trainedChapter) throw new Error('Вариация с прогрессом не найдена');
+
+
 function hubCard() {
   const title = screen.getByText(course.title);
   const card = title.closest('li');
@@ -28,21 +36,23 @@ function hubCard() {
   return within(card);
 }
 
-async function openCourse() {
-  await renderApp(courseHref(course.id));
-  const heading = await screen.findByRole('heading', { name: course.title, level: 1 });
-  
-  await screen.findByText(variations[0].title);
-  return heading;
+
+function menu(): ReturnType<typeof within> {
+  const node = document.querySelector('[data-course-nav]');
+  if (!node) throw new Error('Дерево курса в меню не найдено');
+  return within(node as HTMLElement);
 }
 
 
-function variationRow(variationId: string) {
+function lineLink(variationId: string) {
   const variation = variations.find((candidate) => candidate.id === variationId);
   if (!variation) throw new Error(`Вариация ${variationId} не найдена в сидах курса`);
-  const row = screen.getByText(variation.title).closest('li');
-  if (!row) throw new Error('Строка вариации не найдена на странице курса');
-  return row;
+  return menu().getByRole('link', { name: new RegExp(variation.title) });
+}
+
+async function openCourse() {
+  await renderApp(courseHref(course.id));
+  return screen.findByRole('heading', { name: course.title, level: 1 });
 }
 
 describe('Прогресс курса: сервер — единственный источник', () => {
@@ -56,39 +66,38 @@ describe('Прогресс курса: сервер — единственный
     expect(hubCard().getByText(STR.catalog.card.trained)).toBeInTheDocument();
   });
 
-  it('страница курса показывает тот же прогресс: бар и статус вариации', async () => {
+  it('страница курса показывает тот же прогресс: число и шкала', async () => {
     
     await openCourse();
 
     
     expect(screen.getByText(STR.course.progressTitle)).toBeInTheDocument();
     expect(screen.getByText(`${progress.learned} / ${progress.total}`)).toBeInTheDocument();
+  });
+
+  it('дерево главы помечает тренированную линию числом подходов с сервера', async () => {
+    
+    await renderApp(courseChapterHref(course.id, trainedChapter.id));
+    await screen.findByRole('link', { name: new RegExp(trainedVariation.title) });
 
     
-    const trained = progress.variations[0];
-    expect(
-      within(variationRow(trained.variationId)).getByText(
-        `${STR.course.statusTrained} · ${trained.trainedCount}`,
-      ),
-    ).toBeInTheDocument();
+    expect(lineLink(trained.variationId)).toHaveTextContent(
+      `${STR.course.statusTrained}: ${trained.trainedCount}`,
+    );
 
     
     const untouched = variations.find((variation) => variation.id !== trained.variationId);
     if (!untouched) throw new Error('В курсе только одна вариация — сравнить не с чем');
-    expect(within(variationRow(untouched.id)).getByText(STR.course.statusNew)).toBeInTheDocument();
+    expect(lineLink(untouched.id)).not.toHaveTextContent(STR.course.statusTrained);
   });
 
   it('не двигает прогресс в обход сервера: после линии числа те же', async () => {
     
-    const trained = progress.variations[0];
-    const variation = variations.find((candidate) => candidate.id === trained.variationId);
-    if (!variation) throw new Error('Вариация с прогрессом не найдена');
-    await openCourse();
-    const row = variationRow(trained.variationId);
+    await renderApp(courseLineHref(course.id, trainedChapter.id, trained.variationId));
+    await screen.findByRole('heading', { name: trainedVariation.title });
 
     
-    fireEvent.click(within(row).getByRole('button', { name: STR.course.train }));
-    const keyMove = courseLine(variation, course.color)?.plies.find((ply) => ply.key);
+    const keyMove = courseLine(trainedVariation, course.color)?.plies.find((ply) => ply.key);
     if (!keyMove) throw new Error('В вариации нет ключевого хода');
     for (const square of [keyMove.uci.slice(0, 2), keyMove.uci.slice(2, 4)]) {
       const cell = document.querySelector(`[data-square="${square}"]`);
@@ -98,14 +107,15 @@ describe('Прогресс курса: сервер — единственный
     await screen.findByText(STR.trainer.doneTitle);
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.trainer.backToVariations }));
+    expect(lineLink(trained.variationId)).toHaveTextContent(
+      `${STR.course.statusTrained}: ${trained.trainedCount}`,
+    );
 
     
+    fireEvent.click(menu().getByRole('link', { name: STR.course.backToCourse }));
+
+    
+    await screen.findByRole('heading', { name: course.title, level: 1 });
     expect(screen.getByText(`${progress.learned} / ${progress.total}`)).toBeInTheDocument();
-    expect(
-      within(variationRow(trained.variationId)).getByText(
-        `${STR.course.statusTrained} · ${trained.trainedCount}`,
-      ),
-    ).toBeInTheDocument();
   });
 });

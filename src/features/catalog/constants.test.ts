@@ -3,10 +3,14 @@ import { ROUTES } from '@/routes';
 import {
   CATALOG_TABS,
   catalogTabHref,
+  chapterOfCourse,
+  courseChapterHref,
   courseIsLearned,
+  courseLineHref,
   gameHref,
   ideaHref,
   isCatalogId,
+  lineFromSearch,
   tabFromSearch,
 } from './constants';
 
@@ -72,5 +76,55 @@ describe('Каталог: id материала из адреса', () => {
     expect(isCatalogId('slug')).toBe(false);
     expect(isCatalogId('')).toBe(false);
     expect(isCatalogId(undefined)).toBe(false);
+  });
+});
+
+describe('Каталог: адрес главы и линии', () => {
+  it('собирает адрес главы и адрес линии из ROUTES', () => {
+    
+    expect(ROUTES.courseChapter).toBe('/catalog/courses/:id/chapters/:chapterId');
+    expect(courseChapterHref('course', 'chapter')).toBe('/catalog/courses/course/chapters/chapter');
+    expect(courseLineHref('course', 'chapter', 'line')).toBe(
+      '/catalog/courses/course/chapters/chapter?line=line',
+    );
+  });
+
+  it('кодирует id линии, а не подставляет его как есть', () => {
+    
+    const href = courseLineHref('course', 'chapter', 'a b&c');
+
+    
+    expect(href).toBe('/catalog/courses/course/chapters/chapter?line=a+b%26c');
+    expect(new URLSearchParams(href.split('?')[1]).getAll('line')).toEqual(['a b&c']);
+  });
+
+  it('линию из адреса не выдумывает: пустой и чужой параметр — ничего', () => {
+    expect(lineFromSearch('?line=abc')).toBe('abc');
+    expect(lineFromSearch('')).toBeNull();
+    expect(lineFromSearch('?line=')).toBe('');
+    expect(lineFromSearch('?other=abc')).toBeNull();
+  });
+});
+
+describe('Каталог: глава курса', () => {
+  
+  const course = {
+    id: 'course',
+    chapters: [
+      {
+        id: 'chapter',
+        title: 'Глава',
+        variations: [
+          { id: 'first', title: 'Первая', pgn: '1. e4' },
+          { id: 'second', title: 'Вторая', pgn: '1. d4' },
+        ],
+      },
+    ],
+  } as unknown as Parameters<typeof chapterOfCourse>[0];
+
+  it('находит главу курса по id, а чужой id — ничего', () => {
+    expect(chapterOfCourse(course, 'chapter')?.title).toBe('Глава');
+    expect(chapterOfCourse(course, 'чужой')).toBeUndefined();
+    expect(chapterOfCourse(course, undefined)).toBeUndefined();
   });
 });

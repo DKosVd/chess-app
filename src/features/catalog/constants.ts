@@ -1,3 +1,4 @@
+import type { CourseChapter, CoursePage } from '@/api/catalog';
 import { LIMITS } from '@/features/access/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -8,7 +9,7 @@ import { STR } from '@/ui/strings';
 export const COURSE_PAGE_SIZE = 12;
 
 
-export const CHAPTER_PAGE_SIZE = 10;
+export const CHAPTER_PAGE_SIZE = 50;
 
 
 export const CATALOG_PGN_MAX_CHARS = 50_000;
@@ -16,6 +17,40 @@ export const CATALOG_PGN_MAX_CHARS = 50_000;
 
 export function courseHref(courseId: string): string {
   return ROUTES.course.replace(':id', courseId);
+}
+
+
+export function courseChapterHref(courseId: string, chapterId: string): string {
+  return ROUTES.courseChapter
+    .replace(':id', encodeURIComponent(courseId))
+    .replace(':chapterId', encodeURIComponent(chapterId));
+}
+
+
+export const COURSE_LINE_PARAM = 'line';
+
+
+export function courseLineHref(courseId: string, chapterId: string, lineId: string): string {
+  const params = new URLSearchParams({ [COURSE_LINE_PARAM]: lineId });
+  return `${courseChapterHref(courseId, chapterId)}?${params.toString()}`;
+}
+
+
+export function lineFromSearch(search: string): string | null {
+  return new URLSearchParams(search).get(COURSE_LINE_PARAM);
+}
+
+
+export function chapterOfCourse(
+  course: CoursePage,
+  chapterId: string | undefined,
+): CourseChapter | undefined {
+  return course.chapters.find((chapter) => chapter.id === chapterId);
+}
+
+
+export function chapterLinesLabel(chapter: CourseChapter): string {
+  return `${chapter.variationCount ?? chapter.variations.length} ${STR.course.metaVariations}`;
 }
 
 

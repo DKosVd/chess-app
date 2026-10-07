@@ -27,6 +27,16 @@ export function withStartTag(pgn: string, fen: string | null | undefined): strin
 }
 
 
+const PGN_TAG_LINE = /^\s*\[[^\]]*\]\s*$/gm;
+
+const PGN_COMMENT = /\{[^}]*\}/g;
+
+
+export function lineText(pgn: string): string {
+  return pgn.replace(PGN_TAG_LINE, '').replace(PGN_COMMENT, ' ').replace(/\s+/g, ' ').trim();
+}
+
+
 export function traineeSide(courseColor: string, startFen: string): Side {
   const color = courseColor.toUpperCase();
   if (color === 'BLACK') return 'b';

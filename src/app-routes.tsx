@@ -2,6 +2,7 @@ import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId } from '@/features/access/constants';
 import type { NavChildEntry } from '@/features/access/access';
 import type { ChromeKind } from '@/features/shell/chrome';
+import type { SidebarNavKind } from '@/features/shell/sidebar-nav';
 import { ROUTES } from '@/routes';
 import {
   Activity,
@@ -31,6 +32,8 @@ export interface AppRouteEntry {
   feature?: AccessFeature;
   
   chrome?: ChromeKind;
+  
+  sidebarNav?: SidebarNavKind;
   
   title?: string;
   
@@ -104,6 +107,9 @@ const CatalogPage = lazy(() =>
 );
 const CoursePage = lazy(() =>
   import('@/pages/course-page').then((m) => ({ default: m.CoursePage })),
+);
+const CourseChapterPage = lazy(() =>
+  import('@/pages/course-chapter-page').then((m) => ({ default: m.CourseChapterPage })),
 );
 const CatalogIdeaPage = lazy(() =>
   import('@/pages/catalog-idea-page').then((m) => ({ default: m.CatalogIdeaPage })),
@@ -328,11 +334,22 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     title: STR.nav.review,
   },
   {
+    path: ROUTES.courseChapter,
+    Component: CourseChapterPage,
+    layout: 'auth',
+    feature: 'catalog',
+    
+    chrome: 'board',
+    
+    sidebarNav: 'course',
+    title: STR.catalog.tabTitles.course,
+  },
+  {
     path: ROUTES.course,
     Component: CoursePage,
     layout: 'auth',
     feature: 'catalog',
-    chrome: 'board',
+    
     title: STR.catalog.tabTitles.course,
   },
   {
