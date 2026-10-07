@@ -80,7 +80,8 @@ export function usePlayedHistory(
     () =>
       sequenceTokens(
         from,
-        all.map((move) => move.san),
+        
+        all,
         
         
         notes ? all.map((move) => notes.get(move.uci)) : undefined,

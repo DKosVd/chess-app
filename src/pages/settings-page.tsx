@@ -8,6 +8,7 @@ import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { useBoardInput } from '@/features/board/use-board-input';
 import { useBoardExtras } from '@/features/board/board-extras-store';
+import { MOVE_NOTATIONS, type MoveNotation } from '@/features/board/move-notation';
 import { useBoardSoundSetting } from '@/features/board/sound-store';
 import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/appearance';
 import {
@@ -289,6 +290,11 @@ function SettingsBody() {
         onChange={extras.setAnnotations}
       />
 
+      
+      <SettingCard title={STR.settings.moveNotationTitle} hint={STR.settings.moveNotationText}>
+        <MoveNotationSwitch active={extras.notation} onPick={extras.setNotation} />
+      </SettingCard>
+
       <p className="px-1 text-xs text-ink-2">{STR.settings.savedNote}</p>
     </>
   );
@@ -311,6 +317,48 @@ function SettingsBody() {
       }
       panel={panel}
     />
+  );
+}
+
+
+function MoveNotationSwitch({
+  active,
+  onPick,
+}: {
+  active: MoveNotation;
+  onPick: (notation: MoveNotation) => void;
+}) {
+  const labels: Record<MoveNotation, string> = {
+    short: STR.settings.moveNotationShort,
+    long: STR.settings.moveNotationLong,
+  };
+  const samples: Record<MoveNotation, string> = { short: 'Nf3', long: 'Ng1-f3' };
+
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label={STR.settings.moveNotationTitle}>
+      {MOVE_NOTATIONS.map((value) => {
+        const isActive = value === active;
+        return (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={isActive}
+            onClick={() => onPick(value)}
+            className={cn(
+              
+              'flex h-11 items-center gap-2 rounded-md border px-3 text-sm transition-colors',
+              isActive
+                ? 'border-accent bg-accent-soft text-ink'
+                : 'border-border bg-surface-2 text-ink-2 hover:bg-surface-3',
+            )}
+          >
+            <span className="font-mono">{samples[value]}</span>
+            <span>{labels[value]}</span>
+            {isActive ? <Check aria-hidden="true" className="size-3.5 text-accent" /> : null}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

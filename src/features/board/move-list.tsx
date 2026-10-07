@@ -21,7 +21,8 @@ import {
 } from '@/components/ui/context-menu';
 import { cn } from '@/lib/cn';
 import { formatEvaluation } from '@/lib/format-eval';
-import { useMoveAnnotations } from './board-extras-store';
+import { useMoveAnnotations, useMoveNotation } from './board-extras-store';
+import { moveNotationText, type MoveNotation } from './move-notation';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { PgnEvaluation } from '@/lib/pgn-eval';
 import type { MoveListToken } from '@/lib/move-tree';
@@ -61,8 +62,8 @@ export interface MoveListAnnotation {
 type RegisterItem = (nodeId: string, element: HTMLButtonElement | null) => void;
 
 
-function sanWithGlyph(token: MoveRowStep): string {
-  return `${token.san}${token.glyph ?? ''}`;
+function sanWithGlyph(token: MoveRowStep, notation: MoveNotation): string {
+  return `${moveNotationText(token.san, token.uci, notation)}${token.glyph ?? ''}`;
 }
 
 
@@ -146,6 +147,8 @@ function StepButton({
 
   
   const showQuality = useMoveAnnotations();
+  
+  const notation = useMoveNotation();
 
   const className = cn(
     
@@ -160,8 +163,8 @@ function StepButton({
   
   if (!interactive) {
     return (
-      <span className={className} title={sanWithGlyph(token)}>
-        <span className="min-w-0 truncate">{sanWithGlyph(token)}</span>
+      <span className={className} title={sanWithGlyph(token, notation)}>
+        <span className="min-w-0 truncate">{sanWithGlyph(token, notation)}</span>
         {token.evalCp !== undefined ? <EvalNumber evalCp={token.evalCp} /> : null}
         {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
         {mark}
@@ -182,11 +185,11 @@ function StepButton({
       
       aria-haspopup={hasMenu ? 'menu' : undefined}
       
-      title={sanWithGlyph(token)}
+      title={sanWithGlyph(token, notation)}
       className={className}
     >
       
-      <span className="min-w-0 truncate">{sanWithGlyph(token)}</span>
+      <span className="min-w-0 truncate">{sanWithGlyph(token, notation)}</span>
       {token.evalCp !== undefined ? <EvalNumber evalCp={token.evalCp} /> : null}
       {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
       {mark}

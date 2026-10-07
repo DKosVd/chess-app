@@ -41,6 +41,8 @@ export function solutionTokens(tree: SolutionTree, startFen: string): MoveListTo
         ply: currentPly,
         depth,
         
+        uci: node.uciMove,
+        
         
         
         ...(node.glyph ? { glyph: node.glyph } : {}),

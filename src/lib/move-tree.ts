@@ -389,6 +389,9 @@ function emitLine(
       san: node.san ?? '',
       ply: node.ply,
       depth,
+      
+      
+      ...(node.uci ? { uci: node.uci } : {}),
       ...(node.glyph ? { glyph: node.glyph } : {}),
       ...(node.evaluation ? { evaluation: node.evaluation } : {}),
       ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),

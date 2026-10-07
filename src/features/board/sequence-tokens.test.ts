@@ -11,8 +11,13 @@ const AFTER_D4 = 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1';
 
 
 
+function movesOf(sans: readonly string[]): { san: string }[] {
+  return sans.map((san) => ({ san }));
+}
+
+
 function rowsText(sans: readonly string[], startFen = START_FEN): string[] {
-  return moveRows(sequenceTokens(startFen, sans)).map((row) => {
+  return moveRows(sequenceTokens(startFen, movesOf(sans))).map((row) => {
     const moves = [row.white?.san, row.black?.san].filter(Boolean).join(' ');
     return `${row.number} ${moves}`.trim();
   });
@@ -32,11 +37,10 @@ describe('Токены линейной истории', () => {
 
   it('комментарий линии встаёт заметкой рядом со своим ходом', () => {
     
-    const tokens = sequenceTokens(
-      START_FEN,
-      ['e4', 'e5'],
-      [{ comment: 'захват центра' }, { beforeComment: 'симметрия', comment: 'и равенство' }],
-    );
+    const tokens = sequenceTokens(START_FEN, movesOf(['e4', 'e5']), [
+      { comment: 'захват центра' },
+      { beforeComment: 'симметрия', comment: 'и равенство' },
+    ]);
     const notes = tokens.filter((token) => token.kind === 'comment');
 
     
@@ -54,7 +58,9 @@ describe('Токены линейной истории', () => {
   });
 
   it('без заметок список остаётся прежним: комментарии не выдумываются', () => {
-    expect(sequenceTokens(START_FEN, ['e4']).some((token) => token.kind === 'comment')).toBe(false);
+    expect(
+      sequenceTokens(START_FEN, movesOf(['e4'])).some((token) => token.kind === 'comment'),
+    ).toBe(false);
   });
 
   it('вариации хода идут сразу за ним, а после ветки номер печатается снова', () => {
@@ -67,7 +73,7 @@ describe('Токены линейной истории', () => {
     ];
 
     
-    const tokens = sequenceTokens(START_FEN, ['e4', 'e5'], [{ variations }, undefined]);
+    const tokens = sequenceTokens(START_FEN, movesOf(['e4', 'e5']), [{ variations }, undefined]);
 
     
     expect(tokens.map((token) => token.kind)).toEqual([
@@ -85,6 +91,16 @@ describe('Токены линейной истории', () => {
         (row) => `${row.number}${[row.white?.san, row.black?.san].filter(Boolean).join(' ')}`,
       ),
     ).toEqual(['1.e4', '1.d4', '1...e5']);
+  });
+
+  it('клетки хода едут в токен: полная запись печатает ход с клеткой отправления', () => {
+    
+    const tokens = sequenceTokens(START_FEN, [{ san: 'e4', uci: 'e2e4' }, { san: 'e5' }]);
+    const moves = tokens.filter((token) => token.kind === 'move');
+
+    
+    expect(moves[0]?.uci).toBe('e2e4');
+    expect(moves[1]?.uci).toBeUndefined();
   });
 
   it('id шага обратимо связывает список с полуходом истории', () => {

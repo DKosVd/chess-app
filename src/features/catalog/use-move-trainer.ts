@@ -211,7 +211,8 @@ export function useMoveTrainer(
     
     tokens: sequenceTokens(
       line.fen,
-      moves.map((m) => m.san),
+      
+      moves,
     ),
     currentId: historyStepId(phase === 'done' ? moves.length : expectedIdx + 1),
     

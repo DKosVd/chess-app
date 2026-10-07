@@ -144,6 +144,15 @@ function treeWithNullSan(tree: MoveTree, nodeId: string): MoveTree {
 }
 
 
+function treeWithNullUci(tree: MoveTree, nodeId: string): MoveTree {
+  const nodes = new Map(tree.nodes);
+  const node = nodes.get(nodeId);
+  if (!node) throw new Error(`нет узла ${nodeId}`);
+  nodes.set(nodeId, { ...node, uci: null });
+  return { ...tree, nodes };
+}
+
+
 function linearTree() {
   let tree = createMoveTree(ROOT_FEN);
   const e4 = appendMove(tree, ROOT_NODE_ID, play('e4', 'e2e4'))!;
@@ -229,6 +238,18 @@ describe('Дерево ходов: список ходов', () => {
 
     
     expect(render(tree)).toBe('1. e4 (1. d4) 1... e5 2. Nf3 (2. Bc4 Nc6)');
+  });
+
+  it('токен хода несёт координаты: по ним список печатает полную запись', () => {
+    
+    const { tree } = scene();
+
+    
+    const moves = moveListTokens(tree).filter((token) => token.kind === 'move');
+
+    
+    
+    expect(moves.map((move) => move.uci)).toEqual(['e2e4', 'd2d4', 'e7e5', 'g1f3', 'f1c4', 'b8c6']);
   });
 
   it('вложенная вариация печатается один раз', () => {
@@ -572,6 +593,20 @@ describe('Дерево ходов: битая карта узлов', () => {
     
     expect(tokens.some((token) => token.kind === 'move' && token.nodeId === 'ghost')).toBe(false);
     expect(render(broken)).toContain('1. e4');
+  });
+
+  it('ход без координат печатается без них: полная запись откатится к краткой', () => {
+    
+    const { tree, id } = scene();
+
+    
+    const moves = moveListTokens(treeWithNullUci(tree, id.e4)).filter(
+      (token) => token.kind === 'move',
+    );
+
+    
+    expect(moves[0]?.uci).toBeUndefined();
+    expect(moves[1]?.uci).toBe('d2d4');
   });
 
   it('узел без родителя и ход без SAN в списке не ломают печать', () => {

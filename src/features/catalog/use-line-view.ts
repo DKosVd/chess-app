@@ -68,14 +68,14 @@ const NO_ARROWS: BoardArrow[] = [];
 const NO_STYLES: Record<string, CSSProperties> = {};
 
 export function useLineView(line: CourseLine, training: LineTrainingView): LineView {
-  const sans = useMemo(() => line.plies.map((ply) => ply.san), [line]);
   const finished = training.finished;
   
   const tokens = useMemo(
     () =>
       sequenceTokens(
         line.fen,
-        sans,
+        
+        line.plies,
         line.plies.map((ply) => ({
           ...(ply.comment ? { comment: ply.comment } : {}),
           ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
@@ -84,7 +84,7 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
           ...(ply.evalCp !== undefined ? { evalCp: ply.evalCp } : {}),
         })),
       ),
-    [line, sans],
+    [line],
   );
 
   

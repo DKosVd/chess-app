@@ -12,39 +12,60 @@ import {
 describe('Настройки доски на устройстве', () => {
   beforeEach(() => {
     localStorage.clear();
-    useBoardExtrasStore.setState({ drawing: true, annotations: true });
+    useBoardExtrasStore.setState({ drawing: true, annotations: true, notation: 'short' });
   });
 
   it('умолчание продукта — всё включено: доска умеет рисовать и показывает значки', () => {
     
-    expect(readStoredBoardExtras()).toEqual({ drawing: true, annotations: true });
+    expect(readStoredBoardExtras()).toEqual({
+      drawing: true,
+      annotations: true,
+      notation: 'short',
+    });
   });
 
   it('мусор в хранилище читается как умолчание, а не выключает доску', () => {
     
-    expect(sanitizeBoardExtras('{не json')).toEqual({ drawing: true, annotations: true });
-    expect(sanitizeBoardExtras('null')).toEqual({ drawing: true, annotations: true });
+    expect(sanitizeBoardExtras('{не json')).toEqual({
+      drawing: true,
+      annotations: true,
+      notation: 'short',
+    });
+    expect(sanitizeBoardExtras('null')).toEqual({
+      drawing: true,
+      annotations: true,
+      notation: 'short',
+    });
     expect(sanitizeBoardExtras('{"drawing":"нет"}')).toEqual({
       drawing: true,
       annotations: true,
+      notation: 'short',
     });
     
     expect(sanitizeBoardExtras('{"annotations":false}')).toEqual({
       drawing: true,
       annotations: false,
+      notation: 'short',
     });
+    
+    expect(sanitizeBoardExtras('{"notation":"long"}')).toMatchObject({ notation: 'long' });
+    expect(sanitizeBoardExtras('{"notation":"монеты"}')).toMatchObject({ notation: 'short' });
   });
 
   it('выключенное рисование и значки записываются, а возврат к умолчанию стирает запись', () => {
     
-    writeStoredBoardExtras({ drawing: false, annotations: true });
+    writeStoredBoardExtras({ drawing: false, annotations: true, notation: 'short' });
 
     
-    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"drawing":false,"annotations":true}');
-    expect(readStoredBoardExtras()).toEqual({ drawing: false, annotations: true });
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"drawing":false}');
+    expect(readStoredBoardExtras()).toEqual({
+      drawing: false,
+      annotations: true,
+      notation: 'short',
+    });
 
     
-    writeStoredBoardExtras({ drawing: true, annotations: true });
+    writeStoredBoardExtras({ drawing: true, annotations: true, notation: 'short' });
 
     
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBeNull();
@@ -71,6 +92,22 @@ describe('Настройки доски на устройстве', () => {
     unsubscribe();
   });
 
+  it('выбор полной записи хода живёт в том же хранилище и не трогает другие настройки', () => {
+    
+    useBoardExtrasStore.getState().setNotation('long');
+
+    
+    expect(useBoardExtrasStore.getState()).toMatchObject({ notation: 'long', drawing: true });
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"notation":"long"}');
+    expect(readStoredBoardExtras()).toMatchObject({ notation: 'long' });
+
+    
+    useBoardExtrasStore.getState().setNotation('short');
+
+    
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBeNull();
+  });
+
   it('недоступное хранилище не роняет настройку: значение остаётся в памяти сессии', () => {
     
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
@@ -83,8 +120,14 @@ describe('Настройки доски на устройстве', () => {
 
     try {
       
-      expect(() => writeStoredBoardExtras({ drawing: false, annotations: false })).not.toThrow();
-      expect(readStoredBoardExtras()).toEqual({ drawing: true, annotations: true });
+      expect(() =>
+        writeStoredBoardExtras({ drawing: false, annotations: false, notation: 'long' }),
+      ).not.toThrow();
+      expect(readStoredBoardExtras()).toEqual({
+        drawing: true,
+        annotations: true,
+        notation: 'short',
+      });
       useBoardExtrasStore.getState().setDrawing(false);
       expect(useBoardExtrasStore.getState().drawing).toBe(false);
     } finally {

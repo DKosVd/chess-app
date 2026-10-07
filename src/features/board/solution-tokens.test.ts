@@ -80,6 +80,18 @@ describe('Список ходов просмотра', () => {
     for (const token of tokens) expect(ids.has(token.nodeId)).toBe(true);
   });
 
+  it('токены ходов несут координаты: по ним список печатает полную запись', () => {
+    
+    const line = viewTreeFromPgn('1. e4 e5 2. Nf3 (2. Bc4 Nc6)');
+    if (!line) throw new Error('Линия не собралась');
+
+    
+    const moves = solutionTokens(line.tree, line.fen).filter((token) => token.kind === 'move');
+
+    
+    expect(moves.map((move) => move.uci)).toEqual(['e2e4', 'e7e5', 'g1f3', 'f1c4', 'b8c6']);
+  });
+
   it('пустое дерево — пустой список', () => {
     expect(solutionTokens({ rootChildren: [] }, 'start')).toEqual([]);
   });

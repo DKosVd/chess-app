@@ -313,6 +313,34 @@ it('значок качества из PGN стоит вплотную к ход
   expect(screen.getByRole('button', { name: 'Nc6' })).toBeInTheDocument();
 });
 
+describe('Список ходов: запись хода (настройка устройства)', () => {
+  
+  beforeEach(() => {
+    useBoardExtrasStore.setState({ notation: 'short' });
+  });
+
+  it('полная запись: настройка добавляет клетку отправления к ходу', () => {
+    
+    const tokens: MoveListToken[] = [
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'n-e4', san: 'e4', uci: 'e2e4', ply: 1, depth: 0 },
+      { kind: 'move', nodeId: 'n-e5', san: 'e5', uci: 'e7e5', ply: 2, depth: 0 },
+      { kind: 'move', nodeId: 'n-nf3', san: 'Nf3', uci: 'g1f3', ply: 3, depth: 0 },
+    ];
+
+    
+    useBoardExtrasStore.setState({ notation: 'long' });
+    renderList(tokens);
+
+    
+    const knight = screen.getByRole('button', { name: 'Ng1-f3' });
+    expect(knight).toHaveAttribute('title', 'Ng1-f3');
+    expect(screen.getByRole('button', { name: 'e2-e4' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'e7-e5' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nf3' })).toBeNull();
+  });
+});
+
 it('оценка позиции из PGN стоит знаком рядом с ходом', () => {
   
   const tokens: MoveListToken[] = [

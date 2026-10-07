@@ -14,6 +14,12 @@ export function plyOfStepId(id: string): number {
 }
 
 
+export interface SequenceMove {
+  san: string;
+  uci?: string | undefined;
+}
+
+
 export interface SequenceNote {
   comment?: string | null;
   beforeComment?: string | null;
@@ -30,11 +36,11 @@ export interface SequenceNote {
 
 export function sequenceTokens(
   startFen: string,
-  sans: readonly string[],
+  moves: readonly SequenceMove[],
   notes?: readonly (SequenceNote | undefined)[],
 ): MoveListToken[] {
   const tokens: MoveListToken[] = [];
-  sans.forEach((san, index) => {
+  moves.forEach((move, index) => {
     const ply = index + 1;
     const note = notes?.[index];
     
@@ -59,9 +65,11 @@ export function sequenceTokens(
     tokens.push({
       kind: 'move',
       nodeId: historyStepId(ply),
-      san,
+      san: move.san,
       ply,
       depth: 0,
+      
+      ...(move.uci ? { uci: move.uci } : {}),
       
       ...(note?.glyph ? { glyph: note.glyph } : {}),
       ...(note?.evaluation ? { evaluation: note.evaluation } : {}),

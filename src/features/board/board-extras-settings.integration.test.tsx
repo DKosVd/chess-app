@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
@@ -8,10 +8,10 @@ import { BOARD_EXTRAS_KEY, readStoredBoardExtras, useBoardExtrasStore } from './
 
 
 
-describe('Настройки доски: стрелки и значки', () => {
+describe('Настройки доски: стрелки, значки и запись ходов', () => {
   beforeEach(() => {
     localStorage.clear();
-    useBoardExtrasStore.setState({ drawing: true, annotations: true });
+    useBoardExtrasStore.setState({ drawing: true, annotations: true, notation: 'short' });
   });
 
   it('оба раздела есть и включены по умолчанию', async () => {
@@ -34,7 +34,7 @@ describe('Настройки доски: стрелки и значки', () => 
     await userEvent.click(arrows);
 
     
-    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"drawing":false,"annotations":true}');
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"drawing":false}');
     expect(useBoardExtrasStore.getState()).toMatchObject({ drawing: false, annotations: true });
   });
 
@@ -47,13 +47,17 @@ describe('Настройки доски: стрелки и значки', () => 
 
     
     
-    expect(readStoredBoardExtras()).toEqual({ drawing: true, annotations: false });
+    expect(readStoredBoardExtras()).toEqual({
+      drawing: true,
+      annotations: false,
+      notation: 'short',
+    });
   });
 
   it('возврат к умолчанию стирает запись: включённое состояние не хранится', async () => {
     
-    useBoardExtrasStore.setState({ drawing: false, annotations: true });
-    localStorage.setItem(BOARD_EXTRAS_KEY, '{"drawing":false,"annotations":true}');
+    useBoardExtrasStore.setState({ drawing: false, annotations: true, notation: 'short' });
+    localStorage.setItem(BOARD_EXTRAS_KEY, '{"drawing":false}');
     await renderApp(ROUTES.settings, { as: 'lite' });
 
     
@@ -61,5 +65,29 @@ describe('Настройки доски: стрелки и значки', () => 
 
     
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBeNull();
+  });
+
+  it('выбор полной записи ходов виден на странице и записывается на устройстве', async () => {
+    
+    await renderApp(ROUTES.settings, { as: 'lite' });
+
+    
+    const group = await screen.findByRole('group', { name: STR.settings.moveNotationTitle });
+    const [short, long] = within(group).getAllByRole('button');
+    if (!short || !long) throw new Error('В выборе записи ходов должны быть две кнопки');
+    expect(short).toHaveTextContent('Nf3');
+    expect(long).toHaveTextContent('Ng1-f3');
+    expect(short).toHaveAttribute('aria-pressed', 'true');
+    expect(long).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText(STR.settings.moveNotationText)).toBeInTheDocument();
+
+    
+    await userEvent.click(long);
+
+    
+    expect(long).toHaveAttribute('aria-pressed', 'true');
+    expect(short).toHaveAttribute('aria-pressed', 'false');
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"notation":"long"}');
+    expect(readStoredBoardExtras()).toMatchObject({ notation: 'long' });
   });
 });

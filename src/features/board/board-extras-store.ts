@@ -3,6 +3,8 @@ import { devtools } from 'zustand/middleware';
 
 
 
+import type { MoveNotation } from './move-notation';
+
 
 export const BOARD_EXTRAS_KEY = 'ctp.boardExtras.v1';
 
@@ -12,10 +14,12 @@ export interface BoardExtras {
   drawing: boolean;
   
   annotations: boolean;
+  
+  notation: MoveNotation;
 }
 
 
-const DEFAULTS: BoardExtras = { drawing: true, annotations: true };
+const DEFAULTS: BoardExtras = { drawing: true, annotations: true, notation: 'short' };
 
 
 function storage(): Storage | null {
@@ -38,12 +42,14 @@ export function sanitizeBoardExtras(raw: unknown): BoardExtras {
   }
   if (typeof parsed !== 'object' || parsed === null) return DEFAULTS;
 
-  const value = parsed as { drawing?: unknown; annotations?: unknown };
+  const value = parsed as { drawing?: unknown; annotations?: unknown; notation?: unknown };
   return {
     
     
     drawing: value.drawing !== false,
     annotations: value.annotations !== false,
+    
+    notation: value.notation === 'long' ? 'long' : 'short',
   };
 }
 
@@ -56,9 +62,15 @@ export function readStoredBoardExtras(): BoardExtras {
 export function writeStoredBoardExtras(extras: BoardExtras): void {
   const store = storage();
   if (!store) return;
+  
+  const stored: Partial<BoardExtras> = {};
+  if (!extras.drawing) stored.drawing = false;
+  if (!extras.annotations) stored.annotations = false;
+  if (extras.notation !== DEFAULTS.notation) stored.notation = extras.notation;
+
   try {
-    if (extras.drawing && extras.annotations) store.removeItem(BOARD_EXTRAS_KEY);
-    else store.setItem(BOARD_EXTRAS_KEY, JSON.stringify(extras));
+    if (Object.keys(stored).length === 0) store.removeItem(BOARD_EXTRAS_KEY);
+    else store.setItem(BOARD_EXTRAS_KEY, JSON.stringify(stored));
   } catch {
     
   }
@@ -67,6 +79,7 @@ export function writeStoredBoardExtras(extras: BoardExtras): void {
 interface BoardExtrasState extends BoardExtras {
   setDrawing: (enabled: boolean) => void;
   setAnnotations: (enabled: boolean) => void;
+  setNotation: (notation: MoveNotation) => void;
 }
 
 export const useBoardExtrasStore = create<BoardExtrasState>()(
@@ -76,12 +89,19 @@ export const useBoardExtrasStore = create<BoardExtrasState>()(
       
       ...readStoredBoardExtras(),
       setDrawing: (drawing) => {
-        writeStoredBoardExtras({ drawing, annotations: get().annotations });
+        const { annotations, notation } = get();
+        writeStoredBoardExtras({ drawing, annotations, notation });
         set({ drawing });
       },
       setAnnotations: (annotations) => {
-        writeStoredBoardExtras({ drawing: get().drawing, annotations });
+        const { drawing, notation } = get();
+        writeStoredBoardExtras({ drawing, annotations, notation });
         set({ annotations });
+      },
+      setNotation: (notation) => {
+        const { drawing, annotations } = get();
+        writeStoredBoardExtras({ drawing, annotations, notation });
+        set({ notation });
       },
     }),
     { name: 'board-extras', enabled: import.meta.env.DEV },
@@ -115,11 +135,18 @@ export function useMoveAnnotations(): boolean {
 }
 
 
+export function useMoveNotation(): MoveNotation {
+  return useBoardExtrasStore((state) => state.notation);
+}
+
+
 export function useBoardExtras() {
   const drawing = useBoardExtrasStore((state) => state.drawing);
   const annotations = useBoardExtrasStore((state) => state.annotations);
+  const notation = useBoardExtrasStore((state) => state.notation);
   const setDrawing = useBoardExtrasStore((state) => state.setDrawing);
   const setAnnotations = useBoardExtrasStore((state) => state.setAnnotations);
+  const setNotation = useBoardExtrasStore((state) => state.setNotation);
 
-  return { drawing, annotations, setDrawing, setAnnotations };
+  return { drawing, annotations, notation, setDrawing, setAnnotations, setNotation };
 }
