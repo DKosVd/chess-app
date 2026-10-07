@@ -1,4 +1,4 @@
-import { Check, FlipVertical2, MoreVertical, Volume2 } from 'lucide-react';
+import { Check, MoreVertical, RotateCcwSquare, Volume2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -49,7 +49,12 @@ function MenuRow({
 function FlipItem({ flipped, onFlip }: { flipped: boolean; onFlip: () => void }) {
   return (
     <MenuRow
-      icon={<FlipVertical2 aria-hidden="true" className="size-4 shrink-0 text-ink-2" />}
+      
+      
+      
+      
+      
+      icon={<RotateCcwSquare aria-hidden="true" className="size-4 shrink-0 text-ink-2" />}
       label={STR.board.flip}
       hint={STR.board.flipHint}
       active={flipped}

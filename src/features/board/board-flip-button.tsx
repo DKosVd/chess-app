@@ -1,4 +1,4 @@
-import { FlipVertical2 } from 'lucide-react';
+import { RotateCcwSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { STR } from '@/ui/strings';
@@ -24,7 +24,7 @@ export function BoardFlipButton({
         aria-pressed={flipped}
         onClick={onFlip}
       >
-        <FlipVertical2 aria-hidden="true" />
+        <RotateCcwSquare aria-hidden="true" />
       </Button>
     </Tooltip>
   );
