@@ -54,6 +54,8 @@ const REQUIRED = [
   '--focus',
   '--overlay',
   '--overlay-soft',
+  '--eval-white',
+  '--eval-black',
   '--radius-sm',
   '--radius-md',
   '--radius-lg',
@@ -292,6 +294,13 @@ describe.each([
     expect(
       contrast(theme['--on-miss'] as string, theme['--miss'] as string),
     ).toBeGreaterThanOrEqual(AA);
+  });
+
+  it('две стороны полосы оценки различимы: долю видно без легенды', () => {
+    
+    
+    const ratio = contrast(theme['--eval-white'] as string, theme['--eval-black'] as string);
+    expect(ratio, `доли полосы: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(AA);
   });
 });
 

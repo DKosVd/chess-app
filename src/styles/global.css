@@ -66,6 +66,8 @@
   --color-info-edge: var(--info-edge);
   --color-on-good: var(--on-good);
   --color-on-miss: var(--on-miss);
+  --color-eval-white: var(--eval-white);
+  --color-eval-black: var(--eval-black);
   --color-focus: var(--focus);
   --color-overlay: var(--overlay);
   --color-overlay-soft: var(--overlay-soft);
@@ -200,13 +202,15 @@
   .eval-bar {
     position: relative;
     overflow: hidden;
-    background-color: var(--surface-2);
+    
+    background-color: var(--eval-black);
   }
 
   .eval-bar-fill {
     position: absolute;
     inset: 0;
-    background-color: var(--ink);
+    
+    background-color: var(--eval-white);
     transition: transform 1s ease;
     will-change: transform;
     transform: scaleY(var(--eval-percent));
