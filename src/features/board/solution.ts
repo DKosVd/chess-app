@@ -71,8 +71,14 @@ export interface SolutionLine {
   fen: string;
   tree: SolutionTree;
   
-  prefix?: SolutionPrefix ;
+  prefix?: SolutionPrefix;
+  
   movesToSolve?: number | null;
+}
+
+
+export function solveLimitOf(movesToSolve: number | null | undefined): number | null {
+  return typeof movesToSolve === 'number' && movesToSolve > 0 ? movesToSolve : null;
 }
 
 
@@ -231,7 +237,8 @@ export function solutionFromPgn(
   const line = lineFrom(cut > 0 ? plies.slice(cut) : plies, player);
   if (!line) return null;
   
-  if (movesToSolve != null) line.movesToSolve = movesToSolve;
+  
+  if (movesToSolve !== undefined) line.movesToSolve = movesToSolve;
 
   if (cut > 0) {
     line.prefix = {

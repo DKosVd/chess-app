@@ -615,6 +615,35 @@ describe('Задачи дня: предел решения', () => {
     expect(onFinish.mock.calls[0]?.[0]).toMatchObject({ result: 'SOLVED' });
   });
 
+  it('ноль в пределе — это «предела нет»: линию решаем целиком', () => {
+    
+    
+    vi.useFakeTimers();
+    const line: SolutionLine = { ...TWO_STEP, movesToSolve: 0 };
+    const { result, onFinish } = solverOf(line);
+
+    
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+
+    
+    expect(onFinish).not.toHaveBeenCalled();
+
+    
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+    });
+    act(() => {
+      result.current.makeMove('g1', 'f3');
+    });
+    vi.useRealTimers();
+
+    
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({ result: 'SOLVED' });
+  });
+
   it('ошибка после закрытия задачи не портит отправленный итог', () => {
     
     vi.useFakeTimers();

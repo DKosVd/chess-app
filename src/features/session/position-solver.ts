@@ -4,7 +4,7 @@ import { isMateMove, parseUci } from '@/features/board/chess-utils';
 import { BOARD_ANIMATION_MS, HINT } from '@/features/board/constants';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
-import type { SolutionLine, SolutionNode } from '@/features/board/solution';
+import { solveLimitOf, type SolutionLine, type SolutionNode } from '@/features/board/solution';
 
 export type SolveFeedback = 'idle' | 'wrong' | 'alternative';
 
@@ -84,7 +84,7 @@ export function usePositionSolver(
 
   const childrenRef = useRef<SolutionNode[]>(line.tree.rootChildren);
   
-  const solveAfter = line.movesToSolve ?? null;
+  const solveAfter = solveLimitOf(line.movesToSolve);
   const pathRef = useRef<string[]>([]);
   const wrongRef = useRef<string[]>([]);
   const errorRef = useRef(false);

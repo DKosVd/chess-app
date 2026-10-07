@@ -7,6 +7,7 @@ import {
   solutionFromCard,
   solutionFromPgn,
   solutionFromUci,
+  solveLimitOf,
   lineNotes,
   solutionNodeById,
   viewTreeFromPgn,
@@ -128,9 +129,21 @@ describe('PGN всей партии: префикс до задачи', () => {
     expect(capped.movesToSolve).toBe(2);
 
     
-    expect(lineOf(solutionFromPgn(PGN, 'w', after(0))).movesToSolve).toBeUndefined();
     
-    expect(lineOf(solutionFromPgn(PGN, 'w', after(0), null)).movesToSolve).toBeUndefined();
+    expect(lineOf(solutionFromPgn(PGN, 'w', after(0), 0)).movesToSolve).toBe(0);
+    expect(lineOf(solutionFromPgn(PGN, 'w', after(0), null)).movesToSolve).toBeNull();
+    
+    expect(lineOf(solutionFromPgn(PGN, 'w', after(0))).movesToSolve).toBeUndefined();
+  });
+
+  it('предел включается только на положительном числе', () => {
+    
+    expect(solveLimitOf(2)).toBe(2);
+    expect(solveLimitOf(0)).toBeNull();
+    expect(solveLimitOf(null)).toBeNull();
+    expect(solveLimitOf(undefined)).toBeNull();
+    
+    expect(solveLimitOf(-3)).toBeNull();
   });
 });
 
