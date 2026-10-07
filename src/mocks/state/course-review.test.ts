@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
+import { coursePageOr404 } from './catalog';
 import {
+  courseProgressOf,
   courseReviewPage,
   courseSettingsOf,
   dueCountOf,
@@ -162,5 +164,28 @@ describe('Мок повторения курса: лестница линии', 
     
     expect(courseReviewPage(USER, emptyCourse.id).items).toEqual([]);
     expect(dueCountOf(emptyCourse.id, USER)).toBe(0);
+  });
+
+  it('ручка прогресса говорит то же, что страница курса', () => {
+    
+    
+    expect(courseProgressOf(COURSE, USER)).toEqual(coursePageOr404(COURSE, USER).progress);
+  });
+
+  it('реп двигает прогресс: линия выходит из само-тестов, и счётчик уменьшается', () => {
+    
+    const before = courseProgressOf(COURSE, USER);
+    expect(variationProgressOf(LEARNING_LINE, USER)?.status).toBe('LEARNING');
+
+    
+    recordVariationAttempt(USER, COURSE, LEARNING_LINE, { correct: true });
+
+    
+    
+    const after = courseProgressOf(COURSE, USER);
+    expect(variationProgressOf(LEARNING_LINE, USER)?.status).toBe('SCHEDULED');
+    expect(after.variations).toHaveLength(before.variations.length);
+    expect(after.due).toBe(before.due - 1);
+    expect(after.due).toBe(dueCountOf(COURSE, USER));
   });
 });

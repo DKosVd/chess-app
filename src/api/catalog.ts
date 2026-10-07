@@ -237,6 +237,11 @@ export const catalogApi = {
   },
 
   
+  async getCourseProgress(id: string): Promise<CourseProgress> {
+    return request<CourseProgress>(`/catalog/courses/${id}/progress`);
+  },
+
+  
   async getCourseReview(id: string, page = 1, pageSize = 20): Promise<CourseReviewPage> {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     return request<CourseReviewPage>(`/catalog/courses/${id}/review?${params.toString()}`);

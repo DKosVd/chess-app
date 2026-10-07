@@ -1,4 +1,5 @@
 import type {
+  CourseProgress,
   CourseVariation,
   CourseVariationAttemptRequest,
   CourseReviewItem,
@@ -82,6 +83,23 @@ export function dueCountOf(courseId: string, userId?: string): number {
 
 function queueRank(status: VariationStatus): number {
   return status === 'LEARNING' ? 0 : 1;
+}
+
+
+export function courseProgressOf(courseId: string, userId?: string): CourseProgress {
+  const seed = COURSE_PAGES.find((item) => item.id === courseId)?.progress;
+  const variations = courseLines(courseId).flatMap((variation) => {
+    const progress = variationProgressOf(variation.id, userId);
+    return progress ? [progress] : [];
+  });
+  return {
+    courseId,
+    learned: seed?.learned ?? 0,
+    total: seed?.total ?? courseLines(courseId).length,
+    due: dueCountOf(courseId, userId),
+    percent: seed?.percent ?? 0,
+    variations,
+  };
 }
 
 

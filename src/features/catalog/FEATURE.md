@@ -139,6 +139,11 @@
    `CourseCard.progressPercent`): локального прогресса в `localStorage` нет.
    Источник истины один, и карточка в хабе и страница курса показывают одно и то же
    число (в моках процент карточки берётся из прогресса страницы).
+   Читаем его **своей ручкой** `GET /catalog/courses/{id}/progress`
+   (`useCourse`): после прохождения линии перечитываем прогресс, а не всю
+   страницу курса — главы и метаданные от тренировки не меняются. Пока ручка в
+   пути, показываем `CoursePage.progress` (те же поля): сначала данные, потом
+   уточнение — не «загрузка вместо курса».
 5а. **Завершённый курс помечен галочкой и словом** (`courseIsLearned`: ровно 100 %,
     `design-new.md` §20): у изученного курса вместо подписи и шкалы стоит зелёная
     галочка и слово «Изучено», у незаконченного — «Пройдено» и шкала (полная шкала
@@ -255,7 +260,7 @@
 | Курсы и страница курса | `GET /catalog/courses?page=&pageSize=&premium=&kind=&inProgress=` (`CourseCardPage`), `GET /catalog/courses/{id}` (главы — саммари) |
 | Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn` (`POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт) |
-| Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`; ручка сверки — `GET /catalog/courses/{id}/progress` |
+| Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`; читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
 | Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due` |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
@@ -314,6 +319,9 @@
 | MoveTrainer: выход «К курсу» стоит в меню и до линии, и после неё | integration | `move-trainer.integration.test.tsx` |
 | Чей ход: полоса над доской в тренажёре и в просмотре дерева (пока линия/просмотр активны) | integration + unit | `move-trainer.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `turn-hint.test.tsx` |
 | Прогресс курса приходит с сервера и одинаков на карточке хаба, странице курса и в дереве | integration | `course-progress.integration.test.tsx` |
+| Прогресс на экране — ответ своей ручки, а не копия в странице курса | integration | `course-progress.integration.test.tsx` |
+| После линии перечитываем только прогресс, а не всю страницу курса | integration | `move-trainer.integration.test.tsx` |
+| Ручка прогресса и страница курса отдают одно и то же; реп двигает прогресс | unit (мок) | `mocks/state/course-review.test.ts` |
 | Обложка курса видна на карточке списка и в шапке страницы курса | integration | `catalog-covers.integration.test.tsx` |
 | Путь метаданных в `coverUrl`: адрес спрашивают у сервера, сам путь в `src` не попадает | integration | `catalog-covers.integration.test.tsx` |
 | Битая обложка исчезает (пустого прямоугольника не остаётся), у материала без обложки картинки нет | integration | `catalog-covers.integration.test.tsx` |

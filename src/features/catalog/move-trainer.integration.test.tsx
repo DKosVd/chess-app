@@ -5,6 +5,7 @@ import type { CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { currentMove } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
+import { watchRequests } from '@/test/requests';
 import { STR } from '@/ui/strings';
 import { courseLine, type CourseLine, type CoursePly } from './course-line';
 import { courseHref, courseLineHref } from './constants';
@@ -214,6 +215,27 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
     expect(screen.getByText(STR.trainer.doneMistakes)).toBeInTheDocument();
     expect(screen.queryByText(STR.trainer.donePerfect)).toBeNull();
+  });
+
+  it('после линии перечитывает прогресс, а не всю страницу курса', async () => {
+    
+    await startTrainer();
+
+    
+    const requests = watchRequests([`/catalog/courses/${FIXTURE.page.id}`]);
+
+    
+    playUci(FIXTURE.keyMove.uci);
+    await screen.findByText(STR.trainer.doneTitle);
+
+    
+    await waitFor(() => {
+      expect(requests.seen).toContain(`/catalog/courses/${FIXTURE.page.id}/progress`);
+    });
+    
+    
+    expect(requests.seen).not.toContain(`/catalog/courses/${FIXTURE.page.id}`);
+    requests.stop();
   });
 
   it('выход к курсу стоит в меню и до линии, и после неё', async () => {

@@ -95,10 +95,10 @@ const COURSE_1111: CoursePage = {
   ],
   progress: {
     courseId: '11111111-1111-4111-8111-111111111111',
-    learned: 1,
+    learned: 2,
     total: 3,
     due: 2,
-    percent: 33,
+    percent: 67,
     
     
     

@@ -32,6 +32,9 @@ export const catalogKeys = {
   
   media: (id: string) => ['catalog', 'media', id] as const,
   
+  progress: (id: string | undefined, userId: string | undefined) =>
+    ['catalog', 'courseProgress', id, userId] as const,
+  
   courseReview: (id: string | undefined, userId: string | undefined, page: number) =>
     ['catalog', 'courseReview', id, userId, page, COURSE_REVIEW_PAGE_SIZE] as const,
   
@@ -60,6 +63,20 @@ export function catalogCourseQueryOptions(id: string | undefined, userId: string
     queryKey: catalogKeys.course(id, userId),
     queryFn: () => catalogApi.getCourse(id as string),
     enabled: Boolean(userId && id),
+    staleTime: 60_000,
+  });
+}
+
+
+export function courseProgressQueryOptions(
+  id: string | undefined,
+  userId: string | undefined,
+  allowed: boolean,
+) {
+  return queryOptions({
+    queryKey: catalogKeys.progress(id, userId),
+    queryFn: () => catalogApi.getCourseProgress(id as string),
+    enabled: Boolean(userId && id && allowed),
     staleTime: 60_000,
   });
 }

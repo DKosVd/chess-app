@@ -48,7 +48,8 @@ function CourseChapterBody() {
         courseColor={view.course.color}
         onRefresh={() => void view.refetch()}
         
-        onComplete={() => void view.refetch()}
+        
+        onComplete={() => void view.refetchProgress()}
       />
     );
   }

@@ -1,6 +1,8 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
+import { server } from '@/test/setup-tests';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { courseLine } from './course-line';
@@ -74,6 +76,30 @@ describe('Прогресс курса: сервер — единственный
     
     expect(screen.getByText(STR.course.progressTitle)).toBeInTheDocument();
     expect(screen.getByText(`${progress.learned} / ${progress.total}`)).toBeInTheDocument();
+  });
+
+  it('прогресс на экране — из своей ручки, а не из копии в странице курса', async () => {
+    
+    
+    server.use(
+      http.get(`/api/v1/catalog/courses/${course.id}/progress`, () =>
+        HttpResponse.json({ ...progress, learned: progress.total, percent: 100, due: 0 }),
+      ),
+    );
+
+    
+    await openCourse();
+
+    
+    function shownProgress(): string | undefined {
+      const label = screen.getByText(STR.course.progressTitle);
+      return label.parentElement?.lastElementChild?.textContent ?? undefined;
+    }
+
+    
+    await waitFor(() => {
+      expect(shownProgress()).toBe(`${progress.total} / ${progress.total}`);
+    });
   });
 
   it('дерево главы помечает тренированную линию числом подходов с сервера', async () => {

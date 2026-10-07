@@ -16,6 +16,7 @@ import {
   masterGameOr404,
 } from '@/mocks/state/catalog';
 import {
+  courseProgressOf,
   courseReviewPage,
   courseSettingsOf,
   recordVariationAttempt,
@@ -68,6 +69,19 @@ export const catalogHandlers = [
     if (!userId) return UNAUTHORIZED();
     try {
       return HttpResponse.json(coursePageOr404(String(params.id), userId));
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
+  }),
+
+  
+  http.get('/api/v1/catalog/courses/:id/progress', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    try {
+      coursePageOr404(String(params.id), userId);
+      return HttpResponse.json(courseProgressOf(String(params.id), userId));
     } catch (err) {
       if (err instanceof ApiError) return jsonError(err.status, err.message);
       throw err;

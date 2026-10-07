@@ -5,7 +5,7 @@ import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { useAccess } from '@/features/access/use-access';
 import { useAuthStore } from '@/features/auth/auth-store';
-import { catalogCourseQueryOptions } from './queries';
+import { catalogCourseQueryOptions, courseProgressQueryOptions } from './queries';
 
 
 export function useCourse(id: string | undefined) {
@@ -16,9 +16,25 @@ export function useCourse(id: string | undefined) {
 
   const notFound = query.error instanceof ApiError && query.error.status === HTTP_STATUS.NOT_FOUND;
 
-  const course = query.data;
+  const page = query.data;
   
-  const gated = Boolean(course && !canSeePremium(course.premium));
+  const gated = Boolean(page && !canSeePremium(page.premium));
+  const open = Boolean(page) && !gated;
+
+  
+  const progressQuery = useQuery(courseProgressQueryOptions(id, userId, open));
+  const progress = progressQuery.data ?? page?.progress;
+
+  const course = useMemo(() => {
+    if (!page) return page;
+    if (!progress) return page;
+    return {
+      ...page,
+      progress,
+      
+      dueCount: progress.due ?? page.dueCount ?? 0,
+    };
+  }, [page, progress]);
 
   
   const progressByVariation = useMemo(() => {
@@ -35,5 +51,7 @@ export function useCourse(id: string | undefined) {
     notFound,
     gated,
     refetch: query.refetch,
+    
+    refetchProgress: progressQuery.refetch,
   };
 }
