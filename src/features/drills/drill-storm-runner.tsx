@@ -42,8 +42,10 @@ function StormTimer({
   }
 
   const remaining = Math.max(0, timeLimitSeconds - elapsed);
+  
+  
   const tone =
-    remaining <= 30 ? 'text-miss-text' : remaining <= 60 ? 'text-hint-text' : 'text-ink-2';
+    remaining <= 30 ? 'text-miss-text' : remaining <= 60 ? 'text-hint-text' : 'text-live-text';
   return (
     <span className={cn('figure text-xs', tone)}>
       {STR.drills.stormTimeLeft} {formatTime(remaining)}

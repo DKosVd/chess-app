@@ -47,7 +47,7 @@ function DrillKindHeader({ kind }: { kind: DrillKind }) {
     <header className="flex items-start gap-4">
       <span
         aria-hidden="true"
-        className="grid size-12 shrink-0 place-items-center rounded-xl bg-surface-2 text-ink-2"
+        className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text"
       >
         <Icon className="size-6" />
       </span>

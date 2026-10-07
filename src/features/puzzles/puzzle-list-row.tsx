@@ -30,7 +30,7 @@ export function PuzzleListRow({
         aria-label={[label, metric, note].filter(Boolean).join(', ')}
         className="group flex min-h-14 items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-surface-2"
       >
-        {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" /> : null}
+        {Icon ? <Icon aria-hidden="true" className="size-4 shrink-0 text-accent-text" /> : null}
         
         <span className="min-w-0 flex-1 text-sm font-medium text-ink">{label}</span>
         <span className="flex shrink-0 flex-col items-end gap-0.5">

@@ -17,7 +17,7 @@ export function PuzzleSectionHeader({
     <div className="flex items-start gap-3">
       <span
         aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 text-ink-2"
+        className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
       >
         <Icon className="size-4" />
       </span>

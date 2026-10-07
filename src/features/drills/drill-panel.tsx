@@ -29,7 +29,7 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
         
         <span
           aria-hidden="true"
-          className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-ink-2"
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
         >
           <Icon className="size-4" />
         </span>

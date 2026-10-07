@@ -34,7 +34,7 @@ export function PuzzleLeadRow({
       >
         <span
           aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface-2 text-ink-2"
+          className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
         >
           <Icon className="size-5" />
         </span>
