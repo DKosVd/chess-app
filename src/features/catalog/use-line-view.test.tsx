@@ -15,7 +15,17 @@ const LINE: CourseLine = {
   side: 'w',
   plies: [
     { san: 'e4', uci: 'e2e4', key: true, comment: 'захват центра', evaluation: '⩱' },
-    { san: 'e5', uci: 'e7e5', key: false, glyph: '?!' },
+    {
+      san: 'e5',
+      uci: 'e7e5',
+      key: false,
+      glyph: '?!',
+      
+      markup: {
+        arrows: [{ from: 'e7', to: 'e5', color: 'green' }],
+        squares: [{ square: 'd5', color: 'yellow' }],
+      },
+    },
     { san: 'Nf3', uci: 'g1f3', key: true },
   ],
 };
@@ -32,7 +42,15 @@ function fenAfter(ply: number): string {
 }
 
 
-const TRAINING = { fen: fenAfter(2), currentId: historyStepId(3), ply: 2 };
+const TRAINING = { fen: fenAfter(2), currentId: historyStepId(3), ply: 2, finished: false };
+
+
+const PASSED = {
+  fen: fenAfter(LINE.plies.length),
+  currentId: historyStepId(LINE.plies.length + 1),
+  ply: LINE.plies.length,
+  finished: true,
+};
 
 describe('Линия курса: тренировка', () => {
   it('ходы скрыты, доска — позиция решения, перемотки нет', () => {
@@ -129,12 +147,45 @@ describe('Линия курса: чтение', () => {
     expect(result.current.nav?.ply).toBe(LINE.plies.length);
   });
 
-  it('материал линии едет в список: комментарий, оценка и значок хода', () => {
+  it('материал линии закрыт, пока линия не пройдена: список — просто ходы', () => {
     
     const { result } = renderHook(() => useLineView(LINE, TRAINING));
     act(() => result.current.toggle());
 
     
+    
+    expect(result.current.materialOpen).toBe(false);
+    expect(result.current.tokens.some((token) => token.kind === 'comment')).toBe(false);
+    expect(
+      result.current.tokens.find((token) => token.kind === 'move' && token.san === 'e4'),
+    ).not.toHaveProperty('evaluation');
+    expect(
+      result.current.tokens.find((token) => token.kind === 'move' && token.san === 'e5'),
+    ).not.toHaveProperty('glyph');
+    
+    expect(result.current.arrows).toEqual([]);
+    expect(result.current.squareStyles).toEqual({});
+  });
+
+  it('до прохождения материал закрыт и не открывается сам', () => {
+    
+    const { result } = renderHook(() => useLineView(LINE, TRAINING));
+
+    
+    expect(result.current.reading).toBe(false);
+    expect(result.current.materialOpen).toBe(false);
+  });
+
+  it('пройденная линия открывается сама, с материалом и разметкой', () => {
+    
+    const { result } = renderHook(() => useLineView(LINE, PASSED));
+
+    
+    expect(result.current.reading).toBe(true);
+    expect(result.current.materialOpen).toBe(true);
+    expect(result.current.fen).toBe(PASSED.fen);
+    expect(result.current.nav?.ply).toBe(LINE.plies.length);
+
     
     expect(result.current.tokens.find((token) => token.kind === 'comment')).toMatchObject({
       text: 'захват центра',
@@ -146,6 +197,34 @@ describe('Линия курса: чтение', () => {
     expect(
       result.current.tokens.find((token) => token.kind === 'move' && token.san === 'e5'),
     ).toMatchObject({ glyph: '?!' });
+
+    
+    act(() => result.current.nav?.toPrev());
+
+    
+    expect(result.current.arrows).toEqual([
+      { startSquare: 'e7', endSquare: 'e5', color: expect.any(String) },
+    ]);
+    expect(result.current.squareStyles.d5).toBeTruthy();
+  });
+
+  it('закрытая вручную пройденная линия сама не возвращается, а закрывает её тот же глаз', () => {
+    
+    const { result } = renderHook(() => useLineView(LINE, PASSED));
+    expect(result.current.reading).toBe(true);
+
+    
+    act(() => result.current.toggle());
+
+    
+    
+    expect(result.current.reading).toBe(false);
+    expect(result.current.tokens).toEqual([]);
+    expect(result.current.materialOpen).toBe(true);
+
+    
+    act(() => result.current.toggle());
+    expect(result.current.reading).toBe(true);
   });
 
   it('клик по ходу списка ставит его позицию, а чужой id ничего не ломает', () => {

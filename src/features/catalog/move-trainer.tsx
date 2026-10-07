@@ -35,12 +35,23 @@ function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
 const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
 
 
-const NO_SQUARE_STYLES: Record<string, never> = {};
-
-
-function LineModeToggle({ reading, onToggle }: { reading: boolean; onToggle: () => void }) {
+function LineModeToggle({
+  reading,
+  done,
+  onToggle,
+}: {
+  reading: boolean;
+  
+  done: boolean;
+  onToggle: () => void;
+}) {
+  const hint = reading
+    ? done
+      ? STR.trainer.hideMoves
+      : STR.trainer.backToTraining
+    : STR.trainer.showMoves;
   return (
-    <Tooltip label={reading ? STR.trainer.backToTraining : STR.trainer.showMoves}>
+    <Tooltip label={hint}>
       <Button
         type="button"
         variant="ghost"
@@ -83,6 +94,7 @@ function MoveTrainerBody({
     fen: trainer.fen,
     currentId: trainer.currentId,
     ply: trainer.shownPly,
+    finished: trainer.phase === 'done',
   });
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -106,7 +118,9 @@ function MoveTrainerBody({
           
           orientation={orientationForSide(trainer.userColor, flip.flipped)}
           
-          squareStyles={view.interactive ? trainer.squareStyles : NO_SQUARE_STYLES}
+          arrows={view.arrows}
+          
+          squareStyles={view.interactive ? trainer.squareStyles : view.squareStyles}
           look={look}
           showNotation={prefs.showNotation}
           
@@ -120,7 +134,9 @@ function MoveTrainerBody({
       panel={
         <>
           <MoveList
-            header={<LineModeToggle reading={view.reading} onToggle={view.toggle} />}
+            header={
+              <LineModeToggle reading={view.reading} done={!running} onToggle={view.toggle} />
+            }
             tokens={view.tokens}
             currentId={view.currentId}
             onJump={view.onJump}
@@ -142,7 +158,7 @@ function MoveTrainerBody({
           ) : null}
 
           
-          {view.reading ? null : running ? (
+          {running && !view.reading ? (
             <>
               {trainer.feedback === 'wrong' && (
                 <p role="alert" className="text-sm text-miss-text">
@@ -153,7 +169,10 @@ function MoveTrainerBody({
                 {STR.trainer.showMove}
               </Button>
             </>
-          ) : (
+          ) : null}
+
+          
+          {running ? null : (
             <>
               <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
                 <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>

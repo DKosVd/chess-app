@@ -1,6 +1,9 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { MoveListToken } from '@/lib/move-tree';
 import { play } from '@/features/board/chess-utils';
+import type { BoardArrow } from '@/features/board/interactive-board';
+import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
 import { lastMoveOfUci, type LastMove } from '@/features/board/move-targets';
 import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
 import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
@@ -16,6 +19,8 @@ export interface LineTrainingView {
   currentId: string | null;
   
   ply: number;
+  
+  finished: boolean;
 }
 
 
@@ -50,27 +55,39 @@ export interface LineView {
   nav: LineReaderNav | null;
   
   interactive: boolean;
+  
+  materialOpen: boolean;
+  
+  arrows: BoardArrow[];
+  
+  squareStyles: Record<string, CSSProperties>;
 }
 
 
 const NO_TOKENS: MoveListToken[] = [];
 
+const NO_ARROWS: BoardArrow[] = [];
+const NO_STYLES: Record<string, CSSProperties> = {};
+
 export function useLineView(line: CourseLine, training: LineTrainingView): LineView {
   const sans = useMemo(() => line.plies.map((ply) => ply.san), [line]);
+  const finished = training.finished;
   
   const tokens = useMemo(
     () =>
       sequenceTokens(
         line.fen,
         sans,
-        line.plies.map((ply) => ({
-          ...(ply.comment ? { comment: ply.comment } : {}),
-          ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
-          ...(ply.glyph ? { glyph: ply.glyph } : {}),
-          ...(ply.evaluation ? { evaluation: ply.evaluation } : {}),
-        })),
+        finished
+          ? line.plies.map((ply) => ({
+              ...(ply.comment ? { comment: ply.comment } : {}),
+              ...(ply.beforeComment ? { beforeComment: ply.beforeComment } : {}),
+              ...(ply.glyph ? { glyph: ply.glyph } : {}),
+              ...(ply.evaluation ? { evaluation: ply.evaluation } : {}),
+            }))
+          : undefined,
       ),
-    [line, sans],
+    [line, sans, finished],
   );
 
   
@@ -87,6 +104,18 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
   const toggle = useCallback(() => {
     setReadPly((prev) => (prev === null ? trainingPlyRef.current : null));
   }, []);
+
+  
+  const [autoOpened, setAutoOpened] = useState(false);
+  useEffect(() => {
+    if (!finished) {
+      setAutoOpened(false);
+      return;
+    }
+    if (autoOpened) return;
+    setAutoOpened(true);
+    setReadPly(trainingPlyRef.current);
+  }, [finished, autoOpened]);
 
   
   const show = useCallback((ply: number) => {
@@ -127,6 +156,12 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
     [show],
   );
 
+  
+  const markup =
+    finished && readPly !== null && readPly > 0 ? line.plies[readPly - 1]?.markup : undefined;
+  const arrows = useMemo(() => (markup ? markupArrows(markup) : NO_ARROWS), [markup]);
+  const squareStyles = useMemo(() => (markup ? markupSquareStyles(markup) : NO_STYLES), [markup]);
+
   if (readPly === null || readFen === null) {
     return {
       reading: false,
@@ -138,6 +173,9 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
       onJump: undefined,
       nav: null,
       interactive: true,
+      materialOpen: finished,
+      arrows: NO_ARROWS,
+      squareStyles: NO_STYLES,
     };
   }
 
@@ -151,6 +189,9 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
     currentId: readPly > 0 ? historyStepId(readPly) : null,
     tokens,
     onJump: jumpTo,
+    materialOpen: finished,
+    arrows,
+    squareStyles,
     nav: {
       canPrev: readPly > 0,
       canNext: readPly < line.plies.length,

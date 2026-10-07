@@ -56,15 +56,16 @@ function commentedLine(): {
   page: CoursePage;
   chapter: CourseChapter;
   variation: CourseVariation;
+  
+  line: CourseLine;
   comment: string;
 } {
   for (const page of COURSE_PAGES) {
     for (const chapter of page.chapters) {
       for (const variation of chapter.variations) {
-        const comment = courseLine(variation, page.color)?.plies.find(
-          (ply) => ply.comment,
-        )?.comment;
-        if (comment) return { page, chapter, variation, comment };
+        const line = courseLine(variation, page.color);
+        const comment = line?.plies.find((ply) => ply.comment)?.comment;
+        if (line && comment) return { page, chapter, variation, line, comment };
       }
     }
   }
@@ -158,13 +159,20 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     
     expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
-    expect(screen.queryByText(TURN_HINT)).not.toBeInTheDocument();
     expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
 
     
-    toggleReading();
-    expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
+    
+    expect(await screen.findByText(FIXTURE.keyMove.san)).toBeInTheDocument();
     expect(screen.getByText(FIXTURE.replyMove.san)).toBeInTheDocument();
+    expect(screen.queryByText(STR.trainer.movesHidden)).toBeNull();
+
+    
+    toggleReading();
+
+    
+    
+    expect(screen.queryByText(TURN_HINT)).not.toBeInTheDocument();
   });
 
   it('на ошибку не двигает позицию: тот же ход ждут снова, ошибка идёт в итог', async () => {
@@ -240,7 +248,6 @@ describe('Каталог: чтение линии курса', () => {
     const trained = await waitFor(() => boardSignature());
 
     
-    toggleReading();
     const firstSan = trainerLine().plies[0].san;
     fireEvent.click(screen.getByRole('button', { name: firstSan }));
 
@@ -303,7 +310,7 @@ describe('Каталог: чтение линии курса', () => {
     expect(boardSignature()).toBe(shown);
   });
 
-  it('в чтении видно материал линии — комментарий из pgn', async () => {
+  it('материал линии открывается после прохождения, а не во время', async () => {
     
     const seed = commentedLine();
     await renderApp(courseLineHref(seed.page.id, seed.chapter.id, seed.variation.id));
@@ -314,6 +321,15 @@ describe('Каталог: чтение линии курса', () => {
 
     
     
-    expect(screen.getByText(seed.comment)).toBeInTheDocument();
+    expect(screen.getByText(seed.line.plies[0].san)).toBeInTheDocument();
+    expect(screen.queryByText(seed.comment)).toBeNull();
+
+    
+    toggleReading();
+    playUci(seed.line.plies[0].uci);
+    await screen.findByText(STR.trainer.doneTitle);
+
+    
+    expect(await screen.findByText(seed.comment)).toBeInTheDocument();
   });
 });
