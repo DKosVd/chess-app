@@ -21,7 +21,9 @@ import {
 import { cn } from '@/lib/cn';
 import { useMoveAnnotations } from './board-extras-store';
 import type { MoveQualityBand } from '@/lib/move-quality';
+import type { PgnEvaluation } from '@/lib/pgn-eval';
 import type { MoveListToken } from '@/lib/move-tree';
+import { evaluationLabel } from '@/ui/evaluation-label';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
 import { moveRows, type MoveRow, type MoveRowNote, type MoveRowStep } from './move-rows';
@@ -59,6 +61,17 @@ type RegisterItem = (nodeId: string, element: HTMLButtonElement | null) => void;
 
 function sanWithGlyph(token: MoveRowStep): string {
   return `${token.san}${token.glyph ?? ''}`;
+}
+
+
+function EvaluationMark({ evaluation }: { evaluation: PgnEvaluation }) {
+  const label = evaluationLabel(evaluation);
+  return (
+    <span className="shrink-0 text-[11px] text-ink-3" title={label}>
+      <span aria-hidden="true">{evaluation}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
 }
 
 
@@ -141,6 +154,7 @@ function StepButton({
     return (
       <span className={className} title={sanWithGlyph(token)}>
         <span className="min-w-0 truncate">{sanWithGlyph(token)}</span>
+        {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
         {label}
         {mark}
         {showQuality && quality ? <QualityBadge quality={quality} /> : null}
@@ -165,6 +179,7 @@ function StepButton({
     >
       
       <span className="min-w-0 truncate">{sanWithGlyph(token)}</span>
+      {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
       {label}
       {mark}
       {showQuality && quality ? <QualityBadge quality={quality} /> : null}

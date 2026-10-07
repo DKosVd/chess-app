@@ -42,7 +42,9 @@ export function solutionTokens(tree: SolutionTree, startFen: string): MoveListTo
         depth,
         
         
+        
         ...(node.glyph ? { glyph: node.glyph } : {}),
+        ...(node.evaluation ? { evaluation: node.evaluation } : {}),
       });
       
       if (node.comment) {

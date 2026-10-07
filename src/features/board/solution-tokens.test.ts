@@ -24,7 +24,9 @@ function analysisRows(pgn: string): MoveRow[] {
 
 
 function moveText(step: MoveRowStep | undefined): string | undefined {
-  return step ? `${step.san}${step.glyph ?? ''}` : undefined;
+  if (!step) return undefined;
+  const evaluation = step.evaluation ? ` ${step.evaluation}` : '';
+  return `${step.san}${step.glyph ?? ''}${evaluation}`;
 }
 
 
@@ -50,6 +52,8 @@ describe('Список ходов просмотра', () => {
       
       
       '1. e4 $1 e5 2. Nf3?! (2. Bc4 $6 Nc6) Nc6 $2',
+      
+      '1. e4 $14 e5 $15 2. Nf3 $16 (2. Bc4 $17 Nc6) Nc6 $10',
     ];
 
     for (const pgn of lines) {

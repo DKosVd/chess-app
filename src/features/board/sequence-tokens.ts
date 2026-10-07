@@ -1,3 +1,4 @@
+import type { PgnEvaluation } from '@/lib/pgn-eval';
 import { isWhiteMovePly, moveNumberLabel, type MoveListToken } from '@/lib/move-tree';
 
 
@@ -18,6 +19,10 @@ export interface SequenceNote {
   beforeComment?: string | null;
   
   variations?: readonly MoveListToken[];
+  
+  glyph?: string;
+  
+  evaluation?: PgnEvaluation;
 }
 
 
@@ -49,7 +54,16 @@ export function sequenceTokens(
     if (index === 0 || needsNumber || isWhiteMovePly(startFen, ply)) {
       tokens.push({ kind: 'number', text: moveNumberLabel(startFen, ply) });
     }
-    tokens.push({ kind: 'move', nodeId: historyStepId(ply), san, ply, depth: 0 });
+    tokens.push({
+      kind: 'move',
+      nodeId: historyStepId(ply),
+      san,
+      ply,
+      depth: 0,
+      
+      ...(note?.glyph ? { glyph: note.glyph } : {}),
+      ...(note?.evaluation ? { evaluation: note.evaluation } : {}),
+    });
     if (note?.comment) {
       tokens.push({
         kind: 'comment',

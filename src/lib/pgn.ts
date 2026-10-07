@@ -9,6 +9,7 @@ import {
   type MoveTree,
 } from './move-tree.ts';
 import { formatPgnMarkup, mergePgnMarkup, parsePgnMarkup, type PgnMarkup } from './pgn-markup.ts';
+import { evaluationToNag, nagToEvaluation, type PgnEvaluation } from './pgn-eval.ts';
 
 
 
@@ -36,6 +37,8 @@ export interface PgnMove {
   markup?: PgnMarkup;
   
   beforeMarkup?: PgnMarkup;
+  
+  evaluation?: PgnEvaluation;
   
   glyph?: string;
 }
@@ -138,6 +141,7 @@ export function variationTokens(
         fen: move.after,
         uci: move.uci,
         ...(move.glyph ? { glyph: move.glyph } : {}),
+        ...(move.evaluation ? { evaluation: move.evaluation } : {}),
       });
       if (move.comment) {
         tokens.push({ kind: 'comment', nodeId, text: move.comment, placement: 'after', depth });
@@ -217,7 +221,7 @@ function parseHeaders(head: string): Record<string, string> {
 
 
 type PgnToken =
-  | { kind: 'move'; san: string; glyph?: string }
+  | { kind: 'move'; san: string; glyph?: string; evaluation?: PgnEvaluation }
   | { kind: 'comment'; text: string; markup?: PgnMarkup }
   | { kind: 'open' }
   | { kind: 'close' }
@@ -239,10 +243,27 @@ export function cleanPgnComment(text: string): string {
 }
 
 
+function lastMoveToken(tokens: PgnToken[]): Extract<PgnToken, { kind: 'move' }> | undefined {
+  for (let index = tokens.length - 1; index >= 0; index -= 1) {
+    const token = tokens[index];
+    if (token.kind === 'comment') continue;
+    return token.kind === 'move' ? token : undefined;
+  }
+  return undefined;
+}
+
+
 function attachGlyph(tokens: PgnToken[], glyph: string | undefined): void {
   if (!glyph) return;
-  const last = tokens[tokens.length - 1];
-  if (last?.kind === 'move' && !last.glyph) last.glyph = glyph;
+  const last = lastMoveToken(tokens);
+  if (last && !last.glyph) last.glyph = glyph;
+}
+
+
+function attachEvaluation(tokens: PgnToken[], evaluation: PgnEvaluation | undefined): void {
+  if (!evaluation) return;
+  const last = lastMoveToken(tokens);
+  if (last && !last.evaluation) last.evaluation = evaluation;
 }
 
 
@@ -269,11 +290,14 @@ function pushCodeTokens(code: string, tokens: PgnToken[]): void {
     
     const nags = token.match(NAG_RE);
     const named = token.replace(NAG_RE, '').replace(MOVE_NUMBER_RE, '').trim();
-    const nagGlyph = nags ? NAG_GLYPHS[Number(nags[0].slice(1))] : undefined;
+    const nagId = nags ? Number(nags[0].slice(1)) : undefined;
+    const nagGlyph = nagId === undefined ? undefined : NAG_GLYPHS[nagId];
+    const nagEval = nagId === undefined ? undefined : nagToEvaluation(nagId);
     
     
     if (!named) {
       attachGlyph(tokens, nagGlyph);
+      attachEvaluation(tokens, nagEval);
       continue;
     }
     
@@ -287,7 +311,12 @@ function pushCodeTokens(code: string, tokens: PgnToken[]): void {
       continue;
     }
     const glyph = suffix ?? nagGlyph;
-    tokens.push({ kind: 'move', san, ...(glyph ? { glyph } : {}) });
+    tokens.push({
+      kind: 'move',
+      san,
+      ...(glyph ? { glyph } : {}),
+      ...(nagEval ? { evaluation: nagEval } : {}),
+    });
   }
 }
 
@@ -433,6 +462,7 @@ function parseSequence(
       ...(pendingBefore ? { beforeComment: pendingBefore } : {}),
       ...(pendingMarkup ? { beforeMarkup: pendingMarkup } : {}),
       ...(token.glyph ? { glyph: token.glyph } : {}),
+      ...(token.evaluation ? { evaluation: token.evaluation } : {}),
     });
     pendingBefore = '';
     pendingMarkup = undefined;
@@ -512,7 +542,9 @@ export function treeFromPgnNodes(startFen: string, nodes: readonly PgnMove[]): M
         ...(move.beforeMarkup ? { beforeMarkup: move.beforeMarkup } : {}),
         
         
+        
         ...(move.glyph ? { glyph: move.glyph } : {}),
+        ...(move.evaluation ? { evaluation: move.evaluation } : {}),
       });
       tree = added.tree;
       for (const variation of move.variations) appendSequence(currentParent, variation);
@@ -590,7 +622,9 @@ export function treeToPgn(tree: MoveTree): string {
     if (token.kind === 'move') {
       
       
-      const move = `${token.san}${token.glyph ?? ''}`;
+      const glyph = `${token.san}${token.glyph ?? ''}`;
+      
+      const move = token.evaluation ? `${glyph} $${evaluationToNag(token.evaluation)}` : glyph;
       
       
       const markup = tree.nodes.get(token.nodeId)?.markup;

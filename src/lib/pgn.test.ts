@@ -603,6 +603,89 @@ describe('PGN: разметка позиции ([%cal]/[%csl])', () => {
   });
 });
 
+describe('PGN: оценка позиции ([%cal]-соседи, NAG 10…19)', () => {
+  it('оценка из NAG становится знаком у хода: `$15` — «у чёрных чуть лучше»', () => {
+    
+    const pgn = parsed('1. e4 $14 e5 $15 2. Nf3 $11');
+
+    
+    expect(pgn.nodes.map((move) => [move.san, move.evaluation ?? null])).toEqual([
+      ['e4', '⩲'],
+      ['e5', '⩱'],
+      ['Nf3', null],
+    ]);
+  });
+
+  it('оценка читается и приклеенной к ходу, и отдельным токеном', () => {
+    
+    const pgn = parsed('1. e4$16 e5 $17');
+
+    
+    expect(pgn.nodes.map((move) => [move.san, move.evaluation ?? null])).toEqual([
+      ['e4', '±'],
+      ['e5', '∓'],
+    ]);
+  });
+
+  it('вторая оценка у хода первую не переписывает', () => {
+    
+    const pgn = parsed('1. e4?! $15 e5');
+
+    
+    expect(pgn.nodes[0]?.glyph).toBe('?!');
+    expect(pgn.nodes[0]?.evaluation).toBe('⩱');
+  });
+
+  it('оценка едет в дерево и печатается обратно своим NAG', () => {
+    
+    const pgn = parsed('1. e4 $14 e5 (1... c5 $17 2. Nf3) 2. Nf3');
+
+    
+    const tree = treeFromPgnNodes(pgn.startFen, pgn.nodes);
+    const first = tree.nodes.get(tree.nodes.get(ROOT_NODE_ID)?.children[0] ?? '');
+    const text = treeToPgn(tree);
+
+    
+    expect(first?.evaluation).toBe('⩲');
+    expect(text).toContain('e4 $14');
+    expect(text).toContain('c5 $17');
+  });
+
+  it('оценка после комментария остаётся у того же хода, а после скобки не достаётся никому', () => {
+    
+    const pgn = parsed('1. e4 { обычный ход } $14 e5 (1... c5) $19 2. Nf3');
+
+    
+    expect(pgn.nodes.map((move) => [move.san, move.evaluation ?? null])).toEqual([
+      ['e4', '⩲'],
+      ['e5', null],
+      ['Nf3', null],
+    ]);
+  });
+
+  it('повтор оценки первую не переписывает, а оценка без хода никому не достаётся', () => {
+    
+    const pgn = parsed('$15 1. e4 $14 $17 e5');
+
+    
+    expect(pgn.nodes[0]?.evaluation).toBe('⩲');
+    expect(pgn.nodes[1]?.evaluation).toBeUndefined();
+  });
+
+  it('знак оценки доезжает и до токенов вариации', () => {
+    
+    const pgn = parsed('1. e4 e5 (1... c5 $16 2. Nf3) 2. Nf3');
+
+    
+    const moves = variationTokens(pgn.nodes[1]?.variations ?? [], 'v1').filter(
+      (token) => token.kind === 'move',
+    );
+
+    
+    expect(moves[0]).toEqual(expect.objectContaining({ san: 'c5', evaluation: '±' }));
+  });
+});
+
 describe('PGN: чистка аннотаций', () => {
   it('комментарии и аннотации убираются, ходы остаются', () => {
     

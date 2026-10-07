@@ -50,6 +50,16 @@
       "dark": "Тём"
     }
   },
+  "evaluation": {
+    "equal": "равная позиция",
+    "unclear": "неясная позиция",
+    "whiteSlight": "у белых чуть лучше",
+    "blackSlight": "у чёрных чуть лучше",
+    "whiteModerate": "у белых лучше",
+    "blackModerate": "у чёрных лучше",
+    "whiteDecisive": "у белых решающее преимущество",
+    "blackDecisive": "у чёрных решающее преимущество"
+  },
   "quality": {
     "best": "лучший ход",
     "excellent": "отличный ход",

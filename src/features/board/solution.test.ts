@@ -624,7 +624,7 @@ describe('Узел дерева по id', () => {
 describe('Разметка PGN в префиксе партии', () => {
   it('разметка ходов до задачи остаётся при них: префикс её не теряет', () => {
     
-    const pgn = '1. e4 { [%cal Ge2e4] } e5 2. Nf3 Nc6 3. Bb5 a6';
+    const pgn = '1. e4?! $14 { [%cal Ge2e4] } e5?? 2. Nf3 Nc6 3. Bb5 a6';
     const taskFen = fenAfter(
       fenAfter(fenAfter(fenAfter(DEFAULT_POSITION, 'e2e4'), 'e7e5'), 'g1f3'),
       'b8c6',
@@ -637,7 +637,12 @@ describe('Разметка PGN в префиксе партии', () => {
     expect(line.prefix?.moves[0]?.markup?.arrows).toEqual([
       { from: 'e2', to: 'e4', color: 'green' },
     ]);
+    expect(line.prefix?.moves[0]?.glyph).toBe('?!');
+    expect(line.prefix?.moves[0]?.evaluation).toBe('⩲');
     expect(lineNotes(line).get('e2e4')?.markup?.arrows).toHaveLength(1);
+    expect(lineNotes(line).get('e2e4')?.glyph).toBe('?!');
+    expect(lineNotes(line).get('e2e4')?.evaluation).toBe('⩲');
+    expect(lineNotes(line).get('e7e5')?.glyph).toBe('??');
     
     expect(line.prefix?.moves[1]?.markup).toBeUndefined();
   });
@@ -662,6 +667,35 @@ describe('Разметка PGN в линии решения', () => {
     ).toEqual(['!', null]);
   });
 
+  it('оценка позиции едет в узел, в просмотр каталога и в показ решения', () => {
+    
+    const line = lineOf(solutionFromPgn('1. e4 $14 e5 $15 2. Nf3 $16'));
+
+    
+    expect(nodesOf(line.tree).map((node) => node.evaluation ?? null)).toEqual(['⩲', '±']);
+    
+    expect(nodesOf(viewTreeFromSolution(line)).map((node) => node.evaluation ?? null)).toEqual([
+      '⩲',
+      '⩱',
+      '±',
+    ]);
+    
+    expect(
+      nodesOf(lineOf(viewTreeFromPgn('1. e4 $14 e5 $15')).tree).map(
+        (node) => node.evaluation ?? null,
+      ),
+    ).toEqual(['⩲', '⩱']);
+    
+    const notes = lineNotes(line);
+    expect(notes.get('e2e4')?.evaluation).toBe('⩲');
+    
+    const rated = lineOf(solutionFromPgn('1. e4?! $14 e5 2. Nf3?? $16'));
+    expect(lineNotes(rated).get('e2e4')?.glyph).toBe('?!');
+    expect(lineNotes(rated).get('g1f3')?.glyph).toBe('??');
+    expect(notes.get('e7e5')?.evaluation).toBe('⩱');
+    expect(notes.get('g1f3')?.evaluation).toBe('±');
+  });
+
   it('значок ответа соперника список тоже печатает', () => {
     
     const line = lineOf(solutionFromPgn('1. e4 e5 $6 2. Nf3'));
@@ -675,6 +709,17 @@ describe('Разметка PGN в линии решения', () => {
       ['e5', '?!'],
       ['Nf3', null],
     ]);
+    
+    const rated = lineOf(solutionFromPgn('1. e4 e5 $15 2. Nf3'));
+    expect(nodesOf(viewTreeFromSolution(rated)).map((node) => node.evaluation ?? null)).toEqual([
+      null,
+      '⩱',
+      null,
+    ]);
+    
+    expect(lineNotes(rated).get('e7e5')?.evaluation).toBe('⩱');
+    const marked = lineOf(solutionFromPgn('1. e4 e5?? 2. Nf3'));
+    expect(lineNotes(marked).get('e7e5')?.glyph).toBe('??');
   });
 
   it('разметка хода едет в узел решения и в дерево показа', () => {

@@ -284,6 +284,25 @@ it('значок качества из PGN стоит вплотную к ход
   expect(screen.getByRole('button', { name: 'Nc6' })).toBeInTheDocument();
 });
 
+it('оценка позиции из PGN стоит знаком рядом с ходом', () => {
+  
+  const tokens: MoveListToken[] = [
+    { kind: 'number', text: '13.' },
+    { kind: 'move', nodeId: 'n-bd2', san: 'Bd2', ply: 25, depth: 0 },
+    { kind: 'move', nodeId: 'n-qa6', san: 'Qa6', ply: 26, depth: 0, evaluation: '⩱' },
+  ];
+
+  
+  renderList(tokens);
+
+  
+  const row = screen.getByRole('button', { name: /Qa6/ });
+  expect(row).toHaveTextContent('⩱');
+  expect(row).toHaveAccessibleName(expect.stringContaining(STR.evaluation.blackSlight));
+  
+  expect(screen.getByRole('button', { name: 'Bd2' })).not.toHaveTextContent('⩱');
+});
+
 describe('Список ходов: одно меню и делегирование', () => {
   beforeEach(() => {
     menu.mounts = 0;

@@ -1,3 +1,4 @@
+import type { PgnEvaluation } from './pgn-eval.ts';
 import type { PgnMarkup } from './pgn-markup.ts';
 
 
@@ -28,6 +29,8 @@ export interface MoveNode {
   markup?: PgnMarkup;
   
   beforeMarkup?: PgnMarkup;
+  
+  evaluation?: PgnEvaluation;
 }
 
 export interface MoveTree {
@@ -56,6 +59,8 @@ export interface PlayedMoveData {
   markup?: PgnMarkup;
   
   beforeMarkup?: PgnMarkup;
+  
+  evaluation?: PgnEvaluation;
 }
 
 
@@ -100,6 +105,7 @@ export function appendMove(
     ...(move.glyph ? { glyph: move.glyph } : {}),
     ...(move.markup ? { markup: move.markup } : {}),
     ...(move.beforeMarkup ? { beforeMarkup: move.beforeMarkup } : {}),
+    ...(move.evaluation ? { evaluation: move.evaluation } : {}),
   };
   const nodes = new Map(tree.nodes);
   nodes.set(nodeId, node);
@@ -276,6 +282,8 @@ export type MoveListToken =
       uci?: string;
       
       glyph?: string;
+      
+      evaluation?: PgnEvaluation;
     }
   
   | {
@@ -375,6 +383,7 @@ function emitLine(
       ply: node.ply,
       depth,
       ...(node.glyph ? { glyph: node.glyph } : {}),
+      ...(node.evaluation ? { evaluation: node.evaluation } : {}),
     });
     
     if (node.comment) {
