@@ -12,6 +12,7 @@ import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { useCourseChapter } from '@/features/catalog/use-course-chapter';
 import { VideoBlock } from '@/features/video/video-block';
 import { videoSourceOf } from '@/features/video/video-source';
+import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
@@ -31,8 +32,11 @@ function repNote(view: ChapterView) {
   }
   if (!view.repSent) return null;
   return (
-    <p role="status" className="text-[13px] text-good-text">
-      {STR.courseReview.resultSent}
+    <p
+      role="status"
+      className={cn('text-[13px]', view.repCounted ? 'text-good-text' : 'text-ink-2')}
+    >
+      {view.repCounted ? STR.courseReview.resultSent : STR.courseReview.resultNotCounted}
     </p>
   );
 }

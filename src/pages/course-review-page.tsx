@@ -167,8 +167,14 @@ function CourseReviewBody() {
           {STR.courseReview.resultError}
         </p>
       ) : view.repSent ? (
-        <p role="status" className="text-sm text-good-text">
-          {STR.courseReview.resultSent}
+        
+        
+        
+        <p
+          role="status"
+          className={cn('text-sm', view.repCounted ? 'text-good-text' : 'text-ink-2')}
+        >
+          {view.repCounted ? STR.courseReview.resultSent : STR.courseReview.resultNotCounted}
         </p>
       ) : null}
 

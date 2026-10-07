@@ -37,5 +37,7 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
     recordRep: reps.recordRep,
     repSent: reps.repSent,
     repError: reps.repError,
+    
+    repCounted: reps.repCounted,
   };
 }

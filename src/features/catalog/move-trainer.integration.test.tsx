@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import type { CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
+import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { currentMove } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
@@ -132,6 +132,46 @@ function mockRequiredAttempts(count: number) {
 }
 
 
+function watchAttempts() {
+  const bodies: unknown[] = [];
+  server.use(
+    http.post(
+      `/api/v1/catalog/courses/${FIXTURE.page.id}/variations/${FIXTURE.variation.id}/attempts`,
+      async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({
+          variationId: FIXTURE.variation.id,
+          status: 'LEARNING',
+          trainedCount: 1,
+          independentSolves: 1,
+        });
+      },
+    ),
+  );
+  return bodies;
+}
+
+
+function mockRepIgnored() {
+  const before = FIXTURE.page.progress.variations.find(
+    (item) => item.variationId === FIXTURE.variation.id,
+  );
+  const unchanged: VariationProgress = before ?? {
+    variationId: FIXTURE.variation.id,
+    status: 'LEARNING',
+    trainedCount: 0,
+    independentSolves: 0,
+    failures: 0,
+  };
+  server.use(
+    http.post(
+      `/api/v1/catalog/courses/${FIXTURE.page.id}/variations/${FIXTURE.variation.id}/attempts`,
+      () => HttpResponse.json(unchanged),
+    ),
+  );
+}
+
+
 async function startTrainer() {
   await renderApp(courseLineHref(FIXTURE.page.id, FIXTURE.chapter.id, FIXTURE.variation.id));
   await screen.findByRole('heading', { name: FIXTURE.variation.title });
@@ -247,6 +287,36 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     expect(requests.seen).not.toContain(`/catalog/courses/${FIXTURE.page.id}`);
     requests.stop();
+  });
+
+  it('проход линии без ошибок уходит на сервер: повтор засчитан', async () => {
+    
+    const bodies = watchAttempts();
+
+    
+    await startTrainer();
+    playUci(FIXTURE.keyMove.uci);
+    await screen.findByText(STR.trainer.doneTitle);
+
+    
+    await waitFor(() => expect(bodies).toEqual([{ correct: true }]));
+    
+    expect(await screen.findByText(STR.courseReview.resultSent)).toBeInTheDocument();
+  });
+
+  it('если сервер проход не зачёл, об этом говорят словами', async () => {
+    
+    
+    mockRepIgnored();
+
+    
+    await startTrainer();
+    playUci(FIXTURE.keyMove.uci);
+    await screen.findByText(STR.trainer.doneTitle);
+
+    
+    expect(await screen.findByText(STR.courseReview.resultNotCounted)).toBeInTheDocument();
+    expect(screen.queryByText(STR.courseReview.resultSent)).toBeNull();
   });
 
   it('в панели линии видны повторы, а настроек курса в ней нет', async () => {

@@ -66,5 +66,7 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     recordRep: reps.recordRep,
     repSent: reps.repSent,
     repError: reps.repError,
+    
+    repCounted: reps.repCounted,
   };
 }
