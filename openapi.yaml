@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Strong Moves API
+  title: ChessPlatform API
   version: 0.1.0
-  description: Strong Moves MVP backend
+  description: Chess training platform MVP backend
 servers:
   - url: /api/v1
 tags:
@@ -422,6 +422,42 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/PositionResponse' } }
+  /admin/positions/batch-delete:
+    post:
+      tags: [Admin]
+      summary: Delete many positions at once
+      operationId: batchDeletePositions
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchDeleteRequest' }
+            example: {"ids": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+      responses:
+        '200':
+          description: Count of positions actually deleted (missing ids are skipped, not an error)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BatchDeleteResult' }
+  /admin/positions/batch-publish:
+    post:
+      tags: [Admin]
+      summary: Publish many draft positions at once
+      operationId: batchPublishPositions
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchPublishRequest' }
+            example: {"ids": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+      responses:
+        '200':
+          description: Count of positions actually published (missing ids or ids with no themeId are skipped, not an error)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BatchPublishResult' }
   /admin/positions/topics:
     get:
       tags: [Admin]
@@ -501,6 +537,24 @@ paths:
                   value: {"id":"11111111-1111-4111-8111-111111111111","kind":"video","title":"Разбор вилки","url":"/api/v1/media/11111111-1111-4111-8111-111111111111","originalFilename":"intro.mp4","contentType":"video/mp4","sizeBytes":420000,"durationSeconds":420}
                 image:
                   value: {"id":"22222222-2222-4222-8222-222222222222","kind":"image","title":"cover","url":"/api/v1/media/22222222-2222-4222-8222-222222222222","originalFilename":"cover.jpg","contentType":"image/jpeg","sizeBytes":12000}
+  /admin/media/batch-delete:
+    post:
+      tags: [Admin]
+      summary: Delete many media assets at once (plain S3 video/image, or Cloud Video rows)
+      operationId: batchDeleteMedia
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchDeleteRequest' }
+            example: {"ids": ["11111111-1111-4111-8111-111111111111"]}
+      responses:
+        '200':
+          description: Count of media assets actually deleted (missing ids are skipped, not an error)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BatchDeleteResult' }
   /admin/media/{id}:
     get:
       tags: [Admin]
@@ -572,6 +626,19 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/VideoResponse' }
+  /admin/videos/{id}:
+    delete:
+      tags: [Admin]
+      summary: Delete a registered video (and its S3 object, if any)
+      operationId: deleteVideo
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Deleted }
   /admin/videos/upload-url:
     post:
       tags: [Admin]
@@ -640,7 +707,7 @@ paths:
       tags: [Attempts]
       operationId: recordAttempt
       summary: Submit one solved position. No session required.
-      description: Play locally against the position solution, then post the result. First independent SOLVED of a daily-plan position enters LEARNING (+7d). Errors go to DUE. Drills never enter SRS. A retry before nextReviewAt is allowed (200) and writes history, but does not move reviewStatus/nextReviewAt until playNow. Returns the updated daily plan.
+      description: Play locally against the position solution, then post the result. First independent SOLVED of a daily-plan position enters SCHEDULED (+7d). Errors go to SCHEDULED (+2d). Drills never enter SRS. A retry before nextReviewAt is allowed (200) and writes history, but does not move nextReviewAt/reviewStatus until it's READY again. Returns the updated daily plan.
       security: [{ cookieAuth: [] }]
       parameters:
         - name: date
@@ -695,12 +762,15 @@ paths:
             type: string
             default: ALL
             enum:
-              [ALL, DUE, LEARNING, PLAY_NOW, ERRORS, WITH_HELP, MASTERED, FAVORITES, HISTORY]
+              [ALL, READY, SCHEDULED, QUEUE, MASTERED, FAVORITES, REVIEW, ERRORS, WITH_HELP, HISTORY]
             description: >
               ALL (default) = unique play cards plus daily-plan SRS cards (even if never logged).
               Order is first seen; later POST /attempts do not move a card to the top.
-              HISTORY = same as ALL. Early DUE/LEARNING submits are allowed; SRS stays until playNow.
-              DUE / LEARNING / ERRORS / PLAY_NOW / MASTERED = repetition queues (daily plan only).
+              HISTORY = same as ALL. Early READY/SCHEDULED submits are allowed; SRS stays until READY.
+              Only 3 review statuses exist: READY (solve now), SCHEDULED (still in the ladder, not due
+              yet) and MASTERED. QUEUE = READY ∪ SCHEDULED (daily plan only — "к повторению").
+              REVIEW = QUEUE ∪ MASTERED ∪ FAVORITES (daily plan, any stage, plus favorites — "все").
+              ERRORS / WITH_HELP = daily plan only, by failures/hintsUsed count (any status).
         - name: kind
           in: query
           required: false
@@ -723,7 +793,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ReviewPage' }
               example:
-                {"page": 1, "pageSize": 20, "total": 1, "items": [{"positionId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "reviewStatus": "DUE", "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", "sideToMove": "w", "topic": "back-rank", "questionTitle": "Back rank", "editorialRating": 1400, "nextReviewAt": "2026-09-04T10:00:00Z", "savedByUser": false}]}
+                {"page": 1, "pageSize": 20, "total": 1, "items": [{"positionId": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "reviewStatus": "SCHEDULED", "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", "sideToMove": "w", "topic": "back-rank", "questionTitle": "Back rank", "editorialRating": 1400, "nextReviewAt": "2026-09-04T10:00:00Z", "savedByUser": false}]}
   /review/due:
     get:
       tags: [Review]
@@ -836,6 +906,17 @@ paths:
         - name: pageSize
           in: query
           schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
+        - name: premium
+          in: query
+          schema: { type: boolean }
+          description: Filter by premium/free. Omit for both (still capped to free-tier visibility by your plan).
+        - name: kind
+          in: query
+          schema: { type: string, enum: [OPENING, TACTICS, ENDGAME, STRATEGY, MIXED] }
+        - name: inProgress
+          in: query
+          schema: { type: boolean }
+          description: "true = touched at least one variation (incl. fully learned); false = never started. Omit for no filter."
       responses:
         '200':
           description: Paginated course cards visible on current tier
@@ -850,7 +931,7 @@ paths:
                   - id: 11111111-1111-4111-8111-111111111111
                     title: "Тактика: вилки и связки"
                     description: "MoveTrainer-курс. Каждая вариация — позиция, где ты играешь ключевой ход."
-                    authorName: Strong Moves
+                    authorName: Chess Platform
                     kind: TACTICS
                     color: BOTH
                     language: ru
@@ -894,7 +975,7 @@ paths:
                 id: 44444444-4444-4444-8444-444444444444
                 title: "Итальянская партия: белыми"
                 description: "Репертуар белыми. MoveTrainer спрашивает твои ходы, ответы чёрных показываются сами."
-                authorName: Strong Moves
+                authorName: Chess Platform
                 kind: OPENING
                 color: WHITE
                 language: ru
@@ -1020,6 +1101,124 @@ paths:
                     status: LEARNING
                     trainedCount: 1
                     lastTrainedAt: "2026-09-04T12:00:00Z"
+  /catalog/courses/{id}/review:
+    get:
+      tags: [Catalog]
+      operationId: listCourseReview
+      summary: >
+        This course's own repetition queue only — LEARNING lines first, then READY-to-repeat.
+        Fully isolated from GET /review (the daily-plan SRS); nothing here ever touches that queue.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 50 }
+      responses:
+        '200':
+          description: Paginated course review queue
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseReviewPage' }
+  /catalog/courses/{id}/variations/{variationId}/attempts:
+    post:
+      tags: [Catalog]
+      operationId: recordCourseVariationAttempt
+      summary: >
+        Result of one self-test rep — not the first, assisted pass (that's POST .../learn).
+        The first requiredAttempts (per-user course setting, GET/PUT .../settings) correct reps
+        in a row, with no dates, graduate the line into a date ladder shaped like the main review's.
+        A miss resets that streak to 0. An attempt submitted before nextReviewAt is a no-op.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: variationId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CourseVariationAttemptRequest' }
+            example: { "correct": true }
+      responses:
+        '200':
+          description: Updated progress for this variation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VariationProgress' }
+  /catalog/courses/{id}/settings:
+    get:
+      tags: [Catalog]
+      operationId: getCourseSettings
+      summary: Self-service, per learner — how many consecutive correct self-tests graduate a line.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Current setting (default 2)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserCourseSettings' }
+    put:
+      tags: [Catalog]
+      operationId: upsertCourseSettings
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserCourseSettings' }
+            example: { "requiredAttempts": 2 }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserCourseSettings' }
+  /admin/courses/kinds:
+    get:
+      tags: [Admin]
+      operationId: listCourseKinds
+      summary: All possible Course.kind values, for an admin dropdown
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: "[OPENING, TACTICS, ENDGAME, STRATEGY, MIXED]"
+          content:
+            application/json:
+              schema: { type: array, items: { type: string } }
+  /admin/courses/colors:
+    get:
+      tags: [Admin]
+      operationId: listCourseColors
+      summary: All possible Course.color values, for an admin dropdown
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: "[WHITE, BLACK, BOTH]"
+          content:
+            application/json:
+              schema: { type: array, items: { type: string } }
   /admin/courses:
     get:
       tags: [Admin]
@@ -1049,7 +1248,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/CourseRequest' }
             example:
-              {"id": "11111111-1111-4111-8111-111111111111", "title": "Тактика: вилки и связки", "description": "MoveTrainer-курс", "authorName": "Strong Moves", "kind": "TACTICS", "color": "BOTH", "language": "ru", "premium": false, "videoId": null, "status": "PUBLISHED"}
+              {"id": "11111111-1111-4111-8111-111111111111", "title": "Тактика: вилки и связки", "description": "MoveTrainer-курс", "authorName": "Chess Platform", "kind": "TACTICS", "color": "BOTH", "language": "ru", "premium": false, "videoId": null, "status": "PUBLISHED"}
       responses:
         '200':
           description: Saved course. Omitting pgn and chapters keeps the existing tree.
@@ -1279,7 +1478,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/IdeaResponse' }
               example:
-                {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "body": "В итальянской f7 — самая слабая точка.", "authorName": "Strong Moves", "pgn": "1. Bc5 Ng5", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "status": "PUBLISHED"}
+                {"id": "06060606-0606-4606-8606-060606060606", "date": "2026-09-04", "title": "Идея дня — слабость f7", "body": "В итальянской f7 — самая слабая точка.", "authorName": "Chess Platform", "pgn": "1. Bc5 Ng5", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", "status": "PUBLISHED"}
   /catalog/ideas:
     get:
       tags: [Catalog]
@@ -1326,6 +1525,24 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '204': { description: Deleted }
+  /admin/ideas/batch-delete:
+    post:
+      tags: [Admin]
+      summary: Delete many ideas of the day at once
+      operationId: batchDeleteIdeas
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchDeleteRequest' }
+            example: {"ids": ["06060606-0606-4606-8606-060606060606"]}
+      responses:
+        '200':
+          description: Count of ideas actually deleted (missing ids are skipped, not an error)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BatchDeleteResult' }
   /catalog/master-games:
     get:
       tags: [Catalog]
@@ -1390,6 +1607,24 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '204': { description: Deleted }
+  /admin/master-games/batch-delete:
+    post:
+      tags: [Admin]
+      summary: Delete many master games at once
+      operationId: batchDeleteMasterGames
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchDeleteRequest' }
+            example: {"ids": ["07070707-0707-4707-8707-070707070707"]}
+      responses:
+        '200':
+          description: Count of games actually deleted (missing ids are skipped, not an error)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BatchDeleteResult' }
   /billing/trial:
     post:
       tags: [Billing]
@@ -2331,7 +2566,7 @@ components:
         {"nodeId": "n1", "score": 1.0}
     PositionRequest:
       type: object
-      required: [pgn, themeId, topic, questionTitle]
+      required: [pgn, themeId, topic, editorialRating, questionTitle]
       properties:
         pgn: { type: string, description: "Required. May start with a FEN tag. Fen/sideToMove are derived if omitted." }
         fen: { type: string, description: Start FEN when PGN has no FEN tag }
@@ -2341,17 +2576,14 @@ components:
         tags:
           type: array
           items: { type: string }
-        editorialRating: { type: integer, nullable: true, description: "Explicit seed rating. Omit and send bundle instead — one or the other is required." }
-        bundle: { type: string, nullable: true, enum: [A, B, C, D], description: "Rating band code (GET /admin/plans/groups). Server derives editorialRating as the band midpoint and starts ratingDeviation lower than a brand-new position's 350 — as if it already had some games behind it. Not stored; used once on create/update." }
-        difficulty: { type: integer }
+        editorialRating: { type: integer }
         questionTitle: { type: string }
         questionDescription: { type: string, nullable: true }
-        keyIdea: { type: string, nullable: true }
-        explanation: { type: string, nullable: true }
+        movesToSolve: { type: integer, nullable: true, description: Number of moves needed to solve }
         videoId: { type: string, format: uuid, nullable: true }
         themeId: { type: string, format: uuid }
       example:
-        {"pgn": "1. e4 e5 2. Nf3", "themeId": "11111111-1111-4111-8111-111111111111", "topic": "вилка", "tags": ["tactics", "fork"], "bundle": "B", "difficulty": 2, "questionTitle": "Конская вилка", "questionDescription": "Найди вилку.", "keyIdea": "Конь бьёт две цели.", "explanation": "Nxf7 — шах и нападение на ферзя."}
+        {"pgn": "1. e4 e5 2. Nf3", "themeId": "11111111-1111-4111-8111-111111111111", "topic": "вилка", "tags": ["tactics", "fork"], "editorialRating": 1400, "questionTitle": "Конская вилка", "questionDescription": "Найди вилку."}
     PositionResponse:
       type: object
       required: [id, pgn, fen, sideToMove, topic, editorialRating, questionTitle, status]
@@ -2371,17 +2603,49 @@ components:
         ratingDeviation: { type: number, description: Puzzle Glicko RD. New content starts at 350. }
         ratingVolatility: { type: number, description: Puzzle Glicko σ. Starts at 0.06. }
         ratedGames: { type: integer, description: How many rated attempts have updated this puzzle. }
-        difficulty: { type: integer }
         questionTitle: { type: string }
         questionDescription: { type: string, nullable: true }
-        keyIdea: { type: string, nullable: true }
-        explanation: { type: string, nullable: true }
+        movesToSolve: { type: integer, nullable: true, description: Number of moves needed to solve }
         videoId: { type: string, format: uuid, nullable: true }
         video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         status: { type: string }
         version: { type: integer }
       example:
         {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+    BatchDeleteRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          items: { type: string, format: uuid }
+          minItems: 1
+      example:
+        {"ids": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+    BatchDeleteResult:
+      type: object
+      required: [deletedCount]
+      properties:
+        deletedCount: { type: integer, description: "Ids that did not exist are skipped, not an error." }
+      example:
+        {"deletedCount": 2}
+    BatchPublishRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          items: { type: string, format: uuid }
+          minItems: 1
+      example:
+        {"ids": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+    BatchPublishResult:
+      type: object
+      required: [publishedCount]
+      properties:
+        publishedCount: { type: integer, description: "Ids that do not exist or have no themeId are skipped, not an error." }
+      example:
+        {"publishedCount": 2}
     UploadUrlRequest:
       type: object
       required: [storageKey, contentType]
@@ -2568,21 +2832,19 @@ components:
           items: { type: string, format: uuid }
     ReviewItem:
       type: object
-      required: [reviewStatus, playNow]
+      required: []
       description: >
         Review card. SRS filters always have positionId. HISTORY drill rows have
-        drillItemId instead. Status = reviewStatus (DUE/LEARNING/MASTERED/NONE) + playNow
-        (ready when nextReviewAt ≤ now for daily-plan DUE/LEARNING). Has fen + boardSvg.
+        drillItemId instead. reviewStatus is one of READY (solve now) / SCHEDULED
+        (still in the ladder, not due yet) / MASTERED — absent for drills and any
+        other row not tracked in the daily-plan SRS (e.g. a bare favorite). Has fen + boardSvg.
       properties:
         positionId: { type: string, format: uuid, nullable: true }
         timesSeen: { type: integer }
         independentSolves: { type: integer }
         failures: { type: integer }
         hintsUsed: { type: integer }
-        reviewStatus: { type: string, enum: [NONE, DUE, LEARNING, MASTERED] }
-        playNow:
-          type: boolean
-          description: True when daily-plan DUE/LEARNING and nextReviewAt ≤ now. False for drills and other non-SRS history rows.
+        reviewStatus: { type: string, enum: [READY, SCHEDULED, MASTERED], nullable: true }
         nextReviewAt: { type: string, format: date-time, nullable: true }
         masteredAt: { type: string, format: date-time, nullable: true }
         savedByUser: { type: boolean }
@@ -2599,7 +2861,6 @@ components:
         questionTitle: { type: string }
         editorialRating: { type: integer }
         themeId: { type: string, format: uuid, nullable: true }
-        difficulty: { type: integer }
         tags:
           type: array
           items: { type: string }
@@ -2620,12 +2881,11 @@ components:
         score: { type: number, format: double, nullable: true }
     LearningQueueItem:
       type: object
-      required: [positionId, reviewStatus, playNow]
-      description: Cached snapshot of a position still in the review queue (DUE or LEARNING)
+      required: [positionId, reviewStatus]
+      description: Cached snapshot of a position still in the review queue (READY or SCHEDULED)
       properties:
         positionId: { type: string, format: uuid }
-        reviewStatus: { type: string, enum: [DUE, LEARNING] }
-        playNow: { type: boolean }
+        reviewStatus: { type: string, enum: [READY, SCHEDULED] }
         nextReviewAt: { type: string, format: date-time, nullable: true }
         failures: { type: integer }
         independentSolves: { type: integer }
@@ -2633,7 +2893,7 @@ components:
     ReviewPage:
       type: object
       required:
-        [items, page, pageSize, total, duePlayNowCount, learningPlayNowCount, dueCount, learningCount]
+        [items, page, pageSize, total, readyCount, scheduledCount]
       properties:
         items:
           type: array
@@ -2641,10 +2901,8 @@ components:
         page: { type: integer }
         pageSize: { type: integer }
         total: { type: integer }
-        duePlayNowCount: { type: integer, description: DUE + playNow }
-        learningPlayNowCount: { type: integer, description: LEARNING + playNow }
-        dueCount: { type: integer, description: All DUE (play now + waiting) }
-        learningCount: { type: integer, description: All LEARNING (play now + waiting) }
+        readyCount: { type: integer, description: "reviewStatus = READY (solve now)" }
+        scheduledCount: { type: integer, description: "reviewStatus = SCHEDULED (still in the ladder, not due yet)" }
     ChallengeSet:
       type: object
       required: [puzzles, date]
@@ -2689,7 +2947,7 @@ components:
       required: [id, title, pgn]
       properties:
         id: { type: string, format: uuid }
-        title: { type: string, description: "Line name. May carry the line caption after a ' | ' separator (\"Fork on f7 | 1. Nd6+ …\"): the client shows the part before the bar as the heading and the part after it as the PGN caption." }
+        title: { type: string }
         pgn: { type: string, description: Required. May start with a FEN tag. }
         fen: { type: string, description: Derived from PGN when omitted }
         sideToMove: { type: string }
@@ -2738,6 +2996,7 @@ components:
         variationCount: { type: integer }
         progressPercent: { type: integer }
         status: { type: string }
+        dueCount: { type: integer, description: Lines LEARNING or READY to repeat in this course right now }
     CourseCardPage:
       type: object
       required: [items, page, pageSize, total]
@@ -2777,13 +3036,17 @@ components:
         coverUrl: { type: string, nullable: true }
     CourseLinesRequest:
       type: object
-      required: [pgn]
+      description: "Exactly one of pgn / pgns. pgns takes precedence if both are sent."
       properties:
-        pgn: { type: string }
+        pgn: { type: string, nullable: true, description: "One dump, split into lines by heuristics — see split." }
         split:
           type: boolean
           default: true
-          description: "true = one variation per game (Event is not a new chapter); false = whole dump as one line"
+          description: "With pgn only: true = one variation per game (Event is not a new chapter); false = whole dump as one line. Ignored with pgns."
+        pgns:
+          type: array
+          items: { type: string }
+          description: "Each entry is already one separate PGN line — no splitting heuristics, one CourseVariation per entry, in order."
     CourseVariationUpdateRequest:
       type: object
       properties:
@@ -2794,11 +3057,17 @@ components:
     VariationProgress:
       type: object
       required: [variationId, status]
+      description: >
+        status is LEARNING (still doing the K date-free self-tests), READY (in the date
+        ladder, due now), SCHEDULED (in the ladder, not due yet) or MASTERED.
       properties:
         variationId: { type: string, format: uuid }
-        status: { type: string }
+        status: { type: string, enum: [LEARNING, READY, SCHEDULED, MASTERED] }
         trainedCount: { type: integer }
         lastTrainedAt: { type: string, format: date-time, nullable: true }
+        nextReviewAt: { type: string, format: date-time, nullable: true }
+        failures: { type: integer }
+        independentSolves: { type: integer, description: "Ladder step, once past the K self-tests" }
     CourseProgress:
       type: object
       required: [courseId, learned, total, percent]
@@ -2806,11 +3075,37 @@ components:
         courseId: { type: string, format: uuid }
         learned: { type: integer }
         total: { type: integer }
-        due: { type: integer }
+        due: { type: integer, description: Lines LEARNING or READY to repeat right now }
         percent: { type: integer }
         variations:
           type: array
           items: { $ref: '#/components/schemas/VariationProgress' }
+    CourseVariationAttemptRequest:
+      type: object
+      required: [correct]
+      properties:
+        correct: { type: boolean }
+    UserCourseSettings:
+      type: object
+      required: [requiredAttempts]
+      properties:
+        requiredAttempts: { type: integer, minimum: 1, maximum: 3, description: Consecutive correct self-tests (no dates) before a line enters the repeat ladder }
+    CourseReviewItem:
+      type: object
+      required: [variation, progress]
+      properties:
+        variation: { $ref: '#/components/schemas/CourseVariation' }
+        progress: { $ref: '#/components/schemas/VariationProgress' }
+    CourseReviewPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CourseReviewItem' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
     CoursePage:
       type: object
       required: [id, title]
@@ -3141,11 +3436,8 @@ components:
           trainingRating,
           ratedPositionsCount,
           masteredCount,
-          dueReviewCount,
-          duePlayNowCount,
-          learningPlayNowCount,
-          dueCount,
-          learningCount,
+          readyCount,
+          scheduledCount,
         ]
       properties:
         trainingDays30: { type: integer }
@@ -3154,16 +3446,11 @@ components:
         trainingRating: { type: number }
         ratedPositionsCount: { type: integer }
         masteredCount: { type: integer }
-        dueReviewCount:
-          type: integer
-          description: duePlayNowCount + learningPlayNowCount
-        duePlayNowCount: { type: integer, description: Status DUE and nextReviewAt ≤ now }
-        learningPlayNowCount: { type: integer, description: Status LEARNING and nextReviewAt ≤ now }
-        dueCount: { type: integer, description: All DUE (play now + waiting) }
-        learningCount: { type: integer, description: All LEARNING (play now + waiting) }
+        readyCount: { type: integer, description: "reviewStatus = READY (solve now) — the Повторить badge" }
+        scheduledCount: { type: integer, description: "reviewStatus = SCHEDULED (still in the ladder, not due yet)" }
         learningQueue:
           type: array
-          description: Cached queue of what the user is still learning (DUE + LEARNING)
+          description: Cached queue of what the user is still learning (READY + SCHEDULED)
           items: { $ref: '#/components/schemas/LearningQueueItem' }
         history:
           type: array
