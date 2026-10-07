@@ -19,7 +19,7 @@ import {
 
 
 function PlaygroundHeader() {
-  return <PageHeader title={STR.playground.title} description={STR.playground.lead} />;
+  return <PageHeader title={STR.playground.title} />;
 }
 
 

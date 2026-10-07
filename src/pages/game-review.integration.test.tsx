@@ -108,8 +108,6 @@ describe('Оценка игры: импорт партии', () => {
     expect(hasPiece('e2')).toBe(true);
     expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toBeInTheDocument();
     
-    
-    expect(screen.getByText(STR.gameReview.boardAwaiting)).toBeInTheDocument();
     expect(screen.queryByText(STR.board.turnWhite)).toBeNull();
     expect(screen.queryByText(STR.gameReview.movesTitle)).toBeNull();
     expect(screen.queryByRole('button', { name: STR.gameReview.runCta })).toBeNull();

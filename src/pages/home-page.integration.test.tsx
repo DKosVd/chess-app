@@ -1,7 +1,8 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
+import type { WeeklyReview } from '@/api/rating';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { longDate } from '@/lib/format-date';
 import { todayIsoDate } from '@/lib/today-iso';
@@ -13,6 +14,38 @@ import { STR } from '@/ui/strings';
 import { ROUTES } from '@/routes';
 
 
+
+
+async function metric(label: string): Promise<string> {
+  const block = (await screen.findByText(label)).closest('div');
+  if (!block) throw new Error(`Блок метрики «${label}» не найден`);
+  return block.querySelector('span')?.textContent?.trim() ?? '';
+}
+
+
+async function weeklyCard(): Promise<HTMLElement> {
+  const card = (await screen.findByText(STR.weekly.title)).closest<HTMLElement>('div.rounded-lg');
+  if (!card) throw new Error('Карточка недели не найдена');
+  return card;
+}
+
+
+function weeklyWith(over: Partial<WeeklyReview> = {}): WeeklyReview {
+  return {
+    weekStart: '2026-09-14',
+    trainingDays: 5,
+    positionsAttempted: 41,
+    independent: 32,
+    withError: 5,
+    withHelp: 4,
+    ratingBefore: 1488,
+    ratingAfter: 1500,
+    ratingDelta: 12,
+    reviewPositionIds: [],
+    demotionRecommended: true,
+    ...over,
+  };
+}
 
 
 function closedPlan(): DailyPlan {
@@ -124,5 +157,113 @@ describe('Главная: план дня', () => {
     
     expect(requests.seen).toEqual([]);
     requests.stop();
+  });
+});
+
+describe('Главная: игры тренинг-рума', () => {
+  it('даёт быстрый вход в практику, пазлы и челлендж — из меню, а не вторым списком', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const block = await screen.findByRole('region', { name: STR.nav.trainingRoom });
+    expect(screen.getByRole('link', { name: STR.nav.trainDrills })).toHaveAttribute(
+      'href',
+      ROUTES.trainDrills,
+    );
+    expect(screen.getByRole('link', { name: STR.nav.trainPuzzles })).toHaveAttribute(
+      'href',
+      ROUTES.trainPuzzles,
+    );
+    expect(screen.getByRole('link', { name: STR.nav.challenge })).toHaveAttribute(
+      'href',
+      ROUTES.challenge,
+    );
+    
+    expect(block.querySelectorAll('a')).toHaveLength(3);
+  });
+});
+
+describe('Главная: неделя в цифрах', () => {
+  it('считает доли попыток: решённые и самостоятельные', async () => {
+    
+    const weekly = weeklyWith();
+    server.use(http.get('/api/v1/progress/weekly-review', () => HttpResponse.json(weekly)));
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    expect(await screen.findByText(STR.weekly.title)).toBeInTheDocument();
+    expect(await metric(STR.weekly.trainingDays)).toBe(`${weekly.trainingDays}`);
+    expect(await metric(STR.weekly.positionsDone)).toBe(`${weekly.positionsAttempted}`);
+    expect(await metric(STR.weekly.solvedPercent)).toBe('100%');
+    expect(await metric(STR.weekly.independentPercent)).toBe('78%');
+    
+    expect(screen.getByRole('link', { name: STR.weekly.toStats })).toHaveAttribute(
+      'href',
+      ROUTES.stats,
+    );
+  });
+
+  it('доля решённых не превышает 100 %, даже если счётчики спорят', async () => {
+    
+    server.use(
+      http.get('/api/v1/progress/weekly-review', () =>
+        HttpResponse.json(
+          weeklyWith({ positionsAttempted: 10, independent: 8, withError: 3, withHelp: 3 }),
+        ),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    expect(await screen.findByText(STR.weekly.title)).toBeInTheDocument();
+    expect(await metric(STR.weekly.solvedPercent)).toBe('100%');
+  });
+
+  it('пустая неделя — спокойный текст вместо нулей', async () => {
+    
+    server.use(
+      http.get('/api/v1/progress/weekly-review', () =>
+        HttpResponse.json(
+          weeklyWith({
+            trainingDays: 0,
+            positionsAttempted: 0,
+            independent: 0,
+            withError: 0,
+            withHelp: 0,
+            ratingDelta: 0,
+          }),
+        ),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    
+    const card = await weeklyCard();
+    expect(await within(card).findByText(STR.weekly.empty)).toBeInTheDocument();
+    expect(within(card).queryByText(STR.weekly.solvedPercent)).toBeNull();
+  });
+
+  it('сбой недельного итога не гасит страницу', async () => {
+    
+    server.use(
+      http.get('/api/v1/progress/weekly-review', () =>
+        HttpResponse.json({ detail: 'Internal' }, { status: 400 }),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    expect(await screen.findByText(STR.weekly.error)).toBeInTheDocument();
+    expect(await screen.findByText(STR.home.planTitle)).toBeInTheDocument();
   });
 });

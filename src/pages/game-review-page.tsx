@@ -87,7 +87,6 @@ function GameReviewSession({
             />
 
             
-            {open ? null : <p className="text-xs text-hint-text">{STR.gameReview.boardAwaiting}</p>}
 
             {open ? (
               <>

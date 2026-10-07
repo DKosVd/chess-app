@@ -126,7 +126,6 @@ describe('Анализ: движок', () => {
     
     
     expect(screen.getByText(STR.analysisEngine.offTitle)).toBeInTheDocument();
-    expect(screen.getByText(STR.analysisEngine.offText)).toBeInTheDocument();
 
     
     

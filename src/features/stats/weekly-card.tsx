@@ -10,7 +10,7 @@ import { STR } from '@/ui/strings';
 import { independentPercent, solvedPercent } from './weekly-metrics';
 
 
-export function WeeklyCard({ userId, toStats = true }: { userId?: string; toStats?: boolean }) {
+export function WeeklyCard({ userId }: { userId?: string }) {
   const { data, isLoading, isError, refetch } = useWeeklyReview(userId);
 
   const isEmpty = data !== undefined && data.positionsAttempted === 0 && data.trainingDays === 0;
@@ -24,7 +24,7 @@ export function WeeklyCard({ userId, toStats = true }: { userId?: string; toStat
           <p className="text-[13px] text-ink-2">{STR.weekly.lead}</p>
         </div>
         
-        {hasFigures && toStats ? (
+        {hasFigures ? (
           <Link
             href={ROUTES.stats}
             className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'shrink-0')}

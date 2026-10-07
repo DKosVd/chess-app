@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DrillKind, DrillKindStats } from '@/api/drills';
 import { STR } from '@/ui/strings';
 import {
@@ -67,7 +67,6 @@ function DrillPanelHeader() {
   return (
     <CardHeader>
       <CardTitle as="h1">{STR.drills.title}</CardTitle>
-      <CardDescription>{STR.drills.lead}</CardDescription>
     </CardHeader>
   );
 }

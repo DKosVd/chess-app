@@ -76,13 +76,18 @@ function outcomeLine(start: string): string {
   return line.textContent ?? '';
 }
 
+
+function puzzlesHub() {
+  return screen.findByRole('heading', { name: STR.puzzles.title, level: 1 });
+}
+
 describe('Пазлы: хаб тренинг-рума', () => {
   it('в выборе показывает рейтинг пазлов из профиля и ссылки на оба угла', async () => {
     
     await renderApp(ROUTES.trainPuzzles);
 
     
-    expect(await screen.findByText(STR.puzzles.lead)).toBeInTheDocument();
+    expect(await puzzlesHub()).toBeInTheDocument();
     await pickRating(START_RATING);
     expect(angleLink(MIX)).toHaveAttribute('href', puzzleRunHref('mix'));
     expect(angleLink(ENDGAME)).toHaveAttribute('href', puzzleRunHref('endgame'));
@@ -95,7 +100,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
     
     await renderApp(ROUTES.trainPuzzles);
     
-    await screen.findByText(STR.puzzles.lead);
+    await puzzlesHub();
 
     
     const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
@@ -123,7 +128,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
   it('иконка различает уровни: у входа — вид тренировки, у строки — категория темы', async () => {
     
     await renderApp(ROUTES.trainPuzzles);
-    await screen.findByText(STR.puzzles.lead);
+    await puzzlesHub();
 
     
     
@@ -144,7 +149,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
   it('уровни страницы различаются плотностью: вход выше, строки списка ниже', async () => {
     
     await renderApp(ROUTES.trainPuzzles);
-    await screen.findByText(STR.puzzles.lead);
+    await puzzlesHub();
     const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
 
     
@@ -170,7 +175,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
   it('совет хаба — темы с отставанием, по порядку, и без тем без истории', async () => {
     
     await renderApp(ROUTES.trainPuzzles);
-    await screen.findByText(STR.puzzles.lead);
+    await puzzlesHub();
 
     
     const advice = await screen.findByRole('region', { name: STR.puzzles.recommendTitle });
@@ -199,7 +204,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.trainPuzzles);
-    await screen.findByText(STR.puzzles.lead);
+    await puzzlesHub();
 
     
     const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
@@ -251,7 +256,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
     const user = userEvent.setup();
     await renderApp(ROUTES.trainPuzzles);
     
-    await screen.findByText(STR.puzzles.lead);
+    await puzzlesHub();
 
     
     await user.click(angleLink(MIX));
@@ -333,7 +338,7 @@ describe('Пазлы: каталог тем и дебютов', () => {
 
     
     expect(window.location.pathname).toBe(ROUTES.trainPuzzles);
-    expect(await screen.findByText(STR.puzzles.lead)).toBeInTheDocument();
+    expect(await puzzlesHub()).toBeInTheDocument();
   });
 });
 

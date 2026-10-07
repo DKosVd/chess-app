@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, delay, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { ProgressSnapshot } from '@/api/progress';
-import type { WeeklyReview } from '@/api/rating';
 import { HTTP_STATUS } from '@/constants';
 import { recordDrillAttempt } from '@/mocks/state/drills';
 import { ROUTES } from '@/routes';
@@ -52,24 +51,6 @@ function progressWith(over: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
 }
 
 
-function weeklyWith(over: Partial<WeeklyReview> = {}): WeeklyReview {
-  return {
-    weekStart: '2026-09-14',
-    trainingDays: 5,
-    positionsAttempted: 41,
-    independent: 32,
-    withError: 5,
-    withHelp: 4,
-    ratingBefore: 1488,
-    ratingAfter: 1500,
-    ratingDelta: 12,
-    reviewPositionIds: [],
-    demotionRecommended: true,
-    ...over,
-  };
-}
-
-
 async function openStats() {
   await renderApp(ROUTES.stats);
   await screen.findByText(STR.stats.title);
@@ -112,10 +93,6 @@ describe('Статистика: показатели', () => {
     
     const statuses = await screen.findAllByRole('status');
     expect(statuses[0]).toHaveTextContent(STR.common.loading);
-
-    
-    const queue = cardOf(STR.stats.queueTitle);
-    expect(queue.querySelectorAll('li')).toHaveLength(0);
   });
 
   it('одна точка истории — не график: объясняем, что линия появится позже', async () => {
@@ -200,89 +177,7 @@ describe('Статистика: показатели', () => {
   });
 });
 
-describe('Статистика: неделя и режимы', () => {
-  it('недельный итог считает доли попыток: решённые и самостоятельные', async () => {
-    
-    const weekly = weeklyWith();
-    server.use(http.get('/api/v1/progress/weekly-review', () => HttpResponse.json(weekly)));
-
-    
-    await openStats();
-
-    
-    expect(await screen.findByText(STR.weekly.title)).toBeInTheDocument();
-    expect(metric(STR.weekly.trainingDays)).toBe(`${weekly.trainingDays}`);
-    expect(metric(STR.weekly.positionsDone)).toBe(`${weekly.positionsAttempted}`);
-    expect(metric(STR.weekly.solvedPercent)).toBe('100%');
-    expect(metric(STR.weekly.independentPercent)).toBe('78%');
-    
-    expect(screen.queryByRole('link', { name: STR.weekly.toStats })).not.toBeInTheDocument();
-  });
-
-  it('доля решённых не превышает 100 %, даже если счётчики спорят', async () => {
-    
-    server.use(
-      http.get('/api/v1/progress/weekly-review', () =>
-        HttpResponse.json(
-          weeklyWith({
-            positionsAttempted: 10,
-            independent: 8,
-            withError: 3,
-            withHelp: 3,
-          }),
-        ),
-      ),
-    );
-
-    
-    await openStats();
-
-    
-    expect(await screen.findByText(STR.weekly.title)).toBeInTheDocument();
-    expect(metric(STR.weekly.solvedPercent)).toBe('100%');
-  });
-
-  it('пустая неделя — спокойный текст вместо нулей', async () => {
-    
-    server.use(
-      http.get('/api/v1/progress/weekly-review', () =>
-        HttpResponse.json(
-          weeklyWith({
-            trainingDays: 0,
-            positionsAttempted: 0,
-            independent: 0,
-            withError: 0,
-            withHelp: 0,
-            ratingDelta: 0,
-          }),
-        ),
-      ),
-    );
-
-    
-    await openStats();
-
-    
-    expect(await screen.findByText(STR.weekly.empty)).toBeInTheDocument();
-    expect(screen.queryByText('0%')).not.toBeInTheDocument();
-  });
-
-  it('сбой недельного итога не гасит страницу', async () => {
-    
-    server.use(
-      http.get('/api/v1/progress/weekly-review', () =>
-        HttpResponse.json({ detail: 'Internal' }, { status: HTTP_STATUS.BAD_REQUEST }),
-      ),
-    );
-
-    
-    await openStats();
-
-    
-    expect(await screen.findByText(STR.weekly.error)).toBeInTheDocument();
-    expect(metric(STR.stats.labels.streak)).toBe('3');
-  });
-
+describe('Статистика: режимы', () => {
   it('точность режимов приходит из профиля, а без попыток пишет «нет попыток»', async () => {
     
     recordDrillAttempt(PERSONAS.lite.userId, 'd1000000-0000-4000-8000-000000000001', {

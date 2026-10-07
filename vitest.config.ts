@@ -56,7 +56,6 @@ const COVERED_CORES = [
   'src/features/puzzles/suggestions.ts',
   'src/features/session/position-meta.ts',
   'src/features/shell/sidebar-mode.ts',
-  'src/features/stats/learning-queue.ts',
   'src/features/stats/chart-geometry.ts',
   'src/features/stats/radar-geometry.ts',
   'src/features/stats/rating-chart.tsx',

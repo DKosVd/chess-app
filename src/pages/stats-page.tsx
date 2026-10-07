@@ -6,16 +6,14 @@ import { LoadingArea } from '@/components/ui/loader';
 import { useAuth } from '@/features/auth/use-auth';
 import { useProgress } from '@/features/progress/use-progress';
 import { DrillRatingsCard } from '@/features/stats/drill-ratings-card';
-import { LearningQueueCard } from '@/features/stats/learning-queue-card';
 import { PuzzleRadarCard } from '@/features/stats/puzzle-radar';
 import { RatingChart, ratingPointsFrom } from '@/features/stats/rating-chart';
 import { StatsError } from '@/features/stats/stats-error';
-import { WeeklyCard } from '@/features/stats/weekly-card';
 import { STR } from '@/ui/strings';
 
 
 function StatsHeader() {
-  return <PageHeader title={STR.stats.title} description={STR.stats.lead} />;
+  return <PageHeader title={STR.stats.title} />;
 }
 
 
@@ -129,17 +127,12 @@ function StatsBody() {
 
       <RatingCard userId={userId} />
 
-      
-      <LearningQueueCard userId={userId} />
-
       <DrillRatingsCard />
 
       
       <PuzzleRadarCard />
 
       <CategoryCurvesCard userId={userId} />
-
-      <WeeklyCard userId={userId} toStats={false} />
     </div>
   );
 }

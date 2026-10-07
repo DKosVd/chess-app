@@ -55,11 +55,11 @@ describe('Доступ по тирам: навигация', () => {
       expect(linkCount(child)).toBeGreaterThan(0);
     }
     
-    expect(screen.getByRole('link', { name: STR.nav.challenge })).toHaveAttribute(
-      'href',
-      ROUTES.challenge,
-    );
-    expect(screen.getByRole('link', { name: STR.nav.challenge }).title).toBe('');
+    const challenge = within(screen.getByRole('complementary')).getByRole('link', {
+      name: STR.nav.challenge,
+    });
+    expect(challenge).toHaveAttribute('href', ROUTES.challenge);
+    expect(challenge.title).toBe('');
   });
 
   it('адрес раздела без страницы уводит в первый подраздел, а не в пустоту', async () => {

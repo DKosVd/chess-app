@@ -15,7 +15,6 @@ function PuzzlesHeader() {
       <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
         {STR.puzzles.title}
       </h1>
-      <p className="max-w-[68ch] text-sm text-ink-2">{STR.puzzles.lead}</p>
     </header>
   );
 }
@@ -81,7 +80,6 @@ function PuzzlesBody() {
       <div className="flex flex-col gap-4">
         <PuzzleMetrics rating={rating} games={games} />
         <PuzzleAnglePicker rating={rating} tags={tags} />
-        <p className="max-w-[68ch] text-[13px] text-ink-3">{STR.puzzles.pickHint}</p>
       </div>
 
       

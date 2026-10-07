@@ -1,5 +1,6 @@
 import { Check, ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
+import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,6 +17,7 @@ import { useOnboardingDone } from '@/features/onboarding/onboarding-status';
 import { budgetLabel } from '@/features/plan/budget-label';
 import { isPlanComplete } from '@/features/plan/plan-complete';
 import { useDayIndex } from '@/features/plan/use-day-index';
+import { useTrainingRoomLinks } from '@/features/shell/use-training-room-links';
 import { WeeklyCard } from '@/features/stats/weekly-card';
 import { cn } from '@/lib/cn';
 import { longDate } from '@/lib/format-date';
@@ -184,13 +186,10 @@ function ReviewCard({
     <Card>
       <CardHeader>
         <CardTitle>{STR.home.reviewTitle}</CardTitle>
-        <CardDescription>{STR.home.reviewText}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-4">
         {progress.isLoading ? (
           <LoadingArea />
-        ) : due === 0 ? (
-          <p className="text-sm text-ink-2">{STR.home.reviewEmpty}</p>
         ) : (
           <>
             <Figure value={due} label={STR.home.labels.due} size="lg" tone="accent" />
@@ -202,6 +201,39 @@ function ReviewCard({
             </Link>
           </>
         )}
+      </CardContent>
+    </Card>
+  );
+}
+
+
+function TrainingRoomCard() {
+  const links = useTrainingRoomLinks(APP_ROUTES);
+  if (links.length === 0) return null;
+
+  return (
+    
+    
+    <Card role="region" aria-label={STR.nav.trainingRoom}>
+      <CardHeader>
+        <CardTitle>{STR.nav.trainingRoom}</CardTitle>
+      </CardHeader>
+      <CardContent className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+        {links.map((link) => {
+          const Icon = link.icon;
+          return (
+            <Link
+              key={link.id}
+              href={link.href}
+              
+              className="flex min-h-11 items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2"
+            >
+              <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+              <span className="min-w-0 flex-1 truncate">{link.label}</span>
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+            </Link>
+          );
+        })}
       </CardContent>
     </Card>
   );
@@ -285,7 +317,6 @@ export function HomePage() {
   const onboardingDone = useOnboardingDone(user?.id ?? '');
   const showOnboardingPin = !access.canAccess('plan') && !onboardingDone;
   const { plan, progress } = useDayIndex(user?.id);
-  
 
   
   
@@ -297,7 +328,7 @@ export function HomePage() {
   return (
     <div className="flex flex-col gap-6">
       
-      <PageHeader title={STR.home.title} description={STR.home.lead} meta={meta || undefined} />
+      <PageHeader title={STR.home.title} meta={meta || undefined} />
 
       {showOnboardingPin ? <OnboardingPin /> : null}
 
@@ -306,6 +337,8 @@ export function HomePage() {
           
           <PlanCard plan={plan} budget={budget} />
           <ReviewCard progress={progress} />
+          
+          <TrainingRoomCard />
           <WeeklyCard userId={user?.id} />
         </div>
         <ProgressCard progress={progress} />

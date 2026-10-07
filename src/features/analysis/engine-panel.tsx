@@ -155,7 +155,6 @@ export function EnginePanel({
         
         <div className="flex flex-col items-start gap-2">
           <p className="text-xs font-medium text-ink-2">{STR.analysisEngine.offTitle}</p>
-          <p className="text-xs text-ink-3">{STR.analysisEngine.offText}</p>
         </div>
       )}
     </section>
