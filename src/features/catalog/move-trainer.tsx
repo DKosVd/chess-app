@@ -92,7 +92,7 @@ function MoveTrainerBody({
   onExit,
   exitLabel,
   series,
-  settings,
+  note,
 }: {
   variation: CourseVariation;
   
@@ -107,7 +107,7 @@ function MoveTrainerBody({
   
   series?: TrainerSeries | undefined;
   
-  settings?: ReactNode;
+  note?: ReactNode;
 }) {
   const trainer = useMoveTrainer(line, onComplete);
   
@@ -212,7 +212,7 @@ function MoveTrainerBody({
           ) : null}
 
           
-          {settings ? <div className="flex flex-col gap-2">{settings}</div> : null}
+          {note ? <div className="flex flex-col gap-2">{note}</div> : null}
 
           
           {running ? null : (
@@ -264,7 +264,7 @@ export function MoveTrainer({
   onExit,
   exitLabel,
   series,
-  settings,
+  note,
 }: {
   variation: CourseVariation;
   
@@ -279,7 +279,7 @@ export function MoveTrainer({
   
   series?: TrainerSeries | undefined;
   
-  settings?: ReactNode;
+  note?: ReactNode;
 }) {
   const line = useCourseLine(variation, courseColor);
 
@@ -292,7 +292,7 @@ export function MoveTrainer({
       onExit={onExit}
       exitLabel={exitLabel}
       series={series}
-      settings={settings}
+      note={note}
     />
   ) : (
     

@@ -63,12 +63,6 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     closeLine: () => navigate(courseReviewHref(courseId as string)),
 
     
-    requiredAttempts: settings.requiredAttempts,
-    saveRequiredAttempts: settings.saveRequiredAttempts,
-    settingsSaved: settings.settingsSaved,
-    settingsError: settings.settingsError,
-
-    
     recordRep: reps.recordRep,
     repSent: reps.repSent,
     repError: reps.repError,

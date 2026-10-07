@@ -1,5 +1,4 @@
 import { Link, useRoute } from 'wouter';
-import type { ReactNode } from 'react';
 import type { CoursePage, CourseReviewItem } from '@/api/catalog';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -10,7 +9,6 @@ import {
   CoursePremiumGate,
 } from '@/features/catalog/course-gates';
 import { courseHref, courseReviewHref } from '@/features/catalog/constants';
-import { CourseReviewSettings } from '@/features/catalog/course-review-settings';
 import { splitLineTitle } from '@/features/catalog/line-title';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { useCourseReviewScreen } from '@/features/catalog/use-course-review';
@@ -127,22 +125,7 @@ function CourseReviewQueue({ courseId, items }: { courseId: string; items: Cours
 }
 
 
-type CourseReviewView = ReturnType<typeof useCourseReviewScreen>;
-
-
-function settingsBlock(view: CourseReviewView): ReactNode {
-  if (view.requiredAttempts === null) return null;
-  return (
-    <CourseReviewSettings
-      requiredAttempts={view.requiredAttempts}
-      onSave={view.saveRequiredAttempts}
-      saved={view.settingsSaved}
-      error={view.settingsError}
-    />
-  );
-}
-
- function CourseReviewBody() {
+function CourseReviewBody() {
   const [match, params] = useRoute(ROUTES.courseReview);
   const courseId = match ? params?.id : undefined;
   const view = useCourseReviewScreen(courseId);
@@ -170,9 +153,6 @@ function settingsBlock(view: CourseReviewView): ReactNode {
         onExit={view.closeLine}
         
         series={view.series}
-        
-        
-        settings={settingsBlock(view)}
       />
     );
   }
@@ -191,8 +171,6 @@ function settingsBlock(view: CourseReviewView): ReactNode {
           {STR.courseReview.resultSent}
         </p>
       ) : null}
-
-      {settingsBlock(view)}
 
       <CourseReviewQueue courseId={view.course.id} items={view.items} />
     </article>

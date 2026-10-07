@@ -1,8 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { REQUIRED_ATTEMPTS_RANGE } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
+import { server } from '@/test/setup-tests';
 import { clickSquare } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -56,8 +57,12 @@ function queueOrder(): string[] {
 }
 
 
-function attemptsTrack() {
-  return within(screen.getByRole('tablist', { name: STR.courseReview.settingsTitle }));
+function mockRequiredAttempts(count: number) {
+  server.use(
+    http.get(`/api/v1/catalog/courses/${COURSE.id}/settings`, () =>
+      HttpResponse.json({ requiredAttempts: count }),
+    ),
+  );
 }
 
 
@@ -65,13 +70,6 @@ function seriesBlock() {
   const box = screen.getByText(STR.trainer.seriesTitle).parentElement;
   if (!box) throw new Error('Блок серии не найден в панели тренажёра');
   return within(box);
-}
-
-
-function panel(): ReturnType<typeof within> {
-  const node = document.querySelector('[data-play-panel]');
-  if (!node) throw new Error('Правая панель доски не найдена');
-  return within(node as HTMLElement);
 }
 
 describe('Каталог: повторение линий курса', () => {
@@ -87,37 +85,14 @@ describe('Каталог: повторение линий курса', () => {
     expect(screen.getByText(STR.courseReview.status.READY)).toBeInTheDocument();
   });
 
-  it('настройка серии: сохраняется и говорит об этом', async () => {
+  it('в повторении курса настроек нет: они живут на странице курса', async () => {
     
-    const user = userEvent.setup();
     await renderApp(courseReviewHref(COURSE.id), { as: 'lite' });
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
-    await waitFor(() =>
-      expect(attemptsTrack().getByRole('tab', { name: '2' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      ),
-    );
-
-    
-    await user.click(attemptsTrack().getByRole('tab', { name: '1' }));
 
     
     
-    expect(
-      attemptsTrack()
-        .getAllByRole('tab')
-        .map((tab) => tab.textContent),
-    ).toEqual(REQUIRED_ATTEMPTS_RANGE.map(String));
-
-    
-    expect(await screen.findByText(STR.courseReview.settingsSaved)).toBeInTheDocument();
-    await waitFor(() =>
-      expect(attemptsTrack().getByRole('tab', { name: '1' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      ),
-    );
+    expect(screen.queryByRole('tablist', { name: STR.courseReview.settingsTitle })).toBeNull();
   });
 
   it('строка очереди открывает тренажёр линии, а выход возвращает к очереди', async () => {
@@ -143,10 +118,9 @@ describe('Каталог: повторение линий курса', () => {
 
   it('верный реп без ошибок уходит на сервер и выпускает линию из очереди', async () => {
     
+    mockRequiredAttempts(1);
     await renderApp(`${courseReviewHref(COURSE.id)}`, { as: 'lite' });
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
-    fireEvent.click(attemptsTrack().getByRole('tab', { name: '1' }));
-    expect(await screen.findByText(STR.courseReview.settingsSaved)).toBeInTheDocument();
 
     
     const uci = keyUci(LEARNING_LINE_ID);
@@ -179,8 +153,7 @@ describe('Каталог: повторение линий курса', () => {
 
     
     
-    const track = panel().getByRole('tablist', { name: STR.courseReview.settingsTitle });
-    expect(within(track).getAllByRole('tab')).toHaveLength(REQUIRED_ATTEMPTS_RANGE.length);
+    expect(screen.queryByRole('tablist', { name: STR.courseReview.settingsTitle })).toBeNull();
 
     
     const uci = keyUci(LEARNING_LINE_ID);
@@ -195,7 +168,7 @@ describe('Каталог: повторение линий курса', () => {
     expect(seriesBlock().getByText(STR.trainer.seriesDone)).toBeInTheDocument();
   });
 
-  it('вход в повторение виден и когда повторять нечего: там настройка серии', async () => {
+  it('вход в повторение виден и когда повторять нечего', async () => {
     
     const empty = COURSE_PAGES.find((page) => page.progress.variations.length === 0);
     if (!empty) throw new Error('В сиде нет курса без прогресса линий');
@@ -213,17 +186,14 @@ describe('Каталог: повторение линий курса', () => {
     
     
     expect(await screen.findByText(STR.courseReview.queueEmpty)).toBeInTheDocument();
-    expect(
-      screen.getByRole('tablist', { name: STR.courseReview.settingsTitle }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: STR.courseReview.title })).toBeInTheDocument();
   });
 
   it('линия с ошибкой остаётся в очереди: серия сброшена', async () => {
     
+    mockRequiredAttempts(1);
     await renderApp(courseReviewHref(COURSE.id), { as: 'lite' });
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
-    fireEvent.click(attemptsTrack().getByRole('tab', { name: '1' }));
-    expect(await screen.findByText(STR.courseReview.settingsSaved)).toBeInTheDocument();
 
     
     fireEvent.click(queueRow(LEARNING_LINE_ID));

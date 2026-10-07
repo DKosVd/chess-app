@@ -1,11 +1,13 @@
 import { Chess } from 'chess.js';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { currentMove } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
 import { watchRequests } from '@/test/requests';
+import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { courseLine, type CourseLine, type CoursePly } from './course-line';
 import { courseHref, courseLineHref } from './constants';
@@ -118,6 +120,15 @@ function menu(): ReturnType<typeof within> {
   const node = document.querySelector('[data-course-nav]');
   if (!node) throw new Error('Дерево курса в меню не найдено');
   return within(node as HTMLElement);
+}
+
+
+function mockRequiredAttempts(count: number) {
+  server.use(
+    http.get(`/api/v1/catalog/courses/${FIXTURE.page.id}/settings`, () =>
+      HttpResponse.json({ requiredAttempts: count }),
+    ),
+  );
 }
 
 
@@ -238,21 +249,22 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     requests.stop();
   });
 
-  it('в панели линии видны повторы и настройка повторения курса', async () => {
+  it('в панели линии видны повторы, а настроек курса в ней нет', async () => {
+    
+    mockRequiredAttempts(1);
+
     
     await startTrainer();
 
     
-    
-    const panel = document.querySelector('[data-play-panel]');
-    if (!panel) throw new Error('Правая панель доски не найдена');
-    const rightPanel = within(panel as HTMLElement);
+    const panelNode = document.querySelector('[data-play-panel]');
+    if (!panelNode) throw new Error('Правая панель доски не найдена');
+    const rightPanel = within(panelNode as HTMLElement);
     expect(await screen.findByText(STR.trainer.seriesTitle)).toBeInTheDocument();
-    const track = rightPanel.getByRole('tablist', { name: STR.courseReview.settingsTitle });
 
     
-    fireEvent.click(within(track).getByRole('tab', { name: '1' }));
-    expect(await screen.findByText(STR.courseReview.settingsSaved)).toBeInTheDocument();
+    
+    expect(rightPanel.queryByRole('tablist', { name: STR.courseReview.settingsTitle })).toBeNull();
 
     
     playUci(FIXTURE.keyMove.uci);

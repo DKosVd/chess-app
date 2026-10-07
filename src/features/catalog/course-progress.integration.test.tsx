@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { REQUIRED_ATTEMPTS_RANGE } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { server } from '@/test/setup-tests';
 import { renderApp } from '@/test/render-app';
@@ -100,6 +101,28 @@ describe('Прогресс курса: сервер — единственный
     await waitFor(() => {
       expect(shownProgress()).toBe(`${progress.total} / ${progress.total}`);
     });
+  });
+
+  it('настройка повторения — на странице курса: меняется и сохраняется', async () => {
+    
+    await openCourse();
+    const track = await screen.findByRole('tablist', { name: STR.courseReview.settingsTitle });
+
+    
+    expect(within(track).getByRole('tab', { name: '2' })).toHaveAttribute('aria-selected', 'true');
+
+    
+    fireEvent.click(within(track).getByRole('tab', { name: '1' }));
+
+    
+    
+    expect(await screen.findByText(STR.courseReview.settingsSaved)).toBeInTheDocument();
+    expect(within(track).getByRole('tab', { name: '1' })).toHaveAttribute('aria-selected', 'true');
+    expect(
+      within(track)
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent),
+    ).toEqual(REQUIRED_ATTEMPTS_RANGE.map(String));
   });
 
   it('дерево главы помечает тренированную линию числом подходов с сервера', async () => {

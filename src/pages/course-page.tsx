@@ -12,7 +12,9 @@ import {
   CoursePremiumGate,
 } from '@/features/catalog/course-gates';
 import { courseColorLabel, courseKindLabel, courseReviewHref } from '@/features/catalog/constants';
+import { CourseReviewSettings } from '@/features/catalog/course-review-settings';
 import { useCourse } from '@/features/catalog/use-course';
+import { useCourseSettings } from '@/features/catalog/use-course-settings';
 import { VideoBlock } from '@/features/video/video-block';
 import { videoSourceOf } from '@/features/video/video-source';
 import { cn } from '@/lib/cn';
@@ -133,6 +135,23 @@ function CourseReviewLink({ course }: { course: CoursePage }) {
 }
 
 
+function CourseRepeatSettings({ courseId, allowed }: { courseId: string; allowed: boolean }) {
+  const settings = useCourseSettings(courseId, allowed);
+  if (settings.requiredAttempts === null) return null;
+
+  return (
+    <div className="flex max-w-4xl flex-col gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
+      <CourseReviewSettings
+        requiredAttempts={settings.requiredAttempts}
+        onSave={settings.saveRequiredAttempts}
+        saved={settings.settingsSaved}
+        error={settings.settingsError}
+      />
+    </div>
+  );
+}
+
+
 function CourseBody() {
   const [match, params] = useRoute(ROUTES.course);
   const courseId = match ? params?.id : undefined;
@@ -155,6 +174,7 @@ function CourseBody() {
       <CourseHero course={course} />
       
       <CourseReviewLink course={course} />
+      <CourseRepeatSettings courseId={course.id} allowed />
       
       <VideoBlock
         source={videoSourceOf(course)}
