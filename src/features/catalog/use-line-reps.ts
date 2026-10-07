@@ -1,0 +1,58 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { catalogApi, type VariationProgress } from '@/api/catalog';
+import { useAuthStore } from '@/features/auth/auth-store';
+import { catalogKeys } from './queries';
+import type { TrainerSeries } from './move-trainer';
+
+
+export function useLineReps({
+  courseId,
+  lineId,
+  progress,
+  requiredAttempts,
+}: {
+  courseId: string | undefined;
+  
+  lineId: string | null | undefined;
+  
+  progress: VariationProgress | null | undefined;
+  
+  requiredAttempts: number | null;
+}) {
+  const queryClient = useQueryClient();
+  const userId = useAuthStore((s) => s.user?.id);
+
+  const rep = useMutation({
+    mutationFn: ({ variationId, correct }: { variationId: string; correct: boolean }) =>
+      catalogApi.postVariationAttempt(courseId as string, variationId, { correct }),
+    
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: catalogKeys.progress(courseId, userId) });
+      void queryClient.invalidateQueries({
+        queryKey: catalogKeys.courseReview(courseId, userId, 1),
+      });
+    },
+  });
+
+  const fresh = rep.data && rep.data.variationId === lineId ? rep.data : undefined;
+
+  
+  const series: TrainerSeries | undefined =
+    lineId && requiredAttempts !== null
+      ? {
+          done: fresh?.independentSolves ?? progress?.independentSolves ?? 0,
+          target: requiredAttempts,
+        }
+      : undefined;
+
+  return {
+    series,
+    
+    recordRep: (correct: boolean) => {
+      if (!lineId) return;
+      rep.mutate({ variationId: lineId, correct });
+    },
+    repSent: rep.isSuccess,
+    repError: rep.isError,
+  };
+}

@@ -118,7 +118,7 @@ describe('Прогресс курса: сервер — единственный
     expect(lineLink(untouched.id)).not.toHaveTextContent(STR.course.statusTrained);
   });
 
-  it('не двигает прогресс в обход сервера: после линии числа те же', async () => {
+  it('проход линии уходит на сервер репом: подходов становится больше', async () => {
     
     await renderApp(courseLineHref(course.id, trainedChapter.id, trained.variationId));
     await screen.findByRole('heading', { name: trainedVariation.title });
@@ -134,13 +134,17 @@ describe('Прогресс курса: сервер — единственный
     await screen.findByText(STR.trainer.doneTitle);
 
     
-    expect(lineLink(trained.variationId)).toHaveTextContent(
-      `${STR.course.statusTrained}: ${trained.trainedCount}`,
+    
+    await waitFor(() =>
+      expect(lineLink(trained.variationId)).toHaveTextContent(
+        `${STR.course.statusTrained}: ${(trained.trainedCount ?? 0) + 1}`,
+      ),
     );
 
     
     fireEvent.click(menu().getByRole('link', { name: STR.course.backToCourse }));
 
+    
     
     await screen.findByRole('heading', { name: course.title, level: 1 });
     expect(screen.getByText(`${progress.learned} / ${progress.total}`)).toBeInTheDocument();

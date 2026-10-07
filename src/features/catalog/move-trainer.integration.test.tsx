@@ -238,6 +238,31 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     requests.stop();
   });
 
+  it('в панели линии видны повторы и настройка повторения курса', async () => {
+    
+    await startTrainer();
+
+    
+    
+    const panel = document.querySelector('[data-play-panel]');
+    if (!panel) throw new Error('Правая панель доски не найдена');
+    const rightPanel = within(panel as HTMLElement);
+    expect(await screen.findByText(STR.trainer.seriesTitle)).toBeInTheDocument();
+    const track = rightPanel.getByRole('tablist', { name: STR.courseReview.settingsTitle });
+
+    
+    fireEvent.click(within(track).getByRole('tab', { name: '1' }));
+    expect(await screen.findByText(STR.courseReview.settingsSaved)).toBeInTheDocument();
+
+    
+    playUci(FIXTURE.keyMove.uci);
+    await screen.findByText(STR.trainer.doneTitle);
+
+    
+    expect(await screen.findByText(STR.courseReview.resultSent)).toBeInTheDocument();
+    expect(await screen.findByText(STR.trainer.seriesDone)).toBeInTheDocument();
+  });
+
   it('выход к курсу стоит в меню и до линии, и после неё', async () => {
     
     await startTrainer();

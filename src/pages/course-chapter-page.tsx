@@ -8,6 +8,7 @@ import {
   CourseNotFound,
   CoursePremiumGate,
 } from '@/features/catalog/course-gates';
+import { CourseReviewSettings } from '@/features/catalog/course-review-settings';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { useCourseChapter } from '@/features/catalog/use-course-chapter';
 import { VideoBlock } from '@/features/video/video-block';
@@ -16,6 +17,34 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
+
+
+type ChapterView = ReturnType<typeof useCourseChapter>;
+
+
+function linePanel(view: ChapterView) {
+  return (
+    <div className="flex flex-col gap-2">
+      {view.repError ? (
+        <p role="alert" className="text-[13px] text-miss-text">
+          {STR.courseReview.resultError}
+        </p>
+      ) : view.repSent ? (
+        <p role="status" className="text-[13px] text-good-text">
+          {STR.courseReview.resultSent}
+        </p>
+      ) : null}
+      {view.requiredAttempts === null ? null : (
+        <CourseReviewSettings
+          requiredAttempts={view.requiredAttempts}
+          onSave={view.saveRequiredAttempts}
+          saved={view.settingsSaved}
+          error={view.settingsError}
+        />
+      )}
+    </div>
+  );
+}
 
 
 function CourseChapterBody() {
@@ -49,7 +78,14 @@ function CourseChapterBody() {
         onRefresh={() => void view.refetch()}
         
         
-        onComplete={() => void view.refetchProgress()}
+        onComplete={(result) => {
+          view.recordRep(result.perfect);
+          void view.refetchProgress();
+        }}
+        
+        series={view.series}
+        
+        settings={linePanel(view)}
       />
     );
   }

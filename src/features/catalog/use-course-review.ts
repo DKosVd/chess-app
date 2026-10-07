@@ -1,26 +1,25 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useLocation, useSearch } from 'wouter';
-import { catalogApi, type CourseReviewItem } from '@/api/catalog';
+import type { CourseReviewItem } from '@/api/catalog';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { courseReviewHref, courseReviewLineFromSearch } from './constants';
-import type { TrainerSeries } from './move-trainer';
-import { catalogKeys, courseReviewQueryOptions, courseSettingsQueryOptions } from './queries';
+import { courseReviewQueryOptions } from './queries';
 import { useCourse } from './use-course';
+import { useCourseSettings } from './use-course-settings';
+import { useLineReps } from './use-line-reps';
 
 
 export function useCourseReviewScreen(courseId: string | undefined) {
   const userId = useAuthStore((s) => s.user?.id);
   const search = useSearch();
   const [, navigate] = useLocation();
-  const queryClient = useQueryClient();
 
   const courseView = useCourse(courseId);
   const { course, gated } = courseView;
   const allowed = Boolean(course) && !gated;
 
   const queueQuery = useQuery(courseReviewQueryOptions(courseId, userId, allowed));
-  const settingsQuery = useQuery(courseSettingsQueryOptions(courseId, userId, allowed));
 
   const items = queueQuery.data?.items ?? [];
 
@@ -34,34 +33,14 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     if (fromQueue) setKeptLine(fromQueue);
   }, [fromQueue]);
 
-  const invalidateCourseReview = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: catalogKeys.all });
-  }, [queryClient]);
-
   
-  const rep = useMutation({
-    mutationFn: ({ variationId, correct }: { variationId: string; correct: boolean }) =>
-      catalogApi.postVariationAttempt(courseId as string, variationId, { correct }),
-    onSuccess: invalidateCourseReview,
+  const settings = useCourseSettings(courseId, allowed);
+  const reps = useLineReps({
+    courseId,
+    lineId: selected?.variation.id,
+    progress: selected?.progress,
+    requiredAttempts: settings.requiredAttempts,
   });
-
-  
-  const settings = useMutation({
-    mutationFn: (requiredAttempts: number) =>
-      catalogApi.saveCourseSettings(courseId as string, { requiredAttempts }),
-    onSuccess: invalidateCourseReview,
-  });
-
-  
-  const repProgress =
-    rep.data && rep.data.variationId === selected?.variation.id ? rep.data : undefined;
-  const series: TrainerSeries | undefined =
-    selected && settingsQuery.data
-      ? {
-          done: repProgress?.independentSolves ?? selected.progress.independentSolves ?? 0,
-          target: settingsQuery.data.requiredAttempts,
-        }
-      : undefined;
 
   return {
     course,
@@ -79,24 +58,19 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     
     selected,
     
-    series,
+    series: reps.series,
     openLine: (variationId: string) => navigate(courseReviewHref(courseId as string, variationId)),
     closeLine: () => navigate(courseReviewHref(courseId as string)),
 
     
-    requiredAttempts: settingsQuery.data?.requiredAttempts ?? null,
-    saveRequiredAttempts: settings.mutate,
-    isSavingSettings: settings.isPending,
-    settingsSaved: settings.isSuccess,
-    settingsError: settings.isError,
+    requiredAttempts: settings.requiredAttempts,
+    saveRequiredAttempts: settings.saveRequiredAttempts,
+    settingsSaved: settings.settingsSaved,
+    settingsError: settings.settingsError,
 
     
-    recordRep: (correct: boolean) => {
-      if (!selected) return;
-      rep.mutate({ variationId: selected.variation.id, correct });
-    },
-    repPending: rep.isPending,
-    repSent: rep.isSuccess,
-    repError: rep.isError,
+    recordRep: reps.recordRep,
+    repSent: reps.repSent,
+    repError: reps.repError,
   };
 }
