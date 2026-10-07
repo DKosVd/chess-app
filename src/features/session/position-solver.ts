@@ -83,6 +83,8 @@ export function usePositionSolver(
   const [wordsShown, setWordsShown] = useState(false);
 
   const childrenRef = useRef<SolutionNode[]>(line.tree.rootChildren);
+  
+  const solveAfter = line.movesToSolve ?? null;
   const pathRef = useRef<string[]>([]);
   const wrongRef = useRef<string[]>([]);
   const errorRef = useRef(false);
@@ -90,7 +92,10 @@ export function usePositionSolver(
   const moveHintRef = useRef(false);
   const attemptsRef = useRef(0);
   const startedAtRef = useRef(Date.now());
-  const finishedRef = useRef(false);
+  
+  const reportedRef = useRef(false);
+  
+  const closedRef = useRef(false);
   
   const revertRef = useRef<number | null>(null);
 
@@ -117,9 +122,11 @@ export function usePositionSolver(
     [...new Set(acceptUcis().map((uci) => parseUci(uci).from))].sort();
 
   const finish = useCallback(
-    (result: PositionResult) => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
+    (result: PositionResult, keepPlaying = false) => {
+      if (reportedRef.current) return;
+      reportedRef.current = true;
+      
+      if (!keepPlaying) closedRef.current = true;
       clearRevert();
       
       game.cancelSequence();
@@ -162,7 +169,7 @@ export function usePositionSolver(
   
   const makeMove = useCallback(
     (source: string, target: string, promotion?: string): boolean => {
-      if (finishedRef.current || revertRef.current !== null) return false;
+      if (closedRef.current || revertRef.current !== null) return false;
       const uci = `${source}${target}${promotion ?? ''}`;
       const fenBefore = game.fen;
       const main = mainNode(candidates(), uci);
@@ -209,6 +216,13 @@ export function usePositionSolver(
       const children = node.children ?? [];
       const replyUci = node.replyUci ?? null;
 
+      
+      
+      
+      if (solveAfter !== null && pathRef.current.length >= solveAfter) {
+        finish(solvedResult(), true);
+      }
+
       if (children.length === 0 && !replyUci) {
         finish(solvedResult());
         return true;
@@ -221,7 +235,7 @@ export function usePositionSolver(
       childrenRef.current = children;
       return true;
     },
-    [finish, mateWins, playAndRevert, solvedResult, warnAlternatives],
+    [finish, mateWins, playAndRevert, solveAfter, solvedResult, warnAlternatives],
   );
 
   const input = useBoardInput({
@@ -231,7 +245,7 @@ export function usePositionSolver(
 
   
   const hintPiece = useCallback(() => {
-    if (finishedRef.current) return;
+    if (reportedRef.current) return;
     pieceHintRef.current = true;
     setHintUsed(true);
     const squares = hintPieceSquares();
@@ -243,7 +257,7 @@ export function usePositionSolver(
 
   
   const hintMove = useCallback(() => {
-    if (finishedRef.current) return;
+    if (reportedRef.current) return;
     moveHintRef.current = true;
     setHintUsed(true);
     const uci = hintCandidateUci();
@@ -252,7 +266,7 @@ export function usePositionSolver(
 
   
   const hintWords = useCallback(() => {
-    if (finishedRef.current) return;
+    if (reportedRef.current) return;
     pieceHintRef.current = true;
     setHintUsed(true);
     setWordsShown(true);

@@ -551,3 +551,94 @@ describe('Пазлы: другой мат в конце линии', () => {
     expect(result.current.moveHistory).toHaveLength(0);
   });
 });
+
+
+describe('Задачи дня: предел решения', () => {
+  it('после нужного числа верных ходов задача закрыта, а доска продолжает играть', () => {
+    
+    vi.useFakeTimers();
+    const line: SolutionLine = { ...TWO_STEP, movesToSolve: 1 };
+    const { result, onFinish } = solverOf(line);
+
+    
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+
+    
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({
+      result: 'SOLVED',
+      pathNodeIds: ['n1'],
+    });
+
+    
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+    });
+    act(() => {
+      result.current.makeMove('g1', 'f3');
+    });
+
+    
+    
+    expect(result.current.moveHistory.map((move) => move.san)).toEqual(['e4', 'e5', 'Nf3']);
+    expect(result.current.feedback).toBe('idle');
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it('без предела решение закрывается только в конце линии', () => {
+    
+    vi.useFakeTimers();
+    const { result, onFinish } = solverOf();
+
+    
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+
+    
+    expect(onFinish).not.toHaveBeenCalled();
+
+    
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+    });
+    act(() => {
+      result.current.makeMove('g1', 'f3');
+    });
+    vi.useRealTimers();
+
+    
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({ result: 'SOLVED' });
+  });
+
+  it('ошибка после закрытия задачи не портит отправленный итог', () => {
+    
+    vi.useFakeTimers();
+    const line: SolutionLine = { ...TWO_STEP, movesToSolve: 1 };
+    const { result, onFinish } = solverOf(line);
+
+    
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+    });
+    act(() => {
+      result.current.makeMove('h2', 'h4');
+    });
+
+    
+    expect(result.current.feedback).toBe('wrong');
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({ result: 'SOLVED', hadError: false });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    vi.useRealTimers();
+  });
+});

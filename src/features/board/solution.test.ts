@@ -119,6 +119,19 @@ describe('PGN всей партии: префикс до задачи', () => {
     expect(foreign.prefix).toBeUndefined();
     expect(foreign.fen).toBe(DEFAULT_POSITION);
   });
+
+  it('предел решения едет с линией, а без него линия решается целиком', () => {
+    
+    const capped = lineOf(solutionFromPgn(PGN, 'w', after(0), 2));
+
+    
+    expect(capped.movesToSolve).toBe(2);
+
+    
+    expect(lineOf(solutionFromPgn(PGN, 'w', after(0))).movesToSolve).toBeUndefined();
+    
+    expect(lineOf(solutionFromPgn(PGN, 'w', after(0), null)).movesToSolve).toBeUndefined();
+  });
 });
 
 describe('Линия задачи из карточки: PGN партии или дамп пазла', () => {

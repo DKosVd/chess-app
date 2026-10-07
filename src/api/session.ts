@@ -31,11 +31,10 @@ export interface Position {
   ratingDeviation?: number;
   ratingVolatility?: number;
   ratedGames?: number;
-  difficulty?: number;
   questionTitle: string;
   questionDescription?: string | null;
-  keyIdea?: string | null;
-  explanation?: string | null;
+  
+  movesToSolve?: number | null;
   videoId?: string | null;
   
   video?: MediaRef | null;

@@ -24,7 +24,6 @@ const DEMO: PositionSeed[] = [
     editorialRating: 1200,
     questionTitle: 'Ферзевый мат',
     questionDescription: 'Поставь мат в один ход.',
-    keyIdea: 'Ферзь становится рядом с королём под защитой своего.',
     
     video: demoVideo(),
     solution: {
@@ -69,7 +68,6 @@ const DEMO: PositionSeed[] = [
     editorialRating: 1100,
     questionTitle: 'Превращение',
     questionDescription: 'Проведи пешку в ферзи.',
-    keyIdea: 'Превращение с шахом — простейший выигрыш.',
     solution: {
       rootChildren: [
         {

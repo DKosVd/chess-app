@@ -9,6 +9,12 @@ export function positionLine(position: Position): SolutionLine | null {
   
   
   return position.pgn
-    ? solutionFromPgn(position.pgn, sideOf(position.sideToMove), position.fen)
+    ? solutionFromPgn(
+        position.pgn,
+        sideOf(position.sideToMove),
+        position.fen,
+        
+        position.movesToSolve,
+      )
     : null;
 }

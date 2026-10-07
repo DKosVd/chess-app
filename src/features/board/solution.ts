@@ -71,7 +71,8 @@ export interface SolutionLine {
   fen: string;
   tree: SolutionTree;
   
-  prefix?: SolutionPrefix;
+  prefix?: SolutionPrefix ;
+  movesToSolve?: number | null;
 }
 
 
@@ -218,6 +219,7 @@ export function solutionFromPgn(
   pgn: string,
   sideToMove?: Side,
   startFen?: string,
+  movesToSolve?: number | null,
 ): SolutionLine | null {
   const parsed = parsePgn(pgn);
   if (!parsed.ok) return null;
@@ -228,6 +230,8 @@ export function solutionFromPgn(
   const cut = startFen ? plies.findIndex((ply) => sameFen(ply.before, startFen)) : -1;
   const line = lineFrom(cut > 0 ? plies.slice(cut) : plies, player);
   if (!line) return null;
+  
+  if (movesToSolve != null) line.movesToSolve = movesToSolve;
 
   if (cut > 0) {
     line.prefix = {
