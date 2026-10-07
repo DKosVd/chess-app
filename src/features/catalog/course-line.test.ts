@@ -61,6 +61,31 @@ describe('Курс: линия из pgn', () => {
     expect(line?.plies[0]?.uci).toBe('d7d8q');
   });
 
+  it('материал хода едет из pgn: комментарии, значок и оценка NAG', () => {
+    
+    
+    const line = courseLine({ pgn: '{Разбор вилки} 1. e4 $15 {захват центра} e5?!' }, 'WHITE');
+
+    
+    expect(line?.plies[0]).toEqual({
+      san: 'e4',
+      uci: 'e2e4',
+      key: true,
+      beforeComment: 'Разбор вилки',
+      comment: 'захват центра',
+      evaluation: '⩱',
+    });
+    expect(line?.plies[1]).toEqual({ san: 'e5', uci: 'e7e5', key: false, glyph: '?!' });
+  });
+
+  it('без материала хода лишних полей в полуходе нет', () => {
+    
+    const line = courseLine({ pgn: '1. e4 e5' }, 'WHITE');
+
+    
+    expect(line?.plies[0]).toEqual({ san: 'e4', uci: 'e2e4', key: true });
+  });
+
   it('без линии возвращаем null, а не падаем', () => {
     expect(courseLine({ pgn: '' }, 'WHITE')).toBeNull();
     expect(courseLine({ pgn: 'это не шахматы' }, 'WHITE')).toBeNull();

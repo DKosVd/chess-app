@@ -1,11 +1,12 @@
 import { Chess } from 'chess.js';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
+import { currentMove } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
-import { courseLine, type CoursePly } from './course-line';
+import { courseLine, type CourseLine, type CoursePly } from './course-line';
 import { courseHref, courseLineHref } from './constants';
 
 
@@ -44,6 +45,33 @@ function trainerFixture(): TrainerFixture {
 const FIXTURE = trainerFixture();
 
 
+function trainerLine(): CourseLine {
+  const line = courseLine(FIXTURE.variation, FIXTURE.page.color);
+  if (!line) throw new Error('Линия фикстуры не собралась');
+  return line;
+}
+
+
+function commentedLine(): {
+  page: CoursePage;
+  chapter: CourseChapter;
+  variation: CourseVariation;
+  comment: string;
+} {
+  for (const page of COURSE_PAGES) {
+    for (const chapter of page.chapters) {
+      for (const variation of chapter.variations) {
+        const comment = courseLine(variation, page.color)?.plies.find(
+          (ply) => ply.comment,
+        )?.comment;
+        if (comment) return { page, chapter, variation, comment };
+      }
+    }
+  }
+  throw new Error('В сидах нет линии с комментарием хода');
+}
+
+
 const TURN_HINT = new RegExp(`^(${STR.board.turnWhite}|${STR.board.turnBlack})$`);
 
 function clickSquare(square: string) {
@@ -69,10 +97,18 @@ function legalDecoy(fen: string, correctUci: string): string {
 }
 
 
-function lineMove(san: string) {
-  const chip = screen.getByText(san).closest('li');
-  if (!chip) throw new Error(`Ход ${san} не найден в панели линии`);
-  return within(chip);
+function toggleReading(): void {
+  fireEvent.click(screen.getByRole('button', { name: STR.trainer.showMoves }));
+}
+
+
+function boardSignature(): string {
+  return Array.from(document.querySelectorAll('[data-square]'))
+    .map(
+      (cell) =>
+        `${cell.getAttribute('data-square')}:${cell.querySelector('[data-piece]')?.getAttribute('data-piece') ?? ''}`,
+    )
+    .join('|');
 }
 
 
@@ -95,12 +131,26 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     expect(screen.getByText(/^Ход (белых|чёрных)$/)).toBeInTheDocument();
+    expect(screen.getByText(TURN_HINT)).toBeInTheDocument();
 
     
-    expect(lineMove(FIXTURE.keyMove.san).getByText(STR.trainer.yourMove)).toBeInTheDocument();
-    expect(lineMove(FIXTURE.replyMove.san).queryByText(STR.trainer.autoMove)).toBeNull();
     
-    expect(screen.getByText(TURN_HINT)).toBeInTheDocument();
+    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
+    expect(screen.queryByText(FIXTURE.keyMove.san)).toBeNull();
+    expect(screen.queryByText(FIXTURE.replyMove.san)).toBeNull();
+
+    
+    const trained = boardSignature();
+    toggleReading();
+
+    
+    expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
+    expect(screen.getByText(FIXTURE.replyMove.san)).toBeInTheDocument();
+    expect(boardSignature()).toBe(trained);
+
+    
+    toggleReading();
+    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
 
     
     playUci(FIXTURE.keyMove.uci);
@@ -110,7 +160,11 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
     expect(screen.queryByText(TURN_HINT)).not.toBeInTheDocument();
     expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
-    expect(lineMove(FIXTURE.replyMove.san).getByText(STR.trainer.autoMove)).toBeInTheDocument();
+
+    
+    toggleReading();
+    expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
+    expect(screen.getByText(FIXTURE.replyMove.san)).toBeInTheDocument();
   });
 
   it('на ошибку не двигает позицию: тот же ход ждут снова, ошибка идёт в итог', async () => {
@@ -125,9 +179,14 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     playUci(decoy);
 
     
+    
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.trainer.wrongText);
-    expect(lineMove(FIXTURE.keyMove.san).getByText(STR.trainer.yourMove)).toBeInTheDocument();
-    expect(lineMove(FIXTURE.replyMove.san).queryByText(STR.trainer.autoMove)).toBeNull();
+    const trained = boardSignature();
+    toggleReading();
+    expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
+    expect(screen.getByText(FIXTURE.replyMove.san)).toBeInTheDocument();
+    expect(boardSignature()).toBe(trained);
+    toggleReading();
 
     
     playUci(FIXTURE.keyMove.uci);
@@ -168,6 +227,93 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(window.location.pathname).toBe(courseHref(FIXTURE.page.id));
     await screen.findByRole('heading', { name: FIXTURE.page.title, level: 1 });
     expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
-    expect(screen.queryByText(STR.trainer.yourMove)).toBeNull();
+    expect(screen.queryByText(STR.trainer.movesHidden)).toBeNull();
+  });
+});
+
+describe('Каталог: чтение линии курса', () => {
+  it('глаз открывает линию, клик по ходу ставит его позицию, выключение возвращает к тренировке', async () => {
+    
+    await startTrainer();
+    playUci(FIXTURE.keyMove.uci);
+    await screen.findByText(STR.trainer.doneTitle);
+    const trained = await waitFor(() => boardSignature());
+
+    
+    toggleReading();
+    const firstSan = trainerLine().plies[0].san;
+    fireEvent.click(screen.getByRole('button', { name: firstSan }));
+
+    
+    expect(currentMove()).toBe(firstSan);
+    await waitFor(() => expect(boardSignature()).not.toBe(trained));
+
+    
+    toggleReading();
+
+    
+    await waitFor(() => expect(boardSignature()).toBe(trained));
+    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
+  });
+
+  it('в чтении линия листается кнопками и клавишами, а тренировка — нет', async () => {
+    
+    await startTrainer();
+    const line = trainerLine();
+
+    
+    expect(screen.queryByRole('button', { name: STR.gameHistory.nextMove })).toBeNull();
+
+    
+    toggleReading();
+
+    
+    const forward = screen.getByRole('button', { name: STR.gameHistory.nextMove });
+    expect(forward).toBeEnabled();
+
+    
+    fireEvent.keyDown(window, { key: 'Home' });
+
+    
+    expect(currentMove()).toBeNull();
+    expect(screen.getByRole('button', { name: STR.gameHistory.prevMove })).toBeDisabled();
+
+    
+    fireEvent.keyDown(window, { key: 'End' });
+
+    
+    expect(currentMove()).toBe(line.plies[line.plies.length - 1].san);
+    expect(screen.getByRole('button', { name: STR.gameHistory.nextMove })).toBeDisabled();
+  });
+
+  it('в чтении доска ходов не принимает: линия не двигается', async () => {
+    
+    await startTrainer();
+    const line = trainerLine();
+    toggleReading();
+    fireEvent.keyDown(window, { key: 'Home' });
+    await waitFor(() => expect(currentMove()).toBeNull());
+    const shown = boardSignature();
+
+    
+    playUci(line.plies[0].uci);
+
+    
+    expect(currentMove()).toBeNull();
+    expect(boardSignature()).toBe(shown);
+  });
+
+  it('в чтении видно материал линии — комментарий из pgn', async () => {
+    
+    const seed = commentedLine();
+    await renderApp(courseLineHref(seed.page.id, seed.chapter.id, seed.variation.id));
+    await screen.findByRole('heading', { name: seed.variation.title });
+
+    
+    toggleReading();
+
+    
+    
+    expect(screen.getByText(seed.comment)).toBeInTheDocument();
   });
 });

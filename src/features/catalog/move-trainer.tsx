@@ -1,8 +1,10 @@
-import { useCallback } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
+import { Tooltip } from '@/components/ui/tooltip';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { GameHistoryNav } from '@/features/board/game-history';
 import { MoveList } from '@/features/board/move-list';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
@@ -13,11 +15,8 @@ import { VideoBlock } from '@/features/video/video-block';
 import { videoSourceOf } from '@/features/video/video-source';
 import type { CourseLine } from '@/features/catalog/course-line';
 import { useCourseLine } from '@/features/catalog/use-course-line';
-import {
-  useMoveTrainer,
-  type LineMoveMark,
-  type TrainerResult,
-} from '@/features/catalog/use-move-trainer';
+import { useLineView } from '@/features/catalog/use-line-view';
+import { useMoveTrainer, type TrainerResult } from '@/features/catalog/use-move-trainer';
 import { STR } from '@/ui/strings';
 
 
@@ -33,13 +32,33 @@ function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
 }
 
 
-const MARK_LABEL: Record<Exclude<LineMoveMark, null>, string> = {
-  your: STR.trainer.yourMove,
-  auto: STR.trainer.autoMove,
-};
-
-
 const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
+
+
+const NO_SQUARE_STYLES: Record<string, never> = {};
+
+
+function LineModeToggle({ reading, onToggle }: { reading: boolean; onToggle: () => void }) {
+  return (
+    <Tooltip label={reading ? STR.trainer.backToTraining : STR.trainer.showMoves}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="size-7 text-ink-2"
+        aria-label={STR.trainer.showMoves}
+        aria-pressed={reading}
+        onClick={onToggle}
+      >
+        {reading ? (
+          <EyeOff aria-hidden="true" className="size-4" />
+        ) : (
+          <Eye aria-hidden="true" className="size-4" />
+        )}
+      </Button>
+    </Tooltip>
+  );
+}
 
 
 function MoveTrainerBody({
@@ -59,6 +78,12 @@ function MoveTrainerBody({
   onExit?: (() => void) | undefined;
 }) {
   const trainer = useMoveTrainer(line, onComplete);
+  
+  const view = useLineView(line, {
+    fen: trainer.fen,
+    currentId: trainer.currentId,
+    ply: trainer.shownPly,
+  });
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   
@@ -67,30 +92,26 @@ function MoveTrainerBody({
   const running = trainer.phase === 'running';
   const result = trainer.result ?? NO_MISTAKES;
 
-  
-  const badgeOf = useCallback(
-    (nodeId: string) => {
-      const mark = trainer.markOf(nodeId);
-      return mark ? MARK_LABEL[mark] : null;
-    },
-    [trainer.markOf],
-  );
-
   return (
     <BoardLayout
       header={<MoveTrainerHeader variation={variation} />}
-      turn={running ? turnOf(trainer.fen) : null}
+      
+      turn={view.reading || running ? turnOf(view.fen) : null}
       flip={flip}
       board={
         <InteractiveBoard
-          fen={trainer.fen}
+          fen={view.fen}
+          
+          lastMove={view.lastMove}
           
           orientation={orientationForSide(trainer.userColor, flip.flipped)}
-          squareStyles={trainer.squareStyles}
+          
+          squareStyles={view.interactive ? trainer.squareStyles : NO_SQUARE_STYLES}
           look={look}
           showNotation={prefs.showNotation}
-          onPieceDrop={trainer.makeDrop}
-          onSquareClick={trainer.selectSquare}
+          
+          onPieceDrop={view.interactive ? trainer.makeDrop : undefined}
+          onSquareClick={view.interactive ? trainer.selectSquare : undefined}
           promotion={trainer.promotion}
           onPromotionPick={trainer.pickPromotion}
           onPromotionCancel={trainer.cancelPromotion}
@@ -99,13 +120,29 @@ function MoveTrainerBody({
       panel={
         <>
           <MoveList
-            tokens={trainer.tokens}
-            currentId={trainer.currentId}
-            badgeOf={badgeOf}
+            header={<LineModeToggle reading={view.reading} onToggle={view.toggle} />}
+            tokens={view.tokens}
+            currentId={view.currentId}
+            onJump={view.onJump}
             title={STR.trainer.movesLabel}
+            empty={STR.trainer.movesHidden}
           />
 
-          {running ? (
+          
+          {view.nav ? (
+            <GameHistoryNav
+              canPrev={view.nav.canPrev}
+              canNext={view.nav.canNext}
+              onStart={view.nav.toStart}
+              onPrev={view.nav.toPrev}
+              onNext={view.nav.toNext}
+              onEnd={view.nav.toEnd}
+              ply={view.nav.ply}
+            />
+          ) : null}
+
+          
+          {view.reading ? null : running ? (
             <>
               {trainer.feedback === 'wrong' && (
                 <p role="alert" className="text-sm text-miss-text">

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { CourseLine } from './course-line';
 import { play, turnOf, type Side } from '@/features/board/chess-utils';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
-import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
+import { historyStepId, sequenceTokens } from '@/features/board/sequence-tokens';
 import { useChessGame } from '@/features/board/use-chess-game';
 import { useBoardInput } from '@/features/board/use-board-input';
 
@@ -15,15 +15,6 @@ export interface TrainerResult {
 
 
 export type LineMoveState = 'played' | 'current' | 'upcoming';
-
-
-export type LineMoveMark = 'your' | 'auto' | null;
-
-export interface LineMovePreview {
-  san: string;
-  key: boolean;
-  state: LineMoveState;
-}
 
 
 export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerResult) => void) {
@@ -159,34 +150,6 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
 
   const input = useBoardInput({ fen: game.fen, onMove: makeMove });
 
-  
-  const linePreview = useMemo<LineMovePreview[]>(
-    () =>
-      moves.map((m, i) => {
-        const state: LineMoveState =
-          phase === 'done'
-            ? 'played'
-            : i < expectedIdx
-              ? 'played'
-              : i === expectedIdx
-                ? 'current'
-                : 'upcoming';
-        return { san: m.san, key: Boolean(m.key), state };
-      }),
-    [moves, expectedIdx, phase],
-  );
-
-  
-  const markOf = useCallback(
-    (nodeId: string): LineMoveMark => {
-      const move = linePreview[plyOfStepId(nodeId) - 1];
-      if (!move) return null;
-      if (move.state === 'current') return 'your';
-      return move.state === 'played' && !move.key ? 'auto' : null;
-    },
-    [linePreview],
-  );
-
   return {
     fen: game.fen,
     userColor,
@@ -195,14 +158,14 @@ export function useMoveTrainer(line: CourseLine, onComplete: (result: TrainerRes
     result,
     feedback,
     mistakes,
-    line: linePreview,
     
     tokens: sequenceTokens(
       line.fen,
       moves.map((m) => m.san),
     ),
     currentId: historyStepId(phase === 'done' ? moves.length : expectedIdx + 1),
-    markOf,
+    
+    shownPly: phase === 'done' ? moves.length : expectedIdx,
     hasKeys,
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,

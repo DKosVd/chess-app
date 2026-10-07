@@ -20,14 +20,13 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || element.isContentEditable;
 }
 
-export function useHistoryKeyboard({
-  toStart,
-  toPrev,
-  toNext,
-  toEnd,
-  toVariation,
-}: HistoryKeyboardActions): void {
+export function useHistoryKeyboard(
+  { toStart, toPrev, toNext, toEnd, toVariation }: HistoryKeyboardActions,
+  
+  active = true,
+): void {
   useEffect(() => {
+    if (!active) return;
     const onKeyDown = (event: KeyboardEvent): void => {
       
       
@@ -78,5 +77,5 @@ export function useHistoryKeyboard({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [toStart, toPrev, toNext, toEnd, toVariation]);
+  }, [toStart, toPrev, toNext, toEnd, toVariation, active]);
 }

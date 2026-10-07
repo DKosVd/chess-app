@@ -75,9 +75,6 @@ function indexTree(tree: SolutionTree): TreeIndex {
 const MAX_LINE_PLIES = 600;
 
 
-const noop = (): void => {};
-
-
 export function useTreeViewer(
   tree: SolutionTree,
   startFen: string,
@@ -151,12 +148,8 @@ export function useTreeViewer(
 
   
   
-  useHistoryKeyboard({
-    toStart: active ? reset : noop,
-    toPrev: active ? goBack : noop,
-    toNext: active ? toNext : noop,
-    toEnd: active ? toEnd : noop,
-  });
+  
+  useHistoryKeyboard({ toStart: reset, toPrev: goBack, toNext, toEnd }, active);
 
   
   const markup = currentNode?.markup;
