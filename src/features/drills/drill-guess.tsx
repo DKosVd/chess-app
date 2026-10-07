@@ -12,7 +12,9 @@ import { MoveList } from '@/features/board/move-list';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import { TaskBack } from '@/features/task-actions/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
+import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import { VERDICT_REGION_CLASS } from '@/ui/tone';
 import { DrillNotice } from './drill-notice';
 import { GameMeta } from './game-meta';
 import { GuessLastMove } from './guess-last-move';
@@ -169,7 +171,10 @@ function DrillGuessBody({
               <>
                 <p
                   role="alert"
-                  className="rounded-md border border-good-edge bg-good-soft px-3 py-2 text-sm font-medium text-good-text"
+                  className={cn(
+                    'rounded-md border px-3 py-2 text-sm font-medium',
+                    VERDICT_REGION_CLASS.success,
+                  )}
                 >
                   {STR.drills.guessFinished}
                 </p>

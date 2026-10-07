@@ -393,7 +393,15 @@ describe('Пазлы: страница прогона', () => {
     
     expect(await screen.findByText(SOLVED)).toBeInTheDocument();
     await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: true }]));
-    expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
+    const win = await screen.findByText(STR.puzzles.winText);
+    expect(win).toBeInTheDocument();
+
+    
+    
+    
+    expect(win.className).toContain('bg-good');
+    expect(win.className).toContain('text-on-good');
+    expect(win.className).not.toContain('bg-good-soft');
   });
 
   it('«Показать ход» снимает зачёт: пазл доигрывается, но уходит нерешённым', async () => {

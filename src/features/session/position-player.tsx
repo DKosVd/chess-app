@@ -31,6 +31,7 @@ import { SolutionRevealPanel } from '@/features/task-actions/solution-reveal';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import { VERDICT_REGION_CLASS } from '@/ui/tone';
 
 
 const NO_ARROWS: readonly BoardArrow[] = [];
@@ -380,7 +381,8 @@ export function SolutionBoardBody({
               <>
                 <p
                   className={cn(
-                    'rounded-md border border-good-edge bg-good-soft px-3 py-2 text-sm font-medium text-good-text',
+                    'rounded-md border px-3 py-2 text-sm font-medium',
+                    VERDICT_REGION_CLASS.success,
                   )}
                 >
                   {STR.session.solvedText}
@@ -474,7 +476,10 @@ export function SolutionBoardBody({
                 {feedback === 'wrong' && (
                   <p
                     role="alert"
-                    className="rounded-md border border-miss-edge bg-miss-soft px-3 py-2 text-sm font-medium text-miss-text"
+                    className={cn(
+                      'rounded-md border px-3 py-2 text-sm font-medium',
+                      VERDICT_REGION_CLASS.danger,
+                    )}
                   >
                     {STR.session.wrongText}
                   </p>

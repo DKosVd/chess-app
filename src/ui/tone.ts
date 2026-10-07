@@ -8,6 +8,12 @@ export const VERDICT_TONE_CLASS: Record<VerdictTone, string> = {
 };
 
 
+export const VERDICT_REGION_CLASS: Record<'success' | 'danger', string> = {
+  success: 'border-good bg-good text-on-good',
+  danger: 'border-miss bg-miss text-on-miss',
+};
+
+
 export const NEUTRAL_TONE_CLASS = 'border-border bg-surface-3 text-ink-2';
 
 

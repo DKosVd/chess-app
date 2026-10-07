@@ -7,7 +7,7 @@ import { PositionNotice, SolutionBoardBody } from '@/features/session/position-p
 import { shownSolutionAttempt, type SolvedAttempt } from '@/features/session/position-solver';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import { VERDICT_TONE_CLASS } from '@/ui/tone';
+import { VERDICT_REGION_CLASS } from '@/ui/tone';
 import { PUZZLES_HUB_HREF, formatRatingDelta, poolLabel } from './constants';
 import { PuzzleAutoNextToggle } from './puzzle-auto-next-toggle';
 import {
@@ -129,7 +129,7 @@ function PuzzleOutcome({
         role="status"
         className={cn(
           'rounded-md border px-3 py-2 text-sm font-medium',
-          outcome.win ? VERDICT_TONE_CLASS.success : VERDICT_TONE_CLASS.danger,
+          outcome.win ? VERDICT_REGION_CLASS.success : VERDICT_REGION_CLASS.danger,
         )}
       >
         {verdict}

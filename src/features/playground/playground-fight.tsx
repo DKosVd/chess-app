@@ -14,7 +14,7 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { TaskBack } from '@/features/task-actions/task-back';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import { NEUTRAL_TONE_CLASS, VERDICT_TONE_CLASS } from '@/ui/tone';
+import { NEUTRAL_TONE_CLASS, VERDICT_REGION_CLASS } from '@/ui/tone';
 import { BossPortrait } from './boss-portrait';
 import { bossHref, PLAYGROUND_HREF, START_FEN } from './constants';
 import { fightPgnOf } from './fight-record';
@@ -157,9 +157,9 @@ function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () =
         className={cn(
           'rounded-md border px-3 py-2 text-sm font-medium',
           fight.outcome.kind === 'win'
-            ? VERDICT_TONE_CLASS.success
+            ? VERDICT_REGION_CLASS.success
             : fight.outcome.kind === 'loss'
-              ? VERDICT_TONE_CLASS.danger
+              ? VERDICT_REGION_CLASS.danger
               : NEUTRAL_TONE_CLASS,
         )}
       >
