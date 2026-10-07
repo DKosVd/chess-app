@@ -36,20 +36,26 @@ export function useMoveTrainer(
   const firstKeyIdx = keyIndices[0] ?? moves.length;
 
   
-  const initialFen = useMemo(() => {
-    let f = line.fen;
-    for (let i = 0; i < firstKeyIdx; i += 1) {
-      const next = play(f, moves[i].uci);
+  const prelude = useMemo(
+    () => moves.slice(0, firstKeyIdx).map((move) => move.uci),
+    [moves, firstKeyIdx],
+  );
+
+  
+  const afterPreludeFen = useMemo(() => {
+    let fen = line.fen;
+    for (const uci of prelude) {
+      const next = play(fen, uci);
       if (!next) break;
-      f = next.fen;
+      fen = next.fen;
     }
-    return f;
-  }, [line.fen, moves, firstKeyIdx]);
+    return fen;
+  }, [line.fen, prelude]);
 
   const hasKeys = keyIndices.length > 0;
-  const userColor: Side = turnOf(initialFen);
+  const userColor: Side = turnOf(afterPreludeFen);
 
-  const game = useChessGame(initialFen);
+  const game = useChessGame(line.fen);
 
   const [phase, setPhase] = useState<TrainerPhase>(hasKeys ? 'running' : 'done');
   const [result, setResult] = useState<TrainerResult | null>(null);
@@ -76,6 +82,17 @@ export function useMoveTrainer(
   }, []);
 
   useEffect(() => cancelHint, [cancelHint]);
+
+  
+  
+  
+  const { playSequence } = game;
+  const playPrelude = useCallback(() => {
+    if (prelude.length === 0) return;
+    playSequence(prelude, BOARD_ANIMATION_MS);
+  }, [playSequence, prelude]);
+
+  useEffect(playPrelude, [playPrelude]);
 
   const finish = useCallback(
     (finished: TrainerResult) => {
@@ -173,11 +190,13 @@ export function useMoveTrainer(
     setResult(null);
     setMistakes(0);
     setFeedback('idle');
-    game.setPosition(initialFen);
+    game.setPosition(line.fen);
     expectedIdxRef.current = firstKeyIdx;
     setExpectedIdx(firstKeyIdx);
     setPhase(hasKeys ? 'running' : 'done');
-  }, [cancelHint, game, initialFen, firstKeyIdx, hasKeys]);
+    
+    playPrelude();
+  }, [cancelHint, game, line.fen, firstKeyIdx, hasKeys, playPrelude]);
 
   const input = useBoardInput({ fen: game.fen, onMove: makeMove });
 
