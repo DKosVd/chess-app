@@ -1,15 +1,16 @@
 import { Link, useRoute } from 'wouter';
-import { REQUIRED_ATTEMPTS_RANGE, type CoursePage, type CourseReviewItem } from '@/api/catalog';
+import type { ReactNode } from 'react';
+import type { CoursePage, CourseReviewItem } from '@/api/catalog';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { LoadingArea } from '@/components/ui/loader';
-import { Segmented } from '@/components/ui/segmented';
 import {
   CourseLoadError,
   CourseNotFound,
   CoursePremiumGate,
 } from '@/features/catalog/course-gates';
 import { courseHref, courseReviewHref } from '@/features/catalog/constants';
+import { CourseReviewSettings } from '@/features/catalog/course-review-settings';
 import { splitLineTitle } from '@/features/catalog/line-title';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { useCourseReviewScreen } from '@/features/catalog/use-course-review';
@@ -126,7 +127,22 @@ function CourseReviewQueue({ courseId, items }: { courseId: string; items: Cours
 }
 
 
-function CourseReviewBody() {
+type CourseReviewView = ReturnType<typeof useCourseReviewScreen>;
+
+
+function settingsBlock(view: CourseReviewView): ReactNode {
+  if (view.requiredAttempts === null) return null;
+  return (
+    <CourseReviewSettings
+      requiredAttempts={view.requiredAttempts}
+      onSave={view.saveRequiredAttempts}
+      saved={view.settingsSaved}
+      error={view.settingsError}
+    />
+  );
+}
+
+ function CourseReviewBody() {
   const [match, params] = useRoute(ROUTES.courseReview);
   const courseId = match ? params?.id : undefined;
   const view = useCourseReviewScreen(courseId);
@@ -152,6 +168,11 @@ function CourseReviewBody() {
         
         onComplete={(result) => view.recordRep(result.perfect)}
         onExit={view.closeLine}
+        
+        series={view.series}
+        
+        
+        settings={settingsBlock(view)}
       />
     );
   }
@@ -171,30 +192,7 @@ function CourseReviewBody() {
         </p>
       ) : null}
 
-      {view.requiredAttempts === null ? null : (
-        <div className="flex flex-col gap-2">
-          <Segmented
-            label={STR.courseReview.settingsTitle}
-            size="sm"
-            value={String(view.requiredAttempts)}
-            onChange={(value) => view.saveRequiredAttempts(Number(value))}
-            options={REQUIRED_ATTEMPTS_RANGE.map((count) => ({
-              value: String(count),
-              label: String(count),
-            }))}
-          />
-          <p className="max-w-[68ch] text-[13px] text-ink-3">{STR.courseReview.settingsHint}</p>
-          {view.settingsError ? (
-            <p role="alert" className="text-[13px] text-miss-text">
-              {STR.courseReview.settingsError}
-            </p>
-          ) : view.settingsSaved ? (
-            <p role="status" className="text-[13px] text-good-text">
-              {STR.courseReview.settingsSaved}
-            </p>
-          ) : null}
-        </div>
-      )}
+      {settingsBlock(view)}
 
       <CourseReviewQueue courseId={view.course.id} items={view.items} />
     </article>

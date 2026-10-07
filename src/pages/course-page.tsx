@@ -111,21 +111,22 @@ function CourseHero({ course }: { course: CoursePage }) {
 
 function CourseReviewLink({ course }: { course: CoursePage }) {
   const due = course.dueCount ?? 0;
-  if (due <= 0) return null;
 
   return (
     <div className="flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm font-medium text-ink">{STR.courseReview.title}</span>
         <span className="text-[13px] text-ink-2">
-          {due} {STR.courseReview.queueTitle.toLowerCase()}
+          {due > 0
+            ? `${due} ${STR.courseReview.queueTitle.toLowerCase()}`
+            : STR.courseReview.nothingDue}
         </span>
       </span>
       <Link
         href={courseReviewHref(course.id)}
         className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
       >
-        {STR.courseReview.repeat}
+        {due > 0 ? STR.courseReview.repeat : STR.courseReview.open}
       </Link>
     </div>
   );

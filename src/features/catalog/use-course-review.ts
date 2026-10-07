@@ -4,6 +4,7 @@ import { useLocation, useSearch } from 'wouter';
 import { catalogApi, type CourseReviewItem } from '@/api/catalog';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { courseReviewHref, courseReviewLineFromSearch } from './constants';
+import type { TrainerSeries } from './move-trainer';
 import { catalogKeys, courseReviewQueryOptions, courseSettingsQueryOptions } from './queries';
 import { useCourse } from './use-course';
 
@@ -51,6 +52,17 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     onSuccess: invalidateCourseReview,
   });
 
+  
+  const repProgress =
+    rep.data && rep.data.variationId === selected?.variation.id ? rep.data : undefined;
+  const series: TrainerSeries | undefined =
+    selected && settingsQuery.data
+      ? {
+          done: repProgress?.independentSolves ?? selected.progress.independentSolves ?? 0,
+          target: settingsQuery.data.requiredAttempts,
+        }
+      : undefined;
+
   return {
     course,
     isLoading: courseView.isLoading || (allowed && queueQuery.isLoading),
@@ -66,6 +78,8 @@ export function useCourseReviewScreen(courseId: string | undefined) {
 
     
     selected,
+    
+    series,
     openLine: (variationId: string) => navigate(courseReviewHref(courseId as string, variationId)),
     closeLine: () => navigate(courseReviewHref(courseId as string)),
 

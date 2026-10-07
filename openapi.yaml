@@ -3089,7 +3089,7 @@ components:
       type: object
       required: [requiredAttempts]
       properties:
-        requiredAttempts: { type: integer, minimum: 1, maximum: 5, description: Consecutive correct self-tests (no dates) before a line enters the repeat ladder }
+        requiredAttempts: { type: integer, minimum: 1, maximum: 3, description: Consecutive correct self-tests (no dates) before a line enters the repeat ladder }
     CourseReviewItem:
       type: object
       required: [variation, progress]

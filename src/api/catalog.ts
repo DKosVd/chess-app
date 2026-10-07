@@ -159,7 +159,7 @@ export interface UserCourseSettings {
 }
 
 
-export const REQUIRED_ATTEMPTS_RANGE = [1, 2, 3, 4, 5] as const;
+export const REQUIRED_ATTEMPTS_RANGE = [1, 2, 3] as const;
 
 
 export const MIN_REQUIRED_ATTEMPTS = REQUIRED_ATTEMPTS_RANGE[0];

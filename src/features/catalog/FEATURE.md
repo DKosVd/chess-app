@@ -249,9 +249,22 @@
    «назад» из линии возвращает к очереди. Само-тест — тот же `MoveTrainer`, что у
    главы: проход линии и есть реп, а его итог уходит на сервер как `{correct}`;
    «без ошибок и подсказок» решает тренажёр (`result.perfect`), а не экран. Вход
-   в повторение стоит на странице курса и появляется только когда есть что
-   повторять (`dueCount`), а итог попытки словами показывается **в очереди**, а не
-   под доской (правило 16 о раскладке).
+   в повторение стоит на странице курса **всегда** (пустая очередь — это текст
+   «повторять нечего», а не пропавший вход: настройка должна быть достижима), а
+   итог попытки словами показывается **в очереди**, а не под доской (правило 16 о
+   раскладке).
+16а. **Повторы линии — это и есть освоение.** Сколько раз линия пройдена из
+   заданного, берётся из **ответа на попытку** (`independentSolves`), а не из
+   очереди: выпущенная линия из очереди уходит, и её прогресс там уже не найти.
+   Сделаны все повторы подряд — **линия освоена**: это итог, а не подсказка,
+   поэтому он показан словом с галочкой (тот же приём, что у изученного курса,
+   `design-new.md` §20). Пока повторов меньше нормы, блок говорит, чего не хватает:
+   без него первый проход читался как «линия пройдена», и оставалось непонятно,
+   почему она вернулась. Настройка серии (`course-review-settings.tsx`) стоит
+   **в правой панели доски** — рядом с тем, что она значит, и не отдельной
+   страницей настроек: дальше туда приедут остальные настройки курса. В очереди
+   (доски нет) тот же блок показывается в потоке — настройка одна и собирается
+   одним местом (`settingsBlock`), чтобы два состояния поверхности не разошлись.
 
 ## Данные
 
@@ -261,7 +274,8 @@
 | Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn` (`POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт) |
 | Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`; читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
-| Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..5), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due` |
+| Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due` |
+| Настройки повторения курса | Блок `course-review-settings.tsx` — в **правой панели** доски (правило 16) и в очереди: одна настройка (`requiredAttempts`), дальше туда приедут остальные |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
 | Лимиты FREE | `features/catalog/constants.ts` |
@@ -293,8 +307,11 @@
 | Смена фильтра возвращает список на первую страницу | integration | `course-filters.integration.test.tsx` |
 | Адрес с фильтрами: сборка и разбор — пара, `false` ≠ «фильтра нет», мусор в ссылке не сужает, ключ кэша стабилен | unit | `course-filters.test.ts` |
 | Повторение курса: очередь (само-тесты вперёд созревших), настройка серии сохраняется, строка открывает тренажёр, верный реп выпускает линию, реп с подсказкой её оставляет | integration | `course-review.integration.test.tsx` |
+| Серия повторов видна в линии: счётчик с сервера («1 / 2»), после верного прохода добирает норму и говорит об освоении | integration | `course-review.integration.test.tsx` |
+| Настройка серии — в правой панели доски (вместе с серией), а не только в очереди | integration | `course-review.integration.test.tsx` |
+| Вход в повторение виден и когда повторять нечего: настройка остаётся достижимой | integration | `course-review.integration.test.tsx` |
 | Адрес повторения: без линии — очередь, с линией — тренажёр; чужой параметр линии её не выбирает | unit | `constants.test.ts` |
-| Лестница линии (мок как стенд): серия верных репов, сброс промахом, no-op до срока, настройка 1..5, счётчик `dueCount` | unit | `mocks/state/course-review.test.ts` |
+| Лестница линии (мок как стенд): серия верных репов, сброс промахом, no-op до срока, настройка 1..3, счётчик `dueCount` | unit | `mocks/state/course-review.test.ts` |
 | Идея дня: 404 → «на сегодня идеи нет» + переход в архив | integration | `catalog-ideas.integration.test.tsx` |
 | Просмотр идеи: дерево листается (главная линия + боковые варианты) | integration | `catalog-ideas.integration.test.tsx` |
 | Запись без разобранных ходов: «листать нечего» + выход к списку | integration | `catalog-ideas.integration.test.tsx` |

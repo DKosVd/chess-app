@@ -1,4 +1,5 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { Check, Eye, EyeOff } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -19,6 +20,12 @@ import { useLineView } from '@/features/catalog/use-line-view';
 import { splitLineTitle } from '@/features/catalog/line-title';
 import { useMoveTrainer, type TrainerResult } from '@/features/catalog/use-move-trainer';
 import { STR } from '@/ui/strings';
+
+
+export interface TrainerSeries {
+  done: number;
+  target: number;
+}
 
 
 function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
@@ -84,6 +91,8 @@ function MoveTrainerBody({
   onComplete,
   onExit,
   exitLabel,
+  series,
+  settings,
 }: {
   variation: CourseVariation;
   
@@ -95,6 +104,10 @@ function MoveTrainerBody({
   onExit?: (() => void) | undefined;
   
   exitLabel?: string | undefined;
+  
+  series?: TrainerSeries | undefined;
+  
+  settings?: ReactNode;
 }) {
   const trainer = useMoveTrainer(line, onComplete);
   
@@ -180,6 +193,28 @@ function MoveTrainerBody({
           ) : null}
 
           
+          {series ? (
+            <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2 px-3 py-2">
+              <p className="text-sm font-medium text-ink">{STR.trainer.seriesTitle}</p>
+              <p className="figure text-[13px] text-ink-2">
+                
+                {Math.min(series.done, series.target)} / {series.target}
+              </p>
+              {series.done >= series.target ? (
+                <span className="flex items-center gap-1.5 text-[13px]">
+                  <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
+                  <span className="text-good-text">{STR.trainer.seriesDone}</span>
+                </span>
+              ) : (
+                <p className="text-[13px] text-ink-3">{STR.trainer.seriesHint}</p>
+              )}
+            </div>
+          ) : null}
+
+          
+          {settings ? <div className="flex flex-col gap-2">{settings}</div> : null}
+
+          
           {running ? null : (
             <>
               <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
@@ -228,6 +263,8 @@ export function MoveTrainer({
   onComplete,
   onExit,
   exitLabel,
+  series,
+  settings,
 }: {
   variation: CourseVariation;
   
@@ -239,6 +276,10 @@ export function MoveTrainer({
   onExit?: (() => void) | undefined;
   
   exitLabel?: string | undefined;
+  
+  series?: TrainerSeries | undefined;
+  
+  settings?: ReactNode;
 }) {
   const line = useCourseLine(variation, courseColor);
 
@@ -250,6 +291,8 @@ export function MoveTrainer({
       onComplete={onComplete}
       onExit={onExit}
       exitLabel={exitLabel}
+      series={series}
+      settings={settings}
     />
   ) : (
     

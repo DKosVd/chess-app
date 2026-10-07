@@ -122,7 +122,7 @@ describe('Мок повторения курса: лестница линии', 
     expect(daysUntil(progress.nextReviewAt)).toBe(7);
   });
 
-  it('настройку серии можно сузить и расширить, но только в границах 1..5', () => {
+  it('настройку серии можно сузить и расширить, но только в границах 1..3', () => {
     
     
     expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 1 })).toEqual({
