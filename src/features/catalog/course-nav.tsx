@@ -15,6 +15,7 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { courseHref, courseLineHref } from './constants';
+import { splitLineTitle } from './line-title';
 import { useCourseChapters } from './use-course-chapters';
 import { useCourseNav } from './use-course-nav';
 
@@ -120,7 +121,9 @@ function CourseNavLines({
         {lines.variations.map((variation, index) => (
           <CourseNavLine
             key={variation.id}
-            title={variation.title}
+            
+            
+            title={splitLineTitle(variation.title).title}
             href={courseLineHref(courseId, chapterId, variation.id)}
             progress={progress[variation.id]}
             current={

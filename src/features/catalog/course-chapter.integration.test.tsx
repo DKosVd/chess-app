@@ -1,12 +1,13 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import type { CourseChapterPage } from '@/api/catalog';
+import type { CourseChapterPage, CourseVariation } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { server } from '@/test/setup-tests';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { courseLine } from './course-line';
+import { splitLineTitle } from './line-title';
 import { courseChapterHref, courseHref, courseLineHref } from './constants';
 
 
@@ -29,6 +30,9 @@ const premiumCourse = COURSE_PAGES.find((page) => page.premium);
 if (!premiumCourse) throw new Error('В сидах нет платного курса');
 
 
+const nameOf = (variation: CourseVariation): string => splitLineTitle(variation.title).title;
+
+
 function menu(): ReturnType<typeof within> {
   const node = document.querySelector('[data-course-nav]');
   if (!node) throw new Error('Дерево курса в меню не найдено');
@@ -36,13 +40,14 @@ function menu(): ReturnType<typeof within> {
 }
 
 
-const lineLink = (title: string) => menu().getByRole('link', { name: new RegExp(title) });
+const lineLink = (variation: CourseVariation) =>
+  menu().getByRole('link', { name: new RegExp(nameOf(variation)) });
 
 
-function chapterLineLink(title: string): HTMLElement {
+function chapterLineLink(variation: CourseVariation): HTMLElement {
   const list = document.querySelector('article');
   if (!list) throw new Error('Список линий главы не найден');
-  return within(list as HTMLElement).getByRole('link', { name: new RegExp(title) });
+  return within(list as HTMLElement).getByRole('link', { name: new RegExp(nameOf(variation)) });
 }
 
 
@@ -80,8 +85,8 @@ describe('Страница главы курса: содержание, доск
       await screen.findByRole('heading', { name: firstChapter.title, level: 1 }),
     ).toBeInTheDocument();
     expect(screen.getByText(STR.video.titles.chapter)).toBeInTheDocument();
-    expect(chapterLineLink(firstLine.title)).toBeInTheDocument();
-    expect(chapterLineLink(secondLine.title)).toBeInTheDocument();
+    expect(chapterLineLink(firstLine)).toBeInTheDocument();
+    expect(chapterLineLink(secondLine)).toBeInTheDocument();
 
     
     expect(document.querySelector('[data-play-board]')).toBeNull();
@@ -96,19 +101,19 @@ describe('Страница главы курса: содержание, доск
     expect(chapterFold(firstChapter.title)).toHaveAttribute('aria-expanded', 'true');
     expect(chapterFold(secondChapter.title)).toHaveAttribute('aria-expanded', 'true');
     
-    await waitFor(() => expect(lineLink(firstLine.title)).toBeInTheDocument());
-    expect(lineLink(secondLine.title)).toBeInTheDocument();
+    await waitFor(() => expect(lineLink(firstLine)).toBeInTheDocument());
+    expect(lineLink(secondLine)).toBeInTheDocument();
     const otherLine = secondChapter.variations[0];
     if (!otherLine) throw new Error('Во второй главе нет линий');
-    await waitFor(() => expect(lineLink(otherLine.title)).toBeInTheDocument());
+    await waitFor(() => expect(lineLink(otherLine)).toBeInTheDocument());
 
     
     fireEvent.click(chapterFold(secondChapter.title));
 
     
     expect(chapterFold(secondChapter.title)).toHaveAttribute('aria-expanded', 'false');
-    expect(menu().queryByRole('link', { name: new RegExp(otherLine.title) })).toBeNull();
-    expect(lineLink(firstLine.title)).toBeInTheDocument();
+    expect(menu().queryByRole('link', { name: new RegExp(nameOf(otherLine)) })).toBeNull();
+    expect(lineLink(firstLine)).toBeInTheDocument();
   });
 
   it('выбор линии из списка главы ставит её на доску и остаётся в адресе', async () => {
@@ -116,36 +121,36 @@ describe('Страница главы курса: содержание, доск
     await renderApp(courseChapterHref(course.id, firstChapter.id));
     await screen.findByRole('heading', { name: firstChapter.title, level: 1 });
     
-    await waitFor(() => expect(chapterLineLink(secondLine.title)).toBeInTheDocument());
+    await waitFor(() => expect(chapterLineLink(secondLine)).toBeInTheDocument());
 
     
-    fireEvent.click(chapterLineLink(secondLine.title));
+    fireEvent.click(chapterLineLink(secondLine));
 
     
-    expect(await screen.findByRole('heading', { name: secondLine.title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: nameOf(secondLine) })).toBeInTheDocument();
     expect(window.location.pathname).toBe(courseChapterHref(course.id, firstChapter.id));
     expect(window.location.search).toBe(`?line=${secondLine.id}`);
-    expect(lineLink(secondLine.title)).toHaveAttribute('aria-current', 'true');
+    expect(lineLink(secondLine)).toHaveAttribute('aria-current', 'true');
   });
 
   it('линию можно выбрать и из дерева меню: это тот же переход', async () => {
     
     await renderApp(courseChapterHref(course.id, firstChapter.id));
     await screen.findByRole('heading', { name: firstChapter.title, level: 1 });
-    await waitFor(() => expect(lineLink(firstLine.title)).toBeInTheDocument());
+    await waitFor(() => expect(lineLink(firstLine)).toBeInTheDocument());
 
     
-    fireEvent.click(lineLink(secondLine.title));
+    fireEvent.click(lineLink(secondLine));
 
     
-    expect(await screen.findByRole('heading', { name: secondLine.title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: nameOf(secondLine) })).toBeInTheDocument();
     expect(window.location.search).toBe(`?line=${secondLine.id}`);
   });
 
   it('смена линии в дереве даёт чистый тренажёр: итог прежней не тянется', async () => {
     
     await renderApp(courseLineHref(course.id, firstChapter.id, firstLine.id));
-    await screen.findByRole('heading', { name: firstLine.title });
+    await screen.findByRole('heading', { name: nameOf(firstLine) });
     const keyMove = courseLine(firstLine, course.color)?.plies.find((ply) => ply.key);
     if (!keyMove) throw new Error('В линии нет ключевого хода');
     for (const square of [keyMove.uci.slice(0, 2), keyMove.uci.slice(2, 4)]) {
@@ -156,10 +161,10 @@ describe('Страница главы курса: содержание, доск
     await screen.findByText(STR.trainer.doneTitle);
 
     
-    fireEvent.click(lineLink(secondLine.title));
+    fireEvent.click(lineLink(secondLine));
 
     
-    expect(await screen.findByRole('heading', { name: secondLine.title })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: nameOf(secondLine) })).toBeInTheDocument();
     expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
   });
 
@@ -168,8 +173,8 @@ describe('Страница главы курса: содержание, доск
     await renderApp(courseLineHref(course.id, firstChapter.id, secondLine.id));
 
     
-    expect(await screen.findByRole('heading', { name: secondLine.title })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: firstLine.title })).toBeNull();
+    expect(await screen.findByRole('heading', { name: nameOf(secondLine) })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: nameOf(firstLine) })).toBeNull();
   });
 
   it('выход «К курсу» ведёт шагом наверх — к главам курса', async () => {
@@ -245,7 +250,7 @@ describe('Страница главы курса: содержание, доск
     expect(await screen.findByText(STR.course.premiumGateTitle)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.course.premiumGateCta })).toBeInTheDocument();
     expect(document.querySelector('[data-play-board]')).toBeNull();
-    expect(menu().queryByRole('link', { name: new RegExp(firstLine.title) })).toBeNull();
+    expect(menu().queryByRole('link', { name: new RegExp(nameOf(firstLine)) })).toBeNull();
     
     expect(requested()).toEqual([]);
   });

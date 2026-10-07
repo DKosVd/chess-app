@@ -16,15 +16,20 @@ import { videoSourceOf } from '@/features/video/video-source';
 import type { CourseLine } from '@/features/catalog/course-line';
 import { useCourseLine } from '@/features/catalog/use-course-line';
 import { useLineView } from '@/features/catalog/use-line-view';
+import { splitLineTitle } from '@/features/catalog/line-title';
 import { useMoveTrainer, type TrainerResult } from '@/features/catalog/use-move-trainer';
 import { STR } from '@/ui/strings';
 
 
 function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
+  
+  
+  const { title } = splitLineTitle(variation.title);
+
   return (
     <div className="flex max-w-xl flex-col gap-1">
       <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-        {variation.title}
+        {title}
       </h2>
       {variation.text ? <p className="text-[13px] text-ink-3">{variation.text}</p> : null}
     </div>

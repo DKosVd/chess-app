@@ -78,6 +78,18 @@ describe('Курс: линия из pgn', () => {
     expect(line?.plies[1]).toEqual({ san: 'e5', uci: 'e7e5', key: false, glyph: '?!' });
   });
 
+  it('разметка позиции из комментария едет с ходом: стрелки и клетки', () => {
+    
+    const line = courseLine({ pgn: '1. e4 { [%cal Ge2e4] [%csl Gd4] } e5' }, 'WHITE');
+
+    
+    expect(line?.plies[0]?.markup).toEqual({
+      arrows: [{ from: 'e2', to: 'e4', color: 'green' }],
+      squares: [{ square: 'd4', color: 'green' }],
+    });
+    expect(line?.plies[1]?.markup).toBeUndefined();
+  });
+
   it('без материала хода лишних полей в полуходе нет', () => {
     
     const line = courseLine({ pgn: '1. e4 e5' }, 'WHITE');

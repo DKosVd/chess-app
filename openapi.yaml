@@ -2689,7 +2689,7 @@ components:
       required: [id, title, pgn]
       properties:
         id: { type: string, format: uuid }
-        title: { type: string }
+        title: { type: string, description: "Line name. May carry the line caption after a ' | ' separator (\"Fork on f7 | 1. Nd6+ …\"): the client shows the part before the bar as the heading and the part after it as the PGN caption." }
         pgn: { type: string, description: Required. May start with a FEN tag. }
         fen: { type: string, description: Derived from PGN when omitted }
         sideToMove: { type: string }

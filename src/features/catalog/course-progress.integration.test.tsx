@@ -5,6 +5,7 @@ import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { courseLine } from './course-line';
 import { courseChapterHref, courseHref, courseLineHref } from './constants';
+import { splitLineTitle } from './line-title';
 
 
 
@@ -47,7 +48,7 @@ function menu(): ReturnType<typeof within> {
 function lineLink(variationId: string) {
   const variation = variations.find((candidate) => candidate.id === variationId);
   if (!variation) throw new Error(`Вариация ${variationId} не найдена в сидах курса`);
-  return menu().getByRole('link', { name: new RegExp(variation.title) });
+  return menu().getByRole('link', { name: new RegExp(splitLineTitle(variation.title).title) });
 }
 
 async function openCourse() {

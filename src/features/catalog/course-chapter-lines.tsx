@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import type { CourseVariation, VariationProgress } from '@/api/catalog';
 import { courseLineHref } from './constants';
 import { lineText } from './course-line';
+import { splitLineTitle } from './line-title';
 import { STR } from '@/ui/strings';
 
 
@@ -21,6 +22,7 @@ function CourseChapterLine({
   progress: VariationProgress | undefined;
 }) {
   const trained = (progress?.trainedCount ?? 0) > 0;
+  const { title, subtitle } = splitLineTitle(variation.title);
 
   return (
     <li>
@@ -29,10 +31,10 @@ function CourseChapterLine({
         className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5 transition-colors hover:border-border-strong"
       >
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-sm font-medium text-ink">{variation.title}</span>
+          <span className="text-sm font-medium text-ink">{title}</span>
           
           <span className="line-clamp-2 font-mono text-[13px] text-ink-2">
-            {lineText(variation.pgn)}
+            {subtitle ?? lineText(variation.pgn)}
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-3">
