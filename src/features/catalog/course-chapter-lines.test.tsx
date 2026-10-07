@@ -77,7 +77,7 @@ describe('Линии главы: название и подпись линии',
         progress={{
           'line-2': {
             variationId: 'line-2',
-            status: 'TRAINED',
+            status: 'SCHEDULED',
             trainedCount: 3,
             lastTrainedAt: null,
           },

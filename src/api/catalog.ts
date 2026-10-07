@@ -75,6 +75,8 @@ export interface CourseCard {
   progressPercent: number;
   status: string;
   
+  dueCount?: number;
+  
   videoId?: string | null;
   
   video?: MediaRef | null;
@@ -123,11 +125,22 @@ export interface CourseCardPage {
 }
 
 
+export const VARIATION_STATUSES = ['LEARNING', 'READY', 'SCHEDULED', 'MASTERED'] as const;
+
+export type VariationStatus = (typeof VARIATION_STATUSES)[number];
+
+
 export interface VariationProgress {
   variationId: string;
-  status: string;
-  trainedCount: number;
-  lastTrainedAt: string | null;
+  status: VariationStatus;
+  trainedCount?: number;
+  lastTrainedAt?: string | null;
+  
+  nextReviewAt?: string | null;
+  
+  failures?: number;
+  
+  independentSolves?: number;
 }
 
 
@@ -138,6 +151,30 @@ export interface CourseProgress {
   due: number;
   percent: number;
   variations: VariationProgress[];
+}
+
+
+export interface UserCourseSettings {
+  requiredAttempts: number;
+}
+
+
+export interface CourseVariationAttemptRequest {
+  correct: boolean;
+}
+
+
+export interface CourseReviewItem {
+  variation: CourseVariation;
+  progress: VariationProgress;
+}
+
+
+export interface CourseReviewPage {
+  items: CourseReviewItem[];
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
 
@@ -197,6 +234,37 @@ export const catalogApi = {
   
   async getCourse(id: string): Promise<CoursePage> {
     return request<CoursePage>(`/catalog/courses/${id}`);
+  },
+
+  
+  async getCourseReview(id: string, page = 1, pageSize = 20): Promise<CourseReviewPage> {
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+    return request<CourseReviewPage>(`/catalog/courses/${id}/review?${params.toString()}`);
+  },
+
+  
+  async getCourseSettings(id: string): Promise<UserCourseSettings> {
+    return request<UserCourseSettings>(`/catalog/courses/${id}/settings`);
+  },
+
+  
+  async saveCourseSettings(id: string, settings: UserCourseSettings): Promise<UserCourseSettings> {
+    return request<UserCourseSettings>(`/catalog/courses/${id}/settings`, {
+      method: 'PUT',
+      body: settings,
+    });
+  },
+
+  
+  async postVariationAttempt(
+    id: string,
+    variationId: string,
+    attempt: CourseVariationAttemptRequest,
+  ): Promise<VariationProgress> {
+    return request<VariationProgress>(`/catalog/courses/${id}/variations/${variationId}/attempts`, {
+      method: 'POST',
+      body: attempt,
+    });
   },
 
   

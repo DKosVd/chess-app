@@ -101,12 +101,26 @@ const COURSE_1111: CoursePage = {
     percent: 33,
     
     
+    
+    
+    
     variations: [
       {
         variationId: '11111111-1111-4111-8111-111111111111',
-        status: 'TRAINED',
+        status: 'SCHEDULED',
         trainedCount: 2,
         lastTrainedAt: '2026-09-01T10:00:00.000Z',
+        nextReviewAt: '2026-09-08T10:00:00.000Z',
+        failures: 1,
+        independentSolves: 2,
+      },
+      {
+        variationId: '11111111-1111-4111-8111-111111111113',
+        status: 'LEARNING',
+        trainedCount: 1,
+        lastTrainedAt: '2026-09-02T10:00:00.000Z',
+        failures: 0,
+        independentSolves: 1,
       },
     ],
   },

@@ -1,0 +1,166 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { COURSE_PAGES } from '@/mocks/data/catalog';
+import {
+  courseReviewPage,
+  courseSettingsOf,
+  dueCountOf,
+  recordVariationAttempt,
+  resetCourseReviewState,
+  saveCourseSettings,
+  variationProgressOf,
+} from './course-review';
+
+
+
+const USER = 'dd6146ad-4344-4893-b123-a5051e15102b';
+const COURSE = '11111111-1111-4111-8111-111111111111';
+
+const DUE_LINE = '11111111-1111-4111-8111-111111111111';
+
+const LEARNING_LINE = '11111111-1111-4111-8111-111111111113';
+
+const FRESH_LINE = '11111111-1111-4111-8111-111111111112';
+
+function queueIds(): string[] {
+  return courseReviewPage(USER, COURSE).items.map((item) => item.variation.id);
+}
+
+
+function daysUntil(iso: string | null | undefined): number {
+  return Math.round(((iso ? new Date(iso).getTime() : 0) - Date.now()) / 86_400_000);
+}
+
+describe('Мок повторения курса: лестница линии', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-10-07T10:00:00Z'));
+    resetCourseReviewState();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('очередь курса: сначала само-тесты, затем готовые к повторению', () => {
+    
+    expect(queueIds()).toEqual([LEARNING_LINE, DUE_LINE]);
+    expect(variationProgressOf(DUE_LINE, USER)?.status).toBe('READY');
+    expect(variationProgressOf(FRESH_LINE, USER)).toBeNull();
+  });
+
+  it('нетронутая линия в очередь не попадает, но первый реп её туда ставит', () => {
+    
+    expect(queueIds()).not.toContain(FRESH_LINE);
+
+    
+    recordVariationAttempt(USER, COURSE, FRESH_LINE, { correct: true });
+
+    
+    expect(variationProgressOf(FRESH_LINE, USER)?.status).toBe('LEARNING');
+    expect(queueIds()).toContain(FRESH_LINE);
+  });
+
+  it('нужная серия верных репов выпускает линию в лестницу на неделю', () => {
+    
+    expect(courseSettingsOf(USER, COURSE).requiredAttempts).toBe(2);
+
+    
+    const progress = recordVariationAttempt(USER, COURSE, LEARNING_LINE, { correct: true });
+
+    
+    expect(progress.status).toBe('SCHEDULED');
+    expect(daysUntil(progress.nextReviewAt)).toBe(7);
+    expect(queueIds()).not.toContain(LEARNING_LINE);
+  });
+
+  it('промах сбрасывает серию: линия возвращается к само-тестам', () => {
+    
+    expect(variationProgressOf(LEARNING_LINE, USER)?.independentSolves).toBe(1);
+
+    
+    const progress = recordVariationAttempt(USER, COURSE, LEARNING_LINE, { correct: false });
+
+    
+    expect(progress.independentSolves).toBe(0);
+    expect(progress.failures).toBe(1);
+    expect(progress.status).toBe('LEARNING');
+    expect(progress.nextReviewAt).toBeNull();
+    expect(queueIds()).toContain(LEARNING_LINE);
+  });
+
+  it('попытка раньше срока ничего не двигает', () => {
+    
+    const before = recordVariationAttempt(USER, COURSE, LEARNING_LINE, { correct: true });
+    expect(before.status).toBe('SCHEDULED');
+
+    
+    const after = recordVariationAttempt(USER, COURSE, LEARNING_LINE, { correct: true });
+
+    
+    expect(after.status).toBe('SCHEDULED');
+    expect(after.nextReviewAt).toBe(before.nextReviewAt);
+    expect(after.independentSolves).toBe(before.independentSolves);
+  });
+
+  it('когда срок наступил, линия снова в очереди и повтор двигает её дальше', () => {
+    
+    recordVariationAttempt(USER, COURSE, LEARNING_LINE, { correct: true });
+    vi.setSystemTime(new Date('2026-10-20T10:00:00Z'));
+
+    
+    expect(variationProgressOf(LEARNING_LINE, USER)?.status).toBe('READY');
+    expect(queueIds()).toContain(LEARNING_LINE);
+
+    
+    const progress = recordVariationAttempt(USER, COURSE, LEARNING_LINE, { correct: true });
+
+    
+    expect(progress.status).toBe('SCHEDULED');
+    expect(daysUntil(progress.nextReviewAt)).toBe(7);
+  });
+
+  it('настройку серии можно сузить и расширить, но только в границах 1..3', () => {
+    
+    expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 1 })).toEqual({
+      requiredAttempts: 1,
+    });
+    expect(courseSettingsOf(USER, COURSE).requiredAttempts).toBe(1);
+    expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 9 }).requiredAttempts).toBe(3);
+    expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 0 }).requiredAttempts).toBe(1);
+  });
+
+  it('с одной настройкой серия набирается за один реп', () => {
+    
+    saveCourseSettings(USER, COURSE, { requiredAttempts: 1 });
+
+    
+    const progress = recordVariationAttempt(USER, COURSE, FRESH_LINE, { correct: true });
+
+    
+    expect(progress.status).toBe('SCHEDULED');
+  });
+
+  it('чужой линии прогресс не пишется: 404, а не тихая запись', () => {
+    expect(() =>
+      recordVariationAttempt(USER, COURSE, '99999999-9999-4999-8999-999999999999', {
+        correct: true,
+      }),
+    ).toThrowError(/Variation not found/);
+  });
+
+  it('счётчик «к повторению» на курсе совпадает с очередью', () => {
+    
+    expect(dueCountOf(COURSE, USER)).toBe(queueIds().length);
+    expect(dueCountOf(COURSE, USER)).toBe(2);
+  });
+
+  it('курс без линий в повторении отдаёт пустую очередь, а не ошибку', () => {
+    
+    const emptyCourse = COURSE_PAGES.find((page) => page.progress.variations.length === 0);
+    if (!emptyCourse) throw new Error('В сиде нет курса без тренированных линий');
+
+    
+    expect(courseReviewPage(USER, emptyCourse.id).items).toEqual([]);
+    expect(dueCountOf(emptyCourse.id, USER)).toBe(0);
+  });
+});

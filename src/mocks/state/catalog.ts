@@ -12,6 +12,7 @@ import { HTTP_STATUS } from '@/constants';
 import { CATALOG_COURSE_CARDS, COURSE_PAGES } from '@/mocks/data/catalog';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
+import { dueCountOf, variationProgressOf } from './course-review';
 
 
 
@@ -23,11 +24,13 @@ export function listCourseCards(
   page = 1,
   pageSize = 20,
   filters: CourseFilters = {},
+  userId?: string,
 ): CourseCardPage {
   const cards = CATALOG_COURSE_CARDS.filter((c) => c.status === 'PUBLISHED')
     .map((card) => ({
       ...card,
       progressPercent: pagesById.get(card.id)?.progress.percent ?? card.progressPercent,
+      dueCount: dueCountOf(card.id, userId),
     }))
     .filter((card) => {
       if (filters.premium !== undefined && card.premium !== filters.premium) return false;
@@ -50,7 +53,7 @@ export function listCourseCards(
 }
 
 
-export function coursePageOr404(id: string): CoursePage {
+export function coursePageOr404(id: string, userId?: string): CoursePage {
   const page = pagesById.get(id);
   if (!page) {
     throw new ApiError('Course not found', HTTP_STATUS.NOT_FOUND);
@@ -62,10 +65,20 @@ export function coursePageOr404(id: string): CoursePage {
   }));
   return {
     ...page,
+    dueCount: dueCountOf(id, userId),
     chapters,
     chapterPage: 1,
     chapterPageSize: chapters.length || 1,
     chapterTotal: chapters.length,
+    
+    
+    progress: {
+      ...page.progress,
+      due: dueCountOf(id, userId),
+      variations: page.progress.variations.map(
+        (item) => variationProgressOf(item.variationId, userId) ?? item,
+      ),
+    },
   };
 }
 

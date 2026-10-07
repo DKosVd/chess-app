@@ -1,5 +1,10 @@
 import { http, HttpResponse } from 'msw';
-import { COURSE_KINDS, type CourseKind } from '@/api/catalog';
+import {
+  COURSE_KINDS,
+  type CourseKind,
+  type CourseVariationAttemptRequest,
+  type UserCourseSettings,
+} from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import {
   courseChapterPageOr404,
@@ -10,6 +15,12 @@ import {
   listMasterGameCards,
   masterGameOr404,
 } from '@/mocks/state/catalog';
+import {
+  courseReviewPage,
+  courseSettingsOf,
+  recordVariationAttempt,
+  saveCourseSettings,
+} from '@/mocks/state/course-review';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
@@ -39,11 +50,16 @@ export const catalogHandlers = [
     if (!userId) return UNAUTHORIZED();
     const params = new URL(request.url).searchParams;
     return HttpResponse.json(
-      listCourseCards(pageParam(params.get('page'), 1), pageParam(params.get('pageSize'), 20), {
-        premium: flagParam(params.get('premium')),
-        kind: kindParam(params.get('kind')),
-        inProgress: flagParam(params.get('inProgress')),
-      }),
+      listCourseCards(
+        pageParam(params.get('page'), 1),
+        pageParam(params.get('pageSize'), 20),
+        {
+          premium: flagParam(params.get('premium')),
+          kind: kindParam(params.get('kind')),
+          inProgress: flagParam(params.get('inProgress')),
+        },
+        userId,
+      ),
     );
   }),
 
@@ -51,12 +67,79 @@ export const catalogHandlers = [
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
     try {
-      return HttpResponse.json(coursePageOr404(String(params.id)));
+      return HttpResponse.json(coursePageOr404(String(params.id), userId));
     } catch (err) {
       if (err instanceof ApiError) return jsonError(err.status, err.message);
       throw err;
     }
   }),
+
+  
+  http.get('/api/v1/catalog/courses/:id/review', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    const query = new URL(request.url).searchParams;
+    try {
+      coursePageOr404(String(params.id), userId);
+      return HttpResponse.json(
+        courseReviewPage(
+          userId,
+          String(params.id),
+          pageParam(query.get('page'), 1),
+          pageParam(query.get('pageSize'), 20),
+        ),
+      );
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
+  }),
+
+  http.get('/api/v1/catalog/courses/:id/settings', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    try {
+      coursePageOr404(String(params.id), userId);
+      return HttpResponse.json(courseSettingsOf(userId, String(params.id)));
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
+  }),
+
+  http.put('/api/v1/catalog/courses/:id/settings', async ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    try {
+      coursePageOr404(String(params.id), userId);
+      const body = (await request.json()) as UserCourseSettings;
+      return HttpResponse.json(saveCourseSettings(userId, String(params.id), body));
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
+  }),
+
+  http.post(
+    '/api/v1/catalog/courses/:id/variations/:variationId/attempts',
+    async ({ request, params }) => {
+      const userId = userIdFromBearer(request);
+      if (!userId) return UNAUTHORIZED();
+      try {
+        const courseId = String(params.id);
+        coursePageOr404(courseId, userId);
+        const body = (await request.json()) as CourseVariationAttemptRequest;
+        return HttpResponse.json(
+          recordVariationAttempt(userId, courseId, String(params.variationId), {
+            correct: Boolean(body.correct),
+          }),
+        );
+      } catch (err) {
+        if (err instanceof ApiError) return jsonError(err.status, err.message);
+        throw err;
+      }
+    },
+  ),
 
   http.get('/api/v1/catalog/courses/:id/chapters/:chapterId', ({ request, params }) => {
     const userId = userIdFromBearer(request);
