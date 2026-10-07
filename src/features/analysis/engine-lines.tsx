@@ -41,7 +41,7 @@ export function EngineLines({
                   className="size-2 shrink-0 rounded-full"
                   style={{ backgroundColor: row.color }}
                 />
-                <span className="w-14 shrink-0 font-mono text-[13px] text-ink-2 figure">
+                <span className="w-14 shrink-0 font-mono text-[13px] text-live-text figure">
                   {row.score}
                 </span>
                 
@@ -55,7 +55,7 @@ export function EngineLines({
                 className="size-2 shrink-0 rounded-full"
                 style={{ backgroundColor: row.color }}
               />
-              <span className="w-14 shrink-0 font-mono text-[13px] text-ink-2 figure">
+              <span className="w-14 shrink-0 font-mono text-[13px] text-live-text figure">
                 {row.score}
               </span>
               <span className="min-w-0 truncate font-mono text-[13px] text-ink-2">{row.san}</span>
