@@ -17,6 +17,9 @@ import { STR } from '@/ui/strings';
 export const COURSE_PAGE_SIZE = 12;
 
 
+export const COURSE_REVIEW_PAGE_SIZE = 20;
+
+
 export const CHAPTER_PAGE_SIZE = 50;
 
 
@@ -84,6 +87,21 @@ export function gameHref(gameId: string): string {
 
 
 export const CATALOG_TAB_PARAM = 'tab';
+
+
+export const COURSE_REVIEW_LINE_PARAM = 'line';
+
+
+export function courseReviewHref(courseId: string, lineId?: string | null): string {
+  const href = ROUTES.courseReview.replace(':id', encodeURIComponent(courseId));
+  if (!lineId) return href;
+  return `${href}?${new URLSearchParams({ [COURSE_REVIEW_LINE_PARAM]: lineId }).toString()}`;
+}
+
+
+export function courseReviewLineFromSearch(search: string): string | null {
+  return new URLSearchParams(search).get(COURSE_REVIEW_LINE_PARAM);
+}
 
 
 export const CATALOG_TABS = ['courses', 'ideas', 'games'] as const;

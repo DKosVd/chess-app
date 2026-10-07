@@ -1,7 +1,12 @@
 import { queryOptions } from '@tanstack/react-query';
 import { catalogApi, type CourseFilters } from '@/api/catalog';
 import { mediaApi } from '@/api/media';
-import { CHAPTER_PAGE_SIZE, COURSE_PAGE_SIZE, courseFiltersKey } from './constants';
+import {
+  CHAPTER_PAGE_SIZE,
+  COURSE_PAGE_SIZE,
+  COURSE_REVIEW_PAGE_SIZE,
+  courseFiltersKey,
+} from './constants';
 
 
 export const catalogKeys = {
@@ -26,6 +31,12 @@ export const catalogKeys = {
     ['catalog', 'masterGame', id, userId] as const,
   
   media: (id: string) => ['catalog', 'media', id] as const,
+  
+  courseReview: (id: string | undefined, userId: string | undefined, page: number) =>
+    ['catalog', 'courseReview', id, userId, page, COURSE_REVIEW_PAGE_SIZE] as const,
+  
+  courseSettings: (id: string | undefined, userId: string | undefined) =>
+    ['catalog', 'courseSettings', id, userId] as const,
 };
 
 
@@ -49,6 +60,35 @@ export function catalogCourseQueryOptions(id: string | undefined, userId: string
     queryKey: catalogKeys.course(id, userId),
     queryFn: () => catalogApi.getCourse(id as string),
     enabled: Boolean(userId && id),
+    staleTime: 60_000,
+  });
+}
+
+
+export function courseReviewQueryOptions(
+  id: string | undefined,
+  userId: string | undefined,
+  allowed: boolean,
+  page = 1,
+) {
+  return queryOptions({
+    queryKey: catalogKeys.courseReview(id, userId, page),
+    queryFn: () => catalogApi.getCourseReview(id as string, page, COURSE_REVIEW_PAGE_SIZE),
+    enabled: Boolean(userId && id && allowed),
+    staleTime: 30_000,
+  });
+}
+
+
+export function courseSettingsQueryOptions(
+  id: string | undefined,
+  userId: string | undefined,
+  allowed: boolean,
+) {
+  return queryOptions({
+    queryKey: catalogKeys.courseSettings(id, userId),
+    queryFn: () => catalogApi.getCourseSettings(id as string),
+    enabled: Boolean(userId && id && allowed),
     staleTime: 60_000,
   });
 }

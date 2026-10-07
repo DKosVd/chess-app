@@ -7,6 +7,8 @@ import {
   courseChapterHref,
   courseIsLearned,
   courseLineHref,
+  courseReviewHref,
+  courseReviewLineFromSearch,
   gameHref,
   ideaHref,
   isCatalogId,
@@ -126,5 +128,19 @@ describe('Каталог: глава курса', () => {
     expect(chapterOfCourse(course, 'chapter')?.title).toBe('Глава');
     expect(chapterOfCourse(course, 'чужой')).toBeUndefined();
     expect(chapterOfCourse(course, undefined)).toBeUndefined();
+  });
+});
+
+describe('Каталог: адрес повторения курса', () => {
+  it('без линии ведёт к очереди, с линией — открывает её тренажёр', () => {
+    expect(courseReviewHref(UUID)).toBe(`/catalog/courses/${UUID}/review`);
+    expect(courseReviewHref(UUID, 'line-1')).toBe(`/catalog/courses/${UUID}/review?line=line-1`);
+  });
+
+  it('читает выбранную линию обратно и не путает её с пустой строкой', () => {
+    expect(courseReviewLineFromSearch('?line=line-1')).toBe('line-1');
+    expect(courseReviewLineFromSearch('')).toBeNull();
+    
+    expect(courseReviewLineFromSearch('?tab=courses')).toBeNull();
   });
 });

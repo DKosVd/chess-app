@@ -11,7 +11,7 @@ import {
   CourseNotFound,
   CoursePremiumGate,
 } from '@/features/catalog/course-gates';
-import { courseColorLabel, courseKindLabel } from '@/features/catalog/constants';
+import { courseColorLabel, courseKindLabel, courseReviewHref } from '@/features/catalog/constants';
 import { useCourse } from '@/features/catalog/use-course';
 import { VideoBlock } from '@/features/video/video-block';
 import { videoSourceOf } from '@/features/video/video-source';
@@ -109,6 +109,29 @@ function CourseHero({ course }: { course: CoursePage }) {
 }
 
 
+function CourseReviewLink({ course }: { course: CoursePage }) {
+  const due = course.dueCount ?? 0;
+  if (due <= 0) return null;
+
+  return (
+    <div className="flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-sm font-medium text-ink">{STR.courseReview.title}</span>
+        <span className="text-[13px] text-ink-2">
+          {due} {STR.courseReview.queueTitle.toLowerCase()}
+        </span>
+      </span>
+      <Link
+        href={courseReviewHref(course.id)}
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+      >
+        {STR.courseReview.repeat}
+      </Link>
+    </div>
+  );
+}
+
+
 function CourseBody() {
   const [match, params] = useRoute(ROUTES.course);
   const courseId = match ? params?.id : undefined;
@@ -129,6 +152,8 @@ function CourseBody() {
     <article className="flex flex-col gap-5">
       <CourseBackLink />
       <CourseHero course={course} />
+      
+      <CourseReviewLink course={course} />
       
       <VideoBlock
         source={videoSourceOf(course)}

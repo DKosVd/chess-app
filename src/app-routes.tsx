@@ -111,6 +111,9 @@ const CoursePage = lazy(() =>
 const CourseChapterPage = lazy(() =>
   import('@/pages/course-chapter-page').then((m) => ({ default: m.CourseChapterPage })),
 );
+const CourseReviewPage = lazy(() =>
+  import('@/pages/course-review-page').then((m) => ({ default: m.CourseReviewPage })),
+);
 const CatalogIdeaPage = lazy(() =>
   import('@/pages/catalog-idea-page').then((m) => ({ default: m.CatalogIdeaPage })),
 );
@@ -332,6 +335,18 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'review',
     chrome: 'board',
     title: STR.nav.review,
+  },
+  {
+    path: ROUTES.courseReview,
+    Component: CourseReviewPage,
+    layout: 'auth',
+    feature: 'catalog',
+    
+    
+    chrome: 'board',
+    
+    sidebarNav: 'course',
+    title: STR.courseReview.title,
   },
   {
     path: ROUTES.courseChapter,

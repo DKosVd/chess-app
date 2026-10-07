@@ -83,6 +83,7 @@ function MoveTrainerBody({
   onRefresh,
   onComplete,
   onExit,
+  exitLabel,
 }: {
   variation: CourseVariation;
   
@@ -92,6 +93,8 @@ function MoveTrainerBody({
   onComplete: (result: TrainerResult) => void;
   
   onExit?: (() => void) | undefined;
+  
+  exitLabel?: string | undefined;
 }) {
   const trainer = useMoveTrainer(line, onComplete);
   
@@ -208,7 +211,7 @@ function MoveTrainerBody({
           
           {onExit ? (
             <Button variant="ghost" size="sm" type="button" className="self-start" onClick={onExit}>
-              {STR.trainer.backToVariations}
+              {exitLabel ?? STR.trainer.backToVariations}
             </Button>
           ) : null}
         </>
@@ -224,6 +227,7 @@ export function MoveTrainer({
   onRefresh,
   onComplete,
   onExit,
+  exitLabel,
 }: {
   variation: CourseVariation;
   
@@ -233,6 +237,8 @@ export function MoveTrainer({
   onComplete: (result: TrainerResult) => void;
   
   onExit?: (() => void) | undefined;
+  
+  exitLabel?: string | undefined;
 }) {
   const line = useCourseLine(variation, courseColor);
 
@@ -243,6 +249,7 @@ export function MoveTrainer({
       onRefresh={onRefresh}
       onComplete={onComplete}
       onExit={onExit}
+      exitLabel={exitLabel}
     />
   ) : (
     

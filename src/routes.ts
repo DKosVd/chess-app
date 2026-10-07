@@ -37,6 +37,8 @@ export const ROUTES = {
   catalog: '/catalog',
   course: '/catalog/courses/:id',
   
+  courseReview: '/catalog/courses/:id/review',
+  
   courseChapter: '/catalog/courses/:id/chapters/:chapterId',
   
   catalogIdea: '/catalog/ideas/:id',

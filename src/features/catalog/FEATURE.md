@@ -235,6 +235,18 @@
    показывается только когда есть что сбрасывать: пустой результат с фильтрами
    говорит про фильтр и уводит к той же кнопке сброса, второй такой кнопки в пустом
    состоянии нет.
+16. **Повторение курса — своя поверхность** (`ROUTES.courseReview`, контракт
+   07.10.2026): лестница **линий курса** (`requiredAttempts` верных само-тестов
+   подряд выпускают линию в расписание дат, промах сбрасывает серию, попытка
+   раньше срока — no-op), и она **изолирована** от «Моих позиций» (`/review`)
+   — там лестница daily-plan. Очередь (сначала `LEARNING`, затем `READY`) и доска
+   живут на одном адресе (`?line=`), как список и тренажёр у главы курса, поэтому
+   «назад» из линии возвращает к очереди. Само-тест — тот же `MoveTrainer`, что у
+   главы: проход линии и есть реп, а его итог уходит на сервер как `{correct}`;
+   «без ошибок и подсказок» решает тренажёр (`result.perfect`), а не экран. Вход
+   в повторение стоит на странице курса и появляется только когда есть что
+   повторять (`dueCount`), а итог попытки словами показывается **в очереди**, а не
+   под доской (правило 16 о раскладке).
 
 ## Данные
 
@@ -244,6 +256,7 @@
 | Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn` (`POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт) |
 | Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`; ручка сверки — `GET /catalog/courses/{id}/progress` |
+| Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due` |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
 | Лимиты FREE | `features/catalog/constants.ts` |
@@ -274,6 +287,9 @@
 | Фильтры курсов: «Платные»/«Начатые»/тип сужают список, набор виден в адресе, сброс появляется только с фильтром, пустой результат говорит про фильтр | integration | `course-filters.integration.test.tsx` |
 | Смена фильтра возвращает список на первую страницу | integration | `course-filters.integration.test.tsx` |
 | Адрес с фильтрами: сборка и разбор — пара, `false` ≠ «фильтра нет», мусор в ссылке не сужает, ключ кэша стабилен | unit | `course-filters.test.ts` |
+| Повторение курса: очередь (само-тесты вперёд созревших), настройка серии сохраняется, строка открывает тренажёр, верный реп выпускает линию, реп с подсказкой её оставляет | integration | `course-review.integration.test.tsx` |
+| Адрес повторения: без линии — очередь, с линией — тренажёр; чужой параметр линии её не выбирает | unit | `constants.test.ts` |
+| Лестница линии (мок как стенд): серия верных репов, сброс промахом, no-op до срока, настройка 1..3, счётчик `dueCount` | unit | `mocks/state/course-review.test.ts` |
 | Идея дня: 404 → «на сегодня идеи нет» + переход в архив | integration | `catalog-ideas.integration.test.tsx` |
 | Просмотр идеи: дерево листается (главная линия + боковые варианты) | integration | `catalog-ideas.integration.test.tsx` |
 | Запись без разобранных ходов: «листать нечего» + выход к списку | integration | `catalog-ideas.integration.test.tsx` |
