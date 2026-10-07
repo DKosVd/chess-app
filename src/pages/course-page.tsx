@@ -135,19 +135,24 @@ function CourseReviewLink({ course }: { course: CoursePage }) {
 }
 
 
-function CourseRepeatSettings({ courseId, allowed }: { courseId: string; allowed: boolean }) {
+function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed: boolean }) {
   const settings = useCourseSettings(courseId, allowed);
-  if (settings.requiredAttempts === null) return null;
 
   return (
-    <div className="flex max-w-4xl flex-col gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
-      <CourseReviewSettings
-        requiredAttempts={settings.requiredAttempts}
-        onSave={settings.saveRequiredAttempts}
-        saved={settings.settingsSaved}
-        error={settings.settingsError}
-      />
-    </div>
+    <aside
+      
+      data-course-aside=""
+      className="flex flex-col gap-3 rounded-md border border-border bg-surface px-3 py-2.5"
+    >
+      {settings.requiredAttempts === null ? null : (
+        <CourseReviewSettings
+          requiredAttempts={settings.requiredAttempts}
+          onSave={settings.saveRequiredAttempts}
+          saved={settings.settingsSaved}
+          error={settings.settingsError}
+        />
+      )}
+    </aside>
   );
 }
 
@@ -169,20 +174,25 @@ function CourseBody() {
   if (gated) return <CoursePremiumGate />;
 
   return (
-    <article className="flex flex-col gap-5">
-      <CourseBackLink />
-      <CourseHero course={course} />
+    <article className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       
-      <CourseReviewLink course={course} />
-      <CourseRepeatSettings courseId={course.id} allowed />
+      <div className="flex flex-col gap-5">
+        <CourseBackLink />
+        <CourseHero course={course} />
+        
+        <CourseReviewLink course={course} />
+        
+        <VideoBlock
+          source={videoSourceOf(course)}
+          title={STR.video.titles.course}
+          defaultOpen={false}
+          onRefresh={() => void refetch()}
+        />
+        <CourseChapters courseId={course.id} chapters={course.chapters} />
+      </div>
+
       
-      <VideoBlock
-        source={videoSourceOf(course)}
-        title={STR.video.titles.course}
-        defaultOpen={false}
-        onRefresh={() => void refetch()}
-      />
-      <CourseChapters courseId={course.id} chapters={course.chapters} />
+      <CourseSettingsAside courseId={course.id} allowed />
     </article>
   );
 }

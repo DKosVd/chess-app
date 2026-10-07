@@ -103,10 +103,16 @@ describe('Прогресс курса: сервер — единственный
     });
   });
 
-  it('настройка повторения — на странице курса: меняется и сохраняется', async () => {
+  it('настройка повторения — в правой панели страницы курса: меняется и сохраняется', async () => {
     
     await openCourse();
     const track = await screen.findByRole('tablist', { name: STR.courseReview.settingsTitle });
+
+    
+    
+    const aside = document.querySelector('[data-course-aside]');
+    if (!aside) throw new Error('Боковая колонка страницы курса не найдена');
+    expect(aside).toContainElement(track.parentElement);
 
     
     expect(within(track).getByRole('tab', { name: '2' })).toHaveAttribute('aria-selected', 'true');

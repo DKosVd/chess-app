@@ -264,11 +264,13 @@
    **правой панели доски** — на обеих поверхностях линии: и в повторении курса
    (`/catalog/courses/:id/review`), и на **странице главы**
    (`/catalog/courses/:id/chapters/:chapterId?line=`).
-   Настройка повторения (`course-review-settings.tsx`) — **на странице курса**
-   (`course-page.tsx`, там же, где вход в повторение): она одна на весь курс, и в
-   каждой линии или в её очереди была бы лишним блоком в панели, который к тому же
-   повторял бы одно и то же число. Отдельной страницы настроек у курса нет —
-   блок стоит в потоке страницы курса, и туда же приедут остальные настройки.
+   Настройка повторения (`course-review-settings.tsx`) — **в боковой панели страницы
+   курса** (`course-page.tsx`, сетка «основная колонка плюс боковая `20rem`»,
+   `DESIGN.md` → «Сетки»): она одна на весь курс, и в каждой линии или в её очереди
+   была бы лишним блоком в панели, который к тому же повторял бы одно и то же число.
+   Панель — место и для будущих настроек курса: они приедут в тот же столбец, а не
+   разойдутся по странице. Отдельной страницы настроек у курса нет; на узком экране
+   панель сама встаёт под содержимым (колонки едут друг за другом).
 
 ## Данные
 
@@ -279,7 +281,7 @@
 | Тренировка курса | локальный MoveTrainer по `pgn`; проход линии уходит на сервер репом (`POST .../variations/{variationId}/attempts`, `useLineReps`) — и со страницы главы, и из повторения курса. `POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт |
 | Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`; читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
 | Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due` |
-| Настройки повторения курса | Блок `course-review-settings.tsx` — на **странице курса** (`course-page.tsx`): одна настройка (`requiredAttempts`) на весь курс, дальше туда приедут остальные; в линиях и очереди её нет |
+| Настройки повторения курса | Блок `course-review-settings.tsx` — в **боковой панели страницы курса** (`course-page.tsx`): одна настройка (`requiredAttempts`) на весь курс, дальше туда приедут остальные; в линиях и очереди её нет |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
 | Лимиты FREE | `features/catalog/constants.ts` |
@@ -314,7 +316,7 @@
 | Серия повторов видна в линии: счётчик с сервера («1 / 2»), после верного прохода добирает норму и говорит об освоении | integration | `course-review.integration.test.tsx` |
 | Повторы видны в панели линии на странице главы, а настроек курса в линии нет; проход линии закрывает норму | integration | `move-trainer.integration.test.tsx` |
 | Проход линии на странице главы — реп: подходов в дереве становится больше | integration | `course-progress.integration.test.tsx` |
-| Настройка повторения — на странице курса: меняется, сохраняется и предлагает ровно диапазон 1..3 | integration | `course-progress.integration.test.tsx` |
+| Настройка повторения — в боковой панели страницы курса: меняется, сохраняется и предлагает ровно диапазон 1..3 | integration | `course-progress.integration.test.tsx` |
 | Вход в повторение виден и когда повторять нечего | integration | `course-review.integration.test.tsx` |
 | Адрес повторения: без линии — очередь, с линией — тренажёр; чужой параметр линии её не выбирает | unit | `constants.test.ts` |
 | Лестница линии (мок как стенд): серия верных репов, сброс промахом, no-op до срока, настройка 1..3, счётчик `dueCount` | unit | `mocks/state/course-review.test.ts` |
