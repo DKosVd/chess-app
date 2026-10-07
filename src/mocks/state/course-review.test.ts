@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAX_REQUIRED_ATTEMPTS, MIN_REQUIRED_ATTEMPTS } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { coursePageOr404 } from './catalog';
 import {
@@ -121,14 +122,22 @@ describe('Мок повторения курса: лестница линии', 
     expect(daysUntil(progress.nextReviewAt)).toBe(7);
   });
 
-  it('настройку серии можно сузить и расширить, но только в границах 1..3', () => {
+  it('настройку серии можно сузить и расширить, но только в границах 1..5', () => {
+    
     
     expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 1 })).toEqual({
       requiredAttempts: 1,
     });
     expect(courseSettingsOf(USER, COURSE).requiredAttempts).toBe(1);
-    expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 9 }).requiredAttempts).toBe(3);
-    expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 0 }).requiredAttempts).toBe(1);
+    expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 5 }).requiredAttempts).toBe(
+      MAX_REQUIRED_ATTEMPTS,
+    );
+    expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 9 }).requiredAttempts).toBe(
+      MAX_REQUIRED_ATTEMPTS,
+    );
+    expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 0 }).requiredAttempts).toBe(
+      MIN_REQUIRED_ATTEMPTS,
+    );
   });
 
   it('с одной настройкой серия набирается за один реп', () => {

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { REQUIRED_ATTEMPTS_RANGE } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { clickSquare } from '@/test/board';
 import { renderApp } from '@/test/render-app';
@@ -86,6 +87,14 @@ describe('Каталог: повторение линий курса', () => {
 
     
     await user.click(attemptsTrack().getByRole('tab', { name: '1' }));
+
+    
+    
+    expect(
+      attemptsTrack()
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent),
+    ).toEqual(REQUIRED_ATTEMPTS_RANGE.map(String));
 
     
     expect(await screen.findByText(STR.courseReview.settingsSaved)).toBeInTheDocument();

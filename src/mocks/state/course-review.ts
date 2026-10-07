@@ -1,12 +1,14 @@
-import type {
-  CourseProgress,
-  CourseVariation,
-  CourseVariationAttemptRequest,
-  CourseReviewItem,
-  CourseReviewPage,
-  UserCourseSettings,
-  VariationProgress,
-  VariationStatus,
+import {
+  MAX_REQUIRED_ATTEMPTS,
+  MIN_REQUIRED_ATTEMPTS,
+  type CourseProgress,
+  type CourseVariation,
+  type CourseVariationAttemptRequest,
+  type CourseReviewItem,
+  type CourseReviewPage,
+  type UserCourseSettings,
+  type VariationProgress,
+  type VariationStatus,
 } from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { ApiError } from '@/lib/api';
@@ -16,9 +18,6 @@ import { HTTP_STATUS } from '@/constants';
 
 
 const DEFAULT_REQUIRED_ATTEMPTS = 2;
-
-const MIN_REQUIRED_ATTEMPTS = 1;
-const MAX_REQUIRED_ATTEMPTS = 3;
 
 const LADDER_STEP_DAYS = 7;
 

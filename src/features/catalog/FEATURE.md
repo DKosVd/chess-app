@@ -261,7 +261,7 @@
 | Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn` (`POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт) |
 | Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`; читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
-| Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due` |
+| Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..5), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due` |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
 | Лимиты FREE | `features/catalog/constants.ts` |
@@ -294,7 +294,7 @@
 | Адрес с фильтрами: сборка и разбор — пара, `false` ≠ «фильтра нет», мусор в ссылке не сужает, ключ кэша стабилен | unit | `course-filters.test.ts` |
 | Повторение курса: очередь (само-тесты вперёд созревших), настройка серии сохраняется, строка открывает тренажёр, верный реп выпускает линию, реп с подсказкой её оставляет | integration | `course-review.integration.test.tsx` |
 | Адрес повторения: без линии — очередь, с линией — тренажёр; чужой параметр линии её не выбирает | unit | `constants.test.ts` |
-| Лестница линии (мок как стенд): серия верных репов, сброс промахом, no-op до срока, настройка 1..3, счётчик `dueCount` | unit | `mocks/state/course-review.test.ts` |
+| Лестница линии (мок как стенд): серия верных репов, сброс промахом, no-op до срока, настройка 1..5, счётчик `dueCount` | unit | `mocks/state/course-review.test.ts` |
 | Идея дня: 404 → «на сегодня идеи нет» + переход в архив | integration | `catalog-ideas.integration.test.tsx` |
 | Просмотр идеи: дерево листается (главная линия + боковые варианты) | integration | `catalog-ideas.integration.test.tsx` |
 | Запись без разобранных ходов: «листать нечего» + выход к списку | integration | `catalog-ideas.integration.test.tsx` |

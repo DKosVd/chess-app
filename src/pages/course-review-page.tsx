@@ -1,5 +1,5 @@
 import { Link, useRoute } from 'wouter';
-import type { CoursePage, CourseReviewItem } from '@/api/catalog';
+import { REQUIRED_ATTEMPTS_RANGE, type CoursePage, type CourseReviewItem } from '@/api/catalog';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { LoadingArea } from '@/components/ui/loader';
@@ -178,7 +178,10 @@ function CourseReviewBody() {
             size="sm"
             value={String(view.requiredAttempts)}
             onChange={(value) => view.saveRequiredAttempts(Number(value))}
-            options={[1, 2, 3].map((count) => ({ value: String(count), label: String(count) }))}
+            options={REQUIRED_ATTEMPTS_RANGE.map((count) => ({
+              value: String(count),
+              label: String(count),
+            }))}
           />
           <p className="max-w-[68ch] text-[13px] text-ink-3">{STR.courseReview.settingsHint}</p>
           {view.settingsError ? (
