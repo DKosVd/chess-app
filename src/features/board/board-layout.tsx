@@ -3,7 +3,7 @@ import { BoardFlipButton } from './board-flip-button';
 import { BoardResizeHandle } from './board-resize-handle';
 import { BoardSettingsMenu } from './board-settings-menu';
 import { BoardSplitButton } from './board-split-button';
-import { useBoardSplit } from './board-extras-store';
+import { useBoardSplitLayout } from './use-board-split-layout';
 import type { Side } from './chess-utils';
 import { TurnHint } from './turn-hint';
 import type { BoardFlipState } from './use-board-flip';
@@ -124,9 +124,8 @@ export function BoardLayout({
   const boxRef = useRef<HTMLDivElement | null>(null);
   const resize = useBoardResize(boxRef);
   
-  const { split, setSplit } = useBoardSplit();
   const canSplit = Boolean(video?.source);
-  const splitOn = canSplit && split;
+  const { active: splitOn, toggle: toggleSplit } = useBoardSplitLayout(canSplit);
   const boardStyle: CSSProperties | undefined =
     resize.size === null ? undefined : { width: resize.size };
   const cells = back ? LAYOUT_CELLS.rail : LAYOUT_CELLS.plain;
@@ -138,13 +137,13 @@ export function BoardLayout({
         <div className="min-w-0 flex-1">{header}</div>
         <div className="flex shrink-0 items-center gap-1">
           
-          {canSplit ? <BoardSplitButton split={splitOn} onToggle={() => setSplit(!split)} /> : null}
+          {canSplit ? <BoardSplitButton split={splitOn} onToggle={toggleSplit} /> : null}
           
           {flip ? <BoardFlipButton flipped={flip.flipped} onFlip={flip.flip} /> : null}
           <BoardSettingsMenu
             flipped={flip?.flipped}
             onFlip={flip?.flip}
-            split={canSplit ? { split: splitOn, onToggle: () => setSplit(!split) } : undefined}
+            split={canSplit ? { split: splitOn, onToggle: toggleSplit } : undefined}
           />
         </div>
       </div>

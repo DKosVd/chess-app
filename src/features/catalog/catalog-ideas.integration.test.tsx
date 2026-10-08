@@ -297,6 +297,12 @@ describe('Каталог: просмотр мастер-партии', () => {
     expect(screen.queryByRole('button', { name: STR.video.watch })).toBeNull();
     
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"split":true}');
+    
+    
+    expect(screen.getByRole('complementary')).toHaveAttribute('data-state', 'collapsed');
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.shell.toggle }));
+    expect(screen.getByRole('complementary')).toHaveAttribute('data-state', 'expanded');
 
     
     fireEvent.click(splitButton());
