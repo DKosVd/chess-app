@@ -3,6 +3,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { WeeklyReview } from '@/api/rating';
+import { themeHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { longDate } from '@/lib/format-date';
 import { todayIsoDate } from '@/lib/today-iso';
@@ -68,6 +69,37 @@ function stubPlan(plan: DailyPlan) {
   server.use(http.get('/api/v1/plans/daily', () => HttpResponse.json(plan)));
 }
 
+
+function planWithThemes(
+  themes: { topic: string; cards: number; done?: number; quota?: number }[],
+): DailyPlan {
+  const seed = getDailyPlan(PERSONAS.lite.userId);
+  const sample = seed.blocks[0]?.positions[0];
+  if (!sample) throw new Error('В сиде плана нет карточек — фикстуру не собрать');
+
+  const blocks = themes.map((theme, index) => {
+    const positions = Array.from({ length: theme.cards }, (_, card) => ({
+      ...sample,
+      id: `theme-${index}-card-${card}`,
+    }));
+    const closed = positions.slice(0, theme.done ?? 0);
+    return {
+      topic: theme.topic,
+      themeId: `theme-${index}`,
+      themeCode: 'tactics',
+      positionIds: positions.map((position) => position.id),
+      positions,
+      coreCount: theme.quota ?? theme.cards,
+      done: theme.done ?? 0,
+      completedPositionIds: closed.map((position) => position.id),
+    };
+  });
+
+  
+  
+  return { ...seed, blocks, plannedCount: 7, done: 0, progressPercent: 13 };
+}
+
 describe('Главная: план дня', () => {
   it('день открыт — шапка плана ведёт в тему и меряет выполнение', async () => {
     
@@ -109,6 +141,67 @@ describe('Главная: план дня', () => {
         `${STR.home.labels.solved} ${closedPlan().plannedCount} ${STR.home.labels.of} ${closedPlan().plannedCount} ${STR.home.labels.planned}`,
       ),
     ).toBeInTheDocument();
+  });
+
+  it('счёт темы — по выданным карточкам, а не по квоте темы', async () => {
+    
+    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 2, done: 1, quota: 7 }]));
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.planTitle);
+
+    
+    const row = await screen.findByRole('link', { name: 'Вилки' });
+    expect(within(row).getByText('1/2')).toBeInTheDocument();
+
+    
+    expect(screen.getByRole('progressbar', { name: STR.home.queueProgress })).toHaveAttribute(
+      'aria-valuenow',
+      '50',
+    );
+    expect(screen.getByText(`1/2 ${STR.home.labels.planned}`)).toBeInTheDocument();
+  });
+
+  it('тема без выданных задач говорит «позиций нет» и не ведёт на тему', async () => {
+    
+    stubPlan(
+      planWithThemes([
+        { topic: 'Вилки', cards: 2 },
+        { topic: 'Связки', cards: 0, quota: 7 },
+      ]),
+    );
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.planTitle);
+
+    
+    expect(await screen.findByText(STR.home.planRowEmpty)).toBeInTheDocument();
+    expect(screen.queryByText('0/7')).toBeNull();
+
+    
+    expect(screen.queryByRole('link', { name: 'Связки' })).toBeNull();
+    
+    expect(screen.getByRole('link', { name: 'Вилки' })).toHaveAttribute(
+      'href',
+      themeHref('theme-0'),
+    );
+  });
+
+  it('день без выданных задач — «план не собран», а не полоса 0 % и «0/0»', async () => {
+    
+    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 0, quota: 7 }]));
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    expect(await screen.findByText(STR.home.planEmpty)).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByRole('link', { name: STR.home.planOpen })).toBeNull();
+    expect(screen.queryByText(STR.home.planRowEmpty)).toBeNull();
+    expect(screen.queryByText(STR.home.planDoneTitle)).toBeNull();
   });
 
   it('день и дата видны до ответа сервера: шапка не ждёт план', async () => {

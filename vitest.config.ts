@@ -44,6 +44,7 @@ const COVERED_CORES = [
   'src/features/game-review/depth.ts',
   'src/features/game-review/classify-game.ts',
   'src/features/game-review/fill.ts',
+  'src/features/plan/plan-counts.ts',
   'src/features/plan/plan-complete.ts',
   'src/features/plan/budget-label.ts',
   'src/features/playground/boss-move.ts',

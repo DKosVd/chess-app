@@ -1,53 +1,52 @@
 import { describe, expect, it } from 'vitest';
+import type { DailyPlanBlock } from '@/api/daily-plan';
 import { isPlanComplete } from './plan-complete';
 
 
 
-const plan = (
-  blocks: { coreCount: number; done: number }[],
-  plannedCount = blocks.reduce((sum, block) => sum + block.coreCount, 0),
-) => ({ plannedCount, blocks }) as unknown as Parameters<typeof isPlanComplete>[0];
+
+function block(cards: number, closed: number, coreCount = cards): DailyPlanBlock {
+  const positions = Array.from({ length: cards }, (_, index) => ({ id: `p${index}` }));
+  return {
+    topic: 'Тактика',
+    themeId: 'theme-1',
+    themeCode: 'tactics',
+    positionIds: positions.map((position) => position.id),
+    coreCount,
+    done: closed,
+    completedPositionIds: positions.slice(0, closed).map((position) => position.id),
+    positions,
+  } as unknown as DailyPlanBlock;
+}
+
+
+const plan = (blocks: DailyPlanBlock[]) => ({ blocks });
 
 describe('План дня: состояние завершения', () => {
   it('все темы закрыты — день закрыт', () => {
     
-    expect(
-      isPlanComplete(
-        plan([
-          { coreCount: 3, done: 3 },
-          { coreCount: 2, done: 2 },
-        ]),
-      ),
-    ).toBe(true);
+    expect(isPlanComplete(plan([block(3, 3), block(2, 2)]))).toBe(true);
   });
 
   it('есть незакрытая тема — день открыт', () => {
     
-    expect(
-      isPlanComplete(
-        plan([
-          { coreCount: 3, done: 3 },
-          { coreCount: 2, done: 1 },
-        ]),
-      ),
-    ).toBe(false);
+    expect(isPlanComplete(plan([block(3, 3), block(2, 1)]))).toBe(false);
   });
 
-  it('тема без квоты день не закрывает и не открывает', () => {
+  it('тема без выданных карточек день не открывает: решать в ней нечего', () => {
     
-    expect(
-      isPlanComplete(
-        plan([
-          { coreCount: 0, done: 0 },
-          { coreCount: 1, done: 1 },
-        ]),
-      ),
-    ).toBe(true);
+    expect(isPlanComplete(plan([block(0, 0, 7), block(1, 1)]))).toBe(true);
   });
 
-  it('пустой план — не завершение: позиции ещё не раздали', () => {
+  it('квота больше выдачи не держит день открытым', () => {
     
-    expect(isPlanComplete(plan([], 0))).toBe(false);
+    expect(isPlanComplete(plan([block(1, 1, 7)]))).toBe(true);
+  });
+
+  it('пустой план — не завершение: карточки ещё не раздали', () => {
+    
+    expect(isPlanComplete(plan([]))).toBe(false);
+    expect(isPlanComplete(plan([block(0, 0, 5)]))).toBe(false);
     expect(isPlanComplete(undefined)).toBe(false);
   });
 });

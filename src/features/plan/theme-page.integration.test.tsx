@@ -95,6 +95,7 @@ describe('План дня: оглавление на главной', () => {
     ).toBeInTheDocument();
 
     
+    
     const themeLink = await screen.findByRole('link', { name: 'Тактика' });
     expect(themeLink).toHaveTextContent('0/2');
     expect(themeLink).toHaveAttribute('href', themeHref(THEME_ID));

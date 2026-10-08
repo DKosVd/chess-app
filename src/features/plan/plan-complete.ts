@@ -1,10 +1,13 @@
 import type { DailyPlan } from '@/api/daily-plan';
+import { blockCounts, planCounts } from './plan-counts';
 
 
-export function isPlanComplete(
-  plan: Pick<DailyPlan, 'blocks' | 'plannedCount'> | undefined,
-): boolean {
-  if (!plan || plan.plannedCount <= 0) return false;
+export function isPlanComplete(plan: Pick<DailyPlan, 'blocks'> | undefined): boolean {
+  if (!plan) return false;
+  if (planCounts(plan).planned <= 0) return false;
   
-  return plan.blocks.every((block) => block.coreCount <= 0 || block.done >= block.coreCount);
+  return plan.blocks.every((block) => {
+    const counts = blockCounts(block);
+    return counts.planned === 0 || counts.done >= counts.planned;
+  });
 }

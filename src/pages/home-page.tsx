@@ -22,6 +22,7 @@ import {
   themeHref,
 } from '@/features/plan/constants';
 import { isPlanComplete } from '@/features/plan/plan-complete';
+import { blockCounts, planCounts, planPercent } from '@/features/plan/plan-counts';
 import { useDayIndex } from '@/features/plan/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/use-training-room-links';
 import { WeeklyCard } from '@/features/stats/weekly-card';
@@ -35,8 +36,62 @@ import { STR } from '@/ui/strings';
 
 
 function blockPercent(block: DailyPlanBlock): number {
-  if (block.coreCount <= 0) return 0;
-  return Math.round((Math.min(block.done, block.coreCount) / block.coreCount) * 100);
+  const { planned, done } = blockCounts(block);
+  if (planned <= 0) return 0;
+  return Math.round((done / planned) * 100);
+}
+
+
+function BlockRowContent({
+  block,
+  complete,
+  onAccent,
+}: {
+  block: DailyPlanBlock;
+  complete: boolean;
+  
+  onAccent: boolean;
+}) {
+  const { planned, done } = blockCounts(block);
+
+  return (
+    <>
+      <span className={cn('min-w-0 flex-1 truncate text-sm font-medium', !onAccent && 'text-ink')}>
+        {block.topic}
+      </span>
+      {planned > 0 ? (
+        <>
+          {complete ? (
+            <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
+          ) : (
+            <span aria-hidden="true" className="hidden w-24 shrink-0 sm:block">
+              <Meter
+                percent={blockPercent(block)}
+                label={block.topic}
+                showValue={false}
+                tone={onAccent ? 'on-accent' : 'surface'}
+              />
+            </span>
+          )}
+          
+          <span
+            aria-hidden="true"
+            className={cn(
+              'figure w-10 shrink-0 text-right text-[13px]',
+              onAccent ? PLAN_PANEL_MUTED : 'text-ink-3',
+            )}
+          >
+            {done}/{planned}
+          </span>
+        </>
+      ) : (
+        
+        <span className={cn('shrink-0 text-[13px]', onAccent ? PLAN_PANEL_MUTED : 'text-ink-3')}>
+          {STR.home.planRowEmpty}
+        </span>
+      )}
+    </>
+  );
 }
 
 
@@ -50,50 +105,30 @@ function BlockRow({
   
   onAccent: boolean;
 }) {
+  const clickable = blockCounts(block).planned > 0;
+  const row = cn(
+    'flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors',
+    onAccent ? PLAN_PANEL_ROW : clickable && 'group hover:bg-surface-2',
+  );
+
   return (
     <li>
-      <Link
-        href={themeHref(block.themeId)}
-        className={cn(
-          'group flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors',
-          onAccent ? PLAN_PANEL_ROW : 'hover:bg-surface-2',
-        )}
-      >
-        <span
-          className={cn('min-w-0 flex-1 truncate text-sm font-medium', !onAccent && 'text-ink')}
-        >
-          {block.topic}
-        </span>
-        {complete ? (
-          <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
-        ) : (
-          <span aria-hidden="true" className="hidden w-24 shrink-0 sm:block">
-            <Meter
-              percent={blockPercent(block)}
-              label={block.topic}
-              showValue={false}
-              tone={onAccent ? 'on-accent' : 'surface'}
-            />
-          </span>
-        )}
-        
-        <span
-          aria-hidden="true"
-          className={cn(
-            'figure w-10 shrink-0 text-right text-[13px]',
-            onAccent ? PLAN_PANEL_MUTED : 'text-ink-3',
-          )}
-        >
-          {block.done}/{block.coreCount}
-        </span>
-        <ChevronRight
-          aria-hidden="true"
-          className={cn(
-            'size-4 shrink-0 transition-colors',
-            onAccent ? 'text-accent-ink-2 group-hover:text-accent-ink' : 'text-ink-3',
-          )}
-        />
-      </Link>
+      {clickable ? (
+        <Link href={themeHref(block.themeId)} className={row}>
+          <BlockRowContent block={block} complete={complete} onAccent={onAccent} />
+          <ChevronRight
+            aria-hidden="true"
+            className={cn(
+              'size-4 shrink-0 transition-colors',
+              onAccent ? 'text-accent-ink-2 group-hover:text-accent-ink' : 'text-ink-3',
+            )}
+          />
+        </Link>
+      ) : (
+        <div className={row}>
+          <BlockRowContent block={block} complete={complete} onAccent={onAccent} />
+        </div>
+      )}
     </li>
   );
 }
@@ -109,13 +144,18 @@ function PlanOpenCard({
   
   
   const blocks = plan.data?.blocks ?? [];
-  const firstOpen = blocks.find((block) => block.done < block.coreCount) ?? blocks[0];
+  const firstOpen =
+    blocks.find((block) => {
+      const { planned, done } = blockCounts(block);
+      return planned > 0 && done < planned;
+    }) ?? null;
+  
+  
+  const counts = plan.data ? planCounts(plan.data) : { planned: 0, done: 0 };
   const complete = isPlanComplete(plan.data);
   
   
-  
-  
-  const onAccent = Boolean(plan.data) && !complete;
+  const onAccent = counts.planned > 0 && !complete;
 
   return (
     <Card className={onAccent ? PLAN_PANEL : undefined}>
@@ -159,14 +199,15 @@ function PlanOpenCard({
           <p role="alert" className="text-sm text-miss-text">
             {STR.home.errorLoad}
           </p>
-        ) : !plan.data ? (
+        ) : !plan.data || counts.planned === 0 ? (
+          
           <p className="text-sm text-ink-2">{STR.home.planEmpty}</p>
         ) : (
           <>
             
             {complete ? null : (
               <Meter
-                percent={plan.data.progressPercent}
+                percent={planPercent({ blocks })}
                 label={STR.home.queueProgress}
                 tone={onAccent ? 'on-accent' : 'surface'}
                 className="px-2.5"
@@ -190,8 +231,8 @@ function PlanOpenCard({
             >
               <span className={cn('figure', onAccent ? 'text-accent-ink' : 'text-ink-2')}>
                 {complete
-                  ? `${STR.home.labels.solved} ${plan.data.done} ${STR.home.labels.of} ${plan.data.plannedCount} ${STR.home.labels.planned}`
-                  : `${plan.data.done}/${plan.data.plannedCount} ${STR.home.labels.planned}`}
+                  ? `${STR.home.labels.solved} ${counts.done} ${STR.home.labels.of} ${counts.planned} ${STR.home.labels.planned}`
+                  : `${counts.done}/${counts.planned} ${STR.home.labels.planned}`}
               </span>
               {budget ? (
                 <>
