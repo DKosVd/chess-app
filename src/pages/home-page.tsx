@@ -214,7 +214,7 @@ function PlanOpenCard({
               />
             )}
             <ul className="flex flex-col gap-0.5">
-              {plan.data.blocks.map((block) => (
+              {blocks.map((block) => (
                 <BlockRow
                   key={block.themeId}
                   block={block}

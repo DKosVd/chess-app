@@ -43,6 +43,13 @@ describe('План дня: состояние завершения', () => {
     expect(isPlanComplete(plan([block(1, 1, 7)]))).toBe(true);
   });
 
+  it('повреждённые данные не роняют правило: `blocks: null` и `positions: null`', () => {
+    
+    expect(isPlanComplete({ blocks: null })).toBe(false);
+    const broken = { ...block(0, 0, 7), positions: null, positionIds: null } as DailyPlanBlock;
+    expect(isPlanComplete({ blocks: [broken, block(1, 1)] })).toBe(true);
+  });
+
   it('пустой план — не завершение: карточки ещё не раздали', () => {
     
     expect(isPlanComplete(plan([]))).toBe(false);

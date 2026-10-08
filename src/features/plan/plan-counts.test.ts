@@ -43,6 +43,21 @@ describe('Цифры блока плана', () => {
     expect(counts).toEqual({ planned: 0, done: 0 });
   });
 
+  it('стенд отдал `null` вместо списков — это «задач нет», а не падение', () => {
+    
+    
+    const broken = block({ coreCount: 7, positions: null, completedPositionIds: null });
+
+    
+    expect(blockCounts(broken)).toEqual({ planned: 0, done: 0 });
+  });
+
+  it('тематический блок без списка тем (`blocks: null`) день не ломает', () => {
+    const plan = { blocks: null };
+    expect(planCounts(plan)).toEqual({ planned: 0, done: 0 });
+    expect(planPercent(plan)).toBe(0);
+  });
+
   it('закрытый id без карточки в «решено» не попадает: решать было нечем', () => {
     const counts = blockCounts(
       block({ positions: [card('a')], completedPositionIds: ['a', 'ghost'] }),

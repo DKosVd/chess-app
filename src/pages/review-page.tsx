@@ -438,10 +438,21 @@ function ReviewFlow() {
   if (flow.phase === 'starting') return <AreaLoader />;
 
   if (flow.phase === 'running' && flow.session) {
+    
+    
+    if (flow.queue.length === 0) {
+      return (
+        <div className="flex flex-col gap-6">
+          <ReviewHeader />
+          <p className="text-sm text-ink-2">{STR.review.empty}</p>
+        </div>
+      );
+    }
+
     return (
       <PositionPlayer
         key={`${flow.session.id}-${flow.index}`}
-        positionId={flow.session.positionIds[flow.index]}
+        positionId={flow.queue[flow.index]}
         index={flow.index}
         total={flow.total}
         
@@ -466,7 +477,7 @@ function ReviewFlow() {
         <ReviewHeader />
         <ReviewSummaryPanel
           userId={userId}
-          positionIds={flow.session.positionIds}
+          positionIds={flow.queue}
           solved={flow.summary.solved}
           skipped={flow.summary.skipped}
           total={flow.summary.total}

@@ -10,16 +10,19 @@ export interface PlanCounts {
 
 
 export function blockCounts(block: DailyPlanBlock): PlanCounts {
-  const closed = new Set(block.completedPositionIds);
+  
+  
+  const positions = block.positions ?? [];
+  const closed = new Set(block.completedPositionIds ?? []);
   return {
-    planned: block.positions.length,
-    done: block.positions.filter((position) => closed.has(position.id)).length,
+    planned: positions.length,
+    done: positions.filter((position) => closed.has(position.id)).length,
   };
 }
 
 
 export function planCounts(plan: Pick<DailyPlan, 'blocks'>): PlanCounts {
-  return plan.blocks.reduce<PlanCounts>(
+  return (plan.blocks ?? []).reduce<PlanCounts>(
     (sum, block) => {
       const counts = blockCounts(block);
       return { planned: sum.planned + counts.planned, done: sum.done + counts.done };

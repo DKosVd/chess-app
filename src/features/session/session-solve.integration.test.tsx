@@ -76,6 +76,24 @@ async function closeByReveal(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Сессия: решение позиций', () => {
+  it('сессия без очереди не открывает плеер: говорим, что повторять нечего', async () => {
+    
+    const session = { ...createSession(PERSONAS.lite.userId, 'REVIEW', []), positionIds: null };
+    server.use(http.post('/api/v1/review/start', () => HttpResponse.json(session)));
+
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.review);
+    await user.click(
+      await screen.findByRole('button', { name: new RegExp(STR.review.startReview) }),
+    );
+
+    
+    expect(await screen.findByText(STR.review.empty)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: new RegExp(STR.review.startReview) })).toBeNull();
+    expect(screen.queryByText(STR.session.startError)).toBeNull();
+  });
+
   it('заголовок страницы стоит в столбце метаинформации рядом с доской, а не над ней', async () => {
     
     await startSession();

@@ -8,13 +8,15 @@ export interface DailyPlanBlock {
   themeId: string;
   
   themeCode: string;
-  positionIds: string[];
   
-  positions: Position[];
+  positionIds: string[] | null;
+  
+  positions: Position[] | null;
   coreCount: number;
   
   done: number;
-  completedPositionIds: string[];
+  
+  completedPositionIds: string[] | null;
 }
 
 
@@ -26,13 +28,14 @@ export interface DailyPlan {
   timeBudget: string;
   focusThemeId: string | null;
   plannedCount: number;
-  blocks: DailyPlanBlock[];
-  visiblePositionIds: string[];
+  
+  blocks: DailyPlanBlock[] | null;
+  visiblePositionIds: string[] | null;
   
   done: number;
   
   progressPercent: number;
-  completedPositionIds: string[];
+  completedPositionIds: string[] | null;
 }
 
 export const dailyPlanApi = {

@@ -72,11 +72,14 @@ export function getDailyPlan(userId: string): DailyPlan {
 
 export function recordPlanAttempt(userId: string, attempt: SessionAttempt): DailyPlan {
   const plan = (plans[userId] ??= seedPlan());
-  const block = plan.blocks.find((candidate) => candidate.positionIds.includes(attempt.positionId));
-  if (block && !block.completedPositionIds.includes(attempt.positionId)) {
-    block.completedPositionIds = [...block.completedPositionIds, attempt.positionId];
+  
+  const block = (plan.blocks ?? []).find((candidate) =>
+    (candidate.positionIds ?? []).includes(attempt.positionId),
+  );
+  if (block && !(block.completedPositionIds ?? []).includes(attempt.positionId)) {
+    block.completedPositionIds = [...(block.completedPositionIds ?? []), attempt.positionId];
     block.done = block.completedPositionIds.length;
-    plan.completedPositionIds = [...plan.completedPositionIds, attempt.positionId];
+    plan.completedPositionIds = [...(plan.completedPositionIds ?? []), attempt.positionId];
     plan.done = plan.completedPositionIds.length;
     plan.progressPercent = plan.plannedCount
       ? Math.round((plan.done / plan.plannedCount) * 100)

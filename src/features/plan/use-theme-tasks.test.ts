@@ -36,6 +36,11 @@ describe('Задачи темы дня', () => {
     expect(tasks.map((task) => task.closed)).toEqual([false, true]);
   });
 
+  it('стенд отдал `null` вместо списка карточек — задач нет, а не падение', () => {
+    
+    expect(themeTasksOf(block({ positions: null, completedPositionIds: null }))).toEqual([]);
+  });
+
   it('пустой день темы: карточек нет — и задач нет', () => {
     
     const tasks = themeTasksOf(block({ positionIds: [], positions: [], coreCount: 0 }));

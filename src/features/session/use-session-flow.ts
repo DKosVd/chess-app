@@ -8,6 +8,11 @@ import { progressKeys } from '@/features/progress/queries';
 import { reviewKeys } from '@/features/review/queries';
 import { STR } from '@/ui/strings';
 
+
+function queueOf(session: Session | null): string[] {
+  return session?.positionIds ?? [];
+}
+
 export type FlowPhase = 'picking' | 'starting' | 'running' | 'summary';
 
 export interface SessionSummary {
@@ -79,12 +84,12 @@ export function useSessionFlow() {
       const currentIndex = indexRef.current;
       const full: SessionAttempt = {
         ...attempt,
-        positionId: s.positionIds[currentIndex],
+        positionId: queueOf(s)[currentIndex],
       };
       attemptsRef.current = [...attemptsRef.current, full];
 
       const nextIndex = currentIndex + 1;
-      if (nextIndex < s.positionIds.length) {
+      if (nextIndex < queueOf(s).length) {
         indexRef.current = nextIndex;
         setIndex(nextIndex);
       } else {
@@ -108,7 +113,7 @@ export function useSessionFlow() {
     const s = sessionRef.current;
     if (!s) return;
     const nextIndex = indexRef.current + 1;
-    if (nextIndex < s.positionIds.length) {
+    if (nextIndex < queueOf(s).length) {
       indexRef.current = nextIndex;
       setIndex(nextIndex);
     } else {
@@ -120,7 +125,9 @@ export function useSessionFlow() {
     phase,
     session,
     index,
-    total: session?.positionIds.length ?? 0,
+    
+    queue: queueOf(session),
+    total: queueOf(session).length,
     summary,
     
     startError,

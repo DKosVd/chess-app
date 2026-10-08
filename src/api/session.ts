@@ -46,7 +46,8 @@ export interface Session {
   id: string;
   type: SessionType;
   currentIndex: number;
-  positionIds: string[];
+  
+  positionIds: string[] | null;
   startedAt: string;
   finishedAt: string | null;
   metadata?: Record<string, unknown>;

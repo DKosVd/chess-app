@@ -51,15 +51,16 @@ function weeklyWith(over: Partial<WeeklyReview> = {}): WeeklyReview {
 
 function closedPlan(): DailyPlan {
   const plan = getDailyPlan(PERSONAS.lite.userId);
+  const blocks = plan.blocks ?? [];
   return {
     ...plan,
     done: plan.plannedCount,
     progressPercent: 100,
-    completedPositionIds: plan.blocks.flatMap((block) => block.positionIds),
-    blocks: plan.blocks.map((block) => ({
+    completedPositionIds: blocks.flatMap((block) => block.positionIds ?? []),
+    blocks: blocks.map((block) => ({
       ...block,
       done: block.coreCount,
-      completedPositionIds: block.positionIds,
+      completedPositionIds: block.positionIds ?? [],
     })),
   };
 }
@@ -74,7 +75,7 @@ function planWithThemes(
   themes: { topic: string; cards: number; done?: number; quota?: number }[],
 ): DailyPlan {
   const seed = getDailyPlan(PERSONAS.lite.userId);
-  const sample = seed.blocks[0]?.positions[0];
+  const sample = seed.blocks?.[0]?.positions?.[0];
   if (!sample) throw new Error('В сиде плана нет карточек — фикстуру не собрать');
 
   const blocks = themes.map((theme, index) => {
@@ -161,6 +162,36 @@ describe('Главная: план дня', () => {
       '50',
     );
     expect(screen.getByText(`1/2 ${STR.home.labels.planned}`)).toBeInTheDocument();
+  });
+
+  it('списки карточек пришли `null` — страница не падает, а говорит «позиций нет»', async () => {
+    
+    
+    
+    const plan = planWithThemes([
+      { topic: 'Вилки', cards: 2 },
+      { topic: 'Связки', cards: 0, quota: 7 },
+    ]);
+    stubPlan({
+      ...plan,
+      blocks: (plan.blocks ?? []).map((block, index) =>
+        index === 0
+          ? block
+          : { ...block, positions: null, positionIds: null, completedPositionIds: null },
+      ),
+    });
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.planTitle);
+
+    
+    expect(await screen.findByText(STR.home.planRowEmpty)).toBeInTheDocument();
+    expect(screen.queryByText(STR.errorBoundary.title)).toBeNull();
+    expect(screen.queryByText('0/7')).toBeNull();
+
+    
+    expect(screen.getByText(`0/2 ${STR.home.labels.planned}`)).toBeInTheDocument();
   });
 
   it('тема без выданных задач говорит «позиций нет» и не ведёт на тему', async () => {

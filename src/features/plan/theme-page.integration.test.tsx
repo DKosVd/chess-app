@@ -58,10 +58,10 @@ function planWithClosedTheme(): DailyPlan {
   const plan = getDailyPlan(PERSONAS.lite.userId);
   return {
     ...plan,
-    blocks: plan.blocks.map((block) => ({
+    blocks: (plan.blocks ?? []).map((block) => ({
       ...block,
       done: block.coreCount,
-      completedPositionIds: block.positionIds,
+      completedPositionIds: block.positionIds ?? [],
     })),
   };
 }
@@ -140,7 +140,7 @@ describe('Тема дня: список задач', () => {
       http.get('/api/v1/plans/daily', () =>
         HttpResponse.json({
           ...plan,
-          blocks: plan.blocks.map((block) => ({
+          blocks: (plan.blocks ?? []).map((block) => ({
             ...block,
             done: 1,
             completedPositionIds: [TASK.id],
@@ -215,7 +215,7 @@ describe('Тема дня: список задач', () => {
       http.get('/api/v1/plans/daily', () =>
         HttpResponse.json({
           ...plan,
-          blocks: plan.blocks.map((block) => ({
+          blocks: (plan.blocks ?? []).map((block) => ({
             ...block,
             positionIds: [],
             positions: [],

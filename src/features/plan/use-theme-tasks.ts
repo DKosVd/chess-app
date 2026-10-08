@@ -29,8 +29,10 @@ export interface ThemeTasks {
 
 export function themeTasksOf(block: DailyPlanBlock | null): ThemeTask[] {
   if (!block) return [];
-  const closed = new Set(block.completedPositionIds);
-  return block.positions.map((position) => ({ position, closed: closed.has(position.id) }));
+  
+  
+  const closed = new Set(block.completedPositionIds ?? []);
+  return (block.positions ?? []).map((position) => ({ position, closed: closed.has(position.id) }));
 }
 
 
@@ -38,7 +40,8 @@ export function useThemeTasks(themeId: string): ThemeTasks {
   const userId = useAuthStore((state) => state.user?.id);
   const plan = useDailyPlan(userId);
 
-  const block = plan.data?.blocks.find((candidate) => candidate.themeId === themeId) ?? null;
+  const block =
+    (plan.data?.blocks ?? []).find((candidate) => candidate.themeId === themeId) ?? null;
   const tasks = useMemo(() => themeTasksOf(block), [block]);
   const unsolved = useMemo(
     () => tasks.filter((task) => !task.closed).map((task) => task.position),
