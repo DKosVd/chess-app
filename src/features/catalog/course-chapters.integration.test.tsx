@@ -28,6 +28,11 @@ function menu(): ReturnType<typeof within> {
   if (!node) throw new Error('Дерево курса в меню не найдено');
   return within(node as HTMLElement);
 }
+
+
+function expandMenu(): void {
+  fireEvent.click(screen.getByRole('button', { name: STR.shell.toggle }));
+}
 describe('Страница курса: главы карточками', () => {
   it('показывает главы карточками-ссылками и ни одной линии курса', async () => {
     
@@ -68,11 +73,16 @@ describe('Страница курса: главы карточками', () => {
     const heading = await screen.findByRole('heading', { name: secondChapter.title, level: 1 });
     const page = heading.closest('article');
     if (!page) throw new Error('Страница главы не найдена');
-    expect(within(page).getByRole('link', { name: new RegExp(line.title) })).toBeInTheDocument();
+    
+    await waitFor(() =>
+      expect(within(page).getByRole('link', { name: new RegExp(line.title) })).toBeInTheDocument(),
+    );
     
     expect(document.querySelector('[data-play-board]')).toBeNull();
 
     
+    
+    expandMenu();
     expect(menu().getByRole('link', { name: STR.course.backToCourse })).toBeInTheDocument();
     await waitFor(() =>
       expect(menu().getByRole('link', { name: new RegExp(line.title) })).toHaveAttribute(

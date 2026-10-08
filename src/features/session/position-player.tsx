@@ -4,7 +4,7 @@ import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { AreaLoader } from '@/components/ui/loader';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
-import { BoardLayout, type BoardVideoPane } from '@/features/board/board-layout';
+import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf, type Side } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard, type BoardArrow } from '@/features/board/interactive-board';
@@ -20,7 +20,7 @@ import { usePlayedHistory } from '@/features/session/use-played-history';
 import type { SolvedAttempt } from '@/features/session/position-solver';
 import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
 import { solutionNodeById } from '@/features/board/solution';
-import { BoardVideoBlock } from '@/features/board/board-video-block';
+import { VideoBlock } from '@/features/video/video-block';
 import { videoSourceOf } from '@/features/video/video-source';
 import { HistoryPanel } from '@/features/board/history-panel';
 import { useTreeViewer } from '@/features/board/use-tree-viewer';
@@ -163,18 +163,12 @@ export function PositionBoardBody({
       panelExtra={panelExtra}
       
       video={
-        <BoardVideoBlock
+        <VideoBlock
           source={videoSourceOf(position)}
           title={STR.video.titles.position}
           onRefresh={mediaRefresh}
         />
       }
-      
-      videoPane={{
-        source: videoSourceOf(position),
-        title: STR.video.titles.position,
-        onRefresh: mediaRefresh,
-      }}
     />
   );
 }
@@ -211,7 +205,6 @@ export function SolutionBoardBody({
   onRevealSolved,
   panelExtra,
   video,
-  videoPane,
 }: {
   header?: ReactNode;
   line: SolutionLine;
@@ -252,8 +245,6 @@ export function SolutionBoardBody({
   panelExtra?: ReactNode;
   
   video?: ReactNode;
-  
-  videoPane?: BoardVideoPane;
 }) {
   const {
     fen,
@@ -343,8 +334,6 @@ export function SolutionBoardBody({
       header={header}
       
       back={<TaskBack exit={exit} />}
-      
-      video={revealed ? videoPane : undefined}
       
       
       turn={pending || revealed ? null : turnOf(history.fen)}

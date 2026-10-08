@@ -10,7 +10,7 @@ import { useAuth } from '@/features/auth/use-auth';
 import { AppSidebar } from '@/features/shell/app-sidebar';
 import type { ChromeKind } from '@/features/shell/chrome';
 import { MobileTabBar } from '@/features/shell/mobile-tab-bar';
-import { useSidebarStore } from '@/features/shell/sidebar-store';
+import { useSidebarOpen } from '@/features/shell/use-sidebar-open';
 import { useDocumentTitle } from '@/features/shell/use-document-title';
 import { ThemeSwitch } from '@/features/theme/theme-switch';
 import { useTheme } from '@/features/theme/use-theme';
@@ -34,8 +34,8 @@ export function AppShell({
   
   useDocumentTitle();
 
-  const open = useSidebarStore((state) => state.open);
-  const setOpen = useSidebarStore((state) => state.setOpen);
+  
+  const { open, setOpen } = useSidebarOpen(chrome);
 
   const isAuthed = status === 'authed' && user !== null;
   

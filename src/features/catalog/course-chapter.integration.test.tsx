@@ -40,6 +40,11 @@ function menu(): ReturnType<typeof within> {
 }
 
 
+function expandMenu(): void {
+  fireEvent.click(screen.getByRole('button', { name: STR.shell.toggle }));
+}
+
+
 const lineLink = (variation: CourseVariation) =>
   menu().getByRole('link', { name: new RegExp(nameOf(variation)) });
 
@@ -85,7 +90,8 @@ describe('Страница главы курса: содержание, доск
       await screen.findByRole('heading', { name: firstChapter.title, level: 1 }),
     ).toBeInTheDocument();
     expect(screen.getByText(STR.video.titles.chapter)).toBeInTheDocument();
-    expect(chapterLineLink(firstLine)).toBeInTheDocument();
+    
+    await waitFor(() => expect(chapterLineLink(firstLine)).toBeInTheDocument());
     expect(chapterLineLink(secondLine)).toBeInTheDocument();
 
     
@@ -96,6 +102,8 @@ describe('Страница главы курса: содержание, доск
     
     await renderApp(courseChapterHref(course.id, firstChapter.id));
     await screen.findByRole('heading', { name: firstChapter.title, level: 1 });
+    
+    expandMenu();
 
     
     expect(chapterFold(firstChapter.title)).toHaveAttribute('aria-expanded', 'true');
@@ -130,13 +138,17 @@ describe('Страница главы курса: содержание, доск
     expect(await screen.findByRole('heading', { name: nameOf(secondLine) })).toBeInTheDocument();
     expect(window.location.pathname).toBe(courseChapterHref(course.id, firstChapter.id));
     expect(window.location.search).toBe(`?line=${secondLine.id}`);
-    expect(lineLink(secondLine)).toHaveAttribute('aria-current', 'true');
+    
+    
+    expandMenu();
+    await waitFor(() => expect(lineLink(secondLine)).toHaveAttribute('aria-current', 'true'));
   });
 
   it('линию можно выбрать и из дерева меню: это тот же переход', async () => {
     
     await renderApp(courseChapterHref(course.id, firstChapter.id));
     await screen.findByRole('heading', { name: firstChapter.title, level: 1 });
+    expandMenu();
     await waitFor(() => expect(lineLink(firstLine)).toBeInTheDocument());
 
     
@@ -151,6 +163,8 @@ describe('Страница главы курса: содержание, доск
     
     await renderApp(courseLineHref(course.id, firstChapter.id, firstLine.id));
     await screen.findByRole('heading', { name: nameOf(firstLine) });
+    
+    expandMenu();
     const keyMove = courseLine(firstLine, course.color)?.plies.find((ply) => ply.key);
     if (!keyMove) throw new Error('В линии нет ключевого хода');
     for (const square of [keyMove.uci.slice(0, 2), keyMove.uci.slice(2, 4)]) {

@@ -97,26 +97,29 @@ describe('Каркас: меню вместо шапки', () => {
 });
 
 describe('Каркас: раскрытость меню', () => {
-  it('на игровой странице меню такое же, как на обычной: раскрыто по умолчанию', async () => {
+  it('на игровой странице меню свёрнуто: доска и панель забирают ширину', async () => {
     
     
     await renderApp(ROUTES.challenge, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.challenge.title });
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+    expect(menu()).toHaveClass('w-[4.25rem]');
   });
 
-  it('на обычной странице меню раскрыто по умолчанию', async () => {
+  it('умолчание поверхности — не выбор: в хранилище оно не пишется', async () => {
     
-    await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.title);
+    await renderApp(ROUTES.challenge, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.challenge.title });
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+    
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull();
   });
 
-  it('свёрнутое на доске меню остаётся свёрнутым и на другой странице', async () => {
+  it('раскрытое на доске меню — выбор на время: в хранилище он не уходит', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.challenge, { as: 'lite' });
@@ -126,25 +129,49 @@ describe('Каркас: раскрытость меню', () => {
     await user.click(menuTrigger());
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
-    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_CLOSED_VALUE);
+    
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull();
 
     
     await user.click(within(menu()).getByRole('link', { name: STR.nav.home }));
     await screen.findByText(STR.home.title);
 
     
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('на доске меню свёрнуто при каждом входе на поверхность', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.challenge.title });
+    await user.click(menuTrigger());
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+
+    
+    
+    await user.click(within(menu()).getByRole('link', { name: STR.nav.analysis }));
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+
+    
+    await user.click(within(menu()).getByRole('link', { name: STR.nav.home }));
+    await screen.findByText(STR.home.title);
+    await user.click(within(menu()).getByRole('link', { name: STR.nav.analysis }));
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+
     
     expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('обычная загрузка ничего не пишет на устройство', async () => {
+  it('на обычной странице меню раскрыто по умолчанию', async () => {
     
-    await renderApp(ROUTES.challenge, { as: 'lite' });
-    await screen.findByRole('heading', { name: STR.challenge.title });
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.title);
 
     
-    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull();
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('Ctrl+B сворачивает меню и это тоже выбор пользователя', async () => {
@@ -164,8 +191,8 @@ describe('Каркас: раскрытость меню', () => {
   it('меню держит ширину ТЗ: 224px раскрытым, 68px полосой', async () => {
     
     const user = userEvent.setup();
-    await renderApp(ROUTES.challenge, { as: 'lite' });
-    await screen.findByRole('heading', { name: STR.challenge.title });
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.title);
 
     
     expect(menu()).toHaveClass('w-[14rem]');
@@ -179,12 +206,8 @@ describe('Каркас: раскрытость меню', () => {
 
   it('в свёрнутой полосе цель пункта — 44px, а не иконка', async () => {
     
-    const user = userEvent.setup();
     await renderApp(ROUTES.challenge, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.challenge.title });
-
-    
-    await user.click(menuTrigger());
 
     
     expect(within(menu()).getByRole('link', { name: STR.nav.home })).toHaveClass('size-11');

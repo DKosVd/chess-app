@@ -48,6 +48,11 @@ function menu(): ReturnType<typeof within> {
 }
 
 
+function expandMenu(): void {
+  fireEvent.click(screen.getByRole('button', { name: STR.shell.toggle }));
+}
+
+
 function lineLink(variationId: string) {
   const variation = variations.find((candidate) => candidate.id === variationId);
   if (!variation) throw new Error(`Вариация ${variationId} не найдена в сидах курса`);
@@ -135,6 +140,7 @@ describe('Прогресс курса: сервер — единственный
     
     await renderApp(courseChapterHref(course.id, trainedChapter.id));
     await screen.findByRole('link', { name: new RegExp(trainedVariation.title) });
+    expandMenu();
 
     
     expect(lineLink(trained.variationId)).toHaveTextContent(
@@ -151,6 +157,8 @@ describe('Прогресс курса: сервер — единственный
     
     await renderApp(courseLineHref(course.id, trainedChapter.id, trained.variationId));
     await screen.findByRole('heading', { name: trainedVariation.title });
+    
+    expandMenu();
 
     
     const keyMove = courseLine(trainedVariation, course.color)?.plies.find((ply) => ply.key);

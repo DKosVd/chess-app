@@ -42,8 +42,13 @@ describe('Каркас: падение страницы', () => {
     expect(await screen.findByText(STR.errorBoundary.title)).toBeInTheDocument();
 
     
-    expect(screen.getByRole('link', { name: STR.nav.home })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: STR.nav.trainingRoom })).toBeInTheDocument();
+    
+    
+    
+    expect(screen.getByRole('link', { name: new RegExp(STR.nav.home) })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: new RegExp(STR.nav.trainingRoom) }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.shell.profile })).toBeInTheDocument();
   });
 });

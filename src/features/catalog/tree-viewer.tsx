@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { SolutionTree } from '@/api/session';
 import { turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
-import { BoardLayout, type BoardVideoPane } from '@/features/board/board-layout';
+import { BoardLayout } from '@/features/board/board-layout';
 import { HistoryPanel } from '@/features/board/history-panel';
 import { useTreeViewer, type TreeViewerState } from '@/features/board/use-tree-viewer';
 import { InteractiveBoard } from '@/features/board/interactive-board';
@@ -44,7 +44,6 @@ function TreeViewerBody({
   state,
   onExit,
   video,
-  videoPane,
 }: {
   
   header?: ReactNode;
@@ -53,8 +52,6 @@ function TreeViewerBody({
   onExit?: () => void;
   
   video?: ReactNode;
-  
-  videoPane?: BoardVideoPane;
 }) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -66,8 +63,6 @@ function TreeViewerBody({
       header={header}
       turn={turnOf(state.fen)}
       flip={flip}
-      
-      video={videoPane}
       board={
         <InteractiveBoard
           fen={state.fen}
@@ -123,7 +118,6 @@ export function TreeViewer({
   onExit,
   back,
   video,
-  videoPane,
 }: {
   title: string;
   description?: string | null;
@@ -134,8 +128,6 @@ export function TreeViewer({
   back?: ReactNode;
   
   video?: ReactNode;
-  
-  videoPane?: BoardVideoPane;
 }) {
   const state = useTreeViewer(tree, startFen);
   return (
@@ -143,7 +135,6 @@ export function TreeViewer({
       state={state}
       onExit={onExit}
       video={video}
-      videoPane={videoPane}
       header={<TreeViewerHeader title={title} description={description} back={back} />}
     />
   );
