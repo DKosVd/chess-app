@@ -1,4 +1,4 @@
-import { Check, MoreVertical, RotateCcwSquare, Volume2 } from 'lucide-react';
+import { Check, Columns2, MoreVertical, RotateCcwSquare, Volume2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -79,14 +79,30 @@ function SoundItem() {
 }
 
 
+function SplitItem({ split, onToggle }: { split: boolean; onToggle: () => void }) {
+  return (
+    <MenuRow
+      icon={<Columns2 aria-hidden="true" className="size-4 shrink-0 text-ink-2" />}
+      label={STR.board.split}
+      hint={STR.board.splitHint}
+      active={split}
+      onClick={onToggle}
+    />
+  );
+}
+
+
 export function BoardSettingsMenu({
   flipped,
   onFlip,
+  split,
 }: {
   
   flipped?: boolean;
   
   onFlip?: () => void;
+  
+  split?: { split: boolean; onToggle: () => void };
 }) {
   const { open, setOpen } = useBoardSettingsMenu();
 
@@ -112,6 +128,7 @@ export function BoardSettingsMenu({
         className="w-60 p-2"
       >
         {onFlip ? <FlipItem flipped={flipped ?? false} onFlip={onFlip} /> : null}
+        {split ? <SplitItem split={split.split} onToggle={split.onToggle} /> : null}
         <SoundItem />
       </PopoverContent>
     </Popover>

@@ -11,7 +11,7 @@ import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { PositionNotice } from '@/features/session/position-player';
-import { VideoBlock } from '@/features/video/video-block';
+import { BoardVideoBlock } from '@/features/board/board-video-block';
 import { videoSourceOf } from '@/features/video/video-source';
 import type { CourseLine } from '@/features/catalog/course-line';
 import { useCourseLine } from '@/features/catalog/use-course-line';
@@ -135,6 +135,12 @@ function MoveTrainerBody({
       
       turn={view.reading || running ? turnOf(view.fen) : null}
       flip={flip}
+      
+      video={{
+        source: videoSourceOf(variation),
+        title: STR.video.titles.line,
+        onRefresh,
+      }}
       board={
         <InteractiveBoard
           fen={view.fen}
@@ -249,7 +255,7 @@ function MoveTrainerBody({
           )}
 
           
-          <VideoBlock
+          <BoardVideoBlock
             source={videoSourceOf(variation)}
             title={STR.video.titles.line}
             onRefresh={onRefresh}

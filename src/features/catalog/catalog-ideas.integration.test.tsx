@@ -2,6 +2,7 @@ import { HttpResponse, delay, http } from 'msw';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SolutionNode, SolutionTree } from '@/api/session';
+import { useBoardExtrasStore, BOARD_EXTRAS_KEY } from '@/features/board/board-extras-store';
 import { viewTreeFromPgn } from '@/features/board/solution';
 import { withStartTag } from '@/features/catalog/course-line';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
@@ -265,6 +266,44 @@ describe('Каталог: просмотр мастер-партии', () => {
     expect(within(dialog).getByText(STR.video.titles.idea)).toBeInTheDocument();
     expect(videoSrcs()).toEqual([DEMO_VIDEO_URL]);
   });
+  it('разделённый экран: доска слева, видео играет сверху, ходы снизу', async () => {
+    
+    useBoardExtrasStore.setState({ split: false });
+    localStorage.removeItem(BOARD_EXTRAS_KEY);
+    const idea = await publishIdeaToday({ videoId: DEMO_VIDEO_URL });
+    await renderApp(ROUTES.catalog);
+    await openCatalogTab(STR.catalog.ideasTitle);
+    await screen.findAllByText(idea.title);
+    fireEvent.click(screen.getAllByRole('link', { name: STR.catalog.ideaDay.open })[0]);
+    await screen.findByText(STR.video.titles.idea);
+
+    
+    const splitButton = () => screen.getByRole('button', { name: STR.board.split });
+    expect(splitButton()).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(splitButton());
+
+    
+    
+    
+    expect(splitButton()).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelector('[data-play-split]')).not.toBeNull();
+    const player = document.querySelector('video');
+    const panel = document.querySelector<HTMLElement>('[data-play-panel]');
+    if (!player || !panel) throw new Error('В режиме должны быть кадр и панель ходов');
+    expect(player.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(panel).getByRole('list')).toBeInTheDocument();
+    expect(videoSrcs()).toEqual([DEMO_VIDEO_URL]);
+    
+    expect(screen.queryByRole('button', { name: STR.video.watch })).toBeNull();
+    
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"split":true}');
+
+    
+    fireEvent.click(splitButton());
+    expect(document.querySelector('[data-play-split]')).toBeNull();
+    expect(screen.getByRole('button', { name: STR.video.watch })).toBeInTheDocument();
+  });
+
   it('просроченная ссылка видео не превращает просмотр в вечную перезагрузку', async () => {
     
     

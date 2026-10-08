@@ -17,7 +17,7 @@ import { PositionNotice } from '@/features/session/position-player';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import { TaskBack } from '@/features/task-actions/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
-import { VideoBlock } from '@/features/video/video-block';
+import { BoardVideoBlock } from '@/features/board/board-video-block';
 import { videoSourceOf } from '@/features/video/video-source';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -89,6 +89,16 @@ function ReviewTaskBoard({
       back={<TaskBack exit={exit} />}
       turn={finished ? null : turnOf(history.fen)}
       flip={flip}
+      
+      video={
+        finished
+          ? {
+              source: videoSourceOf(position),
+              title: STR.video.titles.position,
+              onRefresh: mediaRefresh,
+            }
+          : undefined
+      }
       board={
         <InteractiveBoard
           fen={history.fen}
@@ -177,7 +187,7 @@ function ReviewTaskBoard({
 
           
           {finished ? (
-            <VideoBlock
+            <BoardVideoBlock
               source={videoSourceOf(position)}
               title={STR.video.titles.position}
               onRefresh={mediaRefresh}

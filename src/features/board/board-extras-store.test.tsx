@@ -12,7 +12,12 @@ import {
 describe('Настройки доски на устройстве', () => {
   beforeEach(() => {
     localStorage.clear();
-    useBoardExtrasStore.setState({ drawing: true, annotations: true, notation: 'short' });
+    useBoardExtrasStore.setState({
+      drawing: true,
+      annotations: true,
+      notation: 'short',
+      split: false,
+    });
   });
 
   it('умолчание продукта — всё включено: доска умеет рисовать и показывает значки', () => {
@@ -21,6 +26,7 @@ describe('Настройки доски на устройстве', () => {
       drawing: true,
       annotations: true,
       notation: 'short',
+      split: false,
     });
   });
 
@@ -30,22 +36,26 @@ describe('Настройки доски на устройстве', () => {
       drawing: true,
       annotations: true,
       notation: 'short',
+      split: false,
     });
     expect(sanitizeBoardExtras('null')).toEqual({
       drawing: true,
       annotations: true,
       notation: 'short',
+      split: false,
     });
     expect(sanitizeBoardExtras('{"drawing":"нет"}')).toEqual({
       drawing: true,
       annotations: true,
       notation: 'short',
+      split: false,
     });
     
     expect(sanitizeBoardExtras('{"annotations":false}')).toEqual({
       drawing: true,
       annotations: false,
       notation: 'short',
+      split: false,
     });
     
     expect(sanitizeBoardExtras('{"notation":"long"}')).toMatchObject({ notation: 'long' });
@@ -54,7 +64,7 @@ describe('Настройки доски на устройстве', () => {
 
   it('выключенное рисование и значки записываются, а возврат к умолчанию стирает запись', () => {
     
-    writeStoredBoardExtras({ drawing: false, annotations: true, notation: 'short' });
+    writeStoredBoardExtras({ drawing: false, annotations: true, notation: 'short', split: false });
 
     
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"drawing":false}');
@@ -62,10 +72,11 @@ describe('Настройки доски на устройстве', () => {
       drawing: false,
       annotations: true,
       notation: 'short',
+      split: false,
     });
 
     
-    writeStoredBoardExtras({ drawing: true, annotations: true, notation: 'short' });
+    writeStoredBoardExtras({ drawing: true, annotations: true, notation: 'short', split: false });
 
     
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBeNull();
@@ -90,6 +101,24 @@ describe('Настройки доски на устройстве', () => {
     
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"drawing":false,"annotations":false}');
     unsubscribe();
+  });
+
+  it('разделённый экран записывается как отклонение, а мусор в поле его не включает', () => {
+    
+    useBoardExtrasStore.getState().setSplit(true);
+
+    
+    expect(useBoardExtrasStore.getState()).toMatchObject({ split: true, drawing: true });
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"split":true}');
+
+    
+    useBoardExtrasStore.getState().setSplit(false);
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBeNull();
+
+    
+    expect(sanitizeBoardExtras('{"split":"да"}')).toMatchObject({ split: false });
+    expect(sanitizeBoardExtras('{"split":1}')).toMatchObject({ split: false });
+    expect(sanitizeBoardExtras('{"split":true}')).toMatchObject({ split: true });
   });
 
   it('выбор полной записи хода живёт в том же хранилище и не трогает другие настройки', () => {
@@ -121,12 +150,18 @@ describe('Настройки доски на устройстве', () => {
     try {
       
       expect(() =>
-        writeStoredBoardExtras({ drawing: false, annotations: false, notation: 'long' }),
+        writeStoredBoardExtras({
+          drawing: false,
+          annotations: false,
+          notation: 'long',
+          split: false,
+        }),
       ).not.toThrow();
       expect(readStoredBoardExtras()).toEqual({
         drawing: true,
         annotations: true,
         notation: 'short',
+        split: false,
       });
       useBoardExtrasStore.getState().setDrawing(false);
       expect(useBoardExtrasStore.getState().drawing).toBe(false);

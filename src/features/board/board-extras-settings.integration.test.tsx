@@ -11,7 +11,12 @@ import { BOARD_EXTRAS_KEY, readStoredBoardExtras, useBoardExtrasStore } from './
 describe('Настройки доски: стрелки, значки и запись ходов', () => {
   beforeEach(() => {
     localStorage.clear();
-    useBoardExtrasStore.setState({ drawing: true, annotations: true, notation: 'short' });
+    useBoardExtrasStore.setState({
+      drawing: true,
+      annotations: true,
+      notation: 'short',
+      split: false,
+    });
   });
 
   it('оба раздела есть и включены по умолчанию', async () => {
@@ -51,12 +56,18 @@ describe('Настройки доски: стрелки, значки и зап�
       drawing: true,
       annotations: false,
       notation: 'short',
+      split: false,
     });
   });
 
   it('возврат к умолчанию стирает запись: включённое состояние не хранится', async () => {
     
-    useBoardExtrasStore.setState({ drawing: false, annotations: true, notation: 'short' });
+    useBoardExtrasStore.setState({
+      drawing: false,
+      annotations: true,
+      notation: 'short',
+      split: false,
+    });
     localStorage.setItem(BOARD_EXTRAS_KEY, '{"drawing":false}');
     await renderApp(ROUTES.settings, { as: 'lite' });
 
