@@ -1,10 +1,8 @@
 import { useCallback, useEffect } from 'react';
 import { useSidebarStore } from './sidebar-store';
-import { openByChrome } from './sidebar-mode';
-import type { ChromeKind } from './chrome';
 
 
-export function useSidebarOpen(chrome: ChromeKind): {
+export function useSidebarOpen(surfaceDefault: boolean | null): {
   
   open: boolean;
   
@@ -20,20 +18,20 @@ export function useSidebarOpen(chrome: ChromeKind): {
     
     
     
-    setSurfaceOpen(chrome === 'board' ? openByChrome(chrome) : null);
-  }, [chrome, setSurfaceOpen]);
+    setSurfaceOpen(surfaceDefault);
+  }, [surfaceDefault, setSurfaceOpen]);
 
   const setOpen = useCallback(
     (next: boolean) => {
       
-      if (chrome === 'board') {
+      
+      if (surfaceDefault !== null) {
         setSurfaceOpen(next);
         return;
       }
-      setSurfaceOpen(null);
       setUserOpen(next);
     },
-    [chrome, setSurfaceOpen, setUserOpen],
+    [surfaceDefault, setSurfaceOpen, setUserOpen],
   );
 
   return { open: surfaceOpen ?? userOpen, setOpen };

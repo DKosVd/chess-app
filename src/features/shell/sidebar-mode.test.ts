@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  openByChrome,
   readStoredOpen,
   SIDEBAR_CLOSED_VALUE,
+  SIDEBAR_DEFAULT_OPEN,
   SIDEBAR_OPEN_VALUE,
   storedOpenValue,
 } from './sidebar-mode';
 
 
 describe('Раскрытость меню', () => {
-  it('на игровой странице свёрнуто, на обычной раскрыто', () => {
-    expect(openByChrome('board')).toBe(false);
-    expect(openByChrome('default')).toBe(true);
+  it('умолчание продукта — раскрытое меню: свёрнутость приходит от поверхности', () => {
+    expect(SIDEBAR_DEFAULT_OPEN).toBe(true);
   });
 
   it('выбор пользователя читается из хранилища', () => {

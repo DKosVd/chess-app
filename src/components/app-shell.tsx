@@ -20,10 +20,13 @@ import { STR } from '@/ui/strings';
 
 export function AppShell({
   chrome,
+  menuDefault,
   sidebarSection,
   children,
 }: {
   chrome: ChromeKind;
+  
+  menuDefault: boolean | null;
   
   sidebarSection?: ReactNode;
   children: ReactNode;
@@ -35,7 +38,7 @@ export function AppShell({
   useDocumentTitle();
 
   
-  const { open, setOpen } = useSidebarOpen(chrome);
+  const { open, setOpen } = useSidebarOpen(menuDefault);
 
   const isAuthed = status === 'authed' && user !== null;
   

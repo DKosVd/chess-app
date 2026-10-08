@@ -28,11 +28,6 @@ function menu(): ReturnType<typeof within> {
   if (!node) throw new Error('Дерево курса в меню не найдено');
   return within(node as HTMLElement);
 }
-
-
-function expandMenu(): void {
-  fireEvent.click(screen.getByRole('button', { name: STR.shell.toggle }));
-}
 describe('Страница курса: главы карточками', () => {
   it('показывает главы карточками-ссылками и ни одной линии курса', async () => {
     
@@ -82,7 +77,12 @@ describe('Страница курса: главы карточками', () => {
 
     
     
-    expandMenu();
+    expect(screen.getByRole('button', { name: STR.shell.toggle })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    
     expect(menu().getByRole('link', { name: STR.course.backToCourse })).toBeInTheDocument();
     await waitFor(() =>
       expect(menu().getByRole('link', { name: new RegExp(line.title) })).toHaveAttribute(

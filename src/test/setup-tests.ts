@@ -17,8 +17,7 @@ import {
   readStoredPuzzleAutoNext,
   usePuzzleAutoNextStore,
 } from '@/features/puzzles/puzzle-auto-next-store';
-import { DEFAULT_CHROME } from '@/features/shell/chrome';
-import { openByChrome } from '@/features/shell/sidebar-mode';
+import { SIDEBAR_DEFAULT_OPEN } from '@/features/shell/sidebar-mode';
 import { useSidebarStore } from '@/features/shell/sidebar-store';
 import { THEME_ATTR } from '@/features/theme/theme-mode';
 import { useThemeStore } from '@/features/theme/theme-store';
@@ -121,7 +120,9 @@ afterEach(() => {
   document.documentElement.removeAttribute(THEME_ATTR);
   
   
-  useSidebarStore.setState({ open: openByChrome(DEFAULT_CHROME) });
+  
+  
+  useSidebarStore.setState({ open: SIDEBAR_DEFAULT_OPEN, surfaceOpen: null });
 });
 
 afterAll(() => {
