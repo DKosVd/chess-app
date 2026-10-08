@@ -3,8 +3,7 @@ import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
-import { GameHistoryNav } from '@/features/board/game-history';
-import { MoveList } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/history-panel';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import type { SolutionLine } from '@/features/board/solution';
@@ -107,19 +106,21 @@ function ReviewTaskBoard({
       }
       panel={
         <>
-          <GameHistoryNav
-            canPrev={history.canPrev}
-            canNext={history.canNext}
-            onStart={history.toStart}
-            onPrev={history.toPrev}
-            onNext={history.toNext}
-            onEnd={history.toEnd}
-          />
-          <MoveList
-            tokens={history.tokens}
-            currentId={history.currentId}
-            onJump={history.jumpTo}
-            empty={STR.session.historyEmpty}
+          <HistoryPanel
+            list={{
+              tokens: history.tokens,
+              currentId: history.currentId,
+              onJump: history.jumpTo,
+              empty: STR.session.historyEmpty,
+            }}
+            nav={{
+              canPrev: history.canPrev,
+              canNext: history.canNext,
+              onStart: history.toStart,
+              onPrev: history.toPrev,
+              onNext: history.toNext,
+              onEnd: history.toEnd,
+            }}
           />
 
           {history.viewing ? (

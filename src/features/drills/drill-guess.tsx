@@ -7,8 +7,7 @@ import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
-import { GameHistoryNav } from '@/features/board/game-history';
-import { MoveList } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/history-panel';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import { TaskBack } from '@/features/task-actions/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
@@ -136,18 +135,20 @@ function DrillGuessBody({
               </Button>
             )}
 
-            <GameHistoryNav
-              canPrev={history.canPrev}
-              canNext={history.canNext}
-              onStart={history.toStart}
-              onPrev={history.toPrev}
-              onNext={history.toNext}
-              onEnd={history.toEnd}
-            />
-            <MoveList
-              tokens={history.tokens}
-              currentId={history.currentId}
-              onJump={history.jumpTo}
+            <HistoryPanel
+              list={{
+                tokens: history.tokens,
+                currentId: history.currentId,
+                onJump: history.jumpTo,
+              }}
+              nav={{
+                canPrev: history.canPrev,
+                canNext: history.canNext,
+                onStart: history.toStart,
+                onPrev: history.toPrev,
+                onNext: history.toNext,
+                onEnd: history.toEnd,
+              }}
             />
             {history.viewing ? (
               <p role="status" className="text-[13px] text-hint-text">

@@ -1,8 +1,7 @@
 import { type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { GameHistoryNav } from '@/features/board/game-history';
-import { MoveList } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/history-panel';
 import type { TreeViewerState } from '@/features/board/use-tree-viewer';
 import { STR } from '@/ui/strings';
 import { TaskActions } from './task-actions';
@@ -25,19 +24,21 @@ export function SolutionRevealPanel({
 }) {
   return (
     <>
-      <GameHistoryNav
-        canPrev={viewer.canGoBack}
-        canNext={viewer.canNext}
-        onStart={viewer.reset}
-        onPrev={viewer.goBack}
-        onNext={viewer.toNext}
-        onEnd={viewer.toEnd}
-      />
-      <MoveList
-        tokens={viewer.tokens}
-        currentId={viewer.currentNodeId}
-        onJump={viewer.goToNode}
-        empty={STR.session.historyEmpty}
+      <HistoryPanel
+        list={{
+          tokens: viewer.tokens,
+          currentId: viewer.currentNodeId,
+          onJump: viewer.goToNode,
+          empty: STR.session.historyEmpty,
+        }}
+        nav={{
+          canPrev: viewer.canGoBack,
+          canNext: viewer.canNext,
+          onStart: viewer.reset,
+          onPrev: viewer.goBack,
+          onNext: viewer.toNext,
+          onEnd: viewer.toEnd,
+        }}
       />
 
       <p role="status" className="text-[13px] text-hint-text">

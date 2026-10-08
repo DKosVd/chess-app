@@ -1,0 +1,20 @@
+import { type GameHistoryNavProps, GameHistoryNav } from './game-history';
+import { MoveList, type MoveListProps } from './move-list';
+
+
+export function HistoryPanel({
+  list,
+  nav,
+}: {
+  
+  list: MoveListProps;
+  
+  nav?: GameHistoryNavProps;
+}) {
+  return (
+    <>
+      <MoveList {...list} />
+      {nav ? <GameHistoryNav {...nav} /> : null}
+    </>
+  );
+}

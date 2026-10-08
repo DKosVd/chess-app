@@ -1,8 +1,7 @@
 import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/board-layout';
-import { GameHistoryNav } from '@/features/board/game-history';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { MoveList } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/history-panel';
 import { DepthPickerModal } from '@/features/game-review/depth-picker-modal';
 import { GameSummary } from '@/features/game-review/game-summary';
 import { MoveHint } from '@/features/game-review/move-hint';
@@ -118,22 +117,24 @@ function GameReviewSession({
                   counts={run.analysis?.counts ?? null}
                 />
 
-                <MoveList
-                  tokens={view.tokens}
-                  currentId={view.currentNodeId}
-                  onJump={view.jumpTo}
-                  annotationOf={screen.annotationOf}
-                  title={STR.gameReview.movesTitle}
-                  empty={STR.gameReview.movesEmpty}
-                />
-                <GameHistoryNav
-                  canPrev={view.canPrev}
-                  canNext={view.canNext}
-                  onStart={view.toStart}
-                  onPrev={view.toPrev}
-                  onNext={view.toNext}
-                  onEnd={view.toEnd}
-                  ply={view.ply}
+                <HistoryPanel
+                  list={{
+                    tokens: view.tokens,
+                    currentId: view.currentNodeId,
+                    onJump: view.jumpTo,
+                    annotationOf: screen.annotationOf,
+                    title: STR.gameReview.movesTitle,
+                    empty: STR.gameReview.movesEmpty,
+                  }}
+                  nav={{
+                    canPrev: view.canPrev,
+                    canNext: view.canNext,
+                    onStart: view.toStart,
+                    onPrev: view.toPrev,
+                    onNext: view.toNext,
+                    onEnd: view.toEnd,
+                    ply: view.ply,
+                  }}
                 />
               </>
             ) : null}

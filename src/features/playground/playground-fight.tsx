@@ -4,9 +4,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import { GameReviewLink } from '@/features/game-review/open-in-game-review';
 import { BoardLayout } from '@/features/board/board-layout';
-import { GameHistoryNav } from '@/features/board/game-history';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { MoveList } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/history-panel';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
@@ -294,19 +293,21 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
           
           {fight.phase !== 'choose' ? (
             <>
-              <GameHistoryNav
-                canPrev={history.canPrev}
-                canNext={history.canNext}
-                onStart={history.toStart}
-                onPrev={history.toPrev}
-                onNext={history.toNext}
-                onEnd={history.toEnd}
-              />
-              <MoveList
-                tokens={history.tokens}
-                currentId={history.currentId}
-                onJump={history.jumpTo}
-                empty={STR.gameHistory.empty}
+              <HistoryPanel
+                list={{
+                  tokens: history.tokens,
+                  currentId: history.currentId,
+                  onJump: history.jumpTo,
+                  empty: STR.gameHistory.empty,
+                }}
+                nav={{
+                  canPrev: history.canPrev,
+                  canNext: history.canNext,
+                  onStart: history.toStart,
+                  onPrev: history.toPrev,
+                  onNext: history.toNext,
+                  onEnd: history.toEnd,
+                }}
               />
               {history.viewing ? (
                 <p role="status" className="text-[13px] text-hint-text">

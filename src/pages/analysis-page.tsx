@@ -1,11 +1,11 @@
 import { useMemo, type ReactNode } from 'react';
 import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/board-layout';
-import { GameHistoryNav } from '@/features/board/game-history';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { EnginePanel } from '@/features/analysis/engine-panel';
 import { EvalBarVertical } from '@/features/analysis/eval-bar';
-import { MoveList, type MoveListMenu } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/history-panel';
+import type { MoveListMenu } from '@/features/board/move-list';
 import { PositionInput } from '@/features/analysis/position-input';
 import { useAnalysisScreen } from '@/features/analysis/use-analysis-screen';
 import { GameReviewLink } from '@/features/game-review/open-in-game-review';
@@ -85,34 +85,36 @@ function AnalysisBody({ header }: { header: ReactNode }) {
           )}
           
           <div className="flex flex-col gap-2">
-            <MoveList
-              header={
-                <EnginePanel
-                  engine={engine}
-                  fen={game.fen}
-                  turn={game.turn}
-                  onPlayLine={game.playUci}
-                />
-              }
-              tokens={game.tokens}
-              qualities={quality}
-              currentId={game.currentId}
-              onJump={game.jumpTo}
-              menu={menu}
-              focus={game.focus}
-              title={STR.analysisBoard.movesTitle}
-              empty={STR.analysisBoard.movesEmpty}
-            />
-            <GameHistoryNav
-              canPrev={game.canPrev}
-              canNext={game.canNext}
-              canVariation={game.canVariation}
-              onStart={game.toStart}
-              onPrev={game.toPrev}
-              onNext={game.toNext}
-              onEnd={game.toEnd}
-              onVariation={game.toVariation}
-              ply={game.ply}
+            <HistoryPanel
+              list={{
+                header: (
+                  <EnginePanel
+                    engine={engine}
+                    fen={game.fen}
+                    turn={game.turn}
+                    onPlayLine={game.playUci}
+                  />
+                ),
+                tokens: game.tokens,
+                qualities: quality,
+                currentId: game.currentId,
+                onJump: game.jumpTo,
+                menu,
+                focus: game.focus,
+                title: STR.analysisBoard.movesTitle,
+                empty: STR.analysisBoard.movesEmpty,
+              }}
+              nav={{
+                canPrev: game.canPrev,
+                canNext: game.canNext,
+                canVariation: game.canVariation,
+                onStart: game.toStart,
+                onPrev: game.toPrev,
+                onNext: game.toNext,
+                onEnd: game.toEnd,
+                onVariation: game.toVariation,
+                ply: game.ply,
+              }}
             />
             
             <p className="min-h-5 text-xs text-hint-text">

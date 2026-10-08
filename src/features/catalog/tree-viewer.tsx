@@ -4,8 +4,7 @@ import type { SolutionTree } from '@/api/session';
 import { turnOf } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { BoardLayout } from '@/features/board/board-layout';
-import { GameHistoryNav } from '@/features/board/game-history';
-import { MoveList } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/history-panel';
 import { useTreeViewer, type TreeViewerState } from '@/features/board/use-tree-viewer';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
@@ -78,17 +77,22 @@ function TreeViewerBody({
       }
       panel={
         <>
-          <GameHistoryNav
-            canPrev={state.canGoBack}
-            canNext={state.canNext}
-            onStart={state.reset}
-            onPrev={state.goBack}
-            onNext={state.toNext}
-            onEnd={state.toEnd}
-          />
-
           
-          <MoveList tokens={state.tokens} currentId={state.currentNodeId} onJump={state.goToNode} />
+          <HistoryPanel
+            list={{
+              tokens: state.tokens,
+              currentId: state.currentNodeId,
+              onJump: state.goToNode,
+            }}
+            nav={{
+              canPrev: state.canGoBack,
+              canNext: state.canNext,
+              onStart: state.reset,
+              onPrev: state.goBack,
+              onNext: state.toNext,
+              onEnd: state.toEnd,
+            }}
+          />
 
           {video}
 

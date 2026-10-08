@@ -22,8 +22,7 @@ import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles
 import { solutionNodeById } from '@/features/board/solution';
 import { VideoBlock } from '@/features/video/video-block';
 import { videoSourceOf } from '@/features/video/video-source';
-import { GameHistoryNav } from '@/features/board/game-history';
-import { MoveList } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/history-panel';
 import { useTreeViewer } from '@/features/board/use-tree-viewer';
 import { TaskActions } from '@/features/task-actions/task-actions';
 import { TaskBack } from '@/features/task-actions/task-back';
@@ -441,29 +440,29 @@ export function SolutionBoardBody({
             ) : null}
 
             
-            <MoveList
-              header={
-                enginePanel && solved
-                  ? enginePanel({
-                      fen: history.fen,
-                      turn: turnOf(history.fen),
-                      onArrows: setEngineArrows,
-                    })
-                  : null
-              }
-              tokens={history.tokens}
-              currentId={history.currentId}
-              onJump={history.jumpTo}
-              empty={STR.session.historyEmpty}
-            />
-            
-            <GameHistoryNav
-              canPrev={history.canPrev}
-              canNext={history.canNext}
-              onStart={history.toStart}
-              onPrev={history.toPrev}
-              onNext={history.toNext}
-              onEnd={history.toEnd}
+            <HistoryPanel
+              list={{
+                header:
+                  enginePanel && solved
+                    ? enginePanel({
+                        fen: history.fen,
+                        turn: turnOf(history.fen),
+                        onArrows: setEngineArrows,
+                      })
+                    : null,
+                tokens: history.tokens,
+                currentId: history.currentId,
+                onJump: history.jumpTo,
+                empty: STR.session.historyEmpty,
+              }}
+              nav={{
+                canPrev: history.canPrev,
+                canNext: history.canNext,
+                onStart: history.toStart,
+                onPrev: history.toPrev,
+                onNext: history.toNext,
+                onEnd: history.toEnd,
+              }}
             />
 
             {history.viewing ? (

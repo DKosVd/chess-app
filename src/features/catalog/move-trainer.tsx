@@ -5,8 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
-import { GameHistoryNav } from '@/features/board/game-history';
-import { MoveList } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/history-panel';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
@@ -159,29 +158,32 @@ function MoveTrainerBody({
       }
       panel={
         <>
-          <MoveList
-            header={
-              <LineModeToggle reading={view.reading} done={!running} onToggle={view.toggle} />
-            }
-            tokens={view.tokens}
-            currentId={view.currentId}
-            onJump={view.onJump}
-            title={STR.trainer.movesLabel}
-            empty={STR.trainer.movesHidden}
-          />
-
           
-          {view.nav ? (
-            <GameHistoryNav
-              canPrev={view.nav.canPrev}
-              canNext={view.nav.canNext}
-              onStart={view.nav.toStart}
-              onPrev={view.nav.toPrev}
-              onNext={view.nav.toNext}
-              onEnd={view.nav.toEnd}
-              ply={view.nav.ply}
-            />
-          ) : null}
+          <HistoryPanel
+            list={{
+              header: (
+                <LineModeToggle reading={view.reading} done={!running} onToggle={view.toggle} />
+              ),
+              tokens: view.tokens,
+              currentId: view.currentId,
+              onJump: view.onJump,
+              title: STR.trainer.movesLabel,
+              empty: STR.trainer.movesHidden,
+            }}
+            nav={
+              view.nav
+                ? {
+                    canPrev: view.nav.canPrev,
+                    canNext: view.nav.canNext,
+                    onStart: view.nav.toStart,
+                    onPrev: view.nav.toPrev,
+                    onNext: view.nav.toNext,
+                    onEnd: view.nav.toEnd,
+                    ply: view.nav.ply,
+                  }
+                : undefined
+            }
+          />
 
           
           {running && !view.reading ? (
