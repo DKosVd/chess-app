@@ -396,6 +396,7 @@
 | Переход к архиву идей уважает системную настройку движения и переносит фокус к архиву | integration | `catalog-ideas.integration.test.tsx` |
 | Сбой списка даёт повтор, и повтор возвращает карточки | integration | `catalog-surfaces.integration.test.tsx` |
 | Просмотр идеи не ждёт «идею дня»: её отсутствие на дату — не загрузка | integration | `catalog-ideas.integration.test.tsx` |
+| Видео идеи и мастер-партии открывается в модальном окне из компактного блока — плеера в колонке нет | integration | `catalog-ideas.integration.test.tsx` |
 | Просроченная ссылка видео не превращает просмотр в вечную перезагрузку | integration | `catalog-ideas.integration.test.tsx` |
 
 ## Что не входит

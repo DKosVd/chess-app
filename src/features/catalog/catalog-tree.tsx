@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Idea, MasterGame } from '@/api/catalog';
 import { PositionNotice } from '@/features/session/position-player';
-import { VideoPlayer } from '@/features/video/video-player';
+import { VideoBlock } from '@/features/video/video-block';
 import { videoSourceOf } from '@/features/video/video-source';
 import { STR } from '@/ui/strings';
 import { TreeViewer, TreeViewerHeader } from './tree-viewer';
@@ -46,9 +46,7 @@ export function CatalogTree({
       startFen={line.fen}
       back={back}
       
-      video={
-        <VideoPlayer source={videoSourceOf(source)} title={videoTitle} onRefresh={onRefresh} />
-      }
+      video={<VideoBlock source={videoSourceOf(source)} title={videoTitle} onRefresh={onRefresh} />}
     />
   );
 }

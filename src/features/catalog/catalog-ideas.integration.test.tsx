@@ -242,7 +242,7 @@ describe('Каталог: просмотр мастер-партии', () => {
     expect(stepButton(passed[0])).toBeInTheDocument();
   });
 
-  it('видео идеи показывается плеером, когда контракт дал ссылку', async () => {
+  it('видео идеи открывается в модальном окне по клику на превью', async () => {
     
     const idea = await publishIdeaToday({ videoId: DEMO_VIDEO_URL });
 
@@ -253,7 +253,16 @@ describe('Каталог: просмотр мастер-партии', () => {
     fireEvent.click(screen.getAllByRole('link', { name: STR.catalog.ideaDay.open })[0]);
 
     
+    
     expect(await screen.findByText(STR.video.titles.idea)).toBeInTheDocument();
+    expect(videoSrcs()).toEqual([]);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.video.watch }));
+
+    
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(STR.video.titles.idea)).toBeInTheDocument();
     expect(videoSrcs()).toEqual([DEMO_VIDEO_URL]);
   });
   it('просроченная ссылка видео не превращает просмотр в вечную перезагрузку', async () => {
@@ -284,6 +293,7 @@ describe('Каталог: просмотр мастер-партии', () => {
 
     
     await renderApp(`/catalog/ideas/${idea.id}`, { as: 'lite' });
+    fireEvent.click(await screen.findByRole('button', { name: STR.video.watch }));
 
     
     
