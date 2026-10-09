@@ -10,7 +10,8 @@ server {
     server_name example.com;
 
 
-    root /var/www/chess-app/dist;
+
+    root /var/www/chess-app;
     index index.html;
 
 
@@ -44,6 +45,7 @@ server {
     location /stockfish-worker/ {
         add_header Cache-Control "public, max-age=31536000, immutable" always;
     }
+
 
 
     location /engines/ {

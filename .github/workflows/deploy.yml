@@ -19,6 +19,7 @@
 
 
 
+
 name: Deploy
 
 on:
@@ -94,18 +95,19 @@ jobs:
             "$DEPLOY_USER@$DEPLOY_HOST:/tmp/$ARCHIVE"
 
           # Скрипт выполняется на сервере: распаковка во временный каталог и
-          # замена содержимого `dist` одной операцией `rsync --delete`.
+          # замена содержимого каталога выкладки одной операцией `rsync --delete`.
           ssh -p "$PORT" -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \
             "ROOT='$DEPLOY_PATH' ARCHIVE='/tmp/$ARCHIVE' TAG='$TAG' bash -s" <<'REMOTE'
           set -euo pipefail
           TMP="$(mktemp -d)"
           tar -xzf "$ARCHIVE" -C "$TMP"
-          mkdir -p "$ROOT/dist"
-          # Одна версия: лишние файлы прошлой сборки удаляются (--delete),
-          # `engines/` вне `dist` выкладкой не затрагивается.
-          rsync -a --delete "$TMP/" "$ROOT/dist/"
+          mkdir -p "$ROOT"
+          # Одна версия: содержимое релиза кладётся прямо в каталог, лишние файлы
+          # прошлой сборки удаляются (`--delete`). `engines/` исключён — в релиз
+          # он не входит, а `--delete` снёс бы движок со всеми сборками.
+          rsync -a --delete --exclude='engines/' "$TMP/" "$ROOT/"
           rm -rf "$TMP" "$ARCHIVE"
-          echo "Выложено: $TAG → $ROOT/dist"
+          echo "Выложено: $TAG → $ROOT"
           REMOTE
 
       - name: Smoke check
