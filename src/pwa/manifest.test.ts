@@ -1,10 +1,17 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { ROUTES } from '@/routes';
 
 
 
 type ManifestIcon = { src: string; sizes: string; type: string; purpose?: string };
+
+interface ManifestShortcut {
+  name: string;
+  url: string;
+  icons?: ManifestIcon[];
+}
 
 interface Manifest {
   name?: string;
@@ -17,6 +24,7 @@ interface Manifest {
   theme_color?: string;
   background_color?: string;
   icons?: ManifestIcon[];
+  shortcuts?: ManifestShortcut[];
 }
 
 const manifest = JSON.parse(
@@ -56,6 +64,18 @@ describe('PWA: манифест', () => {
       expect(icon.src.startsWith('/'), icon.src).toBe(true);
     }
   });
+
+  it('быстрые действия ведут на существующие маршруты', () => {
+    
+    
+    expect(manifest.shortcuts?.length).toBeGreaterThan(0);
+    const known = new Set<string>(Object.values(ROUTES));
+    for (const shortcut of manifest.shortcuts ?? []) {
+      expect(shortcut.name, shortcut.url).toBeTruthy();
+      expect(known.has(shortcut.url), shortcut.url).toBe(true);
+      expect(shortcut.icons?.length, shortcut.url).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe('PWA: index.html', () => {
@@ -72,5 +92,23 @@ describe('PWA: index.html', () => {
 
   it('theme-color задан (его перекрашивает `useTheme` под тему)', () => {
     expect(html).toContain('name="theme-color"');
+  });
+
+  it('включает `viewport-fit=cover` — иначе `env(safe-area-*)` на iOS равен нулю', () => {
+    expect(html).toContain('viewport-fit=cover');
+  });
+
+  it('стартовые экраны iOS подключены и картинки на месте', () => {
+    
+    
+    const hrefs = [...html.matchAll(/rel="apple-touch-startup-image"[\s\S]*?href="([^"]+)"/g)].map(
+      (match) => match[1] as string,
+    );
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) {
+      expect(existsSync(fileURLToPath(new URL(`../../public${href}`, import.meta.url))), href).toBe(
+        true,
+      );
+    }
   });
 });

@@ -15,7 +15,7 @@ import { useMobileTabBar } from './use-mobile-tab-bar';
 
 
 const MOBILE_TAB_BAR_CLASS =
-  'fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-1 pad-safe-bottom lg:hidden';
+  'fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pad-safe-x pad-safe-bottom lg:hidden';
 
 
 const MOBILE_TAB_PENDING_ID = 'mobile-tab-pending';

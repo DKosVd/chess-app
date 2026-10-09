@@ -186,6 +186,12 @@
   }
 
   
+  .pad-safe-x {
+    padding-left: max(0.25rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.25rem, env(safe-area-inset-right, 0px));
+  }
+
+  
   .figure {
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum';

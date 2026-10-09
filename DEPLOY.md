@@ -99,6 +99,19 @@ npx @vite-pwa/assets-generator --preset minimal public/logo.svg
 `/engines/**` и `/api/**` не кэшируются. В dev service worker выключен, чтобы не
 спорить с MSW.
 
+**Стартовые экраны iOS** (`public/splash/`, ссылки — в `index.html`) — кадр на время
+запуска. У iOS нет универсального splash: на каждый размер свой медиа-запрос, а
+картинка — та же иконка на фоне темы (`--padColor 081626` = `background_color`
+манифеста). Генерировать (`<W>` × `<H>` — в пикселях экрана, напр. 1170 2532):
+
+```bash
+sips -p <H> <W> --padColor 081626 public/pwa-512x512.png --out public/splash/splash-<W>x<H>.png
+```
+
+Их **не** кладём в precache (`sw-config.ts`): iOS показывает splash **до** загрузки
+страницы, service worker в нём не участвует. Быстрые действия установленного
+приложения (`shortcuts` в манифесте) ведут на `/training-room`, `/analysis`, `/stats`.
+
 ## CI/CD (GitHub Actions)
 
 Воркфлоу лежат в `.github/workflows/`. Сборка идёт на GitHub-раннере, версии

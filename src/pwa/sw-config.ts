@@ -9,6 +9,7 @@ export const SW_PRECACHE_IGNORES = [
   '**/engines/**', 
   '**/fonts/**', 
   '**/sounds/**', 
+  '**/splash/**', 
   '**/mockServiceWorker.js', 
 ] as const;
 
