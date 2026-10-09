@@ -131,4 +131,5 @@ src/
 ## Процесс
 
 Правила — в `AGENTS.md` (коммит после каждой фичи, `summary.md` после фазы,
-проверки vercel/security-скиллов после изменений). Тесты пишем; CI/CD не нужен.
+проверки vercel/security-скиллов после изменений). Тесты пишем; CI/CD — GitHub
+Actions (`.github/workflows/`: `CI`, `Release`, `Deploy`; детали — `DEPLOY.md`).

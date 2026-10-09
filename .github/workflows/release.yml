@@ -1,0 +1,109 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+
+
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Resolve version from package.json
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::Версия в package.json не semver: '$VERSION'"
+            exit 1
+          fi
+          TAG="v$VERSION"
+          if [ -n "$EVENT_TAG" ]; then
+            # Релиз опубликован человеком: его тег обязан совпасть с package.json
+            if [ "$EVENT_TAG" != "$TAG" ]; then
+              echo "::error::Тег релиза '$EVENT_TAG' ≠ version '$VERSION' в package.json"
+              exit 1
+            fi
+            echo "mode=attach" >> "$GITHUB_OUTPUT"
+          else
+            # Запасной ручной запуск: занятый тег/релиз — это забытый бамп.
+            if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+              echo "::error::Тег $TAG уже существует — подними version в package.json"
+              exit 1
+            fi
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "::error::Релиз $TAG уже существует — подними version в package.json"
+              exit 1
+            fi
+            echo "mode=create" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "### Релиз \`$TAG\`" >> "$GITHUB_STEP_SUMMARY"
+
+
+      - name: Check (lint + format + types + tests + build + audit)
+        run: npm run check
+
+
+
+      - name: Build (production)
+        env:
+          VITE_USE_MOCKS: '0'
+        run: npm run build
+
+      - name: Package dist
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: tar -czf "strong-moves-${TAG}.tar.gz" -C dist .
+
+      - name: Attach archive to the published release
+        if: ${{ steps.version.outputs.mode == 'attach' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release upload "$TAG" "strong-moves-${TAG}.tar.gz" --clobber
+
+      - name: Create release from package.json
+        if: ${{ steps.version.outputs.mode == 'create' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" "strong-moves-${TAG}.tar.gz" \
+            --target "$GITHUB_SHA" --title "$TAG" --generate-notes
