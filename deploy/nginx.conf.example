@@ -70,4 +70,21 @@ server {
     location / {
         try_files $uri $uri/ /index.html;
     }
+
+
+
+
+    location = /manifest.webmanifest {
+        types {
+        }
+        default_type application/manifest+json;
+        add_header Cache-Control "no-cache" always;
+    }
+
+
+
+
+    location = /sw.js {
+        add_header Cache-Control "no-cache" always;
+    }
 }
