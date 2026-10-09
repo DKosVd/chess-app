@@ -67,6 +67,38 @@ Dev-сервер отдаёт те же заголовки (`server.headers` в 
 и клиент будет считать однопоточной: тесты на выбор сборки это ловят
 (`features/engine/engine-build.test.ts`).
 
+## PWA (установка и офлайн)
+
+Приложение — PWA: манифест `public/manifest.webmanifest`, иконки из `public/logo.svg`,
+service worker (`vite-plugin-pwa` + Workbox) собирается в `dist/sw.js`.
+
+**HTTPS обязателен.** Браузер включает service worker и установку только по HTTPS
+(исключение — `localhost`). Пока прод по HTTP — PWA там не заведётся: офлайн и кнопка
+установки появятся сами, как только включишь HTTPS, правок не нужно.
+
+**Что нужно от nginx** (уже в `deploy/nginx.conf.example`):
+
+| Требование | Зачем |
+|---|---|
+| `application/manifest+json` для `.webmanifest` | Chrome не примет манифест с другим MIME |
+| `Cache-Control: no-cache` на `/sw.js` и манифесте | иначе клиент не увидит обновление приложения |
+
+**Иконки.** Единый источник — `public/logo.svg`. Перегенерировать размеры
+(`pwa-64/192/512`, `apple-touch-icon-180`, `favicon.ico`):
+
+```bash
+npx @vite-pwa/assets-generator --preset minimal public/logo.svg
+```
+
+Фон в источнике **полноформатный** (без скруглений): платформы накладывают свою маску
+сами, а прозрачные углы дают белый ореол на maskable-иконке. Один и тот же файл
+`pwa-512x512.png` служит и обычной, и maskable-иконкой — пешка лежит в safe zone.
+
+**Правила кэша** — в `src/pwa/sw-config.ts` (проверяются `sw-config.test.ts`):
+оболочка в precache; lite-движок, шрифты и звуки — CacheFirst по требованию;
+`/engines/**` и `/api/**` не кэшируются. В dev service worker выключен, чтобы не
+спорить с MSW.
+
 ## CI/CD (GitHub Actions)
 
 Воркфлоу лежат в `.github/workflows/`. Сборка идёт на GitHub-раннере, версии

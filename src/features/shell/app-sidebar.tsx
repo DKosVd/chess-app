@@ -19,6 +19,7 @@ import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
 import { accountLabel } from '@/features/profile/account-label';
 import { UserAvatar } from '@/features/profile/user-avatar';
+import { InstallButton } from '@/features/pwa/install-button';
 import { isGroupOpen, nextOpenGroup, type ChosenGroup } from '@/features/shell/sidebar-groups';
 import { useCloseMenuOnNavigate } from '@/features/shell/use-sidebar';
 import { ThemeSwitch } from '@/features/theme/theme-switch';
@@ -243,6 +244,8 @@ function AppSidebarFooterBody() {
       {isAuthed ? (
         <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />
       ) : null}
+      
+      <InstallButton collapsed={collapsed} />
       <SidebarSeparator />
       <div className={cn('flex gap-2', collapsed ? 'flex-col items-center' : 'items-center')}>
         <ThemeSwitch vertical={collapsed} />
