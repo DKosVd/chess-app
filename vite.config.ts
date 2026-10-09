@@ -1,8 +1,22 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import {
+  SW_NAVIGATE_DENYLIST,
+  SW_NAVIGATE_FALLBACK,
+  SW_PRECACHE_IGNORES,
+  SW_PRECACHE_PATTERNS,
+  SW_RUNTIME_CACHING,
+} from './src/pwa/sw-config';
 import { existsSync, unlinkSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
+
+
+const ISOLATION_HEADERS = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
+};
 
 
 export default defineConfig(({ mode }) => {
@@ -14,6 +28,27 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      
+      
+      VitePWA({
+        
+        
+        manifest: false,
+        
+        registerType: 'autoUpdate',
+        
+        injectRegister: 'script',
+        
+        devOptions: { enabled: false },
+        workbox: {
+          globPatterns: [...SW_PRECACHE_PATTERNS],
+          globIgnores: [...SW_PRECACHE_IGNORES],
+          navigateFallback: SW_NAVIGATE_FALLBACK,
+          navigateFallbackDenylist: [...SW_NAVIGATE_DENYLIST],
+          runtimeCaching: [...SW_RUNTIME_CACHING],
+          cleanupOutdatedCaches: true,
+        },
+      }),
       {
         
         
@@ -37,10 +72,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       
-      headers: {
-        'Cross-Origin-Opener-Policy': 'same-origin',
-        'Cross-Origin-Embedder-Policy': 'require-corp',
-      },
+      headers: ISOLATION_HEADERS,
       
       proxy: {
         '/api': {
@@ -48,6 +80,10 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
         },
       },
+    },
+    
+    preview: {
+      headers: ISOLATION_HEADERS,
     },
   };
 });
