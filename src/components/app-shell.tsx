@@ -12,6 +12,7 @@ import type { ChromeKind } from '@/features/shell/chrome';
 import { MobileTabBar } from '@/features/shell/mobile-tab-bar';
 import { useSidebarOpen } from '@/features/shell/use-sidebar-open';
 import { useDocumentTitle } from '@/features/shell/use-document-title';
+import { OfflineNotice } from '@/features/pwa/offline-notice';
 import { ThemeSwitch } from '@/features/theme/theme-switch';
 import { useTheme } from '@/features/theme/use-theme';
 import { cn } from '@/lib/cn';
@@ -65,6 +66,8 @@ export function AppShell({
         ) : null}
 
         <SidebarInset>
+          
+          <OfflineNotice />
           
           {showMenu ? (
             <div className="sticky top-0 z-40 flex h-[var(--top-bar-h)] items-center border-b border-border bg-bg/80 px-3 backdrop-blur-md lg:hidden">

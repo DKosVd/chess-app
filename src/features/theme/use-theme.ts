@@ -26,6 +26,14 @@ export function useTheme(): Theme {
   useEffect(() => {
     const apply = () => {
       document.documentElement.setAttribute(THEME_ATTR, resolveTheme(choice, prefersDark()));
+      
+      
+      
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+        if (bg) meta.setAttribute('content', bg);
+      }
     };
     apply();
 

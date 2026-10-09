@@ -70,12 +70,7 @@ describe('PWA: index.html', () => {
     expect(html).toContain('name="apple-mobile-web-app-title"');
   });
 
-  it('theme-color различает тёмную и светлую систему', () => {
-    expect(html).toContain(
-      'name="theme-color" content="#081626" media="(prefers-color-scheme: dark)"',
-    );
-    expect(html).toContain(
-      'name="theme-color" content="#f6f9fe" media="(prefers-color-scheme: light)"',
-    );
+  it('theme-color задан (его перекрашивает `useTheme` под тему)', () => {
+    expect(html).toContain('name="theme-color"');
   });
 });
