@@ -4,6 +4,7 @@ import { Check, Minus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { MINE_ROW } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
 import {
   COMPARISON_TIERS,
@@ -173,10 +174,7 @@ function PlanComparisonList({ tier }: { tier: Tier }) {
           <li
             key={plan}
             aria-current={mine ? 'true' : undefined}
-            className={cn(
-              'rounded-lg border p-3',
-              mine ? 'border-accent-edge bg-accent-soft' : 'border-border bg-surface',
-            )}
+            className={cn('rounded-lg p-3', mine ? MINE_ROW : 'bg-surface-2')}
           >
             <p className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold text-ink">
               {plan === 'PRO' ? (

@@ -1,7 +1,7 @@
 import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
 import { memo } from 'react';
-import { LIST_ROW } from '@/components/ui/list-row';
+import { INNER_ROW } from '@/components/ui/list-row';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -186,7 +186,7 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
         role="group"
         aria-label={STR.review.filtersLabel}
         data-review-filters
-        className="sticky top-[calc(var(--top-bar-h)+1px)] z-20 -mx-5 flex gap-2 overflow-x-auto border-b border-border bg-surface/95 px-5 py-3 backdrop-blur-md sm:flex-wrap sm:overflow-visible lg:top-0"
+        className="sticky top-[calc(var(--top-bar-h)+1px)] z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-border bg-bg/95 px-4 py-3 backdrop-blur-md sm:-mx-5 sm:flex-wrap sm:overflow-visible sm:px-5 lg:top-0 lg:-mx-6 lg:px-6"
       >
         {REVIEW_FILTERS.map((filter) => (
           <button
@@ -305,12 +305,9 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
 
 function ReviewListPanel({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
   return (
-    
-    <Card className="w-full">
-      <CardContent className="pt-5">
-        <ReviewPanelBody userId={userId} onStart={onStart} />
-      </CardContent>
-    </Card>
+    <div className="flex w-full flex-col">
+      <ReviewPanelBody userId={userId} onStart={onStart} />
+    </div>
   );
 }
 
@@ -335,7 +332,7 @@ function ReviewSummaryRowItem({
   onToggleFavourite: () => void;
 }) {
   return (
-    <li className={LIST_ROW}>
+    <li className={INNER_ROW}>
       <div className="flex min-w-0 flex-col gap-0.5">
         
         <p className="truncate text-sm font-medium text-ink" title={row.position.topic}>

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { LoadingArea } from '@/components/ui/loader';
-import { RANK_ROW } from '@/components/ui/list-row';
+import { MINE_ROW, RANK_ROW } from '@/components/ui/list-row';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DrillKind } from '@/api/drills';
 import { cn } from '@/lib/cn';
@@ -44,9 +44,9 @@ function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: 
             key={entry.userId}
             className={cn(
               RANK_ROW,
-              isMe
-                ? 'border-accent-edge bg-accent-soft text-ink'
-                : 'border-border bg-surface text-ink',
+              
+              
+              isMe ? MINE_ROW : 'text-ink',
             )}
           >
             <span className="figure text-ink-3">{entry.rank}</span>

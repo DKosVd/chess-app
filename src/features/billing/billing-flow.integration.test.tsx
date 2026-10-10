@@ -6,6 +6,7 @@ import { startTrial } from '@/mocks/state/billing';
 import { ROUTES } from '@/routes';
 import { pluralForm } from '@/lib/plural';
 import { PERSONAS, type PersonaId } from '@/test/personas';
+import { nestedCards } from '@/test/nested-cards';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
@@ -77,6 +78,10 @@ describe('Биллинг: воронка FREE → LITE', () => {
     expect(
       within(catalogRow.closest('tr') as HTMLElement).getAllByText(STR.billing.cellLimits),
     ).toHaveLength(1);
+
+    
+    
+    expect(nestedCards()).toEqual([]);
   });
 
   it('на узком экране сравнение идёт списком по тарифам, а не таблицей', async () => {
@@ -104,6 +109,12 @@ describe('Биллинг: воронка FREE → LITE', () => {
       .closest('li');
     expect(mine).toHaveAttribute('aria-current', 'true');
     expect(mine?.className).toContain('bg-accent-soft');
+
+    
+    
+    expect(mine?.className).not.toMatch(/(^|\s)border(\s|$)/);
+    expect(mine?.className).not.toContain('bg-surface ');
+    expect(nestedCards()).toEqual([]);
   });
 
   it('после активации показывает пробный период, а после подтверждения — активный LITE', async () => {

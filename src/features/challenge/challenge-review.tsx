@@ -42,7 +42,7 @@ function ChallengeReviewBody({ results }: { results: ChallengePuzzleResult[] }) 
       {rows.map((row) => (
         <li
           key={row.key}
-          className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm"
+          className="flex flex-wrap items-center gap-2 rounded-md bg-surface-2 px-3 py-2 text-sm"
         >
           
           <span className="flex flex-wrap items-center gap-1 text-xs text-ink-2">

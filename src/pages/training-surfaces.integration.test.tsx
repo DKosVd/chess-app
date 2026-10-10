@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
+import { nestedCards } from '@/test/nested-cards';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
@@ -14,6 +15,16 @@ describe('Тренинг: хабы и цена действия', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: STR.drills.title }),
     ).toBeInTheDocument();
+  });
+
+  it('витрина дриллов не ставит карточку в карточку', async () => {
+    
+    await renderApp(ROUTES.trainDrills);
+    await screen.findByRole('heading', { level: 1, name: STR.drills.title });
+
+    
+    
+    expect(nestedCards()).toEqual([]);
   });
 
   it('витрина пазлов называет страницу заголовком первого уровня', async () => {

@@ -3,6 +3,7 @@ import { ArrowRight, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
+import { MINE_ROW } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
 import { AreaLoader } from '@/components/ui/loader';
 import { BoardLayout } from '@/features/board/board-layout';
@@ -131,10 +132,10 @@ function LeaderboardPanel({
             <li
               key={entry.userId}
               className={cn(
-                'flex flex-col gap-0.5 rounded-md border px-3 py-2',
-                isMe
-                  ? 'border-accent-edge bg-accent-soft text-ink'
-                  : 'border-border bg-surface text-ink',
+                
+                
+                'flex flex-col gap-0.5 rounded-md px-3 py-2',
+                isMe ? MINE_ROW : 'bg-surface-2 text-ink',
               )}
             >
               

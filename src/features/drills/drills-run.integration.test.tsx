@@ -4,6 +4,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { recordDrillAttempt } from '@/mocks/state/drills';
 import { PERSONAS } from '@/test/personas';
+import { nestedCards } from '@/test/nested-cards';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -302,6 +303,9 @@ describe('Дриллы: спринт', () => {
     
     expect(await screen.findByText(STR.drills.stormSubmitted)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.leaderboardTitle)).toBeInTheDocument();
+    
+    
+    expect(nestedCards()).toEqual([]);
     expect(screen.getByText(`· ${STR.drills.myRow}`)).toBeInTheDocument();
   });
 });

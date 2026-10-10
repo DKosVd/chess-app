@@ -8,6 +8,7 @@ import { longDate } from '@/lib/format-date';
 import { todayIsoDate } from '@/lib/today-iso';
 import { TASK_ACTIONS } from '@/features/task-actions/constants';
 import { PERSONAS } from '@/test/personas';
+import { nestedCards } from '@/test/nested-cards';
 import { renderApp } from '@/test/render-app';
 import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
@@ -211,6 +212,9 @@ describe('Челлендж: прохождение', () => {
     expect(screen.getByRole('heading', { name: STR.challenge.reviewTitle })).toBeInTheDocument();
     expect(screen.getAllByText(STR.challenge.wrongLabel)).toHaveLength(CHALLENGE_MAX_ERRORS);
     expect(screen.getByText(`${STR.challenge.puzzle} 1`)).toBeInTheDocument();
+    
+    
+    expect(nestedCards()).toEqual([]);
 
     
     
@@ -411,10 +415,16 @@ describe('Челлендж: интро', () => {
 
     
     
-    const row = screen.getByText('Алексей').closest('li');
+    const row = screen.getByText('Алексей').closest('li')!;
     expect(row).toHaveTextContent(`${STR.challenge.runSolved} 8 ${STR.challenge.outOf} 8`);
     expect(row).toHaveTextContent(`${STR.challenge.runErrors} 0`);
     expect(row).toHaveTextContent(`${STR.challenge.timeText} 01:34`);
+
+    
+    
+    expect(row.className).not.toMatch(/(^|\s)border(\s|$)/);
+    expect(row.className).toContain('bg-surface-2');
+    expect(nestedCards()).toEqual([]);
   });
 });
 

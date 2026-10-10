@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
+import { nestedCards } from '@/test/nested-cards';
 import { reviewRowOf, reviewTaskCards } from '@/test/review';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -79,6 +80,16 @@ describe('Ревью: карточка позиции', () => {
     
     expect(favourite.length).toBeGreaterThan(0);
     for (const button of favourite) expect(button.closest('a')).toBeNull();
+  });
+
+  it('не ставит карточку в карточку: панель списка — не карточка', async () => {
+    
+    await renderApp(ROUTES.review);
+    await waitFor(() => expect(document.querySelector('[data-review-grid]')).not.toBeNull());
+
+    
+    
+    expect(nestedCards()).toEqual([]);
   });
 
   it('объявляет четыре шага сетки: базовый и три брейкпоинта', async () => {

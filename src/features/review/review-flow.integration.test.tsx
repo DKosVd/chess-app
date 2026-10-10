@@ -6,6 +6,7 @@ import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { reviewPositionHref } from '@/features/review/constants';
 import { DEMO_POSITIONS, DEMO_POSITION_COMMENT, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { ROUTES } from '@/routes';
+import { nestedCards } from '@/test/nested-cards';
 import { reviewRowOf, reviewTaskCards } from '@/test/review';
 import { renderApp } from '@/test/render-app';
 import { watchRequests } from '@/test/requests';
@@ -244,6 +245,10 @@ describe('Ревью: итоги пересмотра', () => {
       `${fenHref(fen)}&orientation=${orientationForSide(turnOf(fen), false)}`;
     expect(links[0]).toHaveAttribute('href', analyzeHref(fenOfPosition(DEMO_POSITION_IDS[0])));
     expect(links[1]).toHaveAttribute('href', analyzeHref(fenOfPosition(DEMO_POSITION_IDS[1])));
+
+    
+    
+    expect(nestedCards()).toEqual([]);
   });
 });
 
