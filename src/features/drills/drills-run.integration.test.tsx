@@ -565,6 +565,56 @@ describe('Дриллы: фильтр пула', () => {
     expect(await screen.findByLabelText(STR.drills.ecoLabel)).toHaveValue('B90');
   });
 
+  it('точный игрок из подсказок доезжает до прогона', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillKindHref('INTUITION'));
+
+    
+    
+    await user.click(await screen.findByLabelText(STR.drills.playerLabel));
+    await user.type(screen.getByLabelText(STR.drills.playerLabel), 'Карпов');
+    await user.click(await screen.findByRole('option', { name: /Карпов, Анатолий/ }));
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+    await waitForBoard();
+
+    
+    expect(screen.getByText(STR.drills.filterLabel, { exact: false })).toHaveTextContent(
+      'Карпов, Анатолий',
+    );
+
+    
+    
+    expect(screen.getByText(/Каспаров, Гарри/)).toBeInTheDocument();
+    expect(screen.queryByText(/Алехин, Александр/)).not.toBeInTheDocument();
+  });
+
+  it('набранный текст без выбора подсказки фильтром не становится', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillKindHref('INTUITION'));
+
+    
+    await user.type(await screen.findByLabelText(STR.drills.playerLabel), 'Карп');
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+    await waitForBoard();
+
+    
+    
+    expect(screen.queryByText(STR.drills.filterLabel, { exact: false })).not.toBeInTheDocument();
+    expect(screen.getByText(/Алехин, Александр/)).toBeInTheDocument();
+  });
+
+  it('игрок из адреса виден в поле: возврат на экран типа не теряет имя', async () => {
+    
+    await renderApp(
+      `${drillKindHref('INTUITION')}?player=${encodeURIComponent('Карпов, Анатолий')}`,
+    );
+
+    
+    expect(await screen.findByLabelText(STR.drills.playerLabel)).toHaveValue('Карпов, Анатолий');
+  });
+
   it('когда под фильтр ничего не подходит — говорим про фильтр, а не «пул пройден»', async () => {
     
     await renderApp(drillRunHref('INTUITION', 'single', { q: 'такого дебюта нет' }));

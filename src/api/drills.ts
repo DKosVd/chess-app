@@ -15,11 +15,28 @@ export interface DrillFilter {
   q?: string;
   
   eco?: string;
+  
+  player?: string;
 }
 
 
 export const DRILL_QUERY_PARAM = 'q';
 export const DRILL_ECO_PARAM = 'eco';
+export const DRILL_PLAYER_PARAM = 'player';
+
+
+export const DRILL_PLAYER_MIN_QUERY = 2;
+
+
+export const DRILL_PLAYERS_LIMIT = 8;
+
+
+export interface DrillPlayerSuggestion {
+  
+  name: string;
+  
+  games: number;
+}
 
 
 export function drillKindPath(kind: DrillKind): string {
@@ -155,6 +172,15 @@ export interface DrillStormAttempt {
 
 export const drillsApi = {
   
+  async searchPlayers(
+    query: string,
+    limit = DRILL_PLAYERS_LIMIT,
+  ): Promise<DrillPlayerSuggestion[]> {
+    const params = new URLSearchParams({ q: query, limit: String(limit) });
+    return request<DrillPlayerSuggestion[]>(`/drills/players?${params.toString()}`);
+  },
+
+  
   async next(
     kind: DrillKind,
     mode: DrillMode = 'single',
@@ -164,6 +190,7 @@ export const drillsApi = {
     const params = new URLSearchParams({ mode });
     if (filter.q) params.set(DRILL_QUERY_PARAM, filter.q);
     if (filter.eco) params.set(DRILL_ECO_PARAM, filter.eco);
+    if (filter.player) params.set(DRILL_PLAYER_PARAM, filter.player);
     return request<DrillNextResponse>(`/drills/${drillKindPath(kind)}/next?${params.toString()}`);
   },
 

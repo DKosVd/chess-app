@@ -2,8 +2,10 @@ import { http, HttpResponse } from 'msw';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import {
-  DRILL_QUERY_PARAM,
   DRILL_ECO_PARAM,
+  DRILL_PLAYER_MIN_QUERY,
+  DRILL_PLAYER_PARAM,
+  DRILL_QUERY_PARAM,
   STORM_DRILL_KINDS,
   type DrillAttemptBody,
   type DrillKind,
@@ -13,6 +15,7 @@ import {
   drillStormLeaderboard,
   nextDrills,
   recordDrillAttempt,
+  searchDrillPlayers,
   submitDrillStorm,
 } from '@/mocks/state/drills';
 import { UNAUTHORIZED, jsonError } from './helpers';
@@ -52,6 +55,20 @@ function isAttemptBody(body: Record<string, unknown>): boolean {
 }
 
 export const drillHandlers = [
+  http.get('/api/v1/drills/players', ({ request }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+
+    const params = new URL(request.url).searchParams;
+    const query = params.get('q') ?? '';
+    
+    if (query.trim().length < DRILL_PLAYER_MIN_QUERY) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'q must be at least 2 characters');
+    }
+    const limit = Number(params.get('limit') ?? 20);
+    return HttpResponse.json(searchDrillPlayers(query, Number.isFinite(limit) ? limit : 20));
+  }),
+
   http.get('/api/v1/drills/:kind/next', ({ request, params }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
@@ -75,6 +92,7 @@ export const drillHandlers = [
     const filter = {
       q: filterValue(searchParams.get(DRILL_QUERY_PARAM)),
       eco: filterValue(searchParams.get(DRILL_ECO_PARAM))?.toUpperCase(),
+      player: filterValue(searchParams.get(DRILL_PLAYER_PARAM)),
     };
 
     const data = nextDrills(userId, kind, mode, filter);

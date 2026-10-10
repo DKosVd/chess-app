@@ -1,5 +1,11 @@
 import { queryOptions } from '@tanstack/react-query';
-import { drillsApi, type DrillFilter, type DrillKind, type DrillMode } from '@/api/drills';
+import {
+  DRILL_PLAYER_MIN_QUERY,
+  drillsApi,
+  type DrillFilter,
+  type DrillKind,
+  type DrillMode,
+} from '@/api/drills';
 import { OPENINGS_LIMIT, openingsApi } from '@/api/openings';
 
 
@@ -7,7 +13,18 @@ export const drillKeys = {
   all: ['drills'] as const,
   
   next: (userId: string | undefined, kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}) =>
-    ['drills', 'next', userId ?? 'anon', kind, mode, filter.q ?? '', filter.eco ?? ''] as const,
+    [
+      'drills',
+      'next',
+      userId ?? 'anon',
+      kind,
+      mode,
+      filter.q ?? '',
+      filter.eco ?? '',
+      filter.player ?? '',
+    ] as const,
+  
+  players: (query: string) => ['drills', 'players', query] as const,
   stormLeaderboard: (kind: DrillKind) => ['drills', 'storm-leaderboard', kind] as const,
 };
 
@@ -23,6 +40,18 @@ export function drillNextQueryOptions(
     enabled: Boolean(userId),
     queryFn: () => drillsApi.next(kind, mode, filter),
     staleTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
+
+export function drillPlayersQueryOptions(query: string, enabled = true) {
+  return queryOptions({
+    queryKey: drillKeys.players(query),
+    enabled: enabled && query.trim().length >= DRILL_PLAYER_MIN_QUERY,
+    queryFn: () => drillsApi.searchPlayers(query),
+    staleTime: 5 * 60_000,
     retry: false,
     refetchOnWindowFocus: false,
   });

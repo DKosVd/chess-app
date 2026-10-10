@@ -15,6 +15,8 @@ export interface CourseVariation {
   videoId?: string | null;
   
   video?: MediaRef | null;
+  
+  order?: number | null;
 }
 
 
@@ -232,6 +234,11 @@ export interface MasterGame extends MasterGameSummary {
   pgn: string;
 }
 
+
+export function sortChapterLines(items: CourseVariation[]): CourseVariation[] {
+  return [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
 export const catalogApi = {
   
   async listCourses(page = 1, pageSize = 20, filters: CourseFilters = {}): Promise<CourseCardPage> {
@@ -289,9 +296,10 @@ export const catalogApi = {
     pageSize = 20,
   ): Promise<CourseChapterPage> {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
-    return request<CourseChapterPage>(
+    const data = await request<CourseChapterPage>(
       `/catalog/courses/${id}/chapters/${chapterId}?${params.toString()}`,
     );
+    return { ...data, items: sortChapterLines(data.items) };
   },
 
   

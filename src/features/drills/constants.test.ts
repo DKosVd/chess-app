@@ -84,7 +84,22 @@ describe('Дриллы: фильтр пула в адресе', () => {
     expect(parseDrillFilter('?q=%20%20')).toEqual({});
     expect(parseDrillFilter('?q=+Карпов+')).toEqual({ q: 'Карпов' });
     
-    expect(parseDrillFilter('?opening=итальянская&player=Алехин')).toEqual({});
+    expect(parseDrillFilter('?opening=итальянская')).toEqual({});
+  });
+
+  it('точный игрок едет отдельным полем и переживает круг «адрес → фильтр»', () => {
+    
+    
+    
+    const href = drillRunHref('INTUITION', 'single', { player: '  Карпов,  Анатолий ' });
+
+    
+    expect(href).toContain(new URLSearchParams({ player: 'Карпов, Анатолий' }).toString());
+    expect(parseDrillFilter(href.slice(href.indexOf('?')))).toEqual({
+      player: 'Карпов, Анатолий',
+    });
+    
+    expect(parseDrillFilter('?player=%20%20')).toEqual({});
   });
 
   it('семья ECO едет отдельным полем и нормализуется', () => {

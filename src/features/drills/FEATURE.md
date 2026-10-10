@@ -203,9 +203,17 @@
     решения (`board-engine.md`, 17). GUESS берёт из ряда **только выход** (партию
     закрывает своя «Следующая партия» — пропускать внутри партии нечего), но берёт
     его с той же панелью: бой не должен держать игрока внутри без кнопки «К списку».
+20. **Точный игрок — третий фильтр пула** (`GET /drills/players`, решение
+    2026-10-10): `q` ищет нечётко, `eco` — точная семья, а `player` — **точное** имя
+    одной из сторон («партии Карлсена»). В фильтр уходит только имя, выбранное из
+    подсказок (`matchingPlayerName`): набранное «карл» точным совпадением дало бы
+    пустой пул. Поэтому черновик ввода и применённое имя — разные состояния
+    (`useDrillSetup`: `playerDraft` и `player`); фильтр виден в адресе прогона
+    (`?player=…`) и назван словами в подписи фильтра.
 
 | Справочник ECO (подсказки семьи) | `api/openings.ts` (`GET /openings`), `eco-suggestions.ts` (объединение со списком популярных), `use-drill-eco-field.ts` (запрос + открытость списка) |
-| Разметка фильтров | `features/drills/eco-filter.tsx`, `pages/drill-kind-page.tsx` |
+| Справочник игроков (подсказки имени) | `api/drills.ts` (`GET /drills/players`), `player-suggestions.ts` (что уходит в фильтр), `use-drill-player-field.ts` (запрос + открытость списка) |
+| Разметка фильтров | `features/drills/eco-filter.tsx`, `player-filter.tsx`, `pages/drill-kind-page.tsx` |
 
 ## Данные
 
@@ -230,6 +238,9 @@
 | Итог пройденной партии GUESS — сильная форма вердикта (заливка роли) | unit | `ui/tone.test.ts` |
 | GUESS: ходы партии до окна (`startPly`) уходят в префикс панели — со своими сторонами и от старта партии | unit | `guess-moves.test.ts` |
 | Вердикт хода: эталон первый, движок оценивает расхождение, порог, `unchecked` без движка | unit | `verdict.test.ts` |
+| Игрок: в фильтр уходит только имя из подсказок (часть имени — нет), согласование числа партий | unit | `player-suggestions.test.ts` |
+| Игрок: выбор подсказки доезжает до прогона; текст без выбора фильтром не становится; имя из адреса видно в поле | integration | `drills-run.integration.test.tsx` |
+| Фильтр пула в адресе: `player` пишется и читается, пустой — не фильтр | unit | `constants.test.ts` |
 | STORM/QUIET: верный и неверный ответ, разбор (эталон / кандидаты), подпись «движок не проверил» без движка | integration | `drills-run.integration.test.tsx` |
 | EVAL: ответ кнопками и шкалой, вердикт и разбор | integration | `drills-run.integration.test.tsx` |
 | Чей ход: ходовые виды и GUESS показывают сторону над доской, EVAL — нет | integration + unit | `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `turn-hint.test.tsx` |

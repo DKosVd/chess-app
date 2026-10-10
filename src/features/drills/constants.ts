@@ -1,5 +1,6 @@
 import {
   DRILL_ECO_PARAM,
+  DRILL_PLAYER_PARAM,
   DRILL_QUERY_PARAM,
   STORM_DRILL_KINDS,
   drillKindPath,
@@ -235,7 +236,7 @@ export function normalizeDrillQuery(value: string | null | undefined): string | 
 
 
 export function hasDrillFilter(filter: DrillFilter): boolean {
-  return Boolean(filter.q || filter.eco);
+  return Boolean(filter.q || filter.eco || filter.player);
 }
 
 
@@ -247,13 +248,25 @@ export function normalizeDrillEco(value: string | null | undefined): string | un
 }
 
 
+export function normalizeDrillPlayer(value: string | null | undefined): string | undefined {
+  const normalized = blankToUndefined(value?.replace(/\s+/g, ' '));
+  if (!normalized) return undefined;
+  return normalized.slice(0, DRILL_FILTER_MAX_LENGTH).trim() || undefined;
+}
+
+
 export function parseDrillFilter(search: string): DrillFilter {
   const params = new URLSearchParams(search);
   const q = normalizeDrillQuery(params.get(DRILL_QUERY_PARAM));
   const eco = normalizeDrillEco(params.get(DRILL_ECO_PARAM));
+  const player = normalizeDrillPlayer(params.get(DRILL_PLAYER_PARAM));
   
   
-  return { ...(q ? { q } : null), ...(eco ? { eco } : null) };
+  return {
+    ...(q ? { q } : null),
+    ...(eco ? { eco } : null),
+    ...(player ? { player } : null),
+  };
 }
 
 
@@ -263,7 +276,7 @@ export function ecoFamilyLabel(eco: string): string {
 
 
 export function drillFilterText(filter: DrillFilter): string {
-  return [filter.q, filter.eco ? ecoFamilyLabel(filter.eco) : undefined]
+  return [filter.q, filter.eco ? ecoFamilyLabel(filter.eco) : undefined, filter.player]
     .filter(Boolean)
     .join(' · ');
 }
@@ -282,6 +295,8 @@ export function drillRunHref(kind: DrillKind, mode: DrillMode, filter: DrillFilt
   if (query) params.set(DRILL_QUERY_PARAM, query);
   const eco = normalizeDrillEco(filter.eco);
   if (eco) params.set(DRILL_ECO_PARAM, eco);
+  const player = normalizeDrillPlayer(filter.player);
+  if (player) params.set(DRILL_PLAYER_PARAM, player);
   return `${ROUTES.drillRun.replace(':kind', drillKindPath(kind))}?${params.toString()}`;
 }
 

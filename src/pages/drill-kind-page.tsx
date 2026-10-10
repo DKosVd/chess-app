@@ -20,6 +20,7 @@ import {
 } from '@/features/drills/constants';
 import { DrillNotice } from '@/features/drills/drill-notice';
 import { EcoFilter } from '@/features/drills/eco-filter';
+import { PlayerFilter } from '@/features/drills/player-filter';
 import type { DrillSettingId } from '@/features/drills/drill-settings';
 import { useDrillSetup } from '@/features/drills/use-drill-setup';
 
@@ -104,6 +105,9 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
     setQuery,
     eco,
     setEco,
+    playerDraft,
+    setPlayerDraft,
+    setPlayer,
     filter,
     hasFilter,
     clearFilter,
@@ -221,11 +225,14 @@ function DrillKindBody({ kind }: { kind: DrillKind }) {
 
         <EcoFilter value={eco} onChange={setEco} />
 
+        <PlayerFilter value={playerDraft} onChange={setPlayerDraft} onChoose={setPlayer} />
+
         
         {hasFilter ? (
           <div className="flex flex-wrap items-center gap-2">
             {filter.q ? <FilterChip text={filter.q} /> : null}
             {filter.eco ? <FilterChip text={ecoFamilyLabel(filter.eco)} /> : null}
+            {filter.player ? <FilterChip text={filter.player} /> : null}
             <button
               type="button"
               onClick={clearFilter}

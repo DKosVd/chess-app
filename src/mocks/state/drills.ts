@@ -9,6 +9,7 @@ import type {
   DrillKindStats,
   DrillMode,
   DrillNextResponse,
+  DrillPlayerSuggestion,
   DrillStormAttempt,
   DrillStormSubmitBody,
 } from '@/api/drills';
@@ -157,6 +158,13 @@ export function nextDrills(
 function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
   if (filter.eco && item.game?.eco?.toUpperCase() !== filter.eco) return false;
 
+  
+  if (filter.player) {
+    const wanted = filter.player.toLowerCase();
+    const sides = [item.game?.white, item.game?.black];
+    if (!sides.some((side) => side?.toLowerCase() === wanted)) return false;
+  }
+
   const words = filter.q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   if (words.length === 0) return true;
   const haystack = [
@@ -168,6 +176,22 @@ function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
     .join(' ')
     .toLowerCase();
   return words.every((word) => haystack.includes(word));
+}
+
+
+export function searchDrillPlayers(query: string, limit: number): DrillPlayerSuggestion[] {
+  const needle = query.trim().toLowerCase();
+  const games = new Map<string, number>();
+  for (const item of DEMO_DRILLS) {
+    for (const name of [item.game?.white, item.game?.black]) {
+      if (name) games.set(name, (games.get(name) ?? 0) + 1);
+    }
+  }
+  return [...games]
+    .filter(([name]) => name.toLowerCase().includes(needle))
+    .map(([name, count]) => ({ name, games: count }))
+    .sort((a, b) => b.games - a.games || a.name.localeCompare(b.name))
+    .slice(0, limit);
 }
 
 

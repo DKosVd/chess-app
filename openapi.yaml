@@ -495,7 +495,7 @@ paths:
                 {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
   /admin/media:
     get:
-      tags: [Admin]
+      tags: [Media]
       summary: List uploaded video and image metadata
       operationId: listMedia
       security: [{ cookieAuth: [] }]
@@ -510,7 +510,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MediaPage' }
     post:
-      tags: [Admin]
+      tags: [Media]
       summary: Upload a video or image through the API (S3 key = UUID)
       operationId: uploadMedia
       security: [{ cookieAuth: [] }]
@@ -539,7 +539,7 @@ paths:
                   value: {"id":"22222222-2222-4222-8222-222222222222","kind":"image","title":"cover","url":"/api/v1/media/22222222-2222-4222-8222-222222222222","originalFilename":"cover.jpg","contentType":"image/jpeg","sizeBytes":12000}
   /admin/media/batch-delete:
     post:
-      tags: [Admin]
+      tags: [Media]
       summary: Delete many media assets at once (plain S3 video/image, or Cloud Video rows)
       operationId: batchDeleteMedia
       security: [{ cookieAuth: [] }]
@@ -557,7 +557,7 @@ paths:
               schema: { $ref: '#/components/schemas/BatchDeleteResult' }
   /admin/media/{id}:
     get:
-      tags: [Admin]
+      tags: [Media]
       summary: Uploaded media metadata
       operationId: getAdminMedia
       security: [{ cookieAuth: [] }]
@@ -571,7 +571,7 @@ paths:
               schema: { $ref: '#/components/schemas/MediaUploadResponse' }
   /admin/cloud-videos:
     post:
-      tags: [Admin]
+      tags: [Media]
       summary: Upload a course video to Yandex Cloud Video (tus). Images stay on POST /admin/media.
       operationId: uploadCloudVideo
       security: [{ cookieAuth: [] }]
@@ -595,7 +595,7 @@ paths:
           description: Cloud Video is not configured
   /admin/cloud-videos/{id}:
     get:
-      tags: [Admin]
+      tags: [Media]
       summary: Cloud Video status and player URL
       operationId: getCloudVideo
       security: [{ cookieAuth: [] }]
@@ -761,16 +761,15 @@ paths:
           schema:
             type: string
             default: ALL
-            enum:
-              [ALL, READY, SCHEDULED, QUEUE, MASTERED, FAVORITES, REVIEW, ERRORS, WITH_HELP, HISTORY]
+            enum: [ALL, READY, FAVORITES]
             description: >
-              ALL (default) = unique play cards plus daily-plan SRS cards (even if never logged).
-              Order is first seen; later POST /attempts do not move a card to the top.
-              HISTORY = same as ALL. Early READY/SCHEDULED submits are allowed; SRS stays until READY.
-              Only 3 review statuses exist: READY (solve now), SCHEDULED (still in the ladder, not due
-              yet) and MASTERED. QUEUE = READY ∪ SCHEDULED (daily plan only — "к повторению").
-              REVIEW = QUEUE ∪ MASTERED ∪ FAVORITES (daily plan, any stage, plus favorites — "все").
-              ERRORS / WITH_HELP = daily plan only, by failures/hintsUsed count (any status).
+              Only 3 filters on the API surface. ALL (default) = unique play cards plus
+              daily-plan SRS cards (even if never logged). Order is first seen; later
+              POST /attempts do not move a card to the top. READY = due right now
+              (nextReviewAt ≤ now) — "к повторению". FAVORITES = savedByUser, any source.
+              Each card still carries its own reviewStatus (READY/SCHEDULED/MASTERED,
+              or absent if not daily-plan) for display purposes, even though SCHEDULED/
+              MASTERED are no longer separate filters.
         - name: kind
           in: query
           required: false
@@ -778,7 +777,7 @@ paths:
             type: string
             enum: [EVAL, GUESS, QUIET, INTUITION, DAILY, CHALLENGE, TRAINING_ROOM, REVIEW]
           description: >
-            With filter=ALL or HISTORY. Drill theme, or session source
+            With filter=ALL. Drill theme, or session source
             (DAILY=DAILY_PLAN). Omit for the full log. Legacy STORM → INTUITION.
         - name: page
           in: query
@@ -913,6 +912,10 @@ paths:
         - name: kind
           in: query
           schema: { type: string, enum: [OPENING, TACTICS, ENDGAME, STRATEGY, MIXED] }
+        - name: color
+          in: query
+          schema: { type: string, enum: [WHITE, BLACK, BOTH] }
+          description: Side the learner plays in this course. Omit for no filter.
         - name: inProgress
           in: query
           schema: { type: boolean }
@@ -1461,6 +1464,38 @@ paths:
       responses:
         '204':
           description: Deleted
+  /admin/courses/{id}/chapters/{chapterId}/lines/{lineId}/swap:
+    post:
+      tags: [Admin]
+      operationId: swapCourseLines
+      summary: Swap the display order of two lines in the same chapter.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: lineId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SwapCourseLinesRequest' }
+      responses:
+        '200':
+          description: The chapter's lines, re-sorted by order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CourseVariation' }
   /catalog/ideas/today:
     get:
       tags: [Catalog]
@@ -1718,14 +1753,75 @@ paths:
           required: false
           description: Exact ECO family filter (e.g. B90), pick from GET /openings. Combines with q.
           schema: { type: string }
+        - name: opening
+          in: query
+          required: false
+          description: Substring match on the opening name, independent of q.
+          schema: { type: string }
+        - name: player
+          in: query
+          required: false
+          description: >-
+            Exact (case-insensitive) match on white OR black — pick a name from
+            GET /drills/players?q=, same search-then-exact-pick shape as opening/GET /openings.
+          schema: { type: string }
+        - name: opponent
+          in: query
+          required: false
+          description: >-
+            Exact match on the side opposite `color` (or either side, if color is omitted) —
+            same GET /drills/players?q= catalog as player.
+          schema: { type: string }
+        - name: color
+          in: query
+          required: false
+          description: "w or b — the side the card asks you to play (GUESS: by start_ply parity)."
+          schema: { type: string, enum: [w, b] }
+        - name: result
+          in: query
+          required: false
+          description: WIN/LOSS/DRAW of the side at start_ply, derived from the game's PGN result.
+          schema: { type: string, enum: [WIN, LOSS, DRAW] }
+        - name: fen
+          in: query
+          required: false
+          description: >-
+            Exact position (any ply the GAME passed through, not just start_ply) — matched by
+            Zobrist hash via the drill_item_positions reverse index (GUESS only).
+          schema: { type: string }
       responses:
         '200':
           description: items (+ runId when mode=storm)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/DrillNextResponse' }
-        '400': { description: "GUESS with mode=storm, or unknown mode" }
+        '400': { description: "GUESS with mode=storm, unknown mode, bad color, bad result, or bad fen" }
         '404': { description: Pool empty }
+  /drills/players:
+    get:
+      tags: [Drills]
+      summary: >-
+        Player-name search for the drills player/opponent filter — same search-then-exact-pick
+        shape as GET /openings: fuzzy here, then pass the exact returned name as player= or
+        opponent= on GET /drills/{kind}/next.
+      operationId: searchDrillPlayers
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Fuzzy substring, e.g. "carl" → "Carlsen, Magnus". At least 2 characters.
+          schema: { type: string, minLength: 2 }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, default: 20, maximum: 50 }
+      responses:
+        '200':
+          description: Matching player names, most games first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/DrillPlayerResponse' } }
   /drills/{kind}/storm/submit:
     post:
       tags: [Drills]
@@ -2834,7 +2930,7 @@ components:
       type: object
       required: []
       description: >
-        Review card. SRS filters always have positionId. HISTORY drill rows have
+        Review card. SRS positions always have positionId. ALL's drill rows have
         drillItemId instead. reviewStatus is one of READY (solve now) / SCHEDULED
         (still in the ladder, not due yet) / MASTERED — absent for drills and any
         other row not tracked in the daily-plan SRS (e.g. a bare favorite). Has fen + boardSvg.
@@ -2855,7 +2951,7 @@ components:
           description: >
             240px SVG of the position, generated when the puzzle is saved (create/update).
             GET /review only returns the stored field — it does not render.
-            HISTORY drills render a thumb from fen when the drill has one.
+            ALL's drill rows render a thumb from fen when the drill has one.
         category: { type: string }
         topic: { type: string }
         questionTitle: { type: string }
@@ -2867,14 +2963,14 @@ components:
         sourceType:
           type: string
           enum: [POSITION, DRILL]
-          description: Present on filter=HISTORY
+          description: Present on filter=ALL
         sessionType:
           type: string
           description: DAILY_PLAN, TRAINING_ROOM, CHALLENGE, REVIEW, DRILL
         drillKind:
           type: string
           enum: [EVAL, GUESS, QUIET, INTUITION]
-          description: Drill theme on HISTORY rows with sourceType=DRILL
+          description: Drill theme on filter=ALL rows with sourceType=DRILL
         drillItemId: { type: string, format: uuid, nullable: true }
         result: { type: string, nullable: true }
         playedAt: { type: string, format: date-time, nullable: true }
@@ -2954,6 +3050,7 @@ components:
         text: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
         video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
+        order: { type: integer, description: "Display order within its chapter. Auto-incremented on insert; swap two lines to reorder." }
     CourseChapter:
       type: object
       required: [id, title]
@@ -3054,6 +3151,11 @@ components:
         pgn: { type: string }
         text: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true, description: "null clears the video" }
+    SwapCourseLinesRequest:
+      type: object
+      required: [withLineId]
+      properties:
+        withLineId: { type: string, format: uuid, description: "The other line in the same chapter to swap display order with." }
     VariationProgress:
       type: object
       required: [variationId, status]
@@ -3067,7 +3169,7 @@ components:
         lastTrainedAt: { type: string, format: date-time, nullable: true }
         nextReviewAt: { type: string, format: date-time, nullable: true }
         failures: { type: integer }
-        independentSolves: { type: integer, description: "Ladder step, once past the K self-tests" }
+        independentSolves: { type: integer, description: "Consecutive successful dated reviews in a row, once past the K self-tests. Display-only — resets to 0 on a miss." }
     CourseProgress:
       type: object
       required: [courseId, learned, total, percent]
@@ -3292,6 +3394,12 @@ components:
         category: { type: string, nullable: true }
         active: { type: boolean }
         sortOrder: { type: integer }
+    DrillPlayerResponse:
+      type: object
+      required: [name, games]
+      properties:
+        name: { type: string, description: "Exact stored name, e.g. \"Carlsen, Magnus\" — pass as player=/opponent= as-is" }
+        games: { type: integer, description: GUESS games featuring this name (either side) }
     OpeningResponse:
       type: object
       required: [id, eco, name]
@@ -3539,7 +3647,10 @@ components:
         mode:
           type: string
           enum: [ALL, EVAL, GUESS, QUIET, INTUITION]
-          description: Ignored. A job always extracts Guess, Eval, Quiet and Storm from each game.
+          description: >
+            ALL (default) extracts Guess, Eval, Quiet and Storm from each game. A single
+            kind (e.g. GUESS) restricts extraction to that one strategy; GUESS specifically
+            also skips the engine entirely — no Stockfish analysis is run for that job.
         sourceType:
           type: string
           enum: [HF, HTTP, CSV, PGN]
@@ -3723,6 +3834,11 @@ components:
           type: integer
           nullable: true
           description: First ply to guess from (0-based). Decisive games start on the winner's move (even=white, odd=black).
+        fens:
+          type: array
+          nullable: true
+          description: "GUESS only — full-game FEN per ply, index 0 = the starting position."
+          items: { type: string }
         topMoves:
           type: array
           nullable: true
