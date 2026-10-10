@@ -1,5 +1,7 @@
 
 
+import { markReachable, markUnreachable } from '@/lib/connection';
+
 
 export class ApiError extends Error {
   constructor(
@@ -34,8 +36,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
+    
+    markUnreachable();
     throw new ApiError('network_error', 0);
   }
+
+  
+  markReachable();
 
   if (response.status === 204) {
     return undefined as T;

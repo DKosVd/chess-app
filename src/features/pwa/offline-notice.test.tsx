@@ -1,8 +1,35 @@
 import { act, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { markReachable, resetConnectionForTests } from '@/lib/connection';
 import { STR } from '@/ui/strings';
 import { OfflineNotice } from './offline-notice';
+import { probeConnection } from './probe-connection';
+import { PROBE_INTERVAL } from './use-online';
 
+
+
+vi.mock('./probe-connection', () => ({ probeConnection: vi.fn() }));
+
+
+
+
+function setOnLine(value: boolean): void {
+  Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => value });
+}
+
+
+function fire(type: 'offline' | 'online' | 'visibilitychange'): void {
+  act(() => {
+    if (type === 'visibilitychange') document.dispatchEvent(new Event(type));
+    else window.dispatchEvent(new Event(type));
+  });
+}
+
+beforeEach(() => {
+  setOnLine(true);
+  resetConnectionForTests();
+  vi.mocked(probeConnection).mockReset();
+});
 
 describe('Предупреждение об отсутствии сети', () => {
   it('скрыто, когда сеть есть', () => {
@@ -14,14 +41,95 @@ describe('Предупреждение об отсутствии сети', () =
   it('появляется при событии offline и исчезает при online', () => {
     render(<OfflineNotice />);
 
-    act(() => {
-      window.dispatchEvent(new Event('offline'));
-    });
+    setOnLine(false);
+    fire('offline');
     expect(screen.getByRole('status')).toHaveTextContent(STR.pwa.offline);
 
-    act(() => {
-      window.dispatchEvent(new Event('online'));
-    });
+    setOnLine(true);
+    fire('online');
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('пропущенное событие online не оставляет полосу навсегда: возврат к вкладке перечитывает состояние', () => {
+    
+    render(<OfflineNotice />);
+    setOnLine(false);
+    fire('offline');
+    expect(screen.getByRole('status')).toBeInTheDocument();
+
+    
+    
+    setOnLine(true);
+    fire('visibilitychange');
+
+    
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('ответ сервера снимает полосу, даже если браузер считает, что сети нет', () => {
+    
+    render(<OfflineNotice />);
+    setOnLine(false);
+    fire('offline');
+    expect(screen.getByRole('status')).toBeInTheDocument();
+
+    
+    act(() => {
+      markReachable();
+    });
+
+    
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('пока браузер молчит про сеть, связь проверяем запросом — ответ снимает полосу', async () => {
+    
+    let answer: (() => void) | null = null;
+    vi.mocked(probeConnection).mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          answer = () => {
+            markReachable();
+            resolve();
+          };
+        }),
+    );
+    render(<OfflineNotice />);
+    setOnLine(false);
+    fire('offline');
+
+    
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(vi.mocked(probeConnection)).toHaveBeenCalled();
+
+    
+    await act(async () => {
+      answer?.();
+    });
+
+    
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('пока полоса висит, проверка связи повторяется по таймеру', async () => {
+    
+    vi.useFakeTimers();
+    try {
+      vi.mocked(probeConnection).mockImplementation(async () => undefined);
+      render(<OfflineNotice />);
+      setOnLine(false);
+      fire('offline');
+      expect(vi.mocked(probeConnection)).toHaveBeenCalledTimes(1);
+
+      
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(PROBE_INTERVAL);
+      });
+
+      
+      expect(vi.mocked(probeConnection)).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
