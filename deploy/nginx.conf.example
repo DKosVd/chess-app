@@ -5,19 +5,84 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 server {
-    listen 80;
-    server_name example.com;
+
+
+    listen <IP>:80 default_server;
+    server_name example.com www.example.com;
+
+
+
+
+
+
+
+
+
+
+
+    return 301 https://$host$request_uri;
+}
+
+
+server {
+    listen <IP>:443 ssl http2 default_server;
+    server_name example.com www.example.com;
+
+
+
+
+
+
+    ssl_certificate     /var/www/httpd-cert/<user>/example.com_le1.crtca;
+    ssl_certificate_key /var/www/httpd-cert/<user>/example.com_le1.key;
+
+
+
+
+
+
 
 
 
     root /var/www/chess-app;
     index index.html;
 
+    charset off;
+    ssi off;
+
 
 
     add_header Cross-Origin-Opener-Policy same-origin always;
     add_header Cross-Origin-Embedder-Policy require-corp always;
+
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+
+
+    add_header X-Frame-Options SAMEORIGIN always;
+
+
+
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
 
 
 
@@ -42,14 +107,46 @@ server {
     }
 
 
+    location /fonts/ {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    location /splash/ {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+
     location /stockfish-worker/ {
         add_header Cache-Control "public, max-age=31536000, immutable" always;
     }
 
 
 
-    location /engines/ {
+    location ~* \.wasm$ {
+        types {
+        }
+        default_type application/wasm;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    location ^~ /engines/ {
         alias /var/www/chess-app/engines/;
+        types {
+            application/wasm wasm;
+            application/javascript js;
+        }
+        default_type application/octet-stream;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
 
 
@@ -69,8 +166,14 @@ server {
     }
 
 
+
+
+
+
+
+
     location / {
-        try_files $uri $uri/ /index.html;
+        try_files $uri $uri/ /index.html =404;
     }
 
 
@@ -89,4 +192,16 @@ server {
     location = /sw.js {
         add_header Cache-Control "no-cache" always;
     }
+
+
+
+    location = /registerSW.js {
+        add_header Cache-Control "no-cache" always;
+    }
 }
+
+
+
+
+
+

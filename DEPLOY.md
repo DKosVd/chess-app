@@ -20,6 +20,71 @@
 быть `true`; в разборе включить движок и открыть настройки — ряд «Потоки» должен
 быть доступен (не выключен).
 
+## Заголовки, кеш и HTTPS
+
+Полный конфиг — `deploy/nginx.conf.example`: два блока (редирект HTTP → HTTPS и
+HTTPS), плейсхолдеры в угловых скобках, блоки «МЕНЯЕТСЯ ПОД ДОМЕН» для второго
+домена.
+
+| Заголовок | Значение | Зачем |
+|---|---|---|
+| `Cross-Origin-Opener-Policy` | `same-origin` | изоляция → `SharedArrayBuffer` |
+| `Cross-Origin-Embedder-Policy` | `require-corp` | то же |
+| `X-Content-Type-Options` | `nosniff` | запрет MIME-sniffing |
+| `Referrer-Policy` | `no-referrer` | URL не утекает во внешние ссылки |
+| `X-Frame-Options` | `SAMEORIGIN` | кликджекинг; CSP `frame-ancestors` заменит |
+| `Strict-Transport-Security` | `max-age=31536000` | прод всегда на HTTPS |
+
+**HSTS — без `includeSubDomains`**, пока не все поддомены на валидном
+сертификате: поддомен с самоподписанным перестанет открываться вообще, без
+возможности «прожать» предупреждение. `includeSubDomains` — только когда все
+поддомены на Let's Encrypt. Остальной чек-лист заголовков — `security.md` §2.
+
+**Кеш.** `immutable` — там, где имя файла версионированное (`/assets/`,
+`/fonts/`, `/splash/`, `/stockfish-worker/`, `/engines/`, `*.wasm`); звуки —
+неделя (имена без хеша содержимого); `/sw.js`, `/registerSW.js` и
+`/manifest.webmanifest` — `no-cache`, иначе клиент застрянет на старой версии.
+
+**Проверка после выкладки:**
+
+```bash
+H=https://example.com
+curl -sI $H/ | grep -iE 'cross-origin|strict-transport|referrer-policy|x-frame'
+curl -sI $H/sw.js | grep -i cache-control                 # no-cache
+curl -sI $H/manifest.webmanifest | grep -i content-type   # application/manifest+json
+curl -sI $H/stockfish-worker/stockfish-19-lite.wasm | grep -i content-type  # application/wasm
+echo | openssl s_client -connect example.com:443 -servername example.com -showcerts 2>/dev/null | grep -c 'BEGIN CERTIFICATE'  # 2+
+```
+
+### Грабли nginx
+
+- `add_header` **не наследуется** в блок, у которого есть свой `add_header`:
+  достаточно добавить `add_header` в `location /` — документ потеряет COOP/COEP
+  и изоляция пропадёт (движок молча станет однопоточным). Нужен явный `no-cache`
+  на документе — `expires -1;` (он не считается `add_header`).
+- `types {}` в `location` **заменяет** карту MIME целиком, а не дополняет: пустой
+  блок ставим только там, где отдаётся ровно один файл (манифест, `.wasm`).
+- **Регулярка перекрывает префиксный location.** `location ~* \.wasm$` побеждает
+  `location /assets/` и `location /engines/`, а внутри regex-блока не работает
+  `alias` — поэтому `/engines/` помечен `^~`. Без этого `/engines/*.wasm` ищется
+  по `root` и отдаёт 404, тогда как `/engines/*.js` отдаётся: симптом —
+  «полная сборка движка не стартует».
+
+### ISPmanager
+
+- `ssl_certificate`/`ssl_certificate_key` в vhost пишет и обновляет панель — эти
+  строки в конфиге «её». `ssl_protocols`/`ssl_ciphers`/`ssl_prefer_server_ciphers`
+  задаёт `include /etc/nginx/vhosts-includes/*.conf`, свои копии дают
+  `directive is duplicate`.
+- Сертификат должен отдаваться **цепочкой** (лист + промежуточный) — в конфиге
+  указывается файл-цепочка (у ISPmanager суффикс `_crtca`). Один лист даёт
+  `unable to verify the first certificate` в Firefox и части клиентов; Chrome и
+  curl добирают промежуточный по AIA сами, поэтому проблема незаметна.
+- Выпуск Let's Encrypt падает на **любом** имени из заявки, которое не резолвится,
+  и панель откатывается на самоподписанный. Признак: `issuer = C=XX, CN=<домен>`,
+  `Verify return code: 18`. Лечится списком ровно из резолвящихся имён (или
+  A-записью для `www`).
+
 ## Файлы движка
 
 | Что | Где | В git | В `dist` |
