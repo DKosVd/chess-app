@@ -3,7 +3,12 @@ import type { DrillItem } from '@/api/drills';
 import { play } from '@/features/board/chess-utils';
 import { useBoardInput } from '@/features/board/use-board-input';
 import { useChessGame } from '@/features/board/use-chess-game';
-import type { SolutionPrefix } from '@/features/board/solution';
+import {
+  lineNotes,
+  solutionFromPgn,
+  type SolutionNote,
+  type SolutionPrefix,
+} from '@/features/board/solution';
 import {
   analyzePosition,
   EngineUnsupportedError,
@@ -62,6 +67,8 @@ export interface GuessRun {
   startFen: string;
   
   prefix?: SolutionPrefix;
+  
+  notes: ReadonlyMap<string, SolutionNote> | undefined;
   moves: GuessMove[];
   
   totalMoves: number;
@@ -89,6 +96,11 @@ export function useGuessRun(
   const startPly = normalizeStartPly(item.startPly);
   
   const prefix = useMemo(() => prefixOf(plies, startPly), [plies, startPly]);
+  
+  const notes = useMemo(() => {
+    const line = solutionFromPgn(item.pgn ?? '');
+    return line ? lineNotes(line) : undefined;
+  }, [item.pgn]);
   const userPlies = useMemo(() => userPlyIndexes(plies, startPly), [plies, startPly]);
   const totalMoves = userPlies.length;
   
@@ -409,6 +421,8 @@ export function useGuessRun(
     
     startFen: startFenOf(plies, startPly),
     prefix,
+    
+    notes,
     moves: game.moveHistory.map((m) => ({
       san: m.san,
       color: m.color,

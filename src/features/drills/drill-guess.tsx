@@ -1,4 +1,4 @@
-import { useCallback, useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
@@ -8,6 +8,7 @@ import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { HistoryPanel } from '@/features/board/history-panel';
+import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import { TaskBack } from '@/features/task-actions/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
@@ -51,7 +52,14 @@ function DrillGuessBody({
   
   const flip = useBoardFlip();
   
-  const history = usePlayedHistory(run.startFen, run.fen, run.moves, run.prefix);
+  const finished = run.status === 'finished';
+  
+  const notes = useMemo(() => (finished ? run.notes : undefined), [finished, run.notes]);
+  
+  const history = usePlayedHistory(run.startFen, run.fen, run.moves, run.prefix, notes);
+  
+  const markupArrowsOfBoard = useMemo(() => markupArrows(history.markup), [history.markup]);
+  const markupStyles = useMemo(() => markupSquareStyles(history.markup), [history.markup]);
   if (run.status === 'unsupported') {
     return (
       <div className="flex flex-col gap-6">
@@ -71,7 +79,6 @@ function DrillGuessBody({
     );
   }
 
-  const finished = run.status === 'finished';
   
   const phase = run.status === 'analyzing' || run.status === 'showing' ? run.status : null;
   
@@ -98,10 +105,14 @@ function DrillGuessBody({
         board={
           <InteractiveBoard
             fen={history.fen}
+            
+            arrows={markupArrowsOfBoard}
             lastMove={history.lastMove}
             
             orientation={orientationForSide(run.playerColor, flip.flipped)}
-            squareStyles={history.viewing ? undefined : run.squareStyles}
+            
+            
+            squareStyles={history.viewing ? markupStyles : { ...run.squareStyles, ...markupStyles }}
             look={look}
             showNotation={prefs.showNotation}
             onPieceDrop={frozen ? undefined : run.makeDrop}

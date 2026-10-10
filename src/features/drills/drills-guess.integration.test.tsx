@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { Chess } from 'chess.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
-import { DEMO_DRILLS } from '@/mocks/data/drills';
+import { DEMO_DRILLS, DEMO_GUESS_COMMENT } from '@/mocks/data/drills';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { GUESS_BEAT_MS, drillRunHref } from './constants';
@@ -285,6 +285,41 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(screen.getByText(STR.drills.guessSummaryTitle)).toBeInTheDocument();
     expect(screen.queryByText(STR.drills.guessRatingTitle)).not.toBeInTheDocument();
     expect(screen.getByText(STR.drills.guessRatingSkipped)).toBeInTheDocument();
+  });
+
+  it('материал PGN партии показывает только у закрытой партии: текст в списке и разметку на доске', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await screen.findByText(STR.drills.guessHint);
+    const first = movesOf(guessPgn(), 'w')[0];
+
+    
+    expect(screen.queryByText(DEMO_GUESS_COMMENT)).not.toBeInTheDocument();
+    expect(document.querySelector('[data-board] svg path[stroke]')).toBeNull();
+    expect(document.querySelector('[data-square="b5"] div[style*="radial-gradient"]')).toBeNull();
+
+    
+    vi.useFakeTimers();
+    playMove(first);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS * 2);
+    });
+    vi.useRealTimers();
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
+
+    
+    expect(await screen.findByText(STR.drills.guessFinished)).toBeInTheDocument();
+    const note = (await screen.findByText(DEMO_GUESS_COMMENT)).closest('[data-move-note]');
+    if (!note) throw new Error('Заметка комментария не найдена в списке ходов');
+
+    
+    
+    
+    
+    expect(document.querySelector('[data-board] svg path[stroke]')).not.toBeNull();
+    expect(
+      document.querySelector('[data-square="d5"] div[style*="radial-gradient"]'),
+    ).not.toBeNull();
   });
 
   it('«К следующей партии» после доигранной партии открывает следующую', async () => {

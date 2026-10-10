@@ -849,6 +849,26 @@ describe('Разметка PGN в линии решения', () => {
     expect(notes.get('e2e4')?.markup?.arrows).toEqual([{ from: 'e2', to: 'e4', color: 'green' }]);
   });
 
+  it('разметка ответа соперника едет в узел, дерево показа и заметки', () => {
+    
+    
+    const line = lineOf(solutionFromPgn('1. e4 e5 { [%cal Gd7d5] [%csl Gd5] }'));
+
+    
+    const node = nodesOf(line.tree)[0];
+    expect(node?.markup).toBeUndefined();
+    expect(node?.replyMarkup?.arrows).toEqual([{ from: 'd7', to: 'd5', color: 'green' }]);
+    
+    expect(nodesOf(viewTreeFromSolution(line))[1]?.markup?.squares).toEqual([
+      { square: 'd5', color: 'green' },
+    ]);
+    
+    
+    expect(lineNotes(line).get('e7e5')?.markup?.arrows).toEqual([
+      { from: 'd7', to: 'd5', color: 'green' },
+    ]);
+  });
+
   it('просмотр каталога несёт разметку и текст из шапки партии', () => {
     
     const line = lineOf(viewTreeFromPgn('{ начало } 1. e4 { [%csl Gd4] } e5'));

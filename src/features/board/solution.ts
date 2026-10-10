@@ -30,6 +30,8 @@ export interface SolutionNode {
   
   replyEvalCp?: PgnEvalScore;
   
+  replyMarkup?: PgnMarkup;
+  
   markup?: PgnMarkup;
   
   glyph?: string;
@@ -176,6 +178,8 @@ function lineFrom(plies: readonly LinePly[], player: Side): SolutionLine | null 
         if (ply.glyph) awaiting.replyGlyph = ply.glyph;
         if (ply.evaluation) awaiting.replyEvaluation = ply.evaluation;
         if (ply.evalCp !== undefined) awaiting.replyEvalCp = ply.evalCp;
+        
+        if (ply.markup) awaiting.replyMarkup = ply.markup;
       }
       awaiting = null;
       continue;
@@ -350,6 +354,7 @@ export function lineNotes(line: SolutionLine): Map<string, SolutionNote> {
       if (node.replyUci) {
         put(node.replyUci, {
           comment: node.replyComment,
+          ...(node.replyMarkup ? { markup: node.replyMarkup } : {}),
           ...(node.replyGlyph ? { glyph: node.replyGlyph } : {}),
           ...(node.replyEvaluation ? { evaluation: node.replyEvaluation } : {}),
           ...(node.replyEvalCp !== undefined ? { evalCp: node.replyEvalCp } : {}),
@@ -499,6 +504,7 @@ function viewSolutionNode(
               node.replyGlyph,
               node.replyEvaluation,
               node.replyEvalCp,
+              node.replyMarkup,
             ),
           ]
         : children,
@@ -519,6 +525,8 @@ function viewReplyNode(
   evaluation: PgnEvaluation | undefined,
   
   evalCp: PgnEvalScore | undefined,
+  
+  markup: PgnMarkup | undefined,
 ): SolutionNode {
   seq.value += 1;
   return {
@@ -532,6 +540,7 @@ function viewReplyNode(
     ...(glyph ? { glyph } : {}),
     ...(evaluation ? { evaluation } : {}),
     ...(evalCp !== undefined ? { evalCp } : {}),
+    ...(markup ? { markup } : {}),
     children,
   };
 }

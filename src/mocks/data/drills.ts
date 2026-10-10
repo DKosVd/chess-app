@@ -135,12 +135,27 @@ const EVAL_ITEMS: DrillItem[] = [
 ];
 
 
+export const DEMO_GUESS_COMMENT =
+  'Испанская партия: белые сразу берут центр и готовят слону выход на b5.';
+
+
+export const DEMO_GUESS_MARKUP = ' [%cal Gf1b5] [%csl Gb5]';
+
+
+export const DEMO_GUESS_REPLY_COMMENT =
+  'Чёрные отвечают зеркально: пешка e5 готова поддержать прорыв d5.';
+export const DEMO_GUESS_REPLY_MARKUP = ' [%cal Gd7d5] [%csl Gd5]';
+
+
+const GUESS_RUY_PGN = `1. e4 {${DEMO_GUESS_COMMENT}${DEMO_GUESS_MARKUP}} e5 {${DEMO_GUESS_REPLY_COMMENT}${DEMO_GUESS_REPLY_MARKUP}} 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5`;
+
+
 const GUESS_ITEMS: DrillItem[] = [
   {
     id: 'd4000000-0000-4000-8000-000000000001',
     kind: 'GUESS',
     rating: 1500,
-    pgn: '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5',
+    pgn: GUESS_RUY_PGN,
     startPly: 0,
     game: GAME_RUY,
   },
