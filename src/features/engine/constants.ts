@@ -25,6 +25,14 @@ const LITE_START_TIMEOUT_MS = 8000;
 const FULL_START_TIMEOUT_MS = 60_000;
 
 
+export const ENGINE_FILES_VERSION = '19.0.0';
+
+
+function engineUrl(file: string): string {
+  return `/engines/${file}?v=${ENGINE_FILES_VERSION}`;
+}
+
+
 export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
   EngineBuildId,
   EngineBuild
@@ -34,7 +42,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
     {
       id: 'lite-single',
       net: 'lite',
-      url: '/engines/stockfish-19-lite-single.js',
+      url: engineUrl('stockfish-19-lite-single.js'),
       sizeMb: 1.7,
       threads: false,
       startTimeoutMs: LITE_START_TIMEOUT_MS,
@@ -46,7 +54,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
     {
       id: 'lite-multi',
       net: 'lite',
-      url: '/engines/stockfish-19-lite.js',
+      url: engineUrl('stockfish-19-lite.js'),
       sizeMb: 1.6,
       threads: true,
       startTimeoutMs: LITE_START_TIMEOUT_MS,
@@ -58,7 +66,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
     {
       id: 'full-single',
       net: 'full',
-      url: '/engines/stockfish-19-single.js',
+      url: engineUrl('stockfish-19-single.js'),
       sizeMb: 94.5,
       threads: false,
       startTimeoutMs: FULL_START_TIMEOUT_MS,
@@ -70,7 +78,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
     {
       id: 'full-multi',
       net: 'full',
-      url: '/engines/stockfish-19.js',
+      url: engineUrl('stockfish-19.js'),
       sizeMb: 94.5,
       threads: true,
       startTimeoutMs: FULL_START_TIMEOUT_MS,

@@ -8,8 +8,10 @@ import {
 } from './sw-config';
 
 
+
+
 const ruleFor = (path: string) =>
-  SW_RUNTIME_CACHING.find((rule) => rule.urlPattern.test(path)) ?? null;
+  SW_RUNTIME_CACHING.find((rule) => rule.urlPattern.test(`https://strong-moves.ru${path}`)) ?? null;
 
 describe('PWA: precache оболочки', () => {
   it('ассеты, html и иконки приложения кэшируются', () => {
@@ -42,6 +44,14 @@ describe('PWA: офлайн-навигации', () => {
 });
 
 describe('PWA: правила выполнения запросов', () => {
+  it('шаблон сверяется с полным URL — как в Workbox', () => {
+    
+    const engine = SW_RUNTIME_CACHING.find((rule) => rule.options?.cacheName === 'engine-lite');
+    expect(engine?.urlPattern.test('https://strong-moves.ru/engines/stockfish-19-lite.wasm')).toBe(
+      true,
+    );
+  });
+
   it('lite-движок, шрифты и звуки кэшируются по требованию', () => {
     expect(ruleFor('/engines/stockfish-19-lite.wasm')?.handler).toBe('CacheFirst');
     expect(ruleFor('/fonts/golos-text.woff2')?.handler).toBe('CacheFirst');

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { engineBuildOf } from './engine-build';
 import { goCommand, positionCommand, setOptionCommand } from './uci';
 
 
@@ -126,7 +127,7 @@ describe('Движок: транспорт и очередь поисков', ()
     expect(FakeWorker.instances).toHaveLength(1);
     
     
-    expect(worker.url).toBe('/engines/stockfish-19-lite-single.js');
+    expect(worker.url).toBe(engineBuildOf('lite-single').url);
     expect(await waitForGo(worker)).toBe(goCommand({ movetime: 5000 }));
     expect(worker.messages).toEqual([
       'uci',
@@ -170,7 +171,7 @@ describe('Движок: транспорт и очередь поисков', ()
     await waitForGo(worker);
 
     
-    expect(worker.url).toBe('/engines/stockfish-19-lite.js');
+    expect(worker.url).toBe(engineBuildOf('lite-multi').url);
     expect(worker.messages).toEqual([
       'uci',
       setOptionCommand('MultiPV', 1),
@@ -202,7 +203,7 @@ describe('Движок: транспорт и очередь поисков', ()
     await waitForGo(worker);
 
     
-    expect(worker.url).toBe('/engines/stockfish-19-lite-single.js');
+    expect(worker.url).toBe(engineBuildOf('lite-single').url);
     expect(
       worker.messages.filter((message) => message.startsWith('setoption name Threads')),
     ).toEqual([]);
@@ -230,8 +231,8 @@ describe('Движок: транспорт и очередь поисков', ()
 
     
     expect(FakeWorker.instances.map((instance) => instance.url)).toEqual([
-      '/engines/stockfish-19-lite.js',
-      '/engines/stockfish-19-lite-single.js',
+      engineBuildOf('lite-multi').url,
+      engineBuildOf('lite-single').url,
     ]);
     expect(FakeWorker.instances[0]?.terminated).toBe(1);
     expect(worker.messages).not.toContain(setOptionCommand('Threads', 4));
@@ -263,7 +264,7 @@ describe('Движок: транспорт и очередь поисков', ()
     await waitForGo(worker);
 
     
-    expect(worker.url).toBe('/engines/stockfish-19.js');
+    expect(worker.url).toBe(engineBuildOf('full-multi').url);
     expect(client.activeEngineBuild().id).toBe('full-multi');
     worker.emit('bestmove e2e4');
     await handle.promise;
@@ -279,7 +280,7 @@ describe('Движок: транспорт и очередь поисков', ()
     client.selectEngineNet('full');
     expect(client.activeEngineBuild().id).toBe('full-multi');
     const handle = client.analyzePosition({ fen: FEN });
-    expect((await waitForWorker()).url).toBe('/engines/stockfish-19.js');
+    expect((await waitForWorker()).url).toBe(engineBuildOf('full-multi').url);
 
     
     await vi.advanceTimersByTimeAsync(8000);
@@ -291,7 +292,7 @@ describe('Движок: транспорт и очередь поисков', ()
     const worker = await waitForWorker(1);
 
     
-    expect(worker.url).toBe('/engines/stockfish-19-lite.js');
+    expect(worker.url).toBe(engineBuildOf('lite-multi').url);
     expect(client.activeEngineBuild().net).toBe('lite');
     expect(client.engineBuildSnapshot()).toBe('lite-multi');
     worker.emit('bestmove e2e4');
@@ -304,7 +305,7 @@ describe('Движок: транспорт и очередь поисков', ()
     const client = await loadClient();
     const first = client.analyzePosition({ fen: FEN });
     const lite = await waitForWorker();
-    expect(lite.url).toBe('/engines/stockfish-19-lite-single.js');
+    expect(lite.url).toBe(engineBuildOf('lite-single').url);
     await waitForGo(lite);
     lite.emit('bestmove e2e4');
     await first.promise;
@@ -316,7 +317,7 @@ describe('Движок: транспорт и очередь поисков', ()
     await waitForGo(full);
 
     
-    expect(full.url).toBe('/engines/stockfish-19-single.js');
+    expect(full.url).toBe(engineBuildOf('full-single').url);
     expect(lite.terminated).toBe(1);
     full.emit('bestmove e2e4');
     await second.promise;

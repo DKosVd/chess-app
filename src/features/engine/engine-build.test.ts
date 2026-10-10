@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   ENGINE_BUILDS,
+  ENGINE_FILES_VERSION,
   ENGINE_SINGLE_BUILDS,
   type EngineBuild,
   type EngineBuildId,
@@ -97,6 +98,14 @@ describe('resolveEngineBuild', () => {
   it('в реестре только локальные пути (никаких протоколов и protocol-relative URL)', () => {
     for (const entry of ENGINE_BUILDS.values()) {
       expect(entry.url.startsWith('/engines/')).toBe(true);
+    }
+  });
+
+  it('в адресе сборки есть версия файлов — иначе immutable-кэш не сбросить', () => {
+    
+    
+    for (const entry of ENGINE_BUILDS.values()) {
+      expect(entry.url).toContain(`?v=${ENGINE_FILES_VERSION}`);
     }
   });
 

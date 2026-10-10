@@ -38,19 +38,19 @@ export const SW_RUNTIME_CACHING: readonly SwCacheRule[] = [
   
   
   {
-    urlPattern: /^\/engines\/stockfish-19-lite/,
+    urlPattern: /\/engines\/stockfish-19-lite/,
     handler: 'CacheFirst',
     options: { cacheName: 'engine-lite', expiration: { maxEntries: 8, maxAgeSeconds: YEAR } },
   },
   
   {
-    urlPattern: /^\/(?:fonts|sounds)\//,
+    urlPattern: /\/(?:fonts|sounds)\//,
     handler: 'CacheFirst',
     options: { cacheName: 'static-assets', expiration: { maxEntries: 64, maxAgeSeconds: YEAR } },
   },
   
   {
-    urlPattern: /^\/api\//,
+    urlPattern: /\/api\//,
     handler: 'NetworkOnly',
   },
 ];
