@@ -150,7 +150,10 @@ server {
 
 
 
-        add_header Cross-Origin-Resource-Policy cross-origin always;
+
+        add_header Cross-Origin-Embedder-Policy require-corp always;
+
+
     }
 
 

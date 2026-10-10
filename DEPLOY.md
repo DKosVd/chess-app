@@ -40,6 +40,10 @@ HTTPS), плейсхолдеры в угловых скобках, блоки «
 возможности «прожать» предупреждение. `includeSubDomains` — только когда все
 поддомены на Let's Encrypt. Остальной чек-лист заголовков — `security.md` §2.
 
+**Тот же `Cross-Origin-Embedder-Policy: require-corp` нужен и на файлах движка**
+(`/engines/`, включая `.wasm`) — иначе воркер не поднимается вообще; почему и чем
+это лечится, в разделе «Что ломается от `require-corp`».
+
 **Кеш.** `immutable` — там, где имя файла версионированное (`/assets/`,
 `/fonts/`, `/splash/`, `/engines/`, `*.wasm`); звуки —
 неделя (имена без хеша содержимого); `/sw.js`, `/registerSW.js` и
@@ -132,14 +136,17 @@ Full»), поэтому качают её только те, кому нужна
   включение изоляции дешёвым.
 - **COOP `same-origin`** убирает `window.opener` для чужого origin: cross-origin
   попапы (OAuth-флоу) придётся делать иначе. У нас таких нет.
-- **Файлы движка** требуют `Cross-Origin-Resource-Policy` **даже на своём
-  домене**: под `require-corp` запрос скрипта воркера и `.wasm` проверяется на
-  CORP, и без заголовка браузер рубит его (`net::ERR_BLOCKED_BY_RESPONSE`; в
-  devtools — «NOT-SET Cross-Origin-Embedder-Policy»). Поэтому локация `/engines/`
-  в `deploy/nginx.conf.example` отдаёт `Cross-Origin-Resource-Policy: cross-origin`.
-  Диагноз коварный: `fetch` того же файла из консоли отдаёт 200, а воркер не
-  поднимается и движок молча не стартует.
-- **Файлы движка с отдельного домена/CDN** — по той же причине нужен
+- **Скрипт воркера движка** требует на своём ответе именно
+  `Cross-Origin-Embedder-Policy: require-corp`: браузер считает воркер вложенным
+  контекстом (как iframe). Без заголовка запрос рубится
+  (`net::ERR_BLOCKED_BY_RESPONSE`; в devtools — «NOT-SET Cross-Origin-Embedder-Policy»)
+  **даже когда файл лежит на том же домене**, а `Cross-Origin-Resource-Policy` в
+  этом случае не помогает — проверено на стенде: без заголовков и с CORP запрос
+  блокируется, с COEP движок поднимается и `.wasm` грузится. Поэтому локация
+  `/engines/` в `deploy/nginx.conf.example` отдаёт COEP. Диагноз коварный:
+  `fetch` того же файла из консоли отдаёт 200, а воркер не поднимается и движок
+  молча не стартует.
+- **Файлы движка с отдельного домена/CDN** — к COEP нужен ещё
   `Cross-Origin-Resource-Policy: cross-origin` (обычно его ставит сам CDN).
 
 ## Dev
