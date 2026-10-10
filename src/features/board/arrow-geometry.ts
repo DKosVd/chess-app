@@ -5,10 +5,9 @@ export type ArrowOrientation = 'white' | 'black';
 
 
 const TAIL_OFFSET = 10 / 64;
-const TIP_GAP = 10 / 64;
 
-const SHAFT_WIDTH = 10 / 64;
-const HEAD_LENGTH = 40 / 64;
+const SHAFT_WIDTH = 8 / 64;
+const HEAD_LENGTH = 32 / 64;
 
 
 export const ARROW_SHAFT_WIDTH = SHAFT_WIDTH;
@@ -63,7 +62,8 @@ export function arrowShape(
   const ny = ux;
 
   const tail = { x: start.x + ux * TAIL_OFFSET, y: start.y + uy * TAIL_OFFSET };
-  const tip = { x: end.x - ux * TIP_GAP, y: end.y - uy * TIP_GAP };
+  
+  const tip = { x: end.x, y: end.y };
   const headLength = Math.min(HEAD_LENGTH, length * 0.5);
   
   

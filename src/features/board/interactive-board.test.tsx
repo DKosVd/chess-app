@@ -9,6 +9,7 @@ import {
   CAPTURE_FADE_OPACITY,
 } from './constants';
 import { InteractiveBoard } from './interactive-board';
+import { ARROW_SHAFT_WIDTH } from './arrow-geometry';
 import { resetBoardSounds } from './sound';
 import { DEFAULT_BOARD_APPEARANCE } from '@/api/profile';
 import { boardLookOf } from '@/features/board-prefs/appearance';
@@ -200,6 +201,150 @@ describe('Доска: рисование правой кнопкой', () => {
   });
 });
 
+describe('Доска: стрелки, нарисованные правой кнопкой', () => {
+  
+  
+  beforeEach(() => {
+    act(() => useBoardExtrasStore.setState({ drawing: true }));
+  });
+
+  
+  function dragRight(from: string, to: string, modifiers: Record<string, boolean> = {}) {
+    fireEvent.mouseDown(square(from), { button: 2, ...modifiers });
+    fireEvent.mouseOver(square(to), { buttons: 2, ...modifiers });
+    fireEvent.mouseUp(square(to), { button: 2, ...modifiers });
+  }
+
+  
+  function arrowStroke(id: string): string | null {
+    return document.querySelector(`[data-arrow="${id}"] path`)?.getAttribute('stroke') ?? null;
+  }
+
+  it('рисуется нашим слоем: прямая линия и треугольник, без маркера библиотеки', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    dragRight('e2', 'e4');
+
+    
+    expect(document.querySelector('[data-arrow="e2-e4"]')).not.toBeNull();
+    expect(document.querySelector('[data-arrow="e2-e4"] polygon')).not.toBeNull();
+    expect(arrowStroke('e2-e4')).toBe(ARROW_COLORS.success);
+    expect(document.querySelector('svg path[marker-end]')).toBeNull();
+  });
+
+  it('ход коня тоже рисуется прямой стрелкой', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    dragRight('g1', 'f3');
+
+    
+    expect(document.querySelector('[data-arrow="g1-f3"]')).not.toBeNull();
+  });
+
+  it('пока ведут стрелку, её видно, а отпущенная мимо доски — не остаётся', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    fireEvent.mouseDown(square('e2'), { button: 2 });
+    fireEvent.mouseOver(square('e4'), { buttons: 2 });
+
+    
+    expect(document.querySelector('[data-arrow="e2-e4"]')).not.toBeNull();
+
+    
+    fireEvent.mouseUp(window);
+
+    
+    expect(document.querySelector('[data-arrow="e2-e4"]')).toBeNull();
+  });
+
+  it('цвет задают модификаторы правого нажатия — как у кругов', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    dragRight('e2', 'e4', { shiftKey: true });
+
+    
+    expect(arrowStroke('e2-e4')).toBe(ARROW_COLORS.primary);
+  });
+
+  it('повторный жест снимает стрелку, а не рисует вторую', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+    dragRight('e2', 'e4');
+
+    
+    dragRight('e2', 'e4');
+
+    
+    expect(document.querySelector('[data-arrow="e2-e4"]')).toBeNull();
+  });
+
+  it('после нарисованной стрелки правый клик не ставит круг', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    dragRight('e2', 'e4');
+    fireEvent.contextMenu(square('e4'));
+
+    
+    expect(squareLayer('e4').style.boxShadow).not.toContain(ARROW_COLORS.success);
+    expect(document.querySelector('[data-arrow="e2-e4"]')).not.toBeNull();
+
+    
+    fireEvent.contextMenu(square('d5'));
+
+    
+    expect(squareLayer('d5').style.boxShadow).toContain(ARROW_COLORS.success);
+  });
+
+  it('левый клик по доске снимает нарисованные стрелки', () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+    dragRight('e2', 'e4');
+
+    
+    fireEvent.click(square('e2'));
+
+    
+    expect(document.querySelector('[data-arrow="e2-e4"]')).toBeNull();
+  });
+
+  it('после хода разметка не переезжает на новую позицию', () => {
+    
+    const { rerender } = render(<InteractiveBoard fen={START_FEN} />);
+    dragRight('e2', 'e4');
+    expect(document.querySelector('[data-arrow="e2-e4"]')).not.toBeNull();
+
+    
+    rerender(
+      <InteractiveBoard fen="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1" />,
+    );
+
+    
+    expect(document.querySelector('[data-arrow="e2-e4"]')).toBeNull();
+  });
+
+  it('выключенное рисование гасит и жесты стрелками', () => {
+    
+    act(() => useBoardExtrasStore.setState({ drawing: false }));
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    dragRight('e2', 'e4');
+
+    
+    expect(document.querySelector('[data-arrow]')).toBeNull();
+  });
+});
+
 describe('Доска: стрелки политики', () => {
   it('рисуются прямыми своим слоем: линия и треугольник, а не маркер библиотеки', () => {
     
@@ -217,7 +362,7 @@ describe('Доска: стрелки политики', () => {
     
     
     const shaft = arrow?.querySelector('path');
-    expect(Number(shaft?.getAttribute('stroke-width'))).toBeCloseTo(10 / 64, 5);
+    expect(Number(shaft?.getAttribute('stroke-width'))).toBeCloseTo(ARROW_SHAFT_WIDTH, 5);
     
     expect(shaft?.getAttribute('stroke')).toBe(ARROW_COLORS.success);
 

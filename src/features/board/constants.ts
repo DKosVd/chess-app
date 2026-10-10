@@ -82,3 +82,6 @@ export const ARROW_COLORS = {
   
   ink: '#eef2f6',
 } as const;
+
+
+export type ArrowRole = keyof typeof ARROW_COLORS;

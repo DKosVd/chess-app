@@ -1,8 +1,7 @@
-import { memo, useEffect, useId, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   Chessboard,
   ChessboardProvider,
-  defaultArrowOptions,
   type Arrow,
   type ChessboardOptions,
   type SquareHandlerArgs,
@@ -27,6 +26,7 @@ import {
 import { lastMoveSquareStyles, targetSquareStyles, type LastMove } from './move-targets';
 import { useBoardAnimation } from './use-board-animation';
 import { useBoardDrawing } from './board-extras-store';
+import { useBoardArrows } from './use-board-arrows';
 import { useBoardMarks } from './use-board-marks';
 import { useBoardSound } from './use-board-sound';
 import { useReducedMotion } from './use-reduced-motion';
@@ -40,21 +40,6 @@ import { STR } from '@/ui/strings';
 
 
 export type BoardArrow = Arrow;
-
-
-const ARROW_OPTIONS = {
-  ...defaultArrowOptions,
-  arrowWidthDenominator: 6.4,
-  sameTargetArrowLengthReducerDenominator: 3.2,
-  activeArrowWidthMultiplier: 0.85,
-  colors: {
-    default: ARROW_COLORS.primary,
-    shift: ARROW_COLORS.success,
-    ctrl: ARROW_COLORS.danger,
-    alt: ARROW_COLORS.info,
-    meta: ARROW_COLORS.ink,
-  },
-};
 
 
 export interface InteractiveBoardProps {
@@ -168,6 +153,24 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   const marks = useBoardMarks(fen, canDraw);
   
   
+  const drawn = useBoardArrows(fen, canDraw);
+  
+  const boardArrows = useMemo(() => {
+    const policy = new Set(
+      (arrows ?? []).map((arrow) => `${arrow.startSquare}-${arrow.endSquare}`),
+    );
+    const drawnList = drawn.dragging ? [...drawn.drawn, drawn.dragging] : drawn.drawn;
+    const extra = drawnList
+      .filter((arrow) => !policy.has(`${arrow.from}-${arrow.to}`))
+      .map((arrow) => ({
+        startSquare: arrow.from,
+        endSquare: arrow.to,
+        color: ARROW_COLORS[arrow.role],
+      }));
+    return extra.length === 0 ? arrows : [...(arrows ?? []), ...extra];
+  }, [arrows, drawn.dragging, drawn.drawn]);
+  
+  
   useBoardSound(fen);
   
   const turn = turnOf(fen);
@@ -234,12 +237,19 @@ export const InteractiveBoard = memo(function InteractiveBoard({
     [look],
   );
   
+  const drewArrow = useRef(false);
+  
   const rightClick = useMemo(() => {
-    if (onSquareRightClick) {
-      return ({ square }: SquareHandlerArgs) => onSquareRightClick(square);
-    }
-    if (!canDraw) return undefined;
-    return ({ square }: SquareHandlerArgs) => marks.toggleMark(square);
+    if (!onSquareRightClick && !canDraw) return undefined;
+    return ({ square }: SquareHandlerArgs) => {
+      
+      if (drewArrow.current) {
+        drewArrow.current = false;
+        return;
+      }
+      if (onSquareRightClick) onSquareRightClick(square);
+      else marks.toggleMark(square);
+    };
   }, [onSquareRightClick, canDraw, marks.toggleMark]);
   
   const options = useMemo<ChessboardOptions>(
@@ -273,16 +283,11 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       
       
-      
-      
-      
-      
-      
       arrows: [],
-      arrowOptions: ARROW_OPTIONS,
       
       
-      allowDrawingArrows: canDraw,
+      
+      allowDrawingArrows: false,
       
       dropSquareStyle: DROP_SQUARE_STYLE,
       
@@ -306,13 +311,25 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         
         
         marks.clearMarks();
+        drawn.clear();
         onSquareClick?.(square, piece?.pieceType ?? null);
       },
       
       
-      onSquareMouseDown: (_args, event) => {
+      
+      onSquareMouseDown: ({ square }, event) => {
         if (event.button !== 2) return;
         marks.rememberModifiers(event);
+        drawn.begin(square, event);
+      },
+      
+      
+      onMouseOverSquare: ({ square }) => drawn.over(square),
+      
+      
+      onSquareMouseUp: ({ square }, event) => {
+        if (event.button !== 2) return;
+        drewArrow.current = drawn.finish(square, event);
       },
       
       
@@ -329,6 +346,10 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       
       look.pieces,
+      drawn.begin,
+      drawn.over,
+      drawn.finish,
+      drawn.clear,
       onPieceDrop,
       onSquareClick,
       canDraw,
@@ -366,7 +387,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         className="relative"
       >
         <BoardSurface options={options} />
-        <ArrowLayer arrows={arrows} orientation={orientation} />
+        <ArrowLayer arrows={boardArrows} orientation={orientation} />
       </div>
 
       

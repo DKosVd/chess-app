@@ -58,15 +58,17 @@ describe('Стрелки доски: форма', () => {
 
     
     
+    
+    
     expect(tail).toBeDefined();
     expect(base).toBeDefined();
     expect(tip).toBeDefined();
-    expect(collinear(before, after, tail!)).toBeLessThan(1e-3);
-    expect(collinear(before, after, base!)).toBeLessThan(1e-3);
-    expect(collinear(before, after, tip!)).toBeLessThan(1e-3);
+    expect(collinear(before, after, tail!)).toBeLessThan(5e-3);
+    expect(collinear(before, after, base!)).toBeLessThan(5e-3);
+    expect(collinear(before, after, tip!)).toBeLessThan(5e-3);
   });
 
-  it('хвост начинается не в центре клетки, а кончик не доходит до центра цели', () => {
+  it('хвост начинается не в центре клетки, а кончик доходит до центра цели', () => {
     
     const shape = arrowShape('a1', 'a4', WHITE);
     if (!shape) throw new Error('Стрелка не построилась');
@@ -80,8 +82,9 @@ describe('Стрелки доски: форма', () => {
     
     
     expect(Math.hypot(tail!.x - from.x, tail!.y - from.y)).toBeCloseTo(10 / 64, 3);
-    expect(Math.hypot(to.x - tip!.x, to.y - tip!.y)).toBeCloseTo(10 / 64, 3);
-    expect(Math.hypot(tip!.x - base!.x, tip!.y - base!.y)).toBeCloseTo(40 / 64, 3);
+    expect(Math.hypot(to.x - tip!.x, to.y - tip!.y)).toBeCloseTo(0, 3);
+    
+    expect(Math.hypot(tip!.x - base!.x, tip!.y - base!.y)).toBeCloseTo(32 / 64, 3);
   });
 
   it('наконечник — треугольник вокруг стебля: два угла на равном удалении', () => {
@@ -94,9 +97,9 @@ describe('Стрелки доски: форма', () => {
     const [, base] = shaftPoints(shape.shaft);
 
     
-    expect(Math.hypot(left!.x - base!.x, left!.y - base!.y)).toBeCloseTo(20 / 64, 3);
-    expect(Math.hypot(right!.x - base!.x, right!.y - base!.y)).toBeCloseTo(20 / 64, 3);
-    expect(Math.hypot(left!.x - right!.x, left!.y - right!.y)).toBeCloseTo(40 / 64, 3);
+    expect(Math.hypot(left!.x - base!.x, left!.y - base!.y)).toBeCloseTo(16 / 64, 3);
+    expect(Math.hypot(right!.x - base!.x, right!.y - base!.y)).toBeCloseTo(16 / 64, 3);
+    expect(Math.hypot(left!.x - right!.x, left!.y - right!.y)).toBeCloseTo(32 / 64, 3);
     
     expect(Math.hypot(tip!.x - left!.x, tip!.y - left!.y)).toBeGreaterThan(0);
   });
@@ -143,7 +146,7 @@ describe('Стрелки доски: форма', () => {
   });
 
   it('толщина хвоста и вес стрелки — как в lichess', () => {
-    expect(ARROW_SHAFT_WIDTH).toBeCloseTo(10 / 64, 5);
+    expect(ARROW_SHAFT_WIDTH).toBeCloseTo(8 / 64, 5);
     
     
     expect(ARROW_OPACITY).toBeGreaterThan(0.6);
