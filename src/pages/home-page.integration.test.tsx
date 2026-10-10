@@ -4,8 +4,11 @@ import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { WeeklyReview } from '@/api/rating';
 import { themeHref } from '@/features/plan/constants';
+import { nextScheduledDate } from '@/features/progress/next-review';
 import { getDailyPlan } from '@/mocks/state/plan';
+import { learningQueueFor } from '@/mocks/state/review';
 import { longDate } from '@/lib/format-date';
+import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
@@ -24,9 +27,11 @@ async function metric(label: string): Promise<string> {
 }
 
 
-async function weeklyCard(): Promise<HTMLElement> {
-  const card = (await screen.findByText(STR.weekly.title)).closest<HTMLElement>('div.rounded-lg');
-  if (!card) throw new Error('Карточка недели не найдена');
+async function progressCard(): Promise<HTMLElement> {
+  const card = (await screen.findByText(STR.home.progressTitle)).closest<HTMLElement>(
+    'div.rounded-lg',
+  );
+  if (!card) throw new Error('Карточка прогресса не найдена');
   return card;
 }
 
@@ -161,7 +166,16 @@ describe('Главная: план дня', () => {
       'aria-valuenow',
       '50',
     );
-    expect(screen.getByText(`1/2 ${STR.home.labels.planned}`)).toBeInTheDocument();
+    
+    expect(
+      screen.getByText(`${STR.home.planLeft} 1 ${pluralForm(1, STR.home.planForms)}`),
+    ).toBeInTheDocument();
+    
+    expect(
+      screen.getByText(
+        `2 ${pluralForm(2, STR.home.planForms)} · 1 ${pluralForm(1, STR.home.themeForms)}`,
+      ),
+    ).toBeInTheDocument();
   });
 
   it('списки карточек пришли `null` — страница не падает, а говорит «позиций нет»', async () => {
@@ -191,7 +205,9 @@ describe('Главная: план дня', () => {
     expect(screen.queryByText('0/7')).toBeNull();
 
     
-    expect(screen.getByText(`0/2 ${STR.home.labels.planned}`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${STR.home.planLeft} 2 ${pluralForm(2, STR.home.planForms)}`),
+    ).toBeInTheDocument();
   });
 
   it('тема без выданных задач говорит «позиций нет» и не ведёт на тему', async () => {
@@ -293,6 +309,27 @@ describe('Главная: план дня', () => {
     expect(container.querySelector('[class*="bg-accent-deep"]')).toBeNull();
   });
 
+  it('очередь повторения названа по состояниям: что решать сейчас и что ждёт срока', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    
+    const cta = await screen.findByRole('link', { name: STR.home.reviewCta });
+    const card = cta.closest<HTMLElement>('div.rounded-lg');
+    expect(card).not.toBeNull();
+
+    
+    
+    expect(
+      await within(card as HTMLElement).findByText(STR.review.filters.READY),
+    ).toBeInTheDocument();
+    expect(card).toHaveTextContent(`${STR.review.filters.SCHEDULED}: 1`);
+    const due = nextScheduledDate(learningQueueFor(PERSONAS.lite.userId));
+    expect(due).not.toBeNull();
+    expect(card).toHaveTextContent(
+      `${STR.home.reviewUntil} ${longDate(String(due), STR.date.months)}`,
+    );
+  });
+
   it('у FREE плана нет: компактная плашка вместо дня и ни одного запроса', async () => {
     
     const requests = watchRequests(['/plans/daily']);
@@ -340,7 +377,22 @@ describe('Главная: игры тренинг-рума', () => {
   });
 });
 
-describe('Главная: неделя в цифрах', () => {
+describe('Главная: неделя в карточке прогресса', () => {
+  it('объединяет неделю с прогрессом: одна карточка, отдельной нет', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    const card = await progressCard();
+
+    
+    
+    expect(await within(card).findByText(STR.home.labels.trainingRating)).toBeInTheDocument();
+    expect(await within(card).findByText(STR.home.weekLabels.days)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.weekly.toStats })).toHaveAttribute(
+      'href',
+      ROUTES.stats,
+    );
+  });
+
   it('считает доли попыток: решённые и самостоятельные', async () => {
     
     const weekly = weeklyWith();
@@ -350,16 +402,11 @@ describe('Главная: неделя в цифрах', () => {
     await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    expect(await screen.findByText(STR.weekly.title)).toBeInTheDocument();
-    expect(await metric(STR.weekly.trainingDays)).toBe(`${weekly.trainingDays}`);
-    expect(await metric(STR.weekly.positionsDone)).toBe(`${weekly.positionsAttempted}`);
-    expect(await metric(STR.weekly.solvedPercent)).toBe('100%');
-    expect(await metric(STR.weekly.independentPercent)).toBe('78%');
     
-    expect(screen.getByRole('link', { name: STR.weekly.toStats })).toHaveAttribute(
-      'href',
-      ROUTES.stats,
-    );
+    expect(await metric(STR.home.weekLabels.days)).toBe(`${weekly.trainingDays}`);
+    expect(await metric(STR.home.weekLabels.positions)).toBe(`${weekly.positionsAttempted}`);
+    expect(await metric(STR.home.weekLabels.solved)).toBe('100%');
+    expect(await metric(STR.home.weekLabels.independent)).toBe('78%');
   });
 
   it('доля решённых не превышает 100 %, даже если счётчики спорят', async () => {
@@ -376,8 +423,7 @@ describe('Главная: неделя в цифрах', () => {
     await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    expect(await screen.findByText(STR.weekly.title)).toBeInTheDocument();
-    expect(await metric(STR.weekly.solvedPercent)).toBe('100%');
+    expect(await metric(STR.home.weekLabels.solved)).toBe('100%');
   });
 
   it('пустая неделя — спокойный текст вместо нулей', async () => {
@@ -402,9 +448,9 @@ describe('Главная: неделя в цифрах', () => {
 
     
     
-    const card = await weeklyCard();
+    const card = await progressCard();
     expect(await within(card).findByText(STR.weekly.empty)).toBeInTheDocument();
-    expect(within(card).queryByText(STR.weekly.solvedPercent)).toBeNull();
+    expect(within(card).queryByText(STR.home.weekLabels.solved)).toBeNull();
   });
 
   it('сбой недельного итога не гасит страницу', async () => {

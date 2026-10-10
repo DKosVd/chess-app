@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { getProgressSnapshot } from '@/mocks/state/progress';
+import { learningQueueFor } from '@/mocks/state/review';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 import { HTTP_STATUS } from '@/constants';
@@ -12,7 +13,11 @@ export const lightHandlers = [
   http.get('/api/v1/progress', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    return HttpResponse.json(getProgressSnapshot(userId));
+    const snapshot = getProgressSnapshot(userId);
+    
+    
+    
+    return HttpResponse.json({ ...snapshot, learningQueue: learningQueueFor(userId) });
   }),
 
   http.get('/api/v1/plans/daily', ({ request }) => {

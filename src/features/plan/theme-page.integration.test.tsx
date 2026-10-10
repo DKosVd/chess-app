@@ -89,9 +89,10 @@ describe('План дня: оглавление на главной', () => {
     
     expect(screen.getByRole('heading', { name: STR.home.title })).toBeInTheDocument();
     expect(
-      await screen.findByText(
-        `${longDate(todayIso(), STR.date.months)} · ${STR.onboarding.budgetOptions.M30_45}`,
-      ),
+      await screen.findByText(longDate(todayIso(), STR.date.months), { exact: false }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(STR.onboarding.budgetOptions.M30_45, { exact: false }),
     ).toBeInTheDocument();
 
     
@@ -99,7 +100,8 @@ describe('План дня: оглавление на главной', () => {
     const themeLink = await screen.findByRole('link', { name: 'Тактика' });
     expect(themeLink).toHaveTextContent('0/2');
     expect(themeLink).toHaveAttribute('href', themeHref(THEME_ID));
-    expect(screen.getByText(/^0\/\d+ позиций$/)).toBeInTheDocument();
+    
+    expect(screen.getByText(/^Осталось 2 позиции$/)).toBeInTheDocument();
 
     
     await userEvent.setup().click(themeLink);

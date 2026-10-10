@@ -2,6 +2,7 @@ import { Check, ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
+import type { ProgressSnapshot } from '@/api/progress';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -24,10 +25,12 @@ import {
 import { isPlanComplete } from '@/features/plan/plan-complete';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/plan-counts';
 import { useDayIndex } from '@/features/plan/use-day-index';
+import { nextScheduledDate } from '@/features/progress/next-review';
 import { useTrainingRoomLinks } from '@/features/shell/use-training-room-links';
-import { WeeklyCard } from '@/features/stats/weekly-card';
+import { WeekFigures } from '@/features/stats/week-figures';
 import { cn } from '@/lib/cn';
 import { longDate } from '@/lib/format-date';
+import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -156,14 +159,26 @@ function PlanOpenCard({
   
   
   const onAccent = counts.planned > 0 && !complete;
+  
+  
+  
+  const themes = blocks.filter((block) => blockCounts(block).planned > 0).length;
+  const scope = [
+    `${counts.planned} ${pluralForm(counts.planned, STR.home.planForms)}`,
+    themes > 0 ? `${themes} ${pluralForm(themes, STR.home.themeForms)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const left = counts.planned - counts.done;
 
   return (
     <Card className={onAccent ? PLAN_PANEL : undefined}>
-      <CardHeader className="flex-row items-start justify-between gap-4">
+      
+      <CardHeader className="flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <CardTitle>{complete ? STR.home.planDoneTitle : STR.home.planTitle}</CardTitle>
           <CardDescription className={onAccent ? PLAN_PANEL_MUTED : undefined}>
-            {complete ? STR.home.planDoneText : STR.home.planText}
+            {complete ? STR.home.planDoneText : counts.planned > 0 ? scope : STR.home.planText}
           </CardDescription>
         </div>
         {complete ? (
@@ -232,7 +247,7 @@ function PlanOpenCard({
               <span className={cn('figure', onAccent ? 'text-accent-ink' : 'text-ink-2')}>
                 {complete
                   ? `${STR.home.labels.solved} ${counts.done} ${STR.home.labels.of} ${counts.planned} ${STR.home.labels.planned}`
-                  : `${counts.done}/${counts.planned} ${STR.home.labels.planned}`}
+                  : `${STR.home.planLeft} ${left} ${pluralForm(left, STR.home.planForms)}`}
               </span>
               {budget ? (
                 <>
@@ -278,51 +293,66 @@ function ReviewCard({
   progress,
 }: {
   progress: {
-    data: { readyCount: number; scheduledCount: number } | undefined;
+    data: ProgressSnapshot | undefined;
     isLoading: boolean;
   };
 }) {
-  
-  
-  const due = (progress.data?.readyCount ?? 0) + (progress.data?.scheduledCount ?? 0);
+  const ready = progress.data?.readyCount ?? 0;
+  const scheduled = progress.data?.scheduledCount ?? 0;
+  const nextDate = nextScheduledDate(progress.data?.learningQueue ?? []);
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>{STR.home.reviewTitle}</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-wrap items-center justify-between gap-4">
+      <CardContent className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         {progress.isLoading ? (
           <LoadingArea />
         ) : (
-          <>
-            <Figure value={due} label={STR.home.labels.due} size="lg" tone="live" />
-            <Link
-              href={ROUTES.review}
-              className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
-            >
-              {STR.home.reviewCta}
-            </Link>
-          </>
+          <div className="flex min-w-0 flex-col gap-2">
+            <Figure
+              value={ready}
+              label={STR.review.filters.READY}
+              size="lg"
+              tone={ready > 0 ? 'live' : 'muted'}
+            />
+            {scheduled > 0 ? (
+              <p className="text-[13px] text-ink-2">
+                {STR.review.filters.SCHEDULED}: <span className="figure text-ink">{scheduled}</span>
+                {nextDate ? (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    {STR.home.reviewUntil} {longDate(nextDate, STR.date.months)}
+                  </>
+                ) : null}
+              </p>
+            ) : ready === 0 ? (
+              <p className="text-sm text-ink-2">{STR.home.reviewEmpty}</p>
+            ) : null}
+          </div>
         )}
+        <Link
+          href={ROUTES.review}
+          className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
+        >
+          {STR.home.reviewCta}
+        </Link>
       </CardContent>
     </Card>
   );
 }
 
 
-function TrainingRoomCard() {
+function TrainingRoomStrip() {
   const links = useTrainingRoomLinks(APP_ROUTES);
   if (links.length === 0) return null;
 
   return (
     
     
-    <Card role="region" aria-label={STR.nav.trainingRoom}>
-      <CardHeader>
-        <CardTitle>{STR.nav.trainingRoom}</CardTitle>
-      </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+    <section aria-label={STR.nav.trainingRoom} className="border-t border-border pt-3">
+      <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
         {links.map((link) => {
           const Icon = link.icon;
           return (
@@ -338,35 +368,35 @@ function TrainingRoomCard() {
             </Link>
           );
         })}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
 
 function ProgressCard({
   progress,
+  userId,
 }: {
   progress: {
-    data:
-      | {
-          trainingRating: number;
-          streak: number;
-          positions30: number;
-          trainingDays30: number;
-          masteredCount: number;
-        }
-      | undefined;
+    data: ProgressSnapshot | undefined;
     isLoading: boolean;
     isError: boolean;
   };
+  userId?: string;
 }) {
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex-row items-start justify-between gap-4">
         <CardTitle>{STR.home.progressTitle}</CardTitle>
+        <Link
+          href={ROUTES.stats}
+          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'shrink-0')}
+        >
+          {STR.weekly.toStats}
+        </Link>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-7">
         {progress.isLoading ? (
           <LoadingArea />
         ) : progress.isError || !progress.data ? (
@@ -374,32 +404,26 @@ function ProgressCard({
             {STR.home.errorLoad}
           </p>
         ) : (
-          <div className="flex flex-col gap-5">
-            <Figure
-              value={Math.round(progress.data.trainingRating)}
-              label={STR.home.labels.trainingRating}
-              size="lg"
-              tone="accent"
-            />
-            <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-border pt-5">
-              <Figure value={progress.data.streak} label={STR.home.labels.days} tone="muted" />
+          <>
+            <div className="flex flex-wrap items-baseline gap-x-8 gap-y-4">
               <Figure
-                value={progress.data.positions30}
-                label={STR.home.labels.positions30}
-                tone="muted"
+                value={Math.round(progress.data.trainingRating)}
+                label={STR.home.labels.trainingRating}
+                size="lg"
+                tone="accent"
               />
+              
               <Figure
-                value={progress.data.trainingDays30}
-                label={STR.home.labels.trainingDays30}
-                tone="muted"
-              />
-              <Figure
-                value={progress.data.masteredCount}
-                label={STR.home.labels.mastered}
-                tone="muted"
+                value={progress.data.streak}
+                label={STR.home.labels.days}
+                size="lg"
+                tone={progress.data.streak > 0 ? 'live' : 'muted'}
               />
             </div>
-          </div>
+            <div className="border-t border-border pt-6">
+              <WeekFigures userId={userId} labels={STR.home.weekLabels} />
+            </div>
+          </>
         )}
       </CardContent>
     </Card>
@@ -441,11 +465,10 @@ export function HomePage() {
   
   const date = longDate(plan.data?.date ? plan.data.date : todayIsoDate(), STR.date.months);
   const budget = budgetLabel(plan.data?.timeBudget);
-  const meta = [date, budget].filter(Boolean).join(' · ');
   return (
     <div className="flex flex-col gap-6">
       
-      <PageHeader title={STR.home.title} meta={meta || undefined} />
+      <PageHeader title={STR.home.title} meta={date} />
 
       {showOnboardingPin ? <OnboardingPin /> : null}
 
@@ -455,10 +478,10 @@ export function HomePage() {
           <PlanCard plan={plan} budget={budget} />
           <ReviewCard progress={progress} />
           
-          <TrainingRoomCard />
-          <WeeklyCard userId={user?.id} />
+          <TrainingRoomStrip />
         </div>
-        <ProgressCard progress={progress} />
+        
+        <ProgressCard progress={progress} userId={user?.id} />
       </div>
     </div>
   );
