@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { fenHref } from '@/features/analysis/constants';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { reviewPositionHref } from '@/features/review/constants';
-import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
+import { DEMO_POSITIONS, DEMO_POSITION_COMMENT, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { ROUTES } from '@/routes';
 import { reviewRowOf, reviewTaskCards } from '@/test/review';
 import { renderApp } from '@/test/render-app';
@@ -163,6 +163,31 @@ describe('Ревью: задача пересмотра', () => {
 
     
     await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));
+  });
+
+  it('после решения показывает материал PGN: комментарий в списке ходов и разметку на доске', async () => {
+    
+    await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
+
+    
+    await screen.findByRole('button', { name: STR.session.hintMove });
+    expect(screen.queryByText(DEMO_POSITION_COMMENT)).not.toBeInTheDocument();
+    expect(document.querySelector('svg path[stroke]')).toBeNull();
+
+    
+    solveFirstPosition();
+    await screen.findByText(STR.session.solvedText);
+
+    
+    const note = (await screen.findByText(DEMO_POSITION_COMMENT)).closest('[data-move-note]');
+    if (!note) throw new Error('Заметка комментария не найдена в списке ходов');
+
+    
+    
+    expect(document.querySelector('svg path[stroke]')).not.toBeNull();
+    expect(
+      document.querySelector('[data-square="g7"] div[style*="radial-gradient"]'),
+    ).not.toBeNull();
   });
 
   it('запускает пересмотр созревших позиций и открывает плеер', async () => {

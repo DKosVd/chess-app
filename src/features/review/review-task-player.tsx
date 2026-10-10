@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { HistoryPanel } from '@/features/board/history-panel';
+import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import type { SolutionLine } from '@/features/board/solution';
+import { lineNotes, type SolutionLine } from '@/features/board/solution';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useAuthStore } from '@/features/auth/auth-store';
@@ -73,8 +74,14 @@ function ReviewTaskBoard({
   
   const flip = useBoardFlip();
   
+  const notes = useMemo(() => (finished ? lineNotes(line) : undefined), [line, finished]);
   
-  const history = usePlayedHistory(line.fen, solver.fen, solver.moveHistory, line.prefix);
+  
+  const history = usePlayedHistory(line.fen, solver.fen, solver.moveHistory, line.prefix, notes);
+  
+  
+  const markupArrowsOfBoard = useMemo(() => markupArrows(history.markup), [history.markup]);
+  const markupStyles = useMemo(() => markupSquareStyles(history.markup), [history.markup]);
 
   const handleDone = () => {
     if (finished && !attempt.isPending && !attempt.isSuccess) {
@@ -92,12 +99,17 @@ function ReviewTaskBoard({
       board={
         <InteractiveBoard
           fen={history.fen}
+          
+          arrows={markupArrowsOfBoard}
           lastMove={history.lastMove}
           
           orientation={orientationForSide(turnOf(line.fen), flip.flipped)}
           
           
-          squareStyles={history.viewing ? undefined : solver.squareStyles}
+          
+          squareStyles={
+            history.viewing ? markupStyles : { ...solver.squareStyles, ...markupStyles }
+          }
           look={look}
           showNotation={prefs.showNotation}
           onPieceDrop={history.viewing ? undefined : solver.makeDrop}
