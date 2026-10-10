@@ -132,9 +132,15 @@ Full»), поэтому качают её только те, кому нужна
   включение изоляции дешёвым.
 - **COOP `same-origin`** убирает `window.opener` для чужого origin: cross-origin
   попапы (OAuth-флоу) придётся делать иначе. У нас таких нет.
-- **Файлы движка с отдельного домена/CDN** требуют
-  `Cross-Origin-Resource-Policy: cross-origin` (или CORS) — иначе COEP их
-  заблокирует.
+- **Файлы движка** требуют `Cross-Origin-Resource-Policy` **даже на своём
+  домене**: под `require-corp` запрос скрипта воркера и `.wasm` проверяется на
+  CORP, и без заголовка браузер рубит его (`net::ERR_BLOCKED_BY_RESPONSE`; в
+  devtools — «NOT-SET Cross-Origin-Embedder-Policy»). Поэтому локация `/engines/`
+  в `deploy/nginx.conf.example` отдаёт `Cross-Origin-Resource-Policy: cross-origin`.
+  Диагноз коварный: `fetch` того же файла из консоли отдаёт 200, а воркер не
+  поднимается и движок молча не стартует.
+- **Файлы движка с отдельного домена/CDN** — по той же причине нужен
+  `Cross-Origin-Resource-Policy: cross-origin` (обычно его ставит сам CDN).
 
 ## Dev
 
