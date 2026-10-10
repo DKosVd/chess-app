@@ -41,7 +41,7 @@ HTTPS), плейсхолдеры в угловых скобках, блоки «
 поддомены на Let's Encrypt. Остальной чек-лист заголовков — `security.md` §2.
 
 **Кеш.** `immutable` — там, где имя файла версионированное (`/assets/`,
-`/fonts/`, `/splash/`, `/stockfish-worker/`, `/engines/`, `*.wasm`); звуки —
+`/fonts/`, `/splash/`, `/engines/`, `*.wasm`); звуки —
 неделя (имена без хеша содержимого); `/sw.js`, `/registerSW.js` и
 `/manifest.webmanifest` — `no-cache`, иначе клиент застрянет на старой версии.
 
@@ -52,7 +52,7 @@ H=https://example.com
 curl -sI $H/ | grep -iE 'cross-origin|strict-transport|referrer-policy|x-frame'
 curl -sI $H/sw.js | grep -i cache-control                 # no-cache
 curl -sI $H/manifest.webmanifest | grep -i content-type   # application/manifest+json
-curl -sI $H/stockfish-worker/stockfish-19-lite.wasm | grep -i content-type  # application/wasm
+curl -sI $H/engines/stockfish-19-lite.wasm | grep -i content-type  # application/wasm
 echo | openssl s_client -connect example.com:443 -servername example.com -showcerts 2>/dev/null | grep -c 'BEGIN CERTIFICATE'  # 2+
 ```
 
@@ -89,22 +89,34 @@ echo | openssl s_client -connect example.com:443 -servername example.com -showce
 
 | Что | Где | В git | В `dist` |
 |---|---|---|---|
-| Lite, однопоточная (`stockfish-19-lite-single.js/.wasm`, 1.7 МБ) | `public/stockfish-worker/` | да | да |
-| Lite, многопоточная (`stockfish-19-lite.js/.wasm`, 1.6 МБ) | `public/stockfish-worker/` | да | да |
+| Lite, однопоточная (`stockfish-19-lite-single.js/.wasm`, 1.7 МБ) | `/engines/` на хостинге | **нет** | **нет** |
+| Lite, многопоточная (`stockfish-19-lite.js/.wasm`, 1.6 МБ) | `/engines/` на хостинге | **нет** | **нет** |
 | Полная, однопоточная (`stockfish-19-single.js/.wasm`, 94.5 МБ) | `/engines/` на хостинге | **нет** | **нет** |
 | Полная, многопоточная (`stockfish-19.js/.wasm`, 94.5 МБ) | `/engines/` на хостинге | **нет** | **нет** |
 
-Полные сборки не кладём ни в репозиторий, ни в артефакт сборки: 189 МБ в каждом
-клоне и в каждой выкладке — слишком дорого. Вместо этого они лежат статикой по
-пути `/engines/`:
+Файлов движка нет ни в репозитории, ни в артефакте сборки: все четыре сборки —
+статика каталога `/engines/` на хостинге, куда их кладут руками один раз. Имена
+файлов менять нельзя: `.wasm` движок ищет рядом с `.js` по тому же имени.
 
 ```bash
-npm run fetch:engines     # скачает полные сборки в public/engines (каталог в .gitignore)
+npm run fetch:engines          # lite (3.4 МБ) — для dev достаточно
+npm run fetch:engines -- full  # полные сборки (189 МБ)
+npm run fetch:engines -- all
 ```
 
-Для локальной проверки этого достаточно: dev-сервер отдаёт `public/` по тем же
-путям, что прод (`/engines/stockfish-19.js`). На хостинге скопируйте файлы в
-каталог из `deploy/nginx.conf.example`.
+Скрипт кладёт файлы в `public/engines/` (каталог в `.gitignore`), и dev-сервер
+отдаёт их по тем же путям, что прод (`/engines/stockfish-19.js`). На хостинге
+положите те же четыре пары в каталог из `deploy/nginx.conf.example`.
+
+**В артефакт движок не попадает ни в каком виде**: сборка вычищает `dist/engines`
+после билда (плагин `strip-non-artifact-files`), а `release.yml` повторяет это
+страховкой. Отсюда следствие: на `npm run preview` движка нет — проверять его в
+`npm run dev` (dev-сервер отдаёт `public/` напрямую) или на живом стенде.
+
+**Лицензия.** Сборки — из релиза
+[nmrugg/stockfish.js v19.0.0](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.0),
+лицензия движка GPLv3 (исходники и патчи — в том же репозитории). Меняя файлы,
+обновите размеры в реестре `src/features/engine/constants.ts`.
 
 **Про трафик.** Полную сборку выбирает сам игрок в настройках разбора («Движок:
 Full»), поэтому качают её только те, кому нужна сила, и по одному разу — дальше

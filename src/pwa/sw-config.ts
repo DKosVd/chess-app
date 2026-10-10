@@ -5,7 +5,6 @@ export const SW_PRECACHE_PATTERNS = ['**/*.{js,css,html,svg,png,ico,webmanifest}
 
 
 export const SW_PRECACHE_IGNORES = [
-  '**/stockfish-worker/**', 
   '**/engines/**', 
   '**/fonts/**', 
   '**/sounds/**', 
@@ -37,8 +36,9 @@ const YEAR = 60 * 60 * 24 * 365;
 
 export const SW_RUNTIME_CACHING: readonly SwCacheRule[] = [
   
+  
   {
-    urlPattern: /^\/stockfish-worker\//,
+    urlPattern: /^\/engines\/stockfish-19-lite/,
     handler: 'CacheFirst',
     options: { cacheName: 'engine-lite', expiration: { maxEntries: 8, maxAgeSeconds: YEAR } },
   },

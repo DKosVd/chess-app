@@ -89,7 +89,7 @@
 | Хук анализа позиции | `features/engine/use-engine-analysis.ts` |
 | Подписи оценок и линий | `features/engine/score-label.ts` |
 | Панель в сессии | `features/engine/engine-analysis-panel.tsx` |
-| Реестр сборок и адреса воркеров | `features/engine/constants.ts`, `public/stockfish-worker/` |
+| Реестр сборок и адреса воркеров | `features/engine/constants.ts`, `/engines/` на хостинге |
 | Выбор сборки, потоки, деградация | `features/engine/engine-build.ts` |
 | Выбор движка игроком (хранится) | `features/engine/engine-choice.ts` |
 | Сборка для UI (подписка на смену) | `features/analysis/use-engine-build.ts` |

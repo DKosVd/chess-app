@@ -9,7 +9,7 @@ import {
   SW_PRECACHE_PATTERNS,
   SW_RUNTIME_CACHING,
 } from './src/pwa/sw-config';
-import { existsSync, unlinkSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 
@@ -53,14 +53,17 @@ export default defineConfig(({ mode }) => {
         
         
         
-        name: 'exclude-msw-worker-from-build',
+        
+        
+        
+        name: 'strip-non-artifact-files',
         closeBundle() {
-          const fileToRemove = fileURLToPath(
-            new URL('./dist/mockServiceWorker.js', import.meta.url),
-          );
-          if (existsSync(fileToRemove)) {
-            unlinkSync(fileToRemove);
-            console.log(`[vite] удалён worker моков из сборки: ${fileToRemove}`);
+          const doomed = ['./dist/mockServiceWorker.js', './dist/engines'];
+          for (const relative of doomed) {
+            const path = fileURLToPath(new URL(relative, import.meta.url));
+            if (!existsSync(path)) continue;
+            rmSync(path, { recursive: true, force: true });
+            console.log(`[vite] не попало в сборку: ${path}`);
           }
         },
       },

@@ -34,7 +34,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
     {
       id: 'lite-single',
       net: 'lite',
-      url: '/stockfish-worker/stockfish-19-lite-single.js',
+      url: '/engines/stockfish-19-lite-single.js',
       sizeMb: 1.7,
       threads: false,
       startTimeoutMs: LITE_START_TIMEOUT_MS,
@@ -46,7 +46,7 @@ export const ENGINE_BUILDS: ReadonlyMap<EngineBuildId, EngineBuild> = new Map<
     {
       id: 'lite-multi',
       net: 'lite',
-      url: '/stockfish-worker/stockfish-19-lite.js',
+      url: '/engines/stockfish-19-lite.js',
       sizeMb: 1.6,
       threads: true,
       startTimeoutMs: LITE_START_TIMEOUT_MS,

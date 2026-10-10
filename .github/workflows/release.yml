@@ -86,6 +86,12 @@ jobs:
           VITE_USE_MOCKS: '0'
         run: npm run build
 
+
+
+
+      - name: Drop engine binaries from dist
+        run: rm -rf dist/engines
+
       - name: Package dist
         env:
           TAG: ${{ steps.version.outputs.tag }}

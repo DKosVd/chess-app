@@ -21,8 +21,8 @@ describe('PWA: precache оболочки', () => {
 
   it('тяжёлый движок в precache не попадает', () => {
     const ignores = SW_PRECACHE_IGNORES.join(' ');
-    expect(ignores).toContain('/engines/'); 
-    expect(ignores).toContain('/stockfish-worker/'); 
+    
+    expect(ignores).toContain('/engines/');
   });
 });
 
@@ -43,7 +43,7 @@ describe('PWA: офлайн-навигации', () => {
 
 describe('PWA: правила выполнения запросов', () => {
   it('lite-движок, шрифты и звуки кэшируются по требованию', () => {
-    expect(ruleFor('/stockfish-worker/stockfish-19-lite.wasm')?.handler).toBe('CacheFirst');
+    expect(ruleFor('/engines/stockfish-19-lite.wasm')?.handler).toBe('CacheFirst');
     expect(ruleFor('/fonts/golos-text.woff2')?.handler).toBe('CacheFirst');
     expect(ruleFor('/sounds/move.aac')?.handler).toBe('CacheFirst');
   });

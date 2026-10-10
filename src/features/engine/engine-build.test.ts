@@ -96,9 +96,7 @@ describe('resolveEngineBuild', () => {
 
   it('в реестре только локальные пути (никаких протоколов и protocol-relative URL)', () => {
     for (const entry of ENGINE_BUILDS.values()) {
-      expect(entry.url.startsWith('/stockfish-worker/') || entry.url.startsWith('/engines/')).toBe(
-        true,
-      );
+      expect(entry.url.startsWith('/engines/')).toBe(true);
     }
   });
 

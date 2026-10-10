@@ -12,7 +12,7 @@ const RELEASE_API = `https://api.github.com/repos/nmrugg/stockfish.js/releases/t
 
 const FLAVORS = {
   full: { dir: 'public/engines', prefix: 'stockfish-19' },
-  lite: { dir: 'public/stockfish-worker', prefix: 'stockfish-19-lite' },
+  lite: { dir: 'public/engines', prefix: 'stockfish-19-lite' },
 };
 
 
@@ -72,7 +72,10 @@ async function download(assets, name, dir) {
 
 async function main() {
   const requested = process.argv.slice(2);
-  const flavors = requested.length > 0 && requested[0] !== 'all' ? requested : Object.keys(FLAVORS);
+  
+  
+  const flavors =
+    requested.length === 0 ? ['lite'] : requested[0] === 'all' ? Object.keys(FLAVORS) : requested;
 
   for (const flavor of flavors) {
     if (!(flavor in FLAVORS)) {
@@ -93,11 +96,7 @@ async function main() {
     }
   }
 
-  if (flavors.includes('full')) {
-    console.log(
-      '\nПолные сборки не попадают в dist: положите их на хостинг в /engines/ (DEPLOY.md).',
-    );
-  }
+  console.log('\nДвижок в сборку не попадает: файлы нужны на хостинге в /engines/ (DEPLOY.md).');
 }
 
 main().catch((error) => {
