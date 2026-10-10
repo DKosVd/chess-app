@@ -31,7 +31,7 @@ describe('Анализ: ссылка на разбор', () => {
     
     expect(await waitForMoves()).toBeInTheDocument();
     expect(currentMove()).toBe('Nf3');
-    expect(document.querySelector('path[marker-end*="g1-f3"]')).not.toBeNull();
+    expect(document.querySelector('[data-arrow="g1-f3"]')).not.toBeNull();
     const layer = document.querySelector<HTMLElement>('[data-square="d4"] > div');
     expect(layer?.getAttribute('style')).toContain('radial-gradient');
   });

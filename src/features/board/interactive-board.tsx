@@ -18,6 +18,12 @@ import {
   notationStylesOf,
 } from './constants';
 import { checkSquareStyle, mergeSquareStyles } from './board-marks';
+import {
+  ARROW_OPACITY,
+  ARROW_SHAFT_WIDTH,
+  arrowShape,
+  type ArrowOrientation,
+} from './arrow-geometry';
 import { lastMoveSquareStyles, targetSquareStyles, type LastMove } from './move-targets';
 import { useBoardAnimation } from './use-board-animation';
 import { useBoardDrawing } from './board-extras-store';
@@ -89,6 +95,50 @@ const BoardSurface = memo(function BoardSurface({ options }: { options: Chessboa
     <ChessboardProvider options={options}>
       <Chessboard />
     </ChessboardProvider>
+  );
+});
+
+
+const ArrowLayer = memo(function ArrowLayer({
+  arrows,
+  orientation,
+}: {
+  arrows?: BoardArrow[] | undefined;
+  orientation: ArrowOrientation;
+}) {
+  const shapes = useMemo(
+    () =>
+      (arrows ?? []).flatMap((arrow) => {
+        const shape = arrowShape(arrow.startSquare, arrow.endSquare, orientation);
+        if (!shape) return [];
+        return [{ id: `${arrow.startSquare}-${arrow.endSquare}`, color: arrow.color, ...shape }];
+      }),
+    [arrows, orientation],
+  );
+
+  if (shapes.length === 0) return null;
+
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+      
+      viewBox="0 0 8 8"
+      aria-hidden="true"
+    >
+      
+      {shapes.map((shape, index) => (
+        <g key={`arrow-${shape.id}-${index}`} data-arrow={shape.id} opacity={ARROW_OPACITY}>
+          <path
+            d={shape.shaft}
+            stroke={shape.color}
+            strokeWidth={ARROW_SHAFT_WIDTH}
+            strokeLinecap="round"
+            fill="none"
+          />
+          <polygon points={shape.head} fill={shape.color} />
+        </g>
+      ))}
+    </svg>
   );
 });
 
@@ -224,7 +274,11 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       
       
-      arrows,
+      
+      
+      
+      
+      arrows: [],
       arrowOptions: ARROW_OPTIONS,
       
       
@@ -271,7 +325,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       showNotation,
       reducedMotion,
       mergedSquareStyles,
-      arrows,
       squareColors,
       
       
@@ -309,8 +362,11 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         
         
         key={animation.positionKey}
+        
+        className="relative"
       >
         <BoardSurface options={options} />
+        <ArrowLayer arrows={arrows} orientation={orientation} />
       </div>
 
       

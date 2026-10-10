@@ -14,8 +14,8 @@ describe('Разметка PGN: стрелки доски', () => {
 
     
     expect(arrows).toEqual([
-      { startSquare: 'd1', endSquare: 'd4', color: '#882020b3' },
-      { startSquare: 'g1', endSquare: 'f3', color: '#15781bb3' },
+      { startSquare: 'd1', endSquare: 'd4', color: '#882020' },
+      { startSquare: 'g1', endSquare: 'f3', color: '#15781b' },
     ]);
   });
 

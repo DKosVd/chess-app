@@ -26,10 +26,12 @@ function withAlpha(hex: string): string {
 
 export function markupArrows(markup: PgnMarkup | undefined): BoardArrow[] {
   if (!markup) return [];
+  
+  
   return markup.arrows.map((arrow) => ({
     startSquare: arrow.from,
     endSquare: arrow.to,
-    color: withAlpha(MARKUP_HEX[arrow.color]),
+    color: MARKUP_HEX[arrow.color],
   }));
 }
 

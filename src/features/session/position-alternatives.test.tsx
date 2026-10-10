@@ -180,7 +180,7 @@ describe('Задачи дня: альтернатива на доске', () => 
     await waitFor(() => expect(hasPiece('e4')).toBe(true));
 
     
-    expect(document.querySelector('path[marker-end]')).toBeNull();
+    expect(document.querySelector('[data-arrow]')).toBeNull();
 
     
     await waitFor(() => expect(hasPiece('e5')).toBe(true));
@@ -189,7 +189,7 @@ describe('Задачи дня: альтернатива на доске', () => 
     await screen.findByText(STR.session.solvedText);
 
     
-    await waitFor(() => expect(document.querySelector('path[marker-end*="d2-d4"]')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('[data-arrow="d2-d4"]')).not.toBeNull());
   });
 
   it('«Анализировать» несёт PGN задачи, показанную позицию и сторону решения', async () => {
@@ -221,7 +221,7 @@ describe('Задачи дня: альтернатива на доске', () => 
     renderBoard(undefined, MARKUP_POSITION);
 
     
-    expect(document.querySelector('path[marker-end*="e2-e4"]')).toBeNull();
+    expect(document.querySelector('[data-arrow="e2-e4"]')).toBeNull();
 
     
     clickSquare('e2');
@@ -235,7 +235,7 @@ describe('Задачи дня: альтернатива на доске', () => 
     await user.click(screen.getByRole('button', { name: 'e4' }));
 
     
-    await waitFor(() => expect(document.querySelector('path[marker-end*="e2-e4"]')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('[data-arrow="e2-e4"]')).not.toBeNull());
 
     
     

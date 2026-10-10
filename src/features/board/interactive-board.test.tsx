@@ -200,27 +200,31 @@ describe('Доска: рисование правой кнопкой', () => {
   });
 });
 
-describe('Доска: стрелки в пропорциях lichess', () => {
-  it('хвост — 10/64 клетки, конец линии не доходит до центра цели на 1/8 клетки', () => {
+describe('Доска: стрелки политики', () => {
+  it('рисуются прямыми своим слоем: линия и треугольник, а не маркер библиотеки', () => {
     
     render(
       <InteractiveBoard
         fen={START_FEN}
-        arrows={[{ startSquare: 'e2', endSquare: 'e4', color: ARROW_COLORS.success }]}
+        arrows={[{ startSquare: 'g1', endSquare: 'f3', color: ARROW_COLORS.success }]}
       />,
     );
 
     
-    
-    
-    const arrow = document.querySelector<SVGPathElement>('svg path[marker-end]');
+    const arrow = document.querySelector('[data-arrow="g1-f3"]');
     expect(arrow).not.toBeNull();
-    expect(Number(arrow?.getAttribute('stroke-width'))).toBeCloseTo((2048 / 8) * (10 / 64), 5);
 
     
-    expect(arrow?.getAttribute('d')).toBe('M1152,1664 L1152,1184');
     
-    expect(arrow?.getAttribute('stroke')).toBe(ARROW_COLORS.success);
+    const shaft = arrow?.querySelector('path');
+    expect(Number(shaft?.getAttribute('stroke-width'))).toBeCloseTo(10 / 64, 5);
+    
+    expect(shaft?.getAttribute('stroke')).toBe(ARROW_COLORS.success);
+
+    
+    
+    expect(arrow?.querySelector('polygon')).not.toBeNull();
+    expect(document.querySelector('svg path[marker-end]')).toBeNull();
   });
 });
 
