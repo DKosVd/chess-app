@@ -6,6 +6,7 @@ import { evalBarLabel } from '@/features/engine/score-label';
 import { whiteWinPercent } from '@/lib/eval-score';
 import { waitForAnalysisPanel } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
+import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 import {
   ANALYSIS_SETTINGS_KEY,
@@ -134,7 +135,7 @@ describe('Анализ: движок', () => {
     const panel = document.querySelector('[data-move-list]');
     expect(panel).not.toBeNull();
     expect(panel).toContainElement(engineToggle());
-    expect(panel).toContainElement(screen.getByText(STR.analysisBoard.movesEmpty));
+    await expectEmptyMoveList();
     expect(screen.queryByText(STR.analysisBoard.movesTitle)).toBeNull();
 
     

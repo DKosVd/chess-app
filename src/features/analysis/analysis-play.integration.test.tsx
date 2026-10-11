@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { currentMove, moveNames, variationCount, waitForMoves } from '@/test/analysis';
 import { hasPiece, pieceCount, playMoveAndWait } from '@/test/board';
+import { expectEmptyMoveList } from '@/test/move-list';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { pgnHref } from './constants';
@@ -23,7 +24,7 @@ describe('Анализ: свободная игра', () => {
   it('ход на доске попадает в список ходов', async () => {
     
     await renderApp('/analysis');
-    await screen.findByText(STR.analysisBoard.movesEmpty);
+    await expectEmptyMoveList();
 
     
     
@@ -67,7 +68,7 @@ describe('Анализ: свободная игра', () => {
   it('играть можно за обе стороны: ход чёрных продолжает линию', async () => {
     
     await renderApp('/analysis');
-    await screen.findByText(STR.analysisBoard.movesEmpty);
+    await expectEmptyMoveList();
     await playMoveAndWait('e2', 'e4');
 
     

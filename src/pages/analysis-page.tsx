@@ -102,7 +102,6 @@ function AnalysisBody({ header }: { header: ReactNode }) {
                 menu,
                 focus: game.focus,
                 title: STR.analysisBoard.movesTitle,
-                empty: STR.analysisBoard.movesEmpty,
               }}
               nav={{
                 canPrev: game.canPrev,

@@ -12,6 +12,7 @@ import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { videoSrcs } from '@/test/video';
+import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 
 
@@ -127,7 +128,7 @@ describe('Сессия: решение позиций', () => {
     expect(await screen.findByText(SECOND_POSITION)).toBeInTheDocument();
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
     
-    expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
+    await expectEmptyMoveList();
   });
 
   it('решённая задача не показывает «Пропущено»: вердикт стоит сверху и закрывает фазу', async () => {
@@ -211,7 +212,7 @@ describe('Сессия: решение позиций', () => {
       expect(hasPiece('g6')).toBe(true);
       expect(hasPiece('h6')).toBe(false);
     });
-    expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
+    await expectEmptyMoveList();
   });
 
   it('подсказки берутся один раз и помечают результат позиции', async () => {

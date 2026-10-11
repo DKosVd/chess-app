@@ -7,6 +7,7 @@ import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { server } from '@/test/setup-tests';
 import { clickSquare } from '@/test/board';
 import { renderApp } from '@/test/render-app';
+import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 import { play } from '@/features/board/chess-utils';
 import { courseLine } from './course-line';
@@ -137,7 +138,7 @@ describe('Каталог: повторение линий курса', () => {
     await user.click(queueRow(LEARNING_LINE_ID));
 
     
-    expect(await screen.findByText(STR.trainer.movesHidden)).toBeInTheDocument();
+    await expectEmptyMoveList();
     expect(screen.queryByText(STR.courseReview.queueTitle)).not.toBeInTheDocument();
 
     
@@ -157,7 +158,7 @@ describe('Каталог: повторение линий курса', () => {
     
     const uci = keyUci(LEARNING_LINE_ID);
     fireEvent.click(queueRow(LEARNING_LINE_ID));
-    await screen.findByText(STR.trainer.movesHidden);
+    await expectEmptyMoveList();
     clickSquare(uci.slice(0, 2));
     clickSquare(uci.slice(2, 4));
     await screen.findByText(STR.trainer.doneTitle);
@@ -189,7 +190,7 @@ describe('Каталог: повторение линий курса', () => {
 
     
     const uci = keyUci(LEARNING_LINE_ID);
-    await screen.findByText(STR.trainer.movesHidden);
+    await expectEmptyMoveList();
     clickSquare(uci.slice(0, 2));
     clickSquare(uci.slice(2, 4));
     await screen.findByText(STR.trainer.doneTitle);
@@ -229,7 +230,7 @@ describe('Каталог: повторение линий курса', () => {
 
     
     fireEvent.click(queueRow(LEARNING_LINE_ID));
-    await screen.findByText(STR.trainer.movesHidden);
+    await expectEmptyMoveList();
     playWrong(LEARNING_LINE_ID);
 
     

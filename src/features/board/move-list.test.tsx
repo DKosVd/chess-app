@@ -286,12 +286,6 @@ describe('Список ходов: раскладка строками', () => {
     expect(screen.queryByRole('button', { name: 'e4' })).not.toBeInTheDocument();
     expect(screen.getByText('e4')).toBeInTheDocument();
   });
-
-  it('пустой список объясняет, с чего начать', () => {
-    render(<MoveList tokens={[]} empty="Ходов пока нет" />);
-
-    expect(screen.getByText('Ходов пока нет')).toBeInTheDocument();
-  });
 });
 
 it('значок качества из PGN стоит вплотную к ходу: «Nf3?!»', () => {
@@ -700,22 +694,24 @@ describe('Список ходов: шапка карточки', () => {
     expect(screen.getByRole('list', { name: STR.gameHistory.title })).toBeInTheDocument();
   });
 
-  it('пустой список с шапкой остаётся коробкой: шапка и текст в ней же', () => {
+  it('пустой список с шапкой остаётся коробкой: шапка в ней, а ходов и текста нет', () => {
     
     renderList([], { header });
 
     
+    
     const panel = document.querySelector('[data-move-list]');
     expect(panel).toContainElement(screen.getByText('движок'));
-    expect(panel).toContainElement(screen.getByText(STR.gameHistory.empty));
+    expect(panel).not.toHaveTextContent(/ход/i);
     expect(screen.queryByRole('list')).toBeNull();
   });
 
-  it('без шапки пустой список — просто текст, без пустой коробки', () => {
+  it('без шапки пустой список не рисуется вовсе: пустой коробке нечего держать', () => {
     
     renderList([]);
 
     
-    expect(screen.getByText(STR.gameHistory.empty).parentElement).toHaveAttribute('data-move-list');
+    const panel = document.querySelector('[data-move-list]');
+    expect(panel).toBeEmptyDOMElement();
   });
 });

@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { currentMove, moveNames, waitForMoves } from '@/test/analysis';
 import { hasPiece, pieceCount } from '@/test/board';
+import { expectEmptyMoveList } from '@/test/move-list';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { fenHref, pgnHref } from './constants';
@@ -44,7 +45,7 @@ describe('Анализ: ссылка на разбор', () => {
     await renderApp(fenHref(fen));
 
     
-    expect(await screen.findByText(STR.analysisBoard.movesEmpty)).toBeInTheDocument();
+    await expectEmptyMoveList();
     expect(pieceCount()).toBe(3);
     expect(window.location.search).toBe('');
   });
@@ -55,7 +56,7 @@ describe('Анализ: ссылка на разбор', () => {
 
     
     
-    expect(await screen.findByText(STR.analysisBoard.movesEmpty)).toBeInTheDocument();
+    await expectEmptyMoveList();
     expect(pieceCount()).toBe(32);
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.analysisBoard.linkBroken);
   });

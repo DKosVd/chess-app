@@ -168,7 +168,6 @@ function MoveTrainerBody({
               currentId: view.currentId,
               onJump: view.onJump,
               title: STR.trainer.movesLabel,
-              empty: STR.trainer.movesHidden,
             }}
             nav={
               view.nav

@@ -281,8 +281,6 @@ export interface MoveListProps {
   header?: ReactNode;
   
   title?: string;
-  
-  empty?: string;
 }
 
 
@@ -495,16 +493,14 @@ export const MoveList = memo(function MoveList({
 
   
   const box = (
-    <div className="flex min-h-[420px] max-h-[420px] min-h-0 flex-col overflow-hidden rounded-md border border-border bg-surface-2">
+    <div className="flex min-h-[420px] max-h-[420px] flex-col overflow-hidden rounded-md border border-border bg-surface-2">
       {header ? (
         
         
         <div className="shrink-0 border-b border-border bg-surface p-2">{header}</div>
       ) : null}
 
-      {rows.length === 0 ? (
-        <></>
-      ) : menu ? (
+      {rows.length === 0 ? null : menu ? (
         
         <ContextMenu open={open} onOpenChange={handleOpenChange}>
           <ContextMenuTrigger asChild>{list}</ContextMenuTrigger>
@@ -555,13 +551,12 @@ export const MoveList = memo(function MoveList({
       title={menu ? STR.gameHistory.moveMenuHint : onJump ? STR.gameHistory.jumpHint : undefined}
       className="flex flex-col"
     >
-      {rows.length === 0 && !header ? (
-        
-        
-        <></>
-      ) : (
-        box
-      )}
+      {rows.length === 0 && !header
+        ? 
+          
+          
+          null
+        : box}
     </div>
   );
 });

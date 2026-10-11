@@ -123,7 +123,6 @@ function ReviewTaskBoard({
               tokens: history.tokens,
               currentId: history.currentId,
               onJump: history.jumpTo,
-              empty: STR.session.historyEmpty,
             }}
             nav={{
               canPrev: history.canPrev,

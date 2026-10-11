@@ -7,6 +7,7 @@ import { clickSquare, hasPiece, pieceCount, playMoveAndWait } from '@/test/board
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
+import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 import { completePuzzle, puzzleCatalog } from '@/mocks/state/puzzles';
 import { formatRatingDelta, puzzleRunHref } from './constants';
@@ -355,7 +356,7 @@ describe('Пазлы: страница прогона', () => {
     clickSquare('g8');
 
     
-    expect(screen.getByText(STR.session.historyEmpty)).toBeInTheDocument();
+    await expectEmptyMoveList();
     expect(hasPiece('h8')).toBe(true);
 
     

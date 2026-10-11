@@ -124,7 +124,6 @@ function GameReviewSession({
                     onJump: view.jumpTo,
                     annotationOf: screen.annotationOf,
                     title: STR.gameReview.movesTitle,
-                    empty: STR.gameReview.movesEmpty,
                   }}
                   nav={{
                     canPrev: view.canPrev,

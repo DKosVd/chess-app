@@ -8,6 +8,7 @@ import { currentMove } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
 import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
+import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 import { courseLine, type CourseLine, type CoursePly } from './course-line';
 import { courseHref, courseLineHref } from './constants';
@@ -210,7 +211,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     
-    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
+    await expectEmptyMoveList();
     expect(screen.queryByText(FIXTURE.keyMove.san)).toBeNull();
     expect(screen.queryByText(FIXTURE.replyMove.san)).toBeNull();
 
@@ -225,7 +226,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     toggleReading();
-    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
+    await expectEmptyMoveList();
 
     
     playUci(FIXTURE.keyMove.uci);
@@ -239,7 +240,6 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     expect(await screen.findByText(FIXTURE.keyMove.san)).toBeInTheDocument();
     expect(screen.getByText(FIXTURE.replyMove.san)).toBeInTheDocument();
-    expect(screen.queryByText(STR.trainer.movesHidden)).toBeNull();
 
     
     toggleReading();
@@ -395,7 +395,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     
     
-    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
+    await expectEmptyMoveList();
     expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
     
     expect(boardSignature()).toBe(startSignature);
@@ -456,7 +456,6 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(window.location.pathname).toBe(courseHref(FIXTURE.page.id));
     await screen.findByRole('heading', { name: FIXTURE.page.title, level: 1 });
     expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
-    expect(screen.queryByText(STR.trainer.movesHidden)).toBeNull();
   });
 });
 
@@ -481,7 +480,7 @@ describe('Каталог: чтение линии курса', () => {
 
     
     await waitFor(() => expect(boardSignature()).toBe(trained));
-    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
+    await expectEmptyMoveList();
   });
 
   it('в чтении линия листается кнопками и клавишами, а тренировка — нет', async () => {
@@ -551,6 +550,6 @@ describe('Каталог: чтение линии курса', () => {
 
     
     expect(screen.queryByText(seed.comment)).toBeNull();
-    expect(screen.getByText(STR.trainer.movesHidden)).toBeInTheDocument();
+    await expectEmptyMoveList();
   });
 });

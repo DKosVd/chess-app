@@ -29,7 +29,6 @@ export function SolutionRevealPanel({
           tokens: viewer.tokens,
           currentId: viewer.currentNodeId,
           onJump: viewer.goToNode,
-          empty: STR.session.historyEmpty,
         }}
         nav={{
           canPrev: viewer.canGoBack,

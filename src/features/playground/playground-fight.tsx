@@ -298,7 +298,6 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
                   tokens: history.tokens,
                   currentId: history.currentId,
                   onJump: history.jumpTo,
-                  empty: STR.gameHistory.empty,
                 }}
                 nav={{
                   canPrev: history.canPrev,

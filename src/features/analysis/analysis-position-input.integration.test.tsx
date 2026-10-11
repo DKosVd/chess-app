@@ -5,6 +5,7 @@ import { currentMove, moveNames } from '@/test/analysis';
 import { pieceCount, playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { ROUTES } from '@/routes';
+import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 import { ANALYSIS_START_FEN } from './constants';
 
@@ -28,7 +29,7 @@ function expandPosition() {
 
 async function openAnalysis() {
   await renderApp('/analysis');
-  await screen.findByText(STR.analysisBoard.movesEmpty);
+  await expectEmptyMoveList();
   expandPosition();
 }
 
@@ -64,7 +65,7 @@ describe('Анализ: ввод FEN', () => {
   it('блок «Позиция» свёрнут по умолчанию и раскрывается по клику', async () => {
     
     await renderApp('/analysis');
-    await screen.findByText(STR.analysisBoard.movesEmpty);
+    await expectEmptyMoveList();
 
     
     const toggle = screen.getByRole('button', { name: STR.analysisBoard.positionTitle });
@@ -129,7 +130,7 @@ describe('Анализ: ввод FEN', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.startPosition }));
 
     
-    expect(await screen.findByText(STR.analysisBoard.movesEmpty)).toBeInTheDocument();
+    await expectEmptyMoveList();
     expect(pieceCount()).toBe(32);
     expect(errorText()).toBeNull();
     expect(screen.getByPlaceholderText(STR.analysisBoard.fenPlaceholder)).toHaveValue(
