@@ -296,7 +296,6 @@ export const MoveList = memo(function MoveList({
   annotationOf,
   header,
   title = STR.gameHistory.title,
-  empty = STR.gameHistory.empty,
 }: MoveListProps) {
   const itemsRef = useRef(new Map<string, HTMLButtonElement>());
   const boxRef = useRef<HTMLDivElement>(null);
@@ -496,7 +495,7 @@ export const MoveList = memo(function MoveList({
 
   
   const box = (
-    <div className="flex max-h-[420px] min-h-0 flex-col overflow-hidden rounded-md border border-border bg-surface-2">
+    <div className="flex min-h-[420px] max-h-[420px] min-h-0 flex-col overflow-hidden rounded-md border border-border bg-surface-2">
       {header ? (
         
         
@@ -504,8 +503,7 @@ export const MoveList = memo(function MoveList({
       ) : null}
 
       {rows.length === 0 ? (
-        
-        <p className="p-2 text-[13px] text-ink-2">{empty}</p>
+        <></>
       ) : menu ? (
         
         <ContextMenu open={open} onOpenChange={handleOpenChange}>
@@ -560,7 +558,7 @@ export const MoveList = memo(function MoveList({
       {rows.length === 0 && !header ? (
         
         
-        <p className="text-[13px] text-ink-2">{empty}</p>
+        <></>
       ) : (
         box
       )}
