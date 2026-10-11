@@ -4,9 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { WeeklyReview } from '@/api/rating';
 import { themeHref } from '@/features/plan/constants';
-import { nextScheduledDate } from '@/features/progress/next-review';
 import { getDailyPlan } from '@/mocks/state/plan';
-import { learningQueueFor } from '@/mocks/state/review';
 import { longDate } from '@/lib/format-date';
 import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
@@ -313,25 +311,16 @@ describe('Главная: план дня', () => {
     expect(container.querySelector('[class*="bg-accent-deep"]')).toBeNull();
   });
 
-  it('очередь повторения названа по состояниям: что решать сейчас и что ждёт срока', async () => {
+  it('карточки очереди на главной нет: состояния называет сам раздел', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    
-    const cta = await screen.findByRole('link', { name: STR.home.reviewCta });
-    const card = cta.closest<HTMLElement>('div.rounded-lg');
-    expect(card).not.toBeNull();
+    await screen.findByText(STR.home.planTitle);
 
     
     
-    expect(
-      await within(card as HTMLElement).findByText(STR.review.badge.READY),
-    ).toBeInTheDocument();
-    expect(card).toHaveTextContent(`${STR.review.badge.SCHEDULED}: 1`);
-    const due = nextScheduledDate(learningQueueFor(PERSONAS.lite.userId));
-    expect(due).not.toBeNull();
-    expect(card).toHaveTextContent(
-      `${STR.home.reviewUntil} ${longDate(String(due), STR.date.months)}`,
-    );
+    
+    expect(screen.queryByRole('link', { name: STR.home.reviewCta })).toBeNull();
+    expect(screen.queryByText(STR.home.reviewUntil)).toBeNull();
   });
 
   it('у FREE плана нет: компактная плашка вместо дня и ни одного запроса', async () => {
@@ -366,22 +355,20 @@ describe('Главная: игры тренинг-рума', () => {
     const block = await screen.findByRole('region', { name: STR.home.moreTraining });
     expect(screen.getByRole('heading', { name: STR.home.moreTraining })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: STR.home.catalogHead })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: new RegExp(STR.nav.catalog) })).toHaveAttribute(
+    
+    expect(within(block).getByRole('link', { name: new RegExp(STR.nav.catalog) })).toHaveAttribute(
       'href',
       ROUTES.catalog,
     );
-    expect(screen.getByRole('link', { name: STR.nav.trainDrills })).toHaveAttribute(
-      'href',
-      ROUTES.trainDrills,
-    );
-    expect(screen.getByRole('link', { name: STR.nav.trainPuzzles })).toHaveAttribute(
-      'href',
-      ROUTES.trainPuzzles,
-    );
-    expect(screen.getByRole('link', { name: STR.nav.challenge })).toHaveAttribute(
-      'href',
-      ROUTES.challenge,
-    );
+    expect(
+      within(block).getByRole('link', { name: new RegExp(STR.nav.trainDrills) }),
+    ).toHaveAttribute('href', ROUTES.trainDrills);
+    expect(
+      within(block).getByRole('link', { name: new RegExp(STR.nav.trainPuzzles) }),
+    ).toHaveAttribute('href', ROUTES.trainPuzzles);
+    expect(
+      within(block).getByRole('link', { name: new RegExp(STR.nav.challenge) }),
+    ).toHaveAttribute('href', ROUTES.challenge);
     
     expect(block.querySelectorAll('a')).toHaveLength(4);
   });
