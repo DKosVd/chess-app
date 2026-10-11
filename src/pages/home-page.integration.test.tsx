@@ -21,9 +21,13 @@ import { ROUTES } from '@/routes';
 
 
 async function metric(label: string): Promise<string> {
-  const block = (await screen.findByText(label)).closest('div');
+  const el = await screen.findByText(label);
+  const block = el.closest('li') ?? el.closest('div');
   if (!block) throw new Error(`Блок метрики «${label}» не найден`);
-  return block.querySelector('span')?.textContent?.trim() ?? '';
+  
+  
+  const value = block.querySelector('.figure') ?? block.querySelector('span');
+  return value?.textContent?.trim() ?? '';
 }
 
 
@@ -320,9 +324,9 @@ describe('Главная: план дня', () => {
     
     
     expect(
-      await within(card as HTMLElement).findByText(STR.review.filters.READY),
+      await within(card as HTMLElement).findByText(STR.review.badge.READY),
     ).toBeInTheDocument();
-    expect(card).toHaveTextContent(`${STR.review.filters.SCHEDULED}: 1`);
+    expect(card).toHaveTextContent(`${STR.review.badge.SCHEDULED}: 1`);
     const due = nextScheduledDate(learningQueueFor(PERSONAS.lite.userId));
     expect(due).not.toBeNull();
     expect(card).toHaveTextContent(
@@ -359,7 +363,13 @@ describe('Главная: игры тренинг-рума', () => {
     await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    const block = await screen.findByRole('region', { name: STR.nav.trainingRoom });
+    const block = await screen.findByRole('region', { name: STR.home.moreTraining });
+    expect(screen.getByRole('heading', { name: STR.home.moreTraining })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: STR.home.catalogHead })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: new RegExp(STR.nav.catalog) })).toHaveAttribute(
+      'href',
+      ROUTES.catalog,
+    );
     expect(screen.getByRole('link', { name: STR.nav.trainDrills })).toHaveAttribute(
       'href',
       ROUTES.trainDrills,
@@ -373,7 +383,7 @@ describe('Главная: игры тренинг-рума', () => {
       ROUTES.challenge,
     );
     
-    expect(block.querySelectorAll('a')).toHaveLength(3);
+    expect(block.querySelectorAll('a')).toHaveLength(4);
   });
 });
 

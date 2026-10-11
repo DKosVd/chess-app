@@ -1,4 +1,4 @@
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, Library } from 'lucide-react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
@@ -12,6 +12,7 @@ import { LoadingArea } from '@/components/ui/loader';
 import { PaidPlaceholder } from '@/features/access/paid-placeholder';
 import { usePaidAction } from '@/features/access/use-paid-action';
 import { useAccess } from '@/features/access/use-access';
+import type { AppNavId } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/onboarding-status';
 import { budgetLabel } from '@/features/plan/budget-label';
@@ -25,7 +26,6 @@ import {
 import { isPlanComplete } from '@/features/plan/plan-complete';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/plan-counts';
 import { useDayIndex } from '@/features/plan/use-day-index';
-import { nextScheduledDate } from '@/features/progress/next-review';
 import { useTrainingRoomLinks } from '@/features/shell/use-training-room-links';
 import { WeekFigures } from '@/features/stats/week-figures';
 import { cn } from '@/lib/cn';
@@ -289,59 +289,7 @@ function PlanCard(props: {
 }
 
 
-function ReviewCard({
-  progress,
-}: {
-  progress: {
-    data: ProgressSnapshot | undefined;
-    isLoading: boolean;
-  };
-}) {
-  const ready = progress.data?.readyCount ?? 0;
-  const scheduled = progress.data?.scheduledCount ?? 0;
-  const nextDate = nextScheduledDate(progress.data?.learningQueue ?? []);
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{STR.home.reviewTitle}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        {progress.isLoading ? (
-          <LoadingArea />
-        ) : (
-          <div className="flex min-w-0 flex-col gap-2">
-            <Figure
-              value={ready}
-              label={STR.review.filters.READY}
-              size="lg"
-              tone={ready > 0 ? 'live' : 'muted'}
-            />
-            {scheduled > 0 ? (
-              <p className="text-[13px] text-ink-2">
-                {STR.review.filters.SCHEDULED}: <span className="figure text-ink">{scheduled}</span>
-                {nextDate ? (
-                  <>
-                    <span aria-hidden="true"> · </span>
-                    {STR.home.reviewUntil} {longDate(nextDate, STR.date.months)}
-                  </>
-                ) : null}
-              </p>
-            ) : ready === 0 ? (
-              <p className="text-sm text-ink-2">{STR.home.reviewEmpty}</p>
-            ) : null}
-          </div>
-        )}
-        <Link
-          href={ROUTES.review}
-          className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
-        >
-          {STR.home.reviewCta}
-        </Link>
-      </CardContent>
-    </Card>
-  );
-}
+const TRAINING_HINTS: Partial<Record<AppNavId, string>> = STR.home.trainingHints;
 
 
 function TrainingRoomStrip() {
@@ -349,26 +297,71 @@ function TrainingRoomStrip() {
   if (links.length === 0) return null;
 
   return (
-    
-    
-    <section aria-label={STR.nav.trainingRoom} className="border-t border-border pt-3">
-      <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+    <section aria-label={STR.home.moreTraining} className="flex flex-col gap-3">
+      <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+        {STR.home.moreTraining}
+      </h2>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {links.map((link) => {
           const Icon = link.icon;
+          
+          
+          const hint = TRAINING_HINTS[link.id];
           return (
             <Link
               key={link.id}
               href={link.href}
               
-              className="flex min-h-11 items-center gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2"
+              className="group flex min-h-20 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3.5 shadow-[var(--shadow-1)] transition-colors hover:border-accent-edge hover:bg-surface-2"
             >
-              <Icon aria-hidden="true" className="size-4 shrink-0 text-accent-text" />
-              <span className="min-w-0 flex-1 truncate">{link.label}</span>
-              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+              
+              <span
+                aria-hidden="true"
+                className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
+              >
+                <Icon className="size-5" />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="flex items-center gap-1.5 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+                  {link.label}
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-accent-text transition-transform group-hover:translate-x-0.5"
+                  />
+                </span>
+                
+                {hint ? <span className="text-[13px] text-ink-3">{hint}</span> : null}
+              </span>
             </Link>
           );
         })}
       </div>
+
+      
+      <h3 className="mt-3 text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+        {STR.home.catalogHead}
+      </h3>
+      <Link
+        href={ROUTES.catalog}
+        className="group flex min-h-24 items-center gap-4 rounded-lg border border-border bg-surface px-4 shadow-[var(--shadow-1)] transition-colors hover:border-accent-edge hover:bg-surface-2"
+      >
+        <span
+          aria-hidden="true"
+          className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
+        >
+          <Library className="size-6" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+            {STR.nav.catalog}
+          </span>
+          <span className="text-[13px] text-ink-3">{STR.home.catalogText}</span>
+        </span>
+        <ChevronRight
+          aria-hidden="true"
+          className="size-5 shrink-0 text-accent-text transition-transform group-hover:translate-x-0.5"
+        />
+      </Link>
     </section>
   );
 }
@@ -476,7 +469,6 @@ export function HomePage() {
         <div className="flex min-w-0 flex-col gap-6">
           
           <PlanCard plan={plan} budget={budget} />
-          <ReviewCard progress={progress} />
           
           <TrainingRoomStrip />
         </div>

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Figure } from '@/components/ui/figure';
+import type { ReactNode } from 'react';
 import { LoadingArea } from '@/components/ui/loader';
 import { useWeeklyReview } from '@/features/stats/use-stats';
 import { cn } from '@/lib/cn';
@@ -45,11 +45,24 @@ export function WeekFigures({
   if (isEmpty) return <p className={cn('text-sm text-ink-2', className)}>{STR.weekly.empty}</p>;
 
   return (
-    <div className={cn('grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4', className)}>
-      <Figure value={data.trainingDays} label={labels.days} />
-      <Figure value={data.positionsAttempted} label={labels.positions} />
-      <Figure value={`${solvedPercent(data)}%`} label={labels.solved} />
-      <Figure value={`${independentPercent(data)}%`} label={labels.independent} />
-    </div>
+    
+    <ul className={cn('flex flex-col gap-2', className)}>
+      <WeekRow label={labels.days} value={data.trainingDays} />
+      <WeekRow label={labels.positions} value={data.positionsAttempted} />
+      <WeekRow label={labels.solved} value={`${solvedPercent(data)}%`} />
+      <WeekRow label={labels.independent} value={`${independentPercent(data)}%`} />
+    </ul>
+  );
+}
+
+
+function WeekRow({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <li className="flex items-baseline justify-between gap-3">
+      <span className="min-w-0 text-[13px] text-ink-2">{label}</span>
+      <span className="figure shrink-0 text-[1.75rem] leading-none font-semibold tracking-[-0.02em] text-ink">
+        {value}
+      </span>
+    </li>
   );
 }
