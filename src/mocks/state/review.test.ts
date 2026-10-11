@@ -34,7 +34,7 @@ function attempt(positionId: string, result: PositionResult): SessionAttempt {
   };
 }
 
-function row(positionId: string, filter: Parameters<typeof listReviews>[1] = 'REVIEW') {
+function row(positionId: string, filter: Parameters<typeof listReviews>[1] = 'ALL') {
   const found = listReviews(LITE, filter).find((item) => item.positionId === positionId);
   if (!found) throw new Error(`Нет строки ${positionId} в фильтре ${filter}`);
   return found;
@@ -67,7 +67,7 @@ describe('Мок SRS: лестница повторения', () => {
     submitReviewAttempt(LITE, attempt(READY_POSITION, 'SOLVED'));
 
     
-    const solved = row(READY_POSITION, 'SCHEDULED');
+    const solved = row(READY_POSITION);
     expect(solved.reviewStatus).toBe('SCHEDULED');
     expect(daysUntil(solved.nextReviewAt)).toBe(7);
     expect(reviewCounts(LITE)).toEqual({ readyCount: 1, scheduledCount: 2 });
@@ -78,7 +78,7 @@ describe('Мок SRS: лестница повторения', () => {
     submitReviewAttempt(LITE, attempt(READY_POSITION, 'SOLVED_AFTER_ERROR'));
 
     
-    expect(daysUntil(row(READY_POSITION, 'SCHEDULED').nextReviewAt)).toBe(2);
+    expect(daysUntil(row(READY_POSITION).nextReviewAt)).toBe(2);
   });
 
   it('провал оставляет позицию созревшей: её решают сейчас', () => {
@@ -92,13 +92,13 @@ describe('Мок SRS: лестница повторения', () => {
 
   it('досрочная попытка пишет историю, но не двигает статус и дату', () => {
     
-    const before = row(WAITING_POSITION, 'SCHEDULED');
+    const before = row(WAITING_POSITION);
 
     
     submitReviewAttempt(LITE, attempt(WAITING_POSITION, 'SOLVED'));
 
     
-    const after = row(WAITING_POSITION, 'SCHEDULED');
+    const after = row(WAITING_POSITION);
     expect(after.timesSeen).toBe(before.timesSeen + 1);
     expect(after.nextReviewAt).toBe(before.nextReviewAt);
     expect(reviewCounts(LITE)).toEqual(SEED_COUNTS);
@@ -113,7 +113,7 @@ describe('Мок SRS: лестница повторения', () => {
     submitReviewAttempt(LITE, attempt(WAITING_POSITION, 'SOLVED'));
 
     
-    expect(daysUntil(row(WAITING_POSITION, 'SCHEDULED').nextReviewAt)).toBe(14);
+    expect(daysUntil(row(WAITING_POSITION).nextReviewAt)).toBe(14);
   });
 
   it('освоенное решение не возвращает в лестницу', () => {
@@ -121,15 +121,15 @@ describe('Мок SRS: лестница повторения', () => {
     submitReviewAttempt(LITE, attempt(MASTERED_POSITION, 'SOLVED'));
 
     
-    const mastered = row(MASTERED_POSITION, 'MASTERED');
+    const mastered = row(MASTERED_POSITION);
     expect(mastered.reviewStatus).toBe('MASTERED');
     expect(mastered.nextReviewAt).toBeNull();
     expect(reviewCounts(LITE)).toEqual(SEED_COUNTS);
   });
 
-  it('избранное вне лестницы видно во «Всех стадиях», но не в очереди', () => {
+  it('избранное вне лестницы видно в журнале и в «Избранном», но не в очереди', () => {
     
-    expect(listReviews(LITE, 'REVIEW').some((i) => i.positionId === OUTSIDE_SRS_POSITION)).toBe(
+    expect(listReviews(LITE, 'READY').some((i) => i.positionId === OUTSIDE_SRS_POSITION)).toBe(
       false,
     );
 
@@ -137,17 +137,21 @@ describe('Мок SRS: лестница повторения', () => {
     toggleFavorite(LITE, OUTSIDE_SRS_POSITION);
 
     
-    expect(row(OUTSIDE_SRS_POSITION, 'REVIEW').reviewStatus).toBeNull();
+    expect(row(OUTSIDE_SRS_POSITION).reviewStatus).toBeNull();
     expect(row(OUTSIDE_SRS_POSITION, 'FAVORITES').savedByUser).toBe(true);
-    expect(listReviews(LITE, 'QUEUE').some((i) => i.positionId === OUTSIDE_SRS_POSITION)).toBe(
+    expect(listReviews(LITE, 'READY').some((i) => i.positionId === OUTSIDE_SRS_POSITION)).toBe(
       false,
     );
     expect(reviewCounts(LITE)).toEqual(SEED_COUNTS);
   });
 
-  it('во «Всех стадиях» лестница, освоенное и избранное — вместе', () => {
+  it('журнал шире очереди: в нём и лестница, и освоенное, и избранное', () => {
     
-    expect(listReviews(LITE, 'REVIEW')).toHaveLength(5);
-    expect(listReviews(LITE, 'QUEUE')).toHaveLength(3);
+    expect(listReviews(LITE, 'READY')).toHaveLength(2);
+    expect(listReviews(LITE, 'ALL').length).toBeGreaterThan(2);
+
+    
+    expect(listReviews(LITE, 'ALL').some((i) => i.positionId === MASTERED_POSITION)).toBe(true);
+    expect(listReviews(LITE, 'READY').some((i) => i.positionId === MASTERED_POSITION)).toBe(false);
   });
 });

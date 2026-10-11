@@ -8,17 +8,7 @@ import type { Session, SessionAttempt } from '@/api/session';
 export type ReviewStatus = 'READY' | 'SCHEDULED' | 'MASTERED';
 
 
-export type ReviewFilter =
-  | 'ALL'
-  | 'READY'
-  | 'SCHEDULED'
-  | 'QUEUE'
-  | 'REVIEW'
-  | 'ERRORS'
-  | 'HISTORY'
-  | 'WITH_HELP'
-  | 'MASTERED'
-  | 'FAVORITES';
+export type ReviewFilter = 'ALL' | 'READY' | 'FAVORITES';
 
 
 export const REVIEW_KINDS = [
@@ -36,7 +26,7 @@ export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 
 export function supportsReviewKind(filter: ReviewFilter): boolean {
-  return filter === 'ALL' || filter === 'HISTORY';
+  return filter === 'ALL';
 }
 
 

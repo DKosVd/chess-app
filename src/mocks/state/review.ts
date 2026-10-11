@@ -240,25 +240,11 @@ function drillLogRows(): ReviewItem[] {
 
 
 function matches(r: ReviewRecord, filter: ReviewFilter): boolean {
-  const status = statusOf(r);
   switch (filter) {
     case 'ALL':
-    case 'HISTORY':
       return true;
-    case 'QUEUE':
-      return status === 'READY' || status === 'SCHEDULED';
     case 'READY':
-      return status === 'READY';
-    case 'SCHEDULED':
-      return status === 'SCHEDULED';
-    case 'REVIEW':
-      return status !== null || r.savedByUser;
-    case 'ERRORS':
-      return r.failures > 0;
-    case 'WITH_HELP':
-      return r.hintsUsed > 0;
-    case 'MASTERED':
-      return status === 'MASTERED';
+      return statusOf(r) === 'READY';
     case 'FAVORITES':
       return r.savedByUser;
   }
@@ -351,7 +337,7 @@ export function listReviews(
   kind: ReviewKind | null = null,
 ): ReviewItem[] {
   const records = recordsFor(userId);
-  const log = filter === 'ALL' || filter === 'HISTORY';
+  const log = filter === 'ALL';
   const positions = DEMO_POSITION_IDS.filter(
     (id) => id in records && matches(records[id], filter),
   ).map((id) => toItem(id, records[id], log));

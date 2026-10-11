@@ -36,16 +36,15 @@ function fenOfPosition(id: string): string {
 describe('Ревью: очередь повторений', () => {
   it('показывает карточку позиции: превью, бейдж и статус', async () => {
     
-    const user = userEvent.setup();
     await renderApp(ROUTES.review);
 
     
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.SCHEDULED }));
-
     
     let card: HTMLElement | undefined;
     await waitFor(() => {
-      const cards = reviewTaskCards();
+      const cards = reviewTaskCards().filter((row) =>
+        row.textContent?.includes(STR.review.badge.SCHEDULED),
+      );
       expect(cards).toHaveLength(1);
       card = cards[0];
     });
@@ -60,19 +59,17 @@ describe('Ревью: очередь повторений', () => {
     expect(card).toHaveAccessibleName(new RegExp(`^${STR.review.openTask}: `));
   });
 
-  it('сокращает список по фильтру очереди и SRS', async () => {
+  it('переключение фильтров сужает список', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
     await screen.findAllByRole('link', { name: new RegExp(STR.review.openTask) });
+    const allCards = reviewTaskCards().length;
 
     
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.WITH_HELP }));
-    await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));
-
-    
-    await user.click(screen.getByRole('button', { name: STR.review.filters.MASTERED }));
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.READY }));
     await waitFor(() => expect(reviewTaskCards()).toHaveLength(2));
+    expect(reviewTaskCards().length).toBeLessThan(allCards);
   });
 
   it('снимает позицию с избранного и убирает её из фильтра «Избранное»', async () => {

@@ -12,18 +12,7 @@ import { NEUTRAL_TONE_CLASS, QUIET_TONE_CLASS, TONE, VERDICT_TONE_CLASS } from '
 import type { ReviewBadge, ReviewChipKey } from './review-badge';
 
 
-export const REVIEW_FILTERS: ReviewFilter[] = [
-  'ALL',
-  'QUEUE',
-  'READY',
-  'SCHEDULED',
-  'ERRORS',
-  'REVIEW',
-  'HISTORY',
-  'WITH_HELP',
-  'MASTERED',
-  'FAVORITES',
-];
+export const REVIEW_FILTERS: ReviewFilter[] = ['ALL', 'READY', 'FAVORITES'];
 
 
 export const REVIEW_DEFAULT_FILTER: ReviewFilter = 'ALL';

@@ -43,16 +43,16 @@ describe('Панель разбора: смена набора записей', 
     expect(result.current.page).toBe(1);
   });
 
-  it('смена фильтра очереди тоже возвращает на первую страницу', () => {
+  it('смена фильтра списка тоже возвращает на первую страницу', () => {
     
     const { result } = renderHook(() => useReviewPanel('user-1'), { wrapper });
     act(() => result.current.setPage(2));
 
     
-    act(() => result.current.setFilter('ERRORS'));
+    act(() => result.current.setFilter('READY'));
 
     
-    expect(result.current.filter).toBe('ERRORS');
+    expect(result.current.filter).toBe('READY');
     expect(result.current.page).toBe(1);
   });
 });

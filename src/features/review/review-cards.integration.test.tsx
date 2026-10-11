@@ -137,7 +137,7 @@ describe('Ревью: карточка позиции', () => {
     );
 
     
-    await userEvent.click(screen.getByRole('button', { name: STR.review.filters.WITH_HELP }));
+    await userEvent.click(screen.getByRole('button', { name: STR.review.filters.READY }));
 
     
     expect(await screen.findByText(STR.review.updating)).toBeInTheDocument();

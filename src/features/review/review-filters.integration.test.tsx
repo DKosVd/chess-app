@@ -16,10 +16,8 @@ describe('Ревью: вид записи в журнале', () => {
   it('выбор вида показывается только там, где его принимает сервер', () => {
     
     expect(supportsReviewKind('ALL')).toBe(true);
-    expect(supportsReviewKind('HISTORY')).toBe(true);
     expect(supportsReviewKind('READY')).toBe(false);
-    expect(supportsReviewKind('ERRORS')).toBe(false);
-    expect(supportsReviewKind('MASTERED')).toBe(false);
+    expect(supportsReviewKind('FAVORITES')).toBe(false);
   });
 
   it('в журнале есть выбор вида, в очереди — нет', async () => {
@@ -33,7 +31,7 @@ describe('Ревью: вид записи в журнале', () => {
     expect(select).toHaveValue('');
 
     
-    await user.click(chip('QUEUE'));
+    await user.click(chip('READY'));
 
     
     await waitFor(() => expect(screen.queryByRole('combobox')).not.toBeInTheDocument());
@@ -78,8 +76,8 @@ describe('Ревью: вид записи в журнале', () => {
   });
 });
 
-describe('Ревью: очереди SRS', () => {
-  it('«Пора решать» показывает только созревшие позиции', async () => {
+describe('Ревью: фильтры списка', () => {
+  it('«К повторению» показывает только созревшие позиции', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
@@ -94,55 +92,25 @@ describe('Ревью: очереди SRS', () => {
     }
   });
 
-  it('«К повторению» — вся лестница: созревшие плюс ждущие срока', async () => {
+  it('«Избранное» берёт отмеченные позиции из любого источника', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
 
     
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.QUEUE }));
+    await user.click(await screen.findByRole('button', { name: STR.review.filters.FAVORITES }));
 
     
-    await waitFor(() => expect(reviewTaskCards()).toHaveLength(3));
+    
+    await waitFor(() => expect(reviewTaskCards()).toHaveLength(2));
+    const text = reviewTaskCards()
+      .map((row) => row.closest('li')?.textContent ?? '')
+      .join(' ');
+    expect(text).toContain(STR.review.badge.SCHEDULED);
+    expect(text).toContain(STR.review.badge.MASTERED);
   });
 
-  it('«Ждёт срока» оставляет только нecозревшие', async () => {
-    
-    const user = userEvent.setup();
-    await renderApp(ROUTES.review);
-
-    
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.SCHEDULED }));
-
-    
-    await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));
-  });
-
-  it('«Все стадии» — лестница плюс вышедшие из неё', async () => {
-    
-    const user = userEvent.setup();
-    await renderApp(ROUTES.review);
-
-    
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.REVIEW }));
-
-    
-    await waitFor(() => expect(reviewTaskCards()).toHaveLength(5));
-  });
-
-  it('«С ошибками» оставляет записи, где ошибка была', async () => {
-    
-    const user = userEvent.setup();
-    await renderApp(ROUTES.review);
-
-    
-    await user.click(await screen.findByRole('button', { name: STR.review.filters.ERRORS }));
-
-    
-    await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));
-  });
-
-  it('«История» ведёт тот же журнал, что «Всё»', async () => {
+  it('журнал шире очереди: в нём есть строки вне плана повторения', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.review);
@@ -150,10 +118,10 @@ describe('Ревью: очереди SRS', () => {
     const allRows = reviewJournalCards().length;
 
     
-    await user.click(chip('HISTORY'));
+    await user.click(chip('READY'));
 
     
-    await waitFor(() => expect(reviewJournalCards()).toHaveLength(allRows));
-    expect(screen.getByRole('combobox', { name: STR.review.kindLabel })).toBeInTheDocument();
+    await waitFor(() => expect(reviewTaskCards()).toHaveLength(2));
+    expect(reviewJournalCards().length).toBeLessThan(allRows);
   });
 });
