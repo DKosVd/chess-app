@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useSearch } from 'wouter';
-import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
+import type { DrillColor, DrillFilter, DrillKind, DrillMode } from '@/api/drills';
 import {
-  DEFAULT_DRILL_MODE,
   IMPLEMENTED_DRILL_MODES,
   canStorm,
   hasDrillFilter,
@@ -10,16 +9,20 @@ import {
   normalizeDrillPlayer,
   normalizeDrillQuery,
   parseDrillFilter,
+  parseDrillMode,
 } from './constants';
 import { useModeSettings } from './drill-settings';
-import { useDrillStats } from './use-drill-stats';
 
 
 export function useDrillSetup(kind: DrillKind) {
-  const [mode, setMode] = useState<DrillMode>(DEFAULT_DRILL_MODE);
   
   
   const search = useSearch();
+  
+  
+  
+  
+  const [mode, setMode] = useState<DrillMode>(() => parseDrillMode(kind, search));
   
   const [initial] = useState(() => parseDrillFilter(search));
   const [query, setQuery] = useState(initial.q ?? '');
@@ -27,7 +30,8 @@ export function useDrillSetup(kind: DrillKind) {
   
   const [playerDraft, setPlayerDraft] = useState(initial.player ?? '');
   const [player, setPlayer] = useState(initial.player ?? '');
-  const stats = useDrillStats()[kind];
+  
+  const [color, setColor] = useState<DrillColor | undefined>(initial.color);
   const settings = useModeSettings(mode);
   const showModes = canStorm(kind) && IMPLEMENTED_DRILL_MODES.length > 1;
 
@@ -36,6 +40,7 @@ export function useDrillSetup(kind: DrillKind) {
     q: normalizeDrillQuery(query),
     eco: normalizeDrillEco(eco),
     player: normalizeDrillPlayer(player),
+    color,
   };
 
   const clearFilter = useCallback(() => {
@@ -43,14 +48,17 @@ export function useDrillSetup(kind: DrillKind) {
     setEco('');
     setPlayerDraft('');
     setPlayer('');
+    
+    setColor(undefined);
   }, []);
 
   return {
     mode,
     setMode,
-    stats,
     settings,
     showModes,
+    color,
+    setColor,
     query,
     setQuery,
     eco,

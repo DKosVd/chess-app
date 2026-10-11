@@ -68,7 +68,7 @@
    хуком состояния из модуля убраны: подтверждать больше нечего.
 9. **Подписи — из локалей.** Тексты живут в `strings.json` (`taskActions` +
    `session.exit`, `review.exit`, `daily.backToTasks`, `puzzles.toPick`,
-   `drills.backToKind`, `challenge.exitLabel`), код берёт их через `STR`; подпись
+   `drills.backToHub`, `challenge.exitLabel`), код берёт их через `STR`; подпись
    выхода приходит из фичи, которой принадлежит экран.
 
 ## Тесты

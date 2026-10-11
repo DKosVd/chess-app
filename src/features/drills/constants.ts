@@ -1,9 +1,11 @@
 import {
+  DRILL_COLOR_PARAM,
   DRILL_ECO_PARAM,
   DRILL_PLAYER_PARAM,
   DRILL_QUERY_PARAM,
   STORM_DRILL_KINDS,
   drillKindPath,
+  type DrillColor,
   type DrillFilter,
   type DrillKind,
   type DrillMode,
@@ -236,7 +238,13 @@ export function normalizeDrillQuery(value: string | null | undefined): string | 
 
 
 export function hasDrillFilter(filter: DrillFilter): boolean {
-  return Boolean(filter.q || filter.eco || filter.player);
+  return Boolean(filter.color || filter.q || filter.eco || filter.player);
+}
+
+
+export function normalizeDrillColor(value: string | null | undefined): DrillColor | undefined {
+  const normalized = value?.trim().toLowerCase();
+  return normalized === 'w' || normalized === 'b' ? normalized : undefined;
 }
 
 
@@ -260,12 +268,14 @@ export function parseDrillFilter(search: string): DrillFilter {
   const q = normalizeDrillQuery(params.get(DRILL_QUERY_PARAM));
   const eco = normalizeDrillEco(params.get(DRILL_ECO_PARAM));
   const player = normalizeDrillPlayer(params.get(DRILL_PLAYER_PARAM));
+  const color = normalizeDrillColor(params.get(DRILL_COLOR_PARAM));
   
   
   return {
     ...(q ? { q } : null),
     ...(eco ? { eco } : null),
     ...(player ? { player } : null),
+    ...(color ? { color } : null),
   };
 }
 
@@ -276,19 +286,35 @@ export function ecoFamilyLabel(eco: string): string {
 
 
 export function drillFilterText(filter: DrillFilter): string {
-  return [filter.q, filter.eco ? ecoFamilyLabel(filter.eco) : undefined, filter.player]
+  return [
+    filter.color ? STR.drills.colorWords[filter.color] : undefined,
+    filter.q,
+    filter.eco ? ecoFamilyLabel(filter.eco) : undefined,
+    filter.player,
+  ]
     .filter(Boolean)
     .join(' · ');
 }
 
 
-export function drillKindHref(kind: DrillKind): string {
-  return ROUTES.drillKind.replace(':kind', drillKindPath(kind));
+export const DRILL_SETUP_PARAM = 'setup';
+
+
+export function drillSetupHref(kind: DrillKind): string {
+  return `${drillRunHref(kind, DEFAULT_DRILL_MODE)}&${DRILL_SETUP_PARAM}=1`;
+}
+
+
+export function hasDrillSetup(search: string): boolean {
+  return new URLSearchParams(search).get(DRILL_SETUP_PARAM) === '1';
 }
 
 
 export function drillRunHref(kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}): string {
   const params = new URLSearchParams({ [DRILL_MODE_QUERY_PARAM]: mode });
+  
+  const color = normalizeDrillColor(filter.color);
+  if (color) params.set(DRILL_COLOR_PARAM, color);
   
   
   const query = normalizeDrillQuery(filter.q);

@@ -3,6 +3,7 @@ import { HTTP_STATUS } from '@/constants';
 import type {
   DrillAttemptBody,
   DrillAttemptResponse,
+  DrillColor,
   DrillFilter,
   DrillItem,
   DrillKind,
@@ -156,6 +157,7 @@ export function nextDrills(
 
 
 function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
+  if (filter.color && drillSide(item) !== filter.color) return false;
   if (filter.eco && item.game?.eco?.toUpperCase() !== filter.eco) return false;
 
   
@@ -176,6 +178,14 @@ function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
     .join(' ')
     .toLowerCase();
   return words.every((word) => haystack.includes(word));
+}
+
+
+function drillSide(item: DrillItem): DrillColor | undefined {
+  if (item.kind === 'GUESS') return (item.startPly ?? 0) % 2 === 0 ? 'w' : 'b';
+  if (item.colorToMove === 'w' || item.colorToMove === 'b') return item.colorToMove;
+  const side = item.fen?.split(' ')[1];
+  return side === 'w' || side === 'b' ? side : undefined;
 }
 
 

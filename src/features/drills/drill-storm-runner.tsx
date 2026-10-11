@@ -11,8 +11,9 @@ import { TaskActions } from '@/features/task-actions/task-actions';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { drillKindHref, STORM_REVIEW_MS, stormTimeLimitSeconds } from './constants';
+import { STORM_REVIEW_MS, stormTimeLimitSeconds } from './constants';
 import { DrillCard } from './drill-card';
 import { DrillHistory } from './drill-history';
 import { DrillLeaderboard } from './drill-leaderboard';
@@ -60,6 +61,7 @@ export function DrillStorm({
   runId,
   header,
   exit,
+  paused = false,
 }: {
   kind: DrillKind;
   items: DrillItem[];
@@ -68,8 +70,10 @@ export function DrillStorm({
   header?: ReactNode;
   
   exit: TaskExit;
+  
+  paused?: boolean;
 }) {
-  const storm = useDrillStorm(items, stormTimeLimitSeconds(kind));
+  const storm = useDrillStorm(items, stormTimeLimitSeconds(kind), paused);
   const attempt = useDrillAttempt(kind);
   const submit = useDrillStormSubmit(kind);
   const { user } = useAuth();
@@ -101,8 +105,8 @@ export function DrillStorm({
   
   const nothingDone = storm.done && storm.entries.length === 0;
   useEffect(() => {
-    if (nothingDone) navigate(drillKindHref(kind));
-  }, [nothingDone, navigate, kind]);
+    if (nothingDone) navigate(ROUTES.trainDrills);
+  }, [nothingDone, navigate]);
 
   if (!storm.done && storm.current) {
     return (

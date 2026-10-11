@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { DRILL_COLOR_PARAM } from '@/api/drills';
 import { recordDrillAttempt } from '@/mocks/state/drills';
 import { PERSONAS } from '@/test/personas';
 import { nestedCards } from '@/test/nested-cards';
@@ -11,7 +12,13 @@ import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import type { EvalCategoryId } from './constants';
 import { EVAL_CATEGORIES } from './constants';
-import { drillKindHref, drillRunHref, IMPLEMENTED_DRILL_KINDS } from './constants';
+import {
+  drillSetupHref,
+  drillRunHref,
+  DRILL_MODE_QUERY_PARAM,
+  DRILL_SETUP_PARAM,
+  IMPLEMENTED_DRILL_KINDS,
+} from './constants';
 
 
 
@@ -270,7 +277,9 @@ describe('Дриллы: спринт', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.drills.finish }));
 
     
-    expect(await screen.findByText(STR.drills.setupTitle)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.drills.title }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(STR.drills.stormFinish)).not.toBeInTheDocument();
   });
 
@@ -290,6 +299,11 @@ describe('Дриллы: спринт', () => {
     await screen.findByText(`${STR.drills.correctShort}: 2`);
 
     playMove('e2', 'e3');
+    await user.click(await screen.findByRole('button', { name: STR.drills.next }));
+
+    
+    
+    playMove('a8', 'a1');
     await user.click(await screen.findByRole('button', { name: STR.drills.next }));
 
     
@@ -323,7 +337,7 @@ describe('Дриллы: хаб', () => {
     
     for (const kind of IMPLEMENTED_DRILL_KINDS) {
       const card = screen.getAllByRole('link', { name: STR.drills.kinds[kind] })[0];
-      expect(card).toHaveAttribute('href', drillKindHref(kind));
+      expect(card).toHaveAttribute('href', drillSetupHref(kind));
       expect(card).toHaveTextContent(STR.drills.kindHints[kind]);
     }
   });
@@ -373,26 +387,12 @@ describe('Дриллы: хаб', () => {
     const grid = screen.getByText(STR.drills.kinds.INTUITION).closest('ul');
     expect(grid?.className).toContain('max-w-5xl');
   });
-
-  it('экран типа пишет точность и «решено X из Y»', async () => {
-    
-    recordDrillAttempt(PERSONAS.lite.userId, INTUITION_FIRST_ID, { correct: true });
-
-    
-    await renderApp(drillKindHref('INTUITION'));
-    await screen.findByText(STR.drills.setupTitle);
-
-    
-    const description = screen.getByText(new RegExp(STR.drills.accuracy));
-    expect(description).toHaveTextContent('100%');
-    expect(description).toHaveTextContent(`${STR.drills.solved} 1 ${STR.drills.ofTotal} 1`);
-  });
 });
 
-describe('Дриллы: экран вида', () => {
-  it('узнаётся по иконке вида и говорит правила зачёта', async () => {
+describe('Дриллы: слой настройки', () => {
+  it('узнаётся по иконке вида и называет суть одной строкой', async () => {
     
-    await renderApp(drillKindHref('INTUITION'));
+    await renderApp(drillSetupHref('INTUITION'));
 
     
     
@@ -404,18 +404,19 @@ describe('Дриллы: экран вида', () => {
     expect(heading.closest('header')?.querySelector('svg')).not.toBeNull();
 
     
-    expect(screen.getByText(STR.drills.kindRules.INTUITION.verdict)).toBeInTheDocument();
-    expect(screen.getByText(STR.drills.aboutTrain, { exact: false })).toBeInTheDocument();
-    expect(screen.getByText(STR.drills.kindRules.INTUITION.train)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.filterTitle)).toBeInTheDocument();
 
     
-    expect(screen.getByText(STR.drills.filterTitle)).toBeInTheDocument();
+    
+    
+    expect(screen.getByRole('button', { name: STR.drills.setupClose })).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.kindRules.INTUITION.verdict)).not.toBeInTheDocument();
   });
 
   it('подпись идёт за выбранным режимом: одна карточка и спринт — разные прогоны', async () => {
     
     const user = userEvent.setup();
-    await renderApp(drillKindHref('INTUITION'));
+    await renderApp(drillSetupHref('INTUITION'));
 
     
     expect(await screen.findByText(STR.drills.modeHints.single)).toBeInTheDocument();
@@ -432,7 +433,7 @@ describe('Дриллы: экран вида', () => {
   it('у вида без таймера спринт описан по карточкам: подпись не обещает лишнего', async () => {
     
     const user = userEvent.setup();
-    await renderApp(drillKindHref('QUIET'));
+    await renderApp(drillSetupHref('QUIET'));
 
     
     await user.click(await screen.findByRole('button', { name: STR.drills.modes.storm }));
@@ -443,7 +444,7 @@ describe('Дриллы: экран вида', () => {
 
   it('у вида без режима нет выбора, зато есть бейдж «из партий мастеров»', async () => {
     
-    await renderApp(drillKindHref('GUESS'));
+    await renderApp(drillSetupHref('GUESS'));
 
     
     expect(
@@ -453,12 +454,69 @@ describe('Дриллы: экран вида', () => {
     expect(screen.queryByRole('group', { name: STR.drills.modeLabel })).not.toBeInTheDocument();
   });
 
-  it('нетронутому виду не показывает нули: попыток ещё нет', async () => {
+  it('сначала условия пула, потом режим: порядок слоя отвечает на «по чему» и «как»', async () => {
     
-    await renderApp(drillKindHref('QUIET'));
+    await renderApp(drillSetupHref('INTUITION'));
 
     
-    expect(await screen.findByText(STR.drills.noAttemptsYet)).toBeInTheDocument();
+    
+    const eco = await screen.findByLabelText(STR.drills.ecoLabel);
+    const mode = screen.getByRole('group', { name: STR.drills.modeLabel });
+    expect(eco.compareDocumentPosition(mode) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    
+    
+    
+    expect(screen.queryByLabelText(STR.drills.filterLabel)).not.toBeInTheDocument();
+  });
+
+  it('выбор в окне применяется по «Начать практику», а не сразу', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('INTUITION'));
+
+    
+    expect(screen.getByRole('button', { name: STR.drills.colors.any })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(window.location.search).not.toContain(DRILL_COLOR_PARAM);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.drills.colors.b }));
+    await user.click(screen.getByRole('button', { name: STR.drills.modes.storm }));
+
+    
+    
+    expect(screen.getByRole('button', { name: STR.drills.colors.b })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(window.location.search).not.toContain(DRILL_COLOR_PARAM);
+    expect(window.location.search).toContain(`${DRILL_MODE_QUERY_PARAM}=single`);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+
+    
+    await waitFor(() => expect(window.location.search).toContain(`${DRILL_COLOR_PARAM}=b`));
+    expect(window.location.search).toContain(`${DRILL_MODE_QUERY_PARAM}=storm`);
+  });
+
+  it('крестик в углу слоя закрывает настройку и снимает признак из адреса', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('INTUITION'));
+    expect(window.location.search).toContain(DRILL_SETUP_PARAM);
+
+    
+    await user.click(await screen.findByRole('button', { name: STR.common.close }));
+
+    
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: STR.drills.start })).not.toBeInTheDocument(),
+    );
+    expect(window.location.search).not.toContain(DRILL_SETUP_PARAM);
   });
 });
 
@@ -491,36 +549,23 @@ describe('Дриллы: фильтр пула', () => {
     expect(screen.getByText(KARPOV)).toBeInTheDocument();
   });
 
-  it('поле фильтра на экране типа доезжает до прогона', async () => {
-    
-    const user = userEvent.setup();
-    await renderApp(drillKindHref('INTUITION'));
-
-    
-    await user.type(await screen.findByLabelText(STR.drills.filterLabel), 'QGD Карпов');
-    await user.click(screen.getByRole('button', { name: STR.drills.start }));
-    await waitForBoard();
-
-    
-    expect(screen.getByText(KARPOV)).toBeInTheDocument();
-  });
-
   it('подсказки ECO берутся с клавиатуры, а Enter не уводит на прогон вместо выбора', async () => {
     
     const user = userEvent.setup();
-    await renderApp(drillKindHref('INTUITION'));
+    await renderApp(drillSetupHref('INTUITION'));
     const field = await screen.findByLabelText(STR.drills.ecoLabel);
 
     
     await user.click(field);
-    await user.keyboard('{Escape}');
+    await user.click(screen.getByLabelText(STR.drills.playerLabel));
 
     
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
 
     
-    await user.tab();
-    await user.tab({ shift: true });
+    
+    
+    await user.click(field);
     expect(await screen.findByRole('listbox')).toBeInTheDocument();
     await user.keyboard('{ArrowDown}{Enter}');
 
@@ -528,21 +573,13 @@ describe('Дриллы: фильтр пула', () => {
     
     expect(field).toHaveValue('A45');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    expect(window.location.pathname).toBe(drillKindHref('INTUITION'));
-  });
-
-  it('фильтр из адреса виден в поле: возврат на экран типа не теряет строку', async () => {
-    
-    await renderApp(`${drillKindHref('INTUITION')}?q=QGD`);
-
-    
-    expect(await screen.findByLabelText(STR.drills.filterLabel)).toHaveValue('QGD');
+    expect(window.location.pathname).toBe(ROUTES.drillRun.replace(':kind', 'intuition'));
   });
 
   it('семья ECO из подсказок доезжает до прогона', async () => {
     
     const user = userEvent.setup();
-    await renderApp(drillKindHref('INTUITION'));
+    await renderApp(drillSetupHref('INTUITION'));
 
     
     await user.click(await screen.findByLabelText(STR.drills.ecoLabel));
@@ -561,9 +598,9 @@ describe('Дриллы: фильтр пула', () => {
     expect(screen.queryByText(/Алехин/)).not.toBeInTheDocument();
   });
 
-  it('семья из адреса видна в поле: возврат на экран типа не теряет код', async () => {
+  it('семья из адреса видна в поле: возврат в слой настройки не теряет код', async () => {
     
-    await renderApp(`${drillKindHref('INTUITION')}?eco=B90`);
+    await renderApp(`${drillSetupHref('INTUITION')}&eco=B90`);
 
     
     expect(await screen.findByLabelText(STR.drills.ecoLabel)).toHaveValue('B90');
@@ -572,7 +609,7 @@ describe('Дриллы: фильтр пула', () => {
   it('точный игрок из подсказок доезжает до прогона', async () => {
     
     const user = userEvent.setup();
-    await renderApp(drillKindHref('INTUITION'));
+    await renderApp(drillSetupHref('INTUITION'));
 
     
     
@@ -596,7 +633,7 @@ describe('Дриллы: фильтр пула', () => {
   it('набранный текст без выбора подсказки фильтром не становится', async () => {
     
     const user = userEvent.setup();
-    await renderApp(drillKindHref('INTUITION'));
+    await renderApp(drillSetupHref('INTUITION'));
 
     
     await user.type(await screen.findByLabelText(STR.drills.playerLabel), 'Карп');
@@ -609,14 +646,41 @@ describe('Дриллы: фильтр пула', () => {
     expect(screen.getByText(/Алехин, Александр/)).toBeInTheDocument();
   });
 
-  it('игрок из адреса виден в поле: возврат на экран типа не теряет имя', async () => {
+  it('игрок из адреса виден в поле: возврат в слой настройки не теряет имя', async () => {
     
     await renderApp(
-      `${drillKindHref('INTUITION')}?player=${encodeURIComponent('Карпов, Анатолий')}`,
+      `${drillSetupHref('INTUITION')}&player=${encodeURIComponent('Карпов, Анатолий')}`,
     );
 
     
     expect(await screen.findByLabelText(STR.drills.playerLabel)).toHaveValue('Карпов, Анатолий');
+  });
+
+  it('сторона сужает пул: «за чёрных» приводит карточку за чёрных', async () => {
+    
+    await renderApp(drillRunHref('INTUITION', 'single', { color: 'b' }));
+    await waitForBoard();
+
+    
+    expect(screen.getByText(STR.drills.filterLabel, { exact: false })).toHaveTextContent(
+      STR.drills.colorWords.b,
+    );
+
+    
+    expect(screen.getByText(STR.board.turnBlack)).toBeInTheDocument();
+    expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
+  });
+
+  it('сторона без карточек названа в пустом пуле, а не «пул пройден»', async () => {
+    
+    await renderApp(drillRunHref('QUIET', 'single', { color: 'b' }));
+
+    
+    
+    expect(
+      await screen.findByText(`${STR.drills.emptyFiltered} «${STR.drills.colorWords.b}»`),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.drills.filterWiden })).toBeInTheDocument();
   });
 
   it('когда под фильтр ничего не подходит — говорим про фильтр, а не «пул пройден»', async () => {

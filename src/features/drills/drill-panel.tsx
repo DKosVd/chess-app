@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import type { DrillKind, DrillKindStats } from '@/api/drills';
 import { STR } from '@/ui/strings';
 import {
-  drillKindHref,
+  drillSetupHref,
   DRILL_KIND_ICONS,
   EDITORIAL_DRILL_KINDS,
   IMPLEMENTED_DRILL_KINDS,
@@ -22,7 +22,7 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
   return (
     <Card className="h-full overflow-hidden transition-colors hover:border-border-strong hover:bg-surface-2">
       <Link
-        href={drillKindHref(kind)}
+        href={drillSetupHref(kind)}
         onClick={resetDrillSettings}
         aria-label={STR.drills.kinds[kind]}
         className="group flex h-full min-w-0 flex-col gap-3 p-4"

@@ -10,6 +10,9 @@ export type DrillKind = 'EVAL' | 'GUESS' | 'QUIET' | 'INTUITION';
 export type DrillMode = 'single' | 'storm';
 
 
+export type DrillColor = 'w' | 'b';
+
+
 export interface DrillFilter {
   
   q?: string;
@@ -17,12 +20,15 @@ export interface DrillFilter {
   eco?: string;
   
   player?: string;
+  
+  color?: DrillColor;
 }
 
 
 export const DRILL_QUERY_PARAM = 'q';
 export const DRILL_ECO_PARAM = 'eco';
 export const DRILL_PLAYER_PARAM = 'player';
+export const DRILL_COLOR_PARAM = 'color';
 
 
 export const DRILL_PLAYER_MIN_QUERY = 2;
@@ -191,6 +197,7 @@ export const drillsApi = {
     if (filter.q) params.set(DRILL_QUERY_PARAM, filter.q);
     if (filter.eco) params.set(DRILL_ECO_PARAM, filter.eco);
     if (filter.player) params.set(DRILL_PLAYER_PARAM, filter.player);
+    if (filter.color) params.set(DRILL_COLOR_PARAM, filter.color);
     return request<DrillNextResponse>(`/drills/${drillKindPath(kind)}/next?${params.toString()}`);
   },
 

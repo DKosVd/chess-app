@@ -4,8 +4,9 @@ import {
   DRILL_FILTER_MAX_LENGTH,
   canStorm,
   drillFilterText,
-  drillKindHref,
+  drillSetupHref,
   drillRunHref,
+  hasDrillFilter,
   normalizeDrillQuery,
   parseDrillFilter,
   parseDrillKind,
@@ -21,7 +22,7 @@ describe('Дриллы: вид в адресе', () => {
   });
 
   it('ссылки экранов несут вид нижним регистром', () => {
-    expect(drillKindHref('INTUITION')).toBe('/drills/intuition');
+    expect(drillSetupHref('INTUITION')).toBe('/drills/intuition/run?drillMode=single&setup=1');
     expect(drillRunHref('INTUITION', 'storm')).toBe('/drills/intuition/run?drillMode=storm');
   });
 
@@ -125,6 +126,29 @@ describe('Дриллы: фильтр пула в адресе', () => {
     expect(drillFilterText({ q: 'Карпов', eco: 'B90' })).toBe('Карпов · Сицилианская: Найдорф');
     expect(drillFilterText({ eco: 'A00' })).toBe('A00');
     expect(drillFilterText({})).toBe('');
+  });
+
+  it('сторона едет сразу за режимом и называется словами первой', () => {
+    
+    const href = drillRunHref('INTUITION', 'storm', { color: 'b' });
+
+    
+    expect(href).toBe('/drills/intuition/run?drillMode=storm&color=b');
+    expect(parseDrillFilter(href.slice(href.indexOf('?')))).toEqual({ color: 'b' });
+
+    
+    
+    expect(parseDrillFilter('?color=WHITE')).toEqual({});
+    expect(parseDrillFilter('?color=чёрные')).toEqual({});
+    expect(parseDrillFilter('?color=W')).toEqual({ color: 'w' });
+
+    
+    
+    expect(drillFilterText({ color: 'b', q: 'Карпов' })).toBe('за чёрных · Карпов');
+    
+    expect(parseDrillFilter('?color=')).toEqual({});
+    expect(hasDrillFilter({})).toBe(false);
+    expect(hasDrillFilter({ color: 'b' })).toBe(true);
   });
 
   it('строка нормализуется: края и двойные пробелы не создают разных ссылок', () => {

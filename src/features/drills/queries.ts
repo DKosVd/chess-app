@@ -19,6 +19,7 @@ export const drillKeys = {
       userId ?? 'anon',
       kind,
       mode,
+      filter.color ?? '',
       filter.q ?? '',
       filter.eco ?? '',
       filter.player ?? '',

@@ -2,12 +2,14 @@ import { http, HttpResponse } from 'msw';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import {
+  DRILL_COLOR_PARAM,
   DRILL_ECO_PARAM,
   DRILL_PLAYER_MIN_QUERY,
   DRILL_PLAYER_PARAM,
   DRILL_QUERY_PARAM,
   STORM_DRILL_KINDS,
   type DrillAttemptBody,
+  type DrillColor,
   type DrillKind,
   type DrillMode,
 } from '@/api/drills';
@@ -89,10 +91,23 @@ export const drillHandlers = [
 
     
     
+    const colorParam = filterValue(searchParams.get(DRILL_COLOR_PARAM));
+    if (colorParam && colorParam !== 'w' && colorParam !== 'b') {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'color must be w or b');
+    }
+    
+    
+    const color: DrillColor | undefined =
+      colorParam === 'w' || colorParam === 'b' ? colorParam : undefined;
+
+    
+    
+    
     const filter = {
       q: filterValue(searchParams.get(DRILL_QUERY_PARAM)),
       eco: filterValue(searchParams.get(DRILL_ECO_PARAM))?.toUpperCase(),
       player: filterValue(searchParams.get(DRILL_PLAYER_PARAM)),
+      color,
     };
 
     const data = nextDrills(userId, kind, mode, filter);

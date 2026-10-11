@@ -63,6 +63,19 @@ const INTUITION_ITEMS: DrillItem[] = [
     topMove: { san: 'e4', evaluation: 0, uci: 'e2e4' },
     evaluation: 0,
   },
+  
+  
+  
+  {
+    id: 'd1000000-0000-4000-8000-000000000004',
+    kind: 'INTUITION',
+    rating: 1500,
+    fen: 'r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1',
+    colorToMove: 'b',
+    topMove: { san: 'Ra1#', evaluation: 100, uci: 'a8a1' },
+    evaluation: 10000,
+    game: GAME_RUY,
+  },
 ];
 
 

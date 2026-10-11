@@ -124,9 +124,6 @@ const CatalogGamePage = lazy(() =>
   import('@/pages/catalog-game-page').then((m) => ({ default: m.CatalogGamePage })),
 );
 const StatsPage = lazy(() => import('@/pages/stats-page').then((m) => ({ default: m.StatsPage })));
-const DrillKindPage = lazy(() =>
-  import('@/pages/drill-kind-page').then((m) => ({ default: m.DrillKindPage })),
-);
 const DrillRunPage = lazy(() =>
   import('@/pages/drill-run-page').then((m) => ({ default: m.DrillRunPage })),
 );
@@ -393,13 +390,6 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     chrome: 'board',
     menu: 'keep',
     title: STR.catalog.tabTitles.game,
-  },
-  {
-    path: ROUTES.drillKind,
-    Component: DrillKindPage,
-    layout: 'auth',
-    feature: 'drills',
-    title: STR.nav.trainDrills,
   },
   {
     path: ROUTES.drillRun,

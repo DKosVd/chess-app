@@ -7,8 +7,9 @@ import { ApiError } from '@/lib/api';
 import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
 import { useAuth } from '@/features/auth/use-auth';
 import type { TaskExit } from '@/features/task-actions/constants';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { GUESS_DRILL_KIND, drillFilterText, drillKindHref, drillRunHref } from './constants';
+import { GUESS_DRILL_KIND, drillFilterText, drillRunHref } from './constants';
 import { DrillGuess } from './drill-guess';
 import { DrillNotice } from './drill-notice';
 import { DrillSingle } from './drill-single-runner';
@@ -21,10 +22,13 @@ function DrillRunnerHeader({
   kind,
   filter,
   withBack = true,
+  onSetup,
 }: {
   kind: DrillKind;
   filter: DrillFilter;
   withBack?: boolean;
+  
+  onSetup?: () => void;
 }) {
   const filterText = drillFilterText(filter);
   return (
@@ -44,11 +48,21 @@ function DrillRunnerHeader({
       </div>
       {withBack ? (
         <Link
-          href={drillKindHref(kind)}
+          href={ROUTES.trainDrills}
           className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
         >
-          {STR.drills.backToKind}
+          {STR.drills.backToHub}
         </Link>
+      ) : null}
+      
+      {onSetup ? (
+        <button
+          type="button"
+          onClick={onSetup}
+          className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
+        >
+          {STR.drills.setupTitle}
+        </button>
       ) : null}
     </div>
   );
@@ -60,12 +74,18 @@ function DrillRunnerBody({
   mode,
   filter,
   header,
+  onSetup,
+  paused = false,
 }: {
   kind: DrillKind;
   mode: DrillMode;
   filter: DrillFilter;
   
   header: ReactNode;
+  
+  onSetup?: () => void;
+  
+  paused?: boolean;
 }) {
   const { user } = useAuth();
   const query = useQuery(drillNextQueryOptions(user?.id, kind, mode, filter));
@@ -79,10 +99,12 @@ function DrillRunnerBody({
   
   const exit = useMemo<TaskExit>(
     () => ({
-      label: STR.drills.backToKind,
-      onExit: () => navigate(drillKindHref(kind)),
+      
+      
+      label: STR.drills.backToHub,
+      onExit: () => navigate(ROUTES.trainDrills),
     }),
-    [kind, navigate],
+    [navigate],
   );
 
   if (query.isPending) return <AreaLoader />;
@@ -128,7 +150,9 @@ function DrillRunnerBody({
   }
 
   
-  const boardHeader = <DrillRunnerHeader kind={kind} filter={filter} withBack={false} />;
+  const boardHeader = (
+    <DrillRunnerHeader kind={kind} filter={filter} withBack={false} onSetup={onSetup} />
+  );
 
   if (kind === GUESS_DRILL_KIND) {
     
@@ -155,6 +179,7 @@ function DrillRunnerBody({
         runId={runId ?? null}
         header={boardHeader}
         exit={exit}
+        paused={paused}
       />
     );
   }
@@ -175,18 +200,26 @@ export function DrillRunner({
   kind,
   mode,
   filter = {},
+  onSetup,
+  paused = false,
 }: {
   kind: DrillKind;
   mode: DrillMode;
   
   filter?: DrillFilter;
+  
+  onSetup?: () => void;
+  
+  paused?: boolean;
 }) {
   return (
     <DrillRunnerBody
       kind={kind}
       mode={mode}
       filter={filter}
-      header={<DrillRunnerHeader kind={kind} filter={filter} />}
+      header={<DrillRunnerHeader kind={kind} filter={filter} onSetup={onSetup} />}
+      onSetup={onSetup}
+      paused={paused}
     />
   );
 }

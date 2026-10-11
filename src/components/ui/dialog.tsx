@@ -27,6 +27,8 @@ export interface DialogContentProps {
   overlay?: 'full' | 'soft';
   
   layer?: 'in-surface' | 'viewport';
+  
+  blur?: boolean;
   className?: string;
   children: React.ReactNode;
 }
@@ -44,6 +46,7 @@ function DialogLayer({
   children,
   overlay = 'full',
   layer = 'in-surface',
+  blur = false,
 }: DialogContentProps) {
   const layerClass = layer === 'viewport' ? 'fixed inset-0 z-50' : 'absolute inset-0 z-10';
 
@@ -57,14 +60,16 @@ function DialogLayer({
             'pointer-events-auto',
             layerClass,
             overlay === 'soft' ? 'bg-overlay-soft' : 'bg-overlay',
+            blur && 'backdrop-blur-md',
           )}
         />
       </DialogPrimitive.Close>
       
       <div
         className={cn(
-          'pointer-events-none grid place-items-center p-2',
+          'pointer-events-none grid place-items-center',
           layer === 'viewport' ? 'fixed inset-0 z-50 overflow-y-auto' : 'absolute inset-0 z-10',
+          'p-2',
         )}
       >
         <DialogPrimitive.Content
@@ -76,7 +81,8 @@ function DialogLayer({
           
           aria-describedby={undefined}
           className={cn(
-            'pointer-events-auto flex max-w-full flex-col items-center gap-3 rounded-xl border border-border-strong bg-surface p-3 shadow-[var(--shadow-2)] sm:p-4',
+            'pointer-events-auto flex max-w-full flex-col items-center gap-3',
+            'rounded-xl border border-border-strong bg-surface p-3 shadow-[var(--shadow-2)] sm:p-4',
             className,
           )}
         >

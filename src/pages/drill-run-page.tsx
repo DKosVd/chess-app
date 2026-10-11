@@ -1,18 +1,31 @@
-import { useMemo } from 'react';
-import { useRoute, useSearch } from 'wouter';
+import { useMemo, useState } from 'react';
+import { useLocation, useRoute, useSearch } from 'wouter';
+import type { DrillFilter, DrillMode } from '@/api/drills';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { parseDrillFilter, parseDrillKind, parseDrillMode } from '@/features/drills/constants';
+import {
+  drillRunHref,
+  hasDrillSetup,
+  parseDrillFilter,
+  parseDrillKind,
+  parseDrillMode,
+} from '@/features/drills/constants';
 import { DrillNotice } from '@/features/drills/drill-notice';
 import { DrillRunner } from '@/features/drills/drill-runner';
+import { DrillSetupDialog } from '@/features/drills/drill-setup-dialog';
 
 
 export function DrillRunPage() {
   const [match, params] = useRoute(ROUTES.drillRun);
   const search = useSearch();
+  const [, navigate] = useLocation();
   const kind = match ? parseDrillKind(params?.kind) : null;
   
   const filter = useMemo(() => parseDrillFilter(search), [search]);
+  const mode = useMemo(() => (kind ? parseDrillMode(kind, search) : 'single'), [kind, search]);
+  
+  
+  const [setupOpen, setSetupOpen] = useState(() => hasDrillSetup(search));
 
   if (!match) return null;
   if (!kind) {
@@ -23,5 +36,35 @@ export function DrillRunPage() {
     );
   }
 
-  return <DrillRunner kind={kind} mode={parseDrillMode(kind, search)} filter={filter} />;
+  
+  const runHref = (nextMode: DrillMode = mode, nextFilter: DrillFilter = filter) =>
+    drillRunHref(kind, nextMode, nextFilter);
+
+  return (
+    <>
+      
+      <div inert={setupOpen || undefined}>
+        <DrillRunner
+          kind={kind}
+          mode={mode}
+          filter={filter}
+          paused={setupOpen}
+          onSetup={() => setSetupOpen(true)}
+        />
+      </div>
+      <DrillSetupDialog
+        kind={kind}
+        open={setupOpen}
+        onOpenChange={(open) => {
+          setSetupOpen(open);
+          
+          if (!open) navigate(runHref(), { replace: true });
+        }}
+        onStart={(href) => {
+          setSetupOpen(false);
+          navigate(href, { replace: true });
+        }}
+      />
+    </>
+  );
 }

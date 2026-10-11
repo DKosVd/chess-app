@@ -53,9 +53,25 @@ export interface DrillStormRun {
 export function useDrillStorm(
   items: DrillItem[],
   timeLimitSeconds: number | null = null,
+  
+  paused = false,
 ): DrillStormRun {
   const total = items.length;
   const startedAtRef = useRef(Date.now());
+  const pausedAtRef = useRef<number | null>(paused ? Date.now() : null);
+  
+  
+  
+  useEffect(() => {
+    if (paused) {
+      pausedAtRef.current = Date.now();
+      return;
+    }
+    if (pausedAtRef.current !== null) {
+      startedAtRef.current += Date.now() - pausedAtRef.current;
+      pausedAtRef.current = null;
+    }
+  }, [paused]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<DrillStormPhase>(total > 0 ? 'solving' : 'finished');
   const [correct, setCorrect] = useState(0);
@@ -147,14 +163,14 @@ export function useDrillStorm(
   
   
   useEffect(() => {
-    if (timeLimitSeconds === null || finishedAt !== null) return;
+    if (timeLimitSeconds === null || finishedAt !== null || paused) return;
     const deadline = startedAtRef.current + timeLimitSeconds * 1000;
     const id = window.setInterval(() => {
       if (Date.now() < deadline) return;
       stop(true);
     }, 500);
     return () => window.clearInterval(id);
-  }, [stop, finishedAt, timeLimitSeconds]);
+  }, [stop, finishedAt, timeLimitSeconds, paused]);
 
   return {
     current: items[index] ?? null,
