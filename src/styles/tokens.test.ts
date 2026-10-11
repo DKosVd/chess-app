@@ -7,7 +7,10 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(fileURLToPath(new URL('./tokens.css', import.meta.url)), 'utf8');
 
 
-function tokensOf(selector: string): Record<string, string> {
+type Tokens = Record<string, string>;
+
+
+function tokensOf(selector: string): Tokens {
   const start = css.indexOf(selector);
   if (start < 0) throw new Error(`В tokens.css нет блока ${selector}`);
 
@@ -188,10 +191,13 @@ describe('Токены: паритет тем', () => {
   });
 });
 
-describe.each([
+
+const THEMES: readonly (readonly [string, Tokens])[] = [
   ['тёмная', dark],
   ['светлая', light],
-] as const)('Токены: контраст AA (%s тема)', (_name, theme) => {
+];
+
+describe.each(THEMES)('Токены: контраст AA (%s тема)', (_name, theme) => {
   it('чернила читаются на каждом слое', () => {
     
     for (const layer of LAYERS) {
