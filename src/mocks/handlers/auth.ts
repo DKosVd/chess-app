@@ -37,11 +37,21 @@ export function setActiveMockUser(userId: string | null): void {
 }
 
 
+let defaultSessionUserId: string | null = null;
+let defaultSessionMuted = false;
+
+export function setDefaultMockSession(userId: string | null): void {
+  defaultSessionUserId = userId;
+  defaultSessionMuted = false;
+}
+
+
 export function resetAuthState(): void {
   registeredUsers.length = 0;
   tierOverrideByUser.clear();
   boardSettingsByUser.clear();
   setActiveSession(null);
+  defaultSessionMuted = false;
 }
 
 function defaultBoardSettings(): BoardSettingsDto {
@@ -115,7 +125,10 @@ export function userIdFromBearer(request: Request): string | null {
   if (activeUserId) return activeUserId;
   const auth = request.headers.get('authorization') ?? '';
   const match = /^Bearer access\.([0-9a-fA-F-]+)$/.exec(auth.trim());
-  return match ? match[1] : null;
+  if (match) return match[1];
+  
+  if (defaultSessionUserId && !defaultSessionMuted) return defaultSessionUserId;
+  return null;
 }
 
 function sessionCookie(userId: string): string {
@@ -201,6 +214,9 @@ export const authHandlers = [
 
   http.post('/api/v1/auth/logout', () => {
     setActiveSession(null);
+    
+    
+    defaultSessionMuted = true;
     return new HttpResponse(null, {
       status: 204,
       headers: { 'Set-Cookie': clearSessionCookie() },
