@@ -5,8 +5,20 @@ import { PieceSvg } from './frame';
 
 
 const VOLUME_COLORS = {
-  white: { light: '#ffffff', mid: '#e3ded4', dark: '#b3ada1', stroke: '#16181c' },
-  black: { light: '#5b606a', mid: '#26292f', dark: '#0b0d10', stroke: '#e8e6e0' },
+  white: {
+    fill: '#e1e5ea',
+    stroke: '#7d838c',
+    body: ['#ffffff', '#eef1f4', '#c7ccd2', '#868d96'],
+    top: ['#ffffff', '#fbfcfd', '#eef1f4', '#d7dce2'],
+    outline: 'rgba(26, 29, 34, 0.26)',
+  },
+  black: {
+    fill: '#3b4048',
+    stroke: '#ccd1d8',
+    body: ['#a2a8b2', '#636973', '#2c3138', '#0a0c10'],
+    top: ['#b9bfc9', '#8b919b', '#565d67', '#2f353d'],
+    outline: 'rgba(236, 239, 243, 0.30)',
+  },
 } as const;
 
 
@@ -15,9 +27,9 @@ type VolumeColor = keyof typeof VOLUME_COLORS;
 
 function volumeProps(color: VolumeColor): JSX.IntrinsicElements['g'] {
   return {
-    fill: VOLUME_COLORS[color].mid,
+    fill: VOLUME_COLORS[color].fill,
     stroke: VOLUME_COLORS[color].stroke,
-    strokeWidth: 1.4,
+    strokeWidth: 0.8,
     strokeLinejoin: 'round',
     strokeLinecap: 'round',
   };
@@ -28,35 +40,80 @@ function VolumeDefs({ id, color }: { id: string; color: VolumeColor }): JSX.Elem
   const c = VOLUME_COLORS[color];
   return (
     <defs>
+      
       <linearGradient
         id={`${id}-body`}
         gradientUnits="userSpaceOnUse"
-        x1="22.5"
+        x1="9"
         y1="3"
-        x2="22.5"
+        x2="37"
+        y2="41"
+      >
+        <stop offset="0" stopColor={c.body[0]} />
+        <stop offset="0.34" stopColor={c.body[1]} />
+        <stop offset="0.72" stopColor={c.body[2]} />
+        <stop offset="1" stopColor={c.body[3]} />
+      </linearGradient>
+      
+      <linearGradient
+        id={`${id}-top`}
+        gradientUnits="userSpaceOnUse"
+        x1="14"
+        y1="3"
+        x2="30"
         y2="40"
       >
-        <stop offset="0" stopColor={c.light} />
-        <stop offset="0.5" stopColor={c.mid} />
-        <stop offset="1" stopColor={c.dark} />
+        <stop offset="0" stopColor={c.top[0]} />
+        <stop offset="0.4" stopColor={c.top[1]} />
+        <stop offset="0.78" stopColor={c.top[2]} />
+        <stop offset="1" stopColor={c.top[3]} />
       </linearGradient>
+      <radialGradient id={`${id}-spec`} cx="0.4" cy="0.32" r="0.5">
+        <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
+        <stop offset="0.55" stopColor="#ffffff" stopOpacity="0.26" />
+        <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id={`${id}-shadow`} cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#000000" stopOpacity="0.42" />
+        <stop offset="0.6" stopColor="#000000" stopOpacity="0.16" />
+        <stop offset="1" stopColor="#000000" stopOpacity="0" />
+      </radialGradient>
     </defs>
   );
 }
 
 
-function GroundShadow(): JSX.Element {
+function Frustum({
+  cx,
+  yTop,
+  yBottom,
+  rxTop,
+  rxBottom,
+  ry,
+  id,
+}: {
+  cx: number;
+  yTop: number;
+  yBottom: number;
+  rxTop: number;
+  rxBottom: number;
+  ry: number;
+  id: string;
+}): JSX.Element {
   return (
-    <ellipse
-      cx={22.5}
-      cy={37.8}
-      rx={14.6}
-      ry={3.1}
-      fill="#000000"
-      fillOpacity={0.24}
-      stroke="none"
-    />
+    <>
+      <ellipse cx={cx} cy={yBottom} rx={rxBottom} ry={ry} />
+      <path
+        d={`M${cx - rxTop} ${yTop}L${cx - rxBottom} ${yBottom}L${cx + rxBottom} ${yBottom}L${cx + rxTop} ${yTop}Z`}
+      />
+      <ellipse cx={cx} cy={yTop} rx={rxTop} ry={ry} fill={`url(#${id}-top)`} />
+    </>
   );
+}
+
+
+function Spec({ id, x, y, rx, ry }: { id: string; x: number; y: number; rx: number; ry: number }) {
+  return <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={`url(#${id}-spec)`} stroke="none" />;
 }
 
 
@@ -69,12 +126,15 @@ function VolumePiece({
   color: VolumeColor;
   children: JSX.Element[];
 }): JSX.Element {
+  const c = VOLUME_COLORS[color];
   return (
     <PieceSvg setId="volume">
       <VolumeDefs id={id} color={color} />
       <g {...volumeProps(color)}>
-        <GroundShadow />
-        <g fill={`url(#${id}-body)`}>{children}</g>
+        <ellipse cx={21.8} cy={38.4} rx={15.2} ry={4.2} fill={`url(#${id}-shadow)`} stroke="none" />
+        <g fill={`url(#${id}-body)`} stroke={c.outline} strokeWidth={0.6}>
+          {children}
+        </g>
       </g>
     </PieceSvg>
   );
@@ -82,68 +142,95 @@ function VolumePiece({
 
 
 function Pawn({ color }: { color: VolumeColor }): JSX.Element {
+  const id = `volume-${color}-P`;
   return (
-    <VolumePiece id={`volume-${color}-P`} color={color}>
-      <circle cx={22.5} cy={15} r={5.2} />
-      <path d="M17.2 31.6c0-4.6 2-8 5.3-11 3.3 3 5.3 6.4 5.3 11z" />
-      <rect x={10.5} y={31.5} width={24} height={7.5} rx={2.6} />
+    <VolumePiece id={id} color={color}>
+      <Frustum id={id} cx={22.5} yTop={32.8} yBottom={36.6} rxTop={11.2} rxBottom={12.2} ry={4.2} />
+      <Frustum id={id} cx={22.5} yTop={23.2} yBottom={32.8} rxTop={4.6} rxBottom={9.2} ry={3} />
+      <Frustum id={id} cx={22.5} yTop={21.4} yBottom={23.2} rxTop={6.8} rxBottom={6.8} ry={2.4} />
+      <circle cx={22.5} cy={14.6} r={5.9} />
+      <Spec id={id} x={19.8} y={12} rx={2.6} ry={2} />
+      <Spec id={id} x={19.4} y={26.6} rx={1.2} ry={3.2} />
     </VolumePiece>
   );
 }
 
 
 function Rook({ color }: { color: VolumeColor }): JSX.Element {
+  const id = `volume-${color}-R`;
   return (
-    <VolumePiece id={`volume-${color}-R`} color={color}>
-      <path d="M10.8 11.5h5.6v6h3.4v-6h5.4v6h3.4v-6h5.6v9H10.8z" />
-      <path d="M14.4 20.5h16.2l1.6 8.1H12.8z" />
-      <rect x={13.6} y={28.6} width={17.8} height={3.2} rx={1.2} />
-      <rect x={10.5} y={31.5} width={24} height={7.5} rx={2.6} />
+    <VolumePiece id={id} color={color}>
+      <Frustum id={id} cx={22.5} yTop={32.8} yBottom={36.6} rxTop={11.2} rxBottom={12.2} ry={4.2} />
+      <Frustum id={id} cx={22.5} yTop={21} yBottom={32.8} rxTop={7.4} rxBottom={9} ry={3} />
+      <Frustum id={id} cx={22.5} yTop={18.8} yBottom={21} rxTop={9} rxBottom={9} ry={2.6} />
+      <Frustum id={id} cx={16.6} yTop={13.6} yBottom={19} rxTop={2.6} rxBottom={2.6} ry={1.1} />
+      <Frustum id={id} cx={22.5} yTop={13.6} yBottom={19} rxTop={2.6} rxBottom={2.6} ry={1.1} />
+      <Frustum id={id} cx={28.4} yTop={13.6} yBottom={19} rxTop={2.6} rxBottom={2.6} ry={1.1} />
+      <Spec id={id} x={19.4} y={25.4} rx={1.3} ry={3.2} />
     </VolumePiece>
   );
 }
 
 
 function Bishop({ color }: { color: VolumeColor }): JSX.Element {
+  const id = `volume-${color}-B`;
   return (
-    <VolumePiece id={`volume-${color}-B`} color={color}>
-      <circle cx={22.5} cy={10.4} r={2.4} />
-      <path d="M22.5 13.2c4.3 3.7 6.8 8.8 7 13.9.1 1.5-1 2.4-2.6 2.4h-8.8c-1.6 0-2.7-.9-2.6-2.4.2-5.1 2.7-10.2 7-13.9z" />
-      <rect x={14.6} y={29.4} width={15.8} height={3.2} rx={1.2} />
-      <rect x={10.5} y={31.5} width={24} height={7.5} rx={2.6} />
+    <VolumePiece id={id} color={color}>
+      <Frustum id={id} cx={22.5} yTop={32.8} yBottom={36.6} rxTop={11.2} rxBottom={12.2} ry={4.2} />
+      <Frustum id={id} cx={22.5} yTop={23} yBottom={32.8} rxTop={4.2} rxBottom={9.2} ry={3} />
+      <Frustum id={id} cx={22.5} yTop={21.2} yBottom={23} rxTop={7.4} rxBottom={7.4} ry={2.4} />
+      <path d="M17.4 21.2c0-4.6 2.3-8.6 5.1-11.8 2.8 3.2 5.1 7.2 5.1 11.8z" />
+      <circle cx={22.5} cy={8.8} r={2.4} />
+      <Spec id={id} x={19.4} y={16.8} rx={2.4} ry={3.4} />
+      <Spec id={id} x={21.4} y={7.8} rx={1.2} ry={1} />
     </VolumePiece>
   );
 }
 
 
 function Queen({ color }: { color: VolumeColor }): JSX.Element {
+  const id = `volume-${color}-Q`;
   return (
-    <VolumePiece id={`volume-${color}-Q`} color={color}>
-      <path d="M12 12.6 17 16.8 19.4 11.8l3.1 4.8 3.1-4.8 2.4 5 5-4.2-3.4 14.2H15.4z" />
-      <rect x={14.2} y={27.2} width={16.6} height={3.2} rx={1.2} />
-      <rect x={10.5} y={31.5} width={24} height={7.5} rx={2.6} />
+    <VolumePiece id={id} color={color}>
+      <Frustum id={id} cx={22.5} yTop={32.8} yBottom={36.6} rxTop={11.2} rxBottom={12.2} ry={4.2} />
+      <Frustum id={id} cx={22.5} yTop={23} yBottom={32.8} rxTop={4.8} rxBottom={9.2} ry={3} />
+      <Frustum id={id} cx={22.5} yTop={21.2} yBottom={23} rxTop={7.8} rxBottom={7.8} ry={2.4} />
+      <Frustum id={id} cx={22.5} yTop={17.6} yBottom={21.2} rxTop={8.6} rxBottom={7.4} ry={2.6} />
+      <circle cx={14.6} cy={15.8} r={2.1} />
+      <circle cx={22.5} cy={14.6} r={2.1} />
+      <circle cx={30.4} cy={15.8} r={2.1} />
+      <Spec id={id} x={19} y={19.4} rx={2.2} ry={2.6} />
+      <Spec id={id} x={21.4} y={13.4} rx={1.2} ry={1.1} />
     </VolumePiece>
   );
 }
 
 
 function King({ color }: { color: VolumeColor }): JSX.Element {
+  const id = `volume-${color}-K`;
   return (
-    <VolumePiece id={`volume-${color}-K`} color={color}>
-      <path d="M22.5 4.6v9.4M18.4 7.8h8.2" />
-      <path d="M12.6 27.4c0-6.6 4-11.4 9.9-11.4s9.9 4.8 9.9 11.4z" />
-      <rect x={13.2} y={27.2} width={18.6} height={3.2} rx={1.2} />
-      <rect x={10.5} y={31.5} width={24} height={7.5} rx={2.6} />
+    <VolumePiece id={id} color={color}>
+      <Frustum id={id} cx={22.5} yTop={32.8} yBottom={36.6} rxTop={11.2} rxBottom={12.2} ry={4.2} />
+      <Frustum id={id} cx={22.5} yTop={23} yBottom={32.8} rxTop={4.8} rxBottom={9.2} ry={3} />
+      <Frustum id={id} cx={22.5} yTop={21.2} yBottom={23} rxTop={8.2} rxBottom={8.2} ry={2.4} />
+      <path d="M14.2 21.2c0-5.4 3.7-9.6 8.3-9.6s8.3 4.2 8.3 9.6z" />
+      <path d="M22.5 4.4v10M18.4 7.8h8.2" fill="none" />
+      <Spec id={id} x={19} y={17.4} rx={2.6} ry={3.4} />
     </VolumePiece>
   );
 }
 
 
 function Knight({ color }: { color: VolumeColor }): JSX.Element {
+  const id = `volume-${color}-N`;
   return (
-    <VolumePiece id={`volume-${color}-N`} color={color}>
-      <path d="M15.2 31.6 13.6 23.2 16.4 21.6 12.6 20.6 12.6 16.8 16.8 16.8 19 14 21.2 10.8 23 15.4 29.6 31.6Z" />
-      <rect x={10.5} y={31.5} width={24} height={7.5} rx={2.6} />
+    <VolumePiece id={id} color={color}>
+      <Frustum id={id} cx={22.5} yTop={32.8} yBottom={36.6} rxTop={11.2} rxBottom={12.2} ry={4.2} />
+      <Frustum id={id} cx={24.4} yTop={23.4} yBottom={32.8} rxTop={5} rxBottom={9} ry={3} />
+      <path d="M14.6 23.6c-1.4-4-1.6-8 .2-11 1.6-2.8 3.4-4.6 5.4-5.4l1.2-3.4 1.8 3.6c2.6 1.6 4.6 4.2 5.8 7.4 1 2.8 1.4 5.8 1.2 8.8z" />
+      <ellipse cx={21.6} cy={12.8} rx={5.4} ry={2.2} fill={`url(#${id}-top)`} />
+      <Spec id={id} x={18.6} y={17.4} rx={2.4} ry={3.4} />
+      <Spec id={id} x={20.4} y={10.8} rx={1.8} ry={1.2} />
     </VolumePiece>
   );
 }
