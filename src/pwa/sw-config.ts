@@ -8,6 +8,7 @@ export const SW_PRECACHE_IGNORES = [
   '**/engines/**', 
   '**/fonts/**', 
   '**/sounds/**', 
+  '**/pieces/**', 
   '**/splash/**', 
   '**/mockServiceWorker.js', 
 ] as const;
@@ -44,7 +45,7 @@ export const SW_RUNTIME_CACHING: readonly SwCacheRule[] = [
   },
   
   {
-    urlPattern: /\/(?:fonts|sounds)\//,
+    urlPattern: /\/(?:fonts|sounds|pieces)\//,
     handler: 'CacheFirst',
     options: { cacheName: 'static-assets', expiration: { maxEntries: 64, maxAgeSeconds: YEAR } },
   },

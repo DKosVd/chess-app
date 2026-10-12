@@ -87,6 +87,18 @@ describe('Наборы фигур: состав', () => {
     expect(piecePreviewOf('classic')).not.toBe(MINIMAL_PIECES);
     expect(piecePreviewOf('minimal')).toBe(MINIMAL_PIECES);
   });
+
+  it('набор «Объёмные» рисует картинку из /pieces/volume, вектор — запасной вариант', () => {
+    
+    const view = render(<>{VOLUME_PIECES.wK?.()}</>);
+
+    
+    const image = view.container.querySelector('image');
+    expect(image?.getAttribute('href')).toBe('/pieces/volume/wK.png');
+    
+    expect(view.container.querySelector('svg[data-piece-set="volume"] g')).not.toBeNull();
+    view.unmount();
+  });
 });
 
 describe('Наши наборы: отрисовка', () => {

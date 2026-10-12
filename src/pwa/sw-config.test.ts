@@ -25,6 +25,8 @@ describe('PWA: precache оболочки', () => {
     const ignores = SW_PRECACHE_IGNORES.join(' ');
     
     expect(ignores).toContain('/engines/');
+    
+    expect(ignores).toContain('/pieces/');
   });
 });
 
@@ -52,10 +54,11 @@ describe('PWA: правила выполнения запросов', () => {
     );
   });
 
-  it('lite-движок, шрифты и звуки кэшируются по требованию', () => {
+  it('lite-движок, шрифты, звуки и картинки фигур кэшируются по требованию', () => {
     expect(ruleFor('/engines/stockfish-19-lite.wasm')?.handler).toBe('CacheFirst');
     expect(ruleFor('/fonts/golos-text.woff2')?.handler).toBe('CacheFirst');
     expect(ruleFor('/sounds/move.aac')?.handler).toBe('CacheFirst');
+    expect(ruleFor('/pieces/volume/wK.png')?.handler).toBe('CacheFirst');
   });
 
   it('данные API не кэшируются', () => {
