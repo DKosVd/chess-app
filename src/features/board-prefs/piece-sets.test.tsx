@@ -4,6 +4,7 @@ import { BOARD_PIECE_SET_NUMBER, type PieceSetId } from '@/api/profile';
 import { STR } from '@/ui/strings';
 import { FUNNY_PIECES } from './piece-sets/funny';
 import { MINIMAL_PIECES } from './piece-sets/minimal';
+import { VOLUME_PIECES } from './piece-sets/volume';
 import {
   PIECE_SET_ORDER,
   piecePreviewOf,
@@ -33,6 +34,7 @@ const PIECE_KEYS = [
 const OWN_SETS: { id: PieceSetId; pieces: PieceRenderers }[] = [
   { id: 'minimal', pieces: MINIMAL_PIECES },
   { id: 'funny', pieces: FUNNY_PIECES },
+  { id: 'volume', pieces: VOLUME_PIECES },
 ];
 
 

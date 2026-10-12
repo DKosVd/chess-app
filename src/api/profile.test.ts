@@ -143,7 +143,7 @@ describe('Набор фигур', () => {
 
     
     expect(new Set(numbers).size).toBe(numbers.length);
-    expect(BOARD_PIECE_SET_NUMBER).toEqual({ classic: 1, minimal: 2, funny: 3 });
+    expect(BOARD_PIECE_SET_NUMBER).toEqual({ classic: 1, minimal: 2, funny: 3, volume: 4 });
     expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 99 }).pieceSet).toBe(
       'classic',
     );
