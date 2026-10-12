@@ -244,12 +244,4 @@
     transform-origin: center;
     filter: var(--board-piece-shadow, none);
   }
-
-  
-  [data-board] [data-piece] > svg[data-piece-set='volume'] {
-    --piece-tilt: 40deg;
-    transform: perspective(420px) rotateX(calc(-1 * var(--piece-tilt)))
-      scale(var(--board-piece-scale, 1));
-    transform-origin: 50% 100%;
-  }
 }
