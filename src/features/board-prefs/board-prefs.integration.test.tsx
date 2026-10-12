@@ -16,6 +16,7 @@ import { STR } from '@/ui/strings';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { ACCENTS, CELL_PALETTES } from './appearance';
 import { BOARD_APPEARANCE_KEY, useBoardAppearanceStore } from './appearance-store';
+import { PIECE_SET_ORDER } from './piece-sets';
 
 
 
@@ -318,6 +319,30 @@ describe('Настройки доски: сохранение', () => {
       expect(document.querySelectorAll('[data-board] svg[data-piece-set]')).toHaveLength(0),
     );
     await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(1));
+  });
+
+  it('варианты «Объёмных» — отдельные наборы: видны все, и выбранный ставит свой номер', async () => {
+    
+    await openSettings();
+
+    
+    
+    for (const setId of PIECE_SET_ORDER) {
+      expect(
+        screen.getByRole('button', {
+          name: `${STR.settings.piecesTitle}: ${STR.settings.pieces[setId]}`,
+        }),
+        setId,
+      ).toBeInTheDocument();
+    }
+
+    
+    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces['volume-marble']));
+
+    
+    await waitFor(() => expect(boardPieceSets('volume-marble').length).toBeGreaterThan(0));
+    expect(boardPieceSets('volume-classic')).toHaveLength(0);
+    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(5));
   });
 
   it('тонкая настройка переживает перезагрузку и не трогает профиль', async () => {

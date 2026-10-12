@@ -3,7 +3,7 @@ import { defaultPieces } from 'react-chessboard';
 import type { PieceSetId } from '@/api/profile';
 import { FUNNY_PIECES } from './piece-sets/funny';
 import { MINIMAL_PIECES } from './piece-sets/minimal';
-import { VOLUME_PIECES } from './piece-sets/volume';
+import { volumePieces } from './piece-sets/volume';
 
 
 
@@ -14,14 +14,25 @@ export type PieceRenderers = Record<
 >;
 
 
-export const PIECE_SET_ORDER: readonly PieceSetId[] = ['classic', 'minimal', 'funny', 'volume'];
+export const PIECE_SET_ORDER: readonly PieceSetId[] = [
+  'classic',
+  'minimal',
+  'funny',
+  'volume-classic',
+  'volume-marble',
+  'volume-neon',
+  'volume-wood',
+];
 
 
 const PIECE_RENDERERS: Record<PieceSetId, PieceRenderers | undefined> = {
   classic: undefined,
   minimal: MINIMAL_PIECES,
   funny: FUNNY_PIECES,
-  volume: VOLUME_PIECES,
+  'volume-classic': volumePieces('classic'),
+  'volume-marble': volumePieces('marble'),
+  'volume-neon': volumePieces('neon'),
+  'volume-wood': volumePieces('wood'),
 };
 
 

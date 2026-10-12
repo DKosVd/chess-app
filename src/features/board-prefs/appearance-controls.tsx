@@ -123,7 +123,11 @@ export function PieceSetPicker({
   onPick: (setId: PieceSetId) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div
+      role="group"
+      aria-label={label}
+      className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-1.5"
+    >
       {PIECE_SET_ORDER.map((setId) => {
         const selected = setId === active;
         const pieces = piecePreviewOf(setId);
@@ -134,10 +138,7 @@ export function PieceSetPicker({
             aria-pressed={selected}
             aria-label={`${label}: ${STR.settings.pieces[setId]}`}
             onClick={() => onPick(setId)}
-            className={optionClass(
-              selected,
-              'flex min-w-[7rem] flex-1 flex-col items-center gap-1 px-2 py-2',
-            )}
+            className={optionClass(selected, 'flex flex-col items-center gap-1 px-2 py-2')}
           >
             
             <span
@@ -148,7 +149,7 @@ export function PieceSetPicker({
               <span className="size-10">{pieces.wN?.({})}</span>
               <span className="size-10">{pieces.bN?.({})}</span>
             </span>
-            <span className={cn('text-[13px]', selected ? 'text-ink' : 'text-ink-2')}>
+            <span className={cn('text-center text-[13px]', selected ? 'text-ink' : 'text-ink-2')}>
               {STR.settings.pieces[setId]}
             </span>
           </button>

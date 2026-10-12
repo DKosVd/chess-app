@@ -58,7 +58,7 @@ describe('PWA: правила выполнения запросов', () => {
     expect(ruleFor('/engines/stockfish-19-lite.wasm')?.handler).toBe('CacheFirst');
     expect(ruleFor('/fonts/golos-text.woff2')?.handler).toBe('CacheFirst');
     expect(ruleFor('/sounds/move.aac')?.handler).toBe('CacheFirst');
-    expect(ruleFor('/pieces/volume/wK.png')?.handler).toBe('CacheFirst');
+    expect(ruleFor('/pieces/volume/classic/white-king.png')?.handler).toBe('CacheFirst');
   });
 
   it('данные API не кэшируются', () => {

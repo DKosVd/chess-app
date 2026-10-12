@@ -4,7 +4,7 @@ import { BOARD_PIECE_SET_NUMBER, type PieceSetId } from '@/api/profile';
 import { STR } from '@/ui/strings';
 import { FUNNY_PIECES } from './piece-sets/funny';
 import { MINIMAL_PIECES } from './piece-sets/minimal';
-import { VOLUME_PIECES } from './piece-sets/volume';
+import { VOLUME_VARIANTS, volumePieces } from './piece-sets/volume';
 import {
   PIECE_SET_ORDER,
   piecePreviewOf,
@@ -34,7 +34,11 @@ const PIECE_KEYS = [
 const OWN_SETS: { id: PieceSetId; pieces: PieceRenderers }[] = [
   { id: 'minimal', pieces: MINIMAL_PIECES },
   { id: 'funny', pieces: FUNNY_PIECES },
-  { id: 'volume', pieces: VOLUME_PIECES },
+  
+  ...VOLUME_VARIANTS.map((variant) => ({
+    id: `volume-${variant}` as PieceSetId,
+    pieces: volumePieces(variant),
+  })),
 ];
 
 
@@ -88,16 +92,24 @@ describe('Наборы фигур: состав', () => {
     expect(piecePreviewOf('minimal')).toBe(MINIMAL_PIECES);
   });
 
-  it('набор «Объёмные» рисует картинку из /pieces/volume, вектор — запасной вариант', () => {
+  it('наборы «Объёмные» рисуют картинку из папки своего варианта, вектор — запасной', () => {
     
-    const view = render(<>{VOLUME_PIECES.wK?.()}</>);
+    const classic = render(<>{volumePieces('classic').wK?.()}</>);
+    const neon = render(<>{volumePieces('neon').bP?.()}</>);
 
     
-    const image = view.container.querySelector('image');
-    expect(image?.getAttribute('href')).toBe('/pieces/volume/white-king.png');
+    expect(classic.container.querySelector('image')?.getAttribute('href')).toBe(
+      '/pieces/volume/classic/white-king.png',
+    );
+    expect(neon.container.querySelector('image')?.getAttribute('href')).toBe(
+      '/pieces/volume/neon/black-pawn.png',
+    );
     
-    expect(view.container.querySelector('svg[data-piece-set="volume"] g')).not.toBeNull();
-    view.unmount();
+    expect(
+      classic.container.querySelector('svg[data-piece-set="volume-classic"] g'),
+    ).not.toBeNull();
+    classic.unmount();
+    neon.unmount();
   });
 });
 
