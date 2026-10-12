@@ -8,15 +8,15 @@ const VOLUME_COLORS = {
   white: {
     fill: '#e1e5ea',
     stroke: '#7d838c',
-    body: ['#ffffff', '#eef1f4', '#c7ccd2', '#868d96'],
-    top: ['#ffffff', '#fbfcfd', '#eef1f4', '#d7dce2'],
+    body: ['#ffffff', '#e9edf1', '#8c9299', '#c6cbd1'],
+    top: ['#ffffff', '#f4f6f8', '#c9ced4', '#e2e6ea'],
     outline: 'rgba(26, 29, 34, 0.26)',
   },
   black: {
     fill: '#3b4048',
     stroke: '#ccd1d8',
-    body: ['#a2a8b2', '#636973', '#2c3138', '#0a0c10'],
-    top: ['#b9bfc9', '#8b919b', '#565d67', '#2f353d'],
+    body: ['#c6ccd6', '#6c727c', '#0c0e11', '#5a606a'],
+    top: ['#cdd3dd', '#9aa0aa', '#40464f', '#8b919b'],
     outline: 'rgba(236, 239, 243, 0.30)',
   },
 } as const;
@@ -41,32 +41,18 @@ function VolumeDefs({ id, color }: { id: string; color: VolumeColor }): JSX.Elem
   return (
     <defs>
       
-      <linearGradient
-        id={`${id}-body`}
-        gradientUnits="userSpaceOnUse"
-        x1="9"
-        y1="3"
-        x2="37"
-        y2="41"
-      >
-        <stop offset="0" stopColor={c.body[0]} />
-        <stop offset="0.34" stopColor={c.body[1]} />
-        <stop offset="0.72" stopColor={c.body[2]} />
-        <stop offset="1" stopColor={c.body[3]} />
+      <linearGradient id={`${id}-body`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor={c.body[3]} />
+        <stop offset="0.22" stopColor={c.body[0]} />
+        <stop offset="0.55" stopColor={c.body[1]} />
+        <stop offset="1" stopColor={c.body[2]} />
       </linearGradient>
       
-      <linearGradient
-        id={`${id}-top`}
-        gradientUnits="userSpaceOnUse"
-        x1="14"
-        y1="3"
-        x2="30"
-        y2="40"
-      >
-        <stop offset="0" stopColor={c.top[0]} />
-        <stop offset="0.4" stopColor={c.top[1]} />
-        <stop offset="0.78" stopColor={c.top[2]} />
-        <stop offset="1" stopColor={c.top[3]} />
+      <linearGradient id={`${id}-top`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor={c.top[3]} />
+        <stop offset="0.22" stopColor={c.top[0]} />
+        <stop offset="0.6" stopColor={c.top[1]} />
+        <stop offset="1" stopColor={c.top[2]} />
       </linearGradient>
       <radialGradient id={`${id}-spec`} cx="0.4" cy="0.32" r="0.5">
         <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
@@ -227,10 +213,10 @@ function Knight({ color }: { color: VolumeColor }): JSX.Element {
     <VolumePiece id={id} color={color}>
       <Frustum id={id} cx={22.5} yTop={32.8} yBottom={36.6} rxTop={11.2} rxBottom={12.2} ry={4.2} />
       <Frustum id={id} cx={24.4} yTop={23.4} yBottom={32.8} rxTop={5} rxBottom={9} ry={3} />
-      <path d="M14.6 23.6c-1.4-4-1.6-8 .2-11 1.6-2.8 3.4-4.6 5.4-5.4l1.2-3.4 1.8 3.6c2.6 1.6 4.6 4.2 5.8 7.4 1 2.8 1.4 5.8 1.2 8.8z" />
-      <ellipse cx={21.6} cy={12.8} rx={5.4} ry={2.2} fill={`url(#${id}-top)`} />
-      <Spec id={id} x={18.6} y={17.4} rx={2.4} ry={3.4} />
-      <Spec id={id} x={20.4} y={10.8} rx={1.8} ry={1.2} />
+      <path d="M12.4 20.4C13 16.4 15.2 13.6 17.8 12.4l1-3 1.6 3.2c2.6 1 4.8 3 6.6 6 2 3.4 3.2 7.8 3.4 14.2H15c-1.4-3.8-2.4-8-2.6-12.4z" />
+      <ellipse cx={19.6} cy={12.6} rx={4.2} ry={1.9} fill={`url(#${id}-top)`} />
+      <Spec id={id} x={16.6} y={17.8} rx={2.2} ry={3.4} />
+      <Spec id={id} x={19} y={11} rx={1.4} ry={1} />
     </VolumePiece>
   );
 }
