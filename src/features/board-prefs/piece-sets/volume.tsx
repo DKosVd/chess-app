@@ -7,6 +7,19 @@ import { PieceSvg } from './frame';
 export const VOLUME_IMAGES_BASE = '/pieces/volume';
 
 
+const PIECE_FILE_NAME: Record<PieceKind, string> = {
+  P: 'pawn',
+  R: 'rook',
+  N: 'knight',
+  B: 'bishop',
+  Q: 'queen',
+  K: 'king',
+};
+
+
+const IMAGE_BOX = { x: -6, y: -27.5, width: 57, height: 76 } as const;
+
+
 const VOLUME_COLORS = {
   white: {
     fill: '#e1e5ea',
@@ -118,7 +131,7 @@ function VolumeImage({
 }): JSX.Element {
   const id = `volume-${color}-${kind}`;
   const c = VOLUME_COLORS[color];
-  const file = `${color === 'white' ? 'w' : 'b'}${kind}`;
+  const file = `${color}-${PIECE_FILE_NAME[kind]}.png`;
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -144,12 +157,11 @@ function VolumeImage({
       </g>
       {failed ? null : (
         <image
-          href={`${VOLUME_IMAGES_BASE}/${file}.png`}
-          x={0}
-          y={0}
-          width={45}
-          height={45}
-          preserveAspectRatio="xMidYMid meet"
+          href={`${VOLUME_IMAGES_BASE}/${file}`}
+          x={IMAGE_BOX.x}
+          y={IMAGE_BOX.y}
+          width={IMAGE_BOX.width}
+          height={IMAGE_BOX.height}
           opacity={loaded ? 1 : 0}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}

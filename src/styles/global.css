@@ -244,4 +244,22 @@
     transform-origin: center;
     filter: var(--board-piece-shadow, none);
   }
+
+  
+  [data-board]:has(svg[data-piece-set='volume']) {
+    overflow: visible;
+    contain: none;
+  }
+
+  
+  [data-board]:has(svg[data-piece-set='volume']) [id$='-board'] {
+    overflow: visible !important;
+  }
+
+  
+  [data-board] [data-piece] > svg[data-piece-set='volume'] {
+    overflow: visible;
+    transform: perspective(700px) rotateX(-16deg) scale(var(--board-piece-scale, 1));
+    transform-origin: 50% 93%;
+  }
 }

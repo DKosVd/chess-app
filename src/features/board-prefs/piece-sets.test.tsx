@@ -94,7 +94,7 @@ describe('Наборы фигур: состав', () => {
 
     
     const image = view.container.querySelector('image');
-    expect(image?.getAttribute('href')).toBe('/pieces/volume/wK.png');
+    expect(image?.getAttribute('href')).toBe('/pieces/volume/white-king.png');
     
     expect(view.container.querySelector('svg[data-piece-set="volume"] g')).not.toBeNull();
     view.unmount();
