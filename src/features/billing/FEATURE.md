@@ -93,7 +93,7 @@
 | Текущий тир и статус | `GET /profile` (`tier`), `POST /billing/trial`, `POST /billing/confirm-lite` |
 | План для UI (тир + статус подписки) | `features/access/access.ts` (`planOf`) — экран читает через `useBilling`, тир по месту не сравнивает |
 | Токен и срок пробного | `src/constants.ts` (`BILLING_TRIAL_TOKEN`, `BILLING_TRIAL_DAYS`) |
-| Статус подписки в памяти сессии | `features/billing/subscription-store.ts` (zustand, **без** `localStorage`) |
+| Статус подписки в памяти сессии | `features/billing/hooks/subscription-store.ts` (zustand, **без** `localStorage`) |
 
 ## Тесты
 

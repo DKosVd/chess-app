@@ -16,10 +16,10 @@ import { useReviewTaskSolve } from '@/features/review/hooks/use-review-task-solv
 import { positionLine } from '@/features/session/position-line';
 import { PositionNotice } from '@/features/session/position-player';
 import { usePlayedHistory } from '@/features/session/use-played-history';
-import { TaskBack } from '@/features/task-actions/task-back';
+import { TaskBack } from '@/features/task-actions/components/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
-import { VideoBlock } from '@/features/video/video-block';
-import { videoSourceOf } from '@/features/video/video-source';
+import { VideoBlock } from '@/features/video/components/video-block';
+import { videoSourceOf } from '@/features/video/utils/video-source';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 

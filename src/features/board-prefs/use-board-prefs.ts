@@ -9,7 +9,7 @@ import {
   type BoardSettingsDto,
 } from '@/api/profile';
 import { useAuthStore } from '@/features/auth/auth-store';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { useBoardAppearanceStore } from './appearance-store';
 
 

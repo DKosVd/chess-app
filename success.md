@@ -34,7 +34,7 @@ auth-store тира нет и не должно быть. Смена тира в
 | Дриллы (INTUITION / QUIET / EVAL / GUESS) | доступны | доступны | доступны | ограничения по тиру нет — проверок в коде нет |
 | Пазлы (углы `mix` / `endgame`, рейтинг пазлов) | доступны | доступны | доступны | `features/access/constants.ts` (`ACCESS.puzzles`), блок в хабе тренинг-рума |
 | Мои позиции (очередь повторения, фильтры, избранное) | **пункт в меню есть, помечен замком**; очередь видна, «Начать пересмотр» ведёт к тарифам | полный доступ | полный доступ | `features/access/constants.ts` (`ACCESS.review`), `pages/review-page.tsx` (`usePaidAction('review')`) |
-| Челлендж дня + лидерборд | **подпункт есть, помечен замком**; интро и лидерборд видны, «Начать челлендж» ведёт к тарифам | полный доступ | полный доступ | `ACCESS.challenge`, `features/challenge/use-challenge.ts` (`usePaidAction('challenge')`) |
+| Челлендж дня + лидерборд | **подпункт есть, помечен замком**; интро и лидерборд видны, «Начать челлендж» ведёт к тарифам | полный доступ | полный доступ | `ACCESS.challenge`, `features/challenge/hooks/use-challenge.ts` (`usePaidAction('challenge')`) |
 | Каталог: курсы | только без флага `premium` | все курсы | все | `features/catalog/use-catalog.ts` (`isPremiumVisible`), `pages/course-page.tsx` |
 | Каталог: идеи | первые 3 | каталог за 90 дней | как LITE | `features/catalog/constants.ts` (`FREE_IDEA_LIMIT = 3`) |
 | Каталог: мастер-партии | первые 5 | все | как LITE | `FREE_MASTER_GAME_LIMIT = 5` |
@@ -44,7 +44,7 @@ auth-store тира нет и не должно быть. Смена тира в
 | Редактор доски `/editor` | полный доступ: расстановка, ссылка, переход в разбор | полный доступ | полный доступ | `features/access/constants.ts` (`ACCESS.editor`), `features/editor/FEATURE.md` |
 | Площадка `/playground` (бой с боссами) | полный доступ: все девять боссов | полный доступ | полный доступ | `features/access/constants.ts` (`ACCESS.playground`), `features/playground/FEATURE.md` |
 | Каталог, Статистика, Настройки | полный доступ | полный доступ | полный доступ | ограничений по тиру нет |
-| «Тарифы» `/billing` | витрина + «Активировать LITE» | статус подписки + «Подтвердить» | «PRO активен», кнопок нет | `features/billing/use-billing.ts` |
+| «Тарифы» `/billing` | витрина + «Активировать LITE» | статус подписки + «Подтвердить» | «PRO активен», кнопок нет | `features/billing/hooks/use-billing.ts` |
 
 Итого: **платное — это Мои позиции, Челлендж и часть каталога**; всё остальное
 (тренинг-рум, разбор, оценка игры, редактор доски, статистика, дриллы, пазлы,

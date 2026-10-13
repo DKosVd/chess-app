@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ProfileResponse, PuzzleTagRating } from '@/api/profile';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { categoryNameOf } from '@/features/puzzles/puzzle-ratings';
 import { STR } from '@/ui/strings';
 import { radarColorAt } from './radar-geometry';

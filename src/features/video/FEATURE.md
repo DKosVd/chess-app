@@ -114,9 +114,9 @@
 | Что | Откуда |
 |---|---|
 | Источник видео | объект `video` (`MediaUploadResponse`), легаси-строка `videoUrl`/`videoId` — в `PositionResponse`, `IdeaResponse`, `MasterGameResponse`, `CourseCard`/`CoursePage`, `CourseChapter`, `CourseVariation` |
-| Правило «что играть и каким кадром» | `features/video/video-source.ts` (`videoSourceOf`) |
-| Обновление протухшей ссылки | `features/video/use-media-refresh.ts` (`useMediaRefresh`) |
-| Плеер | `features/video/video-player.tsx` (`VideoPlayer`) |
+| Правило «что играть и каким кадром» | `features/video/utils/video-source.ts` (`videoSourceOf`) |
+| Обновление протухшей ссылки | `features/video/hooks/use-media-refresh.ts` (`useMediaRefresh`) |
+| Плеер | `features/video/components/video-player.tsx` (`VideoPlayer`) |
 | Подписи | `src/ui/strings.json` → `video.titles.*` |
 | Демо-видео для dev | `src/mocks/data/videos.ts` (`demoVideo()`) — публичный тестовый ролик объектом, интернет нужен только dev-режиму |
 | Перечитывание владельца | `refetch` из react-query у поверхности (`PositionPlayer`, страница курса, идея, партия) |

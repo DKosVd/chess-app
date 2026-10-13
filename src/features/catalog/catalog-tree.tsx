@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Idea, MasterGame } from '@/api/catalog';
 import { PositionNotice } from '@/features/session/position-player';
-import { VideoBlock } from '@/features/video/video-block';
-import { videoSourceOf } from '@/features/video/video-source';
+import { VideoBlock } from '@/features/video/components/video-block';
+import { videoSourceOf } from '@/features/video/utils/video-source';
 import { STR } from '@/ui/strings';
 import { TreeViewer, TreeViewerHeader } from './tree-viewer';
 import { useTreeLine } from './use-tree-line';

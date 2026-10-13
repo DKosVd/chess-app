@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { drillsApi, type DrillAttemptBody, type DrillKind } from '@/api/drills';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import type { DrillAnswer } from './use-drill-solver';
 
 

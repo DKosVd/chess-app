@@ -15,8 +15,8 @@ import { courseColorLabel, courseKindLabel, courseReviewHref } from '@/features/
 import { CourseReviewSettings } from '@/features/catalog/course-review-settings';
 import { useCourse } from '@/features/catalog/use-course';
 import { useCourseSettings } from '@/features/catalog/use-course-settings';
-import { VideoBlock } from '@/features/video/video-block';
-import { videoSourceOf } from '@/features/video/video-source';
+import { VideoBlock } from '@/features/video/components/video-block';
+import { videoSourceOf } from '@/features/video/utils/video-source';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';

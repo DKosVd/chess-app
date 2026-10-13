@@ -71,7 +71,7 @@
 ## Принципы
 
 1. **Политика — сверху.** Режим = фиче-хук (например `features/session/position-solver.ts`,
-   `features/challenge/use-challenge-puzzle.ts`), который держит `useChessGame` +
+   `features/challenge/hooks/use-challenge-puzzle.ts`), который держит `useChessGame` +
    `useBoardInput`, а сверху — только правила режима.
 2. **`tryMove` ≠ `play`.** `tryMove` проверяет на копии (позиция не меняется);
    `play` коммитит. Политика решает: «ошибка не двигает позицию» — не звать `play`;
@@ -486,7 +486,7 @@ const input = useBoardInput({ fen: game.fen, onMove, targetsFor? });
 
 1. **Опиши вход**: откуда «правильные ходы» — `SolutionTree` (дерево узлов с
    `children`/`acceptedAlternatives`/`replyUci`, см. `features/session/position-solver.ts`)
-   или линейный `moves[]` с авто-ходом соперника (см. `features/challenge/use-challenge-puzzle.ts`),
+   или линейный `moves[]` с авто-ходом соперника (см. `features/challenge/hooks/use-challenge-puzzle.ts`),
    или что-то новое (Chessable-линия курсов и т.п.).
 2. **Создай фиче-хук политики** `features/<mode>/use-<mode>.ts`:
    - `useChessGame(стартовыйFen)` (для линейного формата — подставь FEN после

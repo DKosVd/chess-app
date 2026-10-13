@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProfileResponse } from '@/api/profile';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import type { Subs } from './access';
 import { useAccess } from './use-access';
 

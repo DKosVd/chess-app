@@ -13,7 +13,7 @@ import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { ACCENTS, CELL_PALETTES } from './appearance';
 import { BOARD_APPEARANCE_KEY, useBoardAppearanceStore } from './appearance-store';
 import { PIECE_SET_ORDER } from './piece-sets';

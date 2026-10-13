@@ -106,8 +106,8 @@
 | Ошибка профиля | `features/access/profile-error.tsx` |
 | Меню | `features/shell/app-sidebar.tsx` (разметка), `features/access/access.ts` → `navItemsOf` (состав) |
 | Живые числа меню | `features/access/use-nav-metrics.ts` (прогресс — тот же запрос, что и на главной) |
-| Тир | `GET /profile` → `features/profile/profile-store` |
-| Строки | `STR.access`, `STR.billing.features` + `STR.billing.conditions` (сравнение тарифов и условия; список берётся из `features/billing/plan-comparison.ts`) |
+| Тир | `GET /profile` → `features/profile/hooks/profile-store` |
+| Строки | `STR.access`, `STR.billing.features` + `STR.billing.conditions` (сравнение тарифов и условия; список берётся из `features/billing/utils/plan-comparison.ts`) |
 
 ## Тесты
 
@@ -140,6 +140,6 @@
   возможности PRO — задача тарифной фазы (зафиксировано тестами матрицы).
 - **Подписка — мок**: сервер не отдаёт её на чтение (`GET /billing/subscription`
   или поле в `/profile`); `useSubs()` вернёт настоящий ответ, когда ручка
-  появится, `features/billing/subscription-store` переедет в этот модуль.
+  появится, `features/billing/hooks/subscription-store` переедет в этот модуль.
 - **Витрина не показывает «что уже есть»**: замок ведёт на `/billing`, но не
   перечисляет, что FREE уже доступно — витрину стоит дополнить.

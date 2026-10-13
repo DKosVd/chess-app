@@ -7,7 +7,7 @@ import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import type { DrillItem, DrillKind } from '@/api/drills';
 import { useAuth } from '@/features/auth/use-auth';
-import { TaskActions } from '@/features/task-actions/task-actions';
+import { TaskActions } from '@/features/task-actions/components/task-actions';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';

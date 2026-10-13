@@ -1,4 +1,4 @@
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 
 
 export function usePuzzleStats() {

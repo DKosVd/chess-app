@@ -10,7 +10,7 @@ import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import { TaskBack } from '@/features/task-actions/task-back';
+import { TaskBack } from '@/features/task-actions/components/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { GameMeta } from './game-meta';
 import { answerScore, drillVerdict, verdictSourceLabel } from './drill-verdict';

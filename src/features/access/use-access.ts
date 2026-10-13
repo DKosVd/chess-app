@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type { Tier } from '@/api/auth';
-import { useSubscriptionStore } from '@/features/billing/subscription-store';
-import { useProfileStore, type ProfileStatus } from '@/features/profile/profile-store';
+import { useSubscriptionStore } from '@/features/billing/hooks/subscription-store';
+import { useProfileStore, type ProfileStatus } from '@/features/profile/hooks/profile-store';
 import {
   canAccess as accessFor,
   effectiveTier,

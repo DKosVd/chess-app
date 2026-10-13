@@ -2,7 +2,7 @@ import { LoadingArea } from '@/components/ui/loader';
 import { DIVIDER_ROW } from '@/components/ui/list-row';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatsError } from './stats-error';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { ACCURACY_TONE_CLASS, accuracySign } from './stats-utils';

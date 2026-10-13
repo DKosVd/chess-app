@@ -10,7 +10,7 @@ import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { usePlayedHistory } from '@/features/session/use-played-history';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { TaskBack } from '@/features/task-actions/task-back';
+import { TaskBack } from '@/features/task-actions/components/task-back';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, VERDICT_REGION_CLASS } from '@/ui/tone';

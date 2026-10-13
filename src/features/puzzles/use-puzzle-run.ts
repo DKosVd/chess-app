@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { puzzlesApi, type PuzzleCompleteResponse } from '@/api/puzzles';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import type { SolvedAttempt } from '@/features/session/position-solver';
 import { AUTO_NEXT_MS, type PuzzlePool } from './constants';
 import { usePuzzleAutoNext } from './puzzle-auto-next-store';

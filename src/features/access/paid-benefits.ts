@@ -1,4 +1,4 @@
-import { PLAN_COMPARISON } from '@/features/billing/plan-comparison';
+import { PLAN_COMPARISON } from '@/features/billing/utils/plan-comparison';
 import { canAccess } from './access';
 
 

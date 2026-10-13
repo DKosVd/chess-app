@@ -6,13 +6,13 @@ import { useAuthStore } from '@/features/auth/auth-store';
 import { usePaidGateStore } from '@/features/access/paid-gate-store';
 import { useEvalCacheStore } from '@/features/analysis/eval-cache';
 import { useBoardAppearanceStore } from '@/features/board-prefs/appearance-store';
-import { useSubscriptionStore } from '@/features/billing/subscription-store';
+import { useSubscriptionStore } from '@/features/billing/hooks/subscription-store';
 import { useBoardSizeStore } from '@/features/board/board-size';
 import { resetBoardSounds } from '@/features/board/sound';
 import { readStoredBoardSound, useBoardSoundStore } from '@/features/board/sound-store';
 import { useOnboardingStatusStore } from '@/features/onboarding/hooks/onboarding-status';
 import { useFightStore } from '@/features/playground/fight-store';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import {
   readStoredPuzzleAutoNext,
   usePuzzleAutoNextStore,

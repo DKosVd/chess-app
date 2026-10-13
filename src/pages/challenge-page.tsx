@@ -16,8 +16,8 @@ import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useAuth } from '@/features/auth/use-auth';
 import { useAccess } from '@/features/access/use-access';
 import { PaidPlaceholder } from '@/features/access/paid-placeholder';
-import { ChallengeReview } from '@/features/challenge/challenge-review';
-import { ChallengeProgress } from '@/features/challenge/challenge-progress';
+import { ChallengeReview } from '@/features/challenge/components/challenge-review';
+import { ChallengeProgress } from '@/features/challenge/components/challenge-progress';
 import {
   CHALLENGE_MAX_ERRORS,
   challengeProgress,
@@ -29,15 +29,18 @@ import {
   type ChallengePuzzleDetail,
   type ChallengePuzzleResult,
 } from '@/features/challenge/constants';
-import { useChallenge } from '@/features/challenge/use-challenge';
-import { useChallengeFocus } from '@/features/challenge/use-challenge-focus';
-import { useLeaderboard } from '@/features/challenge/use-leaderboard';
-import { useChallengePuzzle, type PuzzleResult } from '@/features/challenge/use-challenge-puzzle';
+import { useChallenge } from '@/features/challenge/hooks/use-challenge';
+import { useChallengeFocus } from '@/features/challenge/hooks/use-challenge-focus';
+import { useLeaderboard } from '@/features/challenge/hooks/use-leaderboard';
+import {
+  useChallengePuzzle,
+  type PuzzleResult,
+} from '@/features/challenge/hooks/use-challenge-puzzle';
 import { solutionFromCard, type SolutionLine } from '@/features/board/solution';
 import { PositionNotice } from '@/features/session/position-player';
 import { usePlayedHistory } from '@/features/session/use-played-history';
-import { TaskActions } from '@/features/task-actions/task-actions';
-import { TaskBack } from '@/features/task-actions/task-back';
+import { TaskActions } from '@/features/task-actions/components/task-actions';
+import { TaskBack } from '@/features/task-actions/components/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
 import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';

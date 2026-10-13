@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useProfileStore } from '@/features/profile/profile-store';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { categoryNameOf } from '@/features/puzzles/puzzle-ratings';
 import { radarAxesOf, radarGeometry } from './radar-geometry';
 

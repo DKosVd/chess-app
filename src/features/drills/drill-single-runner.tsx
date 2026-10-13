@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { DRILL_SKIP_BODY, type DrillAttemptBody, type DrillItem } from '@/api/drills';
-import { TaskActions } from '@/features/task-actions/task-actions';
+import { TaskActions } from '@/features/task-actions/components/task-actions';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { STR } from '@/ui/strings';
 import { DrillCard } from './drill-card';

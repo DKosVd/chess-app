@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { canAccess } from '@/features/access/access';
-import { PLAN_COMPARISON } from '@/features/billing/plan-comparison';
+import { PLAN_COMPARISON } from '@/features/billing/utils/plan-comparison';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { PaidGateDialog } from './paid-gate-dialog';

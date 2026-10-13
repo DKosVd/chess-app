@@ -10,8 +10,8 @@ import {
 } from '@/features/catalog/course-gates';
 import { MoveTrainer } from '@/features/catalog/move-trainer';
 import { useCourseChapter } from '@/features/catalog/use-course-chapter';
-import { VideoBlock } from '@/features/video/video-block';
-import { videoSourceOf } from '@/features/video/video-source';
+import { VideoBlock } from '@/features/video/components/video-block';
+import { videoSourceOf } from '@/features/video/utils/video-source';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';

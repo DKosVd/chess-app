@@ -17,8 +17,8 @@ import {
 import type { NavChild, NavItem, NavMetrics } from '@/features/access/constants';
 import { useAccess } from '@/features/access/use-access';
 import { useAuth } from '@/features/auth/use-auth';
-import { accountLabel } from '@/features/profile/account-label';
-import { UserAvatar } from '@/features/profile/user-avatar';
+import { accountLabel } from '@/features/profile/utils/account-label';
+import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { InstallButton } from '@/features/pwa/components/install-button';
 import { isGroupOpen, nextOpenGroup, type ChosenGroup } from '@/features/shell/sidebar-groups';
 import { useCloseMenuOnNavigate } from '@/features/shell/use-sidebar';

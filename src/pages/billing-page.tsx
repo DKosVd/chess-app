@@ -12,8 +12,8 @@ import {
   PLAN_CONDITIONS,
   PLAN_LIMITS_NOTE,
   type PlanCell,
-} from '@/features/billing/plan-comparison';
-import { useBilling, type BillingViewStatus } from '@/features/billing/use-billing';
+} from '@/features/billing/utils/plan-comparison';
+import { useBilling, type BillingViewStatus } from '@/features/billing/hooks/use-billing';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';

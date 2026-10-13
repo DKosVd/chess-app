@@ -224,7 +224,7 @@
 | Класс по адресу | `app-chrome.ts` (`useAppChrome`) + `chrome` в таблице маршрутов |
 | Разметка меню | `features/shell/app-sidebar.tsx`, `components/ui/sidebar.tsx` |
 | Пункты и бейджи | `navItemsOf` (карта прав), `use-nav-metrics` (прогресс) |
-| Аккаунт | `features/auth/use-auth` (`/me`), `features/access/use-access` (тир), `features/profile/account-label` |
+| Аккаунт | `features/auth/use-auth` (`/me`), `features/access/use-access` (тир), `features/profile/utils/account-label` |
 | Тема | `features/theme/components/theme-switch.tsx`, `features/theme/hooks/theme-store.ts` |
 | Нижняя панель узкого экрана | `features/shell/mobile-tab-bar.tsx` (`MobileTabBar` = навигация, `…Body` = реактив) |
 | Шторка меню (и панель сбоку, если понадобится) | `components/ui/sheet.tsx` — порт shadcn/ui `Sheet` на токенах проекта |

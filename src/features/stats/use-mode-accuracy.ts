@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import type { DrillKind, DrillKindStats } from '@/api/drills';
 import { DRILL_KINDS } from '@/features/drills/constants';
-import { useProfileStore } from '@/features/profile/profile-store';
-import { useProfile } from '@/features/profile/use-profile';
+import { useProfileStore } from '@/features/profile/hooks/profile-store';
+import { useProfile } from '@/features/profile/hooks/use-profile';
 
 export interface ModeAccuracy {
   kind: DrillKind;
