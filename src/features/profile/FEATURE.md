@@ -86,7 +86,7 @@
 | Что | Откуда |
 |---|---|
 | Снимок и мутации | `features/profile/hooks/profile-store.ts` (zustand) |
-| Подъём снимка | `features/auth/auth-store.ts` (`establishSession`) |
+| Подъём снимка | `features/auth/hooks/auth-store.ts` (`establishSession`) |
 | Чтение в компонентах | `features/profile/hooks/use-profile.ts` (`useProfile`; сравнение тира — только в `features/access`) |
 | Типы | `src/api/profile.ts` (`ProfileResponse`, `PuzzleRatings`, `BoardSettingsDto`) |
 | Темы под контролем | `GET /profile` → `themes`/`trackedThemeIds`; `PUT /profile/tracked-themes` (ответ — весь профиль), предел и переключение — `profile/constants.ts`, хук — `use-tracked-themes.ts`, карточка — `tracked-themes-card.tsx` |

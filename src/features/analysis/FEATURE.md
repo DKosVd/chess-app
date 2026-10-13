@@ -51,7 +51,7 @@
    (`aria-label`), а строка над ходами была весом ни за что (`No-Shout`).
 4. **Перемотка** — под списком: «В начало / Назад / Вперёд / В конец» и
    «вариант». Кнопки перемотки — общие для всех поверхностей с доской и крупные
-   (`44px`): `GameHistoryNav` из `features/board/game-history.tsx` (раньше у разбора
+   (`44px`): `GameHistoryNav` из `features/board/components/game-history.tsx` (раньше у разбора
    были свои мелкие — 32px).
 5. **Позиция** — последней, **свёрнута по умолчанию** (решение пользователя,
    2026-09-30): поля нужны не всегда, а место занимали всегда — доска и движок
@@ -98,7 +98,7 @@
 5б. **Видно, откуда и куда был ход**: клетки хода показанного узла залиты мягким
    акцентом (как в lichess), а при перемотке подсветка идёт за доской — берётся `uci`
    текущего узла (`lastMove` в `use-analysis-tree.ts`), а не последний ход партии.
-   Вид списка общий для всех поверхностей с доской (`features/board/move-list.tsx`),
+   Вид списка общий для всех поверхностей с доской (`features/board/components/move-list.tsx`),
    кнопка хода — 36px: по ней попадают пальцем, а не курсором. Экспорт PGN отдаёт
    всё дерево (главная линия + ветки, заголовки для нестандартного старта).
 6. **Поиск движка — всегда от показанного узла**; движок по умолчанию выключен и
@@ -110,7 +110,7 @@
 7. **Качество хода — из кэша оценок**: бейдж появляется, когда есть **обе** оценки
    (до и после хода), лестница общая с дриллами; «пересчитать всю партию» нельзя —
    качество набирается по мере прохода позиций с включённым движком.
-8. **Оценка принадлежит политике поиска** (`features/engine/policy.ts`): числа
+8. **Оценка принадлежит политике поиска** (`features/engine/utils/policy.ts`): числа
    движка зависят не только от FEN, но и от глубины/времени, MultiPV, Hash и
    потоков, а также от самой сборки (`lite-single` ↔ `lite-multi`) — поэтому в
    **ключ кэша оценок** (`evalKey`) входят и политика, и id фактической сборки:
@@ -213,12 +213,12 @@
 
 | Что | Откуда |
 |---|---|
-| Доска, ввод, дерево, движок, стрелки | `features/analysis/use-analysis-screen.ts` (сборка экрана) |
+| Доска, ввод, дерево, движок, стрелки | `features/analysis/hooks/use-analysis-screen.ts` (сборка экрана) |
 | Разбор и сборка PGN | `lib/pgn.ts`, `lib/move-tree.ts` |
 | Ссылка (сжатие, границы) | `lib/share-link.ts`, `features/analysis/constants.ts` |
-| Оценка и качество хода | `lib/eval-score.ts`, `lib/move-quality.ts`, `features/analysis/eval-cache.ts` |
-| Строки UCI и лимиты | `features/engine/uci.ts`, `features/engine/engine-client.ts` |
-| Настройки движка | `features/analysis/analysis-settings.ts` (localStorage, версия в ключе) |
+| Оценка и качество хода | `lib/eval-score.ts`, `lib/move-quality.ts`, `features/analysis/utils/eval-cache.ts` |
+| Строки UCI и лимиты | `features/engine/utils/uci.ts`, `features/engine/utils/engine-client.ts` |
+| Настройки движка | `features/analysis/utils/analysis-settings.ts` (localStorage, версия в ключе) |
 | Настройки доски | `GET /profile` → `boardSettings` (`features/board-prefs`) |
 
 ## Тесты
@@ -233,7 +233,7 @@
 | Ссылка «Анализировать»: линия + позиция + сторона; разбор встаёт на позицию из ссылки, а не в конец линии | unit | `constants.test.ts` |
 | Сторона из ссылки: доска открывается ею, профиль не трогается | integration | `analysis-flip.integration.test.tsx` |
 | Ход из прошлого создаёт вариацию, повтор ведёт в существующий узел | integration | `analysis-play.integration.test.tsx` |
-| Чей ход — на разборе подсказки нет (ход видно по доске и движку), у задач она остаётся и следует за позицией | integration + unit | `analysis-play.integration.test.tsx`, `src/features/board/turn-hint.test.tsx` |
+| Чей ход — на разборе подсказки нет (ход видно по доске и движку), у задач она остаётся и следует за позицией | integration + unit | `analysis-play.integration.test.tsx`, `src/features/board/tests/turn-hint.test.tsx` |
 | Перемотка по дереву и переключение вариантов, блокировка без альтернатив | integration | `analysis-nav.integration.test.tsx` |
 | Ввод позиции: невалидный FEN/PGN объясняется ошибкой, валидный ставится на доску, поля независимы | integration | `analysis-position-input.integration.test.tsx` |
 | Блок «Позиция» свёрнут по умолчанию и раскрывается по клику | integration | `analysis-position-input.integration.test.tsx` |

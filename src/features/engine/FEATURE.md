@@ -84,15 +84,15 @@
 
 | Что | Откуда |
 |---|---|
-| Транспорт и жизненный цикл воркера | `features/engine/engine-client.ts` |
-| UCI-протокол (разбор строк и сборка команд) | `features/engine/uci.ts` |
-| Хук анализа позиции | `features/engine/use-engine-analysis.ts` |
-| Подписи оценок и линий | `features/engine/score-label.ts` |
-| Панель в сессии | `features/engine/engine-analysis-panel.tsx` |
+| Транспорт и жизненный цикл воркера | `features/engine/utils/engine-client.ts` |
+| UCI-протокол (разбор строк и сборка команд) | `features/engine/utils/uci.ts` |
+| Хук анализа позиции | `features/engine/hooks/use-engine-analysis.ts` |
+| Подписи оценок и линий | `features/engine/utils/score-label.ts` |
+| Панель в сессии | `features/engine/components/engine-analysis-panel.tsx` |
 | Реестр сборок и адреса воркеров | `features/engine/constants.ts`, `/engines/` на хостинге |
-| Выбор сборки, потоки, деградация | `features/engine/engine-build.ts` |
-| Выбор движка игроком (хранится) | `features/engine/engine-choice.ts` |
-| Сборка для UI (подписка на смену) | `features/analysis/use-engine-build.ts` |
+| Выбор сборки, потоки, деградация | `features/engine/utils/engine-build.ts` |
+| Выбор движка игроком (хранится) | `features/engine/utils/engine-choice.ts` |
+| Сборка для UI (подписка на смену) | `features/analysis/hooks/use-engine-build.ts` |
 | Заголовки изоляции и деплой | `DEPLOY.md`, `deploy/nginx.conf.example` |
 | Строки | `STR.analysis`, `STR.analysisEngine` |
 

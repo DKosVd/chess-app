@@ -32,7 +32,7 @@
    попыток», а не «0 %».
 4. **По типам задач**: кривые по тактике/расчёту/стратегии/защите/эндшпилю — там,
    где накопилась динамика.
-5. **Числа недели живут внутри карточки прогресса** (`features/stats/week-figures.tsx`):
+5. **Числа недели живут внутри карточки прогресса** (`features/stats/components/week-figures.tsx`):
    дни тренировок, позиции и **две доли попыток** — «решено верно» (сам, после
    ошибки или с подсказкой) и «решено самостоятельно». Отдельной карточки «Неделя в
    цифрах» нет: неделя и рейтинг отвечают на один вопрос «как идут дела», и две
@@ -128,16 +128,16 @@
 
 | Что | Откуда |
 |---|---|
-| Доли недели (решённые и самостоятельные) | `features/stats/weekly-metrics.ts` (чистые функции от счётчиков ответа) |
+| Доли недели (решённые и самостоятельные) | `features/stats/utils/weekly-metrics.ts` (чистые функции от счётчиков ответа) |
 | Прогресс/стрик/история | `GET /progress` → `features/progress/api/queries.ts` |
-| Недельный итог | `GET /progress/weekly-review?weekStart=` → `features/stats/queries.ts` |
+| Недельный итог | `GET /progress/weekly-review?weekStart=` → `features/stats/api/queries.ts` |
 | Точность режимов | `GET /profile` (`drills`, `puzzles.rating`) → `useModeAccuracy` |
-| Точки графика из истории | `features/stats/rating-chart.tsx` (`ratingPointsFrom`) |
-| Геометрия линии рейтинга (масштаб, сетка, ближайшая точка) | `features/stats/chart-geometry.ts` |
+| Точки графика из истории | `features/stats/components/rating-chart.tsx` (`ratingPointsFrom`) |
+| Геометрия линии рейтинга (масштаб, сетка, ближайшая точка) | `features/stats/utils/chart-geometry.ts` |
 | Знак и запись шага рейтинга | `lib/rating-delta.ts` (карточки пазлов используют тот же модуль) |
-| Геометрия многогранника по мотивам (оси, углы, нормализация, спицы, цвета) | `features/stats/radar-geometry.ts` |
-| Выбор осей многогранника (что включено) | `features/stats/use-puzzle-radar.ts`, карточка — `features/stats/puzzle-radar.tsx` |
-| Даты и формат чисел | `features/stats/stats-utils.ts` |
+| Геометрия многогранника по мотивам (оси, углы, нормализация, спицы, цвета) | `features/stats/utils/radar-geometry.ts` |
+| Выбор осей многогранника (что включено) | `features/stats/hooks/use-puzzle-radar.ts`, карточка — `features/stats/components/puzzle-radar.tsx` |
+| Даты и формат чисел | `features/stats/utils/stats-utils.ts` |
 | Страница | `pages/stats-page.tsx` (Header + Body), карточка недели — на главной |
 | Строки | `STR.stats`, `STR.weekly`, `STR.session.categoryLabels`, `STR.drills.kinds` |
 

@@ -190,7 +190,7 @@
 9. **Точности без попыток не бывает**: при `attempted === 0` показываем «нет
    попыток», а не «0 %» — ноль читался бы как «всё провалено» и отговаривал
    начинать.
-10. **Оценки движка — по общей политике поиска** (`features/engine/policy.ts`):
+10. **Оценки движка — по общей политике поиска** (`features/engine/utils/policy.ts`):
    вердикты и разбор карточек считаются `VERDICT_POLICY`, ACPL в GUESS —
    `GUESS_POLICY`, и та же политика входит в ключ кэша оценок. Поэтому число,
    которое игрок увидел в разборе карточки, совпадает с тем, что покажет «Анализ
@@ -256,7 +256,7 @@
 
 | Справочник ECO (подсказки семьи) | `api/openings.ts` (`GET /openings`), `eco-suggestions.ts` (объединение со списком популярных), `use-drill-eco-field.ts` (запрос + открытость списка) |
 | Справочник игроков (подсказки имени) | `api/drills.ts` (`GET /drills/players`), `player-suggestions.ts` (что уходит в фильтр), `use-drill-player-field.ts` (запрос + открытость списка) |
-| Разметка фильтров | `features/drills/eco-filter.tsx`, `player-filter.tsx`, `features/drills/drill-setup-dialog.tsx` |
+| Разметка фильтров | `features/drills/components/eco-filter.tsx`, `player-filter.tsx`, `features/drills/components/drill-setup-dialog.tsx` |
 
 ## Данные
 
@@ -267,7 +267,7 @@
 | Итог спринта и лидерборд | `POST /drills/{kind}/storm/submit`, `GET /drills/{kind}/storm/leaderboard` |
 | Поля по видам и тела попыток | `DRILLS.md` §«Поля по kind» |
 | Правила и пороги | `features/drills/constants.ts`, `lib/move-quality.ts` |
-| Оценки ходов (STORM, GUESS) | движок в браузере — `features/engine/engine-client.ts` |
+| Оценки ходов (STORM, GUESS) | движок в браузере — `features/engine/utils/engine-client.ts` |
 
 ## Тесты
 

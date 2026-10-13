@@ -31,7 +31,7 @@
    везде»). Пункты собираются из таблицы маршрутов, а не из отдельного списка
    (`navItemsOf`), поэтому меню и страницы не разъезжаются. Строка пункта —
    название слева, живое число справа (счётчик повторения): меню перестаёт быть
-   списком ссылок без единой цифры. Разметка — `features/shell/app-sidebar.tsx`,
+   списком ссылок без единой цифры. Разметка — `features/shell/components/app-sidebar.tsx`,
    данные — отсюда.
 2. **Плашка «это в тарифе LITE» вместо содержимого** (решения 2026-09-30):
    раздел открывается и называет себя (заголовок и описание на месте), а на месте
@@ -96,16 +96,16 @@
 | Что | Откуда |
 |---|---|
 | Карта прав и лимиты | `features/access/constants.ts` (`ACCESS`, `LIMITS`) |
-| Чистые правила | `features/access/access.ts` (`canAccess`, `limitOf`, `isPremiumVisible`, `effectiveTier`, `planOf`, `navItemsOf`) |
-| Хук для UI | `features/access/use-access.ts` (`useAccess`: `status`, `tier`, `plan`, `canAccess`, `limit`, `canSeePremium`, `retry`) |
-| Действие за подпиской | `features/access/use-paid-action.ts` (`usePaidAction`), `paid-gate-store.ts` (что показано) |
-| Слой «это в тарифе» | `features/access/paid-gate-dialog.tsx` (в каркасе — `components/app-shell.tsx`) |
-| Подписка (мок) | `features/access/use-subs.ts` |
+| Чистые правила | `features/access/utils/access.ts` (`canAccess`, `limitOf`, `isPremiumVisible`, `effectiveTier`, `planOf`, `navItemsOf`) |
+| Хук для UI | `features/access/hooks/use-access.ts` (`useAccess`: `status`, `tier`, `plan`, `canAccess`, `limit`, `canSeePremium`, `retry`) |
+| Действие за подпиской | `features/access/hooks/use-paid-action.ts` (`usePaidAction`), `paid-gate-store.ts` (что показано) |
+| Слой «это в тарифе» | `features/access/components/paid-gate-dialog.tsx` (в каркасе — `components/app-shell.tsx`) |
+| Подписка (мок) | `features/access/hooks/use-subs.ts` |
 | Таблица маршрутов | `app-routes.tsx` (путь, элемент, `feature`, `nav`) |
 | Роутер | `app.tsx` (`RouteAccess`: сессия → готовность профиля → страница) |
-| Ошибка профиля | `features/access/profile-error.tsx` |
-| Меню | `features/shell/app-sidebar.tsx` (разметка), `features/access/access.ts` → `navItemsOf` (состав) |
-| Живые числа меню | `features/access/use-nav-metrics.ts` (прогресс — тот же запрос, что и на главной) |
+| Ошибка профиля | `features/access/components/profile-error.tsx` |
+| Меню | `features/shell/components/app-sidebar.tsx` (разметка), `features/access/utils/access.ts` → `navItemsOf` (состав) |
+| Живые числа меню | `features/access/hooks/use-nav-metrics.ts` (прогресс — тот же запрос, что и на главной) |
 | Тир | `GET /profile` → `features/profile/hooks/profile-store` |
 | Строки | `STR.access`, `STR.billing.features` + `STR.billing.conditions` (сравнение тарифов и условия; список берётся из `features/billing/utils/plan-comparison.ts`) |
 

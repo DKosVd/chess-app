@@ -124,16 +124,16 @@
 | Что | Откуда |
 |---|---|
 | Карточка плана | `pages/home-page.tsx` (`PlanCard`), строки `STR.home.plan*` |
-| Тема дня (список + прогон) | `pages/theme-page.tsx`, `features/plan/theme-task-list.tsx`, `features/plan/theme-runner.tsx` |
+| Тема дня (список + прогон) | `pages/theme-page.tsx`, `features/plan/components/theme-task-list.tsx`, `features/plan/components/theme-runner.tsx` |
 | Выбор задачи в списке | карточка открытой задачи — кнопка (`STR.daily.solveTask`) |
-| Задачи и статусы темы | `features/plan/use-theme-tasks.ts` (чистая `themeTasksOf`) |
-| Очередь, отправка и итог прогона | `features/plan/use-theme-run.ts` |
+| Задачи и статусы темы | `features/plan/hooks/use-theme-tasks.ts` (чистая `themeTasksOf`) |
+| Очередь, отправка и итог прогона | `features/plan/hooks/use-theme-run.ts` |
 | Ссылка на тему | `features/plan/constants.ts` (`themeHref`) |
 | Область акцента панели дня | `features/plan/constants.ts` (`PLAN_PANEL*`), `pages/home-page.tsx` |
-| Запрос плана | `features/plan/use-daily-plan.ts`, `queries.ts` |
+| Запрос плана | `features/plan/hooks/use-daily-plan.ts`, `queries.ts` |
 | API | `src/api/daily-plan.ts` (`GET /plans/daily`, `POST /attempts` → план) |
 | Приём попытки | мок-хендлер `POST /attempts` → SRS/план |
-| Плеер позиции | `features/session/position-player.tsx` |
+| Плеер позиции | `features/session/components/position-player.tsx` |
 
 ## Тесты
 

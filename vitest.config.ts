@@ -56,6 +56,7 @@ const COVERED_CORES = [
   'src/features/profile/hooks/profile-store.ts',
   'src/features/puzzles/utils/puzzle-ratings.ts',
   'src/features/puzzles/utils/suggestions.ts',
+  'src/features/review/utils/review-badge.ts',
   'src/features/session/utils/position-meta.ts',
   'src/features/shell/utils/sidebar-mode.ts',
   'src/features/stats/utils/chart-geometry.ts',

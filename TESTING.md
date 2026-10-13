@@ -42,24 +42,24 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `lib/plural.ts` | форма слова по числу: единица, полоса 2–4, 0 и 5–20, запретная полоса 11–14, хвосты десятков и знак |
 | `lib/api.ts` | `ApiError`, 204, не-JSON, сеть (status 0) |
 | `lib/media-url.ts` | адрес из сети: годен `http(s)` и корневой путь своего домена, отбрасываются идентификатор, `javascript:`/`data:`, протокол-относительный `//хост` и строка сверх границы длины (`MEDIA_URL_MAX_CHARS`) |
-| `features/drills/eval.ts` | категории EVAL, кадр «глазами белых», разбор ввода |
-| `features/drills/eval-label.ts` | подписи/зеркало категорий для хода чёрных |
-| `features/drills/guess-rating.ts` | потеря, ACPL, рейтинг, «ходы без потерь» |
-| `features/drills/guess-verdict.ts` | вердикт и тон по величине потери |
-| `features/board/board-marks.ts` | рисование правой кнопкой: роль по модификатору, повторный клик снимает метку, слои колец одной клетки складываются, пустой слой — общая ссылка (иначе ломается мемо доски) |
-| `features/board/board-size.ts` | размер доски (ручка у угла): шкала px и её границы, мусор из localStorage → размер раскладки, значение вне шкалы — по границе, запись держит шкалу |
-| `features/board/solution.ts` | решение из линии контракта: PGN (главная линия + саб-линии как альтернативы) и дамп Lichess (`fen` + UCI, первый полуход — вводный), рокировка в двух записях, мусор → `null` |
+| `features/drills/utils/eval.ts` | категории EVAL, кадр «глазами белых», разбор ввода |
+| `features/drills/utils/eval-label.ts` | подписи/зеркало категорий для хода чёрных |
+| `features/drills/utils/guess-rating.ts` | потеря, ACPL, рейтинг, «ходы без потерь» |
+| `features/drills/utils/guess-verdict.ts` | вердикт и тон по величине потери |
+| `features/board/utils/board-marks.ts` | рисование правой кнопкой: роль по модификатору, повторный клик снимает метку, слои колец одной клетки складываются, пустой слой — общая ссылка (иначе ломается мемо доски) |
+| `features/board/utils/board-size.ts` | размер доски (ручка у угла): шкала px и её границы, мусор из localStorage → размер раскладки, значение вне шкалы — по границе, запись держит шкалу |
+| `features/board/utils/solution.ts` | решение из линии контракта: PGN (главная линия + саб-линии как альтернативы) и дамп Lichess (`fen` + UCI, первый полуход — вводный), рокировка в двух записях, мусор → `null` |
 | `features/board-prefs/utils/appearance.ts` | внешний вид доски: словарь палитр/акцентов/теней, пресеты собраны только из существующих вариантов, заливки ролей с прозрачностью слоя (одно правило для доски и свотчей настроек), шкала размера фигур (границы 80–130, шаг 2, перевод старых `s`/`m`/`l`, мусор → «как в пресете»), CSS-переменные для слоёв доски, вид по умолчанию — тема приложения |
-| `features/catalog/course-line.ts` | линия курса из `pgn` вариации: старт (тег `[FEN]` → присланный `fen` → начало), сторона ученика по цвету курса, «ключевые» — все ходы своей стороны, материал хода (комментарии, значок, оценка NAG, разметка) для чтения пройденной линии, пустая/битая/слишком длинная (`CATALOG_PGN_MAX_CHARS`) линия → `null` |
-| `features/catalog/tree-line.ts` | линия просмотра каталога (идея, партия) из `pgn`: ходы обеих сторон — узлы дерева (не решение), саб-линии — боковые ветки, старт из тега/поля `fen`, пустой/битый/длинный дамп → `null` |
-| `features/catalog/cover-source.ts` | источник обложки: объект `cover` важнее строки `coverUrl`, но при негодном адресе объекта строка читается дальше; путь метаданных (`/api/v1/media/{id}`) превращается в запрос за адресом, кривой id в нём — не обложка, пустота и мусор → обложки нет |
+| `features/catalog/utils/course-line.ts` | линия курса из `pgn` вариации: старт (тег `[FEN]` → присланный `fen` → начало), сторона ученика по цвету курса, «ключевые» — все ходы своей стороны, материал хода (комментарии, значок, оценка NAG, разметка) для чтения пройденной линии, пустая/битая/слишком длинная (`CATALOG_PGN_MAX_CHARS`) линия → `null` |
+| `features/catalog/utils/tree-line.ts` | линия просмотра каталога (идея, партия) из `pgn`: ходы обеих сторон — узлы дерева (не решение), саб-линии — боковые ветки, старт из тега/поля `fen`, пустой/битый/длинный дамп → `null` |
+| `features/catalog/utils/cover-source.ts` | источник обложки: объект `cover` важнее строки `coverUrl`, но при негодном адресе объекта строка читается дальше; путь метаданных (`/api/v1/media/{id}`) превращается в запрос за адресом, кривой id в нём — не обложка, пустота и мусор → обложки нет |
 | `features/analysis/constants.ts` | deep-link разбора: приоритет `?pgn=` над `?fen=`, откат мусора к стартовой позиции |
-| `features/analysis/analysis-settings.ts` | настройки движка: localStorage — недоверенный вход, мусор → значения по умолчанию |
-| `features/analysis/eval-cache.ts` | ключ кэша по FEN **и политике поиска**, лимит записей, только `complete` |
+| `features/analysis/utils/analysis-settings.ts` | настройки движка: localStorage — недоверенный вход, мусор → значения по умолчанию |
+| `features/analysis/utils/eval-cache.ts` | ключ кэша по FEN **и политике поиска**, лимит записей, только `complete` |
 | `features/auth/hooks/auth-store.ts` | сессия: `bootstrapAuth` (401 → гость), выход срабатывает при сбое сервера, профиль — отдельный источник |
 | `features/stats/utils/stats-utils.ts` | локальные даты статистики: понедельник недели, короткая дата |
 | `features/stats/utils/weekly-metrics.ts` | доли недельных попыток: «решено верно» (сам + с ошибкой + с подсказкой) и «решено самостоятельно» (`independent`), потолок 100 % и пол 0 % при спорящих счётчиках, пустая неделя без деления на ноль |
-| `features/stats/learning-queue.ts` | очередь повторения из `/progress`: разделение по `playNow` (сервер), порядок разбора `ошибки → подсказки → id`, «не далась» = ошибки + подсказки, пустая очередь — не сбой |
+| `features/review/utils/review-badge.ts` | бейдж строки ревью: статус SRS как он пришёл (`READY`/`SCHEDULED`/`MASTERED`), `null` → «вне лестницы» |
 | `features/stats/utils/chart-geometry.ts` | геометрия линии рейтинга: масштаб с запасом без деления на ноль, подписи оси — реальные min/mid/max, шаг по X, поиск ближайшей точки с зажимом по краям |
 | `features/stats/components/rating-chart.tsx` | график рейтинга: точки из истории (без рейтинга — пропуск), линия только от двух точек, точка отвечает на наведение и стрелки плашкой «день, рейтинг, шаг» |
 | `lib/rating-delta.ts` | знак и запись шага рейтинга: рост `good`, падение `miss`, ноль и «шага нет» — тихий тон, знак минус — типографский |
@@ -232,7 +232,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Тариф и статус | `src/features/billing/FEATURE.md` | `billing-flow.integration.test.tsx`, `subscription-store.test.ts` |
 | Настройки доски | `src/features/board-prefs/FEATURE.md` | `board-prefs.integration.test.tsx` |
 | Онбординг (подсказка на главной) | `src/features/onboarding/FEATURE.md` | `onboarding-pin.integration.test.tsx` |
-| Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `src/lib/move-tree.test.ts`, `src/lib/share-link.test.ts`, `src/lib/move-quality.test.ts`, `src/lib/format-eval.test.ts`, `src/lib/api.test.ts`, `src/features/engine/tests/uci.test.ts`, `src/features/analysis/eval-cache.test.ts` |
+| Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `src/lib/move-tree.test.ts`, `src/lib/share-link.test.ts`, `src/lib/move-quality.test.ts`, `src/lib/format-eval.test.ts`, `src/lib/api.test.ts`, `src/features/engine/tests/uci.test.ts`, `src/features/analysis/tests/eval-cache.test.ts` |
 | Авторизация и сессия | `src/features/auth/FEATURE.md` | `auth-store.ts` (ядро) + `login.integration.test.tsx`, `register.integration.test.tsx`, `guards.integration.test.tsx`, `session.integration.test.tsx` |
 | Доступ по тирам | `src/features/access/FEATURE.md` | `access.test.ts`, `access-matrix.test.ts`, `use-access.test.tsx`, `access-discipline.test.ts` + `access-nav.integration.test.tsx` |
 | Сессия тренировки | `src/features/session/FEATURE.md` | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
@@ -257,7 +257,7 @@ husky на коммит запускает `check:fast` — тесты туда 
   которые кликами не ловятся.
 - Новые критичные ядра добавляем в `coverage.include` только вместе с тестами и
   сразу на 100 % — сейчас закрыты все ядра из списка выше.
-- `features/board/chess-utils.ts` — 100 % строк и функций, но 97 % ветвей: одна
+- `features/board/utils/chess-utils.ts` — 100 % строк и функций, но 97 % ветвей: одна
   защитная ветвь внутри `playOn` в jsdom не воспроизводится (chess.js там же
   бросает, что и ловится). В порог 100 % файл поэтому не включён — тесты хелперов
   лежат рядом (`chess-utils.test.ts`), а режимы гоняют их через доску.

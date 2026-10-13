@@ -69,13 +69,13 @@
 
 | Что | Откуда |
 |---|---|
-| Статус сессии и пользователь | `features/auth/auth-store.ts` (zustand), `bootstrapAuth` |
-| Формы входа/регистрации | `features/auth/use-login-form.ts`, `use-register-form.ts` |
+| Статус сессии и пользователь | `features/auth/hooks/auth-store.ts` (zustand), `bootstrapAuth` |
+| Формы входа/регистрации | `features/auth/hooks/use-login-form.ts`, `use-register-form.ts` |
 | Страницы | `pages/login-page.tsx`, `pages/register-page.tsx` |
-| Гварды маршрутов | `features/auth/route-guards.tsx` (`app.tsx` — где они надеты) |
+| Гварды маршрутов | `features/auth/components/route-guards.tsx` (`app.tsx` — где они надеты) |
 | Auth API | `src/api/auth.ts` (`/auth/login`, `/auth/register`, `/auth/logout`, `/me`) |
 | Профиль (тир/рейтинг/настройки) | `GET /profile` → `features/profile/hooks/profile-store` |
-| Доступ по тирам | `features/access/use-feature-access.ts` |
+| Доступ по тирам | `features/access/hooks/use-access.ts` |
 | Строки | `STR.auth`, `STR.nav` (`src/ui/strings.json`) |
 
 ## Тесты

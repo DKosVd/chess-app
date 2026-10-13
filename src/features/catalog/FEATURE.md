@@ -61,7 +61,7 @@
      доски, над доской ничего (`DESIGN.md`). `key` по линии даёт чистое состояние
      тренажёра, а `?line=` делает выбор передаваемым ссылкой.
    **Внутри главы меню показывает дерево курса** (`CourseNavSection`,
-   `features/shell/sidebar-nav.ts`): выход «К курсу» сверху и **все главы, раскрытые
+   `features/shell/utils/sidebar-nav.ts`): выход «К курсу» сверху и **все главы, раскрытые
    по умолчанию**, со своими линиями у каждой (сворачиваются кнопкой со стрелкой;
    свёрнутая глава ничего не запрашивает). Клик по линии ведёт на неё (`?line=`).
    **Каталог меню не сворачивает** (решение пользователя 2026-10-08: «в каталоге не
@@ -129,7 +129,7 @@
    (`FREE_IDEA_LIMIT`, `FREE_MASTER_GAME_LIMIT`) и флаг `premium` у курса. Лишнее
    не показываем вовсе: ни замка, ни серой карточки.
 2. **Вариация — это `pgn`** (готовых `moves[]` в контракте нет): линию собирает
-   клиент (`features/catalog/course-line.ts`), спрошенных ходов отдельным флагом
+   клиент (`features/catalog/utils/course-line.ts`), спрошенных ходов отдельным флагом
    не помечают — **ключевые — все ходы стороны ученика** (её задаёт цвет курса;
    для «оба цвета» — сторона хода в старте), чужие ходы тренажёр играет сам — **по
    одному кадру** (`playSequence`), чтобы было видно, какая фигура поехала.
@@ -187,7 +187,7 @@
    и отправляем в архив.
 7. **Каталог — дерево, а не тактика**: идея дня, архив и мастер-партии приходят как
    `pgn` + `fen`, и линию для листания собирает клиент
-   (`features/catalog/tree-line.ts` → `viewTreeFromPgn`) — ходы обеих сторон
+   (`features/catalog/utils/tree-line.ts` → `viewTreeFromPgn`) — ходы обеих сторон
    становятся узлами, саб-линии PGN — боковыми ветками, а `isDecisionPoint`
    везде `false`: ходы листают, а не «угадывают». Линии нет (пустой или битый
    дамп) — не пустой просмотрщик, а `STR.treeViewer.noLine` с выходом к списку.
@@ -312,15 +312,15 @@
 | Что | Откуда |
 |---|---|
 | Курсы и страница курса | `GET /catalog/courses?page=&pageSize=&premium=&kind=&inProgress=` (`CourseCardPage`), `GET /catalog/courses/{id}` (главы — саммари) |
-| Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/course-line.ts` |
+| Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/utils/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn`; проход линии уходит на сервер репом (`POST .../variations/{variationId}/attempts`, `useLineReps`) — и со страницы главы, и из повторения курса. `POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт |
 | Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`; читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
 | Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due` |
 | Настройки повторения курса | Блок `course-review-settings.tsx` — в **боковой панели страницы курса** (`course-page.tsx`): одна настройка (`requiredAttempts`) на весь курс, дальше туда приедут остальные; в линиях и очереди её нет |
-| Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/tree-line.ts` |
+| Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/utils/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
 | Лимиты FREE | `features/catalog/constants.ts` |
-| Обложка (курс, глава) | объект `cover` в `CourseCard`/`CoursePage`/`CourseChapter`; старая строка `coverUrl` с путём метаданных → `GET /media/{id}` (`features/catalog/cover-source.ts` → `use-cover.ts` → `cover-image.tsx`) |
+| Обложка (курс, глава) | объект `cover` в `CourseCard`/`CoursePage`/`CourseChapter`; старая строка `coverUrl` с путём метаданных → `GET /media/{id}` (`features/catalog/utils/cover-source.ts` → `use-cover.ts` → `cover-image.tsx`) |
 
 ## Тесты
 

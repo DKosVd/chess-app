@@ -143,7 +143,7 @@ FREE, LITE и PRO. Точка входа — **хаб тренинг-рума**,
    решателей и досок не заводит.
 7. **Решение — линия из дампа Lichess**: `fen` и `moves`, где первый полуход
    играет соперник (вводный). Линию собирает `solutionFromCard`
-   (`features/board/solution.ts`): если карточка принесёт PGN партии, линия берётся
+   (`features/board/utils/solution.ts`): если карточка принесёт PGN партии, линия берётся
    из него и ходы до позиции пазла станут префиксом панели (видно и можно
    прокликать) — сегодня PGN нет, поэтому работает UCI-дамп: доска открывается
    уже после вводного хода, а сверка идёт по UCI-ходам с правилом рокировки в двух
@@ -261,13 +261,13 @@ FREE, LITE и PRO. Точка входа — **хаб тренинг-рума**,
 | Исчерпанный пул и неизвестный пазл — `null` (сервер отвечает 404) | unit (мок-сервер) | `src/mocks/state/puzzles.test.ts` |
 | Хаб: рейтинг пазлов из профиля и углы ссылками на страницу прогона; старт угла уводит с хаба | integration | `puzzles.integration.test.tsx` |
 | Пазл берётся тем углом, что стоит в адресе; чужой угол играем как микс | integration | `puzzles.integration.test.tsx` |
-| Ходит только сторона хода, мимо решения — ошибка без сдвига позиции (правило 6) | integration + unit | `puzzles.integration.test.tsx`, `src/features/board/use-board-input.test.tsx` |
+| Ходит только сторона хода, мимо решения — ошибка без сдвига позиции (правило 6) | integration + unit | `puzzles.integration.test.tsx`, `src/features/board/tests/use-board-input.test.tsx` |
 | Второй мат в конце зачитывается победой (`mateWins`), а неверный ход ничего не закрывает | integration | `puzzles.integration.test.tsx` |
 | Зачёт: самостоятельное решение (в т.ч. после ошибки) — да; подсказка любого вида и сдача — нет | unit | `use-puzzle-run.test.ts` |
 | Подсказка: предупреждение показано сразу, пазл доигрывается, но уходит `win: false` с текстом про подсказку | integration | `puzzles.integration.test.tsx` |
-| Мат вне линии: с политикой — победа, без неё — ошибка и откат (судейство сессии не размягчилось) | unit | `src/features/session/position-solver.test.tsx` |
-| Дамп задаёт один ответ: второго мата в линии нет — правило приходит политикой режима | unit | `src/features/board/solution.test.ts` |
-| Чей ход — общая с сессией доска показывает сторону пазла над доской (правило 6) | integration + unit | `puzzles.integration.test.tsx`, `src/features/board/turn-hint.test.tsx` |
+| Мат вне линии: с политикой — победа, без неё — ошибка и откат (судейство сессии не размягчилось) | unit | `src/features/session/tests/position-solver.test.tsx` |
+| Дамп задаёт один ответ: второго мата в линии нет — правило приходит политикой режима | unit | `src/features/board/tests/solution.test.ts` |
+| Чей ход — общая с сессией доска показывает сторону пазла над доской (правило 6) | integration + unit | `puzzles.integration.test.tsx`, `src/features/board/tests/turn-hint.test.tsx` |
 | Решённый пазл уходит `win: true`, рейтинг растёт и зеркалится в хаб, «Следующий» берёт другой пазл | integration | `puzzles.integration.test.tsx` |
 | «Показать решение» ведёт по всей линии (ответы соперника видны) и открывает конечное положение; перемотка и клик по ходу ходят по показанному | integration | `puzzles.integration.test.tsx` |
 | Сдача («Пропустить») уходит `win: false`, рейтинг падает | integration | `puzzles.integration.test.tsx` |

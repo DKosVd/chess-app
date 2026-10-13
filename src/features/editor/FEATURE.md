@@ -119,18 +119,18 @@
 | Модель расстановки, сборка и разбор FEN | `lib/board-setup.test.ts` |
 | Атака клетки (сверка с `chess.js`) | `lib/attacks.test.ts` |
 | «Можно ли разбирать» и причины отказа | `lib/position-check.test.ts` |
-| История правок: шаг, отмена, подрезка, ветка | `features/editor/setup-history.test.ts` |
-| Ссылка `?fen=`: чтение, сборка, битый параметр | `features/editor/editor-link.test.ts` |
-| Геометрия попадания по клетке при переносе | `features/editor/palette-drag.test.ts` |
-| Правки, инструменты, история, прямая постановка | `features/editor/use-board-setup.test.tsx` |
-| Право рокировки уходит со своей фигурой | `lib/board-setup.test.ts`, `features/editor/use-board-setup.test.tsx` |
-| Поле FEN: черновик, разбор, ошибка, `Esc` | `features/editor/use-fen-field.test.tsx` |
-| Сочетания отмены и повтора, поля ввода вне игры | `features/editor/use-editor-shortcuts.test.tsx`, `pages/editor.integration.test.tsx` |
+| История правок: шаг, отмена, подрезка, ветка | `features/editor/tests/setup-history.test.ts` |
+| Ссылка `?fen=`: чтение, сборка, битый параметр | `features/editor/tests/editor-link.test.ts` |
+| Геометрия попадания по клетке при переносе | `features/editor/tests/palette-drag.test.ts` |
+| Правки, инструменты, история, прямая постановка | `features/editor/tests/use-board-setup.test.tsx` |
+| Право рокировки уходит со своей фигурой | `lib/board-setup.test.ts`, `features/editor/tests/use-board-setup.test.tsx` |
+| Поле FEN: черновик, разбор, ошибка, `Esc` | `features/editor/tests/use-fen-field.test.tsx` |
+| Сочетания отмены и повтора, поля ввода вне игры | `features/editor/tests/use-editor-shortcuts.test.tsx`, `pages/editor.integration.test.tsx` |
 | Слова у инструментов палитры | `pages/editor.integration.test.tsx` |
-| Клавиатура: курсор, цифры, Shift, Delete, объявление | `features/editor/use-editor-keyboard.test.tsx` |
+| Клавиатура: курсор, цифры, Shift, Delete, объявление | `features/editor/tests/use-editor-keyboard.test.tsx` |
 | Страница: палитры, клик и правый клик, адрес, поле FEN, панель, перенос | `pages/editor.integration.test.tsx` |
-| Переход в редактор с разбора | `features/analysis/analysis-position-input.integration.test.tsx` |
-| Ошибка на несостоявшейся ссылке разбора | `features/analysis/analysis-deeplink.integration.test.tsx` |
+| Переход в редактор с разбора | `features/analysis/tests/analysis-position-input.integration.test.tsx` |
+| Ошибка на несостоявшейся ссылке разбора | `features/analysis/tests/analysis-deeplink.integration.test.tsx` |
 
 ## Что не входит
 

@@ -117,7 +117,7 @@
 6. **Прогон не влияет на рейтинг** и не является сессией: на сервер уходит только
    счёт (`correct`, `errors`, `timeSpentSeconds`), не ходы.
 7. **Пазл — карточка Lichess** (`fen` + UCI-строка `moves`), линию решения собирает
-   общий модуль (`features/board/solution.ts`): первый полуход в `moves` —
+   общий модуль (`features/board/utils/solution.ts`): первый полуход в `moves` —
    вводный ход соперника, доска открывается **после** него и решение начинает
    игрок. Карточка без линии (`moves` пуст или нечитаем) не роняет прогон:
    вместо доски `STR.common.noSolution`.
@@ -197,7 +197,7 @@
 | Итог прогона | `POST /challenge/submit` (повтор разрешён — сервер оставляет лучшую строку дня) |
 | Лидерборд | `GET /challenge/leaderboard` |
 | Лучший результат дня | ответ `POST /challenge/submit` — это и есть сохранённая строка (при повторе — она же) |
-| Поля пазла (`fen` + `moves`) | `GET /challenge` → `LichessPuzzleCard`, `features/board/solution.ts` (код и рейтинг пазла приходят, но в UI не показываются) |
+| Поля пазла (`fen` + `moves`) | `GET /challenge` → `LichessPuzzleCard`, `features/board/utils/solution.ts` (код и рейтинг пазла приходят, но в UI не показываются) |
 | Правила и подписи режима | `features/challenge/constants.ts` |
 
 ## Тесты
@@ -221,7 +221,7 @@
 | Лидерборд: подсказка о зачёте и строка словами («решено 8 из 8 · ошибки 0 · время 01:34») | integration | `challenge-run.integration.test.tsx` |
 | Строки лидерборда и разбора — блоки внутри карточки, а не карточки (`nestedCards`) | integration | `challenge-run.integration.test.tsx` |
 | Челлендж — подраздел тренинг-рума: пункт виден всем и ничем не помечен; старый адрес `/challenge` уводит на новый | integration | `access-nav.integration.test.tsx` |
-| Состав подменю «Тренинг-рума» по тирам и адрес подпункта — из таблицы маршрутов | unit | `src/features/access/access-matrix.test.ts` |
+| Состав подменю «Тренинг-рума» по тирам и адрес подпункта — из таблицы маршрутов | unit | `src/features/access/tests/access-matrix.test.ts` |
 | Панель ходов пазла: список сыгранного и перемотка-просмотр (логика общая с задачами) | unit | `session/use-played-history.test.tsx`, `board/sequence-tokens.test.ts` |
 | Третья ошибка завершает прогон и открывает разбор сыгранных пазлов | integration | `challenge-run.integration.test.tsx` |
 | Строка разбора несёт только номер в сете (кода пазла нет) | integration + unit | `challenge-run.integration.test.tsx`, `use-challenge-review.test.ts` |

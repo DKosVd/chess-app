@@ -35,10 +35,10 @@ auth-store тира нет и не должно быть. Смена тира в
 | Пазлы (углы `mix` / `endgame`, рейтинг пазлов) | доступны | доступны | доступны | `features/access/constants.ts` (`ACCESS.puzzles`), блок в хабе тренинг-рума |
 | Мои позиции (очередь повторения, фильтры, избранное) | **пункт в меню есть, помечен замком**; очередь видна, «Начать пересмотр» ведёт к тарифам | полный доступ | полный доступ | `features/access/constants.ts` (`ACCESS.review`), `pages/review-page.tsx` (`usePaidAction('review')`) |
 | Челлендж дня + лидерборд | **подпункт есть, помечен замком**; интро и лидерборд видны, «Начать челлендж» ведёт к тарифам | полный доступ | полный доступ | `ACCESS.challenge`, `features/challenge/hooks/use-challenge.ts` (`usePaidAction('challenge')`) |
-| Каталог: курсы | только без флага `premium` | все курсы | все | `features/catalog/use-catalog.ts` (`isPremiumVisible`), `pages/course-page.tsx` |
+| Каталог: курсы | только без флага `premium` | все курсы | все | `features/catalog/hooks/use-catalog.ts` (`isPremiumVisible`), `pages/course-page.tsx` |
 | Каталог: идеи | первые 3 | каталог за 90 дней | как LITE | `features/catalog/constants.ts` (`FREE_IDEA_LIMIT = 3`) |
 | Каталог: мастер-партии | первые 5 | все | как LITE | `FREE_MASTER_GAME_LIMIT = 5` |
-| «Движок после» в тренировке | **в коде не ограничен** (см. долги) | обещан без ограничений | то же | `features/session/use-position-solve.ts` (`engineAfter`, по умолчанию `true`) |
+| «Движок после» в тренировке | **в коде не ограничен** (см. долги) | обещан без ограничений | то же | `features/session/hooks/use-position-solve.ts` (`engineAfter`, по умолчанию `true`) |
 | Разбор позиции `/analysis` | полный доступ | полный доступ | полный доступ | движок локальный (stockfish wasm), скрывать нечего |
 | Оценка игры `/game-review` | полный доступ: любая партия | полный доступ | полный доступ | `features/access/constants.ts` (`ACCESS.gameReview`), `features/game-review/FEATURE.md` |
 | Редактор доски `/editor` | полный доступ: расстановка, ссылка, переход в разбор | полный доступ | полный доступ | `features/access/constants.ts` (`ACCESS.editor`), `features/editor/FEATURE.md` |
@@ -65,7 +65,7 @@ auth-store тира нет и не должно быть. Смена тира в
 | «Все категории тренировок и «движок после» без ограничений» | снятие лимита категорий (см. таблицу выше) + «движок после» — сейчас фактически у всех |
 
 **Цен нет.** Реального биллинга в продукте не существует: оплата тестовая
-(токен `tok_sandbox_123` из `features/billing/constants.ts`), автосписаний нет,
+(токен `tok_sandbox_123` из `src/constants.ts`), автосписаний нет,
 сумм и периодов в каноне/строках не задано. Экран тарифов — витрина воронки, а не
 касса. Когда появится реальный биллинг, цены и периоды должны прийти с сервера
 (сейчас сервер не отдаёт подписку на чтение — долг в `features/billing/FEATURE.md`).
@@ -75,7 +75,7 @@ auth-store тира нет и не должно быть. Смена тира в
 1. `ACCESS` и `LIMITS` в `features/access/constants.ts` — карты «фича → тиры» и
    «число для FREE». Тип `AccessFeature` выводится из ключей: фича без записи в
    карте не скомпилируется.
-2. `useAccess()` (`features/access/use-access.ts`) — единственная точка входа для
+2. `useAccess()` (`features/access/hooks/use-access.ts`) — единственная точка входа для
    UI: `status` (готов ли снимок профиля), `tier`, `plan` (тир + статус подписки),
    `canAccess`, `limit`, `canSeePremium`, `retry`. Сравнение тира вне модуля
    запрещено и проверяется тестом `access-discipline.test.ts`.

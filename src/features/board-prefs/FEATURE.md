@@ -182,15 +182,15 @@
 | Что | Откуда |
 |---|---|
 | Пресет и поведение доски (чтение и запись) | `GET /profile` → `boardSettings`, `PUT /profile/board-settings` |
-| Тонкая настройка вида (только это устройство) | `localStorage` → `features/board-prefs/appearance-store.ts` (`ctp.boardAppearance.v1`) |
-| Точка чтения для UI | `features/board-prefs/use-board-prefs.ts` (сервер + локальный вид); вид одним объектом — `use-board-look.ts` |
+| Тонкая настройка вида (только это устройство) | `localStorage` → `features/board-prefs/hooks/appearance-store.ts` (`ctp.boardAppearance.v1`) |
+| Точка чтения для UI | `features/board-prefs/hooks/use-board-prefs.ts` (сервер + локальный вид); вид одним объектом — `use-board-look.ts` |
 | Пресеты и номер темы | `src/api/profile.ts` (`BOARD_PRESETS`, `BOARD_THEME_NUMBER`) |
-| Визуальный словарь (палитры, акценты, тени), заливки ролей и шкала размера (`normalizePieceSize`/`pieceScaleOf`) | `features/board-prefs/appearance.ts`; пресет «Графит» — цвета базовой темы доски (`features/board/constants`), а не своя копия |
-| Ряды настроек с превью (свотчи, слайдер, тени, наборы) | `features/board-prefs/appearance-controls.tsx` |
+| Визуальный словарь (палитры, акценты, тени), заливки ролей и шкала размера (`normalizePieceSize`/`pieceScaleOf`) | `features/board-prefs/utils/appearance.ts`; пресет «Графит» — цвета базовой темы доски (`features/board/constants`), а не своя копия |
+| Ряды настроек с превью (свотчи, слайдер, тени, наборы) | `features/board-prefs/components/appearance-controls.tsx` |
 
 ## Тесты
 
-Критичное ядро одно — `features/board-prefs/appearance.ts` (словарь и перевод в
+Критичное ядро одно — `features/board-prefs/utils/appearance.ts` (словарь и перевод в
 значения, порог 100 %). Остальные правила — чтение, запись и применение —
 покрываем интеграционно.
 

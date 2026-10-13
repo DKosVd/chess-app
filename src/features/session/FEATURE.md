@@ -140,8 +140,8 @@
     (обратный) и анимируются, а не «мигают» новой позицией.
 12. **Линия решения выводится из карточки** (`Position.pgn`): дерева в контракте
     нет (`openapi.yaml` → `PositionResponse`), его собирает модуль доски
-    (`features/board/solution.ts`), а режим берёт готовую линию через
-    `positionLine` (`features/session/position-line.ts`). Солвер про источник
+    (`features/board/utils/solution.ts`), а режим берёт готовую линию через
+    `positionLine` (`features/session/utils/position-line.ts`). Солвер про источник
     линии не знает — он судит по ней.
 13. **Задача без линии — честное состояние, а не падение**: если `pgn` не пришёл
     или не разобран, вместо доски показываем `STR.common.noSolution` — доска без
@@ -168,17 +168,17 @@
 
 | Что | Откуда |
 |---|---|
-| Оркестрация сессии (старт, индекс, попытки, complete, итоги) | `features/session/use-session-flow.ts` |
-| Правила решения по линии | `features/session/position-solver.ts` |
-| Линия решения из карточки (PGN → дерево) | `features/session/position-line.ts`, `features/board/solution.ts` |
-| Предел решения задачи (`movesToSolve`) | `features/board/solution.ts` (`SolutionLine.movesToSolve`), `features/session/position-solver.ts` |
-| Плеер позиции (доска + панель результата) | `features/session/position-player.tsx` |
-| Каркас «доска + панель» (общий для всех режимов) | `features/board/board-layout.tsx` |
-| Общий список ходов и ряд перемотки | `features/board/move-list.tsx`, `features/board/game-history.tsx` |
-| Перемотка по сыгранному (просмотр, без отката решения) и префикс партии до задачи | `features/session/use-played-history.ts`, `features/board/solution.ts` (`SolutionLine.prefix`) |
-| Подсказка «чей ход» | `features/board/turn-hint.tsx` |
-| Запрос позиции | `features/session/queries.ts` (`usePosition`) |
-| Движок «после» | `features/engine/use-engine-analysis.ts` |
+| Оркестрация сессии (старт, индекс, попытки, complete, итоги) | `features/session/hooks/use-session-flow.ts` |
+| Правила решения по линии | `features/session/utils/position-solver.ts` |
+| Линия решения из карточки (PGN → дерево) | `features/session/utils/position-line.ts`, `features/board/utils/solution.ts` |
+| Предел решения задачи (`movesToSolve`) | `features/board/utils/solution.ts` (`SolutionLine.movesToSolve`), `features/session/utils/position-solver.ts` |
+| Плеер позиции (доска + панель результата) | `features/session/components/position-player.tsx` |
+| Каркас «доска + панель» (общий для всех режимов) | `features/board/components/board-layout.tsx` |
+| Общий список ходов и ряд перемотки | `features/board/components/move-list.tsx`, `features/board/components/game-history.tsx` |
+| Перемотка по сыгранному (просмотр, без отката решения) и префикс партии до задачи | `features/session/hooks/use-played-history.ts`, `features/board/utils/solution.ts` (`SolutionLine.prefix`) |
+| Подсказка «чей ход» | `features/board/components/turn-hint.tsx` |
+| Запрос позиции | `features/session/api/queries.ts` (`usePosition`) |
+| Движок «после» | `features/engine/hooks/use-engine-analysis.ts` |
 | API | `src/api/session.ts` |
 | Строки | `STR.session`, `STR.review` |
 
@@ -209,7 +209,7 @@
 | Подсказки: все фигуры с верным ходом, сброс после хода, флаги в попытке | unit + integration | `position-solver.test.tsx`, `session-solve.integration.test.tsx` |
 | Доска открывается стороной задачи (ход чёрных — чёрные снизу), переворот — локальный | integration | `position-board-orientation.test.tsx` |
 | Анимации: съеденная фигура гаснет, обратный ход едет назад, другая позиция — пересборка без проявления | unit + dom | `chess-utils.test.ts` (`moveBetween`), `use-chess-game.test.tsx` (`revert`), `interactive-board.test.tsx` |
-| Пропуск уходит сам, решение ждёт «Дальше» (кроме режимов с `submitOnSolve`), дублей попыток нет | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx`, `src/features/puzzles/puzzles.integration.test.tsx` |
+| Пропуск уходит сам, решение ждёт «Дальше» (кроме режимов с `submitOnSolve`), дублей попыток нет | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx`, `src/features/puzzles/tests/puzzles.integration.test.tsx` |
 | Чей ход: полоса над доской видна, пока задача открыта, и гаснет после решения и в показе решения | integration + unit | `session-solve.integration.test.tsx`, `turn-hint.test.tsx` |
 | Перемотка по сыгранному: показанный ход, ввод закрыт при просмотре, «в конец» возвращает к решению | unit + integration | `use-played-history.test.tsx`, `session-solve.integration.test.tsx` |
 | Показ решения — вся линия: ответы соперника узлами дерева просмотра, цепочка проигрывается до конца | unit | `solution.test.ts` |

@@ -130,9 +130,9 @@
 | Блок: нет источника — пусто; файл — `<video>` со ссылкой; чужой хостинг — `iframe` с тем же адресом; отказ — текст и ссылка на файл; отказ с обновлением — запрос и живая рамка | component | `video-player.test.tsx` |
 | Обновление ссылки: срок впереди — по сроку, срок вышел — сразу, повторный сигнал молчит, лимит попыток на материал обрывает «вечную» перезагрузку | jsdom | `use-media-refresh.test.tsx` |
 | Источник: идентификатор материала едет из контракта (нужен лимиту обновления), старой строке достаётся `null` | unit | `video-source.test.ts` |
-| Страница курса: видео курса и открытой главы видны; у курса без видео плеера нет | integration | `src/features/catalog/course-chapters.integration.test.tsx` |
-| Видео идеи дня: в колонке только компактный блок, а плеер с той же ссылкой живёт в модальном окне, которое открывает клик по превью | integration | `src/features/catalog/catalog-ideas.integration.test.tsx` |
-| После решения позиции появился плеер разбора со ссылкой из карточки | integration | `src/features/session/session-solve.integration.test.tsx` |
+| Страница курса: видео курса и открытой главы видны; у курса без видео плеера нет | integration | `src/features/catalog/tests/course-chapters.integration.test.tsx` |
+| Видео идеи дня: в колонке только компактный блок, а плеер с той же ссылкой живёт в модальном окне, которое открывает клик по превью | integration | `src/features/catalog/tests/catalog-ideas.integration.test.tsx` |
+| После решения позиции появился плеер разбора со ссылкой из карточки | integration | `src/features/session/tests/session-solve.integration.test.tsx` |
 
 ## Что не входит
 

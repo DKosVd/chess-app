@@ -2,7 +2,7 @@
 
 Продуктовое описание фичи. Раскладка — `DESIGN.md` («Layout»); меню собирается из
 карты прав и таблицы маршрутов (`src/features/access/FEATURE.md`); игровая
-поверхность — `board-engine.md`; раскладка доски — `features/board/board-layout.tsx`.
+поверхность — `board-engine.md`; раскладка доски — `features/board/components/board-layout.tsx`.
 
 ## Зачем
 
@@ -131,7 +131,7 @@
 8. **Библиотечный слой ничего не знает о продукте**: `components/ui/sidebar.tsx`
    умеет ширины, иконную полосу, выезжающую панель и подсказки, но не знает ни
    маршрутов, ни тиров, ни разделов. Пункты, строки и данные передаёт
-   `features/shell/app-sidebar.tsx`.
+   `features/shell/components/app-sidebar.tsx`.
 9. **Тема применяется каркасом** (`useTheme`): атрибут на документе один, поэтому
    и подписчик один — на весь каркас, а переключателей в интерфейсе может быть
    несколько (меню, страница настроек).
@@ -215,20 +215,20 @@
 
 | Что | Откуда |
 |---|---|
-| Класс поверхности (ширина, отступы) | `features/shell/chrome.ts`, `app-chrome.ts` |
-| Состояние меню | `features/shell/sidebar-store.ts` (zustand + `ctp.sidebar`; `surfaceOpen` — умолчание поверхности, в хранилище не пишется) |
-| Умолчание продукта и чтение хранилища | `features/shell/sidebar-mode.ts` |
-| Умолчание раскрытости по адресу (доска сворачивает, каталог просит оставить) | `features/shell/sidebar-default.ts` (`menu: 'keep'` в таблице маршрутов) |
-| Раскрытость меню на текущей поверхности | `features/shell/use-sidebar-open.ts` (`useSidebarOpen`) |
-| Закрытие выезжающего меню при переходе | `features/shell/use-sidebar.ts` (`useCloseMenuOnNavigate`) |
+| Класс поверхности (ширина, отступы) | `features/shell/utils/chrome.ts`, `app-chrome.ts` |
+| Состояние меню | `features/shell/hooks/sidebar-store.ts` (zustand + `ctp.sidebar`; `surfaceOpen` — умолчание поверхности, в хранилище не пишется) |
+| Умолчание продукта и чтение хранилища | `features/shell/utils/sidebar-mode.ts` |
+| Умолчание раскрытости по адресу (доска сворачивает, каталог просит оставить) | `features/shell/utils/sidebar-default.ts` (`menu: 'keep'` в таблице маршрутов) |
+| Раскрытость меню на текущей поверхности | `features/shell/hooks/use-sidebar-open.ts` (`useSidebarOpen`) |
+| Закрытие выезжающего меню при переходе | `features/shell/hooks/use-sidebar.ts` (`useCloseMenuOnNavigate`) |
 | Класс по адресу | `app-chrome.ts` (`useAppChrome`) + `chrome` в таблице маршрутов |
-| Разметка меню | `features/shell/app-sidebar.tsx`, `components/ui/sidebar.tsx` |
+| Разметка меню | `features/shell/components/app-sidebar.tsx`, `components/ui/sidebar.tsx` |
 | Пункты и бейджи | `navItemsOf` (карта прав), `use-nav-metrics` (прогресс) |
 | Аккаунт | `features/auth/use-auth` (`/me`), `features/access/use-access` (тир), `features/profile/utils/account-label` |
 | Тема | `features/theme/components/theme-switch.tsx`, `features/theme/hooks/theme-store.ts` |
-| Нижняя панель узкого экрана | `features/shell/mobile-tab-bar.tsx` (`MobileTabBar` = навигация, `…Body` = реактив) |
+| Нижняя панель узкого экрана | `features/shell/components/mobile-tab-bar.tsx` (`MobileTabBar` = навигация, `…Body` = реактив) |
 | Шторка меню (и панель сбоку, если понадобится) | `components/ui/sheet.tsx` — порт shadcn/ui `Sheet` на токенах проекта |
-| Правило панели (активная цель, ожидающая работа) | `features/shell/mobile-tab-bar-mode.ts`, `use-mobile-tab-bar.ts` |
+| Правило панели (активная цель, ожидающая работа) | `features/shell/utils/mobile-tab-bar-mode.ts`, `use-mobile-tab-bar.ts` |
 | Высота верхней полосы и нижней панели | `styles/tokens.css` (`--top-bar-h`, `--nav-bar-h`) |
 | Каркас целиком | `components/app-shell.tsx` |
 | Падение страницы | `components/error-boundary.tsx` (`compact`) |
@@ -239,35 +239,35 @@
 
 | Правило | Уровень | Файл |
 |---|---|---|
-| Класс по адресу: первая совпавшая строка, нет совпадения — обычная поверхность | unit | `features/shell/chrome.test.ts` |
-| Класс меню по адресу: у главы курса — дерево, у остальных — разделы продукта | unit | `features/shell/sidebar-nav.test.ts` |
-| Внутри главы меню — дерево курса: все главы раскрыты, линия ведёт на себя, глава сворачивается | integration | `features/catalog/course-chapter.integration.test.tsx` |
-| На странице курса меню обычное: разделы продукта, дерева нет | integration | `features/catalog/course-chapters.integration.test.tsx` |
+| Класс по адресу: первая совпавшая строка, нет совпадения — обычная поверхность | unit | `features/shell/tests/chrome.test.ts` |
+| Класс меню по адресу: у главы курса — дерево, у остальных — разделы продукта | unit | `features/shell/tests/sidebar-nav.test.ts` |
+| Внутри главы меню — дерево курса: все главы раскрыты, линия ведёт на себя, глава сворачивается | integration | `features/catalog/tests/course-chapter.integration.test.tsx` |
+| На странице курса меню обычное: разделы продукта, дерева нет | integration | `features/catalog/tests/course-chapters.integration.test.tsx` |
 | Быстрые входы главной: игры тренинг-рума из таблицы маршрутов, ровно три и со своими адресами | integration | `pages/home-page.integration.test.tsx` |
-| Мусор в хранилище → умолчание продукта; умолчание по классу поверхности | unit | `features/shell/sidebar-mode.test.ts` |
+| Мусор в хранилище → умолчание продукта; умолчание по классу поверхности | unit | `features/shell/tests/sidebar-mode.test.ts` |
 | Меню держит разделы, активный пункт и переход в профиль | integration | `components/app-shell.integration.test.tsx` |
 | Тема переключается из меню и доходит до документа | integration | `components/app-shell.integration.test.tsx` |
 | Гость: без разделов, но со входом, регистрацией и темой | integration | `components/app-shell.integration.test.tsx` |
 | На поверхности с доской меню свёрнуто, на обычной — раскрыто | integration | `components/app-shell.integration.test.tsx` |
-| Умолчание по адресу: доска сворачивает, `menu: 'keep'` (каталог) — нет, порядок таблицы решает | unit | `features/shell/sidebar-default.test.ts` |
-| В каталоге меню остаётся раскрытым: навигация по материалам — в нём | integration | `features/catalog/course-chapters.integration.test.tsx` |
+| Умолчание по адресу: доска сворачивает, `menu: 'keep'` (каталог) — нет, порядок таблицы решает | unit | `features/shell/tests/sidebar-default.test.ts` |
+| В каталоге меню остаётся раскрытым: навигация по материалам — в нём | integration | `features/catalog/tests/course-chapters.integration.test.tsx` |
 | Умолчание поверхности в хранилище не пишется; раскрытое на доске меню — на время и с доски уходит | integration | `components/app-shell.integration.test.tsx` |
 | `Ctrl+B` переключает меню | integration | `components/app-shell.integration.test.tsx` |
 | Падение страницы: экран ошибки внутри каркаса, меню и пути на месте | integration | `components/app-shell-crash.integration.test.tsx` |
-| Гость: меню нет вовсе, вход и регистрация — в форме | integration | `components/app-shell.integration.test.tsx`, `features/access/access-nav.integration.test.tsx`, `features/auth/session.integration.test.tsx` |
+| Гость: меню нет вовсе, вход и регистрация — в форме | integration | `components/app-shell.integration.test.tsx`, `features/access/tests/access-nav.integration.test.tsx`, `features/auth/tests/session.integration.test.tsx` |
 | Меню: наведение не раскрывает полосу, кнопка раскрывает и возвращает; пункт сохраняет имя | integration | `components/ui/sidebar-open.test.tsx` |
-| Заголовок режима и подсказка о ходе — в мета-колонке каркаса доски | integration | `features/board/board-layout.integration.test.tsx` |
-| Меню — только доступное тиру (FREE без ревью и челленджа) | integration | `features/access/access-nav.integration.test.tsx` |
+| Заголовок режима и подсказка о ходе — в мета-колонке каркаса доски | integration | `features/board/tests/board-layout.integration.test.tsx` |
+| Меню — только доступное тиру (FREE без ревью и челленджа) | integration | `features/access/tests/access-nav.integration.test.tsx` |
 | Дата дня видна до ответа сервера: шапка главной не ждёт план | integration | `pages/home-page.integration.test.tsx` |
-| Подразделы раздела: группа закрыта до нажатия, раскрывается кнопкой, подпункты ведут на свои страницы | integration | `features/access/access-nav.integration.test.tsx` |
-| Адрес раздела без страницы (`/training-room`) уводит в первый подраздел | integration | `features/access/access-nav.integration.test.tsx` |
-| Бейдж стоит только у пункта с ожидающей работой; имя пункта — название раздела | integration | `features/access/access-nav.integration.test.tsx` |
+| Подразделы раздела: группа закрыта до нажатия, раскрывается кнопкой, подпункты ведут на свои страницы | integration | `features/access/tests/access-nav.integration.test.tsx` |
+| Адрес раздела без страницы (`/training-room`) уводит в первый подраздел | integration | `features/access/tests/access-nav.integration.test.tsx` |
+| Бейдж стоит только у пункта с ожидающей работой; имя пункта — название раздела | integration | `features/access/tests/access-nav.integration.test.tsx` |
 | Профиль открывается из меню и доступен всем тирам | integration | `pages/profile-page.integration.test.tsx` |
-| Нижняя панель: три цели, активна ровно одна (`aria-current`), вне целей — ни одной | integration | `features/shell/mobile-tab-bar.integration.test.tsx` |
-| Кнопка «Меню» открывает полное меню шторкой снизу; пункт и крестик её закрывают | integration | `features/shell/mobile-tab-bar.integration.test.tsx` |
-| Точка ожидающей работы на «Меню» — только когда работа есть | integration | `features/shell/mobile-tab-bar.integration.test.tsx` |
-| Верхняя полоса узкого экрана несёт только марку: навигационных кнопок в ней нет | integration | `features/shell/mobile-tab-bar.integration.test.tsx` |
-| Правило панели: активная цель по адресу и по открытой шторке, точка — по метрикам | unit | `features/shell/mobile-tab-bar-mode.test.ts` |
+| Нижняя панель: три цели, активна ровно одна (`aria-current`), вне целей — ни одной | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
+| Кнопка «Меню» открывает полное меню шторкой снизу; пункт и крестик её закрывают | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
+| Точка ожидающей работы на «Меню» — только когда работа есть | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
+| Верхняя полоса узкого экрана несёт только марку: навигационных кнопок в ней нет | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
+| Правило панели: активная цель по адресу и по открытой шторке, точка — по метрикам | unit | `features/shell/tests/mobile-tab-bar-mode.test.ts` |
 | На узком экране меню — шторка снизу (слой у низа окна), крестик закрывает | integration | `components/ui/sidebar-open.test.tsx` |
 | Шторка: сторона задаёт край и въезд, заголовок — имя слоя, крестик закрывает | integration | `components/ui/sheet.test.tsx` |
 
