@@ -38,7 +38,7 @@ HTTPS), плейсхолдеры в угловых скобках, блоки «
 **HSTS — без `includeSubDomains`**, пока не все поддомены на валидном
 сертификате: поддомен с самоподписанным перестанет открываться вообще, без
 возможности «прожать» предупреждение. `includeSubDomains` — только когда все
-поддомены на Let's Encrypt. Остальной чек-лист заголовков — `security.md` §2.
+поддомены на Let's Encrypt.
 
 **Тот же `Cross-Origin-Embedder-Policy: require-corp` нужен и на файлах движка**
 (`/engines/`, включая `.wasm`) — иначе воркер не поднимается вообще; почему и чем
@@ -109,11 +109,6 @@ echo | openssl s_client -connect example.com:443 -servername example.com -showce
 статика каталога `/engines/` на хостинге, куда их кладут руками один раз. Имена
 файлов менять нельзя: `.wasm` движок ищет рядом с `.js` по тому же имени.
 
-```bash
-npm run fetch:engines          # lite (3.4 МБ) — для dev достаточно
-npm run fetch:engines -- full  # полные сборки (189 МБ)
-npm run fetch:engines -- all
-```
 
 Скрипт кладёт файлы в `public/engines/` (каталог в `.gitignore`), и dev-сервер
 отдаёт их по тем же путям, что прод (`/engines/stockfish-19.js`). На хостинге
@@ -121,8 +116,8 @@ npm run fetch:engines -- all
 
 **В артефакт движок не попадает ни в каком виде**: сборка вычищает `dist/engines`
 после билда (плагин `strip-non-artifact-files`), а `release.yml` повторяет это
-страховкой. Отсюда следствие: на `npm run preview` движка нет — проверять его в
-`npm run dev` (dev-сервер отдаёт `public/` напрямую) или на живом стенде.
+страховкой. Отсюда следствие: на `pnpm run preview` движка нет — проверять его в
+`pnpm run dev` (dev-сервер отдаёт `public/` напрямую) или на живом стенде.
 
 **Лицензия.** Сборки — из релиза
 [nmrugg/stockfish.js v19.0.0](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.0),
@@ -184,7 +179,7 @@ service worker (`vite-plugin-pwa` + Workbox) собирается в `dist/sw.js
 (`pwa-64/192/512`, `apple-touch-icon-180`, `favicon.ico`):
 
 ```bash
-npx @vite-pwa/assets-generator --preset minimal public/logo.svg
+pnpm dlx @vite-pwa/assets-generator --preset minimal public/logo.svg
 ```
 
 Фон в источнике **полноформатный** (без скруглений): платформы накладывают свою маску
@@ -216,9 +211,18 @@ sips -p <H> <W> --padColor 081626 public/pwa-512x512.png --out public/splash/spl
 
 | Воркфлоу | Триггер | Что делает |
 |---|---|---|
-| `ci.yml` | push в `main`, PR | `npm ci` → `npm run check` (полный гейт) |
+| `ci.yml` | push в `main`, PR | `pnpm install --frozen-lockfile` → `pnpm run check` (полный гейт) |
 | `release.yml` | публикация релиза в UI (+ запасной `workflow_dispatch`) | проверяет, что тег релиза = `v<version>` из `package.json` → гейт → прод-сборка (`VITE_USE_MOCKS=0`) → архив `strong-moves-v<version>.tar.gz` → прикладывает архив к релизу |
 | `deploy.yml` | **вручную**, поле `version` | тянет архив выбранного релиза → кладёт прямо в `$DEPLOY_PATH` через `rsync --delete` (одна версия; подкаталог `engines/` исключён) |
+
+**Установка зависимостей на раннере.** Оба воркфлоу ставят pnpm через
+`pnpm/action-setup` (версия — из `packageManager` в `package.json`, один источник
+с локальной машиной) и затем `pnpm install --frozen-lockfile`; кеш стора держит
+`actions/setup-node` с `cache: pnpm`. Пост-инсталл-скрипты зависимостей pnpm 10+
+по умолчанию **блокирует** — разрешённые точечно лежат в `pnpm-workspace.yaml`
+(`allowBuilds`: `esbuild` — бинарник платформы, `msw` — `public/mockServiceWorker.js`).
+Если добавится пакет, которому нужен пост-инсталл, его имя добавляется туда же:
+без этого сборка на раннере упадёт не сразу и неочевидно.
 
 **Релиз создаёт человек вручную.** Версию в `package.json` поднимает ассистент сам —
 по коммитам (Conventional Commits: `feat` → minor, `fix` → patch,
@@ -246,7 +250,7 @@ sips -p <H> <W> --padColor 081626 public/pwa-512x512.png --out public/splash/spl
 ### Что один раз настроить на сервере
 
 - Каталог `DEPLOY_PATH` (содержимое релиза ложится прямо в него) и подкаталог
-  `engines/` с полными сборками движка (`npm run fetch:engines` локально, затем
+  `engines/` с полными сборками движка (`pnpm run fetch:engines` локально, затем
   копирование) — выкладка `engines/` не трогает.
 - Публичный ключ раннера в `~/.ssh/authorized_keys` выкладывающего пользователя.
 - На сервере нужны `tar` и `rsync` (оба есть в стандартных дистрибутивах).

@@ -18,7 +18,6 @@ UI — русский; тёмная тема «в духе Aimchess» на CSS-�
 | `board-engine.md` | единый модуль доски и политики режимов решения |
 | `video.md` | видео-плеер (свой компонент над `<video>`): почему без библиотеки, какие атрибуты, CSP |
 | `TESTING.md` | канон тестов: пропорции, критичные ядра, изоляция, как писать и запускать |
-| `security.md` | план безопасности на прод (CSP, токены, заголовки) — пока не реализован |
 | `AGENTS.md` | процессные правила разработки |
 | `summary.md` | отчёты по фазам |
 
@@ -33,9 +32,9 @@ React 19 + Vite 6 (ESM, TypeScript strict) · `wouter` (роутер) · `@tanst
 ## Быстрый старт
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm test           # тесты: unit (чистая логика) + integration (jsdom)
+pnpm install
+pnpm run dev       # http://localhost:5173
+pnpm run test      # тесты: unit (чистая логика) + integration (jsdom)
 ```
 
 Конфиг окружения — локальный `.env` (gitignored; шаблон — `.env.example`).
@@ -68,36 +67,42 @@ npm test           # тесты: unit (чистая логика) + integration 
 
 ## Скрипты
 
-Требуется **Node >= 24** (см. `.nvmrc`; скрипты используют type-stripping).
+Требуется **Node >= 24** (см. `.nvmrc`; скрипты используют type-stripping) и
+**pnpm 11** — версия закреплена в `packageManager` (`package.json`), ей же
+пользуется CI.
 
 ```bash
-npm run dev           # dev-сервер (моки по умолчанию)
-npm run build         # typecheck (tsc -b) + сборка (vite build)
-npm run preview       # предпросмотр прод-сборки
-npm run test          # тесты (vitest run)
-npm run test:coverage # тесты с покрытием (пороги по критичным ядрам)
-npm run typecheck     # tsc -b --noEmit
-npm run lint          # oxlint (config: .oxlintrc.json)
-npm run lint:fix      # oxlint --fix
-npm run format        # oxfmt — форматирование в месте (config: .oxfmtrc.json)
-npm run format:check  # oxfmt --check (CI/локальная проверка)
-npm run check:fast    # lint + format:check + typecheck (гейт перед коммитом)
-npm run check         # check:fast + тесты с покрытием + сборка + audit (полный гейт)
+pnpm run dev           # dev-сервер (моки по умолчанию)
+pnpm run build         # typecheck (tsc -b) + сборка (vite build)
+pnpm run preview       # предпросмотр прод-сборки
+pnpm run test          # тесты (vitest run)
+pnpm run test:coverage # тесты с покрытием (пороги по критичным ядрам)
+pnpm run typecheck     # tsc -b --noEmit
+pnpm run lint          # oxlint (config: .oxlintrc.json)
+pnpm run lint:fix      # oxlint --fix
+pnpm run format        # oxfmt — форматирование в месте (config: .oxfmtrc.json)
+pnpm run format:check  # oxfmt --check (CI/локальная проверка)
+pnpm run check:fast    # lint + format:check + typecheck (гейт перед коммитом)
+pnpm run check         # check:fast + тесты с покрытием + сборка + audit (полный гейт)
 ```
 
 Форматтер настроен на `singleQuote` + `trailingComma: all`; документы (`.md`) и
 `openapi.yaml` oxfmt не трогает (в игнорах).
 
-**Pre-commit:** husky запускает `npm run check:fast` перед каждым коммитом
-(зависимости ставятся через `npm install`, хук подхватывается сам).
+**Pre-commit:** husky запускает `pnpm run check:fast` перед каждым коммитом
+(зависимости ставятся через `pnpm install`, хук подхватывается сам).
 
 ## Структура
 
 ```
 src/
   api/                 # тонкий слой запросов (по ресурсам)
-  features/<feature>/  # фича: хуки (use-*.ts), queries.ts (queryOptions+ключи),
-                       # компоненты, константы
+  features/<feature>/  # фича:
+    hooks/             # queries.ts (queryOptions+ключи)
+    api/               # хуки (use-*.ts)
+    components/        # компоненты, константы
+    tests/             # тесты
+    
   mocks/               # MSW: handlers + in-memory state + сид-данные
   pages/               # страницы-маршруты (тонкие: Header + Body)
   components/          # app-shell, route-loading, error-boundary, ui (shadcn)
@@ -122,11 +127,10 @@ src/
 
 ## Чек-лист деплоя (SPA на статический хостинг)
 
-1. `npm ci && npm run lint && npm run format:check && npm run typecheck && npm run build`.
+1. `pnpm install --frozen-lockfile && pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run build`.
 2. На прод `VITE_USE_MOCKS` не включать; задеплоить `dist/` (любой статический хостинг/CDN).
 3. Роутинг: все пути — на `index.html` (SPA fallback) или остаться на хеш-роутинге.
-4. Прод-безопасность (план в `security.md`, реализация отложена): CSP-заголовки,
-   httpOnly-токены с ротацией, security-заголовки; перед выкатом — повторный XSS-скан.
+4. Прод-безопасность CSP-заголовки, httpOnly-токены с ротацией, security-заголовки; перед выкатом — повторный XSS-скан.
 
 ## Процесс
 
