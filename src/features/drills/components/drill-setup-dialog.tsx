@@ -251,7 +251,7 @@ export function DrillSetupDialog({
       
       <DialogContent
         layer="viewport"
-        blur
+        overlay="attention"
         className="relative w-full max-w-xl items-stretch gap-0 p-5 sm:p-6"
       >
         

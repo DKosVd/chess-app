@@ -110,7 +110,7 @@ export function SidebarProvider({
     [closeDrawer, drawerOpen, isMobile, onOpenChange, open, toggle],
   );
 
-  return <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>;
+  return <SidebarContext value={value}>{children}</SidebarContext>;
 }
 
 

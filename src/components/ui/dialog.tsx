@@ -11,11 +11,11 @@ export interface DialogProps {
 
 export function Dialog({ open, onOpenChange, children }: DialogProps) {
   return (
-    <DialogOpenContext.Provider value={open}>
+    <DialogOpenContext value={open}>
       <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
         {children}
       </DialogPrimitive.Root>
-    </DialogOpenContext.Provider>
+    </DialogOpenContext>
   );
 }
 
@@ -24,11 +24,9 @@ const DialogOpenContext = React.createContext(true);
 
 export interface DialogContentProps {
   
-  overlay?: 'full' | 'soft';
+  overlay?: 'full' | 'soft' | 'attention';
   
   layer?: 'in-surface' | 'viewport';
-  
-  blur?: boolean;
   className?: string;
   children: React.ReactNode;
 }
@@ -46,7 +44,6 @@ function DialogLayer({
   children,
   overlay = 'full',
   layer = 'in-surface',
-  blur = false,
 }: DialogContentProps) {
   const layerClass = layer === 'viewport' ? 'fixed inset-0 z-50' : 'absolute inset-0 z-10';
 
@@ -60,7 +57,7 @@ function DialogLayer({
             'pointer-events-auto',
             layerClass,
             overlay === 'soft' ? 'bg-overlay-soft' : 'bg-overlay',
-            blur && 'backdrop-blur-md',
+            overlay === 'attention' && 'backdrop-blur-md',
           )}
         />
       </DialogPrimitive.Close>
