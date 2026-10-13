@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { ROUTES } from '@/routes';
+import {
+  CATALOG_TABS,
+  catalogTabHref,
+  chapterOfCourse,
+  courseChapterHref,
+  courseIsLearned,
+  courseLineHref,
+  courseReviewHref,
+  courseReviewLineFromSearch,
+  gameHref,
+  ideaHref,
+  isCatalogId,
+  lineFromSearch,
+  tabFromSearch,
+} from '@/features/catalog/constants';
+
+
+
+const UUID = '06060606-0606-4606-8606-060606060606';
+
+describe('Каталог: ссылки просмотра', () => {
+  it('собирает адрес идеи и партии из ROUTES', () => {
+    expect(ideaHref(UUID)).toBe(`/catalog/ideas/${UUID}`);
+    expect(gameHref(UUID)).toBe(`/catalog/games/${UUID}`);
+    expect(ROUTES.catalogIdea).toBe('/catalog/ideas/:id');
+    expect(ROUTES.catalogGame).toBe('/catalog/games/:id');
+  });
+
+  it('кодирует id в адресе, а не подставляет как есть', () => {
+    
+    const href = ideaHref('../../profile?x=1');
+
+    
+    expect(href).toBe('/catalog/ideas/..%2F..%2Fprofile%3Fx%3D1');
+    expect(href.split('?')).toHaveLength(1);
+  });
+
+  it('адрес каталога с табом ведёт на каталог с параметром', () => {
+    expect(catalogTabHref('ideas')).toBe('/catalog?tab=ideas');
+    expect(catalogTabHref('games')).toBe('/catalog?tab=games');
+  });
+});
+
+describe('Каталог: правило «изучен»', () => {
+  it('считает изученным только полный прогресс', () => {
+    
+    expect(courseIsLearned(0)).toBe(false);
+    expect(courseIsLearned(33)).toBe(false);
+    expect(courseIsLearned(99)).toBe(false);
+    expect(courseIsLearned(100)).toBe(true);
+    expect(courseIsLearned(120)).toBe(true);
+  });
+});
+
+describe('Каталог: таб из строки запроса', () => {
+  it('читает известный таб', () => {
+    for (const tab of CATALOG_TABS) {
+      expect(tabFromSearch(`?tab=${tab}`)).toBe(tab);
+    }
+  });
+
+  it('чужое и пустое значение даёт «курсы»', () => {
+    expect(tabFromSearch('')).toBe('courses');
+    expect(tabFromSearch('?tab=')).toBe('courses');
+    expect(tabFromSearch('?tab=../etc')).toBe('courses');
+    expect(tabFromSearch('?other=ideas')).toBe('courses');
+  });
+});
+
+describe('Каталог: id материала из адреса', () => {
+  it('принимает uuid (в любом регистре) и отвергает всё остальное', () => {
+    expect(isCatalogId(UUID)).toBe(true);
+    expect(isCatalogId(UUID.toUpperCase())).toBe(true);
+    expect(isCatalogId('06060606-0606-4606-8606-060606060606/')).toBe(false);
+    expect(isCatalogId('../../profile')).toBe(false);
+    expect(isCatalogId('slug')).toBe(false);
+    expect(isCatalogId('')).toBe(false);
+    expect(isCatalogId(undefined)).toBe(false);
+  });
+});
+
+describe('Каталог: адрес главы и линии', () => {
+  it('собирает адрес главы и адрес линии из ROUTES', () => {
+    
+    expect(ROUTES.courseChapter).toBe('/catalog/courses/:id/chapters/:chapterId');
+    expect(courseChapterHref('course', 'chapter')).toBe('/catalog/courses/course/chapters/chapter');
+    expect(courseLineHref('course', 'chapter', 'line')).toBe(
+      '/catalog/courses/course/chapters/chapter?line=line',
+    );
+  });
+
+  it('кодирует id линии, а не подставляет его как есть', () => {
+    
+    const href = courseLineHref('course', 'chapter', 'a b&c');
+
+    
+    expect(href).toBe('/catalog/courses/course/chapters/chapter?line=a+b%26c');
+    expect(new URLSearchParams(href.split('?')[1]).getAll('line')).toEqual(['a b&c']);
+  });
+
+  it('линию из адреса не выдумывает: пустой и чужой параметр — ничего', () => {
+    expect(lineFromSearch('?line=abc')).toBe('abc');
+    expect(lineFromSearch('')).toBeNull();
+    expect(lineFromSearch('?line=')).toBe('');
+    expect(lineFromSearch('?other=abc')).toBeNull();
+  });
+});
+
+describe('Каталог: глава курса', () => {
+  
+  const course = {
+    id: 'course',
+    chapters: [
+      {
+        id: 'chapter',
+        title: 'Глава',
+        variations: [
+          { id: 'first', title: 'Первая', pgn: '1. e4' },
+          { id: 'second', title: 'Вторая', pgn: '1. d4' },
+        ],
+      },
+    ],
+  } as unknown as Parameters<typeof chapterOfCourse>[0];
+
+  it('находит главу курса по id, а чужой id — ничего', () => {
+    expect(chapterOfCourse(course, 'chapter')?.title).toBe('Глава');
+    expect(chapterOfCourse(course, 'чужой')).toBeUndefined();
+    expect(chapterOfCourse(course, undefined)).toBeUndefined();
+  });
+});
+
+describe('Каталог: адрес повторения курса', () => {
+  it('без линии ведёт к очереди, с линией — открывает её тренажёр', () => {
+    expect(courseReviewHref(UUID)).toBe(`/catalog/courses/${UUID}/review`);
+    expect(courseReviewHref(UUID, 'line-1')).toBe(`/catalog/courses/${UUID}/review?line=line-1`);
+  });
+
+  it('читает выбранную линию обратно и не путает её с пустой строкой', () => {
+    expect(courseReviewLineFromSearch('?line=line-1')).toBe('line-1');
+    expect(courseReviewLineFromSearch('')).toBeNull();
+    
+    expect(courseReviewLineFromSearch('?tab=courses')).toBeNull();
+  });
+});

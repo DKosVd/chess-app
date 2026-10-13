@@ -1,14 +1,14 @@
 import { useRoute } from 'wouter';
 import { AreaLoader } from '@/components/ui/loader';
-import { CatalogBackLink } from '@/features/catalog/catalog-back-link';
+import { CatalogBackLink } from '@/features/catalog/components/catalog-back-link';
 import {
   CatalogLimitGate,
   CatalogLoadError,
   CatalogNotFound,
-} from '@/features/catalog/catalog-gates';
-import { CatalogTree } from '@/features/catalog/catalog-tree';
+} from '@/features/catalog/components/catalog-gates';
+import { CatalogTree } from '@/features/catalog/components/catalog-tree';
 import { isCatalogId } from '@/features/catalog/constants';
-import { useMasterGameAccess } from '@/features/catalog/use-master-games';
+import { useMasterGameAccess } from '@/features/catalog/hooks/use-master-games';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 

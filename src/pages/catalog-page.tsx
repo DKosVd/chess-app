@@ -11,8 +11,8 @@ import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useAccess } from '@/features/access/hooks/use-access';
-import { CoverImage } from '@/features/catalog/cover-image';
-import { CatalogLoadError } from '@/features/catalog/catalog-gates';
+import { CoverImage } from '@/features/catalog/components/cover-image';
+import { CatalogLoadError } from '@/features/catalog/components/catalog-gates';
 import {
   courseColorLabel,
   courseHref,
@@ -24,16 +24,16 @@ import {
   ideaHref,
   type CatalogTabId,
 } from '@/features/catalog/constants';
-import { CourseFilterBar } from '@/features/catalog/course-filter-bar';
-import { useCatalogCourses } from '@/features/catalog/use-catalog';
-import { useCatalogTab } from '@/features/catalog/use-catalog-tab';
-import { useCourseFilters } from '@/features/catalog/use-course-filters';
+import { CourseFilterBar } from '@/features/catalog/components/course-filter-bar';
+import { useCatalogCourses } from '@/features/catalog/hooks/use-catalog';
+import { useCatalogTab } from '@/features/catalog/hooks/use-catalog-tab';
+import { useCourseFilters } from '@/features/catalog/hooks/use-course-filters';
 import {
   formatIdeaDate,
   useCatalogIdeas,
   useIdeaOfToday,
-} from '@/features/catalog/use-catalog-ideas';
-import { useMasterGames } from '@/features/catalog/use-master-games';
+} from '@/features/catalog/hooks/use-catalog-ideas';
+import { useMasterGames } from '@/features/catalog/hooks/use-master-games';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';

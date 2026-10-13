@@ -1,15 +1,15 @@
 import { useRoute } from 'wouter';
 import { LoadingArea } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
-import { CourseChapterLines } from '@/features/catalog/course-chapter-lines';
+import { CourseChapterLines } from '@/features/catalog/components/course-chapter-lines';
 import {
   CourseChapterNotFound,
   CourseLoadError,
   CourseNotFound,
   CoursePremiumGate,
-} from '@/features/catalog/course-gates';
-import { MoveTrainer } from '@/features/catalog/move-trainer';
-import { useCourseChapter } from '@/features/catalog/use-course-chapter';
+} from '@/features/catalog/components/course-gates';
+import { MoveTrainer } from '@/features/catalog/components/move-trainer';
+import { useCourseChapter } from '@/features/catalog/hooks/use-course-chapter';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import { cn } from '@/lib/cn';

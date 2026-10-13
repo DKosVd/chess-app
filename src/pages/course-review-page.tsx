@@ -7,11 +7,11 @@ import {
   CourseLoadError,
   CourseNotFound,
   CoursePremiumGate,
-} from '@/features/catalog/course-gates';
+} from '@/features/catalog/components/course-gates';
 import { courseHref, courseReviewHref } from '@/features/catalog/constants';
-import { splitLineTitle } from '@/features/catalog/line-title';
-import { MoveTrainer } from '@/features/catalog/move-trainer';
-import { useCourseReviewScreen } from '@/features/catalog/use-course-review';
+import { splitLineTitle } from '@/features/catalog/utils/line-title';
+import { MoveTrainer } from '@/features/catalog/components/move-trainer';
+import { useCourseReviewScreen } from '@/features/catalog/hooks/use-course-review';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';

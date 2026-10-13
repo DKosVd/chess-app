@@ -4,17 +4,17 @@ import { buttonVariants } from '@/components/ui/button';
 import { Meter } from '@/components/ui/meter';
 import { LoadingArea } from '@/components/ui/loader';
 import type { CoursePage } from '@/api/catalog';
-import { CoverImage } from '@/features/catalog/cover-image';
-import { CourseChapters } from '@/features/catalog/course-chapters';
+import { CoverImage } from '@/features/catalog/components/cover-image';
+import { CourseChapters } from '@/features/catalog/components/course-chapters';
 import {
   CourseLoadError,
   CourseNotFound,
   CoursePremiumGate,
-} from '@/features/catalog/course-gates';
+} from '@/features/catalog/components/course-gates';
 import { courseColorLabel, courseKindLabel, courseReviewHref } from '@/features/catalog/constants';
-import { CourseReviewSettings } from '@/features/catalog/course-review-settings';
-import { useCourse } from '@/features/catalog/use-course';
-import { useCourseSettings } from '@/features/catalog/use-course-settings';
+import { CourseReviewSettings } from '@/features/catalog/components/course-review-settings';
+import { useCourse } from '@/features/catalog/hooks/use-course';
+import { useCourseSettings } from '@/features/catalog/hooks/use-course-settings';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import { cn } from '@/lib/cn';

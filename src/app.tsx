@@ -7,7 +7,7 @@ import { AreaLoader } from '@/components/ui/loader';
 import { ProfileError } from '@/features/access/components/profile-error';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { GuestOnly, RequireAuth } from '@/features/auth/components/route-guards';
-import { CourseNavSection } from '@/features/catalog/course-nav';
+import { CourseNavSection } from '@/features/catalog/components/course-nav';
 import { ROUTES } from '@/routes';
 import { ForbiddenPage } from '@/pages/forbidden-page';
 import { NotFoundPage } from '@/pages/not-found-page';

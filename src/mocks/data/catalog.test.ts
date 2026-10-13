@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import type { CourseVariation } from '@/api/catalog';
 import type { SolutionNode } from '@/api/session';
-import { courseLine, traineeSide, withStartTag } from '@/features/catalog/course-line';
+import { courseLine, traineeSide, withStartTag } from '@/features/catalog/utils/course-line';
 import { viewTreeFromPgn } from '@/features/board/solution';
 import { COURSE_PAGES } from './catalog';
 import { IDEA_ARCHIVE } from './ideas';
