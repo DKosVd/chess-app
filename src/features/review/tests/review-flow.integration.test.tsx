@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { fenHref } from '@/features/analysis/constants';
-import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { reviewPositionHref } from '@/features/review/constants';
 import { DEMO_POSITIONS, DEMO_POSITION_COMMENT, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { ROUTES } from '@/routes';

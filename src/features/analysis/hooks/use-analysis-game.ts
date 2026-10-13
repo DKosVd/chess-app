@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import type { BoardInput } from '@/features/board/use-board-input';
-import { useBoardInput } from '@/features/board/use-board-input';
+import type { BoardInput } from '@/features/board/hooks/use-board-input';
+import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import type { MoveTree } from '@/lib/move-tree';
 import { useAnalysisTree, type AnalysisTreeState } from './use-analysis-tree';
 

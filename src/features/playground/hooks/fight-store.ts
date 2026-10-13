@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import type { Side } from '@/features/board/chess-utils';
+import type { Side } from '@/features/board/utils/chess-utils';
 import { BOSS_IDS, type BossId } from '@/features/playground/utils/boss-profile';
 import { FIGHT_KEY, FIGHT_MAX_PLIES } from '@/features/playground/constants';
 

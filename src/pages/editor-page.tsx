@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/ui/page-header';
-import { BoardLayout } from '@/features/board/board-layout';
-import { InteractiveBoard } from '@/features/board/interactive-board';
+import { BoardLayout } from '@/features/board/components/board-layout';
+import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { EditorPanel } from '@/features/editor/components/editor-panel';
 import { KEYBOARD_HINT_ID } from '@/features/editor/constants';
 import { DragGhost } from '@/features/editor/components/drag-ghost';

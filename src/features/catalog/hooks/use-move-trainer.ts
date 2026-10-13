@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
-import { play, turnOf, type Side } from '@/features/board/chess-utils';
+import { play, turnOf, type Side } from '@/features/board/utils/chess-utils';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
-import { historyStepId, sequenceTokens } from '@/features/board/sequence-tokens';
-import { useChessGame } from '@/features/board/use-chess-game';
-import { useBoardInput } from '@/features/board/use-board-input';
+import { historyStepId, sequenceTokens } from '@/features/board/utils/sequence-tokens';
+import { useChessGame } from '@/features/board/hooks/use-chess-game';
+import { useBoardInput } from '@/features/board/hooks/use-board-input';
 
 
 const HINT_SHOW_MS = BOARD_ANIMATION_MS * 3;

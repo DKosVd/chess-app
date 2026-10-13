@@ -1,4 +1,4 @@
-import { play } from '@/features/board/chess-utils';
+import { play } from '@/features/board/utils/chess-utils';
 import type { EngineScore } from '@/features/engine/utils/engine-client';
 import { whitePovCp } from '@/lib/eval-score';
 import { STR } from '@/ui/strings';

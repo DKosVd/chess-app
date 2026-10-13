@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AnalysisTarget } from '@/features/analysis/constants';
-import type { SolutionLine } from '@/features/board/solution';
-import { orientationForSide, turnOf } from '@/features/board/chess-utils';
+import type { SolutionLine } from '@/features/board/utils/solution';
+import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { useEngineAnalysis } from '@/features/engine/hooks/use-engine-analysis';
 import type { EngineAnalysisStatus } from '@/features/engine/hooks/use-engine-analysis';

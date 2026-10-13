@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it, vi } from 'vitest';
-import { solutionFromUci, type SolutionLine } from '@/features/board/solution';
+import { solutionFromUci, type SolutionLine } from '@/features/board/utils/solution';
 import { BOARD_ANIMATION_MS, HINT } from '@/features/board/constants';
 import { usePositionSolver, type SolverPolicy } from '@/features/session/utils/position-solver';
 

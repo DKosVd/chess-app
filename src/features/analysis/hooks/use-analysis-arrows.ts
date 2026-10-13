@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { parseUci } from '@/features/board/chess-utils';
-import type { BoardArrow } from '@/features/board/interactive-board';
+import { parseUci } from '@/features/board/utils/chess-utils';
+import type { BoardArrow } from '@/features/board/components/interactive-board';
 import type { EngineEval } from '@/features/engine/utils/engine-client';
 import { analysisLineColor } from '@/features/analysis/constants';
 

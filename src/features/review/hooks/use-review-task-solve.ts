@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { SolutionLine } from '@/features/board/solution';
+import type { SolutionLine } from '@/features/board/utils/solution';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/utils/position-solver';
 
 

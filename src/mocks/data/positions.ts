@@ -1,6 +1,6 @@
 import { pgnFromSans } from '@/lib/pgn';
 import type { Position } from '@/api/session';
-import type { SolutionTree } from '@/features/board/solution';
+import type { SolutionTree } from '@/features/board/utils/solution';
 import { demoVideo } from './videos';
 
 

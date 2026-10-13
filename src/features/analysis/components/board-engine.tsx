@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import type { BoardArrow } from '@/features/board/interactive-board';
-import type { Side } from '@/features/board/chess-utils';
+import type { BoardArrow } from '@/features/board/components/interactive-board';
+import type { Side } from '@/features/board/utils/chess-utils';
 import { EnginePanel } from './engine-panel';
 import { useAnalysisArrows } from '@/features/analysis/hooks/use-analysis-arrows';
 import { useAnalysisEngine } from '@/features/analysis/hooks/use-analysis-engine';

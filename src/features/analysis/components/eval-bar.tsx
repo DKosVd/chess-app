@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { BoardOrientation } from '@/features/board/chess-utils';
+import type { BoardOrientation } from '@/features/board/utils/chess-utils';
 import type { EngineScore } from '@/features/engine/utils/engine-client';
 import { evalBarLabel } from '@/features/engine/utils/score-label';
 import { cn } from '@/lib/cn';

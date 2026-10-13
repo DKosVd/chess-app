@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js';
-import { turnOf } from '@/features/board/chess-utils';
-import type { SolutionPrefix } from '@/features/board/solution';
+import { turnOf } from '@/features/board/utils/chess-utils';
+import type { SolutionPrefix } from '@/features/board/utils/solution';
 import { MATE_SCORE_CP } from '@/lib/format-eval';
 import { stripPgnAnnotations } from '@/lib/pgn';
 import { GUESS_GOOD_THRESHOLD_CP } from '@/features/drills/constants';

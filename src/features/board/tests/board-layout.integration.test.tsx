@@ -1,0 +1,341 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { gameHref, ideaHref } from '@/features/catalog/constants';
+import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
+import { MASTER_GAMES } from '@/mocks/data/master-games';
+import { ROUTES } from '@/routes';
+import { renderApp } from '@/test/render-app';
+import { STR } from '@/ui/strings';
+import {
+  BOARD_SIZE_KEY,
+  BOARD_SIZE_MAX_PX,
+  BOARD_SIZE_MIN_PX,
+  BOARD_SIZE_MIN_SHARE,
+  BOARD_SIZE_STEP_PX,
+  readStoredBoardSize,
+  useBoardSizeStore,
+} from '@/features/board/utils/board-size';
+
+
+
+function cell(selector: string): HTMLElement {
+  const element = document.querySelector<HTMLElement>(selector);
+  if (!element) throw new Error(`Ячейки ${selector} нет в каркасе`);
+  return element;
+}
+
+
+function boxWidth(): number | null {
+  const width = cell('[data-play-board-box]').style.width;
+  return width === '' ? null : Number.parseInt(width, 10);
+}
+
+describe('Каркас доски: метаинформация рядом с доской', () => {
+  it('в просмотре идеи каталога доска — отдельная ячейка, а заголовок и возврат — справа', async () => {
+    
+    const idea = IDEA_ARCHIVE.find((item) => item.status === 'PUBLISHED');
+    if (!idea) throw new Error('В сидах нет опубликованной идеи');
+
+    
+    await renderApp(ideaHref(idea.id), { as: 'lite' });
+    const heading = await screen.findByRole('heading', { name: idea.title });
+
+    
+    const layout = cell('[data-play-layout]');
+    const meta = cell('[data-play-meta]');
+    const boardCell = cell('[data-play-board]');
+    expect(boardCell.querySelector('[data-board]')).not.toBeNull();
+    expect(boardCell).not.toContainElement(heading);
+    expect(meta).toContainElement(heading);
+    expect(meta).toContainElement(
+      screen.getByRole('link', { name: `← ${STR.catalog.backToCatalog}` }),
+    );
+    expect(layout).toContainElement(boardCell);
+  });
+
+  it('в просмотре мастер-партии та же раскладка: доска слева, заголовок и возврат справа', async () => {
+    
+    const game = MASTER_GAMES.find((item) => item.status === 'PUBLISHED');
+    if (!game) throw new Error('В сидах нет опубликованной мастер-партии');
+
+    
+    await renderApp(gameHref(game.id), { as: 'lite' });
+    const heading = await screen.findByRole('heading', { name: game.title });
+
+    
+    const meta = cell('[data-play-meta]');
+    const boardCell = cell('[data-play-board]');
+    expect(boardCell.querySelector('[data-board]')).not.toBeNull();
+    expect(boardCell).not.toContainElement(heading);
+    expect(meta).toContainElement(heading);
+    expect(meta).toContainElement(
+      screen.getByRole('link', { name: `← ${STR.catalog.backToCatalog}` }),
+    );
+  });
+
+  it('на странице настроек доска — отдельный столбец, а заголовок и настройки — справа', async () => {
+    
+    await renderApp(ROUTES.settings, { as: 'lite' });
+    const heading = await screen.findByRole('heading', { name: STR.settings.title });
+
+    
+    const layout = cell('[data-play-layout]');
+    const meta = cell('[data-play-meta]');
+    const boardCell = cell('[data-play-board]');
+    expect(boardCell.querySelector('[data-board]')).not.toBeNull();
+    expect(meta).not.toContainElement(boardCell);
+    expect(boardCell).not.toContainElement(meta);
+
+    
+    
+    expect(boardCell).not.toContainElement(heading);
+    expect(boardCell).not.toContainElement(screen.getByText(STR.settings.themeTitle));
+    expect(layout).toContainElement(screen.getByText(STR.settings.themeTitle));
+
+    
+    expect(meta).toContainElement(heading);
+  });
+
+  it('заголовок разбора — в правой колонке, а подсказки о ходе на разборе нет', async () => {
+    
+    
+    await renderApp(ROUTES.analysis, { as: 'lite' });
+    const heading = await screen.findByRole('heading', { name: STR.analysisBoard.title });
+
+    
+    const layout = document.querySelector<HTMLElement>('[data-play-layout]');
+    const meta = document.querySelector<HTMLElement>('[data-play-meta]');
+    expect(layout).not.toBeNull();
+    expect(meta).not.toBeNull();
+
+    
+    
+    expect(meta).toContainElement(heading);
+
+    
+    
+    expect(screen.queryByText(STR.board.turnWhite)).toBeNull();
+    expect(screen.queryByText(STR.board.turnBlack)).toBeNull();
+
+    
+    const boardCell = document.querySelector<HTMLElement>('[data-play-board]');
+    expect(boardCell).not.toBeNull();
+    expect(meta).not.toContainElement(boardCell);
+    expect(layout).toContainElement(boardCell);
+  });
+
+  it('доска носит имя и описывает позицию словами', async () => {
+    
+    await renderApp(ROUTES.analysis, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+
+    
+    const board = screen.getByRole('group', { name: STR.board.boardAria });
+    
+    
+    expect(board).toHaveAccessibleDescription(new RegExp(STR.board.turnWhite));
+  });
+
+  it('меню действий у доски есть и у разбора — как у всех режимов с доской', async () => {
+    
+    await renderApp(ROUTES.analysis, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+
+    
+    const meta = cell('[data-play-meta]');
+    expect(meta).toContainElement(screen.getByRole('button', { name: STR.board.settingsMenu }));
+  });
+
+  it('в меню у доски есть переворот и нет пути к внешнему виду', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
+    const menu = await screen.findByRole('dialog', { name: STR.board.settingsMenu });
+
+    
+    expect(within(menu).getByRole('button', { name: STR.board.flip })).toBeInTheDocument();
+
+    
+    expect(within(menu).getByRole('button', { name: STR.board.sound })).toBeInTheDocument();
+
+    
+    
+    expect(within(menu).queryByRole('link')).toBeNull();
+  });
+
+  it('на прогоне челленджа туда же уходит шапка страницы и сам пазл', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    const meta = document.querySelector<HTMLElement>('[data-play-meta]');
+    expect(meta).not.toBeNull();
+    const heading = await screen.findByRole('heading', {
+      name: STR.challenge.title,
+      level: 1,
+    });
+    expect(meta).toContainElement(heading);
+    expect(meta).toContainElement(screen.getByText(STR.challenge.lead));
+
+    
+    expect(screen.getAllByRole('heading', { name: STR.challenge.title })).toHaveLength(1);
+  });
+
+  it('на разборе под доской ничего не остаётся: ввод позиции — в правой колонке', async () => {
+    
+    
+    await renderApp(ROUTES.analysis, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+
+    const meta = cell('[data-play-meta]');
+    const panel = cell('[data-play-panel]');
+    const boardCell = cell('[data-play-board]');
+    const positionCard = screen.getByRole('button', { name: STR.analysisBoard.positionTitle });
+
+    
+    expect(panel).toContainElement(positionCard);
+    expect(meta).toContainElement(screen.getByRole('button', { name: STR.board.settingsMenu }));
+
+    
+    expect(boardCell.querySelector('[data-board]')).not.toBeNull();
+    expect(boardCell).not.toContainElement(positionCard);
+    expect(boardCell.querySelector('input')).toBeNull();
+    expect(boardCell.querySelector('textarea')).toBeNull();
+  });
+});
+
+describe('Доска: растягивание за угол', () => {
+  it('ячейка доски занимает столбец целиком — от неё берётся максимум тяги', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    const boardCell = cell('[data-play-board]');
+
+    
+    
+    
+    
+    
+    
+    expect(boardCell.className).toContain('w-full');
+    expect(boardCell.className).toContain('max-w-[min(100%,calc(100dvh-3rem))]');
+    expect(boardCell).toContainElement(cell('[data-play-board-box]'));
+  });
+
+  it('ручка тянет размер, клавиши двигают шагом, Home и двойной клик возвращают раскладку', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    const handle = screen.getByRole('separator', { name: STR.board.resize });
+    expect(handle).toHaveAttribute('aria-valuenow', String(BOARD_SIZE_MAX_PX));
+    
+    
+    
+    expect(handle.className).toContain('right-1');
+    expect(handle.className).toContain('bottom-1');
+    expect(handle.className).toContain('lg:-right-2');
+    expect(handle.className).toContain('lg:-bottom-2');
+    
+    expect(boxWidth()).toBeNull();
+
+    
+    handle.focus();
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+
+    
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX - BOARD_SIZE_STEP_PX);
+
+    
+    fireEvent.doubleClick(handle);
+
+    
+    expect(boxWidth()).toBeNull();
+
+    
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX);
+    fireEvent.keyDown(handle, { key: 'Home' });
+
+    
+    expect(boxWidth()).toBeNull();
+  });
+
+  it('тяга за ручку меняет ширину доски и запоминает выбор на устройстве', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+    const handle = screen.getByRole('separator', { name: STR.board.resize });
+    
+    
+    const dragMin = Math.max(
+      BOARD_SIZE_MIN_PX,
+      Math.round(BOARD_SIZE_MAX_PX * BOARD_SIZE_MIN_SHARE),
+    );
+
+    
+    fireEvent.pointerDown(handle, { button: 0, clientX: 500 });
+    fireEvent.pointerMove(window, { clientX: 100 });
+
+    
+    expect(boxWidth()).toBe(dragMin);
+    expect(readStoredBoardSize()).toBe(dragMin);
+
+    
+    fireEvent.pointerMove(window, { clientX: 2000 });
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX);
+
+    
+    fireEvent.pointerUp(window);
+    fireEvent.pointerMove(window, { clientX: 200 });
+
+    
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX);
+
+    
+    fireEvent.pointerDown(handle, { button: 2, clientX: 500 });
+    fireEvent.pointerMove(window, { clientX: 100 });
+
+    
+    expect(boxWidth()).toBe(BOARD_SIZE_MAX_PX);
+  });
+
+  it('размер доски — настройка устройства: пишется в localStorage и читается из него', () => {
+    
+    useBoardSizeStore.getState().setSize(700);
+    expect(readStoredBoardSize()).toBe(700);
+
+    
+    useBoardSizeStore.getState().setSize(null);
+    expect(readStoredBoardSize()).toBeNull();
+
+    
+    localStorage.setItem(BOARD_SIZE_KEY, '5000');
+
+    
+    expect(readStoredBoardSize()).toBe(BOARD_SIZE_MAX_PX);
+
+    
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('хранилище недоступно');
+    });
+
+    
+    expect(() => useBoardSizeStore.getState().setSize(800)).not.toThrow();
+    expect(useBoardSizeStore.getState().size).toBe(800);
+    setItem.mockRestore();
+  });
+});

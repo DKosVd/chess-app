@@ -1,5 +1,5 @@
 import { DEFAULT_POSITION } from 'chess.js';
-import { normalizeFen, orientationForSide, turnOf } from '@/features/board/chess-utils';
+import { normalizeFen, orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { ARROW_COLORS } from '@/features/board/constants';
 import {
   ROOT_NODE_ID,

@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import type { PuzzleCompleteResponse, PuzzleNextResponse } from '@/api/puzzles';
-import { solutionFromCard } from '@/features/board/solution';
+import { solutionFromCard } from '@/features/board/utils/solution';
 import { PositionNotice, SolutionBoardBody } from '@/features/session/components/position-player';
 import { shownSolutionAttempt, type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { cn } from '@/lib/cn';

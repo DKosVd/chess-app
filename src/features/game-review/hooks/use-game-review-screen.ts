@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { MoveListAnnotation } from '@/features/board/move-list';
+import type { MoveListAnnotation } from '@/features/board/components/move-list';
 import type { EngineScore } from '@/features/engine/utils/engine-client';
 import { formatLineScore } from '@/features/engine/utils/score-label';
 import { STR } from '@/ui/strings';

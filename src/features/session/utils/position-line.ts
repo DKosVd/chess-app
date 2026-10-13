@@ -1,6 +1,6 @@
 import type { Position } from '@/api/session';
-import { sideOf } from '@/features/board/chess-utils';
-import { solutionFromPgn, type SolutionLine } from '@/features/board/solution';
+import { sideOf } from '@/features/board/utils/chess-utils';
+import { solutionFromPgn, type SolutionLine } from '@/features/board/utils/solution';
 
 
 export function positionLine(position: Position): SolutionLine | null {

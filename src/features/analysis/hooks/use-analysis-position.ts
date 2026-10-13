@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { normalizeFen } from '@/features/board/chess-utils';
+import { normalizeFen } from '@/features/board/utils/chess-utils';
 import { copyToClipboard } from '@/lib/clipboard';
 import { parsePgn, type PgnErrorId, type ParsedPgn } from '@/lib/pgn';
 import { linkFits } from '@/lib/share-link';

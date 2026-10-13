@@ -1,5 +1,5 @@
 import type { DrillItem } from '@/api/drills';
-import { sanToUci, turnOf, uciToSan } from '@/features/board/chess-utils';
+import { sanToUci, turnOf, uciToSan } from '@/features/board/utils/chess-utils';
 import { formatEvaluation } from '@/lib/format-eval';
 import { cn } from '@/lib/cn';
 import { moveQualityOf } from '@/lib/move-quality';

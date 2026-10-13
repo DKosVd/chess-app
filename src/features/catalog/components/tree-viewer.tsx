@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import type { SolutionTree } from '@/api/session';
-import { turnOf } from '@/features/board/chess-utils';
-import { useBoardFlip } from '@/features/board/use-board-flip';
-import { BoardLayout } from '@/features/board/board-layout';
-import { HistoryPanel } from '@/features/board/history-panel';
-import { useTreeViewer, type TreeViewerState } from '@/features/board/use-tree-viewer';
-import { InteractiveBoard } from '@/features/board/interactive-board';
+import { turnOf } from '@/features/board/utils/chess-utils';
+import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
+import { BoardLayout } from '@/features/board/components/board-layout';
+import { HistoryPanel } from '@/features/board/components/history-panel';
+import { useTreeViewer, type TreeViewerState } from '@/features/board/hooks/use-tree-viewer';
+import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { STR } from '@/ui/strings';
@@ -14,7 +14,7 @@ import { STR } from '@/ui/strings';
 
 
 
-export type { TreeViewerState } from '@/features/board/use-tree-viewer';
+export type { TreeViewerState } from '@/features/board/hooks/use-tree-viewer';
 
 
 export function TreeViewerHeader({

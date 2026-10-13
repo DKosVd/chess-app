@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
-import { play } from '@/features/board/chess-utils';
-import { lastMoveOf, lastMoveOfUci, type LastMove } from '@/features/board/move-targets';
-import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
-import type { SolutionNote, SolutionPrefix } from '@/features/board/solution';
-import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
+import { play } from '@/features/board/utils/chess-utils';
+import { lastMoveOf, lastMoveOfUci, type LastMove } from '@/features/board/utils/move-targets';
+import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/utils/sequence-tokens';
+import type { SolutionNote, SolutionPrefix } from '@/features/board/utils/solution';
+import { useHistoryKeyboard } from '@/features/board/hooks/use-history-keyboard';
 import type { MoveListToken } from '@/lib/move-tree';
 import type { PgnMarkup } from '@/lib/pgn-markup';
 import type { MoveRecord } from '@/features/session/utils/position-solver';

@@ -11,7 +11,7 @@ export type PositionResult =
   | 'SKIPPED';
 
 
-export type { SolutionNode, SolutionTree } from '@/features/board/solution';
+export type { SolutionNode, SolutionTree } from '@/features/board/utils/solution';
 
 
 

@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { PositionResult } from '@/api/session';
-import { isMateMove, parseUci } from '@/features/board/chess-utils';
+import { isMateMove, parseUci } from '@/features/board/utils/chess-utils';
 import { BOARD_ANIMATION_MS, HINT } from '@/features/board/constants';
-import { useChessGame } from '@/features/board/use-chess-game';
-import { useBoardInput } from '@/features/board/use-board-input';
-import { solveLimitOf, type SolutionLine, type SolutionNode } from '@/features/board/solution';
+import { useChessGame } from '@/features/board/hooks/use-chess-game';
+import { useBoardInput } from '@/features/board/hooks/use-board-input';
+import {
+  solveLimitOf,
+  type SolutionLine,
+  type SolutionNode,
+} from '@/features/board/utils/solution';
 
 export type SolveFeedback = 'idle' | 'wrong' | 'alternative';
 

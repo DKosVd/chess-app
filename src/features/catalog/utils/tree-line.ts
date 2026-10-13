@@ -1,4 +1,4 @@
-import { viewTreeFromPgn, type SolutionLine } from '@/features/board/solution';
+import { viewTreeFromPgn, type SolutionLine } from '@/features/board/utils/solution';
 import { CATALOG_PGN_MAX_CHARS } from '@/features/catalog/constants';
 import { withStartTag } from './course-line';
 

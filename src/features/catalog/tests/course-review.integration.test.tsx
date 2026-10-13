@@ -9,7 +9,7 @@ import { clickSquare } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
-import { play } from '@/features/board/chess-utils';
+import { play } from '@/features/board/utils/chess-utils';
 import { courseLine } from '@/features/catalog/utils/course-line';
 import { courseHref, courseReviewHref } from '@/features/catalog/constants';
 

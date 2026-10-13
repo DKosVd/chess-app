@@ -1,5 +1,5 @@
 import type { CourseVariation } from '@/api/catalog';
-import { turnOf, normalizeFen, type Side } from '@/features/board/chess-utils';
+import { turnOf, normalizeFen, type Side } from '@/features/board/utils/chess-utils';
 import { parsePgn } from '@/lib/pgn';
 import type { PgnEvalScore, PgnEvaluation } from '@/lib/pgn-eval';
 import type { PgnMarkup } from '@/lib/pgn-markup';

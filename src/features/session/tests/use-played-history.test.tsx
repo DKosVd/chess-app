@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { play } from '@/features/board/chess-utils';
-import type { SolutionNote, SolutionPrefix } from '@/features/board/solution';
+import { play } from '@/features/board/utils/chess-utils';
+import type { SolutionNote, SolutionPrefix } from '@/features/board/utils/solution';
 import type { MoveListToken } from '@/lib/move-tree';
 import type { MoveRecord } from '@/features/session/utils/position-solver';
 import { usePlayedHistory } from '@/features/session/hooks/use-played-history';

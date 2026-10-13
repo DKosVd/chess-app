@@ -1,7 +1,7 @@
 import { act, fireEvent, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { play } from '@/features/board/chess-utils';
-import { historyStepId } from '@/features/board/sequence-tokens';
+import { play } from '@/features/board/utils/chess-utils';
+import { historyStepId } from '@/features/board/utils/sequence-tokens';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
 import { useLineView } from '@/features/catalog/hooks/use-line-view';
 

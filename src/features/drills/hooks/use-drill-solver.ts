@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { evaluatePosition } from '@/features/analysis/utils/evaluate-position';
-import { sanToUci, turnOf, type Side } from '@/features/board/chess-utils';
-import { useBoardInput } from '@/features/board/use-board-input';
-import { useChessGame } from '@/features/board/use-chess-game';
+import { sanToUci, turnOf, type Side } from '@/features/board/utils/chess-utils';
+import { useBoardInput } from '@/features/board/hooks/use-board-input';
+import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { isEngineSupported } from '@/features/engine/utils/engine-client';
 import { VERDICT_POLICY } from '@/features/engine/utils/policy';
 import { evalAfterMoveCp, lossVsRootCp, scoreToCp } from '@/lib/eval-score';

@@ -1,11 +1,11 @@
 import { useMemo, type ReactNode } from 'react';
 import { PageHeader } from '@/components/ui/page-header';
-import { BoardLayout } from '@/features/board/board-layout';
-import { InteractiveBoard } from '@/features/board/interactive-board';
+import { BoardLayout } from '@/features/board/components/board-layout';
+import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { EnginePanel } from '@/features/analysis/components/engine-panel';
 import { EvalBarVertical } from '@/features/analysis/components/eval-bar';
-import { HistoryPanel } from '@/features/board/history-panel';
-import type { MoveListMenu } from '@/features/board/move-list';
+import { HistoryPanel } from '@/features/board/components/history-panel';
+import type { MoveListMenu } from '@/features/board/components/move-list';
 import { PositionInput } from '@/features/analysis/components/position-input';
 import { useAnalysisScreen } from '@/features/analysis/hooks/use-analysis-screen';
 import { GameReviewLink } from '@/features/game-review/components/open-in-game-review';

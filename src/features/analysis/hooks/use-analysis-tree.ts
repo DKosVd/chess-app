@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { lastMoveOfUci, type LastMove } from '@/features/board/move-targets';
-import { play as playOnFen, turnOf, type Side } from '@/features/board/chess-utils';
+import { lastMoveOfUci, type LastMove } from '@/features/board/utils/move-targets';
+import { play as playOnFen, turnOf, type Side } from '@/features/board/utils/chess-utils';
 import {
   ROOT_NODE_ID,
   appendMove,

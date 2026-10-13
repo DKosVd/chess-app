@@ -1,8 +1,8 @@
 import { type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { HistoryPanel } from '@/features/board/history-panel';
-import type { TreeViewerState } from '@/features/board/use-tree-viewer';
+import { HistoryPanel } from '@/features/board/components/history-panel';
+import type { TreeViewerState } from '@/features/board/hooks/use-tree-viewer';
 import { STR } from '@/ui/strings';
 import { TaskActions } from './task-actions';
 

@@ -4,11 +4,15 @@ import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { AreaLoader } from '@/components/ui/loader';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
-import { BoardLayout } from '@/features/board/board-layout';
-import { orientationForSide, turnOf, type Side } from '@/features/board/chess-utils';
-import { useBoardFlip } from '@/features/board/use-board-flip';
-import { InteractiveBoard, type BoardArrow } from '@/features/board/interactive-board';
-import { lineNotes, viewTreeFromSolution, type SolutionLine } from '@/features/board/solution';
+import { BoardLayout } from '@/features/board/components/board-layout';
+import { orientationForSide, turnOf, type Side } from '@/features/board/utils/chess-utils';
+import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
+import { InteractiveBoard, type BoardArrow } from '@/features/board/components/interactive-board';
+import {
+  lineNotes,
+  viewTreeFromSolution,
+  type SolutionLine,
+} from '@/features/board/utils/solution';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { EngineAnalysisPanel } from '@/features/engine/components/engine-analysis-panel';
@@ -18,12 +22,12 @@ import { usePosition } from '@/features/session/hooks/use-position';
 import { usePositionSolve } from '@/features/session/hooks/use-position-solve';
 import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
 import type { SolvedAttempt } from '@/features/session/utils/position-solver';
-import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
-import { solutionNodeById } from '@/features/board/solution';
+import { markupArrows, markupSquareStyles } from '@/features/board/utils/markup-styles';
+import { solutionNodeById } from '@/features/board/utils/solution';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
-import { HistoryPanel } from '@/features/board/history-panel';
-import { useTreeViewer } from '@/features/board/use-tree-viewer';
+import { HistoryPanel } from '@/features/board/components/history-panel';
+import { useTreeViewer } from '@/features/board/hooks/use-tree-viewer';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
 import { TaskBack } from '@/features/task-actions/components/task-back';
 import { SolutionRevealPanel } from '@/features/task-actions/components/solution-reveal';

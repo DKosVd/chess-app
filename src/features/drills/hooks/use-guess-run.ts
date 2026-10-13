@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { DrillItem } from '@/api/drills';
-import { play } from '@/features/board/chess-utils';
-import { useBoardInput } from '@/features/board/use-board-input';
-import { useChessGame } from '@/features/board/use-chess-game';
+import { play } from '@/features/board/utils/chess-utils';
+import { useBoardInput } from '@/features/board/hooks/use-board-input';
+import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import {
   lineNotes,
   solutionFromPgn,
   type SolutionNote,
   type SolutionPrefix,
-} from '@/features/board/solution';
+} from '@/features/board/utils/solution';
 import {
   analyzePosition,
   EngineUnsupportedError,

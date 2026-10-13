@@ -1,7 +1,7 @@
 import { PageHeader } from '@/components/ui/page-header';
-import { BoardLayout } from '@/features/board/board-layout';
-import { InteractiveBoard } from '@/features/board/interactive-board';
-import { HistoryPanel } from '@/features/board/history-panel';
+import { BoardLayout } from '@/features/board/components/board-layout';
+import { InteractiveBoard } from '@/features/board/components/interactive-board';
+import { HistoryPanel } from '@/features/board/components/history-panel';
 import { DepthPickerModal } from '@/features/game-review/components/depth-picker-modal';
 import { GameSummary } from '@/features/game-review/components/game-summary';
 import { MoveHint } from '@/features/game-review/components/move-hint';

@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
-import { BoardLayout } from '@/features/board/board-layout';
-import { orientationForSide } from '@/features/board/chess-utils';
-import { useBoardFlip } from '@/features/board/use-board-flip';
-import { InteractiveBoard } from '@/features/board/interactive-board';
-import { lastMoveOfUci } from '@/features/board/move-targets';
+import { BoardLayout } from '@/features/board/components/board-layout';
+import { orientationForSide } from '@/features/board/utils/chess-utils';
+import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
+import { InteractiveBoard } from '@/features/board/components/interactive-board';
+import { lastMoveOfUci } from '@/features/board/utils/move-targets';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { cn } from '@/lib/cn';

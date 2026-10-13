@@ -3,13 +3,13 @@ import { Check } from 'lucide-react';
 import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/profile';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
-import { BoardLayout } from '@/features/board/board-layout';
-import { InteractiveBoard } from '@/features/board/interactive-board';
-import { useBoardFlip } from '@/features/board/use-board-flip';
-import { useBoardInput } from '@/features/board/use-board-input';
-import { useBoardExtras } from '@/features/board/board-extras-store';
-import { MOVE_NOTATIONS, type MoveNotation } from '@/features/board/move-notation';
-import { useBoardSoundSetting } from '@/features/board/sound-store';
+import { BoardLayout } from '@/features/board/components/board-layout';
+import { InteractiveBoard } from '@/features/board/components/interactive-board';
+import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
+import { useBoardInput } from '@/features/board/hooks/use-board-input';
+import { useBoardExtras } from '@/features/board/hooks/board-extras-store';
+import { MOVE_NOTATIONS, type MoveNotation } from '@/features/board/utils/move-notation';
+import { useBoardSoundSetting } from '@/features/board/hooks/sound-store';
 import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/utils/appearance';
 import {
   AccentSwatches,

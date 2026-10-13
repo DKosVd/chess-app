@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
-import type { SolutionLine, SolutionNode } from '@/features/board/solution';
-import { isMateMove, uciToSan } from '@/features/board/chess-utils';
+import type { SolutionLine, SolutionNode } from '@/features/board/utils/solution';
+import { isMateMove, uciToSan } from '@/features/board/utils/chess-utils';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
-import { useChessGame } from '@/features/board/use-chess-game';
-import { useBoardInput } from '@/features/board/use-board-input';
+import { useChessGame } from '@/features/board/hooks/use-chess-game';
+import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import type { ChallengePuzzleDetail } from '@/features/challenge/constants';
 
 export type PuzzlePhase = 'solving' | 'solved' | 'failed' | 'skipped';

@@ -2,7 +2,7 @@ import { HttpResponse, delay, http } from 'msw';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SolutionNode, SolutionTree } from '@/api/session';
-import { viewTreeFromPgn } from '@/features/board/solution';
+import { viewTreeFromPgn } from '@/features/board/utils/solution';
 import { withStartTag } from '@/features/catalog/utils/course-line';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';

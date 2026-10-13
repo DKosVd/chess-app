@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { turnOf } from '@/features/board/chess-utils';
+import { turnOf } from '@/features/board/utils/chess-utils';
 import { describeScore, sanLine } from '@/features/engine/utils/score-label';
 import type { EngineAnalysisStatus } from '@/features/engine/hooks/use-engine-analysis';
 import type { EngineEval } from '@/features/engine/utils/engine-client';

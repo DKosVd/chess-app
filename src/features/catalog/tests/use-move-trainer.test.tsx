@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { play } from '@/features/board/chess-utils';
+import { play } from '@/features/board/utils/chess-utils';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { courseLine, type CourseLine } from '@/features/catalog/utils/course-line';
 import { useMoveTrainer } from '@/features/catalog/hooks/use-move-trainer';

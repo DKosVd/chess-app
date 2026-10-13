@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { MoveListToken } from '@/lib/move-tree';
-import { play } from '@/features/board/chess-utils';
-import type { BoardArrow } from '@/features/board/interactive-board';
-import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
-import { lastMoveOfUci, type LastMove } from '@/features/board/move-targets';
-import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/sequence-tokens';
-import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
+import { play } from '@/features/board/utils/chess-utils';
+import type { BoardArrow } from '@/features/board/components/interactive-board';
+import { markupArrows, markupSquareStyles } from '@/features/board/utils/markup-styles';
+import { lastMoveOfUci, type LastMove } from '@/features/board/utils/move-targets';
+import { historyStepId, plyOfStepId, sequenceTokens } from '@/features/board/utils/sequence-tokens';
+import { useHistoryKeyboard } from '@/features/board/hooks/use-history-keyboard';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
 
 

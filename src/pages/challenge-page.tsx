@@ -6,11 +6,11 @@ import { Figure } from '@/components/ui/figure';
 import { MINE_ROW } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
 import { AreaLoader } from '@/components/ui/loader';
-import { BoardLayout } from '@/features/board/board-layout';
-import { orientationForSide, turnOf } from '@/features/board/chess-utils';
-import { HistoryPanel } from '@/features/board/history-panel';
-import { useBoardFlip } from '@/features/board/use-board-flip';
-import { InteractiveBoard } from '@/features/board/interactive-board';
+import { BoardLayout } from '@/features/board/components/board-layout';
+import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
+import { HistoryPanel } from '@/features/board/components/history-panel';
+import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
+import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useAuth } from '@/features/auth/hooks/use-auth';
@@ -36,7 +36,7 @@ import {
   useChallengePuzzle,
   type PuzzleResult,
 } from '@/features/challenge/hooks/use-challenge-puzzle';
-import { solutionFromCard, type SolutionLine } from '@/features/board/solution';
+import { solutionFromCard, type SolutionLine } from '@/features/board/utils/solution';
 import { PositionNotice } from '@/features/session/components/position-player';
 import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
 import { TaskActions } from '@/features/task-actions/components/task-actions';

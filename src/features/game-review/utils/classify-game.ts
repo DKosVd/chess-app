@@ -1,6 +1,6 @@
 import { Chess } from 'chess.js';
-import { uciToSan } from '@/features/board/chess-utils';
-import { sameUciMove } from '@/features/board/solution';
+import { uciToSan } from '@/features/board/utils/chess-utils';
+import { sameUciMove } from '@/features/board/utils/solution';
 import type { EngineEval } from '@/features/engine/utils/engine-client';
 import { calcAccuracy } from './accuracy';
 import { classifyMove, type MoveLabel } from './classification';

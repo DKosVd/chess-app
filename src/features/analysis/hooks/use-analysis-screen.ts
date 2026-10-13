@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
-import { oppositeOrientation } from '@/features/board/chess-utils';
-import type { BoardArrow } from '@/features/board/interactive-board';
-import { useBoardFlip, type BoardFlipState } from '@/features/board/use-board-flip';
+import { oppositeOrientation } from '@/features/board/utils/chess-utils';
+import type { BoardArrow } from '@/features/board/components/interactive-board';
+import { useBoardFlip, type BoardFlipState } from '@/features/board/hooks/use-board-flip';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
-import { useHistoryKeyboard } from '@/features/board/use-history-keyboard';
+import { useHistoryKeyboard } from '@/features/board/hooks/use-history-keyboard';
 import { treeFromPgnNodes, treeToPgn, type ParsedPgn } from '@/lib/pgn';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
@@ -18,7 +18,7 @@ import {
   readOrientationParam,
   type AnalysisInitial,
 } from '@/features/analysis/constants';
-import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
+import { markupArrows, markupSquareStyles } from '@/features/board/utils/markup-styles';
 import type { CSSProperties } from 'react';
 import { useAnalysisArrows } from './use-analysis-arrows';
 import { useAnalysisEngine, type AnalysisEngine } from './use-analysis-engine';

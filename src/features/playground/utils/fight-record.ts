@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import type { Side } from '@/features/board/chess-utils';
+import type { Side } from '@/features/board/utils/chess-utils';
 import type { BossId } from './boss-profile';
 import type { FightSnapshot } from '@/features/playground/hooks/fight-store';
 

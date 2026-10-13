@@ -9,9 +9,9 @@ import {
 } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { readFenParam } from '@/features/analysis/constants';
-import { mergeSquareStyles } from '@/features/board/board-marks';
-import { orientationForSide } from '@/features/board/chess-utils';
-import { useBoardFlip, type BoardFlipState } from '@/features/board/use-board-flip';
+import { mergeSquareStyles } from '@/features/board/utils/board-marks';
+import { orientationForSide } from '@/features/board/utils/chess-utils';
+import { useBoardFlip, type BoardFlipState } from '@/features/board/hooks/use-board-flip';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import type { BoardLook } from '@/features/board-prefs/utils/appearance';
