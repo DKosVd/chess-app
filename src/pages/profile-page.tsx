@@ -40,7 +40,7 @@ function AccountCard({
         <CardDescription>{STR.profile.identityHint}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <UserAvatar name={name} large />
+        <UserAvatar name={name} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-semibold text-ink">{name}</span>
           {email ? <span className="truncate text-[13px] text-ink-2">{email}</span> : null}
