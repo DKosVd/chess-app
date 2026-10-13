@@ -32,13 +32,15 @@ jobs:
 
           ref: ${{ github.event.release.tag_name || github.ref }}
 
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
+          cache: pnpm
 
       - name: Install
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Resolve version from package.json
         id: version
@@ -77,14 +79,14 @@ jobs:
 
 
       - name: Check (lint + format + types + tests + build + audit)
-        run: npm run check
+        run: pnpm run check
 
 
 
       - name: Build (production)
         env:
           VITE_USE_MOCKS: '0'
-        run: npm run build
+        run: pnpm run build
 
 
 
