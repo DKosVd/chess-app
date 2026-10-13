@@ -37,7 +37,7 @@ export interface DialogContentProps {
 export function DialogContent(props: DialogContentProps) {
   
   
-  return React.useContext(DialogOpenContext) ? <DialogLayer {...props} /> : null;
+  return React.use(DialogOpenContext) ? <DialogLayer {...props} /> : null;
 }
 
 

@@ -57,7 +57,7 @@ const SidebarContext = React.createContext<SidebarContextValue | null>(null);
 
 
 export function useSidebar(): SidebarContextValue {
-  const context = React.useContext(SidebarContext);
+  const context = React.use(SidebarContext);
   if (!context) throw new Error('useSidebar: меню вне SidebarProvider');
   return context;
 }

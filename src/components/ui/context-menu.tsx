@@ -9,28 +9,28 @@ const ContextMenuTrigger = ContextMenuPrimitive.Trigger;
 const ContextMenuGroup = ContextMenuPrimitive.Group;
 
 
-const ContextMenuContent = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <ContextMenuPrimitive.Portal>
-    <ContextMenuPrimitive.Content
-      ref={ref}
-      className={cn(
-        
-        
-        'z-50 min-w-44 overflow-hidden rounded-md border border-border-strong bg-surface-2 p-1 text-ink shadow-[var(--shadow-2)]',
-        'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
-        'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
-        className,
-      )}
-      {...props}
-    />
-  </ContextMenuPrimitive.Portal>
-));
-ContextMenuContent.displayName = 'ContextMenuContent';
+function ContextMenuContent({
+  className,
+  ...props
+}: React.ComponentProps<typeof ContextMenuPrimitive.Content>) {
+  return (
+    <ContextMenuPrimitive.Portal>
+      <ContextMenuPrimitive.Content
+        className={cn(
+          
+          
+          'z-50 min-w-44 overflow-hidden rounded-md border border-border-strong bg-surface-2 p-1 text-ink shadow-[var(--shadow-2)]',
+          'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+          'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
+          className,
+        )}
+        {...props}
+      />
+    </ContextMenuPrimitive.Portal>
+  );
+}
 
-export interface ContextMenuItemProps extends React.ComponentPropsWithoutRef<
+export interface ContextMenuItemProps extends React.ComponentProps<
   typeof ContextMenuPrimitive.Item
 > {
   
@@ -39,50 +39,52 @@ export interface ContextMenuItemProps extends React.ComponentPropsWithoutRef<
   inset?: boolean;
 }
 
-const ContextMenuItem = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.Item>,
-  ContextMenuItemProps
->(({ className, variant = 'default', inset, ...props }, ref) => (
-  <ContextMenuPrimitive.Item
-    ref={ref}
-    className={cn(
-      'relative flex cursor-default select-none items-center gap-2 rounded-sm px-3 py-2 text-sm',
-      'transition-colors focus:bg-surface-3 focus:text-ink',
-      'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
-      '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
-      variant === 'destructive' && 'text-miss-text focus:bg-miss-soft focus:text-miss-text',
-      inset && 'pl-8',
-      className,
-    )}
-    {...props}
-  />
-));
-ContextMenuItem.displayName = 'ContextMenuItem';
+function ContextMenuItem({
+  className,
+  variant = 'default',
+  inset,
+  ...props
+}: ContextMenuItemProps) {
+  return (
+    <ContextMenuPrimitive.Item
+      className={cn(
+        'relative flex cursor-default select-none items-center gap-2 rounded-sm px-3 py-2 text-sm',
+        'transition-colors focus:bg-surface-3 focus:text-ink',
+        'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+        variant === 'destructive' && 'text-miss-text focus:bg-miss-soft focus:text-miss-text',
+        inset && 'pl-8',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
 
 
-const ContextMenuLabel = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.Label>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Label>
->(({ className, ...props }, ref) => (
-  <ContextMenuPrimitive.Label
-    ref={ref}
-    className={cn('px-3 py-1.5 text-xs text-ink-3', className)}
-    {...props}
-  />
-));
-ContextMenuLabel.displayName = 'ContextMenuLabel';
+function ContextMenuLabel({
+  className,
+  ...props
+}: React.ComponentProps<typeof ContextMenuPrimitive.Label>) {
+  return (
+    <ContextMenuPrimitive.Label
+      className={cn('px-3 py-1.5 text-xs text-ink-3', className)}
+      {...props}
+    />
+  );
+}
 
-const ContextMenuSeparator = React.forwardRef<
-  React.ComponentRef<typeof ContextMenuPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Separator>
->(({ className, ...props }, ref) => (
-  <ContextMenuPrimitive.Separator
-    ref={ref}
-    className={cn('-mx-1 my-1 h-px bg-border', className)}
-    {...props}
-  />
-));
-ContextMenuSeparator.displayName = 'ContextMenuSeparator';
+function ContextMenuSeparator({
+  className,
+  ...props
+}: React.ComponentProps<typeof ContextMenuPrimitive.Separator>) {
+  return (
+    <ContextMenuPrimitive.Separator
+      className={cn('-mx-1 my-1 h-px bg-border', className)}
+      {...props}
+    />
+  );
+}
 
 export {
   ContextMenu,

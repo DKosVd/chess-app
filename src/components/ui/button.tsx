@@ -44,18 +44,23 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+  extends React.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
   
   loading?: boolean;
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    { className, variant, size, type = 'button', loading = false, disabled, children, ...props },
-    ref,
-  ) => (
+function Button({
+  className,
+  variant,
+  size,
+  type = 'button',
+  loading = false,
+  disabled,
+  children,
+  ...props
+}: ButtonProps) {
+  return (
     <button
-      ref={ref}
       type={type}
       
       
@@ -67,8 +72,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       {loading ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : null}
       {children}
     </button>
-  ),
-);
-Button.displayName = 'Button';
+  );
+}
 
 export { Button, buttonVariants };
