@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { DrillItem } from '@/api/drills';
-import { evaluatePosition } from '@/features/analysis/evaluate-position';
+import { evaluatePosition } from '@/features/analysis/utils/evaluate-position';
 import { sanToUci, turnOf, type Side } from '@/features/board/chess-utils';
 import { useBoardInput } from '@/features/board/use-board-input';
 import { useChessGame } from '@/features/board/use-chess-game';

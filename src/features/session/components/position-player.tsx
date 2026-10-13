@@ -3,7 +3,7 @@ import { ArrowRight, Lightbulb, MoveUpRight, Type } from 'lucide-react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { AreaLoader } from '@/components/ui/loader';
-import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide, turnOf, type Side } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';

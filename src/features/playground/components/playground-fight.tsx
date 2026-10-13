@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'wouter';
 import { Flag, Play, RotateCcw, Undo2 } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
-import { GameReviewLink } from '@/features/game-review/open-in-game-review';
+import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
+import { GameReviewLink } from '@/features/game-review/components/open-in-game-review';
 import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { HistoryPanel } from '@/features/board/history-panel';

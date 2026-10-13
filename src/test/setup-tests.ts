@@ -4,7 +4,7 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { usePaidGateStore } from '@/features/access/hooks/paid-gate-store';
-import { useEvalCacheStore } from '@/features/analysis/eval-cache';
+import { useEvalCacheStore } from '@/features/analysis/utils/eval-cache';
 import { useBoardAppearanceStore } from '@/features/board-prefs/hooks/appearance-store';
 import { useSubscriptionStore } from '@/features/billing/hooks/subscription-store';
 import { useBoardSizeStore } from '@/features/board/board-size';

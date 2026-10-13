@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { fenToBoardSvg } from '@/lib/fen-svg';
 import { formatTime } from '@/lib/format-time';
 import { cn } from '@/lib/cn';

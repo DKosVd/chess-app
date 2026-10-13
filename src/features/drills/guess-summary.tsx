@@ -1,5 +1,5 @@
 import { cn } from '@/lib/cn';
-import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { formatEvaluation, MATE_SCORE_CP } from '@/lib/format-eval';
 import type { MoveQualityTone } from '@/lib/move-quality';
 import { MOVE_QUALITY_TONE_CLASS } from '@/ui/move-quality-label';

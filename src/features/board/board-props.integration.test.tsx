@@ -10,7 +10,7 @@ import { STR } from '@/ui/strings';
 import {
   DEFAULT_ANALYSIS_SETTINGS,
   useAnalysisSettingsStore,
-} from '@/features/analysis/analysis-settings';
+} from '@/features/analysis/utils/analysis-settings';
 
 
 

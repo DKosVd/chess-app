@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
-import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { BoardLayout } from '@/features/board/board-layout';
 import { orientationForSide } from '@/features/board/chess-utils';
 import { useBoardFlip } from '@/features/board/use-board-flip';

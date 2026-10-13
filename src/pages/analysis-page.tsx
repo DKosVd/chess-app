@@ -2,13 +2,13 @@ import { useMemo, type ReactNode } from 'react';
 import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { EnginePanel } from '@/features/analysis/engine-panel';
-import { EvalBarVertical } from '@/features/analysis/eval-bar';
+import { EnginePanel } from '@/features/analysis/components/engine-panel';
+import { EvalBarVertical } from '@/features/analysis/components/eval-bar';
 import { HistoryPanel } from '@/features/board/history-panel';
 import type { MoveListMenu } from '@/features/board/move-list';
-import { PositionInput } from '@/features/analysis/position-input';
-import { useAnalysisScreen } from '@/features/analysis/use-analysis-screen';
-import { GameReviewLink } from '@/features/game-review/open-in-game-review';
+import { PositionInput } from '@/features/analysis/components/position-input';
+import { useAnalysisScreen } from '@/features/analysis/hooks/use-analysis-screen';
+import { GameReviewLink } from '@/features/game-review/components/open-in-game-review';
 import { STR } from '@/ui/strings';
 
 

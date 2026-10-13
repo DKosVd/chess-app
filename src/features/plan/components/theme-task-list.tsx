@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
-import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { fenToBoardSvg } from '@/lib/fen-svg';
 import { cn } from '@/lib/cn';
 import { svgDataUrl } from '@/lib/svg';

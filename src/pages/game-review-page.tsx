@@ -2,18 +2,18 @@ import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { HistoryPanel } from '@/features/board/history-panel';
-import { DepthPickerModal } from '@/features/game-review/depth-picker-modal';
-import { GameSummary } from '@/features/game-review/game-summary';
-import { MoveHint } from '@/features/game-review/move-hint';
-import { PartyBlock } from '@/features/game-review/party-block';
-import { ReviewRunBlock } from '@/features/game-review/review-run-block';
-import { EMPTY_REVIEW_GAME, type ReviewGame } from '@/features/game-review/review-game';
+import { DepthPickerModal } from '@/features/game-review/components/depth-picker-modal';
+import { GameSummary } from '@/features/game-review/components/game-summary';
+import { MoveHint } from '@/features/game-review/components/move-hint';
+import { PartyBlock } from '@/features/game-review/components/party-block';
+import { ReviewRunBlock } from '@/features/game-review/components/review-run-block';
+import { EMPTY_REVIEW_GAME, type ReviewGame } from '@/features/game-review/utils/review-game';
 import {
   useGameReviewImport,
   type GameReviewImport,
-} from '@/features/game-review/use-game-review-import';
-import { useGameReviewScreen } from '@/features/game-review/use-game-review-screen';
-import { EvalBarVertical } from '@/features/analysis/eval-bar';
+} from '@/features/game-review/hooks/use-game-review-import';
+import { useGameReviewScreen } from '@/features/game-review/hooks/use-game-review-screen';
+import { EvalBarVertical } from '@/features/analysis/components/eval-bar';
 import { STR } from '@/ui/strings';
 
 

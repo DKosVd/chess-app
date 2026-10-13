@@ -16,7 +16,7 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
 import { PositionPlayer } from '@/features/session/components/position-player';
 import { useSessionFlow } from '@/features/session/hooks/use-session-flow';
-import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
+import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import {
   REVIEW_DEFAULT_FILTER,
   REVIEW_FILTERS,

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { BoardEnginePanel } from '@/features/analysis/board-engine';
+import { BoardEnginePanel } from '@/features/analysis/components/board-engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import type { Position } from '@/api/session';
