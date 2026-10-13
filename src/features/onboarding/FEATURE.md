@@ -60,9 +60,9 @@
 
 | Что | Откуда |
 |---|---|
-| Логика формы (валидация, payload, отметка, переход) | `features/onboarding/use-onboarding-form.ts` |
+| Логика формы (валидация, payload, отметка, переход) | `features/onboarding/hooks/use-onboarding-form.ts` |
 | Коды и границы (бюджеты, источники, пресеты, 400–3000) | `features/onboarding/constants.ts` |
-| Признак «пройден» | `features/onboarding/onboarding-status.ts` |
+| Признак «пройден» | `features/onboarding/hooks/onboarding-status.ts` |
 | Страница | `pages/onboarding-page.tsx` (Header + Body) |
 | Подсказка на главной | `pages/home-page.tsx` (`showOnboardingPin`) |
 | API | `src/api/onboarding.ts` (`POST /onboarding/free`) |

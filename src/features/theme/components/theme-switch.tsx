@@ -1,6 +1,6 @@
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
-import { useThemeStore } from '@/features/theme/theme-store';
-import { THEME_CHOICES, type ThemeChoice } from '@/features/theme/theme-mode';
+import { useThemeStore } from '@/features/theme/hooks/theme-store';
+import { THEME_CHOICES, type ThemeChoice } from '@/features/theme/utils/theme-mode';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 

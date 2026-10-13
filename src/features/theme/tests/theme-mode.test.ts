@@ -5,7 +5,7 @@ import {
   readStoredChoice,
   resolveTheme,
   THEME_CHOICES,
-} from '@/features/theme/theme-mode';
+} from '@/features/theme/utils/theme-mode';
 
 
 describe('тема: выбор → применённая тема', () => {

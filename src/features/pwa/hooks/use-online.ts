@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { onlineManager } from '@tanstack/react-query';
 import { isOnline, setBrowserOnline, subscribeConnection } from '@/lib/connection';
-import { probeConnection } from './probe-connection';
+import { probeConnection } from '@/features/pwa/utils/probe-connection';
 
 
 const PROBE_INTERVAL_MS = 30_000;

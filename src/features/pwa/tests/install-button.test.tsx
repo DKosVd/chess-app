@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { STR } from '@/ui/strings';
-import { InstallButton } from './install-button';
+import { InstallButton } from '@/features/pwa/components/install-button';
 
 
 

@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { useThemeStore } from '@/features/theme/theme-store';
+import { useThemeStore } from '@/features/theme/hooks/theme-store';
 import {
   DARK_MEDIA_QUERY,
   resolveTheme,
   THEME_ATTR,
   type ThemeChoice,
-} from '@/features/theme/theme-mode';
+} from '@/features/theme/utils/theme-mode';
 
 
 function prefersDark(): boolean {

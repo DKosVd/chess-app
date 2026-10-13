@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { THEME_STORAGE_KEY } from '@/features/theme/constants';
-import { THEME_ATTR } from '@/features/theme/theme-mode';
-import { ThemeSwitch } from '@/features/theme/theme-switch';
-import { useTheme } from '@/features/theme/use-theme';
+import { THEME_ATTR } from '@/features/theme/utils/theme-mode';
+import { ThemeSwitch } from '@/features/theme/components/theme-switch';
+import { useTheme } from '@/features/theme/hooks/use-theme';
 import { STR } from '@/ui/strings';
 
 

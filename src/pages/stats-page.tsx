@@ -4,7 +4,7 @@ import { Figure } from '@/components/ui/figure';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
 import { useAuth } from '@/features/auth/use-auth';
-import { useProgress } from '@/features/progress/use-progress';
+import { useProgress } from '@/features/progress/hooks/use-progress';
 import { DrillRatingsCard } from '@/features/stats/drill-ratings-card';
 import { PuzzleRadarCard } from '@/features/stats/puzzle-radar';
 import { RatingChart, ratingPointsFrom } from '@/features/stats/rating-chart';

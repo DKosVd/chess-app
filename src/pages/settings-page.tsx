@@ -20,7 +20,7 @@ import {
 import { piecePreviewOf } from '@/features/board-prefs/piece-sets';
 import { useBoardLook } from '@/features/board-prefs/use-board-look';
 import { useBoardPrefs, type BoardSaveState } from '@/features/board-prefs/use-board-prefs';
-import { ThemeSwitch } from '@/features/theme/theme-switch';
+import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 

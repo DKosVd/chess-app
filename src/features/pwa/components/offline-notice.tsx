@@ -1,6 +1,6 @@
 import { WifiOff } from 'lucide-react';
 import { STR } from '@/ui/strings';
-import { useOnline } from './use-online';
+import { useOnline } from '@/features/pwa/hooks/use-online';
 
 
 export function OfflineNotice() {

@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { markOnboardingDone, useOnboardingStatusStore } from './onboarding-status';
+import {
+  markOnboardingDone,
+  useOnboardingStatusStore,
+} from '@/features/onboarding/hooks/onboarding-status';
 
 
 

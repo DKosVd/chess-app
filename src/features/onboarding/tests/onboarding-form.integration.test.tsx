@@ -8,7 +8,7 @@ import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
-import { useOnboardingStatusStore } from './onboarding-status';
+import { useOnboardingStatusStore } from '@/features/onboarding/hooks/onboarding-status';
 
 
 

@@ -2,7 +2,7 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import { useInstallPrompt } from './use-install-prompt';
+import { useInstallPrompt } from '@/features/pwa/hooks/use-install-prompt';
 
 
 export function InstallButton({ collapsed = false }: { collapsed?: boolean }) {

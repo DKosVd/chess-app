@@ -2,13 +2,13 @@ import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { markReachable, resetConnectionForTests } from '@/lib/connection';
 import { STR } from '@/ui/strings';
-import { OfflineNotice } from './offline-notice';
-import { probeConnection } from './probe-connection';
-import { PROBE_INTERVAL } from './use-online';
+import { OfflineNotice } from '@/features/pwa/components/offline-notice';
+import { probeConnection } from '@/features/pwa/utils/probe-connection';
+import { PROBE_INTERVAL } from '@/features/pwa/hooks/use-online';
 
 
 
-vi.mock('./probe-connection', () => ({ probeConnection: vi.fn() }));
+vi.mock('@/features/pwa/utils/probe-connection', () => ({ probeConnection: vi.fn() }));
 
 
 

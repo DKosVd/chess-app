@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useProgress } from '@/features/progress/use-progress';
+import { useProgress } from '@/features/progress/hooks/use-progress';
 import type { NavMetrics } from './constants';
 import { STR } from '@/ui/strings';
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
-import { useOnboardingStatusStore } from './onboarding-status';
+import { useOnboardingStatusStore } from '@/features/onboarding/hooks/onboarding-status';
 
 
 

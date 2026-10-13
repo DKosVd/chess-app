@@ -225,7 +225,7 @@
 | Разметка меню | `features/shell/app-sidebar.tsx`, `components/ui/sidebar.tsx` |
 | Пункты и бейджи | `navItemsOf` (карта прав), `use-nav-metrics` (прогресс) |
 | Аккаунт | `features/auth/use-auth` (`/me`), `features/access/use-access` (тир), `features/profile/account-label` |
-| Тема | `features/theme/theme-switch.tsx`, `features/theme/theme-store.ts` |
+| Тема | `features/theme/components/theme-switch.tsx`, `features/theme/hooks/theme-store.ts` |
 | Нижняя панель узкого экрана | `features/shell/mobile-tab-bar.tsx` (`MobileTabBar` = навигация, `…Body` = реактив) |
 | Шторка меню (и панель сбоку, если понадобится) | `components/ui/sheet.tsx` — порт shadcn/ui `Sheet` на токенах проекта |
 | Правило панели (активная цель, ожидающая работа) | `features/shell/mobile-tab-bar-mode.ts`, `use-mobile-tab-bar.ts` |

@@ -12,9 +12,9 @@ import type { ChromeKind } from '@/features/shell/chrome';
 import { MobileTabBar } from '@/features/shell/mobile-tab-bar';
 import { useSidebarOpen } from '@/features/shell/use-sidebar-open';
 import { useDocumentTitle } from '@/features/shell/use-document-title';
-import { OfflineNotice } from '@/features/pwa/offline-notice';
-import { ThemeSwitch } from '@/features/theme/theme-switch';
-import { useTheme } from '@/features/theme/use-theme';
+import { OfflineNotice } from '@/features/pwa/components/offline-notice';
+import { ThemeSwitch } from '@/features/theme/components/theme-switch';
+import { useTheme } from '@/features/theme/hooks/use-theme';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 

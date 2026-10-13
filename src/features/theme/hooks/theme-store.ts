@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { THEME_STORAGE_KEY } from '@/features/theme/constants';
-import { readStoredChoice, type ThemeChoice } from '@/features/theme/theme-mode';
+import { readStoredChoice, type ThemeChoice } from '@/features/theme/utils/theme-mode';
 
 type ThemeState = {
   

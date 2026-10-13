@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LearningQueueItem } from '@/api/progress';
-import { nextScheduledDate } from './next-review';
+import { nextScheduledDate } from '@/features/progress/utils/next-review';
 
 
 function item(

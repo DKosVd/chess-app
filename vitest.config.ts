@@ -63,7 +63,7 @@ const COVERED_CORES = [
   'src/features/stats/rating-chart.tsx',
   'src/features/stats/stats-utils.ts',
   'src/features/stats/weekly-metrics.ts',
-  'src/features/theme/theme-mode.ts',
+  'src/features/theme/utils/theme-mode.ts',
   'src/features/video/use-media-refresh.ts',
   'src/features/video/video-source.ts',
   'src/lib/api.ts',

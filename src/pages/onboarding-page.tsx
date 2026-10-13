@@ -4,7 +4,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useOnboardingForm } from '@/features/onboarding/use-onboarding-form';
+import { useOnboardingForm } from '@/features/onboarding/hooks/use-onboarding-form';
 import {
   GOAL_CUSTOM,
   GOAL_PRESETS,

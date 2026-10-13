@@ -14,7 +14,7 @@ import { usePaidAction } from '@/features/access/use-paid-action';
 import { useAccess } from '@/features/access/use-access';
 import type { AppNavId } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/use-auth';
-import { useOnboardingDone } from '@/features/onboarding/onboarding-status';
+import { useOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
 import { budgetLabel } from '@/features/plan/budget-label';
 import {
   PLAN_PANEL,

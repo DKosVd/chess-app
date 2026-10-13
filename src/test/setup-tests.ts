@@ -10,7 +10,7 @@ import { useSubscriptionStore } from '@/features/billing/subscription-store';
 import { useBoardSizeStore } from '@/features/board/board-size';
 import { resetBoardSounds } from '@/features/board/sound';
 import { readStoredBoardSound, useBoardSoundStore } from '@/features/board/sound-store';
-import { useOnboardingStatusStore } from '@/features/onboarding/onboarding-status';
+import { useOnboardingStatusStore } from '@/features/onboarding/hooks/onboarding-status';
 import { useFightStore } from '@/features/playground/fight-store';
 import { useProfileStore } from '@/features/profile/profile-store';
 import {
@@ -19,8 +19,8 @@ import {
 } from '@/features/puzzles/puzzle-auto-next-store';
 import { SIDEBAR_DEFAULT_OPEN } from '@/features/shell/sidebar-mode';
 import { useSidebarStore } from '@/features/shell/sidebar-store';
-import { THEME_ATTR } from '@/features/theme/theme-mode';
-import { useThemeStore } from '@/features/theme/theme-store';
+import { THEME_ATTR } from '@/features/theme/utils/theme-mode';
+import { useThemeStore } from '@/features/theme/hooks/theme-store';
 import { handlers } from '@/mocks/handlers';
 import { resetMockState } from '@/mocks/reset';
 

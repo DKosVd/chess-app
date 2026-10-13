@@ -98,10 +98,13 @@ pnpm run check         # check:fast + тесты с покрытием + сбо�
 src/
   api/                 # тонкий слой запросов (по ресурсам)
   features/<feature>/  # фича:
-    hooks/             # queries.ts (queryOptions+ключи)
-    api/               # хуки (use-*.ts)
-    components/        # компоненты, константы
+    api/               # запросы и queries.ts (queryOptions + ключи)
+    hooks/             # use-*.ts и сторы фичи
+    components/        # компоненты
+    utils/             # вспомогательные функции фичи
     tests/             # тесты
+    constants.ts       # константы фичи
+    FEATURE.md         # описание фичи: зачем, правила, тесты
     
   mocks/               # MSW: handlers + in-memory state + сид-данные
   pages/               # страницы-маршруты (тонкие: Header + Body)

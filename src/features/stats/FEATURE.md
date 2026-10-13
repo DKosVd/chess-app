@@ -129,7 +129,7 @@
 | Что | Откуда |
 |---|---|
 | Доли недели (решённые и самостоятельные) | `features/stats/weekly-metrics.ts` (чистые функции от счётчиков ответа) |
-| Прогресс/стрик/история | `GET /progress` → `features/progress/queries.ts` |
+| Прогресс/стрик/история | `GET /progress` → `features/progress/api/queries.ts` |
 | Недельный итог | `GET /progress/weekly-review?weekStart=` → `features/stats/queries.ts` |
 | Точность режимов | `GET /profile` (`drills`, `puzzles.rating`) → `useModeAccuracy` |
 | Точки графика из истории | `features/stats/rating-chart.tsx` (`ratingPointsFrom`) |

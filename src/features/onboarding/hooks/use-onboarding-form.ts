@@ -11,7 +11,7 @@ import {
   type RatingSource,
   type TimeBudget,
 } from '@/features/onboarding/constants';
-import { markOnboardingDone } from '@/features/onboarding/onboarding-status';
+import { markOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
