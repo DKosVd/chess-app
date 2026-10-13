@@ -14,8 +14,8 @@ import type { ReviewItem, ReviewKind } from '@/api/review';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
-import { PositionPlayer } from '@/features/session/position-player';
-import { useSessionFlow } from '@/features/session/use-session-flow';
+import { PositionPlayer } from '@/features/session/components/position-player';
+import { useSessionFlow } from '@/features/session/hooks/use-session-flow';
 import { AnalyzeButton } from '@/features/analysis/open-in-analysis';
 import {
   REVIEW_DEFAULT_FILTER,

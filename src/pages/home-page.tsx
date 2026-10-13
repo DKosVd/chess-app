@@ -26,8 +26,8 @@ import {
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
-import { useTrainingRoomLinks } from '@/features/shell/use-training-room-links';
-import { WeekFigures } from '@/features/stats/week-figures';
+import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
+import { WeekFigures } from '@/features/stats/components/week-figures';
 import { cn } from '@/lib/cn';
 import { longDate } from '@/lib/format-date';
 import { pluralForm } from '@/lib/plural';

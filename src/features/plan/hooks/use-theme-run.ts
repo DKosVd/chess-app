@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { dailyPlanApi } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
-import type { SolvedAttempt } from '@/features/session/position-solver';
+import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { dailyPlanKeys } from '@/features/plan/api/queries';
 import { STR } from '@/ui/strings';
 

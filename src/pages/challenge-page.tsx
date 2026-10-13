@@ -37,8 +37,8 @@ import {
   type PuzzleResult,
 } from '@/features/challenge/hooks/use-challenge-puzzle';
 import { solutionFromCard, type SolutionLine } from '@/features/board/solution';
-import { PositionNotice } from '@/features/session/position-player';
-import { usePlayedHistory } from '@/features/session/use-played-history';
+import { PositionNotice } from '@/features/session/components/position-player';
+import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
 import { TaskBack } from '@/features/task-actions/components/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';

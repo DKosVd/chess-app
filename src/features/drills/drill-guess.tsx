@@ -9,7 +9,7 @@ import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { HistoryPanel } from '@/features/board/history-panel';
 import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles';
-import { usePlayedHistory } from '@/features/session/use-played-history';
+import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
 import { TaskBack } from '@/features/task-actions/components/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';

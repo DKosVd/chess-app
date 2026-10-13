@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { SolutionLine } from '@/features/board/solution';
-import { usePositionSolver, type SolvedAttempt } from '@/features/session/position-solver';
+import { usePositionSolver, type SolvedAttempt } from '@/features/session/utils/position-solver';
 
 
 export function useReviewTaskSolve(line: SolutionLine) {

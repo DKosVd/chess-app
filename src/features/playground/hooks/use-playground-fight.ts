@@ -4,7 +4,7 @@ import type { Side } from '@/features/board/chess-utils';
 import { useBoardFlip, type BoardFlipState } from '@/features/board/use-board-flip';
 import { useBoardInput, type BoardInput } from '@/features/board/use-board-input';
 import { useChessGame } from '@/features/board/use-chess-game';
-import type { MoveRecord } from '@/features/session/position-solver';
+import type { MoveRecord } from '@/features/session/utils/position-solver';
 import type { BossProfile } from '@/features/playground/utils/boss-profile';
 import { thinkDelayMs } from '@/features/playground/utils/boss-move';
 import { BOSS_THINK_MIN_MS, START_FEN, UNDO_LIMIT } from '@/features/playground/constants';

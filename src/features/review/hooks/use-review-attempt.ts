@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { reviewApi } from '@/api/review';
-import type { SolvedAttempt } from '@/features/session/position-solver';
+import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { reviewKeys } from '@/features/review/api/queries';
 import { progressKeys } from '@/features/progress/api/queries';
 

@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { matchRoute, useLocation, useRouter } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
-import { chromeOf, type ChromeKind } from '@/features/shell/chrome';
-import { menuDefaultOf } from '@/features/shell/sidebar-default';
-import { sidebarNavOf, type SidebarNavKind } from '@/features/shell/sidebar-nav';
+import { chromeOf, type ChromeKind } from '@/features/shell/utils/chrome';
+import { menuDefaultOf } from '@/features/shell/utils/sidebar-default';
+import { sidebarNavOf, type SidebarNavKind } from '@/features/shell/utils/sidebar-nav';
 
 
 

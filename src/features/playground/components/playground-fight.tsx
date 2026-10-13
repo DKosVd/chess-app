@@ -7,7 +7,7 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { HistoryPanel } from '@/features/board/history-panel';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
-import { usePlayedHistory } from '@/features/session/use-played-history';
+import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { TaskBack } from '@/features/task-actions/components/task-back';

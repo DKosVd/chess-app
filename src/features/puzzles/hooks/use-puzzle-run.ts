@@ -4,7 +4,7 @@ import { puzzlesApi, type PuzzleCompleteResponse } from '@/api/puzzles';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
-import type { SolvedAttempt } from '@/features/session/position-solver';
+import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { AUTO_NEXT_MS, type PuzzlePool } from '@/features/puzzles/constants';
 import { usePuzzleAutoNext } from './puzzle-auto-next-store';
 import { nextPuzzleQueryOptions, puzzleKeys } from '@/features/puzzles/api/queries';

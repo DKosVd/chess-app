@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { SIDEBAR_STORAGE_KEY } from '@/features/shell/constants';
-import { SIDEBAR_CLOSED_VALUE } from '@/features/shell/sidebar-mode';
+import { SIDEBAR_CLOSED_VALUE } from '@/features/shell/utils/sidebar-mode';
 import { THEME_ATTR } from '@/features/theme/utils/theme-mode';
 import { ROUTES } from '@/routes';
 import { PERSONAS } from '@/test/personas';

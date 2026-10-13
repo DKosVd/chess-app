@@ -17,8 +17,8 @@ import {
   readStoredPuzzleAutoNext,
   usePuzzleAutoNextStore,
 } from '@/features/puzzles/hooks/puzzle-auto-next-store';
-import { SIDEBAR_DEFAULT_OPEN } from '@/features/shell/sidebar-mode';
-import { useSidebarStore } from '@/features/shell/sidebar-store';
+import { SIDEBAR_DEFAULT_OPEN } from '@/features/shell/utils/sidebar-mode';
+import { useSidebarStore } from '@/features/shell/hooks/sidebar-store';
 import { THEME_ATTR } from '@/features/theme/utils/theme-mode';
 import { useThemeStore } from '@/features/theme/hooks/theme-store';
 import { handlers } from '@/mocks/handlers';

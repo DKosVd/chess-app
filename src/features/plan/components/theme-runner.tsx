@@ -3,8 +3,8 @@ import { BoardEnginePanel } from '@/features/analysis/board-engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import type { Position } from '@/api/session';
-import { PositionBoardBody, PositionHeader } from '@/features/session/position-player';
-import type { SolvedAttempt } from '@/features/session/position-solver';
+import { PositionBoardBody, PositionHeader } from '@/features/session/components/position-player';
+import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { STR } from '@/ui/strings';
 import type { ThemeRunSummary } from '@/features/plan/hooks/use-theme-run';
 

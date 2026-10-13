@@ -10,7 +10,7 @@ import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
-import { PositionNotice } from '@/features/session/position-player';
+import { PositionNotice } from '@/features/session/components/position-player';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import type { CourseLine } from '@/features/catalog/course-line';

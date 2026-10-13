@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SolvedAttempt } from '@/features/session/position-solver';
+import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { isHintedAttempt, isPuzzleWin } from '@/features/puzzles/hooks/use-puzzle-run';
 
 

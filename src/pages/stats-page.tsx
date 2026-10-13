@@ -5,10 +5,10 @@ import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useProgress } from '@/features/progress/hooks/use-progress';
-import { DrillRatingsCard } from '@/features/stats/drill-ratings-card';
-import { PuzzleRadarCard } from '@/features/stats/puzzle-radar';
-import { RatingChart, ratingPointsFrom } from '@/features/stats/rating-chart';
-import { StatsError } from '@/features/stats/stats-error';
+import { DrillRatingsCard } from '@/features/stats/components/drill-ratings-card';
+import { PuzzleRadarCard } from '@/features/stats/components/puzzle-radar';
+import { RatingChart, ratingPointsFrom } from '@/features/stats/components/rating-chart';
+import { StatsError } from '@/features/stats/components/stats-error';
 import { STR } from '@/ui/strings';
 
 
