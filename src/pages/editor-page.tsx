@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/board-layout';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { EditorPanel } from '@/features/editor/editor-panel';
+import { EditorPanel } from '@/features/editor/components/editor-panel';
 import { KEYBOARD_HINT_ID } from '@/features/editor/constants';
-import { DragGhost } from '@/features/editor/drag-ghost';
-import { PiecePalette } from '@/features/editor/piece-palette';
-import { useEditorScreen } from '@/features/editor/use-editor-screen';
+import { DragGhost } from '@/features/editor/components/drag-ghost';
+import { PiecePalette } from '@/features/editor/components/piece-palette';
+import { useEditorScreen } from '@/features/editor/hooks/use-editor-screen';
 import { STR } from '@/ui/strings';
 
 

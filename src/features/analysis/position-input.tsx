@@ -3,7 +3,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { editorHref } from '@/features/editor/editor-link';
+import { editorHref } from '@/features/editor/utils/editor-link';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import type { AnalysisPosition } from './use-analysis-position';

@@ -1,4 +1,4 @@
-import { Playground } from '@/features/playground/playground-hub';
+import { Playground } from '@/features/playground/components/playground-hub';
 
 
 export function PlaygroundPage() {

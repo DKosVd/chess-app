@@ -4,9 +4,9 @@ import { PageHeader } from '@/components/ui/page-header';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { bossById } from '@/features/playground/boss-profile';
+import { bossById } from '@/features/playground/utils/boss-profile';
 import { PLAYGROUND_HREF } from '@/features/playground/constants';
-import { PlaygroundFightBoard } from '@/features/playground/playground-fight';
+import { PlaygroundFightBoard } from '@/features/playground/components/playground-fight';
 
 
 function UnknownBoss() {

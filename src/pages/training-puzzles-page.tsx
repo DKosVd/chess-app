@@ -1,4 +1,4 @@
-import { PuzzlesBlock } from '@/features/puzzles/puzzles-block';
+import { PuzzlesBlock } from '@/features/puzzles/components/puzzles-block';
 
 
 export function TrainingPuzzlesPage() {

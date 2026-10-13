@@ -7,10 +7,10 @@ import {
   poolKey,
   type PuzzlePool,
 } from '@/features/puzzles/constants';
-import { puzzleRatingsView } from '@/features/puzzles/puzzle-ratings';
-import { PuzzleLoadError, PuzzleRun } from '@/features/puzzles/puzzle-run';
-import { usePuzzleRun } from '@/features/puzzles/use-puzzle-run';
-import { usePuzzleStats } from '@/features/puzzles/use-puzzle-stats';
+import { puzzleRatingsView } from '@/features/puzzles/utils/puzzle-ratings';
+import { PuzzleLoadError, PuzzleRun } from '@/features/puzzles/components/puzzle-run';
+import { usePuzzleRun } from '@/features/puzzles/hooks/use-puzzle-run';
+import { usePuzzleStats } from '@/features/puzzles/hooks/use-puzzle-stats';
 
 
 function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {

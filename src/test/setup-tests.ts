@@ -11,12 +11,12 @@ import { useBoardSizeStore } from '@/features/board/board-size';
 import { resetBoardSounds } from '@/features/board/sound';
 import { readStoredBoardSound, useBoardSoundStore } from '@/features/board/sound-store';
 import { useOnboardingStatusStore } from '@/features/onboarding/hooks/onboarding-status';
-import { useFightStore } from '@/features/playground/fight-store';
+import { useFightStore } from '@/features/playground/hooks/fight-store';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import {
   readStoredPuzzleAutoNext,
   usePuzzleAutoNextStore,
-} from '@/features/puzzles/puzzle-auto-next-store';
+} from '@/features/puzzles/hooks/puzzle-auto-next-store';
 import { SIDEBAR_DEFAULT_OPEN } from '@/features/shell/sidebar-mode';
 import { useSidebarStore } from '@/features/shell/sidebar-store';
 import { THEME_ATTR } from '@/features/theme/utils/theme-mode';

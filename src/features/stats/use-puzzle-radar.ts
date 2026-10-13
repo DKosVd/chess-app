@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
-import { categoryNameOf } from '@/features/puzzles/puzzle-ratings';
+import { categoryNameOf } from '@/features/puzzles/utils/puzzle-ratings';
 import { radarAxesOf, radarGeometry } from './radar-geometry';
 
 

@@ -1,4 +1,4 @@
-import { PuzzleCatalog } from '@/features/puzzles/puzzle-catalog';
+import { PuzzleCatalog } from '@/features/puzzles/components/puzzle-catalog';
 
 
 export function PuzzlesCatalogPage() {
