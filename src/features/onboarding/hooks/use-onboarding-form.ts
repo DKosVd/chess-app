@@ -1,7 +1,7 @@
 import { useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'wouter';
 import { onboardingApi } from '@/api/onboarding';
-import { useAuth } from '@/features/auth/use-auth';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ROOT_SERVER_ERROR } from '@/constants';
 import {
   GOAL_CUSTOM,

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAuthStore } from '@/features/auth/auth-store';
+import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { CHAPTER_PAGE_SIZE } from './constants';
 import { catalogChapterQueryOptions } from './queries';
 

@@ -2,7 +2,7 @@ import { defaultPieces } from 'react-chessboard';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { PromotionPiece, Side } from './chess-utils';
 import { cn } from '@/lib/cn';
-import type { PieceRenderers } from '@/features/board-prefs/piece-sets';
+import type { PieceRenderers } from '@/features/board-prefs/utils/piece-sets';
 import { STR } from '@/ui/strings';
 
 

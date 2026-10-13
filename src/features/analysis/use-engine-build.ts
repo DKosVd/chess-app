@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { engineBuildSnapshot, subscribeEngineBuild } from '@/features/engine/engine-client';
-import { engineBuildOf } from '@/features/engine/engine-build';
+import { engineBuildSnapshot, subscribeEngineBuild } from '@/features/engine/utils/engine-client';
+import { engineBuildOf } from '@/features/engine/utils/engine-build';
 import type { EngineBuild } from '@/features/engine/constants';
 
 

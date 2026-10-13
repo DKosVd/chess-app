@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { catalogApi } from '@/api/catalog';
-import { useAuthStore } from '@/features/auth/auth-store';
+import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { catalogKeys, courseSettingsQueryOptions } from './queries';
 
 

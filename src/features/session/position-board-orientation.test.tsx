@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Position } from '@/api/session';
-import { bootstrapAuth } from '@/features/auth/auth-store';
+import { bootstrapAuth } from '@/features/auth/hooks/auth-store';
 import { pgnFromSans } from '@/lib/pgn';
 import { boardSettingsOf, setActiveMockUser } from '@/mocks/handlers/auth';
 import { PERSONAS } from '@/test/personas';

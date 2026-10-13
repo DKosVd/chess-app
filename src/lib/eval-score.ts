@@ -1,4 +1,4 @@
-import type { EngineEval, EngineScore } from '@/features/engine/engine-client';
+import type { EngineEval, EngineScore } from '@/features/engine/utils/engine-client';
 import { moveQualityOf, type MoveQualityBand } from './move-quality.ts';
 import { MATE_SCORE_CP } from './format-eval.ts';
 

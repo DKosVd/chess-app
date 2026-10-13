@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Home, Menu, UserRound } from 'lucide-react';
 import { Link } from 'wouter';
 import type { NavMetrics } from '@/features/access/constants';
-import { useAuth } from '@/features/auth/use-auth';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { accountLabel } from '@/features/profile/utils/account-label';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { cn } from '@/lib/cn';

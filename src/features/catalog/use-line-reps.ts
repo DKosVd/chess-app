@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { catalogApi, type VariationProgress } from '@/api/catalog';
-import { useAuthStore } from '@/features/auth/auth-store';
+import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { progressChanged } from './line-reps';
 import { catalogKeys } from './queries';
 import type { TrainerSeries } from './move-trainer';

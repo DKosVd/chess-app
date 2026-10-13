@@ -3,8 +3,8 @@ import { turnOf, type Side } from '@/features/board/chess-utils';
 import type { LastMove } from '@/features/board/move-targets';
 import { useBoardFlip, type BoardFlipState } from '@/features/board/use-board-flip';
 import { useTreeViewer } from '@/features/board/use-tree-viewer';
-import { useBoardLook } from '@/features/board-prefs/use-board-look';
-import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
+import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import type { MoveListToken } from '@/lib/move-tree';
 import type { ReviewGame } from './review-game';
 

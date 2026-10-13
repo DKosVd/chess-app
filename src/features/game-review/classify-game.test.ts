@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { EngineEval } from '@/features/engine/engine-client';
+import type { EngineEval } from '@/features/engine/utils/engine-client';
 import { analyzeReviewGame, reviewPositions, type ReviewProgress } from './classify-game';
 import { importReviewGame, type ReviewGame } from './review-game';
 

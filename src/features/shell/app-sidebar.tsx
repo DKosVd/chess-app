@@ -15,8 +15,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import type { NavChild, NavItem, NavMetrics } from '@/features/access/constants';
-import { useAccess } from '@/features/access/use-access';
-import { useAuth } from '@/features/auth/use-auth';
+import { useAccess } from '@/features/access/hooks/use-access';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { accountLabel } from '@/features/profile/utils/account-label';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { InstallButton } from '@/features/pwa/components/install-button';

@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { EngineEval } from '@/features/engine/engine-client';
-import { analysisPolicy } from '@/features/engine/policy';
+import type { EngineEval } from '@/features/engine/utils/engine-client';
+import { analysisPolicy } from '@/features/engine/utils/policy';
 import { play } from '@/features/board/chess-utils';
 import { DEFAULT_ANALYSIS_SETTINGS } from './analysis-settings';
 import { ANALYSIS_START_FEN } from './constants';

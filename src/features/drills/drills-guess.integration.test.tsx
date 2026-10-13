@@ -8,7 +8,7 @@ import { STR } from '@/ui/strings';
 import { GUESS_BEAT_MS, drillRunHref } from './constants';
 
 
-vi.mock('@/features/engine/engine-client', () => ({
+vi.mock('@/features/engine/utils/engine-client', () => ({
   isEngineSupported: () => true,
   
   engineThreads: () => 1,

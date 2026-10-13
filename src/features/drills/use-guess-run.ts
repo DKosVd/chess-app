@@ -14,8 +14,8 @@ import {
   EngineUnsupportedError,
   isEngineSupported,
   type EngineEval,
-} from '@/features/engine/engine-client';
-import { GUESS_DEPTH, GUESS_POLICY } from '@/features/engine/policy';
+} from '@/features/engine/utils/engine-client';
+import { GUESS_DEPTH, GUESS_POLICY } from '@/features/engine/utils/policy';
 import { pgnFromSans } from '@/lib/pgn';
 import {
   addPlayerGood,

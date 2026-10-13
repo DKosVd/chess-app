@@ -8,11 +8,11 @@ import {
   type EngineEval,
   type EngineHandle,
   type EngineScore,
-} from '@/features/engine/engine-client';
+} from '@/features/engine/utils/engine-client';
 import type { EngineBuild, EngineNet } from '@/features/engine/constants';
-import { analysisPolicy, type EnginePolicy } from '@/features/engine/policy';
-import { useEngineChoiceStore } from '@/features/engine/engine-choice';
-import { selectEngineNet } from '@/features/engine/engine-client';
+import { analysisPolicy, type EnginePolicy } from '@/features/engine/utils/policy';
+import { useEngineChoiceStore } from '@/features/engine/utils/engine-choice';
+import { selectEngineNet } from '@/features/engine/utils/engine-client';
 import { useAnalysisSettings, type AnalysisSettings } from './analysis-settings';
 import { rememberEvaluation } from './eval-cache';
 import { useEngineBuild } from './use-engine-build';

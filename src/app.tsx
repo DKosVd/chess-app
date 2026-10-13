@@ -4,9 +4,9 @@ import { useAppChrome, useAppMenuDefault, useAppSidebarNav } from '@/app-chrome'
 import { APP_ROUTES, type AppRouteEntry } from '@/app-routes';
 import { AppShell } from '@/components/app-shell';
 import { AreaLoader } from '@/components/ui/loader';
-import { ProfileError } from '@/features/access/profile-error';
-import { useAccess } from '@/features/access/use-access';
-import { GuestOnly, RequireAuth } from '@/features/auth/route-guards';
+import { ProfileError } from '@/features/access/components/profile-error';
+import { useAccess } from '@/features/access/hooks/use-access';
+import { GuestOnly, RequireAuth } from '@/features/auth/components/route-guards';
 import { CourseNavSection } from '@/features/catalog/course-nav';
 import { ROUTES } from '@/routes';
 import { ForbiddenPage } from '@/pages/forbidden-page';

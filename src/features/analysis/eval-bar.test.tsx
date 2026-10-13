@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { EngineScore } from '@/features/engine/engine-client';
+import type { EngineScore } from '@/features/engine/utils/engine-client';
 import { whiteWinPercent } from '@/lib/eval-score';
 import { EvalBarVertical } from './eval-bar';
 

@@ -1,4 +1,4 @@
-import type { EngineEval } from '@/features/engine/uci';
+import type { EngineEval } from '@/features/engine/utils/uci';
 
 
 export function bossMoveOf(evaluation: EngineEval): string | null {

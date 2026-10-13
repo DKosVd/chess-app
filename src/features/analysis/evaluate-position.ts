@@ -2,9 +2,9 @@ import {
   analyzePosition,
   isEngineSupported,
   type EngineEval,
-} from '@/features/engine/engine-client';
-import { UCI_LIMIT_GRACE_MS } from '@/features/engine/uci';
-import type { EnginePolicy } from '@/features/engine/policy';
+} from '@/features/engine/utils/engine-client';
+import { UCI_LIMIT_GRACE_MS } from '@/features/engine/utils/uci';
+import type { EnginePolicy } from '@/features/engine/utils/policy';
 import { cachedEvaluation, rememberEvaluation } from './eval-cache';
 
 

@@ -1,7 +1,7 @@
 import { Hand, Trash2 } from 'lucide-react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { defaultPieces } from 'react-chessboard';
-import type { BoardLook } from '@/features/board-prefs/appearance';
+import type { BoardLook } from '@/features/board-prefs/utils/appearance';
 import type { PieceCode, SetupSide } from '@/lib/board-setup';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';

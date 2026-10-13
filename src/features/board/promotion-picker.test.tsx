@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { MINIMAL_PIECES } from '@/features/board-prefs/piece-sets/minimal';
+import { MINIMAL_PIECES } from '@/features/board-prefs/components/piece-sets/minimal';
 import { STR } from '@/ui/strings';
 import { PromotionPicker } from './promotion-picker';
 

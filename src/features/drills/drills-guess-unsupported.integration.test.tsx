@@ -5,7 +5,7 @@ import { STR } from '@/ui/strings';
 import { drillRunHref } from './constants';
 
 
-vi.mock('@/features/engine/engine-client', () => ({
+vi.mock('@/features/engine/utils/engine-client', () => ({
   isEngineSupported: () => false,
   engineThreads: () => 1,
   engineThreadChips: () => [1, 2, 4, 8],

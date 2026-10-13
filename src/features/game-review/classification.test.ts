@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EngineScore } from '@/features/engine/uci';
+import type { EngineScore } from '@/features/engine/utils/uci';
 import { classifyMove, type ClassifyInput } from './classification';
 import { REVIEW_QUALITY_BANDS } from './constants';
 

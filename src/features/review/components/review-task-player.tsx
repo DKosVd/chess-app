@@ -8,9 +8,9 @@ import { markupArrows, markupSquareStyles } from '@/features/board/markup-styles
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
 import { lineNotes, type SolutionLine } from '@/features/board/solution';
-import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { useBoardLook } from '@/features/board-prefs/use-board-look';
-import { useAuthStore } from '@/features/auth/auth-store';
+import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
+import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { useReviewAttempt } from '@/features/review/hooks/use-review-attempt';
 import { useReviewTaskSolve } from '@/features/review/hooks/use-review-task-solve';
 import { positionLine } from '@/features/session/position-line';

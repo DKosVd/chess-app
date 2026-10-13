@@ -6,7 +6,7 @@ import { Figure } from '@/components/ui/figure';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import type { DrillItem, DrillKind } from '@/api/drills';
-import { useAuth } from '@/features/auth/use-auth';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';

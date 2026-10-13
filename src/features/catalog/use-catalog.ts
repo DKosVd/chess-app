@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { CourseCard, CourseFilters } from '@/api/catalog';
-import { useAccess } from '@/features/access/use-access';
-import { useAuthStore } from '@/features/auth/auth-store';
+import { useAccess } from '@/features/access/hooks/use-access';
+import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { COURSE_PAGE_SIZE, courseFiltersKey } from './constants';
 import { catalogCoursesQueryOptions } from './queries';
 

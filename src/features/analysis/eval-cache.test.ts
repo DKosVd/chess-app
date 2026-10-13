@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { EngineEval } from '@/features/engine/engine-client';
-import { analysisPolicy, VERDICT_POLICY } from '@/features/engine/policy';
+import type { EngineEval } from '@/features/engine/utils/engine-client';
+import { analysisPolicy, VERDICT_POLICY } from '@/features/engine/utils/policy';
 import {
   EVAL_CACHE_LIMIT,
   cachedEvaluation,

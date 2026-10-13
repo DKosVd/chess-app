@@ -9,13 +9,13 @@ import { Figure } from '@/components/ui/figure';
 import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
-import { PaidPlaceholder } from '@/features/access/paid-placeholder';
-import { usePaidAction } from '@/features/access/use-paid-action';
-import { useAccess } from '@/features/access/use-access';
+import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
+import { usePaidAction } from '@/features/access/hooks/use-paid-action';
+import { useAccess } from '@/features/access/hooks/use-access';
 import type { AppNavId } from '@/features/access/constants';
-import { useAuth } from '@/features/auth/use-auth';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
-import { budgetLabel } from '@/features/plan/budget-label';
+import { budgetLabel } from '@/features/plan/utils/budget-label';
 import {
   PLAN_PANEL,
   PLAN_PANEL_ACTION,
@@ -23,9 +23,9 @@ import {
   PLAN_PANEL_ROW,
   themeHref,
 } from '@/features/plan/constants';
-import { isPlanComplete } from '@/features/plan/plan-complete';
-import { blockCounts, planCounts, planPercent } from '@/features/plan/plan-counts';
-import { useDayIndex } from '@/features/plan/use-day-index';
+import { isPlanComplete } from '@/features/plan/utils/plan-complete';
+import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
+import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/use-training-room-links';
 import { WeekFigures } from '@/features/stats/week-figures';
 import { cn } from '@/lib/cn';

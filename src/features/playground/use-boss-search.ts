@@ -5,7 +5,7 @@ import {
   EngineUnsupportedError,
   isEngineSupported,
   type EngineScore,
-} from '@/features/engine/engine-client';
+} from '@/features/engine/utils/engine-client';
 import type { BossProfile } from './boss-profile';
 import { bossMoveOf } from './boss-move';
 

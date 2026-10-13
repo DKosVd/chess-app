@@ -1,6 +1,6 @@
 import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId } from '@/features/access/constants';
-import type { NavChildEntry } from '@/features/access/access';
+import type { NavChildEntry } from '@/features/access/utils/access';
 import type { ChromeKind } from '@/features/shell/chrome';
 import type { MenuKind } from '@/features/shell/sidebar-default';
 import type { SidebarNavKind } from '@/features/shell/sidebar-nav';

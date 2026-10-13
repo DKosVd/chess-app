@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { BoardOrientation } from '@/features/board/chess-utils';
-import type { EngineScore } from '@/features/engine/engine-client';
-import { evalBarLabel } from '@/features/engine/score-label';
+import type { EngineScore } from '@/features/engine/utils/engine-client';
+import { evalBarLabel } from '@/features/engine/utils/score-label';
 import { cn } from '@/lib/cn';
 import { whitePovCp, whiteWinPercent } from '@/lib/eval-score';
 

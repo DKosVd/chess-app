@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { EngineBuildId } from '@/features/engine/constants';
-import { activeEngineBuild, type EngineEval } from '@/features/engine/engine-client';
-import { policyKey, type EnginePolicy } from '@/features/engine/policy';
+import { activeEngineBuild, type EngineEval } from '@/features/engine/utils/engine-client';
+import { policyKey, type EnginePolicy } from '@/features/engine/utils/policy';
 
 
 

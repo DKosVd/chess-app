@@ -1,4 +1,4 @@
-import type { EngineLine } from '@/features/engine/engine-client';
+import type { EngineLine } from '@/features/engine/utils/engine-client';
 import { Tooltip } from '@/components/ui/tooltip';
 import { STR } from '@/ui/strings';
 import { useEngineLines } from './use-engine-lines';

@@ -9,9 +9,9 @@ import { orientationForSide, turnOf, type Side } from '@/features/board/chess-ut
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard, type BoardArrow } from '@/features/board/interactive-board';
 import { lineNotes, viewTreeFromSolution, type SolutionLine } from '@/features/board/solution';
-import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { useBoardLook } from '@/features/board-prefs/use-board-look';
-import { EngineAnalysisPanel } from '@/features/engine/engine-analysis-panel';
+import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
+import { EngineAnalysisPanel } from '@/features/engine/components/engine-analysis-panel';
 import { positionLine } from '@/features/session/position-line';
 import { positionMeta } from '@/features/session/position-meta';
 import { usePosition } from '@/features/session/use-position';

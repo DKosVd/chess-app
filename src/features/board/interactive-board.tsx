@@ -34,7 +34,7 @@ import {
   DEFAULT_BOARD_LOOK,
   boardLookVars,
   type BoardLook,
-} from '@/features/board-prefs/appearance';
+} from '@/features/board-prefs/utils/appearance';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { EnginePolicy } from '@/features/engine/policy';
+import type { EnginePolicy } from '@/features/engine/utils/policy';
 import { moveQualityFromPair } from '@/lib/eval-score';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { MoveNode } from '@/lib/move-tree';

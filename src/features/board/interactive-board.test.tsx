@@ -12,7 +12,7 @@ import { InteractiveBoard } from './interactive-board';
 import { ARROW_SHAFT_WIDTH } from './arrow-geometry';
 import { resetBoardSounds } from './sound';
 import { DEFAULT_BOARD_APPEARANCE } from '@/api/profile';
-import { boardLookOf } from '@/features/board-prefs/appearance';
+import { boardLookOf } from '@/features/board-prefs/utils/appearance';
 
 
 

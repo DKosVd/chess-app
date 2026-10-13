@@ -12,9 +12,9 @@ import { readFenParam } from '@/features/analysis/constants';
 import { mergeSquareStyles } from '@/features/board/board-marks';
 import { orientationForSide } from '@/features/board/chess-utils';
 import { useBoardFlip, type BoardFlipState } from '@/features/board/use-board-flip';
-import { useBoardLook } from '@/features/board-prefs/use-board-look';
-import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import type { BoardLook } from '@/features/board-prefs/appearance';
+import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
+import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
+import type { BoardLook } from '@/features/board-prefs/utils/appearance';
 import type { SelectOption } from '@/components/ui/select';
 import {
   EMPTY_SETUP,

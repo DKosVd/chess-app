@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import type { NavEntry } from '@/features/access/access';
-import { navItemsOf } from '@/features/access/access';
+import type { NavEntry } from '@/features/access/utils/access';
+import { navItemsOf } from '@/features/access/utils/access';
 import type { AppNavId } from '@/features/access/constants';
 import type { LucideIcon } from 'lucide-react';
 

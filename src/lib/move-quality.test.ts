@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EngineEval, EngineScore } from '@/features/engine/engine-client';
+import type { EngineEval, EngineScore } from '@/features/engine/utils/engine-client';
 import { MATE_SCORE_CP } from './format-eval';
 import {
   evalAfterMoveCp,

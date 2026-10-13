@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { sessionApi } from '@/api/session';
 import { reviewApi } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
-import { useAuth } from '@/features/auth/use-auth';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { progressKeys } from '@/features/progress/api/queries';
 import { reviewKeys } from '@/features/review/api/queries';
 import { STR } from '@/ui/strings';

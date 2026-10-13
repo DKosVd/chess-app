@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useSearch } from 'wouter';
 import type { CourseReviewItem } from '@/api/catalog';
-import { useAuthStore } from '@/features/auth/auth-store';
+import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { courseReviewHref, courseReviewLineFromSearch } from './constants';
 import { courseReviewQueryOptions } from './queries';
 import { useCourse } from './use-course';

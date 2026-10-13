@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Tier } from '@/api/auth';
 import { BILLING_TRIAL_DAYS } from '@/constants';
-import { canAccess, limitOf } from '@/features/access/access';
+import { canAccess, limitOf } from '@/features/access/utils/access';
 import { ACCESS, LIMITS } from '@/features/access/constants';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';

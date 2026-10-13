@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { EngineEval } from '@/features/engine/engine-client';
+import type { EngineEval } from '@/features/engine/utils/engine-client';
 import { gameReviewHref } from '@/features/game-review/constants';
 import { DEFAULT_DEPTH, positionBudgetMs } from '@/features/game-review/depth';
 import { fill } from '@/features/game-review/fill';
@@ -28,7 +28,7 @@ const engine = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('@/features/engine/engine-client', () => ({
+vi.mock('@/features/engine/utils/engine-client', () => ({
   analyzePosition: engine.analyzePosition,
   isEngineSupported: engine.isEngineSupported,
   engineThreads: engine.engineThreads,

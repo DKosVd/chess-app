@@ -1,5 +1,5 @@
 import type { PuzzleTagRating } from '@/api/profile';
-import { useAccess } from '@/features/access/use-access';
+import { useAccess } from '@/features/access/hooks/use-access';
 import { STR } from '@/ui/strings';
 import { PUZZLE_ANGLES, PUZZLE_ANGLE_ICONS, puzzleRunHref } from './constants';
 import { PuzzleCatalogTeaser } from './puzzle-catalog-teaser';

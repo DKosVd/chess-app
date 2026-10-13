@@ -1,5 +1,5 @@
 import { defaultPieces } from 'react-chessboard';
-import type { BoardLook } from '@/features/board-prefs/appearance';
+import type { BoardLook } from '@/features/board-prefs/utils/appearance';
 import { sideOfPiece, type PieceCode } from '@/lib/board-setup';
 
 

@@ -3,9 +3,9 @@ import type { AnalysisTarget } from '@/features/analysis/constants';
 import type { SolutionLine } from '@/features/board/solution';
 import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/position-solver';
-import { useEngineAnalysis } from '@/features/engine/use-engine-analysis';
-import type { EngineAnalysisStatus } from '@/features/engine/use-engine-analysis';
-import type { EngineEval } from '@/features/engine/engine-client';
+import { useEngineAnalysis } from '@/features/engine/hooks/use-engine-analysis';
+import type { EngineAnalysisStatus } from '@/features/engine/hooks/use-engine-analysis';
+import type { EngineEval } from '@/features/engine/utils/engine-client';
 
 
 const SKIP_ADVANCE_MS = 900;

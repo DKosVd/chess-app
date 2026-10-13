@@ -10,7 +10,7 @@ import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
-import { useAccess } from '@/features/access/use-access';
+import { useAccess } from '@/features/access/hooks/use-access';
 import { CoverImage } from '@/features/catalog/cover-image';
 import { CatalogLoadError } from '@/features/catalog/catalog-gates';
 import {

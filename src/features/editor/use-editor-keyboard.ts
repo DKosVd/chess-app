@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import type { BoardLook } from '@/features/board-prefs/appearance';
+import type { BoardLook } from '@/features/board-prefs/utils/appearance';
 import { fill } from '@/features/game-review/fill';
 import {
   fileIndex,

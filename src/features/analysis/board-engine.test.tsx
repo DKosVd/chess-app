@@ -1,6 +1,6 @@
 import { render, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { EngineEval } from '@/features/engine/uci';
+import type { EngineEval } from '@/features/engine/utils/uci';
 import { BoardEnginePanel } from './board-engine';
 
 

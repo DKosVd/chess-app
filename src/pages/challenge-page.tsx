@@ -11,11 +11,11 @@ import { orientationForSide, turnOf } from '@/features/board/chess-utils';
 import { HistoryPanel } from '@/features/board/history-panel';
 import { useBoardFlip } from '@/features/board/use-board-flip';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { useBoardLook } from '@/features/board-prefs/use-board-look';
-import { useAuth } from '@/features/auth/use-auth';
-import { useAccess } from '@/features/access/use-access';
-import { PaidPlaceholder } from '@/features/access/paid-placeholder';
+import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
+import { useAuth } from '@/features/auth/hooks/use-auth';
+import { useAccess } from '@/features/access/hooks/use-access';
+import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
 import { ChallengeReview } from '@/features/challenge/components/challenge-review';
 import { ChallengeProgress } from '@/features/challenge/components/challenge-progress';
 import {

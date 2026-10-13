@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_BOARD_LOOK } from '@/features/board-prefs/appearance';
+import { DEFAULT_BOARD_LOOK } from '@/features/board-prefs/utils/appearance';
 import { EMPTY_SETUP, START_SETUP, withPiece, type Square } from '@/lib/board-setup';
 import { HAND_TOOL, type EditorTool } from './constants';
 import { useEditorKeyboard } from './use-editor-keyboard';

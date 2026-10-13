@@ -5,7 +5,7 @@ import { AreaLoader } from '@/components/ui/loader';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
-import { useAuth } from '@/features/auth/use-auth';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';

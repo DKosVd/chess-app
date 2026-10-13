@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { challengeApi, type ChallengeAttempt } from '@/api/challenge';
-import { usePaidAction } from '@/features/access/use-paid-action';
+import { usePaidAction } from '@/features/access/hooks/use-paid-action';
 import { ApiError } from '@/lib/api';
 import {
   CHALLENGE_MAX_ERRORS,

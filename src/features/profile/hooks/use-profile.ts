@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/features/auth/auth-store';
+import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { useProfileStore } from './profile-store';
 
 

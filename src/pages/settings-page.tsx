@@ -10,16 +10,16 @@ import { useBoardInput } from '@/features/board/use-board-input';
 import { useBoardExtras } from '@/features/board/board-extras-store';
 import { MOVE_NOTATIONS, type MoveNotation } from '@/features/board/move-notation';
 import { useBoardSoundSetting } from '@/features/board/sound-store';
-import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/appearance';
+import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/utils/appearance';
 import {
   AccentSwatches,
   PieceSetPicker,
   PieceSizeSlider,
   ShadowPicker,
-} from '@/features/board-prefs/appearance-controls';
-import { piecePreviewOf } from '@/features/board-prefs/piece-sets';
-import { useBoardLook } from '@/features/board-prefs/use-board-look';
-import { useBoardPrefs, type BoardSaveState } from '@/features/board-prefs/use-board-prefs';
+} from '@/features/board-prefs/components/appearance-controls';
+import { piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
+import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
+import { useBoardPrefs, type BoardSaveState } from '@/features/board-prefs/hooks/use-board-prefs';
 import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';

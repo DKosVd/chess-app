@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { Idea } from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
-import { useAccess } from '@/features/access/use-access';
-import { useAuthStore } from '@/features/auth/auth-store';
+import { useAccess } from '@/features/access/hooks/use-access';
+import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { catalogIdeaOfTodayQueryOptions, catalogIdeasQueryOptions } from './queries';
 
 

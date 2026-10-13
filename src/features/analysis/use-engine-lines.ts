@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import type { EngineLine } from '@/features/engine/engine-client';
-import { formatLineScore, sanLine } from '@/features/engine/score-label';
+import type { EngineLine } from '@/features/engine/utils/engine-client';
+import { formatLineScore, sanLine } from '@/features/engine/utils/score-label';
 import { analysisLineColor } from './constants';
 
 

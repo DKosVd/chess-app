@@ -3,12 +3,12 @@ import { Button } from '@/components/ui/button';
 import { LoadingArea } from '@/components/ui/loader';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { PaidPlaceholder } from '@/features/access/paid-placeholder';
-import { useAccess } from '@/features/access/use-access';
-import { ThemeRunner, ThemeSummary } from '@/features/plan/theme-runner';
-import { ThemeTaskList } from '@/features/plan/theme-task-list';
-import { useThemeRun } from '@/features/plan/use-theme-run';
-import { useThemeTasks } from '@/features/plan/use-theme-tasks';
+import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
+import { useAccess } from '@/features/access/hooks/use-access';
+import { ThemeRunner, ThemeSummary } from '@/features/plan/components/theme-runner';
+import { ThemeTaskList } from '@/features/plan/components/theme-task-list';
+import { useThemeRun } from '@/features/plan/hooks/use-theme-run';
+import { useThemeTasks } from '@/features/plan/hooks/use-theme-tasks';
 
 
 function ThemeNotice({

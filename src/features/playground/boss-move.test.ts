@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EngineEval } from '@/features/engine/uci';
+import type { EngineEval } from '@/features/engine/utils/uci';
 import { bossMoveOf, thinkDelayMs } from './boss-move';
 import { BOSS_THINK_MIN_MS } from './constants';
 

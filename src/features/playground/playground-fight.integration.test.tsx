@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { EngineEval } from '@/features/engine/uci';
+import type { EngineEval } from '@/features/engine/utils/uci';
 import { ROUTES } from '@/routes';
 import { moveNames } from '@/test/analysis';
 import { playMoveAndWait } from '@/test/board';
@@ -18,7 +18,7 @@ const engine = vi.hoisted(() => ({
   isEngineSupported: vi.fn(() => true),
 }));
 
-vi.mock('@/features/engine/engine-client', () => ({
+vi.mock('@/features/engine/utils/engine-client', () => ({
   analyzePosition: engine.analyzePosition,
   isEngineSupported: engine.isEngineSupported,
   EngineUnsupportedError: class EngineUnsupportedError extends Error {},

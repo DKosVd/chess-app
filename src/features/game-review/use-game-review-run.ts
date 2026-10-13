@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { evaluatePosition } from '@/features/analysis/evaluate-position';
-import { isEngineSupported } from '@/features/engine/engine-client';
+import { isEngineSupported } from '@/features/engine/utils/engine-client';
 import { analyzeReviewGame, type ReviewAnalysis } from './classify-game';
 import { DEFAULT_DEPTH, depthPolicy, positionBudgetMs, type AnalysisDepth } from './depth';
 import type { ReviewGame } from './review-game';

@@ -7,8 +7,8 @@ import { BoardLayout } from '@/features/board/board-layout';
 import { HistoryPanel } from '@/features/board/history-panel';
 import { useTreeViewer, type TreeViewerState } from '@/features/board/use-tree-viewer';
 import { InteractiveBoard } from '@/features/board/interactive-board';
-import { useBoardPrefs } from '@/features/board-prefs/use-board-prefs';
-import { useBoardLook } from '@/features/board-prefs/use-board-look';
+import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
+import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { STR } from '@/ui/strings';
 
 

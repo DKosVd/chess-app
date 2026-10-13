@@ -1,4 +1,4 @@
-import type { EngineScore } from '@/features/engine/uci';
+import type { EngineScore } from '@/features/engine/utils/uci';
 import { bandOf, type MoveQualityId } from '@/lib/move-quality';
 import { scoreToCp } from '@/lib/eval-score';
 import { REVIEW_QUALITY_BANDS } from './constants';

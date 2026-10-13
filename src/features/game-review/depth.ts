@@ -1,5 +1,5 @@
 import { ENGINE_DEFAULT_THREADS } from '@/features/engine/constants';
-import type { EnginePolicy } from '@/features/engine/policy';
+import type { EnginePolicy } from '@/features/engine/utils/policy';
 
 
 

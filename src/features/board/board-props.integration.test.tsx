@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AnalyzeOptions, EngineEval } from '@/features/engine/engine-client';
+import type { AnalyzeOptions, EngineEval } from '@/features/engine/utils/engine-client';
 import { renderApp } from '@/test/render-app';
 import { waitForAnalysisPanel } from '@/test/analysis';
 import { expandPositionPanel } from '@/test/analysis-panel';
@@ -51,7 +51,7 @@ const engine = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('@/features/engine/engine-client', () => ({
+vi.mock('@/features/engine/utils/engine-client', () => ({
   analyzePosition: engine.analyzePosition,
   isEngineSupported: engine.isEngineSupported,
   engineThreads: engine.engineThreads,

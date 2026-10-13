@@ -1,7 +1,7 @@
 import { Link } from 'wouter';
-import { useRegisterForm } from '@/features/auth/use-register-form';
-import { PasswordField } from '@/features/auth/password-field';
-import { usePasswordReveal } from '@/features/auth/use-password-reveal';
+import { useRegisterForm } from '@/features/auth/hooks/use-register-form';
+import { PasswordField } from '@/features/auth/components/password-field';
+import { usePasswordReveal } from '@/features/auth/hooks/use-password-reveal';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';

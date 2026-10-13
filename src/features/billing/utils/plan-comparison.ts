@@ -2,7 +2,7 @@ import type { Tier } from '@/api/auth';
 import { BILLING_TRIAL_DAYS } from '@/constants';
 import type { AccessFeature, AccessLimit } from '@/features/access/constants';
 import { LIMITS } from '@/features/access/constants';
-import { canAccess, limitOf } from '@/features/access/access';
+import { canAccess, limitOf } from '@/features/access/utils/access';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 

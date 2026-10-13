@@ -1,8 +1,12 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AnalyzeOptions, EngineEval, EngineHandle } from '@/features/engine/engine-client';
-import { evalBarLabel } from '@/features/engine/score-label';
+import type {
+  AnalyzeOptions,
+  EngineEval,
+  EngineHandle,
+} from '@/features/engine/utils/engine-client';
+import { evalBarLabel } from '@/features/engine/utils/score-label';
 import { whiteWinPercent } from '@/lib/eval-score';
 import { waitForAnalysisPanel } from '@/test/analysis';
 import { renderApp } from '@/test/render-app';
@@ -15,7 +19,7 @@ import {
 } from './analysis-settings';
 import { ANALYSIS_START_FEN } from './constants';
 import { cachedEvaluation, fenKey } from './eval-cache';
-import { analysisPolicy } from '@/features/engine/policy';
+import { analysisPolicy } from '@/features/engine/utils/policy';
 
 
 
@@ -42,7 +46,7 @@ const engine = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('@/features/engine/engine-client', () => ({
+vi.mock('@/features/engine/utils/engine-client', () => ({
   analyzePosition: engine.analyzePosition,
   isEngineSupported: engine.isEngineSupported,
   engineThreads: engine.engineThreads,

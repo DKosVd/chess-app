@@ -1,4 +1,4 @@
-import type { EngineLimit } from '@/features/engine/uci';
+import type { EngineLimit } from '@/features/engine/utils/uci';
 import { STR } from '@/ui/strings';
 import { MEGA_DEPTH, MEGA_ORDER, MEGA_THINK_SECONDS } from './constants';
 
