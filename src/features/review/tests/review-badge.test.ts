@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reviewBadge, reviewChips } from './review-badge';
+import { reviewBadge, reviewChips } from '@/features/review/utils/review-badge';
 
 
 describe('Ревью: бейдж готовности', () => {

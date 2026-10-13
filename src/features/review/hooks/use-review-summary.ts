@@ -1,7 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import type { Position } from '@/api/session';
 import { positionQueryOptions } from '@/features/session/queries';
-import { reviewListQueryOptions } from './queries';
+import { reviewListQueryOptions } from '@/features/review/api/queries';
 
 
 export interface ReviewSummaryRow {

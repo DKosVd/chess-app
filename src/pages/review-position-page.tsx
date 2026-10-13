@@ -2,7 +2,7 @@ import { Link, useLocation, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { AreaLoader } from '@/components/ui/loader';
-import { ReviewTaskPlayer } from '@/features/review/review-task-player';
+import { ReviewTaskPlayer } from '@/features/review/components/review-task-player';
 import { usePosition } from '@/features/session/use-position';
 import { positionMeta } from '@/features/session/position-meta';
 import { cn } from '@/lib/cn';

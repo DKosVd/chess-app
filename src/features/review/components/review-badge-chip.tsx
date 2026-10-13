@@ -3,7 +3,7 @@ import {
   REVIEW_CHIP_LABEL,
   REVIEW_CHIP_TONE,
 } from '@/features/review/constants';
-import type { ReviewBadge, ReviewChipKey } from '@/features/review/review-badge';
+import type { ReviewBadge, ReviewChipKey } from '@/features/review/utils/review-badge';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 

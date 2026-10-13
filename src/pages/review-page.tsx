@@ -23,10 +23,13 @@ import {
   REVIEW_KIND_OPTIONS,
   reviewRowTarget,
 } from '@/features/review/constants';
-import { CHIP_CLASS, ReviewStatusChips } from '@/features/review/review-badge-chip';
-import { reviewChips } from '@/features/review/review-badge';
-import { useReviewFavorite, useReviewPanel } from '@/features/review/use-review';
-import { useReviewSummary, type ReviewSummaryRow } from '@/features/review/use-review-summary';
+import { CHIP_CLASS, ReviewStatusChips } from '@/features/review/components/review-badge-chip';
+import { reviewChips } from '@/features/review/utils/review-badge';
+import { useReviewFavorite, useReviewPanel } from '@/features/review/hooks/use-review';
+import {
+  useReviewSummary,
+  type ReviewSummaryRow,
+} from '@/features/review/hooks/use-review-summary';
 import { cn } from '@/lib/cn';
 import { fenToBoardSvg } from '@/lib/fen-svg';
 import { longDate } from '@/lib/format-date';

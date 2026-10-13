@@ -111,8 +111,10 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 | `*.test.tsx` | `dom` (jsdom) | компонент/мелкая поверхность |
 | `*.integration.test.ts(x)` | `dom` (jsdom) | сквозной флоу через `<App/>` |
 
-- Тесты — **рядом с кодом** (`src/lib/move-tree.test.ts`,
-  `src/features/challenge/challenge-run.integration.test.tsx`), не в `__tests__`.
+- Тесты фичи — в подпапке **`features/<x>/tests/`**
+  (`src/features/challenge/tests/challenge-run.integration.test.tsx`); вне фич
+  (`src/lib/*`, `src/mocks/**`, `src/components/ui/*`) — **рядом с кодом**
+  (`src/lib/move-tree.test.ts`, `src/components/ui/loader.test.tsx`), не в `__tests__`.
 - Тестовая инфраструктура — `src/test/` (алиас `@/test/...`): `setup-tests.ts`,
   `render-app.tsx`, `personas.ts`.
 - **Ожидание проверяется как поведение, а не как форма.** Формы ожидания выведены

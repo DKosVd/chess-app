@@ -7,7 +7,7 @@ import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 
 
-vi.mock('@/features/review/review-task-player', () => ({
+vi.mock('@/features/review/components/review-task-player', () => ({
   ReviewTaskPlayer: () => {
     throw new Error('Страница сломалась');
   },

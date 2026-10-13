@@ -9,7 +9,7 @@ import { fenHref } from '@/features/analysis/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, QUIET_TONE_CLASS, TONE, VERDICT_TONE_CLASS } from '@/ui/tone';
-import type { ReviewBadge, ReviewChipKey } from './review-badge';
+import type { ReviewBadge, ReviewChipKey } from '@/features/review/utils/review-badge';
 
 
 export const REVIEW_FILTERS: ReviewFilter[] = ['ALL', 'READY', 'FAVORITES'];

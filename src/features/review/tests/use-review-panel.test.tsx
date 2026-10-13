@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReviewPage } from '@/api/review';
-import { useReviewPanel } from './use-review';
+import { useReviewPanel } from '@/features/review/hooks/use-review';
 
 
 const PAGE: ReviewPage = {

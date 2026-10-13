@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ReviewItem } from '@/api/review';
 import { fenHref } from '@/features/analysis/constants';
 import { STR } from '@/ui/strings';
-import { reviewPositionHref, reviewRowTarget } from './constants';
+import { reviewPositionHref, reviewRowTarget } from '@/features/review/constants';
 
 
 

@@ -5,7 +5,7 @@ import { reviewApi } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
 import { useAuth } from '@/features/auth/use-auth';
 import { progressKeys } from '@/features/progress/queries';
-import { reviewKeys } from '@/features/review/queries';
+import { reviewKeys } from '@/features/review/api/queries';
 import { STR } from '@/ui/strings';
 
 

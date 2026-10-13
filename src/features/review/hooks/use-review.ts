@@ -7,7 +7,11 @@ import {
   type ReviewFilter,
   type ReviewKind,
 } from '@/api/review';
-import { reviewKeys, reviewListQueryOptions, REVIEW_PAGE_SIZE } from './queries';
+import {
+  reviewKeys,
+  reviewListQueryOptions,
+  REVIEW_PAGE_SIZE,
+} from '@/features/review/api/queries';
 
 
 
