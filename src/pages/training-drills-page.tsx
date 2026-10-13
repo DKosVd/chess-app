@@ -1,4 +1,4 @@
-import { DrillPanel } from '@/features/drills/drill-panel';
+import { DrillPanel } from '@/features/drills/components/drill-panel';
 
 
 export function TrainingDrillsPage() {

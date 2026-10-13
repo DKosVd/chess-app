@@ -1,0 +1,278 @@
+import { X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import type { DrillColor, DrillKind } from '@/api/drills';
+import { cn } from '@/lib/cn';
+import { STR } from '@/ui/strings';
+import {
+  DRILL_KIND_ICONS,
+  EDITORIAL_DRILL_KINDS,
+  IMPLEMENTED_DRILL_MODES,
+  drillRunHref,
+  ecoFamilyLabel,
+  stormTimeLimitSeconds,
+} from '@/features/drills/constants';
+import type { DrillSettingId } from '@/features/drills/utils/drill-settings';
+import { EcoFilter } from './eco-filter';
+import { PlayerFilter } from './player-filter';
+import { useDrillSetup } from '@/features/drills/hooks/use-drill-setup';
+
+
+const COLOR_CHOICES: readonly (DrillColor | undefined)[] = [undefined, 'w', 'b'];
+
+
+function FilterChip({ text }: { text: string }) {
+  return (
+    <span className="rounded-full border border-border-strong bg-surface-2 px-2 py-0.5 text-xs text-ink-2">
+      {text}
+    </span>
+  );
+}
+
+
+function DrillKindHeader({ kind }: { kind: DrillKind }) {
+  const Icon = DRILL_KIND_ICONS[kind];
+  const editorial = EDITORIAL_DRILL_KINDS.has(kind);
+
+  return (
+    <header className="flex items-start gap-4">
+      <span
+        aria-hidden="true"
+        className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text"
+      >
+        <Icon className="size-6" />
+      </span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <DialogTitle className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+            {STR.drills.kinds[kind]}
+          </DialogTitle>
+          {editorial ? <Badge size="md">{STR.drills.editorialBadge}</Badge> : null}
+        </div>
+        <p className="text-sm text-ink-2">{STR.drills.kindSummary[kind]}</p>
+      </div>
+    </header>
+  );
+}
+
+
+function ChoiceButton({
+  pressed,
+  onClick,
+  children,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        'min-h-11 rounded-md border px-3 py-1.5 text-sm transition-colors',
+        pressed
+          ? 'border-accent bg-accent-soft text-ink'
+          : 'border-border-strong bg-surface-2 text-ink-2 hover:text-ink',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+
+function DrillSetupBody({ kind, onStart }: { kind: DrillKind; onStart: (href: string) => void }) {
+  const {
+    mode,
+    setMode,
+    settings,
+    showModes,
+    eco,
+    setEco,
+    playerDraft,
+    setPlayerDraft,
+    setPlayer,
+    color,
+    setColor,
+    filter,
+    hasFilter,
+    clearFilter,
+  } = useDrillSetup(kind);
+
+  
+  
+  const start = () => onStart(drillRunHref(kind, mode, filter));
+
+  
+  const clearAll = () => clearFilter();
+
+  
+  
+  const stormHint = stormTimeLimitSeconds(kind)
+    ? STR.drills.modeHints.stormTimed
+    : STR.drills.modeHints.stormUntimed;
+
+  return (
+    <div className="flex flex-col gap-6">
+      
+      <form
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          start();
+        }}
+      >
+        <p className="text-sm font-medium text-ink">{STR.drills.filterTitle}</p>
+
+        
+        <div className="flex flex-col gap-2.5">
+          <p className="text-sm font-medium text-ink">{STR.drills.colorLabel}</p>
+          <div role="group" aria-label={STR.drills.colorLabel} className="flex flex-wrap gap-2">
+            {COLOR_CHOICES.map((value) => (
+              <ChoiceButton
+                key={value ?? 'any'}
+                pressed={color === value}
+                onClick={() => setColor(value)}
+              >
+                {value ? STR.drills.colors[value] : STR.drills.colors.any}
+              </ChoiceButton>
+            ))}
+          </div>
+        </div>
+
+        <EcoFilter value={eco} onChange={setEco} />
+
+        <PlayerFilter value={playerDraft} onChange={setPlayerDraft} onChoose={setPlayer} />
+
+        
+        {hasFilter ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {filter.color ? <FilterChip text={STR.drills.colorWords[filter.color]} /> : null}
+            {filter.q ? <FilterChip text={filter.q} /> : null}
+            {filter.eco ? <FilterChip text={ecoFamilyLabel(filter.eco)} /> : null}
+            {filter.player ? <FilterChip text={filter.player} /> : null}
+            <button
+              type="button"
+              onClick={clearAll}
+              className="inline-flex min-h-11 items-center text-xs text-ink-2 transition-colors hover:text-ink"
+            >
+              {STR.drills.filterClear}
+            </button>
+          </div>
+        ) : null}
+
+        
+        <button type="submit" aria-hidden="true" tabIndex={-1} className="hidden" />
+      </form>
+
+      
+      {showModes ? (
+        <div className="flex flex-col gap-2.5">
+          <p className="text-sm font-medium text-ink">{STR.drills.modeLabel}</p>
+          <div role="group" aria-label={STR.drills.modeLabel} className="flex flex-wrap gap-2">
+            {IMPLEMENTED_DRILL_MODES.map((value) => (
+              <ChoiceButton key={value} pressed={mode === value} onClick={() => setMode(value)}>
+                {STR.drills.modes[value]}
+              </ChoiceButton>
+            ))}
+          </div>
+          
+          <p className="max-w-md text-xs text-ink-2">
+            {mode === 'storm' ? stormHint : STR.drills.modeHints.single}
+          </p>
+        </div>
+      ) : null}
+
+      
+      {settings.specs.length > 0 ? (
+        <div className="flex flex-col gap-4">
+          <p className="text-sm font-medium text-ink">{STR.drills.settingsTitle}</p>
+          {settings.specs.map((spec) => {
+            const text = STR.drills.settings[spec.id];
+            const value = settings.valueOf(spec.id as DrillSettingId);
+            return (
+              <div key={spec.id} className="flex flex-col gap-2">
+                <p className="text-sm text-ink">{text.label}</p>
+                <div role="group" aria-label={text.label} className="flex flex-wrap gap-2">
+                  {spec.options.map((option) => (
+                    <ChoiceButton
+                      key={option}
+                      pressed={value === option}
+                      onClick={() => settings.set(spec.id as DrillSettingId, option)}
+                    >
+                      {text.options[option as keyof typeof text.options]}
+                    </ChoiceButton>
+                  ))}
+                </div>
+                <p className="text-xs text-ink-3">{text.hint}</p>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
+      
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <DialogClose>
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-miss-text hover:bg-miss-soft hover:text-miss"
+          >
+            {STR.drills.setupClose}
+          </Button>
+        </DialogClose>
+        <Button type="button" onClick={start}>
+          {STR.drills.start}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+
+export function DrillSetupDialog({
+  kind,
+  open,
+  onOpenChange,
+  onStart,
+}: {
+  kind: DrillKind;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  
+  onStart: (href: string) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      
+      <DialogContent
+        layer="viewport"
+        blur
+        className="relative w-full max-w-xl items-stretch gap-0 p-5 sm:p-6"
+      >
+        
+        <DialogClose>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={STR.common.close}
+            className="absolute top-2 right-2"
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </DialogClose>
+
+        <div className="flex flex-col gap-5">
+          <div className="pr-12">
+            <DrillKindHeader kind={kind} />
+          </div>
+          <DrillSetupBody kind={kind} onStart={onStart} />
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

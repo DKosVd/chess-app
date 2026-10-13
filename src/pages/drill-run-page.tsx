@@ -10,9 +10,9 @@ import {
   parseDrillKind,
   parseDrillMode,
 } from '@/features/drills/constants';
-import { DrillNotice } from '@/features/drills/drill-notice';
-import { DrillRunner } from '@/features/drills/drill-runner';
-import { DrillSetupDialog } from '@/features/drills/drill-setup-dialog';
+import { DrillNotice } from '@/features/drills/components/drill-notice';
+import { DrillRunner } from '@/features/drills/components/drill-runner';
+import { DrillSetupDialog } from '@/features/drills/components/drill-setup-dialog';
 
 
 export function DrillRunPage() {
