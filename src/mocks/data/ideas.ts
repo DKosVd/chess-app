@@ -54,7 +54,19 @@ const IDEA_CASTLE: Idea = {
 };
 
 
-export const IDEA_ARCHIVE: Idea[] = [IDEA_F7, IDEA_DEVELOP, IDEA_CENTER, IDEA_CASTLE];
+const IDEA_TODAY: Idea = {
+  id: '06060606-0606-4606-8606-060606060607',
+  date: new Date().toISOString().slice(0, 10),
+  title: 'Идея дня — занимай центр сразу',
+  body: 'Первый ход пешкой в центр (e4 или d4) отбирает у соперника половину доски: пешка держит центр, а слон и ферзь получают дорогу. Боковые ходы пешками ждут — и уступают инициативу.',
+  authorName: 'Strong Moves',
+  fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  pgn: '1. e4 (1. d4) e5',
+  status: 'PUBLISHED',
+};
+
+
+export const IDEA_ARCHIVE: Idea[] = [IDEA_TODAY, IDEA_F7, IDEA_DEVELOP, IDEA_CENTER, IDEA_CASTLE];
 
 
 export const FREE_IDEA_LIMIT = 3;

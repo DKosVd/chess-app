@@ -6,7 +6,6 @@ import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { useAccess } from '@/features/access/hooks/use-access';
-import { PAID_BENEFITS } from '@/features/access/utils/paid-benefits';
 
 
 export function UpgradeCta({ layout }: { layout: 'row' | 'card' }) {
@@ -38,13 +37,9 @@ export function UpgradeCta({ layout }: { layout: 'row' | 'card' }) {
             <Sparkles aria-hidden="true" className="size-4 shrink-0 text-gold-text" />
             {STR.access.plansTitle}
           </p>
-          
-          <p className="text-[13px] text-ink-2">{PAID_BENEFITS.join(' · ')}</p>
+          <p className="text-[13px] text-ink-2">{STR.access.plansText}</p>
         </div>
-        <Link
-          href={ROUTES.billing}
-          className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'self-start')}
-        >
+        <Link href={ROUTES.billing} className={cn(buttonVariants({ size: 'sm' }), 'self-start')}>
           {STR.access.upgradeCta}
         </Link>
       </CardContent>

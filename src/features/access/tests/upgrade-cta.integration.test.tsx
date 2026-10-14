@@ -3,11 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
-import { PAID_BENEFITS } from '@/features/access/utils/paid-benefits';
 
 
 describe('Доступ по тирам: путь к подписке', () => {
-  it('LITE видит CTA в меню и на главной — со списком выгод', async () => {
+  it('LITE видит CTA в меню и на главной — коротким текстом и заметной кнопкой', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(STR.home.title);
@@ -22,11 +21,11 @@ describe('Доступ по тирам: путь к подписке', () => {
     
     const main = screen.getByRole('main');
     const card = within(main).getByText(STR.access.plansTitle).parentElement;
-    expect(card).toHaveTextContent(PAID_BENEFITS[0]);
-    expect(within(main).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
-      'href',
-      ROUTES.billing,
-    );
+    expect(card).toHaveTextContent(STR.access.plansText);
+    const action = within(main).getByRole('link', { name: STR.access.upgradeCta });
+    expect(action).toHaveAttribute('href', ROUTES.billing);
+    
+    expect(action).toHaveClass('bg-accent');
   });
 
   it('PRO CTA не видит: улучшать нечего', async () => {

@@ -468,3 +468,55 @@ describe('Главная: неделя в карточке прогресса', 
     expect(await screen.findByText(STR.home.planTitle)).toBeInTheDocument();
   });
 });
+
+describe('Главная: идея дня', () => {
+  const ideaId = '06060606-0606-4606-8606-060606060607';
+
+  it('строка называет материал дня и ведёт в него', async () => {
+    
+    server.use(
+      http.get('/api/v1/catalog/ideas/today', () =>
+        HttpResponse.json({
+          id: ideaId,
+          date: todayIsoDate(),
+          title: 'Идея дня — занимай центр сразу',
+          body: 'Первый ход пешкой в центр отбирает у соперника половину доски.',
+          authorName: 'Strong Moves',
+          fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+          pgn: '1. e4 e5',
+          status: 'PUBLISHED',
+        }),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    expect(await screen.findByText(STR.catalog.ideaDay.rowTitle)).toBeInTheDocument();
+    expect(screen.getByText('Идея дня — занимай центр сразу')).toBeInTheDocument();
+
+    
+    expect(screen.getByRole('link', { name: STR.catalog.ideaDay.open })).toHaveAttribute(
+      'href',
+      ROUTES.catalogIdea.replace(':id', ideaId),
+    );
+  });
+
+  it('без публикации на сегодня строки нет вовсе', async () => {
+    
+    server.use(
+      http.get('/api/v1/catalog/ideas/today', () => new HttpResponse(null, { status: 404 })),
+    );
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    
+    
+    expect(await screen.findByText(STR.home.planTitle)).toBeInTheDocument();
+    expect(screen.queryByText(STR.catalog.ideaDay.rowTitle)).not.toBeInTheDocument();
+    expect(screen.queryByText(STR.catalog.ideaDay.emptyTitle)).not.toBeInTheDocument();
+  });
+});

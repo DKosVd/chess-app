@@ -38,7 +38,8 @@ function publishNoIdeaToday() {
 
 
 function publishIdeaToday(over: Partial<(typeof publishedIdeas)[number]> = {}) {
-  const idea = { ...publishedIdeas[0], date: todayIso(), ...over };
+  const source = publishedIdeas.find((idea) => idea.video) ?? publishedIdeas[0];
+  const idea = { ...source, date: todayIso(), ...over };
   server.use(http.get('/api/v1/catalog/ideas/today', () => HttpResponse.json(idea)));
   return idea;
 }
