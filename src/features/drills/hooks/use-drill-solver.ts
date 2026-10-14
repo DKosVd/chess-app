@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { DrillItem } from '@/api/drills';
+import type { DrillItem, DrillTopMove } from '@/api/drills';
 import { evaluatePosition } from '@/features/analysis/utils/evaluate-position';
-import { sanToUci, turnOf, type Side } from '@/features/board/utils/chess-utils';
+import { sanToUci, turnOf, uciToSan, type Side } from '@/features/board/utils/chess-utils';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { isEngineSupported } from '@/features/engine/utils/engine-client';
-import { VERDICT_POLICY } from '@/features/engine/utils/policy';
+import { CANDIDATES_POLICY, VERDICT_POLICY } from '@/features/engine/utils/policy';
 import { evalAfterMoveCp, lossVsRootCp, scoreToCp } from '@/lib/eval-score';
 import {
+  CANDIDATES_BUDGET_MS,
   MOVE_DRILL_KINDS,
   VERDICT_BUDGET_MS,
   type EvalCategoryId,
@@ -48,6 +49,8 @@ export interface DrillSolver {
   
   isMoveKind: boolean;
   
+  candidates: readonly DrillTopMove[] | null;
+  
   sideToMove: Side;
   
   pickCategory: (id: EvalCategoryId) => void;
@@ -78,11 +81,14 @@ export function useDrillSolver(
   onAnswer: (answer: DrillAnswer) => void,
 ): DrillSolver {
   const isMoveKind = MOVE_DRILL_KINDS.includes(item.kind);
+  
+  const wantsCandidates = item.kind === 'INTUITION';
   const game = useChessGame(item.fen ?? '');
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
   const [playedUci, setPlayedUci] = useState<string | null>(null);
   const [playedLossCp, setPlayedLossCp] = useState<number | null>(null);
   const [verdictPending, setVerdictPending] = useState(false);
+  const [candidates, setCandidates] = useState<readonly DrillTopMove[] | null>(null);
   const [engineAssessment, setEngineAssessment] = useState<{
     bestUci: string | null;
     scoreCp: number | null;
@@ -139,6 +145,26 @@ export function useDrillSolver(
           bestUci: root?.pv[0] ?? null,
           scoreCp: scoreToCp(root?.score ?? null),
         });
+        
+        
+        
+        
+        if (wantsCandidates) {
+          void (async () => {
+            const lines = await evaluatePosition(cardFen, CANDIDATES_POLICY, CANDIDATES_BUDGET_MS);
+            const list = (lines?.lines ?? [])
+              .slice(0, CANDIDATES_POLICY.multiPv)
+              .flatMap((line) => {
+                const uci = line.pv[0];
+                const cp = scoreToCp(line.score);
+                if (!uci || cp === null) return [];
+                const san = uciToSan(cardFen, uci);
+                return san ? [{ san, uci, evaluation: cp }] : [];
+              });
+            
+            if (list.length > 0) setCandidates(list);
+          })();
+        }
         if (matchesReference) return;
 
         const verdict = judgeMove({
@@ -159,7 +185,7 @@ export function useDrillSolver(
 
       return true;
     },
-    [cardFen, expected, game, isMoveKind, onAnswer],
+    [cardFen, expected, game, isMoveKind, onAnswer, wantsCandidates],
   );
 
   const pickEval = useCallback(
@@ -230,6 +256,7 @@ export function useDrillSolver(
     playedLossCp,
     verdictPending,
     engineAssessment,
+    candidates,
     isMoveKind,
     sideToMove,
     pickCategory,

@@ -207,6 +207,9 @@ export function stormTimeLimitSeconds(kind: DrillKind): number | null {
 export const VERDICT_BUDGET_MS = 5000;
 
 
+export const CANDIDATES_BUDGET_MS = 10_000;
+
+
 export const DEFAULT_DRILL_MODE: DrillMode = 'single';
 
 

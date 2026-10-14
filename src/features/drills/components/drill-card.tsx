@@ -108,6 +108,7 @@ export function DrillCard({
                 answer={answer}
                 playedLossCp={solver.playedLossCp}
                 engineAssessment={solver.engineAssessment}
+                candidates={solver.candidates}
               />
               
               {item.fen ? <AnalyzeButton fen={item.fen} /> : null}

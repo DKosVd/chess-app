@@ -1,4 +1,4 @@
-import type { DrillItem } from '@/api/drills';
+import type { DrillItem, DrillTopMove } from '@/api/drills';
 import { sanToUci, turnOf, uciToSan } from '@/features/board/utils/chess-utils';
 import { formatEvaluation } from '@/lib/format-eval';
 import { cn } from '@/lib/cn';
@@ -16,11 +16,54 @@ import { evalCategoryOf, formatEvalPa } from '@/features/drills/utils/eval';
 import type { DrillAnswer } from '@/features/drills/hooks/use-drill-solver';
 
 
+
+function CandidateList({
+  fen,
+  moves,
+  playedUci,
+}: {
+  fen: string;
+  moves: readonly DrillTopMove[];
+  
+  playedUci: string | null;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
+        {STR.drills.candidates}
+      </p>
+      <ul className="flex flex-col gap-1">
+        {moves.map((move) => {
+          const uci = move.uci ?? sanToUci(fen, move.san);
+          const isPlayed = playedUci !== null && uci === playedUci;
+          return (
+            <li
+              key={move.uci ?? move.san}
+              className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-2 py-1 text-sm"
+            >
+              <span className="font-mono text-ink">
+                {move.san}
+                {isPlayed ? (
+                  <span className="ml-2 font-ui text-xs text-accent-text">
+                    · {STR.drills.playedMark}
+                  </span>
+                ) : null}
+              </span>
+              <span className="figure text-xs text-ink-2">{formatEvaluation(move.evaluation)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export function DrillSolution({
   item,
   answer,
   playedLossCp = null,
   engineAssessment = null,
+  candidates = null,
 }: {
   item: DrillItem;
   answer: DrillAnswer;
@@ -28,6 +71,8 @@ export function DrillSolution({
   playedLossCp?: number | null;
   
   engineAssessment?: { bestUci: string | null; scoreCp: number | null } | null;
+  
+  candidates?: readonly DrillTopMove[] | null;
 }) {
   if (item.kind === 'INTUITION') {
     if (!item.topMove) return null;
@@ -78,43 +123,20 @@ export function DrillSolution({
             <span className="figure text-xs text-ink-3"> {formatEvaluation(item.evaluation)}</span>
           ) : null}
         </p>
+        {candidates?.length ? (
+          <CandidateList fen={fen} moves={candidates} playedUci={answer.playedUci ?? null} />
+        ) : null}
       </div>
     );
   }
 
   if (item.kind === 'QUIET' && item.topMoves?.length) {
-    const fen = item.fen ?? '';
-    const playedUci = answer.playedUci ?? null;
     return (
-      <div className="flex flex-col gap-1.5">
-        <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
-          {STR.drills.candidates}
-        </p>
-        <ul className="flex flex-col gap-1">
-          {item.topMoves.map((move) => {
-            const uci = move.uci ?? sanToUci(fen, move.san);
-            const isPlayed = playedUci !== null && uci === playedUci;
-            return (
-              <li
-                key={move.uci ?? move.san}
-                className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-2 py-1 text-sm"
-              >
-                <span className="font-mono text-ink">
-                  {move.san}
-                  {isPlayed ? (
-                    <span className="ml-2 font-ui text-xs text-accent-text">
-                      · {STR.drills.playedMark}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="figure text-xs text-ink-2">
-                  {formatEvaluation(move.evaluation)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <CandidateList
+        fen={item.fen ?? ''}
+        moves={item.topMoves}
+        playedUci={answer.playedUci ?? null}
+      />
     );
   }
 

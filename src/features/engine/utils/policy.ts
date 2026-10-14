@@ -24,6 +24,9 @@ export const VERDICT_POLICY: EnginePolicy = {
 };
 
 
+export const CANDIDATES_POLICY: EnginePolicy = { ...VERDICT_POLICY, multiPv: 3 };
+
+
 export const GUESS_DEPTH = 18;
 
 
