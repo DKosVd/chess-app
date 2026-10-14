@@ -100,7 +100,10 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
             </Badge>
           ) : null}
         </div>
-        <CardTitle className={cn('mt-2', COURSE_CARD_TITLE_BOX)}>{course.title}</CardTitle>
+        
+        <CardTitle as="h3" className={cn('mt-2', COURSE_CARD_TITLE_BOX)}>
+          {course.title}
+        </CardTitle>
         <CardDescription className={COURSE_CARD_TEXT_BOX}>{course.description}</CardDescription>
       </CardHeader>
       <CardContent className="mt-auto flex flex-col gap-3">

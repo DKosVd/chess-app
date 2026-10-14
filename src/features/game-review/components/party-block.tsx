@@ -30,18 +30,21 @@ export function PartyBlock({
 }) {
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex items-center justify-between gap-2 text-left"
-      >
-        <span className="text-sm font-semibold text-ink">{STR.gameReview.partyTitle}</span>
-        <ChevronDown
-          aria-hidden
-          className={cn('size-4 shrink-0 text-ink-2 transition-transform', open && 'rotate-180')}
-        />
-      </button>
+      
+      <h2 className="text-sm font-semibold text-ink">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          className="flex w-full items-center justify-between gap-2 text-left"
+        >
+          {STR.gameReview.partyTitle}
+          <ChevronDown
+            aria-hidden
+            className={cn('size-4 shrink-0 text-ink-2 transition-transform', open && 'rotate-180')}
+          />
+        </button>
+      </h2>
 
       {open ? (
         <form

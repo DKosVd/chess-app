@@ -20,9 +20,9 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
 
 function CardTitle({
   className,
-  as: Tag = 'div',
+  as: Tag = 'h2',
   ...props
-}: React.ComponentProps<'div'> & {
+}: React.ComponentProps<'h2'> & {
   
   as?: React.ElementType;
 }) {

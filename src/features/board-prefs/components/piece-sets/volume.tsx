@@ -1,4 +1,4 @@
-import { useState, type JSX, type ReactNode } from 'react';
+import { Fragment, useState, type JSX } from 'react';
 import type { PieceSetId } from '@/api/profile';
 import { PieceSvg } from './frame';
 
@@ -224,7 +224,8 @@ function VolumeImage({
   variant: VolumeVariant;
   kind: PieceKind;
   color: VolumeColor;
-  children: ReactNode;
+  
+  children: JSX.Element[];
 }): JSX.Element {
   const id = `${setId}-${color}-${kind}`;
   const outline = FALLBACK_LIGHT[color].outline;
@@ -247,7 +248,10 @@ function VolumeImage({
               stroke="none"
             />
             <g fill={`url(#${id}-body)`} stroke={outline} strokeWidth={0.6}>
-              {children}
+              
+              {children.map((shape, index) => (
+                <Fragment key={index}>{shape}</Fragment>
+              ))}
             </g>
           </>
         )}

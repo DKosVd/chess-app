@@ -29,18 +29,24 @@ export function PositionInput({
 
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
-      <button
-        type="button"
-        onClick={position.toggle}
-        aria-expanded={isOpen}
-        className="flex items-center justify-between gap-2 text-left"
-      >
-        <span className="text-sm font-semibold text-ink">{STR.analysisBoard.positionTitle}</span>
-        <ChevronDown
-          aria-hidden
-          className={cn('size-4 shrink-0 text-ink-2 transition-transform', isOpen && 'rotate-180')}
-        />
-      </button>
+      
+      <h2 className="text-sm font-semibold text-ink">
+        <button
+          type="button"
+          onClick={position.toggle}
+          aria-expanded={isOpen}
+          className="flex w-full items-center justify-between gap-2 text-left"
+        >
+          {STR.analysisBoard.positionTitle}
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              'size-4 shrink-0 text-ink-2 transition-transform',
+              isOpen && 'rotate-180',
+            )}
+          />
+        </button>
+      </h2>
 
       {isOpen ? (
         <div className="flex flex-col gap-3">

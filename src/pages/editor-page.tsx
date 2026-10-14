@@ -47,7 +47,10 @@ function EditorBody({ header }: { header: ReactNode }) {
             aria-describedby={KEYBOARD_HINT_ID}
             tabIndex={0}
             onKeyDown={screen.keyboard.onKeyDown}
-            className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            
+            
+            
+            className="rounded-lg"
           >
             <InteractiveBoard
               fen={board.fen}

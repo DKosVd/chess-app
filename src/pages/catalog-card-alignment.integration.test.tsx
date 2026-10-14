@@ -41,8 +41,11 @@ function stubCards() {
 
 
 function byClass(fragment: string): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>('div, p, span')).filter((node) =>
-    node.className.includes(fragment),
+  
+  
+  
+  return Array.from(document.querySelectorAll<HTMLElement>('div, p, span, h1, h2, h3, h4')).filter(
+    (node) => node.className.includes(fragment),
   );
 }
 

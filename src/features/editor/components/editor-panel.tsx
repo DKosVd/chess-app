@@ -97,6 +97,7 @@ export function EditorPanel({
                 >
                   <span>{label}</span>
                   <Switch
+                    aria-label={label}
                     checked={setup.setup.castling[flag]}
                     onCheckedChange={() => setup.toggleCastling(flag)}
                   />
