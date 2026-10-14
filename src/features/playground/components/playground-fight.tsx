@@ -199,46 +199,60 @@ function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () =
 function FightActions({ fight }: { fight: PlaygroundFight }) {
   if (fight.phase !== 'fight') return null;
 
+  
   return (
     <div className="flex flex-col gap-2 border-t border-border pt-3">
-      <p className="text-[13px] font-medium text-ink-3">{STR.taskActions.title}</p>
-      <Button
-        type="button"
-        variant="secondary"
-        disabled={fight.undoLeft === 0}
-        onClick={fight.undo}
-      >
-        <Undo2 aria-hidden="true" />
-        {STR.playground.undoCta}
-      </Button>
-      <p className="text-[13px] text-ink-2">
-        {!fight.boss.undoAllowed
-          ? STR.playground.megaNoUndo
-          : fight.undone
-            ? STR.playground.undoUsed
-            : fight.undoLeft > 0
-              ? STR.playground.undoHint
-              : STR.playground.undoNothing}
-      </p>
-      {fight.surrenderAsking ? (
-        <div className="flex flex-col gap-2">
-          <p role="status" className="text-[13px] font-medium text-ink-2">
-            {STR.playground.surrenderAsk}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="destructive" onClick={fight.surrender}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          className="flex-1"
+          disabled={fight.undoLeft === 0}
+          onClick={fight.undo}
+        >
+          <Undo2 aria-hidden="true" />
+          {STR.playground.undoCta}
+        </Button>
+        {fight.surrenderAsking ? (
+          <>
+            <Button
+              type="button"
+              variant="destructive"
+              className="flex-1"
+              onClick={fight.surrender}
+            >
               {STR.playground.surrenderConfirm}
             </Button>
             <Button type="button" variant="ghost" onClick={fight.cancelSurrender}>
               {STR.playground.surrenderCancel}
             </Button>
-          </div>
-        </div>
+          </>
+        ) : (
+          <Button
+            type="button"
+            variant="destructive"
+            className="flex-1"
+            onClick={fight.askSurrender}
+          >
+            <Flag aria-hidden="true" />
+            {STR.playground.surrenderCta}
+          </Button>
+        )}
+      </div>
+      {fight.surrenderAsking ? (
+        <p role="status" className="text-[13px] font-medium text-ink-2">
+          {STR.playground.surrenderAsk}
+        </p>
       ) : (
-        <Button type="button" variant="destructive" onClick={fight.askSurrender}>
-          <Flag aria-hidden="true" />
-          {STR.playground.surrenderCta}
-        </Button>
+        <p className="text-[13px] text-ink-2">
+          {!fight.boss.undoAllowed
+            ? STR.playground.megaNoUndo
+            : fight.undone
+              ? STR.playground.undoUsed
+              : fight.undoLeft > 0
+                ? STR.playground.undoHint
+                : STR.playground.undoNothing}
+        </p>
       )}
     </div>
   );

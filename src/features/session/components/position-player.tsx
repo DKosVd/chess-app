@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Lightbulb, MoveUpRight, Type } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { AreaLoader } from '@/components/ui/loader';
@@ -29,6 +29,7 @@ import { videoSourceOf } from '@/features/video/utils/video-source';
 import { HistoryPanel } from '@/features/board/components/history-panel';
 import { useTreeViewer } from '@/features/board/hooks/use-tree-viewer';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
+import { TaskHints } from '@/features/task-actions/components/task-hints';
 import { TaskBack } from '@/features/task-actions/components/task-back';
 import { SolutionRevealPanel } from '@/features/task-actions/components/solution-reveal';
 import type { TaskExit } from '@/features/task-actions/constants';
@@ -505,27 +506,14 @@ export function SolutionBoardBody({
                   </p>
                 )}
                 
-                <div className="flex flex-col gap-2 border-t border-border pt-3">
-                  <p className="text-[13px] font-medium text-ink-3">{STR.session.hintsTitle}</p>
-                  
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={hintPiece} className="flex-1">
-                      <Lightbulb aria-hidden="true" />
-                      {STR.session.hintHighlight}
-                    </Button>
-                    {wordsHint ? (
-                      <Button variant="outline" onClick={hintWords} className="flex-1">
-                        <Type aria-hidden="true" />
-                        {STR.session.hintWords}
-                      </Button>
-                    ) : null}
-                  </div>
+                <div className="flex flex-col gap-2">
+                  <TaskHints
+                    onHighlight={hintPiece}
+                    onWords={wordsHint ? hintWords : undefined}
+                    onMove={hintMove}
+                  />
                   
                   {wordsShown && wordsHint ? <HintNotice text={wordsHint} /> : null}
-                  <Button variant="outline" onClick={hintMove}>
-                    <MoveUpRight aria-hidden="true" />
-                    {STR.session.hintMove}
-                  </Button>
                   
                   <HintNotice text={hintUsed ? hintNotice : undefined} />
                 </div>

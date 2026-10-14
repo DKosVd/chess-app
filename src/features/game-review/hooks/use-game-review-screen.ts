@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MoveListAnnotation } from '@/features/board/components/move-list';
 import type { EngineScore } from '@/features/engine/utils/engine-client';
 import { formatLineScore } from '@/features/engine/utils/score-label';
@@ -39,16 +39,25 @@ export interface GameReviewScreen {
   closeModal: () => void;
 }
 
-export function useGameReviewScreen(game: ReviewGame, autoOpenModal = false): GameReviewScreen {
+export function useGameReviewScreen(
+  game: ReviewGame,
+  autoStartDepth: AnalysisDepth | null = null,
+): GameReviewScreen {
   const view = useGameReviewViewer(game);
   const run = useGameReviewRun(game);
   const [depth, setDepth] = useState<AnalysisDepth>(DEFAULT_DEPTH);
   
   
+  const [modalOpen, setModalOpen] = useState(false);
+
   
-  
-  
-  const [modalOpen, setModalOpen] = useState(autoOpenModal && run.supported);
+  const [autoStart] = useState(autoStartDepth);
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (startedRef.current || autoStart === null || !run.supported) return;
+    startedRef.current = true;
+    run.start(autoStart);
+  }, [autoStart, run]);
 
   const openModal = useCallback(() => setModalOpen(true), []);
   const closeModal = useCallback(() => setModalOpen(false), []);

@@ -180,7 +180,6 @@
     "skippedText": "Пропущено",
     "hintPiece": "Подсказка: фигура",
     "hintMove": "Показать ход",
-    "hintsTitle": "Подсказки",
     "skip": "Пропустить",
     "loadError": "Не удалось загрузить позицию.",
     "summarySolved": "решено",
@@ -199,7 +198,7 @@
       "ENDGAME": "Эндшпиль"
     },
     "alternativeText": "Ход неплохой, но есть лучше — найди основную линию.",
-    "hintHighlight": "Подсветка фигуры",
+    "hintHighlight": "Подсветка",
     "hintWords": "Словами"
   },
   "gameHistory": {
@@ -1350,6 +1349,14 @@
     "pgnPlaceholder": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 …",
     "partyTitle": "Партия",
     "partyAnalyze": "Анализ",
+    "partyEmpty": "Пока ничего не вставлено",
+    "partyPlain": "Запись без заголовков",
+    "partyOther": "Другая партия",
+    "partyPaste": "Вставить партию",
+    "setup": {
+      "title": "Оценить партию",
+      "lead": "Вставь PGN партии — разбор начнётся сразу после выбора глубины."
+    },
     "openInReview": "Оценить всю партию",
     "openNewTab": "откроется в новой вкладке",
     "openHint": "Оценка идёт минутами",

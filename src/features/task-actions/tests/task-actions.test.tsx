@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { STR } from '@/ui/strings';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
 import { TASK_ACTIONS } from '@/features/task-actions/constants';
 
@@ -42,7 +41,7 @@ describe('Действия задачи', () => {
     expect(screen.getByRole('button', { name: TASK_ACTIONS.reveal })).toBeDisabled();
   });
 
-  it('роли кнопок различаются: иконка, вес и подпись группы', () => {
+  it('роли кнопок различаются: иконка и вес, — и стоят в одну строку', () => {
     
     render(<TaskActions onSkip={vi.fn()} onReveal={vi.fn()} />);
 
@@ -64,7 +63,13 @@ describe('Действия задачи', () => {
     expect(skip).toHaveClass('border-caution-edge');
 
     
-    expect(screen.getByText(STR.taskActions.title)).toBeInTheDocument();
+    
+    expect(reveal.parentElement).toBe(skip.parentElement);
+    expect(reveal.parentElement).toHaveClass('flex-wrap');
+
+    
+    
+    expect(screen.queryByText('Действия')).not.toBeInTheDocument();
   });
 
   it('без действий ничего не рисуется — поверхность с одним выходом чистая', () => {
@@ -73,6 +78,6 @@ describe('Действия задачи', () => {
 
     
     expect(container).toBeEmptyDOMElement();
-    expect(screen.queryByText(STR.taskActions.title)).not.toBeInTheDocument();
+    expect(screen.queryByText('Действия')).not.toBeInTheDocument();
   });
 });

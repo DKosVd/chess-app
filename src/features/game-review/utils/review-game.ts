@@ -105,6 +105,22 @@ export function importReviewGame(pgn: string): ReviewImport {
 }
 
 
+export function pgnSnippet(text: string, limit = 48): string | null {
+  const movetext = text
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('['))
+    .join(' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (!movetext) return null;
+  if (movetext.length <= limit) return movetext;
+  
+  const cut = movetext.slice(0, limit);
+  const boundary = cut.lastIndexOf(' ');
+  return `${(boundary > 0 ? cut.slice(0, boundary) : cut).trimEnd()} …`;
+}
+
+
 export function importReviewParam(value: string | null): ReviewImport | null {
   if (!value) return null;
   const decompressed = decompressLine(value);

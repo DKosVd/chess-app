@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineEval } from '@/features/engine/utils/engine-client';
 import { gameReviewHref } from '@/features/game-review/constants';
-import { DEFAULT_DEPTH, positionBudgetMs } from '@/features/game-review/utils/depth';
+import { DEFAULT_DEPTH, DEPTH_VALUES, positionBudgetMs } from '@/features/game-review/utils/depth';
 import { fill } from '@/features/game-review/utils/fill';
 import { moveNames, waitForMoves } from '@/test/analysis';
 import { hasPiece } from '@/test/board';
@@ -70,21 +70,35 @@ function scriptPartialScores(scores: readonly number[], incomplete: readonly num
 }
 
 
-async function pressAnalyze(pgn: string): Promise<void> {
+async function pasteGame(pgn: string): Promise<void> {
   const field = await screen.findByLabelText(STR.gameReview.pgnLabel);
   fireEvent.change(field, { target: { value: pgn } });
-  fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyAnalyze }));
 }
 
 
-async function loadGame(pgn: string): Promise<void> {
-  await pressAnalyze(pgn);
-  fireEvent.click(screen.getByRole('button', { name: STR.gameReview.depth.cancel }));
+async function confirmSetup(): Promise<void> {
+  fireEvent.click(await screen.findByRole('button', { name: /^Начать/u }));
+}
+
+
+async function openGame(pgn: string): Promise<void> {
+  await renderApp(gameReviewHref(pgn));
+  await waitForMoves(STR.gameReview.movesTitle);
 }
 
 
 async function startRun(): Promise<void> {
+  fireEvent.click(await screen.findByRole('button', { name: STR.gameReview.runCta }));
   fireEvent.click(await screen.findByRole('button', { name: /^Начать/u }));
+}
+
+
+async function expectMoves(...sans: readonly string[]): Promise<void> {
+  await waitFor(() => {
+    for (const san of sans) {
+      expect(screen.getByRole('button', { name: new RegExp(`^${san}`, 'u') })).toBeInTheDocument();
+    }
+  });
 }
 
 const GAME = '1. e4 e5 2. Nf3 Nc6';
@@ -95,55 +109,55 @@ beforeEach(() => {
 });
 
 describe('Оценка игры: импорт партии', () => {
-  it('доска видна сразу, а текст партии ждёт в блоке «Партия»', async () => {
+  it('вход — слой: под ним доска, в нём поле PGN и выбор глубины', async () => {
     
     await renderApp('/game-review');
 
     
     
-    expect(await screen.findByText(STR.gameReview.partyTitle)).toBeInTheDocument();
+    
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toBeInTheDocument();
+    expect(screen.getAllByRole('radio')).toHaveLength(DEPTH_VALUES.length);
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
     
     
     
     expect(document.querySelector('[data-play-panel]')).not.toBeNull();
     expect(hasPiece('e2')).toBe(true);
-    expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toBeInTheDocument();
     
     expect(screen.queryByText(STR.board.turnWhite)).toBeNull();
     expect(screen.queryByRole('list', { name: STR.gameReview.movesTitle })).toBeNull();
     expect(screen.queryByRole('button', { name: STR.gameReview.runCta })).toBeNull();
   });
 
-  it('«Анализ» грузит партию и сразу открывает выбор глубины', async () => {
+  it('подтверждение слоя грузит партию и сразу запускает разбор выбранной глубиной', async () => {
     
+    scriptScores([0, 0, 0, 0, 0]);
     await renderApp('/game-review');
 
     
-    await pressAnalyze(GAME);
+    await pasteGame(GAME);
+    fireEvent.click(
+      screen.getByRole('radio', { name: new RegExp(STR.gameReview.depth.level[4], 'u') }),
+    );
+    await confirmSetup();
 
     
-    expect(
-      screen.getByRole('radio', { name: new RegExp(STR.gameReview.depth.level[2], 'u') }),
-    ).toBeChecked();
-
     
-    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.depth.cancel }));
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(await waitForMoves(STR.gameReview.movesTitle)).toBeInTheDocument();
-    expect(moveNames()).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
+    await expectMoves('e4', 'e5', 'Nf3', 'Nc6');
+    
+    
+    expect(await screen.findByText(/глубина 18/iu)).toBeInTheDocument();
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
-
-    
-    expect(screen.queryByLabelText(STR.gameReview.pgnLabel)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyTitle }));
-    expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toHaveValue(GAME);
   });
 
   it('перематывает партию: клик по ходу ставит позицию на доску', async () => {
     
-    await renderApp('/game-review');
-    await loadGame(GAME);
+    await openGame(GAME);
 
     
     fireEvent.click(await screen.findByRole('button', { name: 'e4' }));
@@ -153,32 +167,52 @@ describe('Оценка игры: импорт партии', () => {
     expect(hasPiece('e2')).toBe(false);
   });
 
-  it('открывает партию из ссылки ?pgn=', async () => {
+  it('открывает партию из ссылки ?pgn= — без слоя входа', async () => {
     
-    await renderApp(gameReviewHref(GAME));
+    await openGame(GAME);
 
     
-    expect(await waitForMoves(STR.gameReview.movesTitle)).toBeInTheDocument();
+    
     expect(moveNames()).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyTitle }));
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyOther }));
     expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toHaveValue(GAME);
   });
 
-  it('на битом PGN показывает ошибку, а доска остаётся на месте', async () => {
+  it('не разобрался текст — ошибка в слое, слой открыт, доска на месте', async () => {
     
     await renderApp('/game-review');
 
     
-    await pressAnalyze('1. e4 e5 2. e4');
+    await pasteGame('1. e4 e5 2. e4');
+    await confirmSetup();
 
     
+    
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.gameReview.illegalMove);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toHaveValue('1. e4 e5 2. e4');
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
-    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.gameReview.runCta })).toBeNull();
+  });
+
+  it('слой можно закрыть: остаётся строка с кнопкой «Вставить партию»', async () => {
+    
+    await renderApp('/game-review');
+    await screen.findByRole('dialog');
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.common.close }));
+
+    
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText(STR.gameReview.partyEmpty)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyPaste }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('опознаёт партию по заголовкам и оговаривает вариации', async () => {
@@ -190,10 +224,7 @@ describe('Оценка игры: импорт партии', () => {
       '',
       '1. e4 e5 2. Nf3 (2. Bc4 Nf6) 2... Nc6 1-0',
     ].join('\n');
-    await renderApp('/game-review');
-
-    
-    await loadGame(pgn);
+    await openGame(pgn);
 
     
     expect(await screen.findByText('Лайт Игрок — Сильный Игрок · 1-0')).toBeInTheDocument();
@@ -208,8 +239,7 @@ describe('Оценка игры: импорт партии', () => {
 
   it('до разбора подсказки хода нет — нет и пустого блока', async () => {
     
-    await renderApp('/game-review');
-    await loadGame(GAME);
+    await openGame(GAME);
 
     
     expect(await waitForMoves(STR.gameReview.movesTitle)).toBeInTheDocument();
@@ -219,10 +249,9 @@ describe('Оценка игры: импорт партии', () => {
   it('сообщает, что в тексте несколько партий', async () => {
     
     const multi = '1. e4 e5 2. Nf3\n\n[Event "second"]\n\n1. d4 d5 2. c4';
-    await renderApp('/game-review');
 
     
-    await loadGame(multi);
+    await openGame(multi);
 
     
     expect(await screen.findByText(STR.gameReview.multipleGames)).toBeInTheDocument();
@@ -231,18 +260,24 @@ describe('Оценка игры: импорт партии', () => {
 
   it('неудачная загрузка не сбрасывает открытую партию', async () => {
     
-    await renderApp('/game-review');
-    await loadGame(GAME);
-    expect(await waitForMoves(STR.gameReview.movesTitle)).toBeInTheDocument();
+    await openGame(GAME);
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyTitle }));
-    await pressAnalyze('1. e4 e5 2. e4');
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyOther }));
+    await pasteGame('1. e4 e5 2. e4');
+    await confirmSetup();
 
     
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.gameReview.illegalMove);
+    expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toHaveValue('1. e4 e5 2. e4');
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.depth.cancel }));
+
+    
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
-    expect(moveNames()).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
+    await waitFor(() => expect(moveNames()).toEqual(['e4', 'e5', 'Nf3', 'Nc6']));
+    expect(screen.getByText('1. e4 e5 2. Nf3 Nc6')).toBeInTheDocument();
   });
 });
 
@@ -250,8 +285,7 @@ describe('Оценка игры: прогон движка', () => {
   it('метит ходы, показывает точность и объясняет мотив показанного хода', async () => {
     
     scriptScores([0, 0, 300]);
-    await renderApp('/game-review');
-    await pressAnalyze('1. e4 e5');
+    await openGame('1. e4 e5');
 
     
     await startRun();
@@ -314,8 +348,7 @@ describe('Оценка игры: прогон движка', () => {
     
     
     scriptPartialScores([0, 0, 0, 0, 0], [1]);
-    await renderApp('/game-review');
-    await pressAnalyze(GAME);
+    await openGame(GAME);
 
     
     await startRun();
@@ -336,8 +369,7 @@ describe('Оценка игры: прогон движка', () => {
   it('полный прогон оговорки о непосчитанных позициях не показывает', async () => {
     
     scriptScores([0, 0, 0, 0, 0]);
-    await renderApp('/game-review');
-    await pressAnalyze(GAME);
+    await openGame(GAME);
 
     
     await startRun();
@@ -356,8 +388,7 @@ describe('Оценка игры: прогон движка', () => {
       });
       return { promise, cancel: () => resolve(evaluation(0, false)) };
     });
-    await renderApp('/game-review');
-    await pressAnalyze('1. e4 e5');
+    await openGame('1. e4 e5');
 
     
     await startRun();
@@ -382,8 +413,7 @@ describe('Оценка игры: прогон движка', () => {
       });
       return { promise, cancel: () => resolve(evaluation(0, false)) };
     });
-    await renderApp('/game-review');
-    await pressAnalyze('1. e4 e5');
+    await openGame('1. e4 e5');
 
     
     await startRun();
@@ -413,20 +443,20 @@ describe('Оценка игры: прогон движка', () => {
       cancel.mockImplementation(() => resolve(evaluation(0, false)));
       return { promise, cancel };
     });
-    await renderApp('/game-review');
-    await pressAnalyze('1. e4 e5');
+    await openGame('1. e4 e5');
     await startRun();
     expect(await screen.findByText(STR.gameReview.runStop)).toBeInTheDocument();
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyTitle }));
-    await pressAnalyze(GAME);
-    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.depth.cancel }));
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.partyOther }));
+    await pasteGame(GAME);
+    await confirmSetup();
 
     
     expect(cancel).toHaveBeenCalled();
-    expect(screen.queryByText(STR.gameReview.runStop)).toBeNull();
-    expect(await screen.findByRole('button', { name: STR.gameReview.runCta })).toBeInTheDocument();
+    expect(await waitForMoves(STR.gameReview.movesTitle)).toBeInTheDocument();
+    expect(moveNames()).toEqual(['e4', 'e5', 'Nf3', 'Nc6']);
+    expect(await screen.findByText(STR.gameReview.runStop)).toBeInTheDocument();
   });
 
   it('сбой движка объясняется словами, а повтор не требует выбора глубины', async () => {
@@ -434,8 +464,7 @@ describe('Оценка игры: прогон движка', () => {
     engine.analyzePosition.mockImplementation(() => {
       throw new Error('движок упал');
     });
-    await renderApp('/game-review');
-    await pressAnalyze('1. e4 e5');
+    await openGame('1. e4 e5');
 
     
     await startRun();
@@ -453,17 +482,29 @@ describe('Оценка игры: прогон движка', () => {
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
-  it('без движка разбор не запускается и это сказано словами', async () => {
+  it('без движка слой входа не даёт запустить разбор', async () => {
     
     engine.isEngineSupported.mockReturnValue(false);
+
+    
     await renderApp('/game-review');
 
     
-    await pressAnalyze('1. e4 e5');
+    
+    expect(await screen.findByRole('dialog')).toHaveTextContent(STR.gameReview.runUnsupported);
+    expect(screen.getByRole('button', { name: /^Начать/u })).toBeDisabled();
+  });
+
+  it('без движка панель говорит словами, что разбор не пойдёт', async () => {
+    
+    engine.isEngineSupported.mockReturnValue(false);
+
+    
+    await openGame('1. e4 e5');
 
     
     
-    expect(await screen.findByText(STR.gameReview.runUnsupported)).toBeInTheDocument();
+    expect(screen.getByText(STR.gameReview.runUnsupported)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: STR.gameReview.runCta })).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
     expect(moveNames()).toEqual(['e4', 'e5']);
@@ -474,7 +515,6 @@ describe('Оценка игры: выбор глубины', () => {
   it('отмечает рекомендуемую глубину и повторяет выбор в подписи запуска', async () => {
     
     await renderApp('/game-review');
-    await pressAnalyze(GAME);
 
     
     const recommended = screen.getByRole('radio', {
@@ -488,5 +528,18 @@ describe('Оценка игры: выбор глубины', () => {
 
     
     expect(screen.getByRole('button', { name: /^Начать/u })).toHaveTextContent('18');
+  });
+
+  it('ступени одного вида в обоих слоях: вход и «другая глубина»', async () => {
+    
+    await openGame(GAME);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.gameReview.runCta }));
+
+    
+    
+    expect(await screen.findByRole('radio', { name: /Рекомендуемый/u })).toBeChecked();
+    expect(screen.getAllByRole('radio')).toHaveLength(DEPTH_VALUES.length);
   });
 });

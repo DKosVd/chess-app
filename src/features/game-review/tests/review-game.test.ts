@@ -1,7 +1,11 @@
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { compressLine } from '@/lib/share-link';
-import { importReviewGame, importReviewParam } from '@/features/game-review/utils/review-game';
+import {
+  importReviewGame,
+  importReviewParam,
+  pgnSnippet,
+} from '@/features/game-review/utils/review-game';
 
 
 
@@ -134,6 +138,36 @@ describe('Импорт партии', () => {
     expect(game?.games).toBe(2);
     expect(game?.hasVariations).toBe(false);
     expect(game?.plies.map((ply) => ply.san)).toEqual(['e4', 'e5', 'Nf3']);
+  });
+});
+
+describe('Начало записи (опознание партии без заголовков)', () => {
+  it('берёт ходы без заголовков и собирает их в одну строку', () => {
+    
+    const pgn = '[Event "?"]\n\n1. e4   e5\n2. Nf3 Nc6';
+
+    
+    expect(pgnSnippet(pgn)).toBe('1. e4 e5 2. Nf3 Nc6');
+  });
+
+  it('обрезает длинную запись по границе слова, а не по букве в ходе', () => {
+    
+    const snippet = pgnSnippet('1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6', 17);
+
+    
+    expect(snippet).toBe('1. e4 e5 2. Nf3 …');
+  });
+
+  it('в тексте без хода нет и подписи', () => {
+    expect(pgnSnippet('[White "Лайт Игрок"]\n[Result "1-0"]')).toBeNull();
+    expect(pgnSnippet('   ')).toBeNull();
+  });
+
+  it('в отрывке нет пробела — режем по лимиту, а не теряем текст', () => {
+    
+
+    
+    expect(pgnSnippet('abcdefghij', 4)).toBe('abcd …');
   });
 });
 

@@ -17,6 +17,7 @@ import { positionLine } from '@/features/session/utils/position-line';
 import { PositionNotice } from '@/features/session/components/position-player';
 import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
 import { TaskBack } from '@/features/task-actions/components/task-back';
+import { TaskHints } from '@/features/task-actions/components/task-hints';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
@@ -145,12 +146,7 @@ function ReviewTaskBoard({
                   {STR.session.wrongText}
                 </p>
               )}
-              <Button variant="outline" size="sm" onClick={solver.hintPiece}>
-                {STR.session.hintPiece}
-              </Button>
-              <Button variant="outline" size="sm" onClick={solver.hintMove}>
-                {STR.session.hintMove}
-              </Button>
+              <TaskHints onHighlight={solver.hintPiece} onMove={solver.hintMove} />
             </>
           ) : attempt.isSuccess ? (
             <p

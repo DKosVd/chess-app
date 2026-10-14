@@ -3,11 +3,13 @@ import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { HistoryPanel } from '@/features/board/components/history-panel';
 import { DepthPickerModal } from '@/features/game-review/components/depth-picker-modal';
+import { GameReviewSetupDialog } from '@/features/game-review/components/setup-dialog';
 import { GameSummary } from '@/features/game-review/components/game-summary';
 import { MoveHint } from '@/features/game-review/components/move-hint';
-import { PartyBlock } from '@/features/game-review/components/party-block';
+import { PartyRow } from '@/features/game-review/components/party-row';
 import { ReviewRunBlock } from '@/features/game-review/components/review-run-block';
 import { EMPTY_REVIEW_GAME, type ReviewGame } from '@/features/game-review/utils/review-game';
+import type { AnalysisDepth } from '@/features/game-review/utils/depth';
 import {
   useGameReviewImport,
   type GameReviewImport,
@@ -19,14 +21,9 @@ import { STR } from '@/ui/strings';
 
 
 
-function GameReviewHeader({ compact = false, meta }: { compact?: boolean; meta?: string | null }) {
+function GameReviewHeader({ compact = false }: { compact?: boolean }) {
   return (
-    <PageHeader
-      compact={compact}
-      title={STR.gameReview.title}
-      description={STR.gameReview.lead}
-      meta={meta ?? undefined}
-    />
+    <PageHeader compact={compact} title={STR.gameReview.title} description={STR.gameReview.lead} />
   );
 }
 
@@ -34,21 +31,21 @@ function GameReviewHeader({ compact = false, meta }: { compact?: boolean; meta?:
 function GameReviewSession({
   game,
   imp,
-  autoOpenModal,
+  autoStartDepth,
 }: {
   game: ReviewGame;
   imp: GameReviewImport;
   
-  autoOpenModal: boolean;
+  autoStartDepth: AnalysisDepth | null;
 }) {
-  const screen = useGameReviewScreen(game, autoOpenModal);
+  const screen = useGameReviewScreen(game, autoStartDepth);
   const { view, run } = screen;
   const open = imp.game !== null;
 
   return (
     <>
       <BoardLayout
-        header={<GameReviewHeader compact meta={imp.meta} />}
+        header={<GameReviewHeader compact />}
         
         
         turn={open ? view.turn : null}
@@ -81,16 +78,7 @@ function GameReviewSession({
         panel={
           <>
             
-            <PartyBlock
-              value={imp.pgnText}
-              error={imp.error}
-              open={imp.partyOpen}
-              onToggle={imp.toggleParty}
-              onChange={imp.setPgnText}
-              onAnalyze={imp.analyze}
-            />
-
-            
+            <PartyRow loaded={open} meta={imp.meta} onOpen={imp.openSetup} />
 
             {open ? (
               <>
@@ -161,11 +149,27 @@ export function GameReviewPage() {
   const game = imp.game ?? EMPTY_REVIEW_GAME;
 
   return (
-    <GameReviewSession
-      key={`${game.key}#${imp.loadCount}`}
-      game={game}
-      imp={imp}
-      autoOpenModal={imp.analyzeIntent}
-    />
+    <>
+      <div inert={imp.setupOpen || undefined}>
+        <GameReviewSession
+          key={`${game.key}#${imp.loadCount}`}
+          game={game}
+          imp={imp}
+          autoStartDepth={imp.startDepth}
+        />
+      </div>
+      
+      <GameReviewSetupDialog
+        open={imp.setupOpen}
+        value={imp.pgnText}
+        error={imp.error}
+        depth={imp.setupDepth}
+        engineReady={imp.engineReady}
+        onChange={imp.setPgnText}
+        onSelectDepth={imp.selectSetupDepth}
+        onConfirm={() => imp.analyze(imp.pgnText, imp.setupDepth)}
+        onClose={imp.closeSetup}
+      />
+    </>
   );
 }
