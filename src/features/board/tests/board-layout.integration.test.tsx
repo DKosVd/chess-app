@@ -246,6 +246,76 @@ describe('Каркас доски: метаинформация рядом с д
     expect(boardCell.querySelector('input')).toBeNull();
     expect(boardCell.querySelector('textarea')).toBeNull();
   });
+
+  it('разбор, оценка игры и редактор — одна и та же пара «доска + панель»', async () => {
+    
+    
+    const columnsOf = (app: HTMLElement): string | undefined =>
+      [...(app.querySelector<HTMLElement>('[data-play-layout]')?.classList ?? [])].find((name) =>
+        name.startsWith('lg:grid-cols-['),
+      );
+    
+    const boardCapOf = (app: HTMLElement): string | undefined =>
+      app
+        .querySelector<HTMLElement>('[data-play-board]')
+        ?.className.split(' ')
+        .find((name) => name.startsWith('max-w-['));
+
+    
+    const { container: analysisApp } = await renderApp(ROUTES.analysis, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+    const analysis = columnsOf(analysisApp);
+    const analysisBoard = boardCapOf(analysisApp);
+
+    
+    
+    
+    const { container: reviewApp } = await renderApp(ROUTES.gameReview);
+    await screen.findByText(STR.gameReview.partyTitle);
+    const review = columnsOf(reviewApp);
+
+    
+    
+    
+    const { container: editorApp } = await renderApp(ROUTES.editor);
+    await screen.findByRole('heading', { name: STR.editor.title });
+    const editor = columnsOf(editorApp);
+
+    
+    
+    
+    
+    for (const [surface, columns] of [
+      ['разбор', analysis],
+      ['оценка игры', review],
+      ['редактор', editor],
+    ] as const) {
+      expect(columns, `потолок доски ${surface}`).toContain('max(420px,calc(100dvh_-_3rem))');
+      
+      
+      expect(columns?.endsWith('_minmax(22rem,26rem)]'), `панель ${surface}`).toBe(true);
+    }
+
+    
+    expect(review).toBe(analysis);
+    expect(editor).toContain('minmax(4.5rem,5rem)_');
+    expect(analysis).toContain('calc(100%_-_23.5rem)');
+    expect(boardCapOf(reviewApp)).toBe(analysisBoard);
+    expect(boardCapOf(editorApp)).toBe(analysisBoard);
+
+    
+    
+    
+    
+    const tool = editorApp.querySelector<HTMLElement>('[data-play-tool]');
+    expect(tool).not.toBeNull();
+    const palette = within(tool as HTMLElement).getByRole('group', {
+      name: STR.editor.paletteAria,
+    });
+    expect(within(palette).getAllByRole('button')).toHaveLength(14);
+    expect(within(palette).getAllByRole('button', { name: STR.editor.hand })).toHaveLength(1);
+    expect(within(palette).getAllByRole('button', { name: STR.editor.trash })).toHaveLength(1);
+  });
 });
 
 describe('Доска: растягивание за угол', () => {

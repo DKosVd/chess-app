@@ -104,7 +104,9 @@ describe('Оценка игры: импорт партии', () => {
     expect(await screen.findByText(STR.gameReview.partyTitle)).toBeInTheDocument();
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
     
-    expect(document.querySelector('[data-play-panel-width="wide"]')).not.toBeNull();
+    
+    
+    expect(document.querySelector('[data-play-panel]')).not.toBeNull();
     expect(hasPiece('e2')).toBe(true);
     expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toBeInTheDocument();
     

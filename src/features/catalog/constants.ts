@@ -76,6 +76,12 @@ export const COURSE_CARD_TITLE_BOX = `${COURSE_CARD_TITLE_LINE} line-clamp-2 min
 export const COURSE_CARD_TEXT_BOX = `${COURSE_CARD_TEXT_LINE} line-clamp-2 min-h-[2.75em]`;
 
 
+export const IDEA_DAY_ROW = 'border-accent-edge bg-accent-soft';
+
+
+export const IDEA_DAY_MARK = 'bg-surface text-accent-text';
+
+
 export function ideaHref(ideaId: string): string {
   return ROUTES.catalogIdea.replace(':id', encodeURIComponent(ideaId));
 }

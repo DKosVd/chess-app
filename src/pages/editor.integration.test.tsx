@@ -81,13 +81,19 @@ async function flipBoard(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Редактор доски', () => {
-  it('открывается стартовой позицией: палитры по сторонам доски', async () => {
+  it('открывается стартовой позицией: один набор фигур слева от доски', async () => {
     
     await openEditor();
 
     
     expect(pieceCount()).toBe(32);
     expect(paletteLabels()).toEqual([STR.editor.paletteBlack, STR.editor.paletteWhite]);
+
+    
+    
+    
+    const tool = document.querySelector('[data-play-tool]');
+    expect(tool).toContainElement(screen.getByRole('group', { name: STR.editor.paletteAria }));
   });
 
   it('инструменты палитры подписаны словами, а не только значком', async () => {
@@ -95,8 +101,10 @@ describe('Редактор доски', () => {
     await openEditor();
 
     
-    expect(screen.getAllByText(STR.editor.handShort)).toHaveLength(2);
-    expect(screen.getAllByText(STR.editor.trashShort)).toHaveLength(2);
+    
+    
+    expect(screen.getAllByText(STR.editor.handShort)).toHaveLength(1);
+    expect(screen.getAllByText(STR.editor.trashShort)).toHaveLength(1);
 
     
     for (const button of screen.getAllByRole('button', { name: STR.editor.hand })) {

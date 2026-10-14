@@ -3,7 +3,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { WeeklyReview } from '@/api/rating';
-import { themeHref } from '@/features/plan/constants';
+import { PLAN_PANEL, themeHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { longDate } from '@/lib/format-date';
 import { pluralForm } from '@/lib/plural';
@@ -501,6 +501,14 @@ describe('Главная: идея дня', () => {
       'href',
       ROUTES.catalogIdea.replace(':id', ideaId),
     );
+
+    
+    
+    
+    const row = screen.getByText(STR.catalog.ideaDay.rowTitle).closest('[class*="border-accent"]');
+    expect(row).toHaveClass('bg-accent-soft', 'border-accent-edge');
+    expect(row).not.toHaveClass('bg-accent-deep');
+    expect(PLAN_PANEL).toContain('bg-accent-deep');
   });
 
   it('без публикации на сегодня строки нет вовсе', async () => {

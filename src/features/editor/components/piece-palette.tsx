@@ -19,14 +19,17 @@ import {
 
 
 export function PiecePalette({
-  side,
+  topSide,
+  bottomSide,
   tool,
   look,
   onPick,
   onPieceDragStart,
 }: {
   
-  side: SetupSide;
+  topSide: SetupSide;
+  
+  bottomSide: SetupSide;
   
   tool: EditorTool;
   
@@ -36,14 +39,13 @@ export function PiecePalette({
   
   onPieceDragStart?: (piece: PieceCode) => (event: ReactPointerEvent<HTMLElement>) => void;
 }) {
-  
-  const renderers = look.pieces ?? defaultPieces;
-
   return (
     <div
       role="group"
-      aria-label={paletteAria(side)}
-      className="flex flex-wrap items-center gap-1 rounded-md border border-border-strong bg-surface-2 p-1"
+      aria-label={STR.editor.paletteAria}
+      
+      
+      className="flex flex-wrap items-center gap-1 rounded-md border border-border-strong bg-surface-2 p-1 lg:flex-col"
     >
       <ToolButton
         label={STR.editor.hand}
@@ -55,6 +57,56 @@ export function PiecePalette({
         <Hand className="size-5" aria-hidden="true" />
       </ToolButton>
 
+      <PaletteGroup
+        side={topSide}
+        tool={tool}
+        look={look}
+        onPick={onPick}
+        onPieceDragStart={onPieceDragStart}
+      />
+      <PaletteGroup
+        side={bottomSide}
+        tool={tool}
+        look={look}
+        onPick={onPick}
+        onPieceDragStart={onPieceDragStart}
+      />
+
+      <ToolButton
+        label={STR.editor.trash}
+        text={STR.editor.trashShort}
+        active={sameTool(tool, TRASH_TOOL)}
+        onPick={() => onPick(TRASH_TOOL)}
+      >
+        <Trash2 className="size-5" aria-hidden="true" />
+      </ToolButton>
+    </div>
+  );
+}
+
+
+function PaletteGroup({
+  side,
+  tool,
+  look,
+  onPick,
+  onPieceDragStart,
+}: {
+  side: SetupSide;
+  tool: EditorTool;
+  look: BoardLook;
+  onPick: (tool: EditorTool) => void;
+  onPieceDragStart?: (piece: PieceCode) => (event: ReactPointerEvent<HTMLElement>) => void;
+}) {
+  
+  const renderers = look.pieces ?? defaultPieces;
+
+  return (
+    <div
+      role="group"
+      aria-label={paletteAria(side)}
+      className="flex flex-wrap items-center gap-1 lg:flex-col lg:items-start"
+    >
       {PALETTE_LETTERS.map((letter) => {
         const piece = PIECE_CODES_BY_SIDE[side][letter];
         const active = sameTool(tool, { kind: 'piece', piece });
@@ -78,15 +130,6 @@ export function PiecePalette({
           </ToolButton>
         );
       })}
-
-      <ToolButton
-        label={STR.editor.trash}
-        text={STR.editor.trashShort}
-        active={sameTool(tool, TRASH_TOOL)}
-        onPick={() => onPick(TRASH_TOOL)}
-      >
-        <Trash2 className="size-5" aria-hidden="true" />
-      </ToolButton>
     </div>
   );
 }
@@ -120,8 +163,13 @@ function ToolButton({
       onClick={onPick}
       onPointerDown={onPointerDown}
       className={cn(
-        'flex h-9 items-center rounded-md border transition-colors',
-        text ? 'gap-1.5 px-2' : 'size-9 justify-center',
+        'flex items-center rounded-md border transition-colors',
+        text
+          ? 
+            
+            
+            'h-9 gap-1.5 px-2 lg:h-auto lg:flex-col lg:gap-0.5 lg:px-1.5 lg:py-1'
+          : 'size-9 justify-center',
         active
           ? 'border-accent bg-accent-soft'
           : 'border-transparent bg-surface hover:bg-surface-3',
@@ -129,7 +177,7 @@ function ToolButton({
     >
       {children}
       
-      {text ? <span className="hidden text-xs sm:inline">{text}</span> : null}
+      {text ? <span className="text-xs">{text}</span> : null}
     </button>
   );
 }

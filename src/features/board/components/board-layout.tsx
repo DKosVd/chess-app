@@ -14,23 +14,16 @@ export const BOARD_COLUMN =
   'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_23.5rem))_minmax(22rem,26rem)]';
 
 
-export const BOARD_COLUMN_WIDE =
-  'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.5rem))_minmax(26rem,30rem)]';
-
-
 export const BOARD_COLUMN_BACK =
   'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.75rem))_minmax(22rem,26rem)]';
-export const BOARD_COLUMN_WIDE_BACK =
-  'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_31.75rem))_minmax(26rem,30rem)]';
 
 
 export const BOARD_COLUMN_META =
   'lg:grid-cols-[minmax(min-content,10rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_35rem))_minmax(22rem,26rem)]';
-export const BOARD_COLUMN_WIDE_META =
-  'lg:grid-cols-[minmax(min-content,10rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_39rem))_minmax(26rem,30rem)]';
 
 
-export type PanelWidth = 'default' | 'wide';
+export const BOARD_COLUMN_TOOL =
+  'lg:grid-cols-[minmax(4.5rem,5rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_30rem))_minmax(22rem,26rem)]';
 
 
 export const BOARD_GRID =
@@ -59,9 +52,12 @@ const LAYOUT_CELLS = {
 } as const;
 
 
-function columnsFor(panelWidth: PanelWidth, back: boolean, meta: boolean): string {
-  if (meta) return panelWidth === 'wide' ? BOARD_COLUMN_WIDE_META : BOARD_COLUMN_META;
-  if (panelWidth === 'wide') return back ? BOARD_COLUMN_WIDE_BACK : BOARD_COLUMN_WIDE;
+const TOOL_CELL = 'min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start';
+
+
+function columnsFor(back: boolean, meta: boolean, tool: boolean): string {
+  if (meta) return BOARD_COLUMN_META;
+  if (tool) return BOARD_COLUMN_TOOL;
   return back ? BOARD_COLUMN_BACK : BOARD_COLUMN;
 }
 
@@ -72,8 +68,8 @@ export function BoardLayout({
   panel,
   back,
   meta,
+  tool,
   flip,
-  panelWidth = 'default',
   className,
 }: {
   
@@ -89,9 +85,9 @@ export function BoardLayout({
   
   meta?: ReactNode;
   
-  flip?: BoardFlipState;
+  tool?: ReactNode;
   
-  panelWidth?: PanelWidth;
+  flip?: BoardFlipState;
   className?: string;
 }) {
   
@@ -99,7 +95,7 @@ export function BoardLayout({
   const resize = useBoardResize(boxRef);
   const boardStyle: CSSProperties | undefined =
     resize.size === null ? undefined : { width: resize.size };
-  const cells = back || meta ? LAYOUT_CELLS.rail : LAYOUT_CELLS.plain;
+  const cells = back || meta || tool ? LAYOUT_CELLS.rail : LAYOUT_CELLS.plain;
 
   return (
     
@@ -110,11 +106,16 @@ export function BoardLayout({
           
           
           BOARD_GRID,
-          columnsFor(panelWidth, Boolean(back), Boolean(meta)),
+          columnsFor(Boolean(back), Boolean(meta), Boolean(tool)),
           className,
         )}
-        data-play-panel-width={panelWidth}
       >
+        
+        {tool ? (
+          <div data-play-tool="" className={TOOL_CELL}>
+            {tool}
+          </div>
+        ) : null}
         {back ? (
           <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
             {back}

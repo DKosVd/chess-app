@@ -30,55 +30,53 @@ function EditorBody({ header }: { header: ReactNode }) {
       turn={null}
       
       flip={flip}
+      
+      tool={
+        <PiecePalette
+          topSide={topSide}
+          bottomSide={bottomSide}
+          tool={setup.tool}
+          look={board.look}
+          onPick={setup.pickTool}
+          onPieceDragStart={screen.paletteDrag.startDrag}
+        />
+      }
       board={
         
-        <div className="mx-auto flex w-full min-w-0 flex-col gap-2 lg:max-w-[calc(100dvh-9.5rem)]">
-          <PiecePalette
-            side={topSide}
-            tool={setup.tool}
-            look={board.look}
-            onPick={setup.pickTool}
-            onPieceDragStart={screen.paletteDrag.startDrag}
-          />
+        <div
+          ref={screen.boardRef}
+          role="group"
+          aria-label={STR.editor.boardKeysAria}
+          aria-describedby={KEYBOARD_HINT_ID}
+          tabIndex={0}
+          onKeyDown={screen.keyboard.onKeyDown}
           
-          <div
-            ref={screen.boardRef}
-            role="group"
-            aria-label={STR.editor.boardKeysAria}
-            aria-describedby={KEYBOARD_HINT_ID}
-            tabIndex={0}
-            onKeyDown={screen.keyboard.onKeyDown}
+          
+          
+          className="rounded-lg"
+        >
+          <InteractiveBoard
+            fen={board.fen}
+            orientation={board.orientation}
+            look={board.look}
+            showNotation={board.showNotation}
+            squareStyles={board.squareStyles}
+            onSquareClick={board.onSquareClick}
+            onPieceDrop={board.onPieceDrop}
+            onSquareRightClick={board.onSquareRightClick}
+            canDragPiece={board.canDragPiece}
             
-            
-            
-            className="rounded-lg"
-          >
-            <InteractiveBoard
-              fen={board.fen}
-              orientation={board.orientation}
-              look={board.look}
-              showNotation={board.showNotation}
-              squareStyles={board.squareStyles}
-              onSquareClick={board.onSquareClick}
-              onPieceDrop={board.onPieceDrop}
-              onSquareRightClick={board.onSquareRightClick}
-              canDragPiece={board.canDragPiece}
-              
-              allowDrawing={false}
-            />
-          </div>
+            allowDrawing={false}
+          />
           
           <p role="status" className="sr-only">
             {screen.keyboard.status}
           </p>
-          
-          <PiecePalette
-            side={bottomSide}
-            tool={setup.tool}
-            look={board.look}
-            onPick={setup.pickTool}
-            onPieceDragStart={screen.paletteDrag.startDrag}
-          />
+        </div>
+      }
+      panel={
+        
+        <>
           
           {screen.paletteDrag.drag === null ? null : (
             <DragGhost
@@ -88,11 +86,6 @@ function EditorBody({ header }: { header: ReactNode }) {
               look={board.look}
             />
           )}
-        </div>
-      }
-      panel={
-        
-        <>
           <EditorPanel
             analysis={screen.analysis}
             setup={screen.setup}

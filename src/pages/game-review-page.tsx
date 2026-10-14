@@ -50,7 +50,6 @@ function GameReviewSession({
       <BoardLayout
         header={<GameReviewHeader compact meta={imp.meta} />}
         
-        panelWidth="wide"
         
         turn={open ? view.turn : null}
         flip={view.flip}
