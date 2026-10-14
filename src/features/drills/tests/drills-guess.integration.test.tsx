@@ -125,18 +125,24 @@ const OTHER_WHITE_MOVES: SquareMove[] = [
 ];
 
 describe('Дриллы: GUESS — ходы мастера', () => {
-  it('партия-источник стоит слева от доски, а панель держит действия', async () => {
+  it('партия-источник стоит слева от доски своей ячейкой, а панель держит действия', async () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));
     await guessReady();
 
     
+    
+    
     const left = document.querySelector<HTMLElement>('[data-play-back]');
     const meta = document.querySelector<HTMLElement>('[data-play-board-meta]');
     expect(left).not.toBeNull();
     expect(meta).not.toBeNull();
-    expect(left).toContainElement(screen.getByText(STR.drills.gameWhite));
+    expect(left).not.toContainElement(screen.getByText(/Алехин, Александр/));
+    expect(meta).toContainElement(screen.getByText(STR.drills.gameWhite));
     expect(meta).toContainElement(screen.getByText(/Алехин, Александр/));
+    
+    
+    expect(meta).toHaveClass('order-last', 'lg:order-none');
 
     
     

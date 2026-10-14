@@ -48,7 +48,9 @@ const LAYOUT_CELLS = {
   },
   rail: {
     
-    back: 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start',
+    back: 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-1',
+    
+    meta: 'order-last w-full min-w-0 lg:order-none lg:w-40 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-2 lg:self-start',
     board:
       'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
     side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1',
@@ -113,15 +115,15 @@ export function BoardLayout({
         )}
         data-play-panel-width={panelWidth}
       >
-        {back || meta ? (
+        {back ? (
           <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
             {back}
-            
-            {meta ? (
-              <div data-play-board-meta="" className="w-40 min-w-0">
-                {meta}
-              </div>
-            ) : null}
+          </div>
+        ) : null}
+        
+        {meta ? (
+          <div data-play-board-meta="" className={LAYOUT_CELLS.rail.meta}>
+            {meta}
           </div>
         ) : null}
         {header || turn ? (
