@@ -43,6 +43,9 @@ export function GameReviewSetupDialog({
       <DialogContent
         layer="viewport"
         overlay="attention"
+        
+        
+        outsideClick="keep"
         className="relative w-full max-w-xl items-stretch gap-0 p-5 sm:p-6"
       >
         

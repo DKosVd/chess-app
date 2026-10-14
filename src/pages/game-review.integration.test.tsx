@@ -215,6 +215,24 @@ describe('Оценка игры: импорт партии', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
+  it('промах по затемнению слой не закрывает: вставленный PGN не теряется', async () => {
+    
+    await renderApp('/game-review');
+    await screen.findByRole('dialog');
+    await pasteGame(GAME);
+    const overlay = document.querySelector('.bg-overlay');
+    if (!overlay) throw new Error('Затемнения слоя нет');
+
+    
+    fireEvent.pointerDown(overlay);
+    fireEvent.click(overlay);
+    fireEvent.pointerDown(document.body);
+
+    
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByLabelText(STR.gameReview.pgnLabel)).toHaveValue(GAME);
+  });
+
   it('опознаёт партию по заголовкам и оговаривает вариации', async () => {
     
     const pgn = [

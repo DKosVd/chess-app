@@ -542,6 +542,7 @@ describe('Дриллы: слой настройки', () => {
 
     
     
+    
     await user.keyboard('{Escape}');
 
     
@@ -549,6 +550,23 @@ describe('Дриллы: слой настройки', () => {
       expect(screen.queryByRole('button', { name: STR.drills.start })).not.toBeInTheDocument(),
     );
     expect(window.location.search).not.toContain(DRILL_SETUP_PARAM);
+  });
+
+  it('промах по затемнению настройку не закрывает: отказ здесь только явный', async () => {
+    
+    await renderApp(drillSetupHref('INTUITION'));
+    await screen.findByRole('button', { name: STR.drills.start });
+    const overlay = document.querySelector('.bg-overlay');
+    if (!overlay) throw new Error('Затемнения слоя нет');
+
+    
+    fireEvent.pointerDown(overlay);
+    fireEvent.click(overlay);
+    fireEvent.pointerDown(document.body);
+
+    
+    expect(screen.getByRole('button', { name: STR.drills.start })).toBeInTheDocument();
+    expect(window.location.search).toContain(DRILL_SETUP_PARAM);
   });
 });
 

@@ -22,7 +22,12 @@ export function DepthPickerModal({
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       
-      <DialogContent layer="viewport" className="w-full max-w-md items-stretch">
+      <DialogContent
+        layer="viewport"
+        
+        outsideClick="keep"
+        className="w-full max-w-md items-stretch"
+      >
         <DialogTitle className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
           {STR.gameReview.depth.title}
         </DialogTitle>

@@ -5,7 +5,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from './dialog';
 
 
-function Harness({ onClose = vi.fn() }: { onClose?: () => void }) {
+function Harness({
+  onClose = vi.fn(),
+  outsideClick,
+}: {
+  onClose?: () => void;
+  outsideClick?: 'close' | 'keep';
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -19,7 +25,7 @@ function Harness({ onClose = vi.fn() }: { onClose?: () => void }) {
           setOpen(next);
         }}
       >
-        <DialogContent>
+        <DialogContent outsideClick={outsideClick}>
           <DialogTitle>Выбор фигуры</DialogTitle>
           <button type="button">Ферзь</button>
           <DialogClose>
@@ -106,6 +112,32 @@ describe('Модальный слой', () => {
     
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Выбор фигуры' })).toBeInTheDocument();
+  });
+
+  it('слой настройки не закрывается промахом по затемнению, но слушает Esc и крестик', async () => {
+    
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} outsideClick="keep" />);
+    await user.click(screen.getByRole('button', { name: 'Открыть' }));
+
+    
+    const overlay = document.querySelector('.bg-overlay') as HTMLElement;
+    fireEvent.pointerDown(overlay);
+    fireEvent.click(overlay);
+    fireEvent.pointerDown(document.body);
+
+    
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Выбор фигуры' })).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: 'Отмена' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    
+    await user.click(screen.getByRole('button', { name: 'Открыть' }));
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it('слой поверх окна считается от окна, а не от поверхности под ним', () => {

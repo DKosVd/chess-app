@@ -27,6 +27,8 @@ export interface DialogContentProps {
   overlay?: 'full' | 'soft' | 'attention';
   
   layer?: 'in-surface' | 'viewport';
+  
+  outsideClick?: 'close' | 'keep';
   className?: string;
   children: React.ReactNode;
 }
@@ -44,23 +46,31 @@ function DialogLayer({
   children,
   overlay = 'full',
   layer = 'in-surface',
+  outsideClick = 'close',
 }: DialogContentProps) {
   const layerClass = layer === 'viewport' ? 'fixed inset-0 z-50' : 'absolute inset-0 z-10';
+  
+  
+  const veil = (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-auto',
+        layerClass,
+        overlay === 'soft' ? 'bg-overlay-soft' : 'bg-overlay',
+        overlay === 'attention' && 'backdrop-blur-md',
+      )}
+    />
+  );
 
   return (
     <>
       
-      <DialogPrimitive.Close asChild>
-        <div
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-auto',
-            layerClass,
-            overlay === 'soft' ? 'bg-overlay-soft' : 'bg-overlay',
-            overlay === 'attention' && 'backdrop-blur-md',
-          )}
-        />
-      </DialogPrimitive.Close>
+      {outsideClick === 'close' ? (
+        <DialogPrimitive.Close asChild>{veil}</DialogPrimitive.Close>
+      ) : (
+        veil
+      )}
       
       <div
         className={cn(
@@ -74,6 +84,12 @@ function DialogLayer({
           
           
           aria-modal="true"
+          
+          
+          
+          onInteractOutside={(event) => {
+            if (outsideClick === 'keep') event.preventDefault();
+          }}
           
           
           aria-describedby={undefined}
