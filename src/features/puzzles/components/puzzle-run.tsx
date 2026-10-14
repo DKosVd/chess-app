@@ -246,10 +246,10 @@ export function PuzzleRun({
           </Button>
         </div>
       ) : null}
+      <PuzzleAutoNextToggle />
       {outcome ? (
         <PuzzleOutcome outcome={outcome} hinted={hinted} errored={errored} onNext={onNext} />
       ) : null}
-      <PuzzleAutoNextToggle />
     </>
   );
   

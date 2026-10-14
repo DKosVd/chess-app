@@ -585,7 +585,14 @@ describe('Пазлы: страница прогона', () => {
     const panel = document.querySelector('[data-play-panel]');
     expect(panel).not.toBeNull();
     expect(within(panel as HTMLElement).getByText(STR.puzzles.lossText)).toBeInTheDocument();
-    expect(within(panel as HTMLElement).getByRole('button', { name: NEXT })).toBeInTheDocument();
+    const next = within(panel as HTMLElement).getByRole('button', { name: NEXT });
+    expect(next).toBeInTheDocument();
+    
+    
+    const autoNext = within(panel as HTMLElement).getByRole('switch', {
+      name: STR.puzzles.autoNextLabel,
+    });
+    expect(autoNext.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     
     await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
