@@ -26,10 +26,10 @@ function openingLine(game: DrillGame): string | null {
 
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
-    <>
-      <dt className="text-ink-3">{label}</dt>
-      <dd className="text-ink">{value}</dd>
-    </>
+    <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-0.5">
+      <dt className="text-[12px] leading-snug text-ink-3 lg:leading-none">{label}</dt>
+      <dd className="text-sm leading-snug font-medium break-words text-ink">{value}</dd>
+    </div>
   );
 }
 
@@ -41,7 +41,7 @@ export function GameMeta({ game }: { game: DrillGame }) {
   const opening = openingLine(game);
 
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 lg:flex lg:flex-col lg:gap-2.5">
       {white ? <MetaRow label={STR.drills.gameWhite} value={white} /> : null}
       {black ? <MetaRow label={STR.drills.gameBlack} value={black} /> : null}
       {event ? <MetaRow label={STR.drills.gameEvent} value={event} /> : null}

@@ -85,7 +85,8 @@ export function AppShell({
             className={cn(
               'relative min-w-0 flex-1',
               chrome === 'board'
-                ? 'px-3 py-3 sm:px-4 sm:py-4'
+                ? 
+                  'px-2.5 py-3 sm:px-3 sm:py-4'
                 : showMenu
                   ? 
                     'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8'

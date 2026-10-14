@@ -34,11 +34,6 @@ export function GuessLastMove({
           {STR.drills.guessMatch}
         </span>
       ) : null}
-      {phase ? (
-        <span className="text-xs text-ink-3">
-          {phase === 'showing' ? STR.drills.guessShowing : STR.drills.guessAnalyzing}
-        </span>
-      ) : null}
     </div>
   );
 }

@@ -24,6 +24,12 @@ export const BOARD_COLUMN_WIDE_BACK =
   'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_31.75rem))_minmax(26rem,30rem)]';
 
 
+export const BOARD_COLUMN_META =
+  'lg:grid-cols-[minmax(min-content,10rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_35rem))_minmax(22rem,26rem)]';
+export const BOARD_COLUMN_WIDE_META =
+  'lg:grid-cols-[minmax(min-content,10rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_39rem))_minmax(26rem,30rem)]';
+
+
 export type PanelWidth = 'default' | 'wide';
 
 
@@ -42,7 +48,7 @@ const LAYOUT_CELLS = {
   },
   rail: {
     
-    back: 'flex min-w-0 flex-col lg:sticky lg:top-4 lg:col-start-1 lg:row-start-1',
+    back: 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start',
     board:
       'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
     side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1',
@@ -51,7 +57,8 @@ const LAYOUT_CELLS = {
 } as const;
 
 
-function columnsFor(panelWidth: PanelWidth, back: boolean): string {
+function columnsFor(panelWidth: PanelWidth, back: boolean, meta: boolean): string {
+  if (meta) return panelWidth === 'wide' ? BOARD_COLUMN_WIDE_META : BOARD_COLUMN_META;
   if (panelWidth === 'wide') return back ? BOARD_COLUMN_WIDE_BACK : BOARD_COLUMN_WIDE;
   return back ? BOARD_COLUMN_BACK : BOARD_COLUMN;
 }
@@ -62,6 +69,7 @@ export function BoardLayout({
   board,
   panel,
   back,
+  meta,
   flip,
   panelWidth = 'default',
   className,
@@ -77,6 +85,8 @@ export function BoardLayout({
   
   back?: ReactNode;
   
+  meta?: ReactNode;
+  
   flip?: BoardFlipState;
   
   panelWidth?: PanelWidth;
@@ -87,7 +97,7 @@ export function BoardLayout({
   const resize = useBoardResize(boxRef);
   const boardStyle: CSSProperties | undefined =
     resize.size === null ? undefined : { width: resize.size };
-  const cells = back ? LAYOUT_CELLS.rail : LAYOUT_CELLS.plain;
+  const cells = back || meta ? LAYOUT_CELLS.rail : LAYOUT_CELLS.plain;
 
   return (
     
@@ -98,14 +108,20 @@ export function BoardLayout({
           
           
           BOARD_GRID,
-          columnsFor(panelWidth, Boolean(back)),
+          columnsFor(panelWidth, Boolean(back), Boolean(meta)),
           className,
         )}
         data-play-panel-width={panelWidth}
       >
-        {back ? (
+        {back || meta ? (
           <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
             {back}
+            
+            {meta ? (
+              <div data-play-board-meta="" className="w-40 min-w-0">
+                {meta}
+              </div>
+            ) : null}
           </div>
         ) : null}
         {header || turn ? (

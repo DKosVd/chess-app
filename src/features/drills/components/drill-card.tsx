@@ -60,6 +60,8 @@ export function DrillCard({
     <BoardLayout
       header={header}
       back={<TaskBack exit={exit} />}
+      
+      meta={item.game ? <GameMeta game={item.game} /> : null}
       flip={flip}
       
       turn={solver.isMoveKind && !answer && !solver.verdictPending ? sideToMove : null}
@@ -97,7 +99,6 @@ export function DrillCard({
             </p>
           ) : null}
           
-          {item.game ? <GameMeta game={item.game} /> : null}
 
           {answer ? (
             <>
@@ -143,9 +144,7 @@ export function DrillCard({
           ) : (
             <>
               
-              {solver.verdictPending ? null : solver.isMoveKind ? (
-                <p className="text-sm text-ink-2">{STR.drills.answerHint}</p>
-              ) : (
+              {solver.verdictPending || solver.isMoveKind ? null : (
                 <EvalAnswer
                   sideToMove={sideToMove}
                   answered={null}

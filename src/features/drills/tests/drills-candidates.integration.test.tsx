@@ -60,7 +60,7 @@ describe('Дриллы: INTUITION — кандидаты движка', () => {
   it('показывает три лучших хода позиции и помечает среди них сыгранный', async () => {
     
     await renderApp(drillRunHref('INTUITION', 'single'));
-    await screen.findByText(STR.drills.answerHint);
+    await screen.findByRole('button', { name: STR.session.skip });
 
     
     clickSquare('a1');
@@ -83,7 +83,7 @@ describe('Дриллы: INTUITION — кандидаты движка', () => {
     
     engine.delayMs = 400;
     await renderApp(drillRunHref('INTUITION', 'single'));
-    await screen.findByText(STR.drills.answerHint);
+    await screen.findByRole('button', { name: STR.session.skip });
 
     
     clickSquare('a1');

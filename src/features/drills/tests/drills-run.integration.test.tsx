@@ -37,7 +37,7 @@ function playMove(from: string, to: string) {
 
 
 async function waitForBoard() {
-  await screen.findByText(STR.drills.answerHint);
+  await screen.findByRole('button', { name: STR.session.skip });
 }
 
 
@@ -77,6 +77,17 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
   });
 
+  it('не подсказывает очевидное: строки «Сделай ход на доске» на карточке нет', async () => {
+    
+    await renderApp(drillRunHref('INTUITION', 'single'));
+    await waitForBoard();
+
+    
+    
+    
+    expect(screen.queryByText(/Сделай ход на доске/)).not.toBeInTheDocument();
+  });
+
   it('на неверный ход без движка не пишет «ошибка», а показывает расхождение', async () => {
     
     await renderApp(drillRunHref('INTUITION', 'single'));
@@ -105,7 +116,7 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
 
     
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
-    expect(screen.getByText(STR.drills.answerHint)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.session.skip })).toBeInTheDocument();
   });
 
   it('«Пропустить» уходит пустым телом и даёт следующую карточку', async () => {
@@ -140,7 +151,7 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
 
     
     await waitFor(() => expect(screen.queryByText(STR.drills.skippedCard)).not.toBeInTheDocument());
-    expect(screen.getByText(STR.drills.answerHint)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.session.skip })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
@@ -241,7 +252,7 @@ describe('Дриллы: спринт', () => {
 
     
     expect(await screen.findByText(`${STR.drills.errorsShort}: 1`)).toBeInTheDocument();
-    expect(screen.getByText(STR.drills.answerHint)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.session.skip })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 
     

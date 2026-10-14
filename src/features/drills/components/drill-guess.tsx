@@ -101,6 +101,8 @@ function DrillGuessBody({
         header={header}
         
         back={<TaskBack exit={exit} />}
+        
+        meta={item.game ? <GameMeta game={item.game} /> : null}
         turn={finished ? null : turnOf(history.fen)}
         flip={flip}
         board={
@@ -125,8 +127,6 @@ function DrillGuessBody({
         panel={
           <>
             
-            {item.game ? <GameMeta game={item.game} /> : null}
-            
             {phase ? (
               <p
                 role="status"
@@ -143,19 +143,9 @@ function DrillGuessBody({
               </p>
             ) : null}
             
-            <Button
-              type="button"
-              
-              variant={finished ? 'default' : 'destructive'}
-              size="sm"
-              className="self-start"
-              
-              disabled={finished && attempt.isPending}
-              onClick={finished ? onNext : run.finish}
-            >
-              {finished ? STR.drills.guessNextGame : STR.drills.guessFinish}
-            </Button>
-
+            {run.lastMove && !finished ? (
+              <GuessLastMove record={run.lastMove} phase={phase} />
+            ) : null}
             <HistoryPanel
               list={{
                 tokens: history.tokens,
@@ -176,18 +166,24 @@ function DrillGuessBody({
                 {STR.session.historyViewing}
               </p>
             ) : null}
-            <p className="text-sm text-ink-2">{STR.drills.guessHint}</p>
-            <p className="text-xs text-ink-3">
-              {run.playerColor === 'w' ? STR.drills.guessPlayWhite : STR.drills.guessPlayBlack}
-            </p>
             
             <p className="figure text-xs text-ink-3">
               {STR.drills.guessProgress}: {run.moveNumber} / {run.totalMoves}
             </p>
             
-            {run.lastMove && !finished ? (
-              <GuessLastMove record={run.lastMove} phase={phase} />
-            ) : null}
+            <Button
+              type="button"
+              
+              variant={finished ? 'default' : 'caution'}
+              size="sm"
+              className="self-start"
+              
+              disabled={finished && attempt.isPending}
+              onClick={finished ? onNext : run.finish}
+            >
+              {finished ? STR.drills.guessNextGame : STR.drills.guessFinish}
+            </Button>
+
             {finished && !skipped ? (
               <>
                 <p

@@ -255,6 +255,8 @@ describe('Доска: растягивание за угол', () => {
     );
     expect(columns).toContain('max(420px,calc(100dvh_-_3rem))');
     
+    
+    expect(columns).toContain('minmax(2.75rem,6rem)');
     expect(columns).toContain('calc(100%_-_27.75rem)');
   });
 

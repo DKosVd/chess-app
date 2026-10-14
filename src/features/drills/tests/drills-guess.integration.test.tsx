@@ -43,6 +43,11 @@ function guessPgn(): string {
   return item.pgn;
 }
 
+
+function guessReady() {
+  return screen.findByText(new RegExp(STR.drills.guessProgress));
+}
+
 interface SquareMove {
   from: string;
   to: string;
@@ -120,11 +125,30 @@ const OTHER_WHITE_MOVES: SquareMove[] = [
 ];
 
 describe('Дриллы: GUESS — ходы мастера', () => {
+  it('партия-источник стоит слева от доски, а панель держит действия', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await guessReady();
+
+    
+    const left = document.querySelector<HTMLElement>('[data-play-back]');
+    const meta = document.querySelector<HTMLElement>('[data-play-board-meta]');
+    expect(left).not.toBeNull();
+    expect(meta).not.toBeNull();
+    expect(left).toContainElement(screen.getByText(STR.drills.gameWhite));
+    expect(meta).toContainElement(screen.getByText(/Алехин, Александр/));
+
+    
+    
+    const panel = document.querySelector<HTMLElement>('[data-play-panel]');
+    expect(panel).not.toContainElement(screen.getByText(STR.drills.gameWhite));
+  });
+
   it('действия партии и подсказки стоят справа от доски, а не под ней', async () => {
     
     
     await renderApp(drillRunHref('GUESS', 'single'));
-    await screen.findByText(STR.drills.guessHint);
+    await guessReady();
 
     const panel = document.querySelector<HTMLElement>('[data-play-panel]');
     const boardCell = document.querySelector<HTMLElement>('[data-play-board]');
@@ -134,11 +158,75 @@ describe('Дриллы: GUESS — ходы мастера', () => {
 
     
     expect(panel).toContainElement(next);
-    expect(panel).toContainElement(screen.getByText(STR.drills.guessHint));
+    expect(panel).toContainElement(screen.getByText(new RegExp(STR.drills.guessProgress)));
 
     
     expect(boardCell?.querySelector('[data-board]')).not.toBeNull();
     expect(boardCell).not.toContainElement(next);
+  });
+
+  it('не повторяет в панели сторону игрока и правило сравнения', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await guessReady();
+
+    
+    
+    
+    
+    
+    expect(screen.queryByText(/Вы играете/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/сравниваем с движком/)).not.toBeInTheDocument();
+  });
+
+  it('плашка хода стоит над ходами, а кнопка партии — под ними и янтарная', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await guessReady();
+
+    
+    vi.useFakeTimers();
+    playMove(movesOf(guessPgn(), 'w')[0]);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS * 2 + BOARD_ANIMATION_MS + 20);
+    });
+    vi.useRealTimers();
+
+    
+    
+    
+    const plate = screen.getByText(STR.drills.guessLastMoveTitle);
+    const list = document.querySelector<HTMLElement>('[data-move-list]');
+    expect(list).not.toBeNull();
+    expect(plate.compareDocumentPosition(list as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    
+    
+    const finish = screen.getByRole('button', { name: STR.drills.guessFinish });
+    expect((list as Node).compareDocumentPosition(finish)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(finish).toHaveClass('bg-caution-soft', 'text-caution-text', 'border-caution-edge');
+  });
+
+  it('фазу называет строка ожидания, а плашка — только помечает предыдущий ход', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await guessReady();
+    const moves = movesOf(guessPgn(), 'w');
+
+    
+    vi.useFakeTimers();
+    playMove(moves[0]);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS * 3 + BOARD_ANIMATION_MS + 20);
+    });
+    expect(screen.queryByText(STR.drills.guessLastMoveTitle)).toBeInTheDocument();
+    playMove(moves[1]);
+
+    
+    
+    expect(screen.getByText(STR.drills.guessPreviousMove)).toBeInTheDocument();
+    expect(screen.getAllByText(STR.drills.guessAnalyzing)).toHaveLength(1);
+    vi.useRealTimers();
   });
 
   it('играет партию по линии, считает счётчики и отправляет итог', async () => {
@@ -146,7 +234,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     const moves = movesOf(guessPgn(), 'w');
     const lastMove = moves[moves.length - 1];
     await renderApp(drillRunHref('GUESS', 'single'));
-    await screen.findByText(STR.drills.guessHint);
+    await guessReady();
 
     
     vi.useFakeTimers();
@@ -180,7 +268,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
   it('неверный ход откатывается назад, а ход мастера приходит следующим кадром', async () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));
-    await screen.findByText(STR.drills.guessHint);
+    await guessReady();
     const first = movesOf(guessPgn(), 'w')[0];
     const wrong = OTHER_WHITE_MOVES.find(
       (move) => move.from !== first.from || move.to !== first.to,
@@ -243,7 +331,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
   it('«К следующей партии» без ходов не показывает нулевой итог, а берёт следующую', async () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));
-    await screen.findByText(STR.drills.guessHint);
+    await guessReady();
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
 
@@ -259,7 +347,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
   it('закрытие партии во время анализа не теряет сделанный ход', async () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));
-    await screen.findByText(STR.drills.guessHint);
+    await guessReady();
     const first = movesOf(guessPgn(), 'w')[0];
 
     
@@ -279,7 +367,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
   it('у неполной партии не показывает оценку силы, а объясняет почему', async () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));
-    await screen.findByText(STR.drills.guessHint);
+    await guessReady();
 
     
     vi.useFakeTimers();
@@ -300,7 +388,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
   it('материал PGN партии показывает только у закрытой партии: текст в списке и разметку на доске', async () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));
-    await screen.findByText(STR.drills.guessHint);
+    await guessReady();
     const first = movesOf(guessPgn(), 'w')[0];
 
     
@@ -337,7 +425,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     await renderApp(ROUTES.trainMasterMoves);
 
     
-    expect(await screen.findByText(STR.drills.guessHint)).toBeInTheDocument();
+    expect(await guessReady()).toBeInTheDocument();
     expect(document.querySelector('[data-board]')).not.toBeNull();
 
     
@@ -351,7 +439,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     await renderApp(`${ROUTES.trainMasterMoves}?${DRILL_MODE_QUERY_PARAM}=single`);
 
     
-    expect(await screen.findByText(STR.drills.guessHint)).toBeInTheDocument();
+    expect(await guessReady()).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     
@@ -363,7 +451,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     const moves = movesOf(guessPgn(), 'w');
     const lastMove = moves[moves.length - 1];
     await renderApp(drillRunHref('GUESS', 'single'));
-    await screen.findByText(STR.drills.guessHint);
+    await guessReady();
 
     
     vi.useFakeTimers();
@@ -383,7 +471,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
   it('выход из прогона ведёт в свой раздел, а не в витрину без этого вида', async () => {
     
     await renderApp(`${ROUTES.trainMasterMoves}?${DRILL_MODE_QUERY_PARAM}=single`);
-    await screen.findByText(STR.drills.guessHint);
+    await guessReady();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.drills.backToMasterMoves }));
