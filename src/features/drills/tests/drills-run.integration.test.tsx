@@ -518,6 +518,23 @@ describe('Дриллы: слой настройки', () => {
     );
     expect(window.location.search).not.toContain(DRILL_SETUP_PARAM);
   });
+
+  it('Escape закрывает настройку так же, как крестик', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('INTUITION'));
+    await screen.findByRole('button', { name: STR.drills.start });
+
+    
+    
+    await user.keyboard('{Escape}');
+
+    
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: STR.drills.start })).not.toBeInTheDocument(),
+    );
+    expect(window.location.search).not.toContain(DRILL_SETUP_PARAM);
+  });
 });
 
 describe('Дриллы: фильтр пула', () => {
