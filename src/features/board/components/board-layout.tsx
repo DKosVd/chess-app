@@ -11,17 +11,17 @@ import { cn } from '@/lib/cn';
 
 
 export const BOARD_COLUMN =
-  'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_23.5rem))_minmax(22rem,26rem)]';
+  'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_23.5rem))_minmax(22rem,26rem)]';
 
 
 export const BOARD_COLUMN_WIDE =
-  'lg:grid-cols-[min(calc(100dvh_-_3rem),calc(100%_-_27.5rem))_minmax(26rem,30rem)]';
+  'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.5rem))_minmax(26rem,30rem)]';
 
 
 export const BOARD_COLUMN_BACK =
-  'lg:grid-cols-[minmax(2.75rem,6rem)_min(calc(100dvh_-_3rem),calc(100%_-_27.75rem))_minmax(22rem,26rem)]';
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.75rem))_minmax(22rem,26rem)]';
 export const BOARD_COLUMN_WIDE_BACK =
-  'lg:grid-cols-[minmax(2.75rem,6rem)_min(calc(100dvh_-_3rem),calc(100%_-_31.75rem))_minmax(26rem,30rem)]';
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_31.75rem))_minmax(26rem,30rem)]';
 
 
 export type PanelWidth = 'default' | 'wide';
@@ -34,7 +34,7 @@ export const BOARD_GRID =
 const LAYOUT_CELLS = {
   plain: {
     board:
-      'w-full min-w-0 max-w-[min(100%,calc(100dvh-3rem))] justify-self-center lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start',
+      'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start',
     
     side: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1',
     
@@ -44,7 +44,7 @@ const LAYOUT_CELLS = {
     
     back: 'flex min-w-0 flex-col lg:sticky lg:top-4 lg:col-start-1 lg:row-start-1',
     board:
-      'w-full min-w-0 max-w-[min(100%,calc(100dvh-3rem))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
+      'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
     side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1',
     panel: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-2',
   },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOARD_SIZE_FLOOR_PX,
   BOARD_SIZE_MAX_PX,
   BOARD_SIZE_MIN_PX,
   BOARD_SIZE_MIN_SHARE,
@@ -27,7 +28,10 @@ describe('Размер доски: шкала и значение из хран�
   });
 
   it('значение вне шкалы прижимается к её границе, дробное — округляется', () => {
-    expect(sanitizeBoardSize(10)).toBe(BOARD_SIZE_MIN_PX);
+    
+    expect(sanitizeBoardSize(10)).toBe(BOARD_SIZE_FLOOR_PX);
+    expect(sanitizeBoardSize(BOARD_SIZE_FLOOR_PX - 1)).toBe(BOARD_SIZE_FLOOR_PX);
+    expect(sanitizeBoardSize(BOARD_SIZE_FLOOR_PX + 1)).toBe(BOARD_SIZE_FLOOR_PX + 1);
     expect(sanitizeBoardSize(5000)).toBe(BOARD_SIZE_MAX_PX);
     expect(sanitizeBoardSize(700.4)).toBe(700);
   });
@@ -47,13 +51,32 @@ describe('Размер доски: шкала и значение из хран�
 });
 
 describe('Размер доски: границы тяги считаются от раскладки', () => {
-  it('максимум — ширина раскладки, минимум — её половина', () => {
+  it('максимум — ширина раскладки, минимум — её половина, но не ниже пола', () => {
     
     const limits = boardSizeLimits(700);
 
     
     expect(limits.max).toBe(700);
-    expect(limits.min).toBe(Math.round(700 * BOARD_SIZE_MIN_SHARE));
+    expect(limits.min).toBe(BOARD_SIZE_FLOOR_PX);
+  });
+
+  it('у широкой раскладки минимум — её половина: она уже выше пола', () => {
+    
+    const limits = boardSizeLimits(1600);
+
+    
+    expect(limits.min).toBe(Math.round(1600 * BOARD_SIZE_MIN_SHARE));
+  });
+
+  it('у раскладки уже пола тяга остаётся рабочей: пол уступает ширине', () => {
+    
+    const limits = boardSizeLimits(366);
+
+    
+    
+    expect(limits.max).toBe(366);
+    expect(limits.min).toBe(BOARD_SIZE_MIN_PX);
+    expect(limits.min).toBeLessThan(BOARD_SIZE_FLOOR_PX);
   });
 
   it('максимум зависит от раскладки, а не от текущего размера доски', () => {
@@ -88,10 +111,10 @@ describe('Размер доски: границы тяги считаются о
 
   it('дробную ширину раскладки округляет, минимум считает от округлённого максимума', () => {
     
-    const limits = boardSizeLimits(701.6);
+    const limits = boardSizeLimits(1601.6);
 
     
-    expect(limits.max).toBe(702);
-    expect(limits.min).toBe(Math.round(702 * BOARD_SIZE_MIN_SHARE));
+    expect(limits.max).toBe(1602);
+    expect(limits.min).toBe(Math.round(1602 * BOARD_SIZE_MIN_SHARE));
   });
 });

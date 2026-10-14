@@ -11,6 +11,9 @@ export const BOARD_SIZE_MIN_PX = 240;
 export const BOARD_SIZE_MAX_PX = 1200;
 
 
+export const BOARD_SIZE_FLOOR_PX = 420;
+
+
 export const BOARD_SIZE_STEP_PX = 32;
 
 
@@ -29,15 +32,16 @@ export interface BoardSizeLimits {
 
 
 export function boardSizeLimits(available: number): BoardSizeLimits {
-  const layout = available > 0 ? available : BOARD_SIZE_MAX_PX;
-  const max = Math.max(BOARD_SIZE_MIN_PX, Math.round(layout));
-  return { min: Math.max(BOARD_SIZE_MIN_PX, Math.round(max * BOARD_SIZE_MIN_SHARE)), max };
+  const layout = Math.round(available);
+  const max = available > 0 ? Math.max(BOARD_SIZE_MIN_PX, layout) : BOARD_SIZE_MAX_PX;
+  const floor = layout > BOARD_SIZE_FLOOR_PX ? BOARD_SIZE_FLOOR_PX : BOARD_SIZE_MIN_PX;
+  return { min: Math.min(max, Math.max(Math.round(max * BOARD_SIZE_MIN_SHARE), floor)), max };
 }
 
 
 export function sanitizeBoardSize(raw: unknown): number | null {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return null;
-  return clampBoardSize(raw);
+  return Math.max(BOARD_SIZE_FLOOR_PX, clampBoardSize(raw));
 }
 
 

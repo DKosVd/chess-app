@@ -235,8 +235,27 @@ describe('Доска: растягивание за угол', () => {
     
     
     expect(boardCell.className).toContain('w-full');
-    expect(boardCell.className).toContain('max-w-[min(100%,calc(100dvh-3rem))]');
+    expect(boardCell.className).toContain('max-w-[min(100%,max(420px,calc(100dvh-3rem)))]');
     expect(boardCell).toContainElement(cell('[data-play-board-box]'));
+  });
+
+  it('пол доски 420px стоит в потолке ширины и у столбца каркаса', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    
+    
+    const layout = document.querySelector<HTMLElement>('[data-play-layout]');
+    expect(layout).not.toBeNull();
+    const columns = [...(layout?.classList ?? [])].find((name) =>
+      name.startsWith('lg:grid-cols-['),
+    );
+    expect(columns).toContain('max(420px,calc(100dvh_-_3rem))');
+    
+    expect(columns).toContain('calc(100%_-_27.75rem)');
   });
 
   it('ручка тянет размер, клавиши двигают шагом, Home и двойной клик возвращают раскладку', async () => {

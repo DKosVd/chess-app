@@ -226,12 +226,7 @@ function FightActions({ fight }: { fight: PlaygroundFight }) {
             {STR.playground.surrenderAsk}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="border-miss-edge text-miss-text hover:bg-miss-soft hover:text-miss-text"
-              onClick={fight.surrender}
-            >
+            <Button type="button" variant="destructive" onClick={fight.surrender}>
               {STR.playground.surrenderConfirm}
             </Button>
             <Button type="button" variant="ghost" onClick={fight.cancelSurrender}>
@@ -240,12 +235,7 @@ function FightActions({ fight }: { fight: PlaygroundFight }) {
           </div>
         </div>
       ) : (
-        <Button
-          type="button"
-          variant="outline"
-          className="border-miss-edge text-miss-text hover:bg-miss-soft hover:text-miss-text"
-          onClick={fight.askSurrender}
-        >
+        <Button type="button" variant="destructive" onClick={fight.askSurrender}>
           <Flag aria-hidden="true" />
           {STR.playground.surrenderCta}
         </Button>
