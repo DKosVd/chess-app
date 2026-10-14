@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/sidebar';
 import type { NavChild, NavItem, NavMetrics } from '@/features/access/constants';
 import { useAccess } from '@/features/access/hooks/use-access';
+import { UpgradeCta } from '@/features/access/components/upgrade-cta';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { accountLabel } from '@/features/profile/utils/account-label';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
@@ -248,6 +249,8 @@ function AppSidebarFooterBody() {
       {isAuthed ? (
         <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />
       ) : null}
+      
+      {isAuthed ? <UpgradeCta layout="row" /> : null}
       
       <InstallButton collapsed={collapsed} />
       <SidebarSeparator />
