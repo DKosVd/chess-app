@@ -73,7 +73,7 @@ function ListViewAction() {
 }
 
 
-export function BoardActionsRow() {
+export function BoardActionsRow({ listView = false }: { listView?: boolean } = {}) {
   const actions = useContext(BoardActionsContext);
   if (!actions) return null;
 
@@ -83,7 +83,7 @@ export function BoardActionsRow() {
         <BoardFlipButton flipped={actions.flip.flipped} onFlip={actions.flip.flip} />
       ) : null}
       <SoundAction />
-      <ListViewAction />
+      {listView ? <ListViewAction /> : null}
     </div>
   );
 }

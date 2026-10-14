@@ -222,6 +222,7 @@
 | Лицо позиции-задачи: превью есть у каждой карточки-задачи (в т. ч. без `boardSvg` — из `fen`) и декоративно | integration | `review-cards.integration.test.tsx` |
 | У строки журнала (дрилл) доски-превью нет: партии за ней нет — открывать и перематывать нечего | integration | `review-cards.integration.test.tsx` |
 | Позиция без партии доской не открывается: сказано словами (`noSolution`), доски и панели прогона нет | integration | `review-flow.integration.test.tsx` |
+| Кнопка вида списка есть только у панели со списком: без списка она меняла бы настройку молча | unit | `src/features/board/tests/history-panel.test.tsx` |
 | Избранное стоит вне ссылки (кнопка внутри ссылки невалидна) | integration | `review-cards.integration.test.tsx` |
 | Сетка объявляет четыре шага колонок, липкая панель и сетка — в одном контейнере без обрезки | integration | `review-cards.integration.test.tsx` |
 | Список не ставит карточку в карточку: панель над сеткой — не панель (`nestedCards`) | integration | `review-cards.integration.test.tsx` |

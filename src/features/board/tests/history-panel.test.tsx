@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { MoveListToken } from '@/lib/move-tree';
 import { STR } from '@/ui/strings';
+import { BoardActionsProvider } from '@/features/board/components/board-actions';
 import { HistoryPanel } from '@/features/board/components/history-panel';
 
 
@@ -62,6 +63,32 @@ describe('Панель ходов: список и перемотка', () => {
 
     
     expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.getByRole('button', { name: STR.gameHistory.toEnd })).toBeInTheDocument();
+  });
+
+  it('кнопка вида списка есть только у панели со списком', () => {
+    
+    const withList = render(
+      <BoardActionsProvider>
+        <HistoryPanel list={{ tokens: TOKENS }} />
+      </BoardActionsProvider>,
+    );
+
+    
+    expect(screen.getByRole('button', { name: STR.gameHistory.viewLabel })).toBeInTheDocument();
+    withList.unmount();
+
+    
+    render(
+      <BoardActionsProvider>
+        <HistoryPanel nav={{ ...NAV, onEnd: vi.fn() }} />
+      </BoardActionsProvider>,
+    );
+
+    
+    
+    expect(screen.queryByRole('button', { name: STR.gameHistory.viewLabel })).toBeNull();
+    expect(screen.getByRole('button', { name: STR.board.sound })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: STR.gameHistory.toEnd })).toBeInTheDocument();
   });
 });

@@ -16,7 +16,8 @@ export function HistoryPanel({
     <>
       {list ? <MoveList {...list} /> : null}
       {nav ? <GameHistoryNav {...nav} /> : null}
-      <BoardActionsRow />
+      
+      <BoardActionsRow listView={Boolean(list)} />
     </>
   );
 }
