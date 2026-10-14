@@ -129,7 +129,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     const boardCell = document.querySelector<HTMLElement>('[data-play-board]');
     expect(panel).not.toBeNull();
     expect(boardCell).not.toBeNull();
-    const next = screen.getByRole('button', { name: STR.drills.guessNextGame });
+    const next = screen.getByRole('button', { name: STR.drills.guessFinish });
 
     
     expect(panel).toContainElement(next);
@@ -238,7 +238,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessFinish }));
 
     
     expect(await screen.findByText(/Карпов/)).toBeInTheDocument();
@@ -255,7 +255,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     vi.useFakeTimers();
     playMove(first);
-    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessFinish }));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS * 2);
     });
@@ -278,7 +278,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
       await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS * 2);
     });
     vi.useRealTimers();
-    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessFinish }));
 
     
     expect(await screen.findByText(STR.drills.guessFinished)).toBeInTheDocument();
@@ -305,7 +305,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
       await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS * 2);
     });
     vi.useRealTimers();
-    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.guessFinish }));
 
     
     expect(await screen.findByText(STR.drills.guessFinished)).toBeInTheDocument();
@@ -322,15 +322,25 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     ).not.toBeNull();
   });
 
-  it('«К следующей партии» после доигранной партии открывает следующую', async () => {
+  it('после доигранной партии кнопка ведёт к следующей, а не запирает в итоге', async () => {
     
+    const moves = movesOf(guessPgn(), 'w');
+    const lastMove = moves[moves.length - 1];
     await renderApp(drillRunHref('GUESS', 'single'));
     await screen.findByText(STR.drills.guessHint);
+
+    
+    vi.useFakeTimers();
+    await playMovesOnFakeTimers(moves.slice(0, -1));
+    vi.useRealTimers();
+    playMove(lastMove);
+    await screen.findByText(STR.drills.guessSubmitted);
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
 
     
-    expect(await screen.findByText(/Каспаров/)).toBeInTheDocument();
+    expect(await screen.findByText(/Карпов/)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.guessFinished)).not.toBeInTheDocument();
   });
 });

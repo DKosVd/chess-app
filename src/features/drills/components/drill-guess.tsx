@@ -122,6 +122,8 @@ function DrillGuessBody({
         panel={
           <>
             
+            {item.game ? <GameMeta game={item.game} /> : null}
+            
             {phase ? (
               <p role="status" className="text-sm text-ink-2">
                 {phase === 'showing' ? STR.drills.guessShowing : STR.drills.guessAnalyzing}
@@ -133,18 +135,17 @@ function DrillGuessBody({
               </p>
             ) : null}
             
-            {finished && !skipped ? null : (
-              <Button
-                type="button"
-                variant={finished ? 'default' : 'outline'}
-                size="sm"
-                className="self-start"
-                disabled={attempt.isPending && skipped}
-                onClick={finished ? onNext : run.finish}
-              >
-                {STR.drills.guessNextGame}
-              </Button>
-            )}
+            <Button
+              type="button"
+              variant={finished ? 'default' : 'outline'}
+              size="sm"
+              className="self-start"
+              
+              disabled={finished && attempt.isPending}
+              onClick={finished ? onNext : run.finish}
+            >
+              {finished ? STR.drills.guessNextGame : STR.drills.guessFinish}
+            </Button>
 
             <HistoryPanel
               list={{
@@ -170,7 +171,6 @@ function DrillGuessBody({
             <p className="text-xs text-ink-3">
               {run.playerColor === 'w' ? STR.drills.guessPlayWhite : STR.drills.guessPlayBlack}
             </p>
-            {item.game ? <GameMeta game={item.game} /> : null}
             
             <p className="figure text-xs text-ink-3">
               {STR.drills.guessProgress}: {run.moveNumber} / {run.totalMoves}
