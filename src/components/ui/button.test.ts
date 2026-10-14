@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buttonVariants } from '@/components/ui/button';
 
 
-const VARIANTS = ['secondary', 'outline', 'destructive', 'success'] as const;
+const VARIANTS = ['secondary', 'outline', 'destructive', 'caution', 'success'] as const;
 
 const source = readFileSync(fileURLToPath(new URL('./button.tsx', import.meta.url)), 'utf8');
 

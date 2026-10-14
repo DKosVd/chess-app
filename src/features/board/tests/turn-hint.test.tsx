@@ -1,29 +1,46 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { STR } from '@/ui/strings';
-import { TurnHint } from '@/features/board/components/turn-hint';
+import { TurnHint, TurnHintStrip } from '@/features/board/components/turn-hint';
 
+
+function withProviders(node: React.ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+}
 
 describe('TurnHint', () => {
   it('при ходе белых пишет «Ход белых»', () => {
-    render(<TurnHint turn="w" />);
+    render(<TurnHintStrip turn="w" piece={<svg />} />);
 
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
     expect(screen.queryByText(STR.board.turnBlack)).not.toBeInTheDocument();
   });
 
   it('при ходе чёрных пишет «Ход чёрных»', () => {
-    render(<TurnHint turn="b" />);
+    render(<TurnHintStrip turn="b" piece={<svg />} />);
 
     expect(screen.getByText(STR.board.turnBlack)).toBeInTheDocument();
     expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
   });
 
-  it('точка цвета — декор: скрыта от скринридера', () => {
-    const { container } = render(<TurnHint turn="w" />);
+  it('фигура стоит в полосе и скрыта от скринридера', () => {
+    
+    const { container } = render(<TurnHintStrip turn="w" piece={<svg data-testid="king" />} />);
 
-    const dot = container.querySelector('[aria-hidden="true"]');
-    expect(dot).not.toBeNull();
-    expect(dot).toHaveClass('bg-white');
+    
+    const figure = container.querySelector('[aria-hidden="true"]');
+    expect(figure).not.toBeNull();
+    expect(figure?.querySelector('svg')).not.toBeNull();
+    expect(figure).toHaveClass('size-9');
+  });
+
+  it('король берётся из набора доски: без своего набора — библиотечный', () => {
+    
+    withProviders(<TurnHint turn="w" />);
+
+    
+    expect(document.querySelector('[aria-hidden="true"]')?.querySelector('svg')).not.toBeNull();
   });
 });

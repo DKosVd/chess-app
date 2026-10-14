@@ -65,6 +65,13 @@
   --on-miss-solid: #ffffff;
 
   
+  --caution: #fbbf24;
+  --caution-text: #fcd34d;
+  --caution-soft: rgba(251, 191, 36, 0.14);
+  --caution-edge: rgba(251, 191, 36, 0.38);
+  --on-caution: #2b1a04;
+
+  
   --live: #cbd5e1;
   --live-text: #e2e8f0;
   --live-soft: rgba(203, 213, 225, 0.14);
@@ -206,6 +213,13 @@
   
   --miss-solid: #be123c;
   --on-miss-solid: #ffffff;
+
+  
+  --caution: #b45309;
+  --caution-text: #92400e;
+  --caution-soft: rgba(180, 83, 9, 0.1);
+  --caution-edge: rgba(180, 83, 9, 0.36);
+  --on-caution: #ffffff;
 
   --series-1: #2563eb;
   --series-2: #7c3aed;

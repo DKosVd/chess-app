@@ -69,6 +69,12 @@
   
   --color-miss-solid: var(--miss-solid);
   --color-on-miss-solid: var(--on-miss-solid);
+  
+  --color-caution: var(--caution);
+  --color-caution-text: var(--caution-text);
+  --color-caution-soft: var(--caution-soft);
+  --color-caution-edge: var(--caution-edge);
+  --color-on-caution: var(--on-caution);
   --color-eval-white: var(--eval-white);
   --color-eval-black: var(--eval-black);
   --color-focus: var(--focus);

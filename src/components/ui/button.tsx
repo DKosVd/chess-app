@@ -36,6 +36,12 @@ const buttonVariants = cva(
         
         
         destructive: 'bg-miss-solid text-on-miss-solid hover:opacity-90',
+        
+        
+        
+        
+        caution:
+          'border border-caution-edge bg-caution-soft text-caution-text hover:border-caution',
         success: 'bg-good text-on-good hover:opacity-90',
       },
       size: {

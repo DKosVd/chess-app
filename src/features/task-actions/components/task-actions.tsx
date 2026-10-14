@@ -27,7 +27,7 @@ export function TaskActions({ onSkip, onReveal, disabled = false }: TaskActionsP
         </Button>
       ) : null}
       {onSkip ? (
-        <Button type="button" variant="destructive" disabled={disabled} onClick={onSkip}>
+        <Button type="button" variant="caution" disabled={disabled} onClick={onSkip}>
           <SkipForward aria-hidden="true" />
           {TASK_ACTIONS.skip}
         </Button>

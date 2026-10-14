@@ -54,6 +54,7 @@ const REQUIRED = [
   '--miss',
   '--miss-solid',
   '--on-miss-solid',
+  '--caution',
   '--hint',
   '--info',
   '--focus',
@@ -87,6 +88,7 @@ const LAYERS = ['--bg', '--surface', '--surface-2', '--surface-3'] as const;
 const TEXT_ROLES = [
   '--good',
   '--miss',
+  '--caution',
   '--hint',
   '--info',
   '--live',
@@ -305,6 +307,10 @@ describe.each(THEMES)('Токены: контраст AA (%s тема)', (_name,
     
     expect(
       contrast(theme['--on-miss-solid'] as string, theme['--miss-solid'] as string),
+    ).toBeGreaterThanOrEqual(AA);
+    
+    expect(
+      contrast(theme['--on-caution'] as string, theme['--caution'] as string),
     ).toBeGreaterThanOrEqual(AA);
   });
 
