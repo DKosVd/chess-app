@@ -55,4 +55,13 @@ describe('Панель ходов: список и перемотка', () => {
     expect(screen.queryByRole('button', { name: STR.gameHistory.toStart })).toBeNull();
     expect(screen.queryByRole('button', { name: STR.gameHistory.toEnd })).toBeNull();
   });
+
+  it('без списка панель остаётся перемоткой: линейной задаче список лишний', () => {
+    
+    render(<HistoryPanel nav={{ ...NAV, onEnd: vi.fn() }} />);
+
+    
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.getByRole('button', { name: STR.gameHistory.toEnd })).toBeInTheDocument();
+  });
 });

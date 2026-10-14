@@ -110,6 +110,7 @@ export function PositionBoardBody({
   onRevealSolved,
   panelExtra,
   mediaRefresh,
+  moves = 'list',
 }: {
   
   header?: ReactNode;
@@ -140,6 +141,8 @@ export function PositionBoardBody({
   panelExtra?: ReactNode;
   
   mediaRefresh?: () => void;
+  
+  moves?: 'list' | 'nav';
 }) {
   
   
@@ -176,6 +179,7 @@ export function PositionBoardBody({
           <VideoBlock source={video} title={STR.video.titles.position} onRefresh={mediaRefresh} />
         ) : null
       }
+      moves={moves}
     />
   );
 }
@@ -214,6 +218,7 @@ export function SolutionBoardBody({
   onRevealSolved,
   panelExtra,
   video,
+  moves = 'list',
 }: {
   header?: ReactNode;
   line: SolutionLine;
@@ -231,6 +236,8 @@ export function SolutionBoardBody({
   analyzePgn?: string;
   
   wordsHint?: string;
+  
+  moves?: 'list' | 'nav';
   
   enginePanel?: (view: {
     fen: string;
@@ -382,6 +389,7 @@ export function SolutionBoardBody({
         revealed ? (
           <SolutionRevealPanel
             viewer={viewer}
+            moves={moves}
             
             onSkip={revealSkip ? skip : undefined}
             onNext={onRevealNext}
@@ -458,20 +466,31 @@ export function SolutionBoardBody({
             ) : null}
 
             
+            {moves === 'nav' && enginePanel && solved
+              ? enginePanel({
+                  fen: history.fen,
+                  turn: turnOf(history.fen),
+                  onArrows: setEngineArrows,
+                })
+              : null}
             <HistoryPanel
-              list={{
-                header:
-                  enginePanel && solved
-                    ? enginePanel({
-                        fen: history.fen,
-                        turn: turnOf(history.fen),
-                        onArrows: setEngineArrows,
-                      })
-                    : null,
-                tokens: history.tokens,
-                currentId: history.currentId,
-                onJump: history.jumpTo,
-              }}
+              list={
+                moves === 'nav'
+                  ? undefined
+                  : {
+                      header:
+                        enginePanel && solved
+                          ? enginePanel({
+                              fen: history.fen,
+                              turn: turnOf(history.fen),
+                              onArrows: setEngineArrows,
+                            })
+                          : null,
+                      tokens: history.tokens,
+                      currentId: history.currentId,
+                      onJump: history.jumpTo,
+                    }
+              }
               nav={{
                 canPrev: history.canPrev,
                 canNext: history.canNext,

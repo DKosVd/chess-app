@@ -44,6 +44,8 @@ export function ThemeRunner({
         <BoardEnginePanel fen={fen} turn={turn} onArrows={onArrows} />
       )}
       
+      moves="nav"
+      
       warnAlternatives
       
       exit={{

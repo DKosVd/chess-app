@@ -8,13 +8,13 @@ export function HistoryPanel({
   nav,
 }: {
   
-  list: MoveListProps;
+  list?: MoveListProps;
   
   nav?: GameHistoryNavProps;
 }) {
   return (
     <>
-      <MoveList {...list} />
+      {list ? <MoveList {...list} /> : null}
       {nav ? <GameHistoryNav {...nav} /> : null}
       <BoardActionsRow />
     </>

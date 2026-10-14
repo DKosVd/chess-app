@@ -107,9 +107,12 @@ describe('План дня: оглавление на главной', () => {
     await userEvent.setup().click(themeLink);
 
     
+    
+    
+    
     expect(await screen.findByText(TASK.questionTitle)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText(DAILY.notSolved)).toHaveLength(2));
     expect(screen.getByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
-    expect(screen.getAllByText(DAILY.notSolved)).toHaveLength(2);
     expect(screen.queryByText(DAILY.solvedToday)).not.toBeInTheDocument();
     expectDayCounter(0, 2);
     expect(screen.getByRole('button', { name: DAILY.startTasks })).toBeInTheDocument();
@@ -265,7 +268,7 @@ describe('Тема дня: список задач', () => {
 });
 
 describe('Тема дня: прогон нерешённых', () => {
-  it('после решения показывает комментарий PGN и панель движка сверху, как на анализе', async () => {
+  it('после решения показывает панель движка и перемотку — списка ходов нет', async () => {
     
     const user = userEvent.setup();
     await openTheme();
@@ -283,18 +286,54 @@ describe('Тема дня: прогон нерешённых', () => {
 
     
     
-    const note = (await screen.findByText(DEMO_POSITION_COMMENT)).closest('[data-move-note]');
-    if (!note) throw new Error('Заметка комментария не найдена в списке ходов');
+    
+    
+    expect(document.querySelector('[data-move-note]')).toBeNull();
+    expect(screen.queryByText(DEMO_POSITION_COMMENT)).not.toBeInTheDocument();
+
+    
+    expect(screen.getByRole('button', { name: STR.gameHistory.toEnd })).toBeInTheDocument();
 
     
     const engineToggle = screen.getByRole('switch', { name: STR.analysisEngine.title });
-    const list = document.querySelector('[data-play-panel]');
-    expect(list).not.toBeNull();
-    expect(list?.contains(engineToggle)).toBe(true);
-    
+    const panel = document.querySelector('[data-play-panel]');
+    const nav = screen.getByRole('button', { name: STR.gameHistory.toEnd });
+    expect(panel).not.toBeNull();
+    expect(panel?.contains(engineToggle)).toBe(true);
     expect(
-      engineToggle.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
+      engineToggle.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it('показанное решение тоже без списка: листать линию можно перемоткой', async () => {
+    
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    await screen.findByText('1 / 2');
+
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
+
+    
+    await screen.findByText(STR.session.revealedText);
+    expect(document.querySelector('[data-play-panel] [role="list"]')).toBeNull();
+    expect(document.querySelector('[data-move-note]')).toBeNull();
+
+    
+    
+    expect(screen.getByRole('button', { name: STR.gameHistory.toEnd })).toBeInTheDocument();
+    const back = screen.getByRole('button', { name: STR.gameHistory.prevMove });
+    expect(back).toBeEnabled();
+
+    
+    const described = () => document.querySelector('[data-board] p')?.textContent ?? '';
+    const atEnd = described();
+    await user.click(back);
+    await waitFor(() => expect(described()).not.toBe(atEnd));
+
+    
+    expect(document.querySelector('[data-play-panel] [role="list"]')).toBeNull();
   });
 
   it('«Начать» идёт по задачам подряд: попытка уходит, статус обновляется', async () => {

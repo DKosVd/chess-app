@@ -12,6 +12,7 @@ export function SolutionRevealPanel({
   onSkip,
   onNext,
   extra,
+  moves = 'list',
 }: {
   
   viewer: TreeViewerState;
@@ -21,15 +22,21 @@ export function SolutionRevealPanel({
   onNext?: () => void;
   
   extra?: ReactNode;
+  
+  moves?: 'list' | 'nav';
 }) {
   return (
     <>
       <HistoryPanel
-        list={{
-          tokens: viewer.tokens,
-          currentId: viewer.currentNodeId,
-          onJump: viewer.goToNode,
-        }}
+        list={
+          moves === 'nav'
+            ? undefined
+            : {
+                tokens: viewer.tokens,
+                currentId: viewer.currentNodeId,
+                onJump: viewer.goToNode,
+              }
+        }
         nav={{
           canPrev: viewer.canGoBack,
           canNext: viewer.canNext,

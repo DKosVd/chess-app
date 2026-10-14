@@ -159,6 +159,7 @@
 | На FREE карточка плана на главной — компактная плашка; `/plans/daily` не запрашивается | integration | `home-page.integration.test.tsx` |
 | Решённую не играем повторно, но путь в разбор есть | integration | `theme-page.integration.test.tsx` |
 | Прогон: очередь нерешённых, попытка уходит по конкретной задаче, итог и возврат к списку | integration | `theme-page.integration.test.tsx` |
+| Панель прогона темы — **без списка ходов**: только перемотка (решение линейное), и та же панель после показа решения | integration | `theme-page.integration.test.tsx` |
 | Сбой отправки — ошибка и «Повторить» рядом с доской, кнопки «Дальше» нет | integration | `theme-page.integration.test.tsx` |
 | Пропущенная задача показывается как «пропущено сегодня», а не «решено» | integration | `theme-page.integration.test.tsx` |
 | Альтернативный ход PGN — «неплохо, но есть лучше» оранжевым, а не решение: решают основную линию | unit + integration | `position-solver.test.tsx`, `position-alternatives.test.tsx` |
