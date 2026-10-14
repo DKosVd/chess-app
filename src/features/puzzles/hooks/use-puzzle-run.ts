@@ -15,8 +15,13 @@ export function isHintedAttempt(attempt: SolvedAttempt): boolean {
 }
 
 
+export function isErroredAttempt(attempt: SolvedAttempt): boolean {
+  return attempt.result === 'SOLVED_AFTER_ERROR';
+}
+
+
 export function isPuzzleWin(attempt: SolvedAttempt): boolean {
-  return attempt.result !== 'SKIPPED' && !isHintedAttempt(attempt);
+  return attempt.result === 'SOLVED';
 }
 
 
@@ -26,6 +31,8 @@ export function usePuzzleRun(pool: PuzzlePool) {
   const [lastWin, setLastWin] = useState<boolean | null>(null);
   
   const [lastHinted, setLastHinted] = useState(false);
+  
+  const [lastErrored, setLastErrored] = useState(false);
   const queryClient = useQueryClient();
   
   const autoNext = usePuzzleAutoNext();
@@ -54,29 +61,32 @@ export function usePuzzleRun(pool: PuzzlePool) {
   const puzzleId = next.data?.puzzleId ?? null;
 
   const send = useCallback(
-    (win: boolean, hinted: boolean) => {
+    (win: boolean, hinted: boolean, errored: boolean) => {
       if (!puzzleId) return;
       setLastWin(win);
       setLastHinted(hinted);
+      setLastErrored(errored);
       mutate({ puzzleId, win });
     },
     [puzzleId, mutate],
   );
 
   const submit = useCallback(
-    (attempt: SolvedAttempt) => send(isPuzzleWin(attempt), isHintedAttempt(attempt)),
+    (attempt: SolvedAttempt) =>
+      send(isPuzzleWin(attempt), isHintedAttempt(attempt), isErroredAttempt(attempt)),
     [send],
   );
 
   const retry = useCallback(() => {
-    if (lastWin !== null) send(lastWin, lastHinted);
-  }, [lastWin, lastHinted, send]);
+    if (lastWin !== null) send(lastWin, lastHinted, lastErrored);
+  }, [lastWin, lastHinted, lastErrored, send]);
 
   const nextPuzzle = useCallback(() => {
     setRound((value) => value + 1);
     setOutcome(null);
     setLastWin(null);
     setLastHinted(false);
+    setLastErrored(false);
   }, []);
 
   
@@ -98,6 +108,8 @@ export function usePuzzleRun(pool: PuzzlePool) {
     outcome,
     
     hinted: lastHinted,
+    
+    errored: lastErrored,
     sending: isPending,
     sendError: isError,
     submit,

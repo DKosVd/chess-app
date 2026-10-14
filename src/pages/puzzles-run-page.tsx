@@ -38,6 +38,7 @@ function PuzzlesRunBody({ pool }: { pool: PuzzlePool }) {
       ratings={ratings}
       outcome={run.outcome}
       hinted={run.hinted}
+      errored={run.errored}
       sending={run.sending}
       sendError={run.sendError}
       onAttempt={run.submit}

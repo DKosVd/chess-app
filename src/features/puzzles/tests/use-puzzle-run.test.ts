@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { SolvedAttempt } from '@/features/session/utils/position-solver';
-import { isHintedAttempt, isPuzzleWin } from '@/features/puzzles/hooks/use-puzzle-run';
+import {
+  isErroredAttempt,
+  isHintedAttempt,
+  isPuzzleWin,
+} from '@/features/puzzles/hooks/use-puzzle-run';
 
 
 
@@ -20,12 +24,18 @@ function attempt(overrides: Partial<SolvedAttempt> = {}): SolvedAttempt {
 }
 
 describe('Пазлы: зачёт попытки', () => {
-  it('зачитывает самостоятельное решение — в том числе после ошибки', () => {
+  it('зачитывает чистое решение и снимает зачёт за ошибку по пути', () => {
     
     expect(isPuzzleWin(attempt())).toBe(true);
     expect(
       isPuzzleWin(attempt({ result: 'SOLVED_AFTER_ERROR', hadError: true, wrongMoves: ['e2e3'] })),
-    ).toBe(true);
+    ).toBe(false);
+  });
+
+  it('признак ошибки один — им итог выбирает текст «была ошибка»', () => {
+    
+    expect(isErroredAttempt(attempt())).toBe(false);
+    expect(isErroredAttempt(attempt({ result: 'SOLVED_AFTER_ERROR', hadError: true }))).toBe(true);
   });
 
   it('снимает зачёт за любую подсказку: и «фигура», и «показать ход»', () => {

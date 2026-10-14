@@ -206,6 +206,8 @@ export function SolutionBoardBody({
   revealSkip = true,
   hintNotice,
   revealNotice,
+  wrongNotice,
+  verdictInPanel = false,
   onRevealSolved,
   panelExtra,
   video,
@@ -241,6 +243,10 @@ export function SolutionBoardBody({
   revealSkip?: boolean;
   
   hintNotice?: string;
+  
+  wrongNotice?: string;
+  
+  verdictInPanel?: boolean;
   
   revealNotice?: string;
   
@@ -382,14 +388,17 @@ export function SolutionBoardBody({
             
             {solved ? (
               <>
-                <p
-                  className={cn(
-                    'rounded-md border px-3 py-2 text-sm font-medium',
-                    VERDICT_REGION_CLASS.success,
-                  )}
-                >
-                  {STR.session.solvedText}
-                </p>
+                
+                {verdictInPanel ? null : (
+                  <p
+                    className={cn(
+                      'rounded-md border px-3 py-2 text-sm font-medium',
+                      VERDICT_REGION_CLASS.success,
+                    )}
+                  >
+                    {STR.session.solvedText}
+                  </p>
+                )}
                 
                 <HintNotice text={hintUsed ? hintNotice : undefined} />
                 
@@ -483,7 +492,7 @@ export function SolutionBoardBody({
                       VERDICT_REGION_CLASS.danger,
                     )}
                   >
-                    {STR.session.wrongText}
+                    {wrongNotice ?? STR.session.wrongText}
                   </p>
                 )}
                 
@@ -524,7 +533,7 @@ export function SolutionBoardBody({
                 {revealNotice ? <p className="text-[13px] text-ink-2">{revealNotice}</p> : null}
                 <TaskActions onSkip={allowSkip ? skip : undefined} onReveal={reveal} />
               </>
-            ) : solved ? null : (
+            ) : solved ? null : verdictInPanel ? null : (
               
               
               <p

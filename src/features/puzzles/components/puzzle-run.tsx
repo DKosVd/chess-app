@@ -33,34 +33,33 @@ function PuzzleRunHeader({
   ratings: PuzzleRatingsView;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-          {STR.puzzles.cardKicker}
-        </h1>
-        <p className="text-[13px] text-ink-3">
-          №{card.puzzleId}
-          <span aria-hidden="true"> · </span>
-          {poolLabel(card.angle)}
-        </p>
-        <dl className="flex flex-col gap-0.5 text-[13px] text-ink-3">
-          {ratings.category ? (
-            <div className="flex flex-wrap items-baseline gap-x-1.5">
-              <dt>{STR.puzzles.categoryRatingLabel}</dt>
-              <dd className="text-ink-2">{ratings.category.name}</dd>
-              <dd className="font-medium tabular-nums text-ink">
-                {ratings.category.rating?.rating ?? STR.puzzles.categoryRatingNone}
-              </dd>
-            </div>
-          ) : null}
-          <div className="flex flex-wrap items-baseline gap-x-1.5">
-            <dt>{STR.puzzles.overallRatingLabel}</dt>
-            <dd className="font-medium tabular-nums text-ink">
-              {ratings.overall ?? STR.puzzles.ratingUnknown}
+    <div className="flex flex-col gap-3">
+      <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+        {STR.puzzles.cardKicker}
+      </h1>
+      
+      <p className="sr-only">
+        №{card.puzzleId}
+        <span aria-hidden="true"> · </span>
+        {poolLabel(card.angle)}
+      </p>
+      <dl className="flex flex-col gap-1.5">
+        {ratings.category ? (
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <dt className="text-[13px] text-ink-3">{STR.puzzles.categoryRatingLabel}</dt>
+            <dd className="text-[15px] text-ink-2">{ratings.category.name}</dd>
+            <dd className="text-[17px] font-semibold tabular-nums text-ink">
+              {ratings.category.rating?.rating ?? STR.puzzles.categoryRatingNone}
             </dd>
           </div>
-        </dl>
-      </div>
+        ) : null}
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <dt className="text-[13px] text-ink-3">{STR.puzzles.overallRatingLabel}</dt>
+          <dd className="text-[17px] font-semibold tabular-nums text-ink">
+            {ratings.overall ?? STR.puzzles.ratingUnknown}
+          </dd>
+        </div>
+      </dl>
     </div>
   );
 }
@@ -108,20 +107,26 @@ function RatingLine({
 function PuzzleOutcome({
   outcome,
   hinted,
+  errored,
   onNext,
 }: {
   outcome: PuzzleCompleteResponse;
   
   hinted: boolean;
+  
+  errored: boolean;
   onNext: () => void;
 }) {
+  
   
   
   const verdict = outcome.win
     ? STR.puzzles.winText
     : hinted
       ? STR.puzzles.hintLossText
-      : STR.puzzles.lossText;
+      : errored
+        ? STR.puzzles.errorLossText
+        : STR.puzzles.lossText;
 
   return (
     <div className="flex flex-col gap-3">
@@ -190,6 +195,7 @@ export function PuzzleRun({
   ratings,
   outcome,
   hinted,
+  errored,
   sending,
   sendError,
   onAttempt,
@@ -202,6 +208,8 @@ export function PuzzleRun({
   outcome: PuzzleCompleteResponse | null;
   
   hinted: boolean;
+  
+  errored: boolean;
   sending: boolean;
   sendError: boolean;
   onAttempt: (attempt: SolvedAttempt) => void;
@@ -238,7 +246,9 @@ export function PuzzleRun({
           </Button>
         </div>
       ) : null}
-      {outcome ? <PuzzleOutcome outcome={outcome} hinted={hinted} onNext={onNext} /> : null}
+      {outcome ? (
+        <PuzzleOutcome outcome={outcome} hinted={hinted} errored={errored} onNext={onNext} />
+      ) : null}
       <PuzzleAutoNextToggle />
     </>
   );
@@ -278,6 +288,10 @@ export function PuzzleRun({
         submitOnSolve
         
         hintNotice={STR.puzzles.hintNotice}
+        
+        wrongNotice={STR.puzzles.errorNotice}
+        
+        verdictInPanel
         header={<PuzzleRunHeader card={card} ratings={ratings} />}
         exit={exit}
         
