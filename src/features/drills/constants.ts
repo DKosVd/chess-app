@@ -339,6 +339,13 @@ export function drillRunHref(
 }
 
 
+export function drillHub(kind: DrillKind): { href: string; label: string } {
+  return kind === GUESS_DRILL_KIND
+    ? { href: ROUTES.trainMasterMoves, label: STR.drills.backToMasterMoves }
+    : { href: ROUTES.trainDrills, label: STR.drills.backToHub };
+}
+
+
 export function masterMovesHref(
   filter: DrillFilter = {},
   mode: DrillMode = DEFAULT_DRILL_MODE,

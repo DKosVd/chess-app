@@ -166,6 +166,15 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(screen.getByText(STR.drills.guessSummaryTitle)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.guessRatingTitle)).toBeInTheDocument();
     expect(screen.getByText(STR.drills.guessMovesTitle)).toBeInTheDocument();
+
+    
+    const panel = document.querySelector<HTMLElement>('[data-play-panel]');
+    expect(panel).not.toBeNull();
+    expect(panel).toContainElement(screen.getByText(STR.drills.guessSummaryTitle));
+    expect(panel).toContainElement(screen.getByText(STR.drills.guessMovesTitle));
+    expect(document.querySelector<HTMLElement>('[data-play-board]')).not.toContainElement(
+      screen.getByText(STR.drills.guessSummaryTitle),
+    );
   });
 
   it('неверный ход откатывается назад, а ход мастера приходит следующим кадром', async () => {
@@ -369,5 +378,30 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     expect(await screen.findByText(/Карпов/)).toBeInTheDocument();
     expect(screen.queryByText(STR.drills.guessFinished)).not.toBeInTheDocument();
+  });
+
+  it('выход из прогона ведёт в свой раздел, а не в витрину без этого вида', async () => {
+    
+    await renderApp(`${ROUTES.trainMasterMoves}?${DRILL_MODE_QUERY_PARAM}=single`);
+    await screen.findByText(STR.drills.guessHint);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.backToMasterMoves }));
+
+    
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(window.location.pathname).toBe(ROUTES.trainMasterMoves);
+  });
+
+  it('выход из обычного прогона по-прежнему ведёт в витрину «Практики»', async () => {
+    
+    await renderApp(drillRunHref('QUIET', 'single'));
+    await screen.findByText(STR.drills.kindHints.QUIET);
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.backToHub }));
+
+    
+    expect(window.location.pathname).toBe(ROUTES.trainDrills);
   });
 });

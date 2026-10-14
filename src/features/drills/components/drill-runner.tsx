@@ -7,9 +7,13 @@ import { ApiError } from '@/lib/api';
 import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import type { TaskExit } from '@/features/task-actions/constants';
-import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { GUESS_DRILL_KIND, drillFilterText, drillRunHref } from '@/features/drills/constants';
+import {
+  GUESS_DRILL_KIND,
+  drillFilterText,
+  drillHub,
+  drillRunHref,
+} from '@/features/drills/constants';
 import { DrillGuess } from './drill-guess';
 import { DrillNotice } from './drill-notice';
 import { DrillSingle } from './drill-single-runner';
@@ -21,11 +25,14 @@ import { drillNextQueryOptions } from '@/features/drills/api/queries';
 function DrillRunnerHeader({
   kind,
   filter,
+  hub,
   withBack = true,
   onSetup,
 }: {
   kind: DrillKind;
   filter: DrillFilter;
+  
+  hub: { href: string; label: string };
   withBack?: boolean;
   
   onSetup?: () => void;
@@ -48,10 +55,10 @@ function DrillRunnerHeader({
       </div>
       {withBack ? (
         <Link
-          href={ROUTES.trainDrills}
+          href={hub.href}
           className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
         >
-          {STR.drills.backToHub}
+          {hub.label}
         </Link>
       ) : null}
       
@@ -95,16 +102,18 @@ function DrillRunnerBody({
   
   
   const { round, nextRound } = useDrillRound();
+  
+  const hub = drillHub(kind);
 
   
   const exit = useMemo<TaskExit>(
     () => ({
       
       
-      label: STR.drills.backToHub,
-      onExit: () => navigate(ROUTES.trainDrills),
+      label: hub.label,
+      onExit: () => navigate(hub.href),
     }),
-    [navigate],
+    [hub.href, hub.label, navigate],
   );
 
   if (query.isPending) return <AreaLoader />;
@@ -151,7 +160,7 @@ function DrillRunnerBody({
 
   
   const boardHeader = (
-    <DrillRunnerHeader kind={kind} filter={filter} withBack={false} onSetup={onSetup} />
+    <DrillRunnerHeader kind={kind} filter={filter} hub={hub} withBack={false} onSetup={onSetup} />
   );
 
   if (kind === GUESS_DRILL_KIND) {
@@ -217,7 +226,9 @@ export function DrillRunner({
       kind={kind}
       mode={mode}
       filter={filter}
-      header={<DrillRunnerHeader kind={kind} filter={filter} onSetup={onSetup} />}
+      header={
+        <DrillRunnerHeader kind={kind} filter={filter} hub={drillHub(kind)} onSetup={onSetup} />
+      }
       onSetup={onSetup}
       paused={paused}
     />

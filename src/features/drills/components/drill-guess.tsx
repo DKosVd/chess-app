@@ -218,20 +218,18 @@ function DrillGuessBody({
                 )}
               </>
             ) : null}
+            
+            {finished && !skipped ? (
+              <GuessSummary
+                counters={run.counters}
+                records={run.records}
+                estimate={run.estimate}
+                completed={run.completed}
+              />
+            ) : null}
           </>
         }
       />
-
-      {finished && !skipped ? (
-        <div className="max-w-3xl">
-          <GuessSummary
-            counters={run.counters}
-            records={run.records}
-            estimate={run.estimate}
-            completed={run.completed}
-          />
-        </div>
-      ) : null}
     </div>
   );
 }

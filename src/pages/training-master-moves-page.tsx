@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import {
   DRILL_MODE_QUERY_PARAM,
@@ -26,6 +26,10 @@ export function TrainingMasterMovesPage() {
   );
   
   const [setupOpen, setSetupOpen] = useState(() => hasDrillSetup(search) || !runInAddress);
+  
+  useEffect(() => {
+    if (!runInAddress) setSetupOpen(true);
+  }, [runInAddress]);
 
   return (
     <>
