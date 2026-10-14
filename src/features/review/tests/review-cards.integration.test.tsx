@@ -36,6 +36,18 @@ describe('Ревью: карточка позиции', () => {
     expect(within(card!).getAllByText(STR.review.badge.MASTERED)).toHaveLength(1);
   });
 
+  it('показывает рейтинг задачи: по нему позицию подбирали в тренировке', async () => {
+    
+    await renderApp(ROUTES.review);
+    await waitForCards();
+
+    
+    
+    expect(
+      screen.getAllByText(new RegExp(`${STR.review.ratingLabel}: \\d+`)).length,
+    ).toBeGreaterThan(0);
+  });
+
   it('показывает признаки истории: с ошибками и с подсказкой — у своих позиций', async () => {
     
     await renderApp(ROUTES.review);

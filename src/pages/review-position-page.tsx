@@ -60,7 +60,15 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
           compact
           title={position.questionTitle}
           description={position.questionDescription ?? undefined}
-          meta={positionMeta(position)}
+          
+          meta={[
+            positionMeta(position),
+            position.editorialRating > 0
+              ? `${STR.review.ratingLabel}: ${position.editorialRating}`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         />
       }
     />

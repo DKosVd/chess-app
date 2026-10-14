@@ -146,6 +146,12 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
           
           {[item.category, date].filter(Boolean).join(' · ')}
         </CardDescription>
+        
+        {item.editorialRating > 0 ? (
+          <p className="figure text-[13px] text-ink-2">
+            {STR.review.ratingLabel}: {item.editorialRating}
+          </p>
+        ) : null}
       </div>
     </>
   );
