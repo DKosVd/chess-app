@@ -402,7 +402,7 @@ describe('Сессия: решение позиций', () => {
     expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
   });
 
-  it('после решения показывает видео разбора: превью открывает плеер в модальном окне', async () => {
+  it('после решения видео стоит над ходами и играет на месте', async () => {
     
     const user = await startSession();
 
@@ -410,15 +410,33 @@ describe('Сессия: решение позиций', () => {
     await solveMate();
 
     
-    expect(await screen.findByText(STR.video.titles.position)).toBeInTheDocument();
+    
+    const title = await screen.findByText(STR.video.titles.position);
     expect(videoSrcs()).toEqual([]);
+
+    
+    const list = document.querySelector('[data-move-list]');
+    expect(list).not.toBeNull();
+    expect(
+      (title as HTMLElement).compareDocumentPosition(list as HTMLElement) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+
+    
+    
+    
+    const layout = document.querySelector<HTMLElement>('[data-play-layout]');
+    const columns = [...(layout?.classList ?? [])].find((name) =>
+      name.startsWith('lg:grid-cols-['),
+    );
+    expect(columns).toContain('minmax(22rem,50%)');
 
     
     await user.click(screen.getByRole('button', { name: STR.video.watch }));
 
     
     
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(videoSrcs()).toEqual([DEMO_VIDEO_URL]);
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { STR } from '@/ui/strings';
@@ -21,7 +21,7 @@ function fileSource(overrides: Partial<VideoSource> = {}): VideoSource {
   };
 }
 
-describe('Видео разбора: компактный блок', () => {
+describe('Видео разбора: блок в колонке', () => {
   it('без источника не рисует ничего — блока на экране нет', () => {
     
     const { container } = render(<VideoBlock source={null} title={TITLE} />);
@@ -30,24 +30,18 @@ describe('Видео разбора: компактный блок', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('в панели стоит превью, а не плеер: <video> появляется только в модальном окне', async () => {
+  it('до клика стоит превью: чужой плеер не грузится за видео, которое не смотрят', () => {
     
-    const user = userEvent.setup();
     const { container } = render(<VideoBlock source={fileSource()} title={TITLE} />);
 
     
     expect(screen.getByText(TITLE)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.video.watch })).toHaveClass('aspect-video');
     expect(container.querySelector('video')).toBeNull();
-
-    
-    await user.click(screen.getByRole('button', { name: STR.video.watch }));
-
-    
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    expect(container.querySelector('video')?.getAttribute('src')).toBe(URL);
+    expect(container.querySelector('iframe')).toBeNull();
   });
 
-  it('видео занимает всё модальное окно: окно облегает кадр, полей нет', async () => {
+  it('клик по превью включает плеер на месте — модального окна у видео нет', async () => {
     
     const user = userEvent.setup();
     const { container } = render(<VideoBlock source={fileSource()} title={TITLE} />);
@@ -56,46 +50,33 @@ describe('Видео разбора: компактный блок', () => {
     await user.click(screen.getByRole('button', { name: STR.video.watch }));
 
     
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.video.watch })).not.toBeInTheDocument();
+    const video = container.querySelector('video');
+    expect(video?.getAttribute('src')).toBe(URL);
     
+    expect(video?.closest('div')).toHaveClass('aspect-video', 'w-full');
+  });
+
+  it('кадр чужого хостинга играет его плеером, и на весь экран — его кнопкой', async () => {
     
-    const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveClass(
-      'w-[min(90vw,calc(90dvh*16/9))]',
-      'p-0',
-      'gap-0',
-      'border-0',
-      'bg-transparent',
+    const user = userEvent.setup();
+    const { container } = render(
+      <VideoBlock source={fileSource({ frame: 'iframe' })} title={TITLE} />,
     );
 
     
-    
-    
-    const frame = container.querySelector('video')?.closest('div');
-    expect(frame).toHaveClass('aspect-video', 'w-full');
-    expect(frame).not.toHaveClass('max-w-2xl');
-
-    
-    
-    expect(dialog.querySelector('p')).toBeNull();
-    expect(screen.getByRole('heading', { name: TITLE })).toHaveClass('sr-only');
-  });
-
-  it('крестик закрывает окно и лежит поверх кадра, а не полосой под ним', async () => {
-    
-    const user = userEvent.setup();
-    render(<VideoBlock source={fileSource()} title={TITLE} />);
     await user.click(screen.getByRole('button', { name: STR.video.watch }));
-    const dialog = await screen.findByRole('dialog');
 
     
-    await user.click(screen.getByRole('button', { name: STR.common.close }));
-
     
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(dialog).not.toBeInTheDocument();
+    const frame = container.querySelector('iframe');
+    expect(frame).toHaveAttribute('src', URL);
+    expect(frame).toHaveAttribute('allowfullscreen');
+    expect(frame).toHaveAttribute('title', TITLE);
   });
 
-  it('блок сворачивается: подпись остаётся, превью прячется', async () => {
+  it('блок сворачивается: подпись остаётся, содержимое прячется', async () => {
     
     const user = userEvent.setup();
     render(<VideoBlock source={fileSource()} title={TITLE} />);
@@ -108,5 +89,13 @@ describe('Видео разбора: компактный блок', () => {
     
     expect(details?.open).toBe(false);
     expect(screen.getByText(TITLE)).toBeInTheDocument();
+  });
+
+  it('свёрнутый на входе блок (`defaultOpen={false}`) прячет превью сразу', () => {
+    
+    render(<VideoBlock source={fileSource()} title={TITLE} defaultOpen={false} />);
+
+    
+    expect(screen.getByText(TITLE).closest('details')).not.toHaveAttribute('open');
   });
 });

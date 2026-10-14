@@ -44,13 +44,14 @@ describe('Видео: блок плеера', () => {
 
     
     
-    expect(screen.getByText(TITLE)).toBeInTheDocument();
     expect(video).toHaveAttribute('src', URL);
     expect(video).toHaveAttribute('controls');
     expect(video).toHaveAttribute('playsinline');
     expect(video).toHaveAttribute('preload', 'metadata');
     
+    
     expect(screen.getByLabelText(TITLE)).toBe(video);
+    expect(screen.queryByText(TITLE)).not.toBeInTheDocument();
   });
 
   it('отказ проигрывания без обновления показывает текст и путь к файлу', () => {

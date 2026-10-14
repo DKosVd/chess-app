@@ -14,6 +14,14 @@ export const BOARD_COLUMN =
   'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_23.5rem))_minmax(22rem,26rem)]';
 
 
+export const BOARD_COLUMN_VIDEO =
+  'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_23.5rem))_minmax(22rem,50%)]';
+
+
+export const BOARD_COLUMN_BACK_VIDEO =
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.75rem))_minmax(22rem,50%)]';
+
+
 export const BOARD_COLUMN_BACK =
   'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.75rem))_minmax(22rem,26rem)]';
 
@@ -55,10 +63,14 @@ const LAYOUT_CELLS = {
 const TOOL_CELL = 'min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start';
 
 
-function columnsFor(back: boolean, meta: boolean, tool: boolean): string {
+function columnsFor(back: boolean, meta: boolean, tool: boolean, video: boolean): string {
+  
+  
+  
   if (meta) return BOARD_COLUMN_META;
   if (tool) return BOARD_COLUMN_TOOL;
-  return back ? BOARD_COLUMN_BACK : BOARD_COLUMN;
+  if (back) return video ? BOARD_COLUMN_BACK_VIDEO : BOARD_COLUMN_BACK;
+  return video ? BOARD_COLUMN_VIDEO : BOARD_COLUMN;
 }
 
 export function BoardLayout({
@@ -70,6 +82,7 @@ export function BoardLayout({
   meta,
   tool,
   flip,
+  videoPanel = false,
   className,
 }: {
   
@@ -87,6 +100,8 @@ export function BoardLayout({
   
   tool?: ReactNode;
   
+  
+  videoPanel?: boolean;
   flip?: BoardFlipState;
   className?: string;
 }) {
@@ -96,7 +111,6 @@ export function BoardLayout({
   const boardStyle: CSSProperties | undefined =
     resize.size === null ? undefined : { width: resize.size };
   const cells = back || meta || tool ? LAYOUT_CELLS.rail : LAYOUT_CELLS.plain;
-
   return (
     
     <BoardActionsProvider flip={flip}>
@@ -106,7 +120,7 @@ export function BoardLayout({
           
           
           BOARD_GRID,
-          columnsFor(Boolean(back), Boolean(meta), Boolean(tool)),
+          columnsFor(Boolean(back), Boolean(meta), Boolean(tool), videoPanel),
           className,
         )}
       >

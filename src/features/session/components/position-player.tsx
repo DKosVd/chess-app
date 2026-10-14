@@ -145,6 +145,10 @@ export function PositionBoardBody({
   
   
   const line = useMemo(() => positionLine(position), [position]);
+  
+  
+  
+  const video = videoSourceOf(position);
   if (!line) return <PositionNotice header={header} text={STR.common.noSolution} />;
 
   return (
@@ -168,11 +172,9 @@ export function PositionBoardBody({
       panelExtra={panelExtra}
       
       video={
-        <VideoBlock
-          source={videoSourceOf(position)}
-          title={STR.video.titles.position}
-          onRefresh={mediaRefresh}
-        />
+        video ? (
+          <VideoBlock source={video} title={STR.video.titles.position} onRefresh={mediaRefresh} />
+        ) : null
       }
     />
   );
@@ -345,6 +347,8 @@ export function SolutionBoardBody({
       header={header}
       
       back={<TaskBack exit={exit} />}
+      
+      videoPanel={video != null}
       
       
       turn={pending || revealed ? null : turnOf(history.fen)}

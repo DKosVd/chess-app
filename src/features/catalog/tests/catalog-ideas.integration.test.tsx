@@ -68,6 +68,19 @@ function walkToFirstBranch(root: SolutionNode[]) {
 }
 
 
+function cell(selector: string): HTMLElement {
+  const element = [...document.querySelectorAll<HTMLElement>(selector)].at(-1);
+  if (!element) throw new Error(`Ячейки ${selector} нет в каркасе`);
+  return element;
+}
+
+
+function layoutColumns(): string {
+  const layout = cell('[data-play-layout]');
+  return [...layout.classList].find((name) => name.startsWith('lg:grid-cols-[')) ?? '';
+}
+
+
 function moveList(): HTMLElement {
   const list = screen
     .getAllByRole('list')
@@ -243,7 +256,7 @@ describe('Каталог: просмотр мастер-партии', () => {
     expect(stepButton(passed[0])).toBeInTheDocument();
   });
 
-  it('видео идеи открывается в модальном окне по клику на превью', async () => {
+  it('видео идеи играет в колонке над ходами: превью включает кадр на месте', async () => {
     
     const idea = await publishIdeaToday({ videoId: DEMO_VIDEO_URL });
 
@@ -255,15 +268,19 @@ describe('Каталог: просмотр мастер-партии', () => {
 
     
     
-    expect(await screen.findByText(STR.video.titles.idea)).toBeInTheDocument();
+    const panel = cell('[data-play-panel]');
+    const block = await screen.findByText(STR.video.titles.idea);
+    expect(panel.firstElementChild).toContainElement(block as HTMLElement);
     expect(videoSrcs()).toEqual([]);
+    
+    
+    expect(layoutColumns()).toContain('minmax(22rem,50%)');
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.video.watch }));
 
     
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(STR.video.titles.idea)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(videoSrcs()).toEqual([DEMO_VIDEO_URL]);
   });
   it('просроченная ссылка видео не превращает просмотр в вечную перезагрузку', async () => {

@@ -6,11 +6,6 @@ import { STR } from '@/ui/strings';
 
 
 
-function VideoPlayerHeader({ title }: { title: string }) {
-  return <p className="text-[13px] font-medium text-ink-2">{title}</p>;
-}
-
-
 function VideoPlayerFallback({ url }: { url: string }) {
   return (
     <div className="flex flex-col items-start gap-2 rounded-md border border-dashed border-border-strong bg-surface-2 px-3 py-3">
@@ -50,10 +45,7 @@ function VideoPlayerBody({
   if (failed) return <VideoPlayerFallback url={source.url} />;
 
   return (
-    
-    
-    
-    <div className="aspect-video max-h-full w-full overflow-hidden rounded-md border border-border bg-surface-3">
+    <div className="aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3">
       {source.frame === 'iframe' ? (
         
         <iframe
@@ -91,14 +83,12 @@ export function VideoPlayer({
   source,
   title,
   onRefresh,
-  chrome = 'block',
 }: {
   source: VideoSource | null;
+  
   title: string;
   
   onRefresh?: () => void;
-  
-  chrome?: 'block' | 'bare';
 }) {
   
   
@@ -108,14 +98,5 @@ export function VideoPlayer({
 
   
   
-  const frame = <VideoPlayerBody key={source.url} source={source} title={title} ask={ask} />;
-
-  if (chrome === 'bare') return frame;
-
-  return (
-    <section className="flex w-full max-w-2xl flex-col gap-2">
-      <VideoPlayerHeader title={title} />
-      {frame}
-    </section>
-  );
+  return <VideoPlayerBody key={source.url} source={source} title={title} ask={ask} />;
 }

@@ -63,6 +63,8 @@ function TreeViewerBody({
       header={header}
       turn={turnOf(state.fen)}
       flip={flip}
+      
+      videoPanel={video != null}
       board={
         <InteractiveBoard
           fen={state.fen}
@@ -77,6 +79,9 @@ function TreeViewerBody({
       }
       panel={
         <>
+          
+          {video}
+
           
           <HistoryPanel
             list={{
@@ -93,8 +98,6 @@ function TreeViewerBody({
               onEnd: state.toEnd,
             }}
           />
-
-          {video}
 
           {onExit ? (
             <div className="flex items-center gap-2 border-t border-border pt-3">

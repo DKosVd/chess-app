@@ -27,6 +27,10 @@ export function CatalogTree({
   onRefresh?: () => void;
 }) {
   const line = useTreeLine(source);
+  
+  
+  
+  const video = videoSourceOf(source);
 
   if (!line) {
     return (
@@ -46,7 +50,7 @@ export function CatalogTree({
       startFen={line.fen}
       back={back}
       
-      video={<VideoBlock source={videoSourceOf(source)} title={videoTitle} onRefresh={onRefresh} />}
+      video={video ? <VideoBlock source={video} title={videoTitle} onRefresh={onRefresh} /> : null}
     />
   );
 }

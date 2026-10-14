@@ -90,11 +90,15 @@ function ReviewTaskBoard({
     }
   };
 
+  
+  const video = finished ? videoSourceOf(position) : null;
+
   return (
     <BoardLayout
       header={header}
       
       back={<TaskBack exit={exit} />}
+      videoPanel={video != null}
       turn={finished ? null : turnOf(history.fen)}
       flip={flip}
       board={
@@ -119,6 +123,11 @@ function ReviewTaskBoard({
       }
       panel={
         <>
+          
+          {video ? (
+            <VideoBlock source={video} title={STR.video.titles.position} onRefresh={mediaRefresh} />
+          ) : null}
+
           <HistoryPanel
             list={{
               tokens: history.tokens,
@@ -181,15 +190,6 @@ function ReviewTaskBoard({
               </div>
             </>
           )}
-
-          
-          {finished ? (
-            <VideoBlock
-              source={videoSourceOf(position)}
-              title={STR.video.titles.position}
-              onRefresh={mediaRefresh}
-            />
-          ) : null}
         </>
       }
     />
