@@ -179,6 +179,42 @@ describe('Страница главы курса: содержание, доск
     expect(screen.queryByRole('heading', { name: nameOf(firstLine) })).toBeNull();
   });
 
+  it('видео линии идёт первым блоком панели и играет на месте', async () => {
+    
+    await renderApp(courseLineHref(course.id, firstChapter.id, firstLine.id));
+    await screen.findByRole('heading', { name: nameOf(firstLine) });
+
+    
+    
+    
+    const panel = document.querySelector<HTMLElement>('[data-play-panel]');
+    const title = screen.getByText(STR.video.titles.line);
+    expect(panel?.firstElementChild).toContainElement(title);
+    const list = document.querySelector('[data-move-list]');
+    expect(list).not.toBeNull();
+    expect(
+      (title as HTMLElement).compareDocumentPosition(list as HTMLElement) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+
+    
+    
+    
+    const layout = document.querySelector<HTMLElement>('[data-play-layout]');
+    const columns = [...(layout?.classList ?? [])].find((name) =>
+      name.startsWith('lg:grid-cols-['),
+    );
+    expect(columns).toContain('minmax(22rem,50%)');
+    expect(document.querySelector('video')).toBeNull();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.video.watch }));
+
+    
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.querySelector('video')).not.toBeNull();
+  });
+
   it('выход «К курсу» ведёт шагом наверх — к главам курса', async () => {
     
     await renderApp(courseChapterHref(course.id, firstChapter.id));

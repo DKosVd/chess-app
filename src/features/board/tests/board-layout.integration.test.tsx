@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { boardActions } from '@/test/board';
@@ -260,10 +260,14 @@ describe('Каркас доски: метаинформация рядом с д
         .querySelector<HTMLElement>('[data-play-board]')
         ?.className.split(' ')
         .find((name) => name.startsWith('max-w-['));
+    
+    const waitForLayout = (app: HTMLElement) =>
+      waitFor(() => expect(app.querySelector('[data-play-layout]')).not.toBeNull());
 
     
     const { container: analysisApp } = await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
+    await waitForLayout(analysisApp);
     const analysis = columnsOf(analysisApp);
     const analysisBoard = boardCapOf(analysisApp);
 
@@ -272,6 +276,7 @@ describe('Каркас доски: метаинформация рядом с д
     
     const { container: reviewApp } = await renderApp(ROUTES.gameReview);
     await screen.findByText(STR.gameReview.partyTitle);
+    await waitForLayout(reviewApp);
     const review = columnsOf(reviewApp);
 
     
@@ -279,6 +284,7 @@ describe('Каркас доски: метаинформация рядом с д
     
     const { container: editorApp } = await renderApp(ROUTES.editor);
     await screen.findByRole('heading', { name: STR.editor.title });
+    await waitForLayout(editorApp);
     const editor = columnsOf(editorApp);
 
     

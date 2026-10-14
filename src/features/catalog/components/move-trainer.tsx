@@ -128,12 +128,15 @@ function MoveTrainerBody({
 
   const running = trainer.phase === 'running';
   const result = trainer.result ?? NO_MISTAKES;
+  
+  const video = videoSourceOf(variation);
 
   return (
     <BoardLayout
       header={<MoveTrainerHeader variation={variation} />}
       
       turn={view.reading || running ? turnOf(view.fen) : null}
+      videoPanel={video != null}
       flip={flip}
       board={
         <InteractiveBoard
@@ -158,6 +161,11 @@ function MoveTrainerBody({
       }
       panel={
         <>
+          
+          {video ? (
+            <VideoBlock source={video} title={STR.video.titles.line} onRefresh={onRefresh} />
+          ) : null}
+
           
           <HistoryPanel
             list={{
@@ -246,13 +254,6 @@ function MoveTrainerBody({
               ) : null}
             </>
           )}
-
-          
-          <VideoBlock
-            source={videoSourceOf(variation)}
-            title={STR.video.titles.line}
-            onRefresh={onRefresh}
-          />
 
           
           {onExit ? (
