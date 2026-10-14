@@ -52,6 +52,8 @@ const REQUIRED = [
   '--live',
   '--good',
   '--miss',
+  '--miss-solid',
+  '--on-miss-solid',
   '--hint',
   '--info',
   '--focus',
@@ -299,6 +301,10 @@ describe.each(THEMES)('Токены: контраст AA (%s тема)', (_name,
     ).toBeGreaterThanOrEqual(AA);
     expect(
       contrast(theme['--on-miss'] as string, theme['--miss'] as string),
+    ).toBeGreaterThanOrEqual(AA);
+    
+    expect(
+      contrast(theme['--on-miss-solid'] as string, theme['--miss-solid'] as string),
     ).toBeGreaterThanOrEqual(AA);
   });
 

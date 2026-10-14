@@ -471,12 +471,13 @@ export function HomePage() {
           
           <PlanCard plan={plan} budget={budget} />
           
-          <UpgradeCta layout="card" />
-          
           <TrainingRoomStrip />
         </div>
         
-        <ProgressCard progress={progress} userId={user?.id} />
+        <div className="flex min-w-0 flex-col gap-6">
+          <UpgradeCta layout="card" />
+          <ProgressCard progress={progress} userId={user?.id} />
+        </div>
       </div>
     </div>
   );

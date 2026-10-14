@@ -226,13 +226,7 @@ function DrillSetupBody({
       
       <div className="flex flex-wrap items-center justify-end gap-3">
         <DialogClose>
-          <Button
-            type="button"
-            variant="ghost"
-            className="text-miss-text hover:bg-miss-soft hover:text-miss"
-          >
-            {STR.drills.setupClose}
-          </Button>
+          <Button variant="destructive">{STR.drills.setupClose}</Button>
         </DialogClose>
         <Button type="button" onClick={start}>
           {STR.drills.start}

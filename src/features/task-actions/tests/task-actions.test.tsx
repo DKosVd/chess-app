@@ -59,8 +59,8 @@ describe('Действия задачи', () => {
     
     
     expect(reveal).toHaveClass('bg-surface-2');
-    expect(skip).toHaveClass('bg-miss');
-    expect(skip).toHaveClass('text-on-miss');
+    expect(skip).toHaveClass('bg-miss-solid');
+    expect(skip).toHaveClass('text-on-miss-solid');
 
     
     expect(screen.getByText(STR.taskActions.title)).toBeInTheDocument();

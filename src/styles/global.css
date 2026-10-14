@@ -66,6 +66,9 @@
   --color-info-edge: var(--info-edge);
   --color-on-good: var(--on-good);
   --color-on-miss: var(--on-miss);
+  
+  --color-miss-solid: var(--miss-solid);
+  --color-on-miss-solid: var(--on-miss-solid);
   --color-eval-white: var(--eval-white);
   --color-eval-black: var(--eval-black);
   --color-focus: var(--focus);

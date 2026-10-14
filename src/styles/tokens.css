@@ -61,6 +61,10 @@
   --on-miss: #2b0713;
 
   
+  --miss-solid: #be123c;
+  --on-miss-solid: #ffffff;
+
+  
   --live: #cbd5e1;
   --live-text: #e2e8f0;
   --live-soft: rgba(203, 213, 225, 0.14);
@@ -198,6 +202,10 @@
   --info-edge: rgba(100, 116, 139, 0.3);
   --on-good: #ffffff;
   --on-miss: #ffffff;
+
+  
+  --miss-solid: #be123c;
+  --on-miss-solid: #ffffff;
 
   --series-1: #2563eb;
   --series-2: #7c3aed;

@@ -23,8 +23,19 @@ const buttonVariants = cva(
           'bg-accent text-accent-ink shadow-[var(--shadow-1)] hover:bg-accent-hover disabled:bg-surface-2 disabled:text-ink-3 disabled:opacity-100 disabled:shadow-none',
         secondary: 'border border-border bg-surface-2 text-ink hover:bg-surface-3',
         outline: 'border border-border-strong bg-transparent text-ink hover:bg-surface-2',
+        
+        
+        
+        
+        
         ghost: 'text-ink-2 hover:bg-surface-2 hover:text-ink',
-        destructive: 'bg-miss text-on-miss hover:opacity-90',
+        
+        
+        
+        
+        
+        
+        destructive: 'bg-miss-solid text-on-miss-solid hover:opacity-90',
         success: 'bg-good text-on-good hover:opacity-90',
       },
       size: {

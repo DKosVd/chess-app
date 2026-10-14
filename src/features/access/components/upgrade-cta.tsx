@@ -30,11 +30,12 @@ export function UpgradeCta({ layout }: { layout: 'row' | 'card' }) {
   }
 
   return (
-    <Card>
-      
-      <CardContent className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-5">
+    
+    <Card className="border-gold-edge bg-gold-soft">
+      <CardContent className="flex flex-col gap-3 pt-5">
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+          <p className="flex items-center gap-2 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+            <Sparkles aria-hidden="true" className="size-4 shrink-0 text-gold-text" />
             {STR.access.plansTitle}
           </p>
           
@@ -42,7 +43,7 @@ export function UpgradeCta({ layout }: { layout: 'row' | 'card' }) {
         </div>
         <Link
           href={ROUTES.billing}
-          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}
+          className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'self-start')}
         >
           {STR.access.upgradeCta}
         </Link>

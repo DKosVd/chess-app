@@ -145,7 +145,8 @@ function DrillGuessBody({
             
             <Button
               type="button"
-              variant={finished ? 'default' : 'outline'}
+              
+              variant={finished ? 'default' : 'destructive'}
               size="sm"
               className="self-start"
               
