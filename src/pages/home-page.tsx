@@ -303,7 +303,8 @@ function TrainingRoomStrip() {
       <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-ink">
         {STR.home.moreTraining}
       </h2>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3">
         {links.map((link) => {
           const Icon = link.icon;
           
@@ -324,7 +325,7 @@ function TrainingRoomStrip() {
                 <Icon className="size-5" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex items-center gap-1.5 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+                <span className="flex min-w-0 items-center gap-1.5 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
                   {link.label}
                   <ChevronRight
                     aria-hidden="true"

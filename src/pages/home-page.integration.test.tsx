@@ -374,6 +374,23 @@ describe('Главная: игры тренинг-рума', () => {
     
     expect(block.querySelectorAll('a')).toHaveLength(5);
   });
+
+  it('колонки считает сетка, а не окно: карточка не сжимается до вылезания текста', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    const block = await screen.findByRole('region', { name: STR.home.moreTraining });
+    
+    const grid = block.querySelector('div');
+
+    
+    
+    
+    
+    expect(grid?.className).toContain('repeat(auto-fit,minmax(13rem,1fr))');
+    
+    const card = within(block).getByRole('link', { name: new RegExp(STR.nav.trainDrills) });
+    expect(card.querySelector(':scope > span:last-child')?.className).toContain('min-w-0');
+  });
 });
 
 describe('Главная: неделя в карточке прогресса', () => {
