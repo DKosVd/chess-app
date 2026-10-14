@@ -130,7 +130,8 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
 
   const body = (
     <>
-      <ReviewBoardThumb svg={item.boardSvg} fen={item.fen} />
+      
+      {positionId ? <ReviewBoardThumb svg={item.boardSvg} fen={item.fen} /> : null}
       
       <div className="flex min-w-0 flex-col gap-2 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">

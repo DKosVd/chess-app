@@ -128,6 +128,7 @@ function ReviewTaskBoard({
             <VideoBlock source={video} title={STR.video.titles.position} onRefresh={mediaRefresh} />
           ) : null}
 
+          
           <HistoryPanel
             list={{
               tokens: history.tokens,

@@ -64,7 +64,7 @@ describe('Ревью: карточка позиции', () => {
     expect(within(clean!).queryByText(STR.review.filters.WITH_HELP)).toBeNull();
   });
 
-  it('держит лицо карточки: превью есть у каждой строки и декоративно', async () => {
+  it('держит лицо позиции-задачи: превью есть и декоративно', async () => {
     
     await renderApp(ROUTES.review);
     await waitForCards();
@@ -75,6 +75,23 @@ describe('Ревью: карточка позиции', () => {
       const preview = link.querySelector('img');
       expect(preview).not.toBeNull();
       expect(preview).toHaveAttribute('alt', '');
+    }
+  });
+
+  it('не рисует доску у строки журнала: партии за ней нет', async () => {
+    
+    await renderApp(ROUTES.review);
+    await waitForCards();
+
+    
+    const journalRows = [...document.querySelectorAll('a[href^="/analysis?"]')];
+
+    
+    
+    
+    expect(journalRows.length).toBeGreaterThan(0);
+    for (const row of journalRows) {
+      expect(row.querySelector('img')).toBeNull();
     }
   });
 

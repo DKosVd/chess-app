@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { fenHref } from '@/features/analysis/constants';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
@@ -9,6 +10,7 @@ import { ROUTES } from '@/routes';
 import { nestedCards } from '@/test/nested-cards';
 import { reviewRowOf, reviewTaskCards } from '@/test/review';
 import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
 import { watchRequests } from '@/test/requests';
 import { STR } from '@/ui/strings';
 
@@ -173,6 +175,10 @@ describe('Ревью: задача пересмотра', () => {
     expect(document.querySelector('svg path[stroke]')).toBeNull();
 
     
+    
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).not.toBeNull();
+
+    
     solveFirstPosition();
     await screen.findByText(STR.session.solvedText);
 
@@ -186,6 +192,25 @@ describe('Ревью: задача пересмотра', () => {
     expect(
       document.querySelector('[data-square="g7"] div[style*="radial-gradient"]'),
     ).not.toBeNull();
+  });
+
+  it('позиция без партии доской не открывается: сказано словами, а не пустой доской', async () => {
+    
+    server.use(
+      http.get('/api/v1/positions/:positionId', () => {
+        const position = DEMO_POSITIONS[0];
+        if (!position) throw new Error('В сидах нет позиции');
+        return HttpResponse.json({ ...position, pgn: null });
+      }),
+    );
+    await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
+
+    
+    
+    
+    expect(await screen.findByText(STR.common.noSolution)).toBeInTheDocument();
+    expect(document.querySelector('[data-board]')).toBeNull();
+    expect(document.querySelector('[data-play-panel]')).toBeNull();
   });
 
   it('запускает пересмотр созревших позиций и открывает плеер', async () => {
