@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
@@ -69,16 +69,14 @@ describe('Настройки доски: звук', () => {
     expect(useBoardSoundStore.getState().enabled).toBe(true);
   });
 
-  it('звук, заглушённый из меню у доски, виден тумблером: это одна настройка', async () => {
+  it('звук, заглушённый у доски, виден тумблером: это одна настройка', async () => {
     
     await renderApp(ROUTES.settings, { as: 'lite' });
     const toggle = await screen.findByRole('checkbox', { name: STR.settings.soundTitle });
     expect(toggle).toBeChecked();
 
     
-    await userEvent.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
-    const menu = await screen.findByRole('dialog', { name: STR.board.settingsMenu });
-    await userEvent.click(within(menu).getByRole('button', { name: STR.board.sound }));
+    await userEvent.click(screen.getByRole('button', { name: STR.board.sound }));
 
     
     expect(toggle).not.toBeChecked();

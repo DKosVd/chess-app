@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { boardActions } from '@/test/board';
 import { gameHref, ideaHref } from '@/features/catalog/constants';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
@@ -137,35 +138,40 @@ describe('Каркас доски: метаинформация рядом с д
     expect(board).toHaveAccessibleDescription(new RegExp(STR.board.turnWhite));
   });
 
-  it('меню действий у доски есть и у разбора — как у всех режимов с доской', async () => {
+  it('действия доски стоят в панели ходов, а не в мета-колонке', async () => {
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
 
     
+    
+    const panel = cell('[data-play-panel]');
     const meta = cell('[data-play-meta]');
-    expect(meta).toContainElement(screen.getByRole('button', { name: STR.board.settingsMenu }));
+    expect(panel).toContainElement(boardActions());
+    expect(meta).not.toContainElement(boardActions());
+    expect(
+      within(boardActions()).getByRole('button', { name: STR.board.sound }),
+    ).toBeInTheDocument();
   });
 
-  it('в меню у доски есть переворот и нет пути к внешнему виду', async () => {
+  it('в ряду действий есть переворот и звук, а пути к внешнему виду нет', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.challenge);
     await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
 
     
-    await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
-    const menu = await screen.findByRole('dialog', { name: STR.board.settingsMenu });
+    const row = boardActions();
 
     
-    expect(within(menu).getByRole('button', { name: STR.board.flip })).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: STR.board.flipAction })).toBeInTheDocument();
 
     
-    expect(within(menu).getByRole('button', { name: STR.board.sound })).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: STR.board.sound })).toBeInTheDocument();
 
     
     
-    expect(within(menu).queryByRole('link')).toBeNull();
+    expect(within(row).queryByRole('link')).toBeNull();
   });
 
   it('на прогоне челленджа туда же уходит шапка страницы и сам пазл', async () => {
@@ -201,7 +207,8 @@ describe('Каркас доски: метаинформация рядом с д
 
     
     expect(panel).toContainElement(positionCard);
-    expect(meta).toContainElement(screen.getByRole('button', { name: STR.board.settingsMenu }));
+    expect(panel).toContainElement(boardActions());
+    expect(meta).not.toContainElement(boardActions());
 
     
     expect(boardCell.querySelector('[data-board]')).not.toBeNull();

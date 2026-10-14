@@ -12,12 +12,6 @@ function firstSquare(): string | null {
   return document.querySelector('[data-square]')?.getAttribute('data-square') ?? null;
 }
 
-
-async function openFlipItem(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
-  return screen.findByRole('button', { name: STR.board.flip });
-}
-
 describe('Анализ: переворот доски', () => {
   it('открывается стороной задачи из ссылки — решали за чёрных, чёрные снизу', async () => {
     
@@ -36,7 +30,7 @@ describe('Анализ: переворот доски', () => {
     expect(firstSquare()).toBe('a8');
 
     
-    const flip = await openFlipItem(user);
+    const flip = screen.getByRole('button', { name: STR.board.flipAction });
     await user.click(flip);
 
     

@@ -7,6 +7,7 @@ import { bootstrapAuth } from '@/features/auth/hooks/auth-store';
 import { pgnFromSans } from '@/lib/pgn';
 import { boardSettingsOf, setActiveMockUser } from '@/mocks/handlers/auth';
 import { PERSONAS } from '@/test/personas';
+import { boardActions } from '@/test/board';
 import { STR } from '@/ui/strings';
 import { PositionBoardBody } from '@/features/session/components/position-player';
 
@@ -81,7 +82,7 @@ describe('Ориентация доски в решении', () => {
     expect(topLeftSquare()).toBe('a8');
   });
 
-  it('меню у доски переворачивает эту доску и профиль не трогает', async () => {
+  it('переворот у доски переворачивает эту доску и профиль не трогает', async () => {
     
     const user = userEvent.setup();
     await renderBoard(positionOf(BLACK_FEN, 'b', 'e5'));
@@ -89,8 +90,7 @@ describe('Ориентация доски в решении', () => {
     const stored = boardSettingsOf(PERSONAS.lite.userId).flipBoard;
 
     
-    await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
-    await user.click(await screen.findByRole('button', { name: STR.board.flip }));
+    await user.click(screen.getByRole('button', { name: STR.board.flipAction }));
 
     
     await waitFor(() => expect(topLeftSquare()).toBe('a8'));
@@ -99,7 +99,7 @@ describe('Ориентация доски в решении', () => {
     expect(boardSettingsOf(PERSONAS.lite.userId).flipBoard).toBe(stored);
   });
 
-  it('кнопка переворота рядом с доской делает то же, что пункт меню', async () => {
+  it('переворот — кнопка в ряду действий, а не только пункт меню', async () => {
     
     const user = userEvent.setup();
     await renderBoard(positionOf(BLACK_FEN, 'b', 'e5'));
@@ -108,26 +108,19 @@ describe('Ориентация доски в решении', () => {
     
     const flipButton = screen.getByRole('button', { name: STR.board.flipAction });
     expect(flipButton).toHaveAttribute('aria-pressed', 'false');
+    expect(boardActions()).toContainElement(flipButton);
     await user.click(flipButton);
 
     
     await waitFor(() => expect(topLeftSquare()).toBe('a8'));
     expect(flipButton).toHaveAttribute('aria-pressed', 'true');
-
-    
-    await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
-    expect(await screen.findByRole('button', { name: STR.board.flip })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
   });
 
   it('переворот живёт только у этой доски: следующая открывается неперевёрнутой', async () => {
     
     const user = userEvent.setup();
     await renderBoard(positionOf(BLACK_FEN, 'b', 'e5'));
-    await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
-    await user.click(await screen.findByRole('button', { name: STR.board.flip }));
+    await user.click(screen.getByRole('button', { name: STR.board.flipAction }));
     await waitFor(() => expect(topLeftSquare()).toBe('a8'));
 
     

@@ -380,14 +380,13 @@ describe('Настройки доски: сохранение', () => {
     expect(boardVars().getPropertyValue('--board-piece-scale')).toBe('1.3');
   });
 
-  it('переворот доски из меню — только эта доска и не трогает профиль', async () => {
+  it('переворот доски из ряда действий — только эта доска и не трогает профиль', async () => {
     
     await openSettings();
     expect(firstSquare()).toBe('a8');
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
-    fireEvent.click(await screen.findByRole('button', { name: STR.board.flip }));
+    fireEvent.click(screen.getByRole('button', { name: STR.board.flipAction }));
 
     
     await waitFor(() => expect(firstSquare()).toBe('h1'));

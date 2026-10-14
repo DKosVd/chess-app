@@ -76,9 +76,8 @@ function tintedSquares(): string[] {
 }
 
 
-async function openFlip(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: STR.board.settingsMenu }));
-  return screen.findByRole('button', { name: STR.board.flip });
+async function flipBoard(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: STR.board.flipAction }));
 }
 
 describe('Редактор доски', () => {
@@ -149,8 +148,7 @@ describe('Редактор доски', () => {
     expect(firstSquare()).toBe('a8');
 
     
-    const flip = await openFlip(user);
-    await user.click(flip);
+    await flipBoard(user);
 
     
     await waitFor(() => expect(firstSquare()).toBe('h1'));

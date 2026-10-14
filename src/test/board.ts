@@ -31,3 +31,10 @@ export function hasPiece(square: string): boolean {
 export function pieceCount(): number {
   return document.querySelectorAll('[data-square] [data-piece]').length;
 }
+
+
+export function boardActions(): HTMLElement {
+  const row = document.querySelector('[data-board-actions]');
+  if (!(row instanceof HTMLElement)) throw new Error('Ряд действий доски не найден');
+  return row;
+}

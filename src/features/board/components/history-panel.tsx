@@ -1,3 +1,4 @@
+import { BoardActionsRow } from './board-actions';
 import { type GameHistoryNavProps, GameHistoryNav } from './game-history';
 import { MoveList, type MoveListProps } from './move-list';
 
@@ -15,6 +16,7 @@ export function HistoryPanel({
     <>
       <MoveList {...list} />
       {nav ? <GameHistoryNav {...nav} /> : null}
+      <BoardActionsRow />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/prof
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/components/board-layout';
+import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
@@ -315,7 +316,13 @@ function SettingsBody() {
           onPieceDrop={input.makeDrop}
         />
       }
-      panel={panel}
+      panel={
+        
+        <>
+          {panel}
+          <BoardActionsRow />
+        </>
+      }
     />
   );
 }

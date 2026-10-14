@@ -4,6 +4,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { DRILL_COLOR_PARAM } from '@/api/drills';
 import { recordDrillAttempt } from '@/mocks/state/drills';
+import { boardActions } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
 import { nestedCards } from '@/test/nested-cards';
 import { ROUTES } from '@/routes';
@@ -714,5 +715,20 @@ describe('Дриллы: фильтр пула', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(STR.drills.empty)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.drills.filterWiden })).toBeInTheDocument();
+  });
+});
+
+describe('Дриллы: действия доски', () => {
+  it('ряд действий есть и у карточки, хотя панели ходов в ней нет', async () => {
+    
+    
+    await renderApp(drillRunHref('INTUITION', 'single'));
+    await waitForBoard();
+
+    
+    
+    const row = boardActions();
+    expect(within(row).getByRole('button', { name: STR.board.flipAction })).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: STR.board.sound })).toBeInTheDocument();
   });
 });

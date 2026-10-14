@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/components/board-layout';
+import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { EditorPanel } from '@/features/editor/components/editor-panel';
 import { KEYBOARD_HINT_ID } from '@/features/editor/constants';
@@ -91,18 +92,21 @@ function EditorBody({ header }: { header: ReactNode }) {
       }
       panel={
         
-        <EditorPanel
-          analysis={screen.analysis}
-          setup={screen.setup}
-          enPassantChoices={screen.enPassantChoices}
-          fenField={screen.fenField}
-          copiedNotice={screen.copiedNotice}
-          error={screen.error}
-          onCopyFen={screen.copyFen}
-          onCopyLink={screen.copyLink}
-          onStart={screen.toStart}
-          onClear={screen.toClear}
-        />
+        <>
+          <EditorPanel
+            analysis={screen.analysis}
+            setup={screen.setup}
+            enPassantChoices={screen.enPassantChoices}
+            fenField={screen.fenField}
+            copiedNotice={screen.copiedNotice}
+            error={screen.error}
+            onCopyFen={screen.copyFen}
+            onCopyLink={screen.copyLink}
+            onStart={screen.toStart}
+            onClear={screen.toClear}
+          />
+          <BoardActionsRow />
+        </>
       }
     />
   );

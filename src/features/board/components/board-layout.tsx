@@ -1,7 +1,6 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { BoardFlipButton } from './board-flip-button';
+import { BoardActionsProvider } from './board-actions';
 import { BoardResizeHandle } from './board-resize-handle';
-import { BoardSettingsMenu } from './board-settings-menu';
 import type { Side } from '@/features/board/utils/chess-utils';
 import { TurnHint } from './turn-hint';
 import type { BoardFlipState } from '@/features/board/hooks/use-board-flip';
@@ -91,56 +90,52 @@ export function BoardLayout({
   const cells = back ? LAYOUT_CELLS.rail : LAYOUT_CELLS.plain;
 
   return (
-    <div
-      data-play-layout=""
-      className={cn(
-        
-        
-        BOARD_GRID,
-        columnsFor(panelWidth, Boolean(back)),
-        className,
-      )}
-      data-play-panel-width={panelWidth}
-    >
-      {back ? (
-        <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
-          {back}
-        </div>
-      ) : null}
-      {header || turn || flip ? (
-        <div data-play-meta="" className={cells.side}>
+    
+    <BoardActionsProvider flip={flip}>
+      <div
+        data-play-layout=""
+        className={cn(
           
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 flex-1">{header}</div>
-            <div className="flex shrink-0 items-center gap-1">
-              
-              {flip ? <BoardFlipButton flipped={flip.flipped} onFlip={flip.flip} /> : null}
-              <BoardSettingsMenu flipped={flip?.flipped} onFlip={flip?.flip} />
-            </div>
+          
+          BOARD_GRID,
+          columnsFor(panelWidth, Boolean(back)),
+          className,
+        )}
+        data-play-panel-width={panelWidth}
+      >
+        {back ? (
+          <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
+            {back}
           </div>
-          {turn ? <TurnHint turn={turn} /> : null}
+        ) : null}
+        {header || turn ? (
+          <div data-play-meta="" className={cells.side}>
+            
+            <div className="min-w-0">{header}</div>
+            {turn ? <TurnHint turn={turn} /> : null}
+          </div>
+        ) : null}
+        <div data-play-board="" className={cells.board}>
+          
+          <div
+            ref={boxRef}
+            data-play-board-box=""
+            style={boardStyle}
+            className="relative w-full max-w-full"
+          >
+            {board}
+            <BoardResizeHandle
+              size={resize.size}
+              onPointerDown={resize.onPointerDown}
+              onKeyDown={resize.onKeyDown}
+              onDoubleClick={resize.onReset}
+            />
+          </div>
         </div>
-      ) : null}
-      <div data-play-board="" className={cells.board}>
-        
-        <div
-          ref={boxRef}
-          data-play-board-box=""
-          style={boardStyle}
-          className="relative w-full max-w-full"
-        >
-          {board}
-          <BoardResizeHandle
-            size={resize.size}
-            onPointerDown={resize.onPointerDown}
-            onKeyDown={resize.onKeyDown}
-            onDoubleClick={resize.onReset}
-          />
+        <div data-play-panel="" className={cells.panel}>
+          {panel}
         </div>
       </div>
-      <div data-play-panel="" className={cells.panel}>
-        {panel}
-      </div>
-    </div>
+    </BoardActionsProvider>
   );
 }
