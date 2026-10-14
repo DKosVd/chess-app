@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { DRILL_COLOR_PARAM } from '@/api/drills';
+import { DRILL_COLOR_PARAM, DRILL_PGN_PARAM } from '@/api/drills';
 import { recordDrillAttempt } from '@/mocks/state/drills';
 import { boardActions } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
@@ -567,6 +567,116 @@ describe('Дриллы: слой настройки', () => {
     
     expect(screen.getByRole('button', { name: STR.drills.start })).toBeInTheDocument();
     expect(window.location.search).toContain(DRILL_SETUP_PARAM);
+  });
+});
+
+describe('Дриллы: своя партия в «Ходе мастера»', () => {
+  
+  const GAME = `[Event "Своя партия"]
+[White "Алехин, Александр"]
+[Black "Капабланка, Хосе Рауль"]
+[Result "1-0"]
+[ECO "C90"]
+[WhiteElo "2600"]
+[BlackElo "2550"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 *`;
+
+  it('поле есть у «Хода мастера» и нет у вида, который тренирует позицию', async () => {
+    
+    await renderApp(drillSetupHref('INTUITION'));
+
+    
+    expect(await screen.findByRole('button', { name: STR.drills.start })).toBeInTheDocument();
+    expect(screen.queryByLabelText(STR.drills.customGame.label)).not.toBeInTheDocument();
+  });
+
+  it('со своей партией условия пула скрыты, сторона осталась, «любой» больше нет', async () => {
+    
+    await renderApp(drillSetupHref('GUESS'));
+
+    
+    expect(await screen.findByText(STR.drills.filterTitle)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.drills.colors.any })).toBeInTheDocument();
+
+    
+    fireEvent.change(screen.getByLabelText(STR.drills.customGame.label), {
+      target: { value: GAME },
+    });
+
+    
+    
+    expect(screen.queryByText(STR.drills.filterTitle)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(STR.drills.ecoLabel)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(STR.drills.playerLabel)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.drills.colors.any })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.drills.colors.w })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    
+    expect(screen.getByText(STR.drills.customGame.hintActive)).toBeInTheDocument();
+  });
+
+  it('текст не партии — отказ в слое: текст остаётся, прогон не стартует', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('GUESS'));
+    const field = await screen.findByLabelText(STR.drills.customGame.label);
+    fireEvent.change(field, { target: { value: 'это не партия' } });
+
+    
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+
+    
+    
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      STR.drills.customGame.errors.illegalMove,
+    );
+    expect(field).toHaveValue('это не партия');
+    expect(screen.getByRole('button', { name: STR.drills.start })).toBeInTheDocument();
+    expect(window.location.search).not.toContain(DRILL_PGN_PARAM);
+  });
+
+  it('партия без ходов за выбранную сторону — свой отказ, а не пустой прогон', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('GUESS'));
+    fireEvent.change(await screen.findByLabelText(STR.drills.customGame.label), {
+      target: { value: '1. e4 *' },
+    });
+
+    
+    await user.click(screen.getByRole('button', { name: STR.drills.colors.b }));
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      STR.drills.customGame.errors.noMoves,
+    );
+    expect(window.location.search).not.toContain(DRILL_PGN_PARAM);
+  });
+
+  it('старт уносит партию и сторону в адрес, а режим оставляет одним', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('GUESS'));
+    fireEvent.change(await screen.findByLabelText(STR.drills.customGame.label), {
+      target: { value: GAME },
+    });
+
+    
+    await user.click(screen.getByRole('button', { name: STR.drills.colors.b }));
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+
+    
+    
+    await waitFor(() => expect(window.location.search).toContain(DRILL_PGN_PARAM));
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get(DRILL_PGN_PARAM)).toBe(GAME);
+    expect(params.get(DRILL_COLOR_PARAM)).toBe('b');
+    expect(params.get(DRILL_MODE_QUERY_PARAM)).toBe('single');
   });
 });
 

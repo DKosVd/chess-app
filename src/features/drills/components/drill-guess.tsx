@@ -30,6 +30,7 @@ function DrillGuessBody({
   onNext,
   exit,
   header,
+  source = 'pool',
 }: {
   item: DrillItem;
   onNext: () => void;
@@ -37,16 +38,21 @@ function DrillGuessBody({
   exit: TaskExit;
   
   header?: ReactNode;
+  
+  source?: 'pool' | 'custom';
 }) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   const attempt = useDrillAttempt(item.kind);
+  const custom = source === 'custom';
 
   const handleFinish = useCallback(
     (counters: GuessCounters) => {
+      
+      if (custom) return;
       attempt.mutate({ id: item.id, body: counters });
     },
-    [attempt, item.id],
+    [attempt, custom, item.id],
   );
 
   const run = useGuessRun(item, handleFinish);
@@ -91,9 +97,10 @@ function DrillGuessBody({
 
   useEffect(() => {
     
-    if (!skipped || (!attempt.isSuccess && !attempt.isError)) return;
+    
+    if (custom || !skipped || (!attempt.isSuccess && !attempt.isError)) return;
     onNext();
-  }, [attempt.isError, attempt.isSuccess, onNext, skipped]);
+  }, [attempt.isError, attempt.isSuccess, custom, onNext, skipped]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -178,10 +185,14 @@ function DrillGuessBody({
               size="sm"
               className="self-start"
               
-              disabled={finished && attempt.isPending}
+              disabled={!custom && finished && attempt.isPending}
               onClick={finished ? onNext : run.finish}
             >
-              {finished ? STR.drills.guessNextGame : STR.drills.guessFinish}
+              {finished
+                ? custom
+                  ? STR.drills.guessRestart
+                  : STR.drills.guessNextGame
+                : STR.drills.guessFinish}
             </Button>
 
             {finished && !skipped ? (
@@ -195,7 +206,9 @@ function DrillGuessBody({
                 >
                   {STR.drills.guessFinished}
                 </p>
-                {attempt.isError ? (
+                {custom ? (
+                  <p className="text-sm text-ink-2">{STR.drills.guessCustomNote}</p>
+                ) : attempt.isError ? (
                   <>
                     <p role="alert" className="text-sm text-miss-text">
                       {STR.drills.attemptError}
@@ -237,11 +250,14 @@ export function DrillGuess({
   onNext,
   exit,
   header,
+  source,
 }: {
   item: DrillItem;
   onNext: () => void;
   exit: TaskExit;
   header?: ReactNode;
+  
+  source?: 'pool' | 'custom';
 }) {
-  return <DrillGuessBody item={item} onNext={onNext} exit={exit} header={header} />;
+  return <DrillGuessBody item={item} onNext={onNext} exit={exit} header={header} source={source} />;
 }

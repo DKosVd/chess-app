@@ -5,7 +5,9 @@ import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { DEMO_DRILLS, DEMO_GUESS_COMMENT } from '@/mocks/data/drills';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
+import { watchRequests } from '@/test/requests';
 import { STR } from '@/ui/strings';
+import { DRILL_PGN_PARAM } from '@/api/drills';
 import { GUESS_BEAT_MS, DRILL_MODE_QUERY_PARAM, drillRunHref } from '@/features/drills/constants';
 
 
@@ -497,5 +499,96 @@ describe('Дриллы: GUESS — ходы мастера', () => {
 
     
     expect(window.location.pathname).toBe(ROUTES.trainDrills);
+  });
+});
+
+describe('Дриллы: GUESS по своей партии', () => {
+  
+  const OWN_GAME = `[Event "Своя партия"]
+[White "Алехин, Александр"]
+[Black "Капабланка, Хосе Рауль"]
+[Result "1-0"]
+[ECO "C90"]
+[WhiteElo "2600"]
+[BlackElo "2550"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 *`;
+
+  
+  function ownRunHref(color: 'w' | 'b' = 'w'): string {
+    return `${ROUTES.trainMasterMoves}?${DRILL_MODE_QUERY_PARAM}=single&color=${color}&${DRILL_PGN_PARAM}=${encodeURIComponent(OWN_GAME)}`;
+  }
+
+  it('прогон идёт по своей партии и не запрашивает пул мастеров', async () => {
+    
+    const requests = watchRequests(['/drills/guess/next']);
+
+    
+    await renderApp(ownRunHref());
+    await guessReady();
+
+    
+    
+    expect(await screen.findByText(/Алехин, Александр/)).toBeInTheDocument();
+    expect(screen.getByText(/1 \/ 5/)).toBeInTheDocument();
+    expect(requests.seen).toEqual([]);
+    requests.stop();
+  });
+
+  it('за чёрных окно начинается со второго полухода: первый ход играет мастер', async () => {
+    
+    await renderApp(ownRunHref('b'));
+    await guessReady();
+
+    
+    
+    expect(screen.getByText(/1 \/ 5/)).toBeInTheDocument();
+    
+    expect(document.querySelector('[data-square="e4"] [data-piece]')).not.toBeNull();
+    expect(document.querySelector('[data-square="e2"] [data-piece]')).toBeNull();
+  });
+
+  it('неразобранная партия в ссылке — объяснение вместо доски и выход в настройку', async () => {
+    
+    await renderApp(
+      `${ROUTES.trainMasterMoves}?${DRILL_MODE_QUERY_PARAM}=single&${DRILL_PGN_PARAM}=${encodeURIComponent('не партия')}`,
+    );
+
+    
+    
+    expect(await screen.findByText(STR.drills.customGame.errors.illegalMove)).toBeInTheDocument();
+    expect(document.querySelector('[data-board]')).toBeNull();
+    expect(screen.getByRole('link', { name: STR.drills.setupTitle })).toHaveAttribute(
+      'href',
+      ROUTES.trainMasterMoves,
+    );
+  });
+
+  it('итог своей партии — локальный: отправки нет, а кнопка ведёт заново', async () => {
+    
+    const moves = movesOf(OWN_GAME, 'w');
+    const requests = watchRequests(['/drills/custom-pgn']);
+    await renderApp(ownRunHref());
+    await guessReady();
+
+    
+    vi.useFakeTimers();
+    await playMovesOnFakeTimers(moves.slice(0, -1));
+    vi.useRealTimers();
+    playMove(moves[moves.length - 1]);
+
+    
+    expect(await screen.findByText(STR.drills.guessFinished)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.guessRatingTitle)).toBeInTheDocument();
+
+    
+    
+    expect(screen.getByText(STR.drills.guessCustomNote)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.guessSubmitted)).not.toBeInTheDocument();
+    expect(requests.seen).toEqual([]);
+    requests.stop();
+
+    
+    expect(screen.getByRole('button', { name: STR.drills.guessRestart })).toBeInTheDocument();
   });
 });

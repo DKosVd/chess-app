@@ -9,6 +9,7 @@ import {
   parseDrillFilter,
   parseDrillKind,
   parseDrillMode,
+  parseDrillPgn,
 } from '@/features/drills/constants';
 import { DrillNotice } from '@/features/drills/components/drill-notice';
 import { DrillRunner } from '@/features/drills/components/drill-runner';
@@ -24,6 +25,8 @@ export function DrillRunPage() {
   const filter = useMemo(() => parseDrillFilter(search), [search]);
   const mode = useMemo(() => (kind ? parseDrillMode(kind, search) : 'single'), [kind, search]);
   
+  const pgn = useMemo(() => parseDrillPgn(search), [search]);
+  
   
   const [setupOpen, setSetupOpen] = useState(() => hasDrillSetup(search));
 
@@ -38,7 +41,7 @@ export function DrillRunPage() {
 
   
   const runHref = (nextMode: DrillMode = mode, nextFilter: DrillFilter = filter) =>
-    drillRunHref(kind, nextMode, nextFilter);
+    drillRunHref(kind, nextMode, nextFilter, undefined, pgn);
 
   return (
     <>
@@ -48,6 +51,7 @@ export function DrillRunPage() {
           kind={kind}
           mode={mode}
           filter={filter}
+          pgn={pgn}
           paused={setupOpen}
           onSetup={() => setSetupOpen(true)}
         />

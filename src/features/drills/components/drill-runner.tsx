@@ -15,10 +15,12 @@ import {
   drillRunHref,
 } from '@/features/drills/constants';
 import { DrillGuess } from './drill-guess';
+import { CustomGuessRun } from './custom-guess-run';
 import { DrillNotice } from './drill-notice';
 import { DrillSingle } from './drill-single-runner';
 import { DrillStorm } from './drill-storm-runner';
 import { useDrillRound } from '@/features/drills/hooks/use-drill-round';
+import { CUSTOM_DRILL_KIND } from '@/features/drills/utils/custom-game';
 import { drillNextQueryOptions } from '@/features/drills/api/queries';
 
 
@@ -209,6 +211,7 @@ export function DrillRunner({
   kind,
   mode,
   filter = {},
+  pgn = '',
   onSetup,
   paused = false,
 }: {
@@ -217,10 +220,31 @@ export function DrillRunner({
   
   filter?: DrillFilter;
   
+  pgn?: string;
+  
   onSetup?: () => void;
   
   paused?: boolean;
 }) {
+  
+  
+  if (kind === CUSTOM_DRILL_KIND && pgn) {
+    return (
+      <CustomGuessRun
+        pgn={pgn}
+        filter={filter}
+        header={
+          <DrillRunnerHeader
+            kind={kind}
+            filter={filter}
+            hub={drillHub(kind)}
+            withBack={false}
+            onSetup={onSetup}
+          />
+        }
+      />
+    );
+  }
   return (
     <DrillRunnerBody
       kind={kind}

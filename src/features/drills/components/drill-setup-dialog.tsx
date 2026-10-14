@@ -14,6 +14,8 @@ import {
   stormTimeLimitSeconds,
 } from '@/features/drills/constants';
 import type { DrillSettingId } from '@/features/drills/utils/drill-settings';
+import { CUSTOM_DRILL_KIND } from '@/features/drills/utils/custom-game';
+import { CustomGameField } from './custom-game-field';
 import { EcoFilter } from './eco-filter';
 import { PlayerFilter } from './player-filter';
 import { useDrillSetup } from '@/features/drills/hooks/use-drill-setup';
@@ -92,7 +94,7 @@ function DrillSetupBody({
   kind: DrillKind;
   onStart: (href: string) => void;
   
-  hrefFor: (mode: DrillMode, filter: DrillFilter) => string;
+  hrefFor: (mode: DrillMode, filter: DrillFilter, pgn?: string) => string;
 }) {
   const {
     mode,
@@ -109,11 +111,28 @@ function DrillSetupBody({
     filter,
     hasFilter,
     clearFilter,
+    pgn,
+    setPgn,
+    pgnError,
+    custom,
+    side,
+    validatePgn,
   } = useDrillSetup(kind);
 
   
   
-  const start = () => onStart(hrefFor(mode, filter));
+  const start = () => {
+    
+    
+    if (!validatePgn()) return;
+    onStart(
+      custom
+        ? 
+          
+          hrefFor('single', { color: side }, pgn.trim())
+        : hrefFor(mode, filter),
+    );
+  };
 
   
   const clearAll = () => clearFilter();
@@ -134,30 +153,41 @@ function DrillSetupBody({
           start();
         }}
       >
-        <p className="text-sm font-medium text-ink">{STR.drills.filterTitle}</p>
-
+        {custom ? null : <p className="text-sm font-medium text-ink">{STR.drills.filterTitle}</p>}
         
         <div className="flex flex-col gap-2.5">
           <p className="text-sm font-medium text-ink">{STR.drills.colorLabel}</p>
           <div role="group" aria-label={STR.drills.colorLabel} className="flex flex-wrap gap-2">
-            {COLOR_CHOICES.map((value) => (
-              <ChoiceButton
-                key={value ?? 'any'}
-                pressed={color === value}
-                onClick={() => setColor(value)}
-              >
-                {value ? STR.drills.colors[value] : STR.drills.colors.any}
-              </ChoiceButton>
-            ))}
+            {(custom ? COLOR_CHOICES.filter((value) => value !== undefined) : COLOR_CHOICES).map(
+              (value) => (
+                <ChoiceButton
+                  key={value ?? 'any'}
+                  pressed={(custom ? side : color) === value}
+                  onClick={() => setColor(value)}
+                >
+                  {value ? STR.drills.colors[value] : STR.drills.colors.any}
+                </ChoiceButton>
+              ),
+            )}
           </div>
         </div>
 
-        <EcoFilter value={eco} onChange={setEco} />
-
-        <PlayerFilter value={playerDraft} onChange={setPlayerDraft} onChoose={setPlayer} />
+        
+        {kind === CUSTOM_DRILL_KIND ? (
+          <CustomGameField value={pgn} error={pgnError} active={custom} onChange={setPgn} />
+        ) : null}
 
         
-        {hasFilter ? (
+        {custom ? null : (
+          <>
+            <EcoFilter value={eco} onChange={setEco} />
+
+            <PlayerFilter value={playerDraft} onChange={setPlayerDraft} onChoose={setPlayer} />
+          </>
+        )}
+
+        
+        {hasFilter && !custom ? (
           <div className="flex flex-wrap items-center gap-2">
             {filter.color ? <FilterChip text={STR.drills.colorWords[filter.color]} /> : null}
             {filter.q ? <FilterChip text={filter.q} /> : null}
@@ -178,7 +208,7 @@ function DrillSetupBody({
       </form>
 
       
-      {showModes ? (
+      {showModes && !custom ? (
         <div className="flex flex-col gap-2.5">
           <p className="text-sm font-medium text-ink">{STR.drills.modeLabel}</p>
           <div role="group" aria-label={STR.drills.modeLabel} className="flex flex-wrap gap-2">
@@ -196,7 +226,7 @@ function DrillSetupBody({
       ) : null}
 
       
-      {settings.specs.length > 0 ? (
+      {settings.specs.length > 0 && !custom ? (
         <div className="flex flex-col gap-4">
           <p className="text-sm font-medium text-ink">{STR.drills.settingsTitle}</p>
           {settings.specs.map((spec) => {
@@ -250,10 +280,12 @@ export function DrillSetupDialog({
   
   onStart: (href: string) => void;
   
-  hrefFor?: (mode: DrillMode, filter: DrillFilter) => string;
+  hrefFor?: (mode: DrillMode, filter: DrillFilter, pgn?: string) => string;
 }) {
   const buildHref =
-    hrefFor ?? ((mode: DrillMode, filter: DrillFilter) => drillRunHref(kind, mode, filter));
+    hrefFor ??
+    ((mode: DrillMode, filter: DrillFilter, pgn?: string) =>
+      drillRunHref(kind, mode, filter, undefined, pgn));
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       

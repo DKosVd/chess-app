@@ -31,6 +31,9 @@ export const DRILL_PLAYER_PARAM = 'player';
 export const DRILL_COLOR_PARAM = 'color';
 
 
+export const DRILL_PGN_PARAM = 'pgn';
+
+
 export const DRILL_PLAYER_MIN_QUERY = 2;
 
 

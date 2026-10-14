@@ -1,6 +1,7 @@
 import {
   DRILL_COLOR_PARAM,
   DRILL_ECO_PARAM,
+  DRILL_PGN_PARAM,
   DRILL_PLAYER_PARAM,
   DRILL_QUERY_PARAM,
   STORM_DRILL_KINDS,
@@ -322,6 +323,8 @@ export function drillRunHref(
   filter: DrillFilter = {},
   
   base: string = ROUTES.drillRun,
+  
+  pgn?: string,
 ): string {
   const params = new URLSearchParams({ [DRILL_MODE_QUERY_PARAM]: mode });
   
@@ -335,7 +338,15 @@ export function drillRunHref(
   if (eco) params.set(DRILL_ECO_PARAM, eco);
   const player = normalizeDrillPlayer(filter.player);
   if (player) params.set(DRILL_PLAYER_PARAM, player);
+  
+  const game = pgn?.trim();
+  if (game) params.set(DRILL_PGN_PARAM, game);
   return `${base.replace(':kind', drillKindPath(kind))}?${params.toString()}`;
+}
+
+
+export function parseDrillPgn(search: string): string {
+  return (new URLSearchParams(search).get(DRILL_PGN_PARAM) ?? '').trim();
 }
 
 
@@ -349,8 +360,10 @@ export function drillHub(kind: DrillKind): { href: string; label: string } {
 export function masterMovesHref(
   filter: DrillFilter = {},
   mode: DrillMode = DEFAULT_DRILL_MODE,
+  
+  pgn?: string,
 ): string {
-  return drillRunHref(GUESS_DRILL_KIND, mode, filter, ROUTES.trainMasterMoves);
+  return drillRunHref(GUESS_DRILL_KIND, mode, filter, ROUTES.trainMasterMoves, pgn);
 }
 
 
