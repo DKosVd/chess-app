@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, delay, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/routes';
@@ -334,8 +335,33 @@ describe('Челлендж: прохождение', () => {
     
     expect(await screen.findByRole('button', { name: STR.challenge.start })).toBeInTheDocument();
     expect(screen.getByText(challengeRules())).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(submits).toHaveLength(0);
+  });
+
+  it('вход в челлендж: доска и панель стоят, информация о режиме — в слое', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+
+    
+    
+    const dialog = await screen.findByRole('dialog');
+    expect(document.querySelector('[data-board]')).not.toBeNull();
+    expect(document.querySelector('[data-play-panel]')).not.toBeNull();
+
+    
+    expect(within(dialog).getByText(challengeRules())).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('list', { name: STR.challenge.leaderboardTitle }),
+    ).toBeInTheDocument();
+
+    
+    await user.click(within(dialog).getByRole('button', { name: STR.common.close }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-board]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: STR.challenge.introOpen })).toBeInTheDocument();
   });
 
   it('засчитывает любой мат, даже если его нет в линии решения (правило Lichess)', async () => {
@@ -407,8 +433,8 @@ describe('Челлендж: интро', () => {
 
     
     
-    const date = await screen.findByText(longDate(todayIsoDate(), STR.date.months));
-    expect(date).toBeInTheDocument();
+    const dates = await screen.findAllByText(longDate(todayIsoDate(), STR.date.months));
+    expect(dates.length).toBeGreaterThan(0);
   });
 
   it('лидерборд объясняет зачёт места и расшифровывает строку словами', async () => {

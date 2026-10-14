@@ -1,11 +1,13 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { ArrowRight, Trophy } from 'lucide-react';
+import { ArrowRight, Trophy, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Figure } from '@/components/ui/figure';
 import { MINE_ROW } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
 import { AreaLoader } from '@/components/ui/loader';
+import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { HistoryPanel } from '@/features/board/components/history-panel';
@@ -44,6 +46,7 @@ import { TaskBack } from '@/features/task-actions/components/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
 import type { LeaderboardEntry, LichessPuzzleCard } from '@/api/challenge';
 import { cn } from '@/lib/cn';
+import { START_FEN } from '@/lib/board-setup';
 import { formatTime } from '@/lib/format-time';
 import { longDate } from '@/lib/format-date';
 import { pluralForm } from '@/lib/plural';
@@ -82,11 +85,26 @@ function LeaderboardCard({ children }: { children: ReactNode }) {
 }
 
 
+function LeaderboardShell({ plain, children }: { plain?: boolean; children: ReactNode }) {
+  if (!plain) return <LeaderboardCard>{children}</LeaderboardCard>;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-[15px] leading-tight font-semibold text-ink">
+        {STR.challenge.leaderboardTitle}
+      </p>
+      {children}
+    </div>
+  );
+}
+
+
 function LeaderboardPanel({
   entries,
   error,
   myUserId,
   onRetry,
+  plain,
 }: {
   entries: LeaderboardEntry[] | undefined;
   
@@ -94,38 +112,40 @@ function LeaderboardPanel({
   myUserId: string | undefined;
   
   onRetry: () => void;
+  
+  plain?: boolean;
 }) {
   if (error) {
     return (
-      <LeaderboardCard>
+      <LeaderboardShell plain={plain}>
         <p role="alert" className="text-sm text-miss-text">
           {STR.challenge.leaderboardError}
         </p>
         <Button type="button" variant="outline" size="sm" onClick={onRetry} className="self-start">
           {STR.common.retry}
         </Button>
-      </LeaderboardCard>
+      </LeaderboardShell>
     );
   }
 
   if (entries === undefined) {
     return (
-      <LeaderboardCard>
+      <LeaderboardShell plain={plain}>
         <LoadingArea />
-      </LeaderboardCard>
+      </LeaderboardShell>
     );
   }
 
   if (entries.length === 0) {
     return (
-      <LeaderboardCard>
+      <LeaderboardShell plain={plain}>
         <p className="text-sm text-ink-2">{STR.challenge.noResults}</p>
-      </LeaderboardCard>
+      </LeaderboardShell>
     );
   }
 
   return (
-    <LeaderboardCard>
+    <LeaderboardShell plain={plain}>
       
       <p className="text-[13px] text-ink-2">{STR.challenge.leaderboardHint}</p>
       <ol aria-label={STR.challenge.leaderboardTitle} className="flex flex-col gap-1.5">
@@ -169,12 +189,49 @@ function LeaderboardPanel({
           );
         })}
       </ol>
-    </LeaderboardCard>
+    </LeaderboardShell>
   );
 }
 
 
-function ReadyPanel({
+function ReadyScene({ date, onShowIntro }: { date?: string; onShowIntro: () => void }) {
+  
+  const flip = useBoardFlip();
+
+  return (
+    <BoardLayout
+      header={<ChallengeHeader date={date} compact />}
+      
+      turn={null}
+      flip={flip}
+      board={
+        <InteractiveBoard
+          fen={START_FEN}
+          orientation={flip.flipped ? 'black' : 'white'}
+          
+          showNotation
+        />
+      }
+      panel={
+        <>
+          <p className="text-sm text-ink-2">{STR.challenge.introHint}</p>
+          <div className="flex flex-col items-start">
+            <Button type="button" variant="outline" onClick={onShowIntro}>
+              {STR.challenge.introOpen}
+            </Button>
+          </div>
+          <BoardActionsRow />
+        </>
+      }
+    />
+  );
+}
+
+
+function ChallengeIntroDialog({
+  open,
+  onOpenChange,
+  date,
   count,
   timeLimit,
   onStart,
@@ -183,6 +240,9 @@ function ReadyPanel({
   onRetryLeaderboard,
   myUserId,
 }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  date?: string;
   count: number;
   timeLimit: number;
   onStart: () => void;
@@ -192,18 +252,52 @@ function ReadyPanel({
   myUserId: string | undefined;
 }) {
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <Dialog open={open} onOpenChange={onOpenChange}>
       
-      <Card className="w-full">
+      <DialogContent
+        layer="viewport"
+        overlay="attention"
+        className="relative max-h-[85dvh] w-full max-w-xl items-stretch gap-0 overflow-y-auto p-5 sm:p-6"
+      >
         
-        <CardContent className="flex flex-col gap-6 pt-5">
+        <DialogClose>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={STR.common.close}
+            className="absolute top-2 right-2"
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </DialogClose>
+
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1.5 pr-12">
+            
+            <DialogTitle className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+              {STR.challenge.title}
+            </DialogTitle>
+            {date ? (
+              <p className="text-[13px] text-ink-3">{longDate(date, STR.date.months)}</p>
+            ) : null}
+          </div>
+
           <div className="flex flex-wrap items-baseline gap-x-10 gap-y-4">
             <Figure value={count} label={pluralForm(count, STR.challenge.puzzleCount)} size="lg" />
             <Figure value={formatTime(timeLimit)} label={STR.challenge.limit} size="lg" />
           </div>
+
           
           <p className="max-w-[68ch] text-sm text-ink-2">{challengeRules()}</p>
-          
+
+          <LeaderboardPanel
+            plain
+            entries={leaderboard}
+            error={leaderboardError}
+            myUserId={myUserId}
+            onRetry={onRetryLeaderboard}
+          />
+
           <div className="flex flex-col items-start gap-1.5">
             
             <p className="text-[13px] text-ink-2">{STR.challenge.startPrice}</p>
@@ -212,15 +306,9 @@ function ReadyPanel({
               <ArrowRight aria-hidden="true" />
             </Button>
           </div>
-        </CardContent>
-      </Card>
-      <LeaderboardPanel
-        entries={leaderboard}
-        error={leaderboardError}
-        myUserId={myUserId}
-        onRetry={onRetryLeaderboard}
-      />
-    </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -766,6 +854,13 @@ function ChallengeFlow() {
   const challenge = useChallenge(userId);
   const leaderboard = useLeaderboard(userId, challenge.setData?.date);
   const phaseRef = useChallengeFocus<HTMLDivElement>(challenge.phase);
+  
+  const [introOpen, setIntroOpen] = useState(true);
+
+  
+  useEffect(() => {
+    if (challenge.phase === 'ready') setIntroOpen(true);
+  }, [challenge.phase]);
 
   
   
@@ -829,18 +924,28 @@ function ChallengeFlow() {
       );
     }
     return (
-      <div className="flex flex-col gap-6">
-        <ChallengeHeader date={challenge.setData?.date} />
-        <ReadyPanel
+      <>
+        
+        <div inert={introOpen || undefined}>
+          <ReadyScene date={challenge.setData?.date} onShowIntro={() => setIntroOpen(true)} />
+        </div>
+        <ChallengeIntroDialog
+          open={introOpen}
+          onOpenChange={setIntroOpen}
+          date={challenge.setData?.date}
           count={challenge.total}
           timeLimit={challenge.timeLimit}
-          onStart={challenge.start}
           leaderboard={leaderboard.data}
           leaderboardError={leaderboard.isError}
           onRetryLeaderboard={leaderboard.refetch}
           myUserId={userId}
+          onStart={() => {
+            
+            setIntroOpen(false);
+            challenge.start();
+          }}
         />
-      </div>
+      </>
     );
   }
 
