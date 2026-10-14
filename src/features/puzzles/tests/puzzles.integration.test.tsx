@@ -7,7 +7,6 @@ import { clickSquare, hasPiece, pieceCount, playMove, playMoveAndWait } from '@/
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
-import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 import { completePuzzle, puzzleCatalog } from '@/mocks/state/puzzles';
 import { formatRatingDelta, puzzleRunHref } from '@/features/puzzles/constants';
@@ -358,7 +357,10 @@ describe('Пазлы: страница прогона', () => {
     clickSquare('g8');
 
     
-    await expectEmptyMoveList();
+    
+    
+    expect(screen.getByRole('button', { name: STR.gameHistory.prevMove })).toBeDisabled();
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).toBeNull();
     expect(hasPiece('h8')).toBe(true);
 
     
@@ -621,9 +623,8 @@ describe('Пазлы: страница прогона', () => {
     expect(screen.queryByText(STR.board.turnBlack)).not.toBeInTheDocument();
 
     
-    for (const san of ['c5', 'Kb6', 'c4', 'Kc5', 'c3']) {
-      expect(await screen.findByRole('button', { name: san })).toBeInTheDocument();
-    }
+    
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).toBeNull();
 
     
     await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
@@ -635,11 +636,14 @@ describe('Пазлы: страница прогона', () => {
     expect(hasPiece('c6')).toBe(true);
 
     
-    await user.click(screen.getByRole('button', { name: 'Kb6' }));
+    for (let step = 0; step < 8; step += 1) {
+      const forward = screen.getByRole('button', { name: STR.gameHistory.nextMove });
+      if (forward.hasAttribute('disabled')) break;
+      await user.click(forward);
+    }
 
     
-    await waitFor(() => expect(hasPiece('b6')).toBe(true));
-    expect(hasPiece('c5')).toBe(true);
+    await waitFor(() => expect(hasPiece('c3')).toBe(true));
 
     
     await user.click(screen.getByRole('button', { name: STR.gameHistory.toEnd }));

@@ -317,7 +317,7 @@ describe('Тема дня: прогон нерешённых', () => {
 
     
     await screen.findByText(STR.session.revealedText);
-    expect(document.querySelector('[data-play-panel] [role="list"]')).toBeNull();
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).toBeNull();
     expect(document.querySelector('[data-move-note]')).toBeNull();
 
     
@@ -333,7 +333,7 @@ describe('Тема дня: прогон нерешённых', () => {
     await waitFor(() => expect(described()).not.toBe(atEnd));
 
     
-    expect(document.querySelector('[data-play-panel] [role="list"]')).toBeNull();
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).toBeNull();
   });
 
   it('«Начать» идёт по задачам подряд: попытка уходит, статус обновляется', async () => {

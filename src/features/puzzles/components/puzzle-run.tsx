@@ -292,6 +292,8 @@ export function PuzzleRun({
         wrongNotice={STR.puzzles.errorNotice}
         
         verdictInPanel
+        
+        moves="nav"
         header={<PuzzleRunHeader card={card} ratings={ratings} />}
         exit={exit}
         
