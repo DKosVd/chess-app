@@ -301,7 +301,7 @@ function TrainingRoomStrip() {
       <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-ink">
         {STR.home.moreTraining}
       </h2>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {links.map((link) => {
           const Icon = link.icon;
           

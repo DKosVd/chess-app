@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { DEMO_DRILLS, DEMO_GUESS_COMMENT } from '@/mocks/data/drills';
+import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { GUESS_BEAT_MS, drillRunHref } from '@/features/drills/constants';
@@ -320,6 +321,18 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(
       document.querySelector('[data-square="d5"] div[style*="radial-gradient"]'),
     ).not.toBeNull();
+  });
+
+  it('«Ход мастера» — свой раздел: партия и доска сразу, без витрины и слоя', async () => {
+    
+    await renderApp(ROUTES.trainMasterMoves);
+
+    
+    expect(await screen.findByText(STR.drills.guessHint)).toBeInTheDocument();
+    expect(document.querySelector('[data-board]')).not.toBeNull();
+
+    
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('после доигранной партии кнопка ведёт к следующей, а не запирает в итоге', async () => {

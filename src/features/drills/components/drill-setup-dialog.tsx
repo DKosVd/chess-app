@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import type { DrillColor, DrillKind } from '@/api/drills';
+import type { DrillColor, DrillFilter, DrillKind, DrillMode } from '@/api/drills';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import {
@@ -84,7 +84,16 @@ function ChoiceButton({
 }
 
 
-function DrillSetupBody({ kind, onStart }: { kind: DrillKind; onStart: (href: string) => void }) {
+function DrillSetupBody({
+  kind,
+  onStart,
+  hrefFor,
+}: {
+  kind: DrillKind;
+  onStart: (href: string) => void;
+  
+  hrefFor: (mode: DrillMode, filter: DrillFilter) => string;
+}) {
   const {
     mode,
     setMode,
@@ -104,7 +113,7 @@ function DrillSetupBody({ kind, onStart }: { kind: DrillKind; onStart: (href: st
 
   
   
-  const start = () => onStart(drillRunHref(kind, mode, filter));
+  const start = () => onStart(hrefFor(mode, filter));
 
   
   const clearAll = () => clearFilter();
@@ -239,13 +248,18 @@ export function DrillSetupDialog({
   open,
   onOpenChange,
   onStart,
+  hrefFor,
 }: {
   kind: DrillKind;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   
   onStart: (href: string) => void;
+  
+  hrefFor?: (mode: DrillMode, filter: DrillFilter) => string;
 }) {
+  const buildHref =
+    hrefFor ?? ((mode: DrillMode, filter: DrillFilter) => drillRunHref(kind, mode, filter));
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       
@@ -270,7 +284,7 @@ export function DrillSetupDialog({
           <div className="pr-12">
             <DrillKindHeader kind={kind} />
           </div>
-          <DrillSetupBody kind={kind} onStart={onStart} />
+          <DrillSetupBody kind={kind} onStart={onStart} hrefFor={buildHref} />
         </div>
       </DialogContent>
     </Dialog>

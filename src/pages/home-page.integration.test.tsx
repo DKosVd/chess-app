@@ -347,7 +347,7 @@ describe('Главная: план дня', () => {
 });
 
 describe('Главная: игры тренинг-рума', () => {
-  it('даёт быстрый вход в практику, пазлы и челлендж — из меню, а не вторым списком', async () => {
+  it('даёт быстрый вход в подразделы тренинг-рума — из меню, а не вторым списком', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
 
@@ -360,17 +360,19 @@ describe('Главная: игры тренинг-рума', () => {
       'href',
       ROUTES.catalog,
     );
-    expect(
-      within(block).getByRole('link', { name: new RegExp(STR.nav.trainDrills) }),
-    ).toHaveAttribute('href', ROUTES.trainDrills);
-    expect(
-      within(block).getByRole('link', { name: new RegExp(STR.nav.trainPuzzles) }),
-    ).toHaveAttribute('href', ROUTES.trainPuzzles);
-    expect(
-      within(block).getByRole('link', { name: new RegExp(STR.nav.challenge) }),
-    ).toHaveAttribute('href', ROUTES.challenge);
+    for (const [label, href] of [
+      [STR.nav.trainDrills, ROUTES.trainDrills],
+      [STR.nav.trainMasterMoves, ROUTES.trainMasterMoves],
+      [STR.nav.trainPuzzles, ROUTES.trainPuzzles],
+      [STR.nav.challenge, ROUTES.challenge],
+    ] as const) {
+      expect(within(block).getByRole('link', { name: new RegExp(label) })).toHaveAttribute(
+        'href',
+        href,
+      );
+    }
     
-    expect(block.querySelectorAll('a')).toHaveLength(4);
+    expect(block.querySelectorAll('a')).toHaveLength(5);
   });
 });
 

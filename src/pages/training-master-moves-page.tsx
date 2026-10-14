@@ -1,0 +1,52 @@
+import { useMemo, useState } from 'react';
+import { useLocation, useSearch } from 'wouter';
+import {
+  GUESS_DRILL_KIND,
+  hasDrillSetup,
+  masterMovesHref,
+  parseDrillFilter,
+  parseDrillMode,
+} from '@/features/drills/constants';
+import { DrillRunner } from '@/features/drills/components/drill-runner';
+import { DrillSetupDialog } from '@/features/drills/components/drill-setup-dialog';
+
+
+export function TrainingMasterMovesPage() {
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  
+  const filter = useMemo(() => parseDrillFilter(search), [search]);
+  
+  const mode = useMemo(() => parseDrillMode(GUESS_DRILL_KIND, search), [search]);
+  
+  const [setupOpen, setSetupOpen] = useState(() => hasDrillSetup(search));
+
+  return (
+    <>
+      
+      <div inert={setupOpen || undefined}>
+        <DrillRunner
+          kind={GUESS_DRILL_KIND}
+          mode={mode}
+          filter={filter}
+          paused={setupOpen}
+          onSetup={() => setSetupOpen(true)}
+        />
+      </div>
+      <DrillSetupDialog
+        kind={GUESS_DRILL_KIND}
+        open={setupOpen}
+        hrefFor={(nextMode, nextFilter) => masterMovesHref(nextFilter, nextMode)}
+        onOpenChange={(open) => {
+          setSetupOpen(open);
+          
+          if (!open) navigate(masterMovesHref(filter, mode), { replace: true });
+        }}
+        onStart={(href) => {
+          setSetupOpen(false);
+          navigate(href, { replace: true });
+        }}
+      />
+    </>
+  );
+}

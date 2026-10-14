@@ -51,9 +51,19 @@ describe('Доступ по тирам: навигация', () => {
     expect(menuLinkCount(STR.nav.trainDrills)).toBe(0);
     await userEvent.click(group);
     expect(group).toHaveAttribute('aria-expanded', 'true');
-    for (const child of [STR.nav.trainDrills, STR.nav.trainPuzzles, STR.nav.challenge]) {
+    for (const child of [
+      STR.nav.trainDrills,
+      STR.nav.trainMasterMoves,
+      STR.nav.trainPuzzles,
+      STR.nav.challenge,
+    ]) {
       expect(linkCount(child)).toBeGreaterThan(0);
     }
+    
+    const masterMoves = within(screen.getByRole('complementary')).getByRole('link', {
+      name: STR.nav.trainMasterMoves,
+    });
+    expect(masterMoves).toHaveAttribute('href', ROUTES.trainMasterMoves);
     
     const challenge = within(screen.getByRole('complementary')).getByRole('link', {
       name: STR.nav.challenge,

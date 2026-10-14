@@ -8,6 +8,7 @@ import { ROUTES } from '@/routes';
 import {
   Activity,
   ClipboardCheck,
+  Crown,
   Dumbbell,
   Grid3x3,
   Home,
@@ -62,6 +63,11 @@ const TrainingRoomPage = lazy(() =>
 );
 const TrainingDrillsPage = lazy(() =>
   import('@/pages/training-drills-page').then((m) => ({ default: m.TrainingDrillsPage })),
+);
+const TrainingMasterMovesPage = lazy(() =>
+  import('@/pages/training-master-moves-page').then((m) => ({
+    default: m.TrainingMasterMovesPage,
+  })),
 );
 const TrainingPuzzlesPage = lazy(() =>
   import('@/pages/training-puzzles-page').then((m) => ({ default: m.TrainingPuzzlesPage })),
@@ -177,6 +183,13 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
           feature: 'drills',
         },
         {
+          id: 'trainMasterMoves',
+          href: ROUTES.trainMasterMoves,
+          label: STR.nav.trainMasterMoves,
+          icon: Crown,
+          feature: 'drills',
+        },
+        {
           id: 'trainPuzzles',
           href: ROUTES.trainPuzzles,
           label: STR.nav.trainPuzzles,
@@ -199,6 +212,15 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'drills',
     title: STR.nav.trainDrills,
+  },
+  
+  {
+    path: ROUTES.trainMasterMoves,
+    Component: TrainingMasterMovesPage,
+    layout: 'auth',
+    feature: 'drills',
+    chrome: 'board',
+    title: STR.nav.trainMasterMoves,
   },
   {
     path: ROUTES.trainPuzzles,

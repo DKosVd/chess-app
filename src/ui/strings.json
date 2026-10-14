@@ -6,6 +6,7 @@
     "home": "Главная",
     "trainingRoom": "Тренинг-рум",
     "trainDrills": "Практика",
+    "trainMasterMoves": "Ход мастера",
     "trainPuzzles": "Пазлы",
     "analysis": "Анализ",
     "gameReview": "Оценка игры",
@@ -158,6 +159,7 @@
     "catalogText": "Курсы, идеи и мастер-партии",
     "trainingHints": {
       "trainDrills": "Тактика и оценка позиции",
+      "trainMasterMoves": "Ходы из партий мастеров",
       "trainPuzzles": "Задачи по твоему рейтингу",
       "trainChallenge": "Сет дня на время"
     },
@@ -261,7 +263,7 @@
     "kindAll": "Все виды",
     "kinds": {
       "EVAL": "Оценка",
-      "GUESS": "Ходы мастера",
+      "GUESS": "Ход мастера",
       "QUIET": "Тихий ход",
       "INTUITION": "Интуиция",
       "DAILY": "План дня",
@@ -324,7 +326,7 @@
       "INTUITION": "Интуиция",
       "QUIET": "Тихий ход",
       "EVAL": "Оценка",
-      "GUESS": "Ходы мастера"
+      "GUESS": "Ход мастера"
     },
     "kindHints": {
       "INTUITION": "Найди лучший ход с одного взгляда.",

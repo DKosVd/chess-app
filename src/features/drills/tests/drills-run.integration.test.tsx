@@ -17,7 +17,7 @@ import {
   drillRunHref,
   DRILL_MODE_QUERY_PARAM,
   DRILL_SETUP_PARAM,
-  IMPLEMENTED_DRILL_KINDS,
+  HUB_DRILL_KINDS,
 } from '@/features/drills/constants';
 
 
@@ -325,17 +325,23 @@ describe('Дриллы: спринт', () => {
 });
 
 describe('Дриллы: хаб', () => {
-  it('показывает четыре вида карточками и открывает прогон по ссылке', async () => {
+  it('показывает виды витрины карточками и открывает прогон по ссылке', async () => {
     
     await renderApp(ROUTES.trainDrills);
 
     
     expect(await screen.findByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
-    expect(screen.getByText(STR.drills.kinds.GUESS)).toBeInTheDocument();
 
     
     
-    for (const kind of IMPLEMENTED_DRILL_KINDS) {
+    
+    const grid = screen.getByText(STR.drills.kinds.INTUITION).closest('ul');
+    expect(grid?.querySelectorAll('a')).toHaveLength(HUB_DRILL_KINDS.length);
+    expect(grid?.textContent).not.toContain(STR.drills.kinds.GUESS);
+
+    
+    
+    for (const kind of HUB_DRILL_KINDS) {
       const card = screen.getAllByRole('link', { name: STR.drills.kinds[kind] })[0];
       expect(card).toHaveAttribute('href', drillSetupHref(kind));
       expect(card).toHaveTextContent(STR.drills.kindHints[kind]);
@@ -358,26 +364,23 @@ describe('Дриллы: хаб', () => {
     expect(quiet).toHaveTextContent(STR.drills.noAttempts);
   });
 
-  it('вид узнаётся иконкой, а редакционный отмечен бейджем', async () => {
+  it('вид узнаётся иконкой', async () => {
     
     await renderApp(ROUTES.trainDrills);
-    await screen.findByText(STR.drills.kinds.GUESS);
+    await screen.findByText(STR.drills.kinds.INTUITION);
 
     
-    for (const kind of IMPLEMENTED_DRILL_KINDS) {
+    for (const kind of HUB_DRILL_KINDS) {
       const card = screen.getAllByRole('link', { name: STR.drills.kinds[kind] })[0];
       expect(card.querySelector('svg')).not.toBeNull();
     }
 
     
     
-    const guess = screen.getAllByRole('link', { name: STR.drills.kinds.GUESS })[0];
-    const quiet = screen.getAllByRole('link', { name: STR.drills.kinds.QUIET })[0];
-    expect(guess).toHaveTextContent(STR.drills.editorialBadge);
-    expect(quiet).not.toHaveTextContent(STR.drills.editorialBadge);
+    expect(screen.queryByText(STR.drills.editorialBadge)).not.toBeInTheDocument();
   });
 
-  it('витрина держится компактной ширины: четыре вида не растягиваются на экран', async () => {
+  it('витрина держится компактной ширины: виды не растягиваются на экран', async () => {
     
     await renderApp(ROUTES.trainDrills);
     await screen.findByText(STR.drills.kinds.INTUITION);

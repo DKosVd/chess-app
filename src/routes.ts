@@ -7,6 +7,8 @@ export const ROUTES = {
   trainingRoom: '/training-room',
   
   trainDrills: '/training-room/drills',
+  
+  trainMasterMoves: '/training-room/master-moves',
   trainPuzzles: '/training-room/puzzles',
   
   challenge: '/training-room/challenge',

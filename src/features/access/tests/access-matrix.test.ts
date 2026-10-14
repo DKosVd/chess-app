@@ -33,8 +33,11 @@ describe('Доступ: матрица тир × раздел', () => {
     const children = navItemsOf(APP_ROUTES).find((item) => item.id === 'training')?.children;
 
     
+    
+    
     expect(children?.map((child) => child.id)).toEqual([
       'trainDrills',
+      'trainMasterMoves',
       'trainPuzzles',
       'trainChallenge',
     ]);

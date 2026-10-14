@@ -52,6 +52,7 @@ export type AppNavId =
   | 'home'
   | 'training'
   | 'trainDrills'
+  | 'trainMasterMoves'
   | 'trainPuzzles'
   | 'trainChallenge'
   | 'analysis'

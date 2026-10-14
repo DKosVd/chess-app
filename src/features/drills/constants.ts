@@ -21,6 +21,9 @@ import { Crown, Eye, Feather, Gauge, type LucideIcon } from 'lucide-react';
 export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL', 'GUESS'];
 
 
+export const HUB_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL'];
+
+
 export const DRILL_KIND_ICONS: Record<DrillKind, LucideIcon> = {
   INTUITION: Eye,
   QUIET: Feather,
@@ -310,7 +313,13 @@ export function hasDrillSetup(search: string): boolean {
 }
 
 
-export function drillRunHref(kind: DrillKind, mode: DrillMode, filter: DrillFilter = {}): string {
+export function drillRunHref(
+  kind: DrillKind,
+  mode: DrillMode,
+  filter: DrillFilter = {},
+  
+  base: string = ROUTES.drillRun,
+): string {
   const params = new URLSearchParams({ [DRILL_MODE_QUERY_PARAM]: mode });
   
   const color = normalizeDrillColor(filter.color);
@@ -323,7 +332,15 @@ export function drillRunHref(kind: DrillKind, mode: DrillMode, filter: DrillFilt
   if (eco) params.set(DRILL_ECO_PARAM, eco);
   const player = normalizeDrillPlayer(filter.player);
   if (player) params.set(DRILL_PLAYER_PARAM, player);
-  return `${ROUTES.drillRun.replace(':kind', drillKindPath(kind))}?${params.toString()}`;
+  return `${base.replace(':kind', drillKindPath(kind))}?${params.toString()}`;
+}
+
+
+export function masterMovesHref(
+  filter: DrillFilter = {},
+  mode: DrillMode = DEFAULT_DRILL_MODE,
+): string {
+  return drillRunHref(GUESS_DRILL_KIND, mode, filter, ROUTES.trainMasterMoves);
 }
 
 
