@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
+import { LoaderCircle } from 'lucide-react';
 import type { DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/components/board-layout';
@@ -115,6 +116,8 @@ function DrillGuessBody({
             squareStyles={history.viewing ? markupStyles : { ...run.squareStyles, ...markupStyles }}
             look={look}
             showNotation={prefs.showNotation}
+            
+            busy={busy}
             onPieceDrop={frozen ? undefined : run.makeDrop}
             onSquareClick={frozen ? undefined : run.selectSquare}
           />
@@ -125,7 +128,12 @@ function DrillGuessBody({
             {item.game ? <GameMeta game={item.game} /> : null}
             
             {phase ? (
-              <p role="status" className="text-sm text-ink-2">
+              <p
+                role="status"
+                aria-busy="true"
+                className="flex items-center gap-2 text-sm text-live-text"
+              >
+                <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
                 {phase === 'showing' ? STR.drills.guessShowing : STR.drills.guessAnalyzing}
               </p>
             ) : null}

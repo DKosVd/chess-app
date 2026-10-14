@@ -289,6 +289,16 @@
     раздела (`hrefFor` у `DrillSetupDialog`): иначе первый же старт уводил бы на
     общий `/drills/{kind}/run` и раздел терялся бы.
 
+22. **Ожидание вердикта видно и честно.** Пока движок считает ход, в правой
+    колонке стоит **статус словами** со спиннером («Считаем оценку движком…»,
+    `drills.evaluating`; в GUESS — «Анализирую…»/«Показываю ход мастера…»), а
+    доска помечена занятой (`aria-busy`) и **не принимает ход**: обработчики
+    снимаются на время счёта (`drill-card.tsx`, `drill-guess.tsx`). Раньше ход
+    молча не принимался, и доска выглядела живой — это читалось как поломка
+    (`DESIGN.md` → «Ожидание»: нейтраль, статус словами, спиннер — украшение
+    `aria-hidden`, одно ожидание на область). Спиннер не вращается при
+    `prefers-reduced-motion`: сообщение о работе не держится на анимации.
+
 | Справочник ECO (подсказки семьи) | `api/openings.ts` (`GET /openings`), `eco-suggestions.ts` (объединение со списком популярных), `use-drill-eco-field.ts` (запрос + открытость списка) |
 | Справочник игроков (подсказки имени) | `api/drills.ts` (`GET /drills/players`), `player-suggestions.ts` (что уходит в фильтр), `use-drill-player-field.ts` (запрос + открытость списка) |
 | Разметка фильтров | `features/drills/components/eco-filter.tsx`, `player-filter.tsx`, `features/drills/components/drill-setup-dialog.tsx` |
@@ -335,6 +345,7 @@
 | GUESS: «Завершить партию» и «К следующей партии» — закрытие партии, пропуск без ходов, ход во время разбора не теряется, следующая партия | integration | `drills-guess.integration.test.tsx` |
 | «Ход мастера» — свой раздел: вход открывает настройку над сценой, адрес прогона — партию сразу; витрина «Практики» без карточки GUESS | integration | `drills-guess.integration.test.tsx`, `drills-run.integration.test.tsx` |
 | Кандидаты «Интуиции»: три линии движка и пометка сыгранного хода | integration (движок подменён) | `drills-candidates.integration.test.tsx` |
+| Ожидание вердикта: статус словами, доска с `aria-busy` не принимает ход, ожидание уходит с вердиктом | integration (движок подменён, задержка ответа) | `drills-candidates.integration.test.tsx` |
 | Раскладка: действия партии и подсказки — в правой колонке, под доской пусто | integration | `drills-guess.integration.test.tsx` |
 | GUESS: неверный ход откатывается **ходом назад**, а ход мастера идёт следующим кадром (доска не пересобирается и не мигает) | integration | `drills-guess.integration.test.tsx` |
 | GUESS: во время разбора и показа подпись называет фазу (`analyzing` / `showing`), а не «анализирую» всю сцену | integration | `drills-guess.integration.test.tsx` |

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { LoaderCircle } from 'lucide-react';
 import type { DrillItem } from '@/api/drills';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { BoardLayout } from '@/features/board/components/board-layout';
@@ -72,12 +73,28 @@ export function DrillCard({
           look={look}
           showNotation={prefs.showNotation}
           
-          onPieceDrop={solver.isMoveKind ? solver.makeDrop : undefined}
-          onSquareClick={solver.isMoveKind ? solver.selectSquare : undefined}
+          
+          busy={solver.verdictPending}
+          
+          onPieceDrop={solver.isMoveKind && !solver.verdictPending ? solver.makeDrop : undefined}
+          onSquareClick={
+            solver.isMoveKind && !solver.verdictPending ? solver.selectSquare : undefined
+          }
         />
       }
       panel={
         <>
+          
+          {solver.verdictPending ? (
+            <p
+              role="status"
+              aria-busy="true"
+              className="flex items-center gap-2 text-sm text-live-text"
+            >
+              <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+              {STR.drills.evaluating}
+            </p>
+          ) : null}
           
           {item.game ? <GameMeta game={item.game} /> : null}
 
@@ -125,11 +142,7 @@ export function DrillCard({
           ) : (
             <>
               
-              {solver.verdictPending ? (
-                <p role="status" className="text-sm text-ink-2">
-                  {STR.drills.evaluating}
-                </p>
-              ) : solver.isMoveKind ? (
+              {solver.verdictPending ? null : solver.isMoveKind ? (
                 <p className="text-sm text-ink-2">{STR.drills.answerHint}</p>
               ) : (
                 <EvalAnswer

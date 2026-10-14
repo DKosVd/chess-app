@@ -76,6 +76,8 @@ export interface InteractiveBoardProps {
   
   promotion?: { color: Side } | null;
   
+  busy?: boolean;
+  
   onPromotionPick?: (piece: PromotionPiece) => void;
   
   onPromotionCancel?: () => void;
@@ -152,6 +154,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   promotion,
   onPromotionPick,
   onPromotionCancel,
+  busy,
   className,
 }: InteractiveBoardProps) {
   
@@ -377,6 +380,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       role="group"
       aria-label={STR.board.boardAria}
       aria-describedby={describeId}
+      
+      aria-busy={busy || undefined}
       style={lookVars}
       className={cn(
         

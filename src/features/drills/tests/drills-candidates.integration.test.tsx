@@ -5,6 +5,8 @@ import { STR } from '@/ui/strings';
 import { drillRunHref } from '@/features/drills/constants';
 
 
+const engine = vi.hoisted(() => ({ delayMs: 0 }));
+
 vi.mock('@/features/engine/utils/engine-client', () => ({
   isEngineSupported: () => true,
   engineThreads: () => 1,
@@ -19,19 +21,25 @@ vi.mock('@/features/engine/utils/engine-client', () => ({
     threads: false,
   }),
   analyzePosition: ({ multiPv = 1 }: { multiPv?: number } = {}) => ({
-    promise: Promise.resolve({
-      score: { kind: 'cp', value: 10000 },
-      depth: 18,
-      pv: ['a1a8'],
-      
-      
-      lines: [
-        { multipv: 1, score: { kind: 'cp', value: 10000 }, pv: ['a1a8'] },
-        { multipv: 2, score: { kind: 'cp', value: 900 }, pv: ['a1b1'] },
-        { multipv: 3, score: { kind: 'cp', value: 850 }, pv: ['a1c1'] },
-      ].slice(0, multiPv),
-      complete: true,
-    }),
+    promise: new Promise((resolve) =>
+      setTimeout(
+        () =>
+          resolve({
+            score: { kind: 'cp', value: 10000 },
+            depth: 18,
+            pv: ['a1a8'],
+            
+            
+            lines: [
+              { multipv: 1, score: { kind: 'cp', value: 10000 }, pv: ['a1a8'] },
+              { multipv: 2, score: { kind: 'cp', value: 900 }, pv: ['a1b1'] },
+              { multipv: 3, score: { kind: 'cp', value: 850 }, pv: ['a1c1'] },
+            ].slice(0, multiPv),
+            complete: true,
+          }),
+        engine.delayMs,
+      ),
+    ),
     cancel: () => undefined,
   }),
 }));
@@ -69,5 +77,29 @@ describe('Дриллы: INTUITION — кандидаты движка', () => {
     
     expect(rows[0]).toHaveTextContent(STR.drills.playedMark);
     expect(rows[1]).not.toHaveTextContent(STR.drills.playedMark);
+  });
+
+  it('пока вердикт считается, доска занята и об этом сказано словами', async () => {
+    
+    engine.delayMs = 400;
+    await renderApp(drillRunHref('INTUITION', 'single'));
+    await screen.findByText(STR.drills.answerHint);
+
+    
+    clickSquare('a1');
+    clickSquare('b1');
+
+    
+    
+    const waiting = await screen.findByText(STR.drills.evaluating);
+    expect(waiting.closest('p')).toHaveAttribute('aria-busy', 'true');
+    
+    expect(document.querySelector('[data-board]')).toHaveAttribute('aria-busy', 'true');
+
+    
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.evaluating)).not.toBeInTheDocument();
+    expect(document.querySelector('[data-board]')).not.toHaveAttribute('aria-busy');
+    engine.delayMs = 0;
   });
 });
