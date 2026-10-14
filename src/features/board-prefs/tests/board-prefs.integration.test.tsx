@@ -200,13 +200,16 @@ describe('Настройки доски: применение', () => {
     if (!card) throw new Error('Карточка темы не найдена');
 
     
+    
     const dark = within(card).getByRole('button', { name: STR.theme.short.dark });
     fireEvent.click(dark);
 
     
     await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('dark'));
     expect(dark).toHaveAttribute('aria-pressed', 'true');
-    expect(dark).toHaveAttribute('title', STR.theme.dark);
+    expect(dark).not.toHaveAttribute('title');
+    fireEvent.focus(dark);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(STR.theme.dark);
   });
 
   it('настройка с сервера действует на доске другой фичи', async () => {

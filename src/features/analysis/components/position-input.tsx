@@ -35,7 +35,7 @@ export function PositionInput({
           type="button"
           onClick={position.toggle}
           aria-expanded={isOpen}
-          className="flex w-full items-center justify-between gap-2 text-left"
+          className="flex min-h-8 w-full items-center justify-between gap-2 text-left"
         >
           {STR.analysisBoard.positionTitle}
           <ChevronDown

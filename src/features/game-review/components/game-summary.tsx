@@ -5,7 +5,7 @@ import { MOVE_LABEL_ORDER } from '@/features/game-review/utils/classification';
 import { classificationLabel } from '@/features/game-review/utils/classification-label';
 import type { ReviewAccuracy } from '@/features/game-review/utils/classify-game';
 import type { AnalysisDepth } from '@/features/game-review/utils/depth';
-import { fill } from '@/features/game-review/utils/fill';
+import { fill } from '@/lib/fill';
 import { LabelBadge } from './label-badge';
 import type { LabelCounts } from '@/features/game-review/utils/label-counts';
 

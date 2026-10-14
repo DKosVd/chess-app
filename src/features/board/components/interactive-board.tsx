@@ -33,6 +33,7 @@ import {
   targetSquareStyles,
   type LastMove,
 } from '@/features/board/utils/move-targets';
+import { useBoardA11y } from '@/features/board/hooks/use-board-a11y';
 import { useBoardAnimation } from '@/features/board/hooks/use-board-animation';
 import { useBoardDrawing } from '@/features/board/hooks/board-extras-store';
 import { useBoardArrows } from '@/features/board/hooks/use-board-arrows';
@@ -186,6 +187,14 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   useBoardSound(fen);
   
   const turn = turnOf(fen);
+  
+  const rootRef = useRef<HTMLDivElement>(null);
+  
+  
+  const dragHintId = useId();
+
+  useBoardA11y(rootRef, dragHintId, fen);
+
   
   
   const describeId = useId();
@@ -375,6 +384,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
 
   return (
     <div
+      ref={rootRef}
       data-board=""
       
       role="group"
@@ -407,6 +417,11 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       <p id={describeId} className="sr-only">
         {turn === 'b' ? STR.board.turnBlack : STR.board.turnWhite} · {fen}
+      </p>
+
+      
+      <p id={dragHintId} className="sr-only">
+        {STR.board.dragHint}
       </p>
 
       

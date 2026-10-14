@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { STR } from '@/ui/strings';
 import { DepthChoice } from '@/features/game-review/components/depth-choice';
-import { fill } from '@/features/game-review/utils/fill';
+import { fill } from '@/lib/fill';
 import type { AnalysisDepth } from '@/features/game-review/utils/depth';
 
 

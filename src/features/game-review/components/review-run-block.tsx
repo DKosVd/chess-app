@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { STR } from '@/ui/strings';
-import { fill } from '@/features/game-review/utils/fill';
+import { fill } from '@/lib/fill';
 import type { GameReviewRun } from '@/features/game-review/hooks/use-game-review-run';
 
 

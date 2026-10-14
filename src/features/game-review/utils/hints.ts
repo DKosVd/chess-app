@@ -1,7 +1,7 @@
 import { Chess, type Move, type PieceSymbol } from 'chess.js';
 import { STR } from '@/ui/strings';
 import type { MoveLabel } from './classification';
-import { fill } from './fill';
+import { fill } from '@/lib/fill';
 import {
   PIECE_VALUE,
   detectDiscoveredCheck,

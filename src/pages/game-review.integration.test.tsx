@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineEval } from '@/features/engine/utils/engine-client';
 import { gameReviewHref } from '@/features/game-review/constants';
 import { DEFAULT_DEPTH, DEPTH_VALUES, positionBudgetMs } from '@/features/game-review/utils/depth';
-import { fill } from '@/features/game-review/utils/fill';
+import { fill } from '@/lib/fill';
 import { moveNames, waitForMoves } from '@/test/analysis';
 import { hasPiece } from '@/test/board';
 import { renderApp } from '@/test/render-app';

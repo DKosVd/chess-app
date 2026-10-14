@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBoardExtrasStore } from '@/features/board/hooks/board-extras-store';
 import {
@@ -13,6 +13,7 @@ import { ARROW_SHAFT_WIDTH } from '@/features/board/utils/arrow-geometry';
 import { resetBoardSounds } from '@/features/board/utils/sound';
 import { DEFAULT_BOARD_APPEARANCE } from '@/api/profile';
 import { boardLookOf } from '@/features/board-prefs/utils/appearance';
+import { STR } from '@/ui/strings';
 
 
 
@@ -547,5 +548,58 @@ describe('Доска: звук хода', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('Доска: фигуры говорят по-русски', () => {
+  
+  function pieces(): HTMLElement[] {
+    return Array.from(document.querySelectorAll('[data-board] [aria-roledescription="draggable"]'));
+  }
+
+  
+  function pieceAt(squareId: string): HTMLElement | null {
+    return square(squareId).querySelector('[aria-roledescription="draggable"]');
+  }
+
+  it('каждая фигура названа: «Ладья белых, a1» вместо безымянной кнопки', async () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+
+    
+    await waitFor(() => expect(pieces()).toHaveLength(32));
+    await waitFor(() => expect(pieceAt('a1')?.getAttribute('aria-label')).toBe('Ладья белых, a1'));
+    expect(pieceAt('e8')?.getAttribute('aria-label')).toBe('Король чёрных, e8');
+    expect(pieces().filter((piece) => !piece.getAttribute('aria-label'))).toEqual([]);
+  });
+
+  it('описывает фигуры наша русская инструкция, а не английская dnd-kit', async () => {
+    
+    render(<InteractiveBoard fen={START_FEN} />);
+    await waitFor(() => expect(pieces().length).toBe(32));
+    await waitFor(() =>
+      expect(pieces()[0]?.getAttribute('aria-describedby')).not.toBe('dnd-chessboard'),
+    );
+    const described = new Set(pieces().map((piece) => piece.getAttribute('aria-describedby')));
+
+    
+    expect(described.size).toBe(1);
+    const hintId = [...described][0];
+    expect(document.getElementById(hintId ?? '')?.textContent).toBe(STR.board.dragHint);
+    
+    expect(STR.board.dragHint).not.toMatch(/[A-Za-z]/);
+  });
+
+  it('имя переезжает вместе с фигурой: после хода координата верная', async () => {
+    
+    const { rerender } = render(<InteractiveBoard fen={START_FEN} />);
+    await waitFor(() => expect(pieceAt('e2')?.getAttribute('aria-label')).toBe('Пешка белых, e2'));
+
+    
+    rerender(<InteractiveBoard fen="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1" />);
+
+    
+    await waitFor(() => expect(pieceAt('e4')?.getAttribute('aria-label')).toBe('Пешка белых, e4'));
+    expect(pieceAt('e2')).toBeNull();
   });
 });

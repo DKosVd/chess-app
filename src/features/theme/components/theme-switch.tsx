@@ -1,4 +1,5 @@
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { Tooltip } from '@/components/ui/tooltip';
 import { useThemeStore } from '@/features/theme/hooks/theme-store';
 import { THEME_CHOICES, type ThemeChoice } from '@/features/theme/utils/theme-mode';
 import { cn } from '@/lib/cn';
@@ -50,18 +51,19 @@ export function ThemeSwitch({
       {THEME_CHOICES.map((value) => {
         const isActive = value === choice;
         const Icon = ICONS[value];
-        return (
+        const button = (
           <button
             key={value}
             type="button"
             aria-pressed={isActive}
             
             aria-label={vertical ? FULL[value] : undefined}
-            title={FULL[value]}
             onClick={() => setChoice(value)}
             className={cn(
               'flex items-center justify-center rounded-full transition-colors',
-              vertical ? 'size-11' : 'px-2.5 py-1 text-xs font-medium',
+              
+              
+              vertical ? 'size-11' : 'min-h-8 px-2.5 py-1 text-xs font-medium',
               isActive
                 ? 'bg-surface text-ink shadow-[var(--shadow-1)]'
                 : 'text-ink-3 hover:text-ink',
@@ -69,6 +71,16 @@ export function ThemeSwitch({
           >
             {vertical ? <Icon aria-hidden="true" className="size-4" /> : SHORT[value]}
           </button>
+        );
+        
+        
+        
+        return vertical ? (
+          button
+        ) : (
+          <Tooltip key={value} label={FULL[value]}>
+            {button}
+          </Tooltip>
         );
       })}
     </div>
