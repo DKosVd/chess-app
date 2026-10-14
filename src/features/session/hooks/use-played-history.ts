@@ -19,6 +19,8 @@ export interface PlayedHistory {
   
   currentId: string | null;
   
+  ply?: number | undefined;
+  
   lastMove: LastMove | null;
   canPrev: boolean;
   
@@ -156,6 +158,8 @@ export function usePlayedHistory(
     tokens,
     currentId: viewBranch?.id ?? (total > 0 ? historyStepId(ply ?? total) : null),
     lastMove,
+    
+    ply: viewBranch ? undefined : (ply ?? total),
     canPrev: viewBranch !== null || (ply ?? total) > 0,
     canNext: viewBranch !== null || ply !== null,
     toStart,

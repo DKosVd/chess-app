@@ -391,6 +391,8 @@ export function SolutionBoardBody({
             viewer={viewer}
             moves={moves}
             
+            announce={!verdictInPanel}
+            
             onSkip={revealSkip ? skip : undefined}
             onNext={onRevealNext}
             extra={panelExtra}
@@ -498,6 +500,8 @@ export function SolutionBoardBody({
                 onPrev: history.toPrev,
                 onNext: history.toNext,
                 onEnd: history.toEnd,
+                
+                ply: history.ply,
               }}
             />
 

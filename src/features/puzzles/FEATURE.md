@@ -287,6 +287,7 @@ FREE, LITE и PRO. Точка входа — **хаб тренинг-рума**,
 | Решённый пазл уходит `win: true`, рейтинг растёт и зеркалится в хаб, «Следующий» берёт другой пазл | integration | `puzzles.integration.test.tsx` |
 | «Показать решение» ведёт по всей линии (ответы соперника видны) и открывает конечное положение; перемотка ходит по показанному | integration | `puzzles.integration.test.tsx` |
 | Панель прогона без списка ходов: список не печатается, а перемотка вперёд/назад/в начало/в конец и по показанному, и во время решения — на месте | integration | `puzzles.integration.test.tsx` |
+| Показ решения объявляется **один раз** (вердикт панели), а счётчик перемотки называет глубину хода: без списка — единственное «где я» | integration + unit | `puzzles.integration.test.tsx`, `src/features/session/tests/use-played-history.test.tsx` |
 | Сдача («Пропустить») уходит `win: false`, рейтинг падает | integration | `puzzles.integration.test.tsx` |
 | Выход в хаб: возврат к выбору, ноль итогов на сервере | integration | `puzzles.integration.test.tsx` |
 | «Показать решение»: конечное положение (пешка уехала в ферзи), попытка ушла сама, вердикт и «Следующий» — в правой колонке | integration | `puzzles.integration.test.tsx` |

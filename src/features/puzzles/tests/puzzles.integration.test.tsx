@@ -562,7 +562,11 @@ describe('Пазлы: страница прогона', () => {
 
     
     
-    expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
+    const revealedText = await screen.findByText(STR.session.revealedText);
+    expect(revealedText).toBeInTheDocument();
+    
+    
+    expect(revealedText).not.toHaveAttribute('role');
     await waitFor(() => expect(hasPiece('g8')).toBe(true));
     expect(hasPiece('g7')).toBe(false);
     for (const square of ['g7', 'g8']) {

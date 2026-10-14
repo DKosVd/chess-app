@@ -19,6 +19,8 @@ export interface TreeViewerState {
   
   currentNodeId: string | null;
   
+  ply: number;
+  
   lastMove: LastMove | null;
   canGoBack: boolean;
   
@@ -161,6 +163,8 @@ export function useTreeViewer(
     tokens,
     currentNodeId: currentNode?.id ?? null,
     lastMove,
+    
+    ply: path.length,
     canGoBack: path.length > 0,
     canNext: mainNext !== undefined,
     goBack,

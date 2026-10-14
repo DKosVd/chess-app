@@ -92,6 +92,9 @@ describe('Ревью: карточка позиции', () => {
     expect(journalRows.length).toBeGreaterThan(0);
     for (const row of journalRows) {
       expect(row.querySelector('img')).toBeNull();
+      
+      
+      expect(row.closest('li')?.className).toContain('col-span-full');
     }
   });
 

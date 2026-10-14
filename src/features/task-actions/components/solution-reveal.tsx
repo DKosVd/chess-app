@@ -13,6 +13,7 @@ export function SolutionRevealPanel({
   onNext,
   extra,
   moves = 'list',
+  announce = true,
 }: {
   
   viewer: TreeViewerState;
@@ -24,6 +25,8 @@ export function SolutionRevealPanel({
   extra?: ReactNode;
   
   moves?: 'list' | 'nav';
+  
+  announce?: boolean;
 }) {
   return (
     <>
@@ -44,10 +47,12 @@ export function SolutionRevealPanel({
           onPrev: viewer.goBack,
           onNext: viewer.toNext,
           onEnd: viewer.toEnd,
+          
+          ply: viewer.ply,
         }}
       />
 
-      <p role="status" className="text-[13px] text-hint-text">
+      <p role={announce ? 'status' : undefined} className="text-[13px] text-hint-text">
         {STR.session.revealedText}
       </p>
 

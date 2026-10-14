@@ -72,6 +72,9 @@ describe('Клик по ходу ветки', () => {
     expect(result.current.lastMove).toEqual({ from: 'd2', to: 'd4' });
     expect(result.current.viewing).toBe(true);
     expect(result.current.currentId).toBe('v:1');
+    
+    
+    expect(result.current.ply).toBeUndefined();
 
     
     act(() => result.current.toEnd());
@@ -166,6 +169,21 @@ describe('Перемотка по сыгранному', () => {
     act(() => result.current.jumpTo('ply:2'));
     expect(result.current.viewing).toBe(false);
     expect(result.current.fen).toBe(afterE5);
+  });
+
+  it('называет глубину показанного хода: без списка это единственное «где я»', () => {
+    
+    const { result } = history();
+
+    
+    
+    expect(result.current.ply).toBe(2);
+
+    act(() => result.current.toPrev());
+    expect(result.current.ply).toBe(1);
+
+    act(() => result.current.toStart());
+    expect(result.current.ply).toBe(0);
   });
 
   it('префикс партии видно и можно прокликать: нумерация идёт от старта партии', () => {
