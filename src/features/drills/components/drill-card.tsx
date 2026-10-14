@@ -78,9 +78,7 @@ export function DrillCard({
       }
       panel={
         <>
-          <p className="figure text-xs text-ink-3">
-            {STR.drills.rating}: {item.rating}
-          </p>
+          
           {item.game ? <GameMeta game={item.game} /> : null}
 
           {answer ? (
