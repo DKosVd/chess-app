@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { Chess } from 'chess.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
@@ -6,7 +6,7 @@ import { DEMO_DRILLS, DEMO_GUESS_COMMENT } from '@/mocks/data/drills';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
-import { GUESS_BEAT_MS, drillRunHref } from '@/features/drills/constants';
+import { GUESS_BEAT_MS, DRILL_MODE_QUERY_PARAM, drillRunHref } from '@/features/drills/constants';
 
 
 vi.mock('@/features/engine/utils/engine-client', () => ({
@@ -323,7 +323,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     ).not.toBeNull();
   });
 
-  it('«Ход мастера» — свой раздел: партия и доска сразу, без витрины и слоя', async () => {
+  it('вход в раздел открывает настройку над сценой, как у витрины', async () => {
     
     await renderApp(ROUTES.trainMasterMoves);
 
@@ -332,7 +332,21 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(document.querySelector('[data-board]')).not.toBeNull();
 
     
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(STR.drills.filterTitle)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: STR.drills.start })).toBeInTheDocument();
+  });
+
+  it('адрес прогона открывает партию сразу, без слоя настройки', async () => {
+    
+    await renderApp(`${ROUTES.trainMasterMoves}?${DRILL_MODE_QUERY_PARAM}=single`);
+
+    
+    expect(await screen.findByText(STR.drills.guessHint)).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    
+    expect(screen.getByRole('button', { name: STR.drills.setupTitle })).toBeInTheDocument();
   });
 
   it('после доигранной партии кнопка ведёт к следующей, а не запирает в итоге', async () => {

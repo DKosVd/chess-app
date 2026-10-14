@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import {
+  DRILL_MODE_QUERY_PARAM,
   GUESS_DRILL_KIND,
   hasDrillSetup,
   masterMovesHref,
@@ -19,7 +20,12 @@ export function TrainingMasterMovesPage() {
   
   const mode = useMemo(() => parseDrillMode(GUESS_DRILL_KIND, search), [search]);
   
-  const [setupOpen, setSetupOpen] = useState(() => hasDrillSetup(search));
+  const runInAddress = useMemo(
+    () => new URLSearchParams(search).has(DRILL_MODE_QUERY_PARAM),
+    [search],
+  );
+  
+  const [setupOpen, setSetupOpen] = useState(() => hasDrillSetup(search) || !runInAddress);
 
   return (
     <>
