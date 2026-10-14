@@ -711,12 +711,18 @@ describe('Список ходов: шапка карточки', () => {
     expect(screen.queryByRole('list')).toBeNull();
   });
 
-  it('без шапки пустой список не рисуется вовсе: пустой коробке нечего держать', () => {
+  it('пустой список без шапки держит коробку: у панели есть высота по умолчанию', () => {
     
     renderList([]);
 
     
+    
     const panel = document.querySelector('[data-move-list]');
-    expect(panel).toBeEmptyDOMElement();
+    const box = panel?.firstElementChild;
+    expect(box).not.toBeNull();
+    expect(box?.className).toContain('min-h-[420px]');
+    expect(box?.className).toContain('max-h-[420px]');
+    expect(panel).not.toHaveTextContent(/ход/i);
+    expect(screen.queryByRole('list')).toBeNull();
   });
 });

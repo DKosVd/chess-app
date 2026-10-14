@@ -556,12 +556,7 @@ export const MoveList = memo(function MoveList({
       title={menu ? STR.gameHistory.moveMenuHint : onJump ? STR.gameHistory.jumpHint : undefined}
       className="flex flex-col"
     >
-      {rows.length === 0 && !header
-        ? 
-          
-          
-          null
-        : box}
+      {box}
     </div>
   );
 });

@@ -285,29 +285,25 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
       panel={
         <>
           
-          {fight.phase !== 'choose' ? (
-            <>
-              <HistoryPanel
-                list={{
-                  tokens: history.tokens,
-                  currentId: history.currentId,
-                  onJump: history.jumpTo,
-                }}
-                nav={{
-                  canPrev: history.canPrev,
-                  canNext: history.canNext,
-                  onStart: history.toStart,
-                  onPrev: history.toPrev,
-                  onNext: history.toNext,
-                  onEnd: history.toEnd,
-                }}
-              />
-              {history.viewing ? (
-                <p role="status" className="text-[13px] text-hint-text">
-                  {STR.playground.viewingHint}
-                </p>
-              ) : null}
-            </>
+          <HistoryPanel
+            list={{
+              tokens: history.tokens,
+              currentId: history.currentId,
+              onJump: history.jumpTo,
+            }}
+            nav={{
+              canPrev: history.canPrev,
+              canNext: history.canNext,
+              onStart: history.toStart,
+              onPrev: history.toPrev,
+              onNext: history.toNext,
+              onEnd: history.toEnd,
+            }}
+          />
+          {history.viewing ? (
+            <p role="status" className="text-[13px] text-hint-text">
+              {STR.playground.viewingHint}
+            </p>
           ) : null}
           {fight.phase === 'choose' ? <SideChoice onChoose={fight.chooseSide} /> : null}
           <BossStatus fight={fight} />
