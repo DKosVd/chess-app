@@ -8,6 +8,7 @@ import { MASTER_GAMES } from '@/mocks/data/master-games';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
+import { BOARD_EXTRAS_KEY } from '@/features/board/hooks/board-extras-store';
 import {
   BOARD_SIZE_KEY,
   BOARD_SIZE_MAX_PX,
@@ -154,7 +155,7 @@ describe('Каркас доски: метаинформация рядом с д
     ).toBeInTheDocument();
   });
 
-  it('в ряду действий есть переворот и звук, а пути к внешнему виду нет', async () => {
+  it('в ряду действий есть переворот, звук и вид списка, а пути к внешнему виду нет', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.challenge);
@@ -170,8 +171,37 @@ describe('Каркас доски: метаинформация рядом с д
     expect(within(row).getByRole('button', { name: STR.board.sound })).toBeInTheDocument();
 
     
+    expect(
+      within(row).getByRole('button', { name: STR.gameHistory.viewLabel }),
+    ).toBeInTheDocument();
+
+    
     
     expect(within(row).queryByRole('link')).toBeNull();
+  });
+
+  it('кнопка вида списка в ряду действий переключает список и запоминается', async () => {
+    
+    await renderApp(gameHref(MASTER_GAMES[0]!.id), { as: 'lite' });
+    await screen.findByRole('list', { name: STR.gameHistory.title });
+    const button = within(boardActions()).getByRole('button', {
+      name: STR.gameHistory.viewLabel,
+    });
+    const list = () => document.querySelector('[data-move-list] ol');
+
+    
+    expect(list()).toHaveClass('flex-col');
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+
+    
+    await userEvent.click(button);
+
+    
+    expect(list()).not.toHaveClass('flex-col');
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"listView":"inline"}');
+    
+    expect(list()?.textContent?.trim()).toMatch(/^1\. \S+ \S+/);
   });
 
   it('на прогоне челленджа туда же уходит шапка страницы и сам пазл', async () => {

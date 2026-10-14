@@ -12,10 +12,15 @@ import {
 
 
 
-describe('Настройки доски: стрелки, значки и запись ходов', () => {
+describe('Настройки доски: стрелки, значки, запись и вид списка ходов', () => {
   beforeEach(() => {
     localStorage.clear();
-    useBoardExtrasStore.setState({ drawing: true, annotations: true, notation: 'short' });
+    useBoardExtrasStore.setState({
+      drawing: true,
+      annotations: true,
+      notation: 'short',
+      listView: 'table',
+    });
   });
 
   it('оба раздела есть и включены по умолчанию', async () => {
@@ -55,12 +60,18 @@ describe('Настройки доски: стрелки, значки и зап�
       drawing: true,
       annotations: false,
       notation: 'short',
+      listView: 'table',
     });
   });
 
   it('возврат к умолчанию стирает запись: включённое состояние не хранится', async () => {
     
-    useBoardExtrasStore.setState({ drawing: false, annotations: true, notation: 'short' });
+    useBoardExtrasStore.setState({
+      drawing: false,
+      annotations: true,
+      notation: 'short',
+      listView: 'table',
+    });
     localStorage.setItem(BOARD_EXTRAS_KEY, '{"drawing":false}');
     await renderApp(ROUTES.settings, { as: 'lite' });
 
@@ -93,5 +104,28 @@ describe('Настройки доски: стрелки, значки и зап�
     expect(short).toHaveAttribute('aria-pressed', 'false');
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"notation":"long"}');
     expect(readStoredBoardExtras()).toMatchObject({ notation: 'long' });
+  });
+
+  it('вид списка ходов выбирается рядом с записью и записывается на устройстве', async () => {
+    
+    await renderApp(ROUTES.settings, { as: 'lite' });
+
+    
+    const tabs = await screen.findByRole('tablist', { name: STR.settings.listViewTitle });
+    const [table, inline] = within(tabs).getAllByRole('tab');
+    if (!table || !inline) throw new Error('В выборе вида списка должны быть два положения');
+    expect(table).toHaveTextContent(STR.gameHistory.viewTable);
+    expect(inline).toHaveTextContent(STR.gameHistory.viewInline);
+    expect(table).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText(STR.settings.listViewText)).toBeInTheDocument();
+
+    
+    await userEvent.click(inline);
+
+    
+    expect(inline).toHaveAttribute('aria-selected', 'true');
+    expect(table).toHaveAttribute('aria-selected', 'false');
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"listView":"inline"}');
+    expect(readStoredBoardExtras()).toMatchObject({ listView: 'inline' });
   });
 });

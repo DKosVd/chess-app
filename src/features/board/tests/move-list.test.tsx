@@ -1,5 +1,5 @@
 import { useEffect, type ReactElement, type ReactNode } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { MoveListToken } from '@/lib/move-tree';
@@ -340,6 +340,76 @@ describe('Список ходов: запись хода (настройка у�
   });
 });
 
+describe('Список ходов: строчная нотация (настройка устройства)', () => {
+  
+  beforeEach(() => {
+    useBoardExtrasStore.setState({ listView: 'table' });
+  });
+
+  it('ходы идут потоком текста: номер и оба полухода стоят в строке', () => {
+    
+    useBoardExtrasStore.setState({ listView: 'inline' });
+    renderList(lineTokens());
+
+    
+    const list = document.querySelector('[data-move-list] ol');
+    expect(list?.textContent?.trim()).toMatch(/^1\. e4 e5 2\. Nf3$/);
+    
+    expect(screen.getAllByRole('listitem')[0]).toHaveClass('inline');
+    expect(list).toHaveClass('font-mono');
+    expect(list).not.toHaveClass('flex-col');
+  });
+
+  it('комментарий PGN стоит текстом в потоке, без подписи хода', () => {
+    
+    const tokens: MoveListToken[] = [
+      { kind: 'number', text: '1.' },
+      { kind: 'move', nodeId: 'n-e4', san: 'e4', ply: 1, depth: 0 },
+      { kind: 'comment', nodeId: 'n-e4', text: 'захват центра', placement: 'after', depth: 0 },
+      { kind: 'move', nodeId: 'n-e5', san: 'e5', ply: 2, depth: 0 },
+    ];
+
+    
+    useBoardExtrasStore.setState({ listView: 'inline' });
+    renderList(tokens);
+
+    
+    
+    const note = document.querySelector<HTMLElement>('[data-move-note]');
+    expect(note).toHaveClass('inline', 'font-sans');
+    expect(note).toHaveTextContent('захват центра');
+    expect(note?.textContent).not.toContain('e4');
+  });
+
+  it('переход по ходу и меню работают и в потоке', () => {
+    
+    useBoardExtrasStore.setState({ listView: 'inline' });
+    const { onJump } = renderList(lineTokens());
+
+    
+    fireEvent.click(rowOf('Nf3'));
+    fireEvent.contextMenu(rowOf('e5'));
+
+    
+    expect(onJump).toHaveBeenCalledWith('n-nf3');
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+  });
+
+  it('смена настройки перерисовывает список: таблица возвращается обратно', () => {
+    
+    renderList(lineTokens());
+    const list = () => document.querySelector('[data-move-list] ol');
+    expect(list()).toHaveClass('flex-col');
+
+    
+    act(() => useBoardExtrasStore.setState({ listView: 'inline' }));
+
+    
+    expect(list()).not.toHaveClass('flex-col');
+    expect(screen.getAllByRole('listitem')[0]).toHaveClass('inline');
+  });
+});
+
 it('оценка позиции из PGN стоит знаком рядом с ходом', () => {
   
   const tokens: MoveListToken[] = [
@@ -502,6 +572,7 @@ describe('Список ходов: сравнение строк', () => {
     isCurrent: false,
     interactive: true,
     hasMenu: true,
+    view: 'table' as const,
     register,
     ...over,
   });
@@ -529,6 +600,12 @@ describe('Список ходов: сравнение строк', () => {
     
     expect(isSameMoveRow(row({ quality: band }), row({ quality: { ...band } }))).toBe(true);
     expect(isSameMoveRow(row({ quality: band }), row({ quality: better }))).toBe(false);
+  });
+
+  it('смена вида списка перерисовывает строку: классы и обрезка зависят от вида', () => {
+    
+    expect(isSameMoveRow(row({ view: 'table' }), row({ view: 'inline' }))).toBe(false);
+    expect(isSameMoveRow(row({ view: 'inline' }), row({ view: 'inline' }))).toBe(true);
   });
 });
 

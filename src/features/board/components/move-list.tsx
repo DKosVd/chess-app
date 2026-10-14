@@ -21,8 +21,13 @@ import {
 } from '@/components/ui/context-menu';
 import { cn } from '@/lib/cn';
 import { formatEvaluation } from '@/lib/format-eval';
-import { useMoveAnnotations, useMoveNotation } from '@/features/board/hooks/board-extras-store';
+import {
+  useMoveAnnotations,
+  useMoveListView,
+  useMoveNotation,
+} from '@/features/board/hooks/board-extras-store';
 import { moveNotationText, type MoveNotation } from '@/features/board/utils/move-notation';
+import type { MoveListView } from '@/features/board/utils/move-list-view';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { PgnEvaluation } from '@/lib/pgn-eval';
 import type { MoveListToken } from '@/lib/move-tree';
@@ -121,23 +126,23 @@ interface StepProps {
   interactive: boolean;
   
   hasMenu: boolean;
+  
+  view: MoveListView;
   register: RegisterItem;
 }
 
 
-function StepButton({
+function StepContent({
   token,
   quality,
-  annotation = null,
-  isCurrent,
-  interactive,
-  hasMenu,
-  register,
-}: StepProps) {
-  const setRef = useCallback(
-    (element: HTMLButtonElement | null) => register(token.nodeId, element),
-    [register, token.nodeId],
-  );
+  annotation,
+  view,
+}: Pick<StepProps, 'token' | 'quality' | 'annotation' | 'view'>) {
+  
+  const showQuality = useMoveAnnotations();
+  
+  const notation = useMoveNotation();
+  const text = sanWithGlyph(token, notation);
 
   
   const mark = annotation ? (
@@ -150,14 +155,44 @@ function StepButton({
     </span>
   ) : null;
 
-  
-  const showQuality = useMoveAnnotations();
+  return (
+    <>
+      
+      <span className={view === 'inline' ? undefined : 'min-w-0 truncate'}>{text}</span>
+      {token.evalCp !== undefined ? <EvalNumber evalCp={token.evalCp} /> : null}
+      {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
+      {mark}
+      {showQuality && quality ? <QualityBadge quality={quality} /> : null}
+    </>
+  );
+}
+
+
+function StepButton({
+  token,
+  quality,
+  annotation = null,
+  isCurrent,
+  interactive,
+  hasMenu,
+  view,
+  register,
+}: StepProps) {
+  const setRef = useCallback(
+    (element: HTMLButtonElement | null) => register(token.nodeId, element),
+    [register, token.nodeId],
+  );
+
   
   const notation = useMoveNotation();
 
   const className = cn(
-    
-    'flex h-9 min-w-0 items-center gap-1 rounded px-1.5 text-left font-mono text-[13px] transition-colors',
+    view === 'inline'
+      ? 
+        
+        'inline-flex items-center gap-1 rounded px-1 text-left font-mono text-[13px] transition-colors'
+      : 
+        'flex h-9 min-w-0 items-center gap-1 rounded px-1.5 text-left font-mono text-[13px] transition-colors',
     
     token.depth > 0 ? 'text-ink-3' : 'text-ink',
     
@@ -169,11 +204,7 @@ function StepButton({
   if (!interactive) {
     return (
       <span className={className} title={sanWithGlyph(token, notation)}>
-        <span className="min-w-0 truncate">{sanWithGlyph(token, notation)}</span>
-        {token.evalCp !== undefined ? <EvalNumber evalCp={token.evalCp} /> : null}
-        {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
-        {mark}
-        {showQuality && quality ? <QualityBadge quality={quality} /> : null}
+        <StepContent token={token} quality={quality} annotation={annotation} view={view} />
       </span>
     );
   }
@@ -193,12 +224,7 @@ function StepButton({
       title={sanWithGlyph(token, notation)}
       className={className}
     >
-      
-      <span className="min-w-0 truncate">{sanWithGlyph(token, notation)}</span>
-      {token.evalCp !== undefined ? <EvalNumber evalCp={token.evalCp} /> : null}
-      {token.evaluation ? <EvaluationMark evaluation={token.evaluation} /> : null}
-      {mark}
-      {showQuality && quality ? <QualityBadge quality={quality} /> : null}
+      <StepContent token={token} quality={quality} annotation={annotation} view={view} />
     </button>
   );
 }
@@ -212,6 +238,8 @@ interface RowProps {
   isCurrent: boolean;
   interactive: boolean;
   hasMenu: boolean;
+  
+  view: MoveListView;
   register: RegisterItem;
 }
 
@@ -228,6 +256,8 @@ export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
     prev.isCurrent === next.isCurrent &&
     prev.interactive === next.interactive &&
     prev.hasMenu === next.hasMenu &&
+    
+    prev.view === next.view &&
     prev.quality?.id === next.quality?.id &&
     prev.quality?.tone === next.quality?.tone &&
     prev.register === next.register
@@ -240,8 +270,27 @@ const Step = memo(StepButton, isSameMoveRow);
 const NUMBER_CELL = 'flex w-14 items-center justify-end gap-0.5 font-mono text-[13px] text-ink-3';
 
 
+const INLINE_NUMBER = 'text-ink-3';
 
-function MoveNote({ note, depth }: { note: MoveRowNote; depth: number }) {
+
+
+function MoveNote({ note, depth, view }: { note: MoveRowNote; depth: number; view: MoveListView }) {
+  if (view === 'inline') {
+    return (
+      <li
+        data-move-note=""
+        className={cn(
+          
+          
+          'mx-1 inline font-sans break-words',
+          depth > 0 ? 'text-ink-2' : 'text-ink',
+        )}
+      >
+        {note.text}
+      </li>
+    );
+  }
+
   return (
     <li
       data-move-note=""
@@ -312,6 +361,14 @@ export const MoveList = memo(function MoveList({
   const rows = useMemo(() => moveRows(tokens), [tokens]);
   
   const interactive = Boolean(onJump || menu);
+
+  
+  
+  
+  const view = useMoveListView();
+  const inline = view === 'inline';
+  
+  const space = inline ? ' ' : null;
 
   const register = useCallback<RegisterItem>((nodeId, element) => {
     if (element) itemsRef.current.set(nodeId, element);
@@ -422,6 +479,7 @@ export const MoveList = memo(function MoveList({
       isCurrent={token.nodeId === currentId}
       interactive={interactive}
       hasMenu={Boolean(menu)}
+      view={view}
       register={register}
     />
   );
@@ -447,7 +505,12 @@ export const MoveList = memo(function MoveList({
       
       
       
-      className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1.5"
+      className={cn(
+        'relative min-h-0 flex-1 overflow-y-auto p-1.5',
+        
+        
+        inline ? 'font-mono text-[13px] leading-relaxed' : 'flex flex-col gap-0.5',
+      )}
     >
       {rows.map((row: MoveRow) => {
         
@@ -460,21 +523,34 @@ export const MoveList = memo(function MoveList({
             {row.notes
               .filter((note) => note.placement === 'before')
               .map((note) => (
-                <MoveNote key={`${note.nodeId}-before`} note={note} depth={row.depth} />
+                <MoveNote key={`${note.nodeId}-before`} note={note} depth={row.depth} view={view} />
               ))}
             <li
               
               style={{ paddingInlineStart: row.depth * 16 }}
-              className="grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1"
+              className={
+                inline
+                  ? 
+                    
+                    'inline'
+                  : 'grid grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1'
+              }
             >
-              <span className={NUMBER_CELL}>
+              <span className={inline ? INLINE_NUMBER : NUMBER_CELL}>
+                
+                {space}
                 {row.open ? <span aria-hidden>(</span> : null}
                 <span>{row.number}</span>
+                {space}
               </span>
               {steps.map((step, index) => (
                 
                 
-                <span key={step.nodeId} className="flex min-w-0 items-center gap-0.5">
+                <span
+                  key={step.nodeId}
+                  className={inline ? undefined : 'flex min-w-0 items-center gap-0.5'}
+                >
+                  {inline && index > 0 ? space : null}
                   {cell(step)}
                   {row.close && index === steps.length - 1 ? (
                     <span aria-hidden className="font-mono text-[13px] text-ink-3">
@@ -488,7 +564,7 @@ export const MoveList = memo(function MoveList({
             {row.notes
               .filter((note) => note.placement === 'after')
               .map((note) => (
-                <MoveNote key={`${note.nodeId}-after`} note={note} depth={row.depth} />
+                <MoveNote key={`${note.nodeId}-after`} note={note} depth={row.depth} view={view} />
               ))}
           </Fragment>
         );

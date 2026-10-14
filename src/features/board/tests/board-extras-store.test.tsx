@@ -12,7 +12,12 @@ import {
 describe('Настройки доски на устройстве', () => {
   beforeEach(() => {
     localStorage.clear();
-    useBoardExtrasStore.setState({ drawing: true, annotations: true, notation: 'short' });
+    useBoardExtrasStore.setState({
+      drawing: true,
+      annotations: true,
+      notation: 'short',
+      listView: 'table',
+    });
   });
 
   it('умолчание продукта — всё включено: доска умеет рисовать и показывает значки', () => {
@@ -21,6 +26,7 @@ describe('Настройки доски на устройстве', () => {
       drawing: true,
       annotations: true,
       notation: 'short',
+      listView: 'table',
     });
   });
 
@@ -30,22 +36,26 @@ describe('Настройки доски на устройстве', () => {
       drawing: true,
       annotations: true,
       notation: 'short',
+      listView: 'table',
     });
     expect(sanitizeBoardExtras('null')).toEqual({
       drawing: true,
       annotations: true,
       notation: 'short',
+      listView: 'table',
     });
     expect(sanitizeBoardExtras('{"drawing":"нет"}')).toEqual({
       drawing: true,
       annotations: true,
       notation: 'short',
+      listView: 'table',
     });
     
     expect(sanitizeBoardExtras('{"annotations":false}')).toEqual({
       drawing: true,
       annotations: false,
       notation: 'short',
+      listView: 'table',
     });
     
     expect(sanitizeBoardExtras('{"notation":"long"}')).toMatchObject({ notation: 'long' });
@@ -54,7 +64,12 @@ describe('Настройки доски на устройстве', () => {
 
   it('выключенное рисование и значки записываются, а возврат к умолчанию стирает запись', () => {
     
-    writeStoredBoardExtras({ drawing: false, annotations: true, notation: 'short' });
+    writeStoredBoardExtras({
+      drawing: false,
+      annotations: true,
+      notation: 'short',
+      listView: 'table',
+    });
 
     
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"drawing":false}');
@@ -62,10 +77,16 @@ describe('Настройки доски на устройстве', () => {
       drawing: false,
       annotations: true,
       notation: 'short',
+      listView: 'table',
     });
 
     
-    writeStoredBoardExtras({ drawing: true, annotations: true, notation: 'short' });
+    writeStoredBoardExtras({
+      drawing: true,
+      annotations: true,
+      notation: 'short',
+      listView: 'table',
+    });
 
     
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBeNull();
@@ -108,6 +129,27 @@ describe('Настройки доски на устройстве', () => {
     expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBeNull();
   });
 
+  it('выбор вида списка живёт в том же хранилище и не трогает другие настройки', () => {
+    
+    expect(readStoredBoardExtras()).toMatchObject({ listView: 'table' });
+    
+    expect(sanitizeBoardExtras('{"listView":"монеты"}')).toMatchObject({ listView: 'table' });
+
+    
+    useBoardExtrasStore.getState().setListView('inline');
+
+    
+    expect(useBoardExtrasStore.getState()).toMatchObject({ listView: 'inline', drawing: true });
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBe('{"listView":"inline"}');
+    expect(readStoredBoardExtras()).toMatchObject({ listView: 'inline' });
+
+    
+    useBoardExtrasStore.getState().setListView('table');
+
+    
+    expect(localStorage.getItem(BOARD_EXTRAS_KEY)).toBeNull();
+  });
+
   it('недоступное хранилище не роняет настройку: значение остаётся в памяти сессии', () => {
     
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
@@ -121,12 +163,18 @@ describe('Настройки доски на устройстве', () => {
     try {
       
       expect(() =>
-        writeStoredBoardExtras({ drawing: false, annotations: false, notation: 'long' }),
+        writeStoredBoardExtras({
+          drawing: false,
+          annotations: false,
+          notation: 'long',
+          listView: 'inline',
+        }),
       ).not.toThrow();
       expect(readStoredBoardExtras()).toEqual({
         drawing: true,
         annotations: true,
         notation: 'short',
+        listView: 'table',
       });
       useBoardExtrasStore.getState().setDrawing(false);
       expect(useBoardExtrasStore.getState().drawing).toBe(false);

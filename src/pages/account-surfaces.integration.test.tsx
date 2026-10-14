@@ -68,13 +68,27 @@ describe('Главная и аккаунт: структура и действи
     expect(liteColumn.className).not.toContain('bg-accent-soft');
   });
 
-  it('настройки: карточки — заголовки второго уровня', async () => {
+  it('настройки: разделы — заголовки второго уровня, настройки — их ряды', async () => {
     
     await renderApp(ROUTES.settings);
 
     
+    
     expect(
-      await screen.findByRole('heading', { level: 2, name: STR.settings.themeTitle }),
+      await screen.findByRole('heading', { level: 2, name: STR.settings.sections.board }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: STR.settings.sections.moves }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: STR.settings.sections.device }),
+    ).toBeInTheDocument();
+
+    
+    
+    expect(
+      screen.queryByRole('heading', { name: STR.settings.themeTitle }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(STR.settings.themeTitle)).toBeInTheDocument();
   });
 });

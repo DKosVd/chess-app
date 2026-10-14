@@ -13,6 +13,7 @@ const COVERED_CORES = [
   'src/features/board/utils/board-size.ts',
   'src/features/board/utils/move-list-scroll.ts',
   'src/features/board/utils/move-notation.ts',
+  'src/features/board/utils/move-list-view.ts',
   'src/features/board/utils/solution.ts',
   'src/features/board/hooks/sound-store.ts',
   'src/features/board/utils/sound.ts',

@@ -7,6 +7,8 @@ export interface SegmentedOption<T extends string> {
   value: T;
   
   label: string;
+  
+  icon?: React.ReactNode;
 }
 
 export interface SegmentedProps<T extends string> {
@@ -82,11 +84,16 @@ export function Segmented<T extends string>({
               }
             }}
             className={cn(
-              'rounded-md font-medium transition-colors',
+              'flex items-center gap-1.5 rounded-md font-medium transition-colors',
               size === 'sm' ? 'px-3 py-1 text-[13px]' : 'px-4 py-1.5 text-sm',
               active ? 'bg-surface text-ink shadow-[var(--shadow-1)]' : 'text-ink-2 hover:text-ink',
             )}
           >
+            {option.icon ? (
+              <span aria-hidden="true" className="[&_svg]:size-4">
+                {option.icon}
+              </span>
+            ) : null}
             {option.label}
           </button>
         );

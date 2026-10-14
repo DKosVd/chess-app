@@ -1,8 +1,24 @@
 import type { ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import {
+  AlignLeft,
+  BadgeCheck,
+  CaseSensitive,
+  Check,
+  CircleDashed,
+  CircleDot,
+  Grid3x3,
+  Highlighter,
+  LayoutGrid,
+  Ruler,
+  Shapes,
+  SquareStack,
+  SunMoon,
+  Table2,
+  Volume2,
+} from 'lucide-react';
 import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/profile';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
+import { Segmented } from '@/components/ui/segmented';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
@@ -10,6 +26,7 @@ import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import { useBoardExtras } from '@/features/board/hooks/board-extras-store';
 import { MOVE_NOTATIONS, type MoveNotation } from '@/features/board/utils/move-notation';
+import { MOVE_LIST_VIEWS, type MoveListView } from '@/features/board/utils/move-list-view';
 import { useBoardSoundSetting } from '@/features/board/hooks/sound-store';
 import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/utils/appearance';
 import {
@@ -18,6 +35,7 @@ import {
   PieceSizeSlider,
   ShadowPicker,
 } from '@/features/board-prefs/components/appearance-controls';
+import { SettingRow, SettingSection } from '@/features/board-prefs/components/setting-row';
 import { piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs, type BoardSaveState } from '@/features/board-prefs/hooks/use-board-prefs';
@@ -36,33 +54,6 @@ const REJECT_MOVE = () => false;
 
 function SettingsHeader() {
   return <PageHeader title={STR.settings.title} description={STR.settings.lead} />;
-}
-
-
-function SettingCard({
-  title,
-  hint,
-  
-  marker,
-  children,
-}: {
-  title: string;
-  hint: string;
-  marker?: string;
-  children: ReactNode;
-}) {
-  return (
-    <Card data-setting={marker}>
-      <CardHeader>
-        <CardTitle as="h2">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        
-        <p className="mb-2 text-xs text-ink-2">{hint}</p>
-        {children}
-      </CardContent>
-    </Card>
-  );
 }
 
 
@@ -124,35 +115,25 @@ function PresetPicker({
 }
 
 
-function ToggleCard({
-  title,
-  hint,
+function SettingToggle({
+  label,
   checked,
   onChange,
 }: {
-  title: string;
-  hint: string;
+  label: string;
   checked: boolean;
   onChange: (next: boolean) => void;
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle as="h2">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <label className="flex cursor-pointer items-start justify-between gap-3 select-none">
-          <span className="text-xs text-ink-2">{hint}</span>
-          <input
-            type="checkbox"
-            aria-label={title}
-            checked={checked}
-            onChange={(e) => onChange(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
-          />
-        </label>
-      </CardContent>
-    </Card>
+    <label className="hit-target flex cursor-pointer items-center">
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="size-4 accent-accent"
+      />
+    </label>
   );
 }
 
@@ -199,102 +180,180 @@ function SettingsBody() {
       <SettingsSaveStatus state={saveState} />
 
       
-      <SettingCard
-        title={STR.settings.appThemeTitle}
-        hint={STR.settings.appThemeHint}
-        marker="app-theme"
-      >
-        <ThemeSwitch />
-      </SettingCard>
+      <SettingSection title={STR.settings.sections.board}>
+        
+        <SettingRow
+          icon={<LayoutGrid />}
+          title={STR.settings.themeTitle}
+          hint={STR.settings.themeHint}
+          layout="stacked"
+        >
+          <PresetPicker
+            active={prefs.appearance}
+            onPick={(preset) => setPrefs({ appearance: preset })}
+          />
+        </SettingRow>
+
+        <SettingRow
+          icon={<CircleDot />}
+          title={STR.settings.activeTitle}
+          hint={STR.settings.activeHint}
+          layout="stacked"
+        >
+          <AccentSwatches
+            label={STR.settings.activeTitle}
+            role="active"
+            cells={cells}
+            active={prefs.appearance.active}
+            onPick={(active) => patchAppearance({ active })}
+          />
+        </SettingRow>
+
+        <SettingRow
+          icon={<CircleDashed />}
+          title={STR.settings.dotsTitle}
+          hint={STR.settings.dotsHint}
+          layout="stacked"
+        >
+          <AccentSwatches
+            label={STR.settings.dotsTitle}
+            role="dot"
+            cells={cells}
+            active={prefs.appearance.dots}
+            onPick={(dots) => patchAppearance({ dots })}
+          />
+        </SettingRow>
+
+        <SettingRow
+          icon={<SquareStack />}
+          title={STR.settings.shadowTitle}
+          hint={STR.settings.shadowHint}
+          layout="stacked"
+        >
+          <ShadowPicker
+            label={STR.settings.shadowTitle}
+            pieces={piecePreviewOf(prefs.pieceSet)}
+            active={prefs.appearance.shadow}
+            onPick={(shadow) => patchAppearance({ shadow })}
+          />
+        </SettingRow>
+
+        <SettingRow
+          icon={<Ruler />}
+          title={STR.settings.sizeTitle}
+          hint={STR.settings.sizeHint}
+          layout="stacked"
+        >
+          <PieceSizeSlider
+            value={prefs.appearance.size}
+            onChange={(size) => patchAppearance({ size })}
+          />
+        </SettingRow>
+
+        
+        <SettingRow
+          icon={<Shapes />}
+          title={STR.settings.piecesTitle}
+          hint={STR.settings.piecesHint}
+          layout="stacked"
+        >
+          <PieceSetPicker
+            label={STR.settings.piecesTitle}
+            cells={cells}
+            active={prefs.pieceSet}
+            onPick={(pieceSet) => setPrefs({ pieceSet })}
+          />
+        </SettingRow>
+
+        <SettingRow
+          icon={<Grid3x3 />}
+          title={STR.settings.notationTitle}
+          hint={STR.settings.notationText}
+        >
+          <SettingToggle
+            label={STR.settings.notationTitle}
+            checked={prefs.showNotation}
+            onChange={(showNotation) => setPrefs({ showNotation })}
+          />
+        </SettingRow>
+      </SettingSection>
 
       
-      <SettingCard title={STR.settings.themeTitle} hint={STR.settings.themeHint}>
-        <PresetPicker
-          active={prefs.appearance}
-          onPick={(preset) => setPrefs({ appearance: preset })}
-        />
-      </SettingCard>
+      <SettingSection title={STR.settings.sections.moves}>
+        <SettingRow
+          icon={<BadgeCheck />}
+          title={STR.settings.annotationsTitle}
+          hint={STR.settings.annotationsText}
+        >
+          <SettingToggle
+            label={STR.settings.annotationsTitle}
+            checked={extras.annotations}
+            onChange={extras.setAnnotations}
+          />
+        </SettingRow>
 
-      <SettingCard title={STR.settings.activeTitle} hint={STR.settings.activeHint}>
-        <AccentSwatches
-          label={STR.settings.activeTitle}
-          role="active"
-          cells={cells}
-          active={prefs.appearance.active}
-          onPick={(active) => patchAppearance({ active })}
-        />
-      </SettingCard>
+        
+        <SettingRow
+          icon={<Table2 />}
+          title={STR.settings.listViewTitle}
+          hint={STR.settings.listViewText}
+          layout="stacked"
+        >
+          <Segmented
+            label={STR.settings.listViewTitle}
+            value={extras.listView}
+            onChange={extras.setListView}
+            options={MOVE_LIST_VIEW_OPTIONS}
+          />
+        </SettingRow>
 
-      <SettingCard title={STR.settings.dotsTitle} hint={STR.settings.dotsHint}>
-        <AccentSwatches
-          label={STR.settings.dotsTitle}
-          role="dot"
-          cells={cells}
-          active={prefs.appearance.dots}
-          onPick={(dots) => patchAppearance({ dots })}
-        />
-      </SettingCard>
-
-      <SettingCard title={STR.settings.shadowTitle} hint={STR.settings.shadowHint}>
-        <ShadowPicker
-          label={STR.settings.shadowTitle}
-          pieces={piecePreviewOf(prefs.pieceSet)}
-          active={prefs.appearance.shadow}
-          onPick={(shadow) => patchAppearance({ shadow })}
-        />
-      </SettingCard>
-
-      <SettingCard title={STR.settings.sizeTitle} hint={STR.settings.sizeHint}>
-        <PieceSizeSlider
-          value={prefs.appearance.size}
-          onChange={(size) => patchAppearance({ size })}
-        />
-      </SettingCard>
+        
+        <SettingRow
+          icon={<CaseSensitive />}
+          title={STR.settings.moveNotationTitle}
+          hint={STR.settings.moveNotationText}
+          layout="stacked"
+        >
+          <MoveNotationSwitch active={extras.notation} onPick={extras.setNotation} />
+        </SettingRow>
+      </SettingSection>
 
       
-      <SettingCard title={STR.settings.piecesTitle} hint={STR.settings.piecesHint}>
-        <PieceSetPicker
-          label={STR.settings.piecesTitle}
-          cells={cells}
-          active={prefs.pieceSet}
-          onPick={(pieceSet) => setPrefs({ pieceSet })}
-        />
-      </SettingCard>
+      <SettingSection title={STR.settings.sections.device}>
+        <SettingRow
+          icon={<SunMoon />}
+          title={STR.settings.appThemeTitle}
+          hint={STR.settings.appThemeHint}
+          marker="app-theme"
+        >
+          <ThemeSwitch />
+        </SettingRow>
 
-      <ToggleCard
-        title={STR.settings.notationTitle}
-        hint={STR.settings.notationText}
-        checked={prefs.showNotation}
-        onChange={(showNotation) => setPrefs({ showNotation })}
-      />
+        <SettingRow
+          icon={<Volume2 />}
+          title={STR.settings.soundTitle}
+          hint={STR.settings.soundText}
+        >
+          <SettingToggle
+            label={STR.settings.soundTitle}
+            checked={sound.enabled}
+            onChange={sound.setEnabled}
+          />
+        </SettingRow>
 
-      
-      <ToggleCard
-        title={STR.settings.soundTitle}
-        hint={STR.settings.soundText}
-        checked={sound.enabled}
-        onChange={sound.setEnabled}
-      />
-
-      
-      <ToggleCard
-        title={STR.settings.arrowsTitle}
-        hint={STR.settings.arrowsText}
-        checked={extras.drawing}
-        onChange={extras.setDrawing}
-      />
-
-      <ToggleCard
-        title={STR.settings.annotationsTitle}
-        hint={STR.settings.annotationsText}
-        checked={extras.annotations}
-        onChange={extras.setAnnotations}
-      />
-
-      
-      <SettingCard title={STR.settings.moveNotationTitle} hint={STR.settings.moveNotationText}>
-        <MoveNotationSwitch active={extras.notation} onPick={extras.setNotation} />
-      </SettingCard>
+        
+        <SettingRow
+          icon={<Highlighter />}
+          title={STR.settings.arrowsTitle}
+          hint={STR.settings.arrowsText}
+        >
+          <SettingToggle
+            label={STR.settings.arrowsTitle}
+            checked={extras.drawing}
+            onChange={extras.setDrawing}
+          />
+        </SettingRow>
+      </SettingSection>
 
       <p className="px-1 text-xs text-ink-2">{STR.settings.savedNote}</p>
     </>
@@ -326,6 +385,13 @@ function SettingsBody() {
     />
   );
 }
+
+
+const MOVE_LIST_VIEW_OPTIONS = MOVE_LIST_VIEWS.map((value) => ({
+  value,
+  label: value === 'table' ? STR.gameHistory.viewTable : STR.gameHistory.viewInline,
+  icon: value === 'table' ? <Table2 /> : <AlignLeft />,
+})) satisfies readonly { value: MoveListView; label: string; icon: ReactNode }[];
 
 
 function MoveNotationSwitch({
