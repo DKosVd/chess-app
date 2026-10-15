@@ -298,7 +298,7 @@ describe('Главная: план дня', () => {
     expect(cta.className).toContain('text-accent-deep');
   });
 
-  it('день закрыт — заливки нет: заливка это состояние, а не оформление карточки', async () => {
+  it('день закрыт — панель остаётся залитой: заливка принадлежит панели, а не состоянию дня', async () => {
     
     stubPlan(closedPlan());
 
@@ -308,7 +308,28 @@ describe('Главная: план дня', () => {
 
     
     
-    expect(container.querySelector('[class*="bg-accent-deep"]')).toBeNull();
+    
+    const panel = container.querySelector<HTMLElement>('[class*="bg-accent-deep"]');
+    expect(panel).not.toBeNull();
+    expect(panel?.className).toContain('text-accent-ink');
+    expect(container.querySelector('.text-good-text')).toBeNull();
+  });
+
+  it('пока день грузится, панель уже залита: ожидание живёт на чернилах области', async () => {
+    
+    server.use(http.get('/api/v1/plans/daily', () => new Promise(() => {})));
+
+    
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.common.loading);
+
+    
+    
+    
+    const panel = container.querySelector<HTMLElement>('[class*="bg-accent-deep"]');
+    expect(panel).not.toBeNull();
+    expect(panel?.querySelector('.text-accent-ink-2')).not.toBeNull();
+    expect(panel?.querySelector('.text-ink-3')).toBeNull();
   });
 
   it('карточки очереди на главной нет: состояния называет сам раздел', async () => {

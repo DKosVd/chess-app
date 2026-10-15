@@ -22,6 +22,7 @@ import {
   PLAN_PANEL,
   PLAN_PANEL_ACTION,
   PLAN_PANEL_MUTED,
+  PLAN_PANEL_QUIET,
   PLAN_PANEL_ROW,
   themeHref,
 } from '@/features/plan/constants';
@@ -47,51 +48,40 @@ function blockPercent(block: DailyPlanBlock): number {
 }
 
 
-function BlockRowContent({
-  block,
-  complete,
-  onAccent,
-}: {
-  block: DailyPlanBlock;
-  complete: boolean;
-  
-  onAccent: boolean;
-}) {
+function BlockRowContent({ block, complete }: { block: DailyPlanBlock; complete: boolean }) {
   const { planned, done } = blockCounts(block);
 
   return (
     <>
-      <span className={cn('min-w-0 flex-1 truncate text-sm font-medium', !onAccent && 'text-ink')}>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium text-accent-ink">
         {block.topic}
       </span>
       {planned > 0 ? (
         <>
+          
           {complete ? (
-            <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
+            <Check aria-hidden="true" className="size-4 shrink-0 text-accent-ink" />
           ) : (
             <span aria-hidden="true" className="hidden w-24 shrink-0 sm:block">
               <Meter
                 percent={blockPercent(block)}
                 label={block.topic}
                 showValue={false}
-                tone={onAccent ? 'on-accent' : 'surface'}
+                tone="on-accent"
               />
             </span>
           )}
           
           <span
             aria-hidden="true"
-            className={cn(
-              'figure w-10 shrink-0 text-right text-[13px]',
-              onAccent ? PLAN_PANEL_MUTED : 'text-ink-3',
-            )}
+            className={cn('figure w-10 shrink-0 text-right text-[13px]', PLAN_PANEL_MUTED)}
           >
             {done}/{planned}
           </span>
         </>
       ) : (
         
-        <span className={cn('shrink-0 text-[13px]', onAccent ? PLAN_PANEL_MUTED : 'text-ink-3')}>
+        <span className={cn('shrink-0 text-[13px]', PLAN_PANEL_MUTED)}>
           {STR.home.planRowEmpty}
         </span>
       )}
@@ -100,38 +90,25 @@ function BlockRowContent({
 }
 
 
-function BlockRow({
-  block,
-  complete,
-  onAccent,
-}: {
-  block: DailyPlanBlock;
-  complete: boolean;
-  
-  onAccent: boolean;
-}) {
+function BlockRow({ block, complete }: { block: DailyPlanBlock; complete: boolean }) {
   const clickable = blockCounts(block).planned > 0;
-  const row = cn(
-    'flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors',
-    onAccent ? PLAN_PANEL_ROW : clickable && 'group hover:bg-surface-2',
-  );
+  const row = cn('group flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors', [
+    PLAN_PANEL_ROW,
+  ]);
 
   return (
     <li>
       {clickable ? (
         <Link href={themeHref(block.themeId)} className={row}>
-          <BlockRowContent block={block} complete={complete} onAccent={onAccent} />
+          <BlockRowContent block={block} complete={complete} />
           <ChevronRight
             aria-hidden="true"
-            className={cn(
-              'size-4 shrink-0 transition-colors',
-              onAccent ? 'text-accent-ink-2 group-hover:text-accent-ink' : 'text-ink-3',
-            )}
+            className="size-4 shrink-0 text-accent-ink-2 transition-colors group-hover:text-accent-ink"
           />
         </Link>
       ) : (
         <div className={row}>
-          <BlockRowContent block={block} complete={complete} onAccent={onAccent} />
+          <BlockRowContent block={block} complete={complete} />
         </div>
       )}
     </li>
@@ -160,9 +137,6 @@ function PlanOpenCard({
   const complete = isPlanComplete(plan.data);
   
   
-  const onAccent = counts.planned > 0 && !complete;
-  
-  
   
   const themes = blocks.filter((block) => blockCounts(block).planned > 0).length;
   const scope = [
@@ -174,24 +148,27 @@ function PlanOpenCard({
   const left = counts.planned - counts.done;
 
   return (
-    <Card className={onAccent ? PLAN_PANEL : undefined}>
+    <Card className={PLAN_PANEL}>
       
       <CardHeader className="flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <CardTitle>{complete ? STR.home.planDoneTitle : STR.home.planTitle}</CardTitle>
-          <CardDescription className={onAccent ? PLAN_PANEL_MUTED : undefined}>
+          <CardDescription className={PLAN_PANEL_MUTED}>
             {complete ? STR.home.planDoneText : counts.planned > 0 ? scope : STR.home.planText}
           </CardDescription>
         </div>
         {complete ? (
           <div className="flex shrink-0 flex-wrap gap-2">
             
-            <Link href={ROUTES.review} className={cn(buttonVariants({ size: 'sm' }))}>
+            <Link
+              href={ROUTES.review}
+              className={cn(buttonVariants({ size: 'sm' }), PLAN_PANEL_ACTION)}
+            >
               {STR.home.planDoneReview}
             </Link>
             <Link
               href={ROUTES.trainingRoom}
-              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+              className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), PLAN_PANEL_QUIET)}
             >
               {STR.home.planDoneTrain}
             </Link>
@@ -199,11 +176,7 @@ function PlanOpenCard({
         ) : firstOpen ? (
           <Link
             href={themeHref(firstOpen.themeId)}
-            className={cn(
-              buttonVariants({ size: 'sm' }),
-              'shrink-0 gap-2',
-              onAccent && PLAN_PANEL_ACTION,
-            )}
+            className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-2', PLAN_PANEL_ACTION)}
           >
             {STR.home.planOpen}
           </Link>
@@ -211,14 +184,19 @@ function PlanOpenCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {plan.isLoading ? (
-          <LoadingArea />
+          
+          <LoadingArea tone="on-accent" />
         ) : plan.isError ? (
-          <p role="alert" className="text-sm text-miss-text">
+          
+          <p
+            role="alert"
+            className="rounded-md border border-accent-ink/30 bg-accent-ink/10 px-3 py-2 text-sm text-accent-ink"
+          >
             {STR.home.errorLoad}
           </p>
         ) : !plan.data || counts.planned === 0 ? (
           
-          <p className="text-sm text-ink-2">{STR.home.planEmpty}</p>
+          <p className={cn('text-sm', PLAN_PANEL_MUTED)}>{STR.home.planEmpty}</p>
         ) : (
           <>
             
@@ -226,27 +204,22 @@ function PlanOpenCard({
               <Meter
                 percent={planPercent({ blocks })}
                 label={STR.home.queueProgress}
-                tone={onAccent ? 'on-accent' : 'surface'}
+                tone="on-accent"
                 className="px-2.5"
               />
             )}
             <ul className="flex flex-col gap-0.5">
               {blocks.map((block) => (
-                <BlockRow
-                  key={block.themeId}
-                  block={block}
-                  complete={complete}
-                  onAccent={onAccent}
-                />
+                <BlockRow key={block.themeId} block={block} complete={complete} />
               ))}
             </ul>
             <p
               className={cn(
                 'flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px]',
-                onAccent ? PLAN_PANEL_MUTED : 'text-ink-3',
+                PLAN_PANEL_MUTED,
               )}
             >
-              <span className={cn('figure', onAccent ? 'text-accent-ink' : 'text-ink-2')}>
+              <span className={cn('figure', 'text-accent-ink')}>
                 {complete
                   ? `${STR.home.labels.solved} ${counts.done} ${STR.home.labels.of} ${counts.planned} ${STR.home.labels.planned}`
                   : `${STR.home.planLeft} ${left} ${pluralForm(left, STR.home.planForms)}`}

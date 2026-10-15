@@ -16,16 +16,27 @@ export interface LoaderProps {
   size?: LoaderSize;
   
   label?: string;
+  
+  tone?: 'surface' | 'on-accent';
   className?: string;
 }
 
 
-export function Loader({ size = 'md', label = STR.common.loading, className }: LoaderProps) {
+export function Loader({
+  size = 'md',
+  label = STR.common.loading,
+  tone = 'surface',
+  className,
+}: LoaderProps) {
   return (
     <span role="status" aria-live="polite" aria-busy="true" className={className}>
       <LoaderCircle
         aria-hidden="true"
-        className={cn('motion-safe:animate-spin text-ink-3', SIZE[size])}
+        className={cn(
+          'motion-safe:animate-spin',
+          tone === 'on-accent' ? 'text-accent-ink-2' : 'text-ink-3',
+          SIZE[size],
+        )}
       />
       <span className="sr-only">{label}</span>
     </span>
@@ -36,12 +47,13 @@ export function Loader({ size = 'md', label = STR.common.loading, className }: L
 export function LoadingArea({
   size = 'md',
   label,
+  tone,
   
   className,
 }: LoaderProps & { className?: string }) {
   return (
     <div className={cn('flex min-h-32 items-center justify-center', className)}>
-      <Loader size={size} label={label} />
+      <Loader size={size} label={label} tone={tone} />
     </div>
   );
 }
