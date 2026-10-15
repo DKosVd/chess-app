@@ -11,12 +11,15 @@ import type {
   DrillMode,
   DrillNextResponse,
   DrillPlayerSuggestion,
+  DrillResult,
   DrillStormAttempt,
   DrillStormSubmitBody,
 } from '@/api/drills';
 import type { LeaderboardEntry } from '@/api/challenge';
 import { DEMO_DRILLS } from '@/mocks/data/drills';
 import { uuid } from '@/mocks/uuid';
+import { parsePgn } from '@/lib/pgn';
+import { normalizeFen } from '@/features/board/utils/chess-utils';
 
 
 
@@ -168,12 +171,31 @@ function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
   if (filter.color && drillSide(item) !== filter.color) return false;
   if (filter.eco && item.game?.eco?.toUpperCase() !== filter.eco) return false;
 
+  if (filter.opening) {
+    const opening = item.game?.opening?.toLowerCase() ?? '';
+    if (!opening.includes(filter.opening.toLowerCase())) return false;
+  }
+
   
   if (filter.player) {
     const wanted = filter.player.toLowerCase();
     const sides = [item.game?.white, item.game?.black];
     if (!sides.some((side) => side?.toLowerCase() === wanted)) return false;
   }
+
+  if (filter.opponent) {
+    const wanted = filter.opponent.toLowerCase();
+    const side = drillSide(item);
+    
+    const names =
+      filter.color && side
+        ? [side === 'w' ? item.game?.black : item.game?.white]
+        : [item.game?.white, item.game?.black];
+    if (!names.some((name) => name?.toLowerCase() === wanted)) return false;
+  }
+
+  if (filter.result && drillResult(item) !== filter.result) return false;
+  if (filter.fen && !positionsOf(item).has(positionKeyOf(filter.fen))) return false;
 
   const words = filter.q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   if (words.length === 0) return true;
@@ -194,6 +216,43 @@ function drillSide(item: DrillItem): DrillColor | undefined {
   if (item.colorToMove === 'w' || item.colorToMove === 'b') return item.colorToMove;
   const side = item.fen?.split(' ')[1];
   return side === 'w' || side === 'b' ? side : undefined;
+}
+
+
+function drillResult(item: DrillItem): DrillResult | undefined {
+  const result = item.game?.result;
+  const side = drillSide(item);
+  if (!result || !side) return undefined;
+  if (result === '1/2-1/2') return 'DRAW';
+  const winner: DrillColor | undefined =
+    result === '1-0' ? 'w' : result === '0-1' ? 'b' : undefined;
+  if (!winner) return undefined;
+  return winner === side ? 'WIN' : 'LOSS';
+}
+
+
+function positionKeyOf(fen: string): string {
+  return (normalizeFen(fen) ?? fen).split(/\s+/).slice(0, 4).join(' ');
+}
+
+
+function positionsOf(item: DrillItem): Set<string> {
+  const keys = new Set<string>();
+  if (item.fen) keys.add(positionKeyOf(item.fen));
+  if (item.pgn) {
+    const parsed = parsePgn(item.pgn);
+    if (parsed.ok) {
+      const first = parsed.value.nodes[0];
+      if (first) keys.add(positionKeyOf(first.before));
+      for (const move of parsed.value.nodes) {
+        keys.add(positionKeyOf(move.after));
+        for (const variation of move.variations) {
+          for (const branch of variation) keys.add(positionKeyOf(branch.after));
+        }
+      }
+    }
+  }
+  return keys;
 }
 
 

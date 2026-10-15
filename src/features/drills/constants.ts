@@ -1,16 +1,22 @@
 import {
   DRILL_COLOR_PARAM,
   DRILL_ECO_PARAM,
+  DRILL_FEN_PARAM,
+  DRILL_OPENING_PARAM,
+  DRILL_OPPONENT_PARAM,
   DRILL_PGN_PARAM,
   DRILL_PLAYER_PARAM,
   DRILL_QUERY_PARAM,
+  DRILL_RESULT_PARAM,
   STORM_DRILL_KINDS,
   drillKindPath,
   type DrillColor,
   type DrillFilter,
   type DrillKind,
   type DrillMode,
+  type DrillResult,
 } from '@/api/drills';
+import { normalizeFen } from '@/features/board/utils/chess-utils';
 import { MOVE_QUALITY_GOOD_MAX_CP, type MoveQualityId } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -245,7 +251,16 @@ export function normalizeDrillQuery(value: string | null | undefined): string | 
 
 
 export function hasDrillFilter(filter: DrillFilter): boolean {
-  return Boolean(filter.color || filter.q || filter.eco || filter.player);
+  return Boolean(
+    filter.color ||
+    filter.q ||
+    filter.eco ||
+    filter.opening ||
+    filter.player ||
+    filter.opponent ||
+    filter.result ||
+    filter.fen,
+  );
 }
 
 
@@ -270,18 +285,52 @@ export function normalizeDrillPlayer(value: string | null | undefined): string |
 }
 
 
+export function normalizeDrillOpening(value: string | null | undefined): string | undefined {
+  const normalized = blankToUndefined(value?.replace(/\s+/g, ' '));
+  if (!normalized) return undefined;
+  return normalized.slice(0, DRILL_FILTER_MAX_LENGTH).trim() || undefined;
+}
+
+
+export function normalizeDrillOpponent(value: string | null | undefined): string | undefined {
+  return normalizeDrillPlayer(value);
+}
+
+
+export function normalizeDrillResult(value: string | null | undefined): DrillResult | undefined {
+  const normalized = value?.trim().toUpperCase();
+  return normalized === 'WIN' || normalized === 'LOSS' || normalized === 'DRAW'
+    ? normalized
+    : undefined;
+}
+
+
+export function normalizeDrillFen(value: string | null | undefined): string | undefined {
+  const trimmed = blankToUndefined(value);
+  return trimmed ? (normalizeFen(trimmed) ?? undefined) : undefined;
+}
+
+
 export function parseDrillFilter(search: string): DrillFilter {
   const params = new URLSearchParams(search);
   const q = normalizeDrillQuery(params.get(DRILL_QUERY_PARAM));
   const eco = normalizeDrillEco(params.get(DRILL_ECO_PARAM));
+  const opening = normalizeDrillOpening(params.get(DRILL_OPENING_PARAM));
   const player = normalizeDrillPlayer(params.get(DRILL_PLAYER_PARAM));
+  const opponent = normalizeDrillOpponent(params.get(DRILL_OPPONENT_PARAM));
+  const result = normalizeDrillResult(params.get(DRILL_RESULT_PARAM));
+  const fen = normalizeDrillFen(params.get(DRILL_FEN_PARAM));
   const color = normalizeDrillColor(params.get(DRILL_COLOR_PARAM));
   
   
   return {
     ...(q ? { q } : null),
     ...(eco ? { eco } : null),
+    ...(opening ? { opening } : null),
     ...(player ? { player } : null),
+    ...(opponent ? { opponent } : null),
+    ...(result ? { result } : null),
+    ...(fen ? { fen } : null),
     ...(color ? { color } : null),
   };
 }
@@ -297,7 +346,14 @@ export function drillFilterText(filter: DrillFilter): string {
     filter.color ? STR.drills.colorWords[filter.color] : undefined,
     filter.q,
     filter.eco ? ecoFamilyLabel(filter.eco) : undefined,
+    filter.opening,
     filter.player,
+    
+    
+    filter.opponent ? `${STR.drills.opponentWord}: ${filter.opponent}` : undefined,
+    filter.result ? STR.drills.resultWords[filter.result] : undefined,
+    
+    filter.fen ? STR.drills.filterFenChip : undefined,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -336,8 +392,16 @@ export function drillRunHref(
   if (query) params.set(DRILL_QUERY_PARAM, query);
   const eco = normalizeDrillEco(filter.eco);
   if (eco) params.set(DRILL_ECO_PARAM, eco);
+  const opening = normalizeDrillOpening(filter.opening);
+  if (opening) params.set(DRILL_OPENING_PARAM, opening);
   const player = normalizeDrillPlayer(filter.player);
   if (player) params.set(DRILL_PLAYER_PARAM, player);
+  const opponent = normalizeDrillOpponent(filter.opponent);
+  if (opponent) params.set(DRILL_OPPONENT_PARAM, opponent);
+  const result = normalizeDrillResult(filter.result);
+  if (result) params.set(DRILL_RESULT_PARAM, result);
+  const fen = normalizeDrillFen(filter.fen);
+  if (fen) params.set(DRILL_FEN_PARAM, fen);
   
   const game = pgn?.trim();
   if (game) params.set(DRILL_PGN_PARAM, game);

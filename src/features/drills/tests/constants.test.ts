@@ -7,7 +7,11 @@ import {
   drillSetupHref,
   drillRunHref,
   hasDrillFilter,
+  normalizeDrillFen,
+  normalizeDrillOpening,
+  normalizeDrillOpponent,
   normalizeDrillQuery,
+  normalizeDrillResult,
   parseDrillFilter,
   parseDrillKind,
   parseDrillMode,
@@ -85,7 +89,7 @@ describe('Дриллы: фильтр пула в адресе', () => {
     expect(parseDrillFilter('?q=%20%20')).toEqual({});
     expect(parseDrillFilter('?q=+Карпов+')).toEqual({ q: 'Карпов' });
     
-    expect(parseDrillFilter('?opening=итальянская')).toEqual({});
+    expect(parseDrillFilter('?opening=итальянская')).toEqual({ opening: 'итальянская' });
   });
 
   it('точный игрок едет отдельным полем и переживает круг «адрес → фильтр»', () => {
@@ -168,5 +172,70 @@ describe('Дриллы: фильтр пула в адресе', () => {
     expect(normalizeDrillQuery(raw)).toHaveLength(DRILL_FILTER_MAX_LENGTH);
     const href = drillRunHref('INTUITION', 'single', { q: raw });
     expect(parseDrillFilter(href.slice(href.indexOf('?'))).q).toHaveLength(DRILL_FILTER_MAX_LENGTH);
+  });
+});
+
+describe('Дриллы: условия пула из контракта — дебют, соперник, итог, позиция', () => {
+  it('название дебюта — подстрока: края и пробелы схлопываются', () => {
+    expect(normalizeDrillOpening('  Найдорф  ')).toBe('Найдорф');
+    expect(normalizeDrillOpening('QGD:  вариация')).toBe('QGD: вариация');
+    expect(normalizeDrillOpening('   ')).toBeUndefined();
+  });
+
+  it('соперник нормализуется как игрок: имя уходит точным совпадением', () => {
+    expect(normalizeDrillOpponent('  Карпов,  Анатолий ')).toBe('Карпов, Анатолий');
+    expect(normalizeDrillOpponent('')).toBeUndefined();
+  });
+
+  it('итог принимается только контрактный: остальное — «не задан»', () => {
+    expect(normalizeDrillResult('win')).toBe('WIN');
+    expect(normalizeDrillResult(' LOSS ')).toBe('LOSS');
+    expect(normalizeDrillResult('DRAW')).toBe('DRAW');
+    
+    expect(normalizeDrillResult('MAYBE')).toBeUndefined();
+    expect(normalizeDrillResult(null)).toBeUndefined();
+  });
+
+  it('позиция проверяется chess.js и приводится к канонической записи', () => {
+    
+    expect(normalizeDrillFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq -')).toBe(
+      'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1',
+    );
+    
+    expect(normalizeDrillFen('не позиция')).toBeUndefined();
+    expect(normalizeDrillFen('  ')).toBeUndefined();
+  });
+
+  it('фильтр из адреса собирает все восемь условий и переживает круговой рейс', () => {
+    
+    const filter = {
+      color: 'b' as const,
+      q: 'славянская',
+      eco: 'B90',
+      opening: 'Найдорф',
+      player: 'Карлсен, Магнус',
+      opponent: 'Карпов, Анатолий',
+      result: 'WIN' as const,
+      fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1',
+    };
+
+    
+    const href = drillRunHref('GUESS', 'single', filter);
+    const parsed = parseDrillFilter(href.slice(href.indexOf('?')));
+
+    
+    expect(parsed).toEqual(filter);
+    expect(hasDrillFilter(parsed)).toBe(true);
+  });
+
+  it('условия словами: соперник назван, позиция — без FEN в подписи', () => {
+    
+    expect(drillFilterText({ color: 'w', opponent: 'Карпов, Анатолий', result: 'WIN' })).toBe(
+      'за белых · соперник: Карпов, Анатолий · победа',
+    );
+    expect(drillFilterText({ opening: 'Найдорф' })).toBe('Найдорф');
+    expect(drillFilterText({ fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1' })).toBe(
+      'позиция из партии',
+    );
   });
 });

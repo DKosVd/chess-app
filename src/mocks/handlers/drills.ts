@@ -5,11 +5,16 @@ import {
   DRILL_COLOR_PARAM,
   DRILL_ECO_PARAM,
   DRILL_PLAYER_MIN_QUERY,
+  DRILL_OPENING_PARAM,
+  DRILL_OPPONENT_PARAM,
   DRILL_PLAYER_PARAM,
   DRILL_QUERY_PARAM,
+  DRILL_RESULT_PARAM,
+  DRILL_FEN_PARAM,
   STORM_DRILL_KINDS,
   type DrillAttemptBody,
   type DrillColor,
+  type DrillResult,
   type DrillKind,
   type DrillMode,
 } from '@/api/drills';
@@ -22,6 +27,7 @@ import {
 } from '@/mocks/state/drills';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
+import { normalizeFen } from '@/features/board/utils/chess-utils';
 
 
 
@@ -43,6 +49,9 @@ function filterValue(raw: string | null): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
+
+
+const DRILL_RESULTS: readonly DrillResult[] = ['WIN', 'LOSS', 'DRAW'];
 
 function isAttemptBody(body: Record<string, unknown>): boolean {
   if (Object.keys(body).length === 0) return true;
@@ -102,11 +111,34 @@ export const drillHandlers = [
 
     
     
+    const resultParam = filterValue(searchParams.get(DRILL_RESULT_PARAM))?.toUpperCase();
+    if (resultParam && !DRILL_RESULTS.includes(resultParam as DrillResult)) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'result must be WIN, LOSS or DRAW');
+    }
+    const result =
+      resultParam && DRILL_RESULTS.includes(resultParam as DrillResult)
+        ? (resultParam as DrillResult)
+        : undefined;
+
+    
+    
+    
+    const fenParam = filterValue(searchParams.get(DRILL_FEN_PARAM));
+    const fen = fenParam ? (normalizeFen(fenParam) ?? undefined) : undefined;
+    if (fenParam && !fen) return jsonError(HTTP_STATUS.BAD_REQUEST, 'fen is not a position');
+
+    
+    
+    
     
     const filter = {
       q: filterValue(searchParams.get(DRILL_QUERY_PARAM)),
       eco: filterValue(searchParams.get(DRILL_ECO_PARAM))?.toUpperCase(),
+      opening: filterValue(searchParams.get(DRILL_OPENING_PARAM)),
       player: filterValue(searchParams.get(DRILL_PLAYER_PARAM)),
+      opponent: filterValue(searchParams.get(DRILL_OPPONENT_PARAM)),
+      result,
+      fen,
       color,
     };
 
