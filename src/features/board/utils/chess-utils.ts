@@ -193,7 +193,32 @@ export function legalTargets(fen: string, from: string): string[] {
 }
 
 
-export type TargetKind = 'move' | 'capture';
+const CASTLE_ROOK_BY_MOVE = new Map<string, string>([
+  ['e1g1', 'h1'],
+  ['e1c1', 'a1'],
+  ['e8g8', 'h8'],
+  ['e8c8', 'a8'],
+]);
+
+
+const CASTLE_DESTINATION_BY_ROOK = new Map<string, string>(
+  [...CASTLE_ROOK_BY_MOVE].map(([move, rook]) => [`${move.slice(0, 2)}${rook}`, move.slice(2)]),
+);
+
+
+export function castlingRookOf(from: string, to: string): string | null {
+  return CASTLE_ROOK_BY_MOVE.get(`${from}${to}`) ?? null;
+}
+
+
+export function castlingDestination(fen: string, from: string, to: string): string | null {
+  const destination = CASTLE_DESTINATION_BY_ROOK.get(`${from}${to}`);
+  if (!destination) return null;
+  return legalTargets(fen, from).includes(destination) ? destination : null;
+}
+
+
+export type TargetKind = 'move' | 'capture' | 'castle';
 
 
 export function legalMoveKinds(fen: string, from: string): Record<string, TargetKind> {

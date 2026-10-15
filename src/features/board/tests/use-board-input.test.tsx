@@ -8,6 +8,8 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 const PROMOTION_FEN = '7r/6P1/8/8/8/8/8/K6k w - - 0 1';
 
+const CASTLE_FEN = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+
 
 function inputOf(
   fen: string = START,
@@ -331,5 +333,83 @@ describe('Доска: превращение пешки', () => {
     
     expect(onMove).not.toHaveBeenCalled();
     expect(result.current.pendingPromotion).toBeNull();
+  });
+});
+
+describe('Доска: рокировка королём на ладью', () => {
+  it('ладья — такая же цель, как клетка за ней', () => {
+    
+    const { result } = inputOf(CASTLE_FEN);
+
+    
+    act(() => result.current.selectSquare('e1', 'wK'));
+
+    
+    expect(result.current.targets).toContain('g1');
+    expect(result.current.targets).toContain('h1');
+    expect(result.current.targets).toContain('c1');
+    expect(result.current.targets).toContain('a1');
+    expect(result.current.squareStyles.h1?.backgroundColor).toBe('var(--board-active-soft)');
+    expect(result.current.squareStyles.g1?.backgroundImage).toContain('radial-gradient');
+  });
+
+  it('бросок короля на ладью уходит политике стандартной записью', () => {
+    
+    const { result, onMove } = inputOf(CASTLE_FEN);
+
+    
+    let accepted = false;
+    act(() => {
+      accepted = result.current.makeDrop('e1', 'h1', 'wK');
+    });
+
+    
+    expect(accepted).toBe(true);
+    expect(onMove).toHaveBeenCalledWith('e1', 'g1', undefined);
+  });
+
+  it('клик по ладье после выбора короля тоже рокирует', () => {
+    
+    const { result, onMove } = inputOf(CASTLE_FEN);
+    act(() => result.current.selectSquare('e1', 'wK'));
+
+    
+    act(() => result.current.selectSquare('a1', 'wR'));
+
+    
+    expect(onMove).toHaveBeenCalledWith('e1', 'c1', undefined);
+    expect(result.current.selectedFrom).toBeNull();
+  });
+
+  it('где рокировки нет, ладья целью не становится и хода не будет', () => {
+    
+    const { result, onMove } = inputOf('r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1');
+
+    
+    act(() => result.current.selectSquare('e1', 'wK'));
+    let accepted = true;
+    act(() => {
+      accepted = result.current.makeDrop('e1', 'h1', 'wK');
+    });
+
+    
+    expect(result.current.targets).not.toContain('h1');
+    expect(accepted).toBe(false);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('политика сужает цели: ладья появляется только рядом с разрешённой рокировкой', () => {
+    
+    const { result } = inputOf(CASTLE_FEN, {
+      targetsFor: (from) => (from === 'e1' ? ['c1', 'd1'] : []),
+    });
+
+    
+    act(() => result.current.selectSquare('e1', 'wK'));
+
+    
+    
+    expect(result.current.targets).toEqual(['c1', 'd1', 'a1']);
+    expect(result.current.targets).not.toContain('h1');
   });
 });

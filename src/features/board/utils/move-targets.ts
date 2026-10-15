@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { legalMoveKinds, legalTargets } from './chess-utils';
+import { castlingRookOf, legalMoveKinds, legalTargets } from './chess-utils';
 
 
 
@@ -34,9 +34,9 @@ export function lastMoveSquareStyles(last: LastMove | null): Record<string, CSSP
 
 
 export function targetSquareStyle(kind: string | undefined): CSSProperties {
-  return kind === 'capture'
-    ? { backgroundColor: 'var(--board-active)' }
-    : { backgroundImage: 'radial-gradient(circle, var(--board-dot) 0 18%, transparent 22%)' };
+  if (kind === 'capture') return { backgroundColor: 'var(--board-active)' };
+  if (kind === 'castle') return { backgroundColor: 'var(--board-active-soft)' };
+  return { backgroundImage: 'radial-gradient(circle, var(--board-dot) 0 18%, transparent 22%)' };
 }
 
 
@@ -46,6 +46,11 @@ export function targetSquareStyles(fen: string, from: string): Record<string, CS
   for (const target of legalTargets(fen, from)) {
     if (target === from) continue;
     styles[target] = targetSquareStyle(kinds[target]);
+    
+    
+    
+    const rook = castlingRookOf(from, target);
+    if (rook) styles[rook] = targetSquareStyle('castle');
   }
   return styles;
 }

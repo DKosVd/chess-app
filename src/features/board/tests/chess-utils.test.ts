@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
 import {
+  castlingDestination,
+  castlingRookOf,
   isMateMove,
   kingInCheckSquare,
   legalMoveKinds,
@@ -27,6 +29,10 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const PROMOTION_FEN = '8/6P1/8/8/8/8/8/k6K w - - 0 1';
 
 const MATE_FEN = '7k/6Q1/6K1/8/8/8/8/8 b - - 1 1';
+
+const CAN_CASTLE = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+
+const BLACK_TO_MOVE = 'r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1';
 
 describe('Доска: разбор ходов', () => {
   it('UCI разбирается на клетки и превращение', () => {
@@ -176,6 +182,45 @@ describe('Доска: FEN и цели', () => {
     expect(kingInCheckSquare(START)).toBeNull();
     
     expect(kingInCheckSquare('мусор')).toBeNull();
+  });
+});
+
+describe('Доска: рокировка в двух записях', () => {
+  it('стандартная запись знает свою ладью, остальное — нет', () => {
+    expect(castlingRookOf('e1', 'g1')).toBe('h1');
+    expect(castlingRookOf('e1', 'c1')).toBe('a1');
+    expect(castlingRookOf('e8', 'g8')).toBe('h8');
+    expect(castlingRookOf('e8', 'c8')).toBe('a8');
+    
+    expect(castlingRookOf('e1', 'e2')).toBeNull();
+    expect(castlingRookOf('g1', 'h1')).toBeNull();
+  });
+
+  it('бросок короля на ладью — рокировка, когда она возможна по правилам', () => {
+    
+    expect(castlingDestination(CAN_CASTLE, 'e1', 'h1')).toBe('g1');
+    expect(castlingDestination(CAN_CASTLE, 'e1', 'a1')).toBe('c1');
+    
+    expect(castlingDestination(BLACK_TO_MOVE, 'e8', 'h8')).toBe('g8');
+  });
+
+  it('рокировка не бывает за сторону, которая не ходит', () => {
+    
+    expect(castlingDestination(CAN_CASTLE, 'e8', 'h8')).toBeNull();
+  });
+
+  it('без права и с забитым путём перевода нет — это промах, а не ход', () => {
+    
+    expect(castlingDestination('r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1', 'e1', 'h1')).toBeNull();
+    
+    expect(castlingDestination('r3k2r/8/8/8/8/8/8/RN2K1NR w KQkq - 0 1', 'e1', 'h1')).toBeNull();
+    
+    expect(castlingDestination(CAN_CASTLE, 'a2', 'h1')).toBeNull();
+    
+    expect(castlingDestination('мусор', 'e1', 'h1')).toBeNull();
+    
+    expect(castlingDestination(CAN_CASTLE, 'con', 'structor')).toBeNull();
+    expect(castlingRookOf('con', 'structor')).toBeNull();
   });
 });
 

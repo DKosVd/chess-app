@@ -13,6 +13,9 @@ import {
 
 const AFTER_E4_D5 = 'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
 
+
+const CAN_CASTLE = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+
 describe('Последний ход', () => {
   it('по умолчанию — последний сыгранный, по номеру шага — показанный', () => {
     const moves = [{ uci: 'e2e4' }, { uci: 'e7e5' }, { uci: 'g1f3' }];
@@ -55,6 +58,39 @@ describe('Цели фигуры', () => {
     const withCapture = targetSquareStyles(AFTER_E4_D5, 'e4');
     expect(Object.keys(withCapture).sort()).toEqual(['d5', 'e5']);
     expect(withCapture.d5?.backgroundColor).toBe('var(--board-active)');
+  });
+
+  it('рокировка подсвечивает и ладью: её тоже можно взять и поставить короля', () => {
+    
+    const styles = targetSquareStyles(CAN_CASTLE, 'e1');
+
+    
+    
+    expect(styles.g1).toEqual(targetSquareStyle('move'));
+    expect(styles.h1).toEqual(targetSquareStyle('castle'));
+    expect(styles.c1).toEqual(targetSquareStyle('move'));
+    expect(styles.a1).toEqual(targetSquareStyle('castle'));
+    expect(styles.a1?.backgroundColor).toBe('var(--board-active-soft)');
+  });
+
+  it('без права рокировки ладья целью не становится', () => {
+    
+    const noRights = 'r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1';
+    const styles = targetSquareStyles(noRights, 'e1');
+
+    expect(styles.h1).toBeUndefined();
+    expect(styles.a1).toBeUndefined();
+    expect(styles.g1).toBeUndefined();
+  });
+
+  it('стиль рокировки — мягкая заливка, а не точка и не заливка взятия', () => {
+    const castle = targetSquareStyle('castle');
+    
+    
+    expect(castle.backgroundColor).toBe('var(--board-active-soft)');
+    expect(castle.backgroundImage).toBeUndefined();
+    
+    expect(castle.backgroundColor).not.toBe(targetSquareStyle('capture').backgroundColor);
   });
 
   it('на пустой клетке целей нет — подсветка ничего не рисует', () => {

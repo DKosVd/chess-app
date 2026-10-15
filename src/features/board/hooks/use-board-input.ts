@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState, type CSSProperties } from 'react';
 import {
+  castlingDestination,
+  castlingRookOf,
   legalMoveKinds,
   legalTargets,
   needsPromotion,
@@ -7,6 +9,7 @@ import {
   turnOf,
   type PromotionPiece,
   type Side,
+  type TargetKind,
 } from '@/features/board/utils/chess-utils';
 import { targetSquareStyle } from '@/features/board/utils/move-targets';
 
@@ -51,9 +54,16 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
   
   const turnNow = useCallback(() => turnOf(boardFen()), [boardFen]);
 
+  
   const targetsOf = useCallback(
-    (from: string): string[] =>
-      targetsFor ? targetsFor(from, boardFen()) : legalTargets(boardFen(), from),
+    (from: string): string[] => {
+      const fen = boardFen();
+      const base = targetsFor ? targetsFor(from, fen) : legalTargets(fen, from);
+      const rooks = base
+        .map((to) => castlingRookOf(from, to))
+        .filter((rook): rook is string => rook !== null);
+      return rooks.length === 0 ? base : [...base, ...rooks];
+    },
     [targetsFor, boardFen],
   );
 
@@ -63,22 +73,35 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
   );
 
   
-  const targetKinds = useMemo(
-    () => (selectedFrom ? legalMoveKinds(fen, selectedFrom) : {}),
-    [fen, selectedFrom],
+  
+  const targetKinds = useMemo(() => {
+    if (!selectedFrom) return {} as Record<string, TargetKind>;
+    const kinds: Record<string, TargetKind> = legalMoveKinds(fen, selectedFrom);
+    for (const target of targets) {
+      const rook = castlingRookOf(selectedFrom, target);
+      if (rook) kinds[rook] = 'castle';
+    }
+    return kinds;
+  }, [fen, selectedFrom, targets]);
+
+  
+  const resolvedTarget = useCallback(
+    (from: string, to: string): string => castlingDestination(boardFen(), from, to) ?? to,
+    [boardFen],
   );
 
   
   const attemptMove = useCallback(
     (from: string, to: string): boolean => {
-      if (needsPromotion(boardFen(), from, to)) {
-        setPendingPromotion({ from, to });
+      const target = resolvedTarget(from, to);
+      if (needsPromotion(boardFen(), from, target)) {
+        setPendingPromotion({ from, to: target });
         return false;
       }
-      const promotion = promotionFor(boardFen(), from, to);
-      return onMove(from, to, promotion);
+      const promotion = promotionFor(boardFen(), from, target);
+      return onMove(from, target, promotion);
     },
-    [boardFen, onMove],
+    [boardFen, onMove, resolvedTarget],
   );
 
   const selectSquare = useCallback(
@@ -120,18 +143,21 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
       
       
       
-      if (!legalTargets(boardFen(), from).includes(to)) return false;
       
       
-      if (needsPromotion(boardFen(), from, to)) {
+      const target = resolvedTarget(from, to);
+      if (!legalTargets(boardFen(), from).includes(target)) return false;
+      
+      
+      if (needsPromotion(boardFen(), from, target)) {
         setSelectedFrom(from);
-        setPendingPromotion({ from, to });
+        setPendingPromotion({ from, to: target });
         return false;
       }
-      const promotion = promotionFor(boardFen(), from, to);
-      return onMove(from, to, promotion);
+      const promotion = promotionFor(boardFen(), from, target);
+      return onMove(from, target, promotion);
     },
-    [boardFen, onMove, turnNow],
+    [boardFen, onMove, resolvedTarget, turnNow],
   );
 
   
