@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest';
 import type { CourseCardPage } from '@/api/catalog';
 import { CATALOG_COURSE_CARDS } from '@/mocks/data/catalog';
 import { DEMO_COVER_URL, demoCover } from '@/mocks/data/videos';
+import { mediaSrcOf } from '@/lib/media-url';
+
+
+const COVER_SRC = mediaSrcOf(DEMO_COVER_URL) ?? DEMO_COVER_URL;
 import { ROUTES } from '@/routes';
 import { COURSE_PAGE_SIZE, courseHref } from '@/features/catalog/constants';
 import { renderApp } from '@/test/render-app';
@@ -37,12 +41,12 @@ describe('Каталог: обложки', () => {
     await screen.findByText(withCover.title);
 
     
-    expect(imageSrcs()).toContain(DEMO_COVER_URL);
+    expect(imageSrcs()).toContain(COVER_SRC);
   });
 
   it('путь метаданных в старой строке: адрес спрашивают у сервера, а не рисуют его', async () => {
     
-    const servedUrl = 'https://cdn.example/media-cover.jpg';
+    const servedUrl = mediaSrcOf('https://cdn.example/media-cover.jpg') ?? '';
     server.use(http.get('/api/v1/media/:id', () => HttpResponse.json({ ...demoCover(servedUrl) })));
 
     
@@ -57,8 +61,8 @@ describe('Каталог: обложки', () => {
   it('протухший адрес метаданных: после отказа просим свежий и рисуем его', async () => {
     
     
-    const stale = 'https://cdn.example/stale.jpg';
-    const fresh = 'https://cdn.example/fresh.jpg';
+    const stale = mediaSrcOf('https://cdn.example/stale.jpg') ?? '';
+    const fresh = mediaSrcOf('https://cdn.example/fresh.jpg') ?? '';
     let calls = 0;
     server.use(
       http.get('/api/v1/media/:id', () => {
@@ -88,14 +92,14 @@ describe('Каталог: обложки', () => {
     
     await renderApp(ROUTES.catalog, { as: 'lite' });
     await screen.findByText(withCover.title);
-    const image = document.querySelector<HTMLImageElement>(`img[src="${DEMO_COVER_URL}"]`);
+    const image = document.querySelector<HTMLImageElement>(`img[src="${COVER_SRC}"]`);
     expect(image).not.toBeNull();
 
     
     fireEvent.error(image as HTMLImageElement);
 
     
-    await waitFor(() => expect(document.querySelector(`img[src="${DEMO_COVER_URL}"]`)).toBeNull());
+    await waitFor(() => expect(document.querySelector(`img[src="${COVER_SRC}"]`)).toBeNull());
     expect(coverBands()).toContain('empty');
   });
 
@@ -105,7 +109,7 @@ describe('Каталог: обложки', () => {
     await screen.findByRole('heading', { name: withCover.title });
 
     
-    expect(imageSrcs()).toContain(DEMO_COVER_URL);
+    expect(imageSrcs()).toContain(COVER_SRC);
   });
 
   it('у материала без обложки картинки нет, но полоса остаётся', async () => {

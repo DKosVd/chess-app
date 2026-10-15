@@ -7,6 +7,10 @@ import { withStartTag } from '@/features/catalog/utils/course-line';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
 import { DEMO_VIDEO_URL, demoVideo } from '@/mocks/data/videos';
+import { mediaSrcOf } from '@/lib/media-url';
+
+
+const VIDEO_SRC = mediaSrcOf(DEMO_VIDEO_URL) ?? DEMO_VIDEO_URL;
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -281,7 +285,7 @@ describe('Каталог: просмотр мастер-партии', () => {
 
     
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(videoSrcs()).toEqual([DEMO_VIDEO_URL]);
+    expect(videoSrcs()).toEqual([VIDEO_SRC]);
   });
   it('просроченная ссылка видео не превращает просмотр в вечную перезагрузку', async () => {
     

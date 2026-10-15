@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { playableMediaUrl } from '@/lib/media-url';
+import { mediaSrcOf } from '@/lib/media-url';
 import { coverSourceOf, type CoverFields } from '@/features/catalog/utils/cover-source';
 import { mediaQueryOptions } from '@/features/catalog/api/queries';
 
@@ -15,9 +15,7 @@ export function useCover(owner: CoverFields): { url: string; onError: () => void
   const asked = useRef(false);
 
   const url =
-    source?.kind === 'media'
-      ? playableMediaUrl((query.data?.url ?? '').trim())
-      : (source?.url ?? null);
+    source?.kind === 'media' ? mediaSrcOf((query.data?.url ?? '').trim()) : (source?.url ?? null);
 
   if (!url || url === failedUrl) return null;
 

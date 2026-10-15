@@ -64,6 +64,7 @@ curl -sI $H/ | grep -iE 'cross-origin|strict-transport|referrer-policy|x-frame'
 curl -sI $H/sw.js | grep -i cache-control                 # no-cache
 curl -sI $H/manifest.webmanifest | grep -i content-type   # application/manifest+json
 curl -sI $H/engines/stockfish-19-lite.wasm | grep -i content-type  # application/wasm
+curl -sI "$H/media-proxy/<путь-медиа>" | grep -iE 'HTTP/|content-type'  # 200 с типом файла, не HTML
 echo | openssl s_client -connect example.com:443 -servername example.com -showcerts 2>/dev/null | grep -c 'BEGIN CERTIFICATE'  # 2+
 ```
 
@@ -136,6 +137,22 @@ Full»), поэтому качают её только те, кому нужна
   картинка, шрифт, iframe с чужого домена — перестанут грузиться. У нас внешних
   подресурсов нет (шрифты в `public/fonts`, API на том же домене) — это и делает
   включение изоляции дешёвым.
+- **Медиа приходит исключительно от бэкенда и лежит на чужом хосте** (`s3.twcstorage.ru`),
+  и у него нет ни `Cross-Origin-Resource-Policy`, ни `Access-Control-Allow-Origin`
+  (проверено запросом: 200 и ни одного CORS-заголовка). Браузер режет такую загрузку:
+  `net::ERR_BLOCKED_BY_RESPONSE.NotSameOriginAfterDefaultedToSameOriginByCoep` —
+  это и был баг «не грузятся изображения и видео» (2026-10-15). Лечится **своим
+  прокси**: клиент отдаёт чужие адреса путём `/media-proxy/...`
+  (`src/lib/media-url.ts` → `mediaSrcOf`), а сервер ведёт этот путь на хост медиа
+  (`deploy/nginx.conf.example`, `location ^~ /media-proxy/`; в dev — прокси
+  `vite.config.ts`). Требования к прокси:
+  - `Host` = хост медиа (`proxy_set_header Host`): подпись S3 покрывает `Host`,
+    иначе presigned-ссылка станет недействительной;
+  - путь и `query` — как есть: подпись и срок лежат в query;
+  - только `GET`/`HEAD` и `Range` (видео листают) — загрузок через этот путь нет.
+  Плеер чужого хостинга (`kinescope`) через прокси **не** идёт: он отдаёт HTML со
+  своими относительными адресами. Такой `iframe` под `require-corp` требует
+  `Cross-Origin-Resource-Policy` от самого хостинга.
 - **COOP `same-origin`** убирает `window.opener` для чужого origin: cross-origin
   попапы (OAuth-флоу) придётся делать иначе. У нас таких нет.
 - **Скрипт воркера движка** требует на своём ответе именно

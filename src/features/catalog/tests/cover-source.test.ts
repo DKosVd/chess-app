@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { MediaRef } from '@/api/media';
 import { coverSourceOf } from '@/features/catalog/utils/cover-source';
+import { mediaSrcOf } from '@/lib/media-url';
+
+
+const CDN_COVER = mediaSrcOf('https://cdn.example/cover.jpg')!;
 
 
 
@@ -10,7 +14,7 @@ function media(fields: Partial<MediaRef> = {}): MediaRef {
     id: '11111111-1111-4111-8111-111111111111',
     kind: 'image',
     title: 'Обложка',
-    url: 'https://cdn.example/cover.jpg',
+    url: CDN_COVER,
     expiresAtEpochSeconds: 1_800_000_000,
     provider: 's3',
     ...fields,
@@ -22,15 +26,16 @@ describe('Обложка: откуда брать адрес', () => {
     
     expect(coverSourceOf({ cover: media(), coverUrl: 'https://cdn.example/old.jpg' })).toEqual({
       kind: 'url',
-      url: 'https://cdn.example/cover.jpg',
+      url: CDN_COVER,
     });
   });
 
   it('у объекта адрес негоден — читаем старую строку', () => {
     
-    expect(
-      coverSourceOf({ cover: media({ url: null }), coverUrl: 'https://cdn.example/old.jpg' }),
-    ).toEqual({ kind: 'url', url: 'https://cdn.example/old.jpg' });
+    expect(coverSourceOf({ cover: media({ url: null }), coverUrl: CDN_COVER })).toEqual({
+      kind: 'url',
+      url: CDN_COVER,
+    });
     expect(coverSourceOf({ cover: media({ url: 'javascript:alert(1)' }) })).toBeNull();
   });
 
@@ -50,18 +55,18 @@ describe('Обложка: откуда брать адрес', () => {
 
   it('старая строка со ссылкой работает как ссылка', () => {
     
-    expect(coverSourceOf({ coverUrl: 'https://cdn.example/cover.jpg' })).toEqual({
+    expect(coverSourceOf({ coverUrl: CDN_COVER })).toEqual({
       kind: 'url',
-      url: 'https://cdn.example/cover.jpg',
+      url: CDN_COVER,
     });
     expect(coverSourceOf({ coverUrl: '/media/cover.jpg' })).toEqual({
       kind: 'url',
       url: '/media/cover.jpg',
     });
     
-    expect(coverSourceOf({ coverUrl: '  https://cdn.example/cover.jpg  ' })).toEqual({
+    expect(coverSourceOf({ coverUrl: `  ${CDN_COVER}  ` })).toEqual({
       kind: 'url',
-      url: 'https://cdn.example/cover.jpg',
+      url: CDN_COVER,
     });
   });
 
