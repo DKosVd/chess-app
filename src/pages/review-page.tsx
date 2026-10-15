@@ -128,20 +128,13 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
   const date = reviewDateLabel(item);
   const target = reviewRowTarget(item);
   const positionId = item.positionId;
-  
-  const journal = positionId === null;
 
   const body = (
     <>
       
-      {positionId ? <ReviewBoardThumb svg={item.boardSvg} fen={item.fen} /> : null}
+      <ReviewBoardThumb svg={item.boardSvg} fen={item.fen} />
       
-      <div
-        className={cn(
-          'flex min-w-0 flex-col gap-2 px-4 py-3',
-          journal && 'sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1.5',
-        )}
-      >
+      <div className="flex min-w-0 flex-col gap-2 px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <ReviewStatusChips chips={reviewChips(item)} />
           {item.drillKind ? (
@@ -166,7 +159,7 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
   );
 
   return (
-    <li className={cn('min-w-0', journal && 'col-span-full')}>
+    <li className="min-w-0">
       <Card className="relative overflow-hidden border-border transition-colors hover:border-border-strong hover:bg-surface-2">
         {target ? (
           
