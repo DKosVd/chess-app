@@ -34,9 +34,7 @@ describe('Видео: какая ссылка попадает в плеер', (
   it('файл играет браузер, чужой хостинг — его плеером в iframe', () => {
     
     expect(videoSourceOf({ video: media() })?.frame).toBe('video');
-    expect(videoSourceOf({ video: media({ provider: 'yandex_cloud_video' }) })?.frame).toBe(
-      'iframe',
-    );
+    expect(videoSourceOf({ video: media({ provider: 'kinescope' }) })?.frame).toBe('iframe');
   });
 
   it('незнакомый хостинг играем файлом, а не iframe', () => {

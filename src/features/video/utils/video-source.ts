@@ -4,7 +4,7 @@ import { playableMediaUrl } from '@/lib/media-url';
 
 
 
-export const CLOUD_VIDEO_PROVIDER = 'yandex_cloud_video';
+export const CLOUD_VIDEO_PROVIDER = 'kinescope';
 
 
 export type VideoFrame = 'video' | 'iframe';

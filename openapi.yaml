@@ -137,6 +137,27 @@ paths:
               schema: { $ref: '#/components/schemas/ProfileResponse' }
               example:
                 {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
+    put:
+      tags: [Profile]
+      summary: >-
+        Partial settings update — send only the fields you're changing. puzzleMixStrategy:
+        mix (plain, no theme/opening filter) picks the weakest-rated theme by default;
+        ROUND_ROBIN cycles every motif theme once each, alphabetically, resuming after
+        whichever theme was served last instead of restarting at the top.
+      operationId: updateProfile
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileRequest' }
+            example: {"boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "puzzleMixStrategy": "ROUND_ROBIN"}
+      responses:
+        '200':
+          description: Updated training profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfileResponse' }
   /onboarding/free:
     post:
       tags: [Me]
@@ -163,20 +184,6 @@ paths:
             schema: { $ref: '#/components/schemas/LiteOnboardingRequest' }
             example:
               {"focusAreas": ["tactics", "endgame"], "style": "positional", "seriousGameFrequency": "weekly", "timeControl": "rapid"}
-      responses:
-        '200': { description: OK }
-  /profile/board-settings:
-    put:
-      tags: [Profile]
-      operationId: updateBoardSettings
-      security: [{ cookieAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/BoardSettings' }
-            example:
-              {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}
       responses:
         '200': { description: OK }
   /profile/tracked-themes:
@@ -572,7 +579,7 @@ paths:
   /admin/cloud-videos:
     post:
       tags: [Media]
-      summary: Upload a course video to Yandex Cloud Video (tus). Images stay on POST /admin/media.
+      summary: Upload a course video to Kinescope. Images stay on POST /admin/media.
       operationId: uploadCloudVideo
       security: [{ cookieAuth: [] }]
       requestBody:
@@ -1660,6 +1667,83 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BatchDeleteResult' }
+  /admin/bots:
+    get:
+      tags: [Admin]
+      summary: List bots
+      operationId: listBots
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Bots
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/BotResponse' } }
+    put:
+      tags: [Admin]
+      summary: Create or update a bot
+      operationId: saveBot
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BotRequest' }
+            example:
+              {"name": "Мистер Тактика", "description": "Любит ловушки в дебюте", "elo": 1600, "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "side": "WHITE"}
+      responses:
+        '200':
+          description: Saved bot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BotResponse' }
+  /admin/bots/{id}:
+    get:
+      tags: [Admin]
+      summary: Get a bot
+      operationId: getBot
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Bot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BotResponse' }
+    delete:
+      tags: [Admin]
+      summary: Delete a bot
+      operationId: deleteBot
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Deleted }
+  /admin/bots/batch-delete:
+    post:
+      tags: [Admin]
+      summary: Delete many bots at once
+      operationId: batchDeleteBots
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchDeleteRequest' }
+            example: {"ids": ["07070707-0707-4707-8707-070707070707"]}
+      responses:
+        '200':
+          description: Count of bots actually deleted (missing ids are skipped, not an error)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BatchDeleteResult' }
   /billing/trial:
     post:
       tags: [Billing]
@@ -2495,6 +2579,7 @@ components:
         ratingGroupId: { type: string, format: uuid, nullable: true }
         groupCode: { type: string, nullable: true }
         boardSettings: { $ref: '#/components/schemas/BoardSettings' }
+        puzzleMixStrategy: { type: string, enum: [WEAKEST, ROUND_ROBIN] }
         categories:
           type: array
           items: { $ref: '#/components/schemas/CategoryRating' }
@@ -2573,6 +2658,12 @@ components:
         timeControl: { type: string, nullable: true }
       example:
         {"focusAreas": ["tactics", "endgame"], "style": "positional", "seriousGameFrequency": "weekly", "timeControl": "rapid"}
+    UpdateProfileRequest:
+      type: object
+      description: All fields optional — a partial update, only touches what you send.
+      properties:
+        boardSettings: { $ref: '#/components/schemas/BoardSettings' }
+        puzzleMixStrategy: { type: string, enum: [WEAKEST, ROUND_ROBIN] }
     BoardSettings:
       type: object
       required: [boardTheme, pieceSet, flipBoard, showCoordinates]
@@ -2884,13 +2975,13 @@ components:
         durationSeconds: { type: integer, nullable: true }
         createdAt: { type: string, format: date-time, nullable: true }
         createdBy: { type: string, format: uuid, nullable: true }
-        provider: { type: string, description: "s3 or yandex_cloud_video" }
+        provider: { type: string, description: "s3 or kinescope" }
     HostedVideoResponse:
       type: object
       required: [id, provider, remoteId, title, status]
       properties:
         id: { type: string, format: uuid }
-        provider: { type: string, example: yandex_cloud_video }
+        provider: { type: string, example: kinescope }
         remoteId: { type: string }
         title: { type: string }
         status: { type: string }
@@ -3334,6 +3425,29 @@ components:
         pgn: { type: string }
         fen: { type: string, nullable: true }
         status: { type: string }
+    BotResponse:
+      type: object
+      required: [id, name, elo, fen, side]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        elo: { type: integer }
+        fen: { type: string }
+        side: { type: string, enum: [WHITE, BLACK], description: "Side the bot plays from fen; the opponent takes the other side." }
+        coverUrl: { type: string, nullable: true, description: "Resolved from the id when coverUrl is /api/v1/media/{id}. Use cover.url in <img>." }
+        cover: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved when coverUrl is /api/v1/media/{id}. Use cover.url in <img>." }
+    BotRequest:
+      type: object
+      required: [name, elo, side]
+      properties:
+        id: { type: string, format: uuid, nullable: true }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        elo: { type: integer }
+        fen: { type: string, nullable: true, description: "Defaults to the standard starting position." }
+        side: { type: string, enum: [WHITE, BLACK] }
+        coverUrl: { type: string, nullable: true, description: "Set to /api/v1/media/{id} after uploading the avatar via POST /admin/media." }
     SubscriptionResponse:
       type: object
       required: [id, userId, tier, status]
@@ -3917,8 +4031,8 @@ components:
           description: Guess UI — moves where you matched the master
         movesPlayed:
           type: integer
-          minimum: 1
-          description: Guess UI — ply window length (e.g. 50)
+          minimum: 0
+          description: Guess UI — ply window length (e.g. 50). All four Guess counts at 0 is treated as a skip.
     DrillAttemptResponse:
       type: object
       required: [applied, trainingRating, itemRating, attempted, correct, percentCorrect]
