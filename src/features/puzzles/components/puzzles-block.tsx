@@ -4,6 +4,7 @@ import { STR } from '@/ui/strings';
 import { PUZZLE_ANGLES, PUZZLE_ANGLE_ICONS, puzzleRunHref } from '@/features/puzzles/constants';
 import { PuzzleCatalogTeaser } from './puzzle-catalog-teaser';
 import { PuzzleLeadRow } from './puzzle-lead-row';
+import { PuzzleMixStrategySetting } from './puzzle-mix-strategy';
 import { PuzzleRecommendations } from './puzzle-recommendations';
 import { categoryRatingOf } from '@/features/puzzles/utils/puzzle-ratings';
 import { usePuzzleStats } from '@/features/puzzles/hooks/use-puzzle-stats';
@@ -80,6 +81,8 @@ function PuzzlesBody() {
       <div className="flex flex-col gap-4">
         <PuzzleMetrics rating={rating} games={games} />
         <PuzzleAnglePicker rating={rating} tags={tags} />
+        
+        <PuzzleMixStrategySetting />
       </div>
 
       

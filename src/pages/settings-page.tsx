@@ -38,7 +38,8 @@ import {
 import { SettingRow, SettingSection } from '@/features/board-prefs/components/setting-row';
 import { piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
-import { useBoardPrefs, type BoardSaveState } from '@/features/board-prefs/hooks/use-board-prefs';
+import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
+import type { ProfileSaveState } from '@/features/profile/hooks/use-profile-patch';
 import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -141,18 +142,18 @@ function SettingToggle({
 
 
 
-function SettingsSaveStatus({ state }: { state: BoardSaveState }) {
+function SettingsSaveStatus({ state }: { state: ProfileSaveState }) {
   if (state === 'idle') return null;
   if (state === 'error') {
     return (
       <p role="alert" className="px-1 text-xs text-miss-text">
-        {STR.settings.saveError}
+        {STR.common.saveError}
       </p>
     );
   }
   return (
     <p role="status" className="px-1 text-xs text-ink-2">
-      {state === 'saving' ? STR.settings.saving : STR.settings.saved}
+      {state === 'saving' ? STR.common.saving : STR.common.saved}
     </p>
   );
 }

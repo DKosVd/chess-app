@@ -254,7 +254,7 @@ describe('Настройки доски: сохранение', () => {
     );
 
     
-    expect(await screen.findByText(STR.settings.saved)).toHaveAttribute('role', 'status');
+    expect(await screen.findByText(STR.common.saved)).toHaveAttribute('role', 'status');
 
     
     await reloadTab();
@@ -418,7 +418,7 @@ describe('Настройки доски: сохранение', () => {
     await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[seeded.themeId].dark)));
 
     
-    expect(await screen.findByText(STR.settings.saveError)).toHaveAttribute('role', 'alert');
+    expect(await screen.findByText(STR.common.saveError)).toHaveAttribute('role', 'alert');
   });
 
   it('ответ PUT /profile — источник правды, а не наша оптимистичная запись', async () => {
@@ -450,7 +450,7 @@ describe('Настройки доски: сохранение', () => {
       BOARD_THEME_NUMBER[seeded.themeId],
     );
     
-    expect(await screen.findByText(STR.settings.saved)).toHaveAttribute('role', 'status');
-    expect(screen.queryByText(STR.settings.saveError)).toBeNull();
+    expect(await screen.findByText(STR.common.saved)).toHaveAttribute('role', 'status');
+    expect(screen.queryByText(STR.common.saveError)).toBeNull();
   });
 });

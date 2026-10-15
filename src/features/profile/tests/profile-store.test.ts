@@ -66,6 +66,7 @@ describe('Профиль: снимок сессии', () => {
     useProfileStore.getState().patchPuzzleRating(1520);
     useProfileStore.getState().patchPuzzleTagRating('theme', 'mateIn1', 1482);
     useProfileStore.getState().patchTrackedThemes(['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1']);
+    useProfileStore.getState().patchPuzzleMixStrategy('ROUND_ROBIN');
 
     
     expect(useProfileStore.getState().profile).toBeNull();
@@ -91,6 +92,21 @@ describe('Профиль: снимок сессии', () => {
       tier: 'PRO',
       trainingRating: 1500,
       boardSettings: { boardTheme: 3, pieceSet: 2, flipBoard: true, showCoordinates: false },
+    });
+  });
+
+  it('выбор стратегии микса правит только своё поле', () => {
+    
+    useProfileStore.getState().setProfile(profileWith());
+
+    
+    useProfileStore.getState().patchPuzzleMixStrategy('ROUND_ROBIN');
+
+    
+    expect(useProfileStore.getState().profile).toMatchObject({
+      puzzleMixStrategy: 'ROUND_ROBIN',
+      trainingRating: 1500,
+      boardSettings: { boardTheme: 1, pieceSet: 1, flipBoard: false, showCoordinates: true },
     });
   });
 

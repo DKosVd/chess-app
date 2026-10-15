@@ -1,4 +1,5 @@
 import type { PuzzleAngle } from '@/api/puzzles';
+import type { PuzzleMixStrategy } from '@/api/profile';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import {
@@ -29,6 +30,14 @@ export function openingLabel(token: string): string {
 
 
 export const PUZZLE_ANGLES: readonly PuzzleAngle[] = ['mix', 'endgame'];
+
+
+export const PUZZLE_MIX_STRATEGIES: readonly PuzzleMixStrategy[] = ['WEAKEST', 'ROUND_ROBIN'];
+
+
+export function mixStrategyLabel(strategy: PuzzleMixStrategy): string {
+  return STR.puzzles.mixStrategyLabels[strategy];
+}
 
 
 export const AUTO_NEXT_MS = 900;

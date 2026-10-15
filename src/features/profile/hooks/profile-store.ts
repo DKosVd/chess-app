@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { DrillKind, DrillKindStats } from '@/api/drills';
 import { profileApi } from '@/api/profile';
-import type { BoardSettingsDto, ProfileResponse } from '@/api/profile';
+import type { BoardSettingsDto, ProfileResponse, PuzzleMixStrategy } from '@/api/profile';
 
 
 
@@ -20,6 +20,8 @@ interface ProfileStoreState {
   setTier: (tier: ProfileResponse['tier']) => void;
   
   patchBoardSettings: (settings: BoardSettingsDto) => void;
+  
+  patchPuzzleMixStrategy: (strategy: PuzzleMixStrategy) => void;
   
   patchDrillStats: (kind: DrillKind, stats: Omit<DrillKindStats, 'kind'>) => void;
   
@@ -55,6 +57,11 @@ export const useProfileStore = create<ProfileStoreState>()(
 
       patchBoardSettings: (boardSettings) =>
         set((state) => (state.profile ? { profile: { ...state.profile, boardSettings } } : state)),
+
+      patchPuzzleMixStrategy: (puzzleMixStrategy) =>
+        set((state) =>
+          state.profile ? { profile: { ...state.profile, puzzleMixStrategy } } : state,
+        ),
 
       patchDrillStats: (kind, stats) =>
         set((state) => {
