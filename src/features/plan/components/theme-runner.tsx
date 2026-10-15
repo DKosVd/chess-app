@@ -45,6 +45,7 @@ export function ThemeRunner({
       )}
       
       moves="nav"
+      wholeLineWhenSolved
       
       warnAlternatives
       

@@ -232,3 +232,78 @@ describe('Перемотка по сыгранному', () => {
     expect(result.current.fen).toBe(afterE4);
   });
 });
+
+describe('Список длиннее сыгранного: после закрытия задачи открыт весь PGN', () => {
+  
+  const LINE: MoveRecord[] = [
+    ...MOVES,
+    { san: 'Nf3', color: 'w', uci: 'g1f3' },
+    { san: 'Nc6', color: 'b', uci: 'b8c6' },
+  ];
+  const afterNf3 = play(afterE5, 'g1f3')!.fen;
+
+  function wholeLine(playedCount: number) {
+    return renderHook(() =>
+      usePlayedHistory(START_FEN, afterE5, LINE, undefined, undefined, playedCount),
+    );
+  }
+
+  it('живая позиция остаётся серединой списка, а не концом линии', () => {
+    
+    const { result } = wholeLine(2);
+
+    
+    expect(result.current.tokens.filter((token) => token.kind === 'move')).toHaveLength(4);
+    expect(result.current.ply).toBe(2);
+    expect(result.current.currentId).toBe('ply:2');
+    expect(result.current.viewing).toBe(false);
+    expect(result.current.fen).toBe(afterE5);
+    
+    expect(result.current.lastMove).toEqual({ from: 'e7', to: 'e5' });
+  });
+
+  it('шаг назад от живой позиции ведёт на ход назад, а не в конец линии', () => {
+    
+    const { result } = wholeLine(2);
+
+    
+    act(() => result.current.toPrev());
+
+    
+    expect(result.current.ply).toBe(1);
+    expect(result.current.viewing).toBe(true);
+    expect(result.current.currentId).toBe('ply:1');
+  });
+
+  it('клик по будущему ходу листает доску, «в конец» возвращает в игру', () => {
+    
+    const { result } = wholeLine(2);
+
+    
+    act(() => result.current.jumpTo('ply:3'));
+
+    
+    expect(result.current.viewing).toBe(true);
+    expect(result.current.fen).toBe(afterNf3);
+
+    
+    act(() => result.current.toEnd());
+
+    
+    expect(result.current.viewing).toBe(false);
+    expect(result.current.fen).toBe(afterE5);
+    expect(result.current.ply).toBe(2);
+  });
+
+  it('клик по последнему ходу списка показывает его позицию, а не живу в игре', () => {
+    
+    const { result } = wholeLine(2);
+
+    
+    act(() => result.current.jumpTo('ply:4'));
+
+    
+    expect(result.current.viewing).toBe(true);
+    expect(result.current.currentId).toBe('ply:4');
+  });
+});

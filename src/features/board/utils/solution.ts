@@ -89,6 +89,25 @@ export function solveLimitOf(movesToSolve: number | null | undefined): number | 
   return typeof movesToSolve === 'number' && movesToSolve > 0 ? movesToSolve : null;
 }
 
+export function mainlineMovesOf(line: SolutionLine): { san: string; color: Side; uci: string }[] {
+  const moves: { san: string; color: Side; uci: string }[] = [];
+  let fen = line.fen;
+  
+  let node: SolutionNode | undefined = line.tree.rootChildren[0];
+  while (node) {
+    for (const uci of [node.uciMove, node.replyUci]) {
+      if (!uci) continue;
+      const color = turnOf(fen);
+      const played = play(fen, uci);
+      
+      if (!played) return moves;
+      moves.push({ san: played.san, color, uci });
+      fen = played.fen;
+    }
+    node = node.children?.[0];
+  }
+  return moves;
+}
 
 const CASTLE_ALIASES: readonly (readonly [alias: string, standard: string])[] = [
   ['e1a1', 'e1c1'],

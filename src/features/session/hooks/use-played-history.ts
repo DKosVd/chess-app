@@ -56,6 +56,8 @@ export function usePlayedHistory(
   prefix?: SolutionPrefix,
   
   notes?: ReadonlyMap<string, SolutionNote>,
+  
+  playedCount: number = moves.length,
 ): PlayedHistory {
   
   const [viewPly, setViewPly] = useState<number | null>(null);
@@ -74,6 +76,8 @@ export function usePlayedHistory(
   
   const from = prefix?.startFen ?? startFen;
   const total = all.length;
+  
+  const livePly = (prefix?.moves.length ?? 0) + playedCount;
 
   
   const ply = viewPly === null ? null : Math.min(viewPly, total);
@@ -95,16 +99,16 @@ export function usePlayedHistory(
     return ply === null ? liveFen : fenAfter(from, all, ply);
   }, [viewBranch, ply, liveFen, from, all]);
   const lastMove = useMemo(
-    () => (viewBranch ? lastMoveOfUci(viewBranch.uci) : lastMoveOf(all, ply)),
-    [viewBranch, all, ply],
+    () => (viewBranch ? lastMoveOfUci(viewBranch.uci) : lastMoveOf(all, ply ?? livePly)),
+    [viewBranch, all, ply, livePly],
   );
 
   
   const markup = useMemo(() => {
     if (viewBranch) return undefined;
-    const move = ply === null ? all[all.length - 1] : all[ply - 1];
+    const move = ply === null ? all[livePly - 1] : all[ply - 1];
     return move ? notes?.get(move.uci)?.markup : undefined;
-  }, [viewBranch, ply, all, notes]);
+  }, [viewBranch, ply, all, notes, livePly]);
 
   
   const toStart = useCallback(() => {
@@ -115,8 +119,8 @@ export function usePlayedHistory(
   
   const toPrev = useCallback(() => {
     setViewBranch(null);
-    setViewPly((prev) => Math.max(0, (prev ?? total) - 1));
-  }, [total]);
+    setViewPly((prev) => Math.max(0, (prev ?? livePly) - 1));
+  }, [livePly]);
 
   
   const toNext = useCallback(() => {
@@ -144,9 +148,14 @@ export function usePlayedHistory(
       }
       setViewBranch(null);
       const index = plyOfStepId(nodeId);
-      setViewPly(Number.isFinite(index) ? (index >= total ? null : Math.max(0, index)) : null);
+      if (!Number.isFinite(index)) {
+        setViewPly(null);
+        return;
+      }
+      const step = Math.min(Math.max(0, index), total);
+      setViewPly(step >= total && livePly === total ? null : step);
     },
-    [tokens, total],
+    [tokens, total, livePly],
   );
 
   
@@ -156,11 +165,11 @@ export function usePlayedHistory(
     fen,
     viewing: viewBranch !== null || ply !== null,
     tokens,
-    currentId: viewBranch?.id ?? (total > 0 ? historyStepId(ply ?? total) : null),
+    currentId: viewBranch?.id ?? (total > 0 ? historyStepId(ply ?? livePly) : null),
     lastMove,
     
-    ply: viewBranch ? undefined : (ply ?? total),
-    canPrev: viewBranch !== null || (ply ?? total) > 0,
+    ply: viewBranch ? undefined : (ply ?? livePly),
+    canPrev: viewBranch !== null || (ply ?? livePly) > 0,
     canNext: viewBranch !== null || ply !== null,
     toStart,
     toPrev,

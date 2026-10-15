@@ -10,6 +10,7 @@ import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { InteractiveBoard, type BoardArrow } from '@/features/board/components/interactive-board';
 import {
   lineNotes,
+  mainlineMovesOf,
   viewTreeFromSolution,
   type SolutionLine,
 } from '@/features/board/utils/solution';
@@ -68,6 +69,9 @@ export function PositionHeader({
 }
 
 
+
+const NO_MOVES: never[] = [];
+
 export interface BoardSendState {
   
   status: 'idle' | 'sending' | 'failed';
@@ -111,6 +115,7 @@ export function PositionBoardBody({
   panelExtra,
   mediaRefresh,
   moves = 'list',
+  wholeLineWhenSolved = false,
 }: {
   
   header?: ReactNode;
@@ -143,6 +148,8 @@ export function PositionBoardBody({
   mediaRefresh?: () => void;
   
   moves?: 'list' | 'nav';
+  
+  wholeLineWhenSolved?: boolean;
 }) {
   
   
@@ -180,6 +187,7 @@ export function PositionBoardBody({
         ) : null
       }
       moves={moves}
+      wholeLineWhenSolved={wholeLineWhenSolved}
     />
   );
 }
@@ -219,6 +227,7 @@ export function SolutionBoardBody({
   panelExtra,
   video,
   moves = 'list',
+  wholeLineWhenSolved = false,
 }: {
   header?: ReactNode;
   line: SolutionLine;
@@ -238,6 +247,8 @@ export function SolutionBoardBody({
   wordsHint?: string;
   
   moves?: 'list' | 'nav';
+  
+  wholeLineWhenSolved?: boolean;
   
   enginePanel?: (view: {
     fen: string;
@@ -313,7 +324,20 @@ export function SolutionBoardBody({
   
   
   const notes = useMemo(() => (solved ? lineNotes(line) : undefined), [line, solved]);
-  const history = usePlayedHistory(line.fen, fen, moveHistory, line.prefix, notes);
+  
+  const wholeLine = wholeLineWhenSolved && solved;
+  const lineMoves = useMemo(
+    () => (wholeLine ? mainlineMovesOf(line) : NO_MOVES),
+    [wholeLine, line],
+  );
+  const history = usePlayedHistory(
+    line.fen,
+    fen,
+    wholeLine ? lineMoves : moveHistory,
+    line.prefix,
+    notes,
+    wholeLine ? moveHistory.length : undefined,
+  );
   
   
   
@@ -468,7 +492,7 @@ export function SolutionBoardBody({
             ) : null}
 
             
-            {moves === 'nav' && enginePanel && solved
+            {moves === 'nav' && !wholeLine && enginePanel && solved
               ? enginePanel({
                   fen: history.fen,
                   turn: turnOf(history.fen),
@@ -477,7 +501,7 @@ export function SolutionBoardBody({
               : null}
             <HistoryPanel
               list={
-                moves === 'nav'
+                moves === 'nav' && !wholeLine
                   ? undefined
                   : {
                       header:

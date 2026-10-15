@@ -268,7 +268,7 @@ describe('Тема дня: список задач', () => {
 });
 
 describe('Тема дня: прогон нерешённых', () => {
-  it('после решения показывает панель движка и перемотку — списка ходов нет', async () => {
+  it('после решения показывает панель движка, весь PGN списком и перемотку', async () => {
     
     const user = userEvent.setup();
     await openTheme();
@@ -288,8 +288,12 @@ describe('Тема дня: прогон нерешённых', () => {
     
     
     
-    expect(document.querySelector('[data-move-note]')).toBeNull();
-    expect(screen.queryByText(DEMO_POSITION_COMMENT)).not.toBeInTheDocument();
+    expect(document.querySelector('[data-move-note]')).not.toBeNull();
+    expect(screen.getByText(DEMO_POSITION_COMMENT)).toBeInTheDocument();
+    
+    
+    const moves = document.querySelectorAll('[data-play-panel] [data-node-id]');
+    expect(moves.length).toBeGreaterThan(0);
 
     
     expect(screen.getByRole('button', { name: STR.gameHistory.toEnd })).toBeInTheDocument();

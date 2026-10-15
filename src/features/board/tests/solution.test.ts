@@ -9,6 +9,7 @@ import {
   solutionFromUci,
   solveLimitOf,
   lineNotes,
+  mainlineMovesOf,
   solutionNodeById,
   viewTreeFromPgn,
   viewTreeFromSolution,
@@ -888,5 +889,62 @@ describe('Разметка PGN в линии решения', () => {
     
     expect(solutionNodeById(tree, 'x')?.id).toBe('x');
     expect(solutionNodeById(tree, 'нет-такого')).toBeNull();
+  });
+});
+
+describe('Вся главная линия плоским списком (mainlineMovesOf)', () => {
+  
+  const PGN = '1. e4 e5 2. Nf3';
+
+  it('линия идёт по порядку: ход игрока, ответ соперника, следующий ход', () => {
+    
+    const line = lineOf(solutionFromPgn(PGN, 'w', DEFAULT_POSITION));
+
+    
+    const moves = mainlineMovesOf(line);
+
+    
+    expect(moves.map((move) => move.san)).toEqual(['e4', 'e5', 'Nf3']);
+    expect(moves.map((move) => move.color)).toEqual(['w', 'b', 'w']);
+
+    
+    
+    const chain = chainOf(line.tree)
+      .flatMap((node) => [node.uci, node.reply])
+      .filter((uci): uci is string => uci !== null);
+    expect(moves.map((move) => move.uci)).toEqual(chain);
+  });
+
+  it('префикс партии в список не входит: его несёт сама история', () => {
+    
+    const game = '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6';
+    const taskFen = fenAfter(
+      fenAfter(fenAfter(fenAfter(DEFAULT_POSITION, 'e2e4'), 'e7e5'), 'g1f3'),
+      'b8c6',
+    );
+    const line = lineOf(solutionFromPgn(game, 'w', taskFen));
+
+    
+    const moves = mainlineMovesOf(line);
+
+    
+    expect(moves.map((move) => move.san)).toEqual(['Bb5', 'a6']);
+    expect(line.prefix?.moves).toHaveLength(4);
+  });
+
+  it('обрыв линии обрывает список, а не падает', () => {
+    
+    const line: SolutionLine = {
+      fen: DEFAULT_POSITION,
+      tree: {
+        rootChildren: [{ id: 'n0', uciMove: 'e2e4', children: [{ id: 'n1', uciMove: 'zzzz' }] }],
+      },
+    };
+
+    
+    const moves = mainlineMovesOf(line);
+
+    
+    expect(moves.map((move) => move.uci)).toEqual(['e2e4']);
   });
 });
