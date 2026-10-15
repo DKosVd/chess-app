@@ -29,6 +29,25 @@ function menu(): ReturnType<typeof within> {
   return within(node as HTMLElement);
 }
 describe('Страница курса: главы карточками', () => {
+  it('карточки глав идут вдвое плотнее: в ряд входит вдвое больше', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+
+    
+    
+    
+    
+    const grid = chapterLink(firstChapter.title).closest('ul');
+    expect(grid?.className).toContain('lg:grid-cols-3');
+    expect(grid?.className).toContain('xl:grid-cols-4');
+    expect(grid?.className).toContain('gap-3');
+    const body = [...chapterLink(firstChapter.title).querySelectorAll('div')].map(
+      (node) => node.className,
+    );
+    expect(body.some((name) => name.includes('px-3 pt-3'))).toBe(true);
+  });
+
   it('показывает главы карточками-ссылками и ни одной линии курса', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));

@@ -25,7 +25,7 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
       >
         <Card className="flex h-full flex-col overflow-hidden transition-colors hover:border-border-strong">
           <CoverImage owner={chapter} reserve className="rounded-none border-x-0 border-t-0" />
-          <CardHeader>
+          <CardHeader className="px-3 pt-3 pb-2">
             
             <CardTitle as="h3" className={COURSE_CARD_TITLE_BOX}>
               {chapter.title}
@@ -36,7 +36,7 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
               </CardDescription>
             ) : null}
           </CardHeader>
-          <CardContent className="mt-auto flex items-center justify-between gap-3">
+          <CardContent className="mt-auto flex items-center justify-between gap-2 px-3 py-2.5">
             <span className="text-[13px] text-ink-3">{chapterLinesLabel(chapter)}</span>
             
             <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text">
@@ -65,7 +65,7 @@ export function CourseChapters({
   return (
     <section className="flex flex-col gap-3">
       <SectionHead title={STR.course.chaptersLabel} />
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {chapters.map((chapter) => (
           <CourseChapterCard key={chapter.id} courseId={courseId} chapter={chapter} />
         ))}
