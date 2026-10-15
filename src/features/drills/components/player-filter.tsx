@@ -9,13 +9,43 @@ import { useDrillPlayerField } from '@/features/drills/hooks/use-drill-player-fi
 
 
 
-const PLAYER_INPUT_ID = 'drill-player';
-const PLAYER_HINT_ID = 'drill-player-hint';
-const PLAYER_LIST_ID = 'drill-player-suggestions';
+export interface PlayerFilterLabels {
+  label: string;
+  placeholder: string;
+  hint: string;
+  empty: string;
+  clear: string;
+  suggestions: string;
+}
 
 
-function playerOptionId(index: number): string {
-  return `drill-player-option-${index}`;
+export const PLAYER_LABELS: PlayerFilterLabels = {
+  label: STR.drills.playerLabel,
+  placeholder: STR.drills.playerPlaceholder,
+  hint: STR.drills.playerHint,
+  empty: STR.drills.playerEmpty,
+  clear: STR.drills.playerClear,
+  suggestions: STR.drills.playerSuggestions,
+};
+
+
+export const OPPONENT_LABELS: PlayerFilterLabels = {
+  label: STR.drills.opponentLabel,
+  placeholder: STR.drills.opponentPlaceholder,
+  hint: STR.drills.opponentHint,
+  empty: STR.drills.opponentEmpty,
+  clear: STR.drills.opponentClear,
+  suggestions: STR.drills.opponentSuggestions,
+};
+
+
+function fieldIds(fieldId: string) {
+  return {
+    input: fieldId,
+    hint: `${fieldId}-hint`,
+    list: `${fieldId}-suggestions`,
+    option: (index: number) => `${fieldId}-option-${index}`,
+  };
 }
 
 
@@ -23,24 +53,28 @@ function PlayerFilterSuggestions({
   suggestions,
   activeIndex,
   onChoose,
+  ids,
+  labels,
 }: {
   suggestions: readonly DrillPlayerSuggestion[];
   activeIndex: number;
   onChoose: (name: string) => void;
+  ids: ReturnType<typeof fieldIds>;
+  labels: PlayerFilterLabels;
 }) {
   if (suggestions.length === 0) return null;
 
   return (
     <ul
-      id={PLAYER_LIST_ID}
+      id={ids.list}
       role="listbox"
-      aria-label={STR.drills.playerSuggestions}
+      aria-label={labels.suggestions}
       className="mt-1 flex max-w-md flex-col overflow-hidden rounded-md border border-border-strong bg-surface-2"
     >
       {suggestions.map((suggestion, index) => (
         <li
           key={suggestion.name}
-          id={playerOptionId(index)}
+          id={ids.option(index)}
           role="option"
           aria-selected={index === activeIndex}
           
@@ -66,10 +100,14 @@ function PlayerFilterBody({
   value,
   onChange,
   onChoose,
+  ids,
+  labels,
 }: {
   value: string;
   onChange: (next: string) => void;
   onChoose: (name: string) => void;
+  ids: ReturnType<typeof fieldIds>;
+  labels: PlayerFilterLabels;
 }) {
   const field = useDrillPlayerField(value, onChoose);
 
@@ -90,26 +128,26 @@ function PlayerFilterBody({
   };
 
   
-  const activeId = field.activeIndex >= 0 ? playerOptionId(field.activeIndex) : undefined;
+  const activeId = field.activeIndex >= 0 ? ids.option(field.activeIndex) : undefined;
 
   return (
     <div className="flex flex-col">
       <Input
-        id={PLAYER_INPUT_ID}
+        id={ids.input}
         value={value}
         onChange={(event) => handleInput(event.target.value)}
         onFocus={field.onFocus}
         onBlur={field.onBlur}
         onKeyDown={field.onKeyDown}
-        placeholder={STR.drills.playerPlaceholder}
+        placeholder={labels.placeholder}
         maxLength={DRILL_FILTER_MAX_LENGTH}
         autoComplete="off"
         spellCheck={false}
-        aria-describedby={PLAYER_HINT_ID}
+        aria-describedby={ids.hint}
         role="combobox"
         aria-expanded={field.open}
         aria-autocomplete="list"
-        aria-controls={field.open ? PLAYER_LIST_ID : undefined}
+        aria-controls={field.open ? ids.list : undefined}
         aria-activedescendant={activeId}
         className="w-full max-w-md"
       />
@@ -118,17 +156,17 @@ function PlayerFilterBody({
           suggestions={field.suggestions}
           activeIndex={field.activeIndex}
           onChoose={choose}
+          ids={ids}
+          labels={labels}
         />
       ) : null}
-      <p id={PLAYER_HINT_ID} className="mt-1 max-w-md text-xs text-ink-2">
-        {field.isSearching
-          ? `${STR.drills.playerHint} ${STR.drills.playerSearching}`
-          : STR.drills.playerHint}
+      <p id={ids.hint} className="mt-1 max-w-md text-xs text-ink-2">
+        {field.isSearching ? `${labels.hint} ${STR.drills.playerSearching}` : labels.hint}
       </p>
       
       {field.invalid ? (
         <p role="status" className="mt-1 max-w-md text-xs text-ink-2">
-          {STR.drills.playerEmpty}
+          {labels.empty}
         </p>
       ) : null}
       {value ? (
@@ -137,7 +175,7 @@ function PlayerFilterBody({
           onClick={clear}
           className="mt-1 self-start text-xs text-ink-2 transition-colors hover:text-ink"
         >
-          {STR.drills.playerClear}
+          {labels.clear}
         </button>
       ) : null}
     </div>
@@ -149,17 +187,30 @@ export function PlayerFilter({
   value,
   onChange,
   onChoose,
+  labels = PLAYER_LABELS,
+  fieldId = 'drill-player',
 }: {
   value: string;
   onChange: (next: string) => void;
   onChoose: (name: string) => void;
+  
+  labels?: PlayerFilterLabels;
+  
+  fieldId?: string;
 }) {
+  const ids = fieldIds(fieldId);
   return (
     <div className="flex flex-col gap-2.5">
-      <label htmlFor={PLAYER_INPUT_ID} className="text-sm font-medium text-ink">
-        {STR.drills.playerLabel}
+      <label htmlFor={ids.input} className="text-sm font-medium text-ink">
+        {labels.label}
       </label>
-      <PlayerFilterBody value={value} onChange={onChange} onChoose={onChoose} />
+      <PlayerFilterBody
+        value={value}
+        onChange={onChange}
+        onChoose={onChoose}
+        ids={ids}
+        labels={labels}
+      />
     </div>
   );
 }

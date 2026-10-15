@@ -1,11 +1,14 @@
 import { useCallback, useState } from 'react';
 import { useSearch } from 'wouter';
-import type { DrillColor, DrillFilter, DrillKind, DrillMode } from '@/api/drills';
+import type { DrillColor, DrillFilter, DrillKind, DrillMode, DrillResult } from '@/api/drills';
 import {
   IMPLEMENTED_DRILL_MODES,
   canStorm,
   hasDrillFilter,
   normalizeDrillEco,
+  normalizeDrillFen,
+  normalizeDrillOpening,
+  normalizeDrillOpponent,
   normalizeDrillPlayer,
   normalizeDrillQuery,
   parseDrillFilter,
@@ -33,9 +36,18 @@ export function useDrillSetup(kind: DrillKind) {
   const [initial] = useState(() => parseDrillFilter(search));
   const [query, setQuery] = useState(initial.q ?? '');
   const [eco, setEco] = useState(initial.eco ?? '');
+  const [opening, setOpening] = useState(initial.opening ?? '');
   
   const [playerDraft, setPlayerDraft] = useState(initial.player ?? '');
   const [player, setPlayer] = useState(initial.player ?? '');
+  
+  const [opponentDraft, setOpponentDraft] = useState(initial.opponent ?? '');
+  const [opponent, setOpponent] = useState(initial.opponent ?? '');
+  
+  const [result, setResult] = useState<DrillResult | undefined>(initial.result);
+  
+  const [fenDraft, setFenDraft] = useState(initial.fen ?? '');
+  const [fenError, setFenError] = useState(false);
   
   const [color, setColor] = useState<DrillColor | undefined>(initial.color);
   
@@ -57,6 +69,20 @@ export function useDrillSetup(kind: DrillKind) {
   }, []);
 
   
+  const setFen = useCallback((value: string) => {
+    setFenDraft(value);
+    setFenError(false);
+  }, []);
+
+  
+  const validateFen = useCallback((): boolean => {
+    if (!fenDraft.trim()) return true;
+    const ok = normalizeDrillFen(fenDraft) !== undefined;
+    setFenError(!ok);
+    return ok;
+  }, [fenDraft]);
+
+  
   const validatePgn = useCallback((): boolean => {
     if (!custom) return true;
     const result = customDrillItem(pgn, side);
@@ -69,15 +95,26 @@ export function useDrillSetup(kind: DrillKind) {
   const filter: DrillFilter = {
     q: normalizeDrillQuery(query),
     eco: normalizeDrillEco(eco),
+    opening: normalizeDrillOpening(opening),
     player: normalizeDrillPlayer(player),
+    opponent: normalizeDrillOpponent(opponent),
+    result,
+    
+    fen: normalizeDrillFen(fenDraft),
     color,
   };
 
   const clearFilter = useCallback(() => {
     setQuery('');
     setEco('');
+    setOpening('');
     setPlayerDraft('');
     setPlayer('');
+    setOpponentDraft('');
+    setOpponent('');
+    setResult(undefined);
+    setFenDraft('');
+    setFenError(false);
     
     setColor(undefined);
   }, []);
@@ -97,6 +134,18 @@ export function useDrillSetup(kind: DrillKind) {
     setPlayerDraft,
     player,
     setPlayer,
+    opening,
+    setOpening,
+    opponentDraft,
+    setOpponentDraft,
+    opponent,
+    setOpponent,
+    result,
+    setResult,
+    fenDraft,
+    setFen,
+    fenError,
+    validateFen,
     filter,
     hasFilter: hasDrillFilter(filter),
     clearFilter,

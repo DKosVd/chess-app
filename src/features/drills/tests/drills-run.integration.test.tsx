@@ -60,6 +60,12 @@ function historyNumbers(): string[] {
 const INTUITION_FIRST_ID = 'd1000000-0000-4000-8000-000000000001';
 const INTUITION_SECOND_ID = 'd1000000-0000-4000-8000-000000000002';
 
+
+const KARPOV_META = /Карпов, Анатолий \(2750\)/;
+
+
+const QGD_CARD_FEN = 'r3k2r/pp3ppp/8/8/8/8/PP3PPP/R3K2R w KQkq - 0 1';
+
 describe('Дриллы: INTUITION — один лучший ход', () => {
   it('засчитывает эталонный ход и показывает разбор', async () => {
     
@@ -482,7 +488,103 @@ describe('Дриллы: слой настройки', () => {
     
     
     
-    expect(screen.queryByLabelText(STR.drills.filterLabel)).not.toBeInTheDocument();
+    const query = screen.getByLabelText(STR.drills.filterLabel);
+    expect(query.compareDocumentPosition(eco) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('в слое задаются все условия пула из контракта', async () => {
+    
+    await renderApp(drillSetupHref('INTUITION'));
+
+    
+    
+    expect(await screen.findByLabelText(STR.drills.filterLabel)).toBeInTheDocument();
+    expect(screen.getByLabelText(STR.drills.ecoLabel)).toBeInTheDocument();
+    expect(screen.getByLabelText(STR.drills.openingLabel)).toBeInTheDocument();
+    expect(screen.getByLabelText(STR.drills.playerLabel)).toBeInTheDocument();
+    expect(screen.getByLabelText(STR.drills.opponentLabel)).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: STR.drills.resultLabel })).toBeInTheDocument();
+
+    
+    
+    expect(screen.queryByLabelText(STR.drills.fenLabel)).not.toBeInTheDocument();
+  });
+
+  it('позиция есть только у «Хода мастера» и уезжает в прогон', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('GUESS'));
+
+    
+    const field = await screen.findByLabelText(STR.drills.fenLabel);
+    await user.type(field, QGD_CARD_FEN);
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+
+    
+    expect(window.location.search).toContain('fen=');
+  });
+
+  it('битая позиция — отказ в слое, а не пустой пул после старта', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('GUESS'));
+
+    
+    await user.type(await screen.findByLabelText(STR.drills.fenLabel), 'не позиция');
+    const before = window.location.search;
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+
+    
+    expect(screen.getByText(STR.drills.fenInvalid)).toBeInTheDocument();
+    expect(window.location.search).toBe(before);
+  });
+
+  it('соперник выбирается из подсказок и сужает пул', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('INTUITION'));
+
+    
+    await user.click(await screen.findByLabelText(STR.drills.opponentLabel));
+    await user.type(screen.getByLabelText(STR.drills.opponentLabel), 'Карпов');
+    await user.click(await screen.findByRole('option', { name: /Карпов, Анатолий/ }));
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+    await waitForBoard();
+
+    
+    expect(screen.getByText(KARPOV_META)).toBeInTheDocument();
+    expect(screen.queryByText(/Алехин/)).not.toBeInTheDocument();
+  });
+
+  it('итог выбирается кнопкой и приводит партию этого итога', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('INTUITION'));
+
+    
+    await user.click(await screen.findByRole('button', { name: STR.drills.resultWords.DRAW }));
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+    await waitForBoard();
+
+    
+    expect(screen.getByText(STR.drills.filterLabel, { exact: false })).toHaveTextContent(
+      STR.drills.resultWords.DRAW,
+    );
+    expect(screen.getByText(KARPOV_META)).toBeInTheDocument();
+  });
+
+  it('дебют из поля сужает пул по названию', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('INTUITION'));
+
+    
+    await user.type(await screen.findByLabelText(STR.drills.openingLabel), 'QGD');
+    await user.click(screen.getByRole('button', { name: STR.drills.start }));
+    await waitForBoard();
+
+    
+    expect(screen.getByText(KARPOV_META)).toBeInTheDocument();
   });
 
   it('выбор в окне применяется по «Начать практику», а не сразу', async () => {

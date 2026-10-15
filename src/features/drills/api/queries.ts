@@ -22,7 +22,11 @@ export const drillKeys = {
       filter.color ?? '',
       filter.q ?? '',
       filter.eco ?? '',
+      filter.opening ?? '',
       filter.player ?? '',
+      filter.opponent ?? '',
+      filter.result ?? '',
+      filter.fen ?? '',
     ] as const,
   
   players: (query: string) => ['drills', 'players', query] as const,

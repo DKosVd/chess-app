@@ -2,7 +2,9 @@ import { X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import type { DrillColor, DrillFilter, DrillKind, DrillMode } from '@/api/drills';
+import type { DrillColor, DrillFilter, DrillKind, DrillMode, DrillResult } from '@/api/drills';
+import { Input } from '@/components/ui/input';
+import { DRILL_FILTER_MAX_LENGTH, GUESS_DRILL_KIND } from '@/features/drills/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import {
@@ -17,12 +19,63 @@ import type { DrillSettingId } from '@/features/drills/utils/drill-settings';
 import { CUSTOM_DRILL_KIND } from '@/features/drills/utils/custom-game';
 import { CustomGameField } from './custom-game-field';
 import { EcoFilter } from './eco-filter';
-import { PlayerFilter } from './player-filter';
+import { OPPONENT_LABELS, PlayerFilter } from './player-filter';
 import { useDrillSetup } from '@/features/drills/hooks/use-drill-setup';
 
 
 const COLOR_CHOICES: readonly (DrillColor | undefined)[] = [undefined, 'w', 'b'];
 
+
+
+const RESULT_CHOICES: readonly (DrillResult | undefined)[] = [undefined, 'WIN', 'LOSS', 'DRAW'];
+
+
+function TextField({
+  label,
+  hint,
+  placeholder,
+  value,
+  onChange,
+  fieldId,
+  error = false,
+  mono = false,
+}: {
+  label: string;
+  hint: string;
+  placeholder: string;
+  value: string;
+  onChange: (next: string) => void;
+  fieldId: string;
+  error?: boolean;
+  mono?: boolean;
+}) {
+  const hintId = `${fieldId}-hint`;
+  return (
+    <div className="flex flex-col gap-2.5">
+      <label htmlFor={fieldId} className="text-sm font-medium text-ink">
+        {label}
+      </label>
+      <Input
+        id={fieldId}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        maxLength={DRILL_FILTER_MAX_LENGTH}
+        autoComplete="off"
+        spellCheck={false}
+        aria-describedby={hintId}
+        className={cn('w-full max-w-md', mono ? 'machine' : null)}
+      />
+      <p
+        id={hintId}
+        role={error ? 'alert' : undefined}
+        className={cn('max-w-md text-xs', error ? 'text-miss-text' : 'text-ink-2')}
+      >
+        {hint}
+      </p>
+    </div>
+  );
+}
 
 function FilterChip({ text }: { text: string }) {
   return (
@@ -101,11 +154,24 @@ function DrillSetupBody({
     setMode,
     settings,
     showModes,
+    query,
+    setQuery,
     eco,
     setEco,
+    opening,
+    setOpening,
     playerDraft,
     setPlayerDraft,
     setPlayer,
+    opponentDraft,
+    setOpponentDraft,
+    setOpponent,
+    result,
+    setResult,
+    fenDraft,
+    setFen,
+    fenError,
+    validateFen,
     color,
     setColor,
     filter,
@@ -125,6 +191,9 @@ function DrillSetupBody({
     
     
     if (!validatePgn()) return;
+    
+    
+    if (custom ? false : !validateFen()) return;
     onStart(
       custom
         ? 
@@ -180,9 +249,72 @@ function DrillSetupBody({
         
         {custom ? null : (
           <>
+            
+            <TextField
+              label={STR.drills.filterLabel}
+              hint={STR.drills.filterHint}
+              placeholder={STR.drills.filterPlaceholder}
+              value={query}
+              onChange={setQuery}
+              fieldId="drill-query"
+            />
+
             <EcoFilter value={eco} onChange={setEco} />
 
+            
+            <TextField
+              label={STR.drills.openingLabel}
+              hint={STR.drills.openingHint}
+              placeholder={STR.drills.openingPlaceholder}
+              value={opening}
+              onChange={setOpening}
+              fieldId="drill-opening"
+            />
+
             <PlayerFilter value={playerDraft} onChange={setPlayerDraft} onChoose={setPlayer} />
+
+            
+            <PlayerFilter
+              value={opponentDraft}
+              onChange={setOpponentDraft}
+              onChoose={setOpponent}
+              labels={OPPONENT_LABELS}
+              fieldId="drill-opponent"
+            />
+
+            
+            <div className="flex flex-col gap-2.5">
+              <p className="text-sm font-medium text-ink">{STR.drills.resultLabel}</p>
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-label={STR.drills.resultLabel}
+              >
+                {RESULT_CHOICES.map((value) => (
+                  <ChoiceButton
+                    key={value ?? 'any'}
+                    pressed={result === value}
+                    onClick={() => setResult(value)}
+                  >
+                    {value ? STR.drills.resultWords[value] : STR.drills.resultAny}
+                  </ChoiceButton>
+                ))}
+              </div>
+              <p className="text-xs text-ink-2">{STR.drills.resultHint}</p>
+            </div>
+
+            
+            {kind === GUESS_DRILL_KIND ? (
+              <TextField
+                label={STR.drills.fenLabel}
+                hint={fenError ? STR.drills.fenInvalid : STR.drills.fenHint}
+                placeholder={STR.drills.fenPlaceholder}
+                value={fenDraft}
+                onChange={setFen}
+                fieldId="drill-fen"
+                error={fenError}
+              />
+            ) : null}
           </>
         )}
 
@@ -192,7 +324,14 @@ function DrillSetupBody({
             {filter.color ? <FilterChip text={STR.drills.colorWords[filter.color]} /> : null}
             {filter.q ? <FilterChip text={filter.q} /> : null}
             {filter.eco ? <FilterChip text={ecoFamilyLabel(filter.eco)} /> : null}
+            {filter.opening ? <FilterChip text={filter.opening} /> : null}
             {filter.player ? <FilterChip text={filter.player} /> : null}
+            {filter.opponent ? (
+              <FilterChip text={`${STR.drills.opponentWord}: ${filter.opponent}`} />
+            ) : null}
+            {filter.result ? <FilterChip text={STR.drills.resultWords[filter.result]} /> : null}
+            
+            {filter.fen ? <FilterChip text={STR.drills.filterFenChip} /> : null}
             <button
               type="button"
               onClick={clearAll}
