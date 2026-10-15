@@ -63,6 +63,8 @@ function EditorBody({ header }: { header: ReactNode }) {
             squareStyles={board.squareStyles}
             onSquareClick={board.onSquareClick}
             onPieceDrop={board.onPieceDrop}
+            
+            onPieceDropOutside={board.onPieceDropOutside}
             onSquareRightClick={board.onSquareRightClick}
             canDragPiece={board.canDragPiece}
             

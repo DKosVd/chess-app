@@ -53,6 +53,8 @@ export interface EditorBoardView {
   
   onPieceDrop: (from: string, to: string) => boolean;
   
+  onPieceDropOutside: (from: string) => boolean;
+  
   onSquareRightClick: (square: string) => void;
   
   squareStyles: Record<string, CSSProperties>;
@@ -212,6 +214,15 @@ export function useEditorScreen(): EditorScreen {
     [movePiece],
   );
 
+  
+  const onPieceDropOutside = useCallback(
+    (from: string) => {
+      removePiece(from);
+      return true;
+    },
+    [removePiece],
+  );
+
   const { pickTool } = setup;
   const keyboard = useEditorKeyboard({
     setup: setup.setup,
@@ -258,6 +269,7 @@ export function useEditorScreen(): EditorScreen {
       showNotation: prefs.showNotation,
       onSquareClick: clickSquare,
       onPieceDrop,
+      onPieceDropOutside,
       onSquareRightClick: removePiece,
       squareStyles,
       canDragPiece: ANY_PIECE,
@@ -269,6 +281,7 @@ export function useEditorScreen(): EditorScreen {
       prefs.showNotation,
       clickSquare,
       onPieceDrop,
+      onPieceDropOutside,
       removePiece,
       squareStyles,
     ],
