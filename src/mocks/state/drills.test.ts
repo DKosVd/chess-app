@@ -7,6 +7,8 @@ import { drillStats, recordDrillAttempt, resetDrillState } from './drills';
 const INTUITION_ID = 'd1000000-0000-4000-8000-000000000001';
 const INTUITION_SECOND_ID = 'd1000000-0000-4000-8000-000000000002';
 
+const GUESS_ID = 'd4000000-0000-4000-8000-000000000001';
+
 describe('Моки дриллов: статистика вида', () => {
   beforeEach(() => {
     resetDrillState();
@@ -75,6 +77,36 @@ describe('Моки дриллов: статистика вида', () => {
     
     expect(response).toMatchObject({ applied: false, attempted: 0, correct: 0, percentCorrect: 0 });
     expect(drillStats('user-1').find((item) => item.kind === 'INTUITION')?.attempted).toBe(0);
+  });
+
+  it('партия GUESS без ходов — пропуск, а не нулевой балл', () => {
+    
+    
+    const empty = { movesPlayed: 0, yourGoodMoves: 0, playerGoodMoves: 0, sameMoves: 0 };
+
+    
+    const response = recordDrillAttempt('user-1', GUESS_ID, empty);
+
+    
+    expect(response).toMatchObject({
+      applied: false,
+      attempted: 0,
+      correct: 0,
+      percentCorrect: 0,
+      movesPlayed: 0,
+    });
+    expect(drillStats('user-1').find((item) => item.kind === 'GUESS')?.attempted).toBe(0);
+
+    
+    const played = recordDrillAttempt('user-1', GUESS_ID, {
+      movesPlayed: 4,
+      yourGoodMoves: 3,
+      playerGoodMoves: 4,
+      sameMoves: 3,
+    });
+
+    
+    expect(played).toMatchObject({ applied: true, attempted: 1, correct: 1, percentCorrect: 100 });
   });
 
   it('неизвестная карточка — null (handler отвечает 404)', () => {

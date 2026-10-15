@@ -195,6 +195,11 @@ function DrillGuessBody({
                 : STR.drills.guessFinish}
             </Button>
 
+            
+            {!finished && run.counters.movesPlayed === 0 ? (
+              <p className="text-[13px] text-ink-2">{STR.drills.guessSkipPrice}</p>
+            ) : null}
+
             {finished && !skipped ? (
               <>
                 <p

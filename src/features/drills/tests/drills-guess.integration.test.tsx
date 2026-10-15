@@ -3,7 +3,9 @@ import { Chess } from 'chess.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { DEMO_DRILLS, DEMO_GUESS_COMMENT } from '@/mocks/data/drills';
+import { drillStats } from '@/mocks/state/drills';
 import { ROUTES } from '@/routes';
+import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { watchRequests } from '@/test/requests';
 import { STR } from '@/ui/strings';
@@ -342,6 +344,8 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     await guessReady();
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
+    
+    expect(screen.getByText(STR.drills.guessSkipPrice)).toBeInTheDocument();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.drills.guessFinish }));
@@ -350,6 +354,10 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(await screen.findByText(/Карпов/)).toBeInTheDocument();
     expect(screen.queryByText(STR.drills.guessFinished)).not.toBeInTheDocument();
     expect(screen.queryByText(STR.drills.guessSummaryTitle)).not.toBeInTheDocument();
+    
+    expect(drillStats(PERSONAS.lite.userId).find((item) => item.kind === 'GUESS')?.attempted).toBe(
+      0,
+    );
   });
 
   it('закрытие партии во время анализа не теряет сделанный ход', async () => {

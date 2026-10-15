@@ -110,6 +110,14 @@ function attemptScore(body: DrillAttemptBody): number | null {
   if (Object.keys(body).length === 0) return null;
   if ('score' in body) return body.score;
   if ('correct' in body) return body.correct ? 1 : 0;
+  if (
+    body.movesPlayed === 0 &&
+    body.yourGoodMoves === 0 &&
+    body.playerGoodMoves === 0 &&
+    body.sameMoves === 0
+  ) {
+    return null;
+  }
   return body.movesPlayed > 0 ? body.yourGoodMoves / body.movesPlayed : 0;
 }
 
