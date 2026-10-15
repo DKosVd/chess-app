@@ -32,11 +32,17 @@ export function openingLabel(token: string): string {
 export const PUZZLE_ANGLES: readonly PuzzleAngle[] = ['mix', 'endgame'];
 
 
-export const PUZZLE_MIX_STRATEGIES: readonly PuzzleMixStrategy[] = ['WEAKEST', 'ROUND_ROBIN'];
-
-
-export function mixStrategyLabel(strategy: PuzzleMixStrategy): string {
-  return STR.puzzles.mixStrategyLabels[strategy];
+export interface PuzzleHubEntry {
+  
+  id: 'mix' | 'mixWeakest' | 'endgame';
+  href: string;
+  label: string;
+  hint: string;
+  icon: LucideIcon;
+  
+  angle: PuzzleAngle;
+  
+  strategy?: PuzzleMixStrategy;
 }
 
 
@@ -53,6 +59,36 @@ export const PUZZLE_GROUP_ICONS: Record<'theme' | 'opening', LucideIcon> = {
   theme: Target,
   opening: BookOpen,
 };
+
+
+export const PUZZLE_HUB_ENTRIES: readonly PuzzleHubEntry[] = [
+  {
+    id: 'mix',
+    href: puzzleRunHref('mix'),
+    label: STR.puzzles.mixEntries.roundRobin.label,
+    hint: STR.puzzles.mixEntries.roundRobin.hint,
+    icon: PUZZLE_ANGLE_ICONS.mix,
+    angle: 'mix',
+    strategy: 'ROUND_ROBIN',
+  },
+  {
+    id: 'mixWeakest',
+    href: puzzleRunHref('mix'),
+    label: STR.puzzles.mixEntries.weakest.label,
+    hint: STR.puzzles.mixEntries.weakest.hint,
+    icon: PUZZLE_GROUP_ICONS.theme,
+    angle: 'mix',
+    strategy: 'WEAKEST',
+  },
+  {
+    id: 'endgame',
+    href: puzzleRunHref('endgame'),
+    label: STR.puzzles.angleLabels.endgame,
+    hint: STR.puzzles.angleHints.endgame,
+    icon: PUZZLE_ANGLE_ICONS.endgame,
+    angle: 'endgame',
+  },
+];
 
 
 export const PUZZLE_SECTION_ICONS: Record<'recommend' | 'frequent', LucideIcon> = {

@@ -1,4 +1,5 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react';
+import type { MouseEvent } from 'react';
 import { Link } from 'wouter';
 import { STR } from '@/ui/strings';
 
@@ -9,6 +10,8 @@ export function PuzzleLeadRow({
   hint,
   rating,
   icon: Icon,
+  marker,
+  onClick,
 }: {
   href: string;
   
@@ -18,11 +21,17 @@ export function PuzzleLeadRow({
   
   rating?: string | null;
   icon: LucideIcon;
+  
+  marker?: string;
+  
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <li className="min-w-0">
       <Link
         href={href}
+        data-entry={marker}
+        onClick={onClick}
         aria-label={[
           label,
           rating ? `${STR.puzzles.cardRatingLabel}: ${rating}` : null,

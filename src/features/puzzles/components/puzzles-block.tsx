@@ -1,12 +1,13 @@
 import type { PuzzleTagRating } from '@/api/profile';
+import { useLocation } from 'wouter';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { STR } from '@/ui/strings';
-import { PUZZLE_ANGLES, PUZZLE_ANGLE_ICONS, puzzleRunHref } from '@/features/puzzles/constants';
+import { PUZZLE_HUB_ENTRIES, type PuzzleHubEntry } from '@/features/puzzles/constants';
 import { PuzzleCatalogTeaser } from './puzzle-catalog-teaser';
 import { PuzzleLeadRow } from './puzzle-lead-row';
-import { PuzzleMixStrategySetting } from './puzzle-mix-strategy';
 import { PuzzleRecommendations } from './puzzle-recommendations';
 import { categoryRatingOf } from '@/features/puzzles/utils/puzzle-ratings';
+import { usePuzzleMixChoice } from '@/features/puzzles/hooks/use-puzzle-mix-choice';
 import { usePuzzleStats } from '@/features/puzzles/hooks/use-puzzle-stats';
 
 
@@ -39,32 +40,59 @@ function PuzzleMetrics({ rating, games }: { rating: number | null; games: number
 }
 
 
-function PuzzleAnglePicker({
+function PuzzleEntryPicker({
   rating,
   tags,
 }: {
   rating: number | null;
   tags: readonly PuzzleTagRating[] | undefined;
 }) {
+  const [, navigate] = useLocation();
+  const mix = usePuzzleMixChoice();
+
+  
+  function ratingOf(entry: PuzzleHubEntry): string | null {
+    if (entry.angle === 'mix') return rating != null ? String(rating) : null;
+    const row = categoryRatingOf(tags, 'theme', entry.angle);
+    return row?.rating != null ? String(row.rating) : null;
+  }
+
   return (
-    <nav aria-label={STR.puzzles.angleLabel}>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {PUZZLE_ANGLES.map((angle) => {
-          const row = angle === 'mix' ? null : categoryRatingOf(tags, 'theme', angle);
-          const value = angle === 'mix' ? rating : (row?.rating ?? null);
-          return (
-            <PuzzleLeadRow
-              key={angle}
-              href={puzzleRunHref(angle)}
-              label={STR.puzzles.angleLabels[angle]}
-              hint={STR.puzzles.angleHints[angle]}
-              rating={value != null ? String(value) : null}
-              icon={PUZZLE_ANGLE_ICONS[angle]}
-            />
-          );
-        })}
-      </ul>
-    </nav>
+    <div className="flex flex-col gap-2">
+      <nav aria-label={STR.puzzles.angleLabel}>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {PUZZLE_HUB_ENTRIES.map((entry) => {
+            const strategy = entry.strategy;
+            return (
+              <PuzzleLeadRow
+                key={entry.id}
+                marker={entry.id}
+                href={entry.href}
+                label={entry.label}
+                hint={entry.hint}
+                rating={ratingOf(entry)}
+                icon={entry.icon}
+                
+                onClick={
+                  strategy
+                    ? async (event) => {
+                        event.preventDefault();
+                        if (await mix.choose(strategy)) navigate(entry.href);
+                      }
+                    : undefined
+                }
+              />
+            );
+          })}
+        </ul>
+      </nav>
+      
+      {mix.failed ? (
+        <p role="alert" className="text-[13px] text-miss-text">
+          {STR.puzzles.mixSwitchFailed}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -80,9 +108,7 @@ function PuzzlesBody() {
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
         <PuzzleMetrics rating={rating} games={games} />
-        <PuzzleAnglePicker rating={rating} tags={tags} />
-        
-        <PuzzleMixStrategySetting />
+        <PuzzleEntryPicker rating={rating} tags={tags} />
       </div>
 
       

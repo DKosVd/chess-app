@@ -20,8 +20,8 @@ import { FREQUENT_THEMES_LIMIT, catalogSize } from '@/features/puzzles/utils/sug
 
 const START_RATING = 1500;
 
-const MIX = STR.puzzles.angleLabels.mix;
-const ENDGAME = STR.puzzles.angleLabels.endgame;
+const MIX = 'mix';
+const ENDGAME = 'endgame';
 const NEXT = STR.puzzles.next;
 const PICK = STR.puzzles.toPick;
 const SKIP = STR.session.skip;
@@ -57,9 +57,10 @@ async function pickRating(expected: number) {
 }
 
 
-function angleLink(name: string): HTMLElement {
-  const group = screen.getByRole('navigation', { name: STR.puzzles.angleLabel });
-  return within(group).getByRole('link', { name: new RegExp(`^${name}`) });
+function angleLink(id: 'mix' | 'mixWeakest' | 'endgame'): HTMLElement {
+  const card = document.querySelector<HTMLElement>(`[data-entry="${id}"]`);
+  if (!card) throw new Error(`Карточка входа «${id}» не найдена`);
+  return card;
 }
 
 
@@ -94,7 +95,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
     expect(angleLink(MIX)).toHaveAttribute('href', puzzleRunHref('mix'));
     expect(angleLink(ENDGAME)).toHaveAttribute('href', puzzleRunHref('endgame'));
     
-    expect(angleLink(MIX)).toHaveTextContent(STR.puzzles.angleHints.mix);
+    expect(angleLink(MIX)).toHaveTextContent(STR.puzzles.mixEntries.roundRobin.hint);
     expect(angleLink(ENDGAME)).toHaveTextContent(STR.puzzles.angleHints.endgame);
   });
 
@@ -122,7 +123,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
     
     expect(angleLink(MIX)).toHaveAccessibleName(
       new RegExp(
-        `^${STR.puzzles.angleLabels.mix}.*${STR.puzzles.angleHints.mix.replace(/\.$/, '')}$`,
+        `^${STR.puzzles.mixEntries.roundRobin.label}.*${STR.puzzles.mixEntries.roundRobin.hint.replace(/\.$/, '')}$`,
       ),
     );
   });

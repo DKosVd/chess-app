@@ -6,13 +6,13 @@ import { useProfileStore } from './profile-store';
 
 export function useProfilePatch(): {
   
-  save: (body: UpdateProfileRequest, optimistic: () => void) => void;
+  save: (body: UpdateProfileRequest, optimistic: () => void) => Promise<boolean>;
   
   saveState: ProfileSaveState;
 } {
   const setProfile = useProfileStore((s) => s.setProfile);
 
-  const { mutate, isPending, isError, isSuccess } = useMutation({
+  const { mutateAsync, isPending, isError, isSuccess } = useMutation({
     mutationFn: (body: UpdateProfileRequest) => profileApi.updateProfile(body),
     
     onSuccess: setProfile,
@@ -27,11 +27,17 @@ export function useProfilePatch(): {
   });
 
   const save = useCallback(
-    (body: UpdateProfileRequest, optimistic: () => void) => {
+    async (body: UpdateProfileRequest, optimistic: () => void): Promise<boolean> => {
       optimistic();
-      mutate(body);
+      try {
+        await mutateAsync(body);
+        return true;
+      } catch {
+        
+        return false;
+      }
     },
-    [mutate],
+    [mutateAsync],
   );
 
   return { save, saveState: profileSaveState(isPending, isError, isSuccess) };
