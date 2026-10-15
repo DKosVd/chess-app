@@ -403,9 +403,7 @@ describe('Настройки доски: сохранение', () => {
 
   it('неудачное сохранение возвращает серверное значение', async () => {
     
-    server.use(
-      http.put('/api/v1/profile/board-settings', () => new HttpResponse(null, { status: 500 })),
-    );
+    server.use(http.put('/api/v1/profile', () => new HttpResponse(null, { status: 500 })));
     await openSettings();
 
     
@@ -421,5 +419,38 @@ describe('Настройки доски: сохранение', () => {
 
     
     expect(await screen.findByText(STR.settings.saveError)).toHaveAttribute('role', 'alert');
+  });
+
+  it('ответ PUT /profile — источник правды, а не наша оптимистичная запись', async () => {
+    
+    
+    
+    await openSettings();
+    const truth = useProfileStore.getState().profile;
+    if (!truth) throw new Error('Профиль не поднят: снимок нужен для заглушки');
+    server.use(
+      http.put('/api/v1/profile', () =>
+        HttpResponse.json({
+          ...truth,
+          boardSettings: { ...truth.boardSettings, boardTheme: BOARD_THEME_NUMBER[seeded.themeId] },
+        }),
+      ),
+    );
+
+    
+    fireEvent.click(
+      screen.getByRole('button', { name: STR.settings.presets[otherPreset.themeId] }),
+    );
+
+    
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[otherCells].dark)));
+    
+    await waitFor(() => expect(squareColor('a1')).toBe(rgbOf(CELL_PALETTES[seeded.themeId].dark)));
+    expect(useProfileStore.getState().profile?.boardSettings.boardTheme).toBe(
+      BOARD_THEME_NUMBER[seeded.themeId],
+    );
+    
+    expect(await screen.findByText(STR.settings.saved)).toHaveAttribute('role', 'status');
+    expect(screen.queryByText(STR.settings.saveError)).toBeNull();
   });
 });

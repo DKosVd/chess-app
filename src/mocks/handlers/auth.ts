@@ -1,9 +1,16 @@
 import { http, HttpResponse } from 'msw';
 import type { Tier } from '@/api/auth';
-import type { BoardSettingsDto, ProfileResponse } from '@/api/profile';
+import {
+  BOARD_PIECE_SET_NUMBER,
+  BOARD_THEME_NUMBER,
+  type BoardSettingsDto,
+  type ProfileResponse,
+  type PuzzleMixStrategy,
+} from '@/api/profile';
 import { HTTP_STATUS } from '@/constants';
 import { SEED_USERS, type MockUser } from '@/mocks/data/users';
 import { drillStats } from '@/mocks/state/drills';
+import { mixStrategyOf, setMixStrategy } from '@/mocks/state/puzzle-mix';
 import { puzzleProfile } from '@/mocks/state/puzzles';
 import { EDITORIAL_THEMES, setTrackedThemes, trackedThemeIds } from '@/mocks/state/tracked-themes';
 import { uuid } from '@/mocks/uuid';
@@ -145,6 +152,32 @@ function jsonError(status: number, detail: string) {
 }
 
 
+const PALETTES: number[] = Object.values(BOARD_THEME_NUMBER);
+const PIECE_SETS: number[] = Object.values(BOARD_PIECE_SET_NUMBER);
+
+const DEFAULT_PALETTE = BOARD_THEME_NUMBER.slate;
+const DEFAULT_PIECE_SET = BOARD_PIECE_SET_NUMBER.classic;
+
+
+function normalizeBoardSettings(body: Partial<BoardSettingsDto>): BoardSettingsDto {
+  const boardTheme = Number(body.boardTheme);
+  const pieceSet = Number(body.pieceSet);
+  return {
+    boardTheme: PALETTES.includes(boardTheme) ? boardTheme : DEFAULT_PALETTE,
+    pieceSet: PIECE_SETS.includes(pieceSet) ? pieceSet : DEFAULT_PIECE_SET,
+    flipBoard: body.flipBoard === true,
+    showCoordinates: body.showCoordinates === true,
+  };
+}
+
+
+const MIX_STRATEGIES: readonly PuzzleMixStrategy[] = ['WEAKEST', 'ROUND_ROBIN'];
+
+function isMixStrategy(value: unknown): value is PuzzleMixStrategy {
+  return MIX_STRATEGIES.includes(value as PuzzleMixStrategy);
+}
+
+
 function profileResponse(userId: string): ProfileResponse {
   const user = findById(userId) as MockUser;
   return {
@@ -156,6 +189,7 @@ function profileResponse(userId: string): ProfileResponse {
     ratingGroupId: null,
     groupCode: null,
     boardSettings: boardSettingsOf(user.id),
+    puzzleMixStrategy: mixStrategyOf(user.id),
     categories: [],
     themes: [...EDITORIAL_THEMES],
     trackedThemeIds: trackedThemeIds(user.id),
@@ -237,6 +271,28 @@ export const authHandlers = [
     const user = userId ? findById(userId) : undefined;
     if (!user) {
       return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
+    }
+    return HttpResponse.json(profileResponse(user.id));
+  }),
+
+  
+  
+  
+  http.put('/api/v1/profile', async ({ request }) => {
+    const userId = userIdFromBearer(request);
+    const user = userId ? findById(userId) : undefined;
+    if (!user) {
+      return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      boardSettings?: Partial<BoardSettingsDto>;
+      puzzleMixStrategy?: unknown;
+    };
+    if (body.boardSettings && typeof body.boardSettings === 'object') {
+      setBoardSettings(user.id, normalizeBoardSettings(body.boardSettings));
+    }
+    if (isMixStrategy(body.puzzleMixStrategy)) {
+      setMixStrategy(user.id, body.puzzleMixStrategy);
     }
     return HttpResponse.json(profileResponse(user.id));
   }),

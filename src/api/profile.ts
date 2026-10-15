@@ -302,6 +302,9 @@ export interface PuzzleRatings {
 }
 
 
+export type PuzzleMixStrategy = 'WEAKEST' | 'ROUND_ROBIN';
+
+
 export interface ProfileResponse {
   tier: 'FREE' | 'LITE' | 'PRO';
   trainingRating: number;
@@ -311,6 +314,8 @@ export interface ProfileResponse {
   ratingGroupId: string | null;
   groupCode: string | null;
   boardSettings: BoardSettingsDto;
+  
+  puzzleMixStrategy?: PuzzleMixStrategy;
   categories: CategoryRating[];
   themes: ThemeRating[];
   trackedThemeIds: string[];
@@ -320,6 +325,12 @@ export interface ProfileResponse {
   puzzles: PuzzleRatings;
 }
 
+
+export interface UpdateProfileRequest {
+  boardSettings?: BoardSettingsDto;
+  puzzleMixStrategy?: PuzzleMixStrategy;
+}
+
 export const profileApi = {
   
   async get(): Promise<ProfileResponse> {
@@ -327,10 +338,10 @@ export const profileApi = {
   },
 
   
-  async updateBoardSettings(settings: BoardSettingsDto): Promise<void> {
-    await request<void>('/profile/board-settings', {
+  async updateProfile(patch: UpdateProfileRequest): Promise<ProfileResponse> {
+    return request<ProfileResponse>('/profile', {
       method: 'PUT',
-      body: settings,
+      body: patch,
     });
   },
 

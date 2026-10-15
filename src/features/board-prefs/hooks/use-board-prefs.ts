@@ -35,7 +35,12 @@ export function useBoardPrefs(): {
   );
 
   const { mutate, isPending, isError, isSuccess } = useMutation({
-    mutationFn: (settings: BoardSettingsDto) => profileApi.updateBoardSettings(settings),
+    mutationFn: (settings: BoardSettingsDto) =>
+      profileApi.updateProfile({ boardSettings: settings }),
+    
+    
+    
+    onSuccess: setProfile,
     onError: () => {
       
       void profileApi
