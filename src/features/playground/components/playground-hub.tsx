@@ -2,6 +2,7 @@ import { Link } from 'wouter';
 import { Play, Swords } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { LoadingArea } from '@/components/ui/loader';
 import { PageHeader } from '@/components/ui/page-header';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
@@ -9,7 +10,7 @@ import { STR } from '@/ui/strings';
 import { BossPortrait } from './boss-portrait';
 import { eloLabel } from '@/features/playground/utils/boss-profile';
 import {
-  TIER_VIEWS,
+  useBossRoster,
   useResumeFight,
   type BossEntry,
   type BossTierView,
@@ -33,24 +34,25 @@ function BossCard({ entry }: { entry: BossEntry }) {
         href={href}
         data-boss={boss.id}
         aria-label={[
-          STR.playground.bosses[boss.id].name,
+          boss.name,
           `${STR.playground.ratingLabel} ${eloLabel(boss)}`,
           STR.playground.playCta,
         ].join(', ')}
-        aria-describedby={tauntId}
+        aria-describedby={taunt ? tauntId : undefined}
         className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-surface-2 px-4 py-3 transition-colors hover:border-border-strong hover:bg-surface-3"
       >
         <BossPortrait boss={boss} />
         <div className="flex min-w-0 flex-1 flex-col gap-1 sm:min-w-48">
           <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-[15px] leading-tight font-semibold text-ink">
-              {STR.playground.bosses[boss.id].name}
-            </span>
+            <span className="text-[15px] leading-tight font-semibold text-ink">{boss.name}</span>
             <span className="figure text-[13px] text-ink-2">{eloLabel(boss)}</span>
           </p>
-          <p id={tauntId} className="max-w-[52ch] text-[13px] text-ink-2">
-            {taunt}
-          </p>
+          
+          {taunt ? (
+            <p id={tauntId} className="max-w-[52ch] text-[13px] text-ink-2">
+              {taunt}
+            </p>
+          ) : null}
         </div>
         <span
           aria-hidden="true"
@@ -146,11 +148,54 @@ function ResumeFightBody() {
 }
 
 
+function RosterError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle as="h2">{STR.playground.ladderTitle}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col items-start gap-3">
+        <p role="alert" className="text-sm text-miss-text">
+          {STR.playground.rosterError}
+        </p>
+        <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+          {STR.common.retry}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+
+function RosterEmpty() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle as="h2">{STR.playground.ladderTitle}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-ink-2">{STR.playground.rosterEmpty}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+
 function PlaygroundBody() {
+  const roster = useBossRoster();
+
   return (
     <div className="flex flex-col gap-6">
       <ResumeFightBody />
-      <BossList tiers={TIER_VIEWS} />
+      {roster.loading ? (
+        <LoadingArea />
+      ) : roster.error ? (
+        <RosterError onRetry={roster.retry} />
+      ) : roster.tiers.length === 0 ? (
+        <RosterEmpty />
+      ) : (
+        <BossList tiers={roster.tiers} />
+      )}
     </div>
   );
 }

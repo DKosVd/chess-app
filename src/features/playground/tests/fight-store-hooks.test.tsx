@@ -10,7 +10,8 @@ import {
 
 
 const FIGHT = {
-  bossId: 'cyclop-22' as const,
+  bossId: 'b4000000-0000-4000-8000-000000000009',
+  fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
   side: 'w' as const,
   moves: ['e2e4', 'e7e5'],
   undone: false,
@@ -27,7 +28,7 @@ describe('Бой в хранилище устройства', () => {
 
     
     expect(readStoredFight()).toEqual(FIGHT);
-    expect(localStorage.getItem(FIGHT_KEY)).toContain('cyclop-22');
+    expect(localStorage.getItem(FIGHT_KEY)).toContain('b4000000-0000-4000-8000-000000000009');
   });
 
   it('`null` стирает бой из хранилища', () => {

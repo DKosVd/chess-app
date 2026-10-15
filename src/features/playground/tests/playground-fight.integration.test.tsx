@@ -8,8 +8,17 @@ import { moveNames } from '@/test/analysis';
 import { playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
-import { bossHref, FIGHT_KEY, START_FEN } from '@/features/playground/constants';
+import { bossHref, FIGHT_KEY } from '@/features/playground/constants';
 import { useFightStore } from '@/features/playground/hooks/fight-store';
+import { DEMO_BOTS } from '@/mocks/state/bots';
+
+
+const BOTS = DEMO_BOTS;
+const BOT_0_ID = BOTS[0]!.id;
+const BOT_1_ID = BOTS[1]!.id;
+const BOT_8_ID = BOTS[8]!.id;
+
+const START_FEN = BOTS[0]!.fen;
 
 
 
@@ -63,8 +72,8 @@ function bossFails(): void {
 }
 
 
-async function chooseWhite(): Promise<void> {
-  await userEvent.click(await screen.findByRole('button', { name: STR.playground.chooseWhite }));
+async function startFight(): Promise<void> {
+  await userEvent.click(await screen.findByRole('button', { name: STR.playground.startCta }));
 }
 
 
@@ -81,24 +90,40 @@ describe('Площадка: бой с боссом', () => {
     localStorage.clear();
   });
 
-  it('начинается с выбора стороны, а движок до первого хода не дёргается', async () => {
+  it('начинается со вступления: сторону задаёт бот, а движок до старта не дёргается', async () => {
     
     bossPlays();
 
     
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
 
     
-    expect(await screen.findByText(STR.playground.chooseSideTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.playground.startTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.playground.bossPlaysBlack)).toBeInTheDocument();
     expect(moveNames()).toHaveLength(0);
     expect(engine.analyzePosition).not.toHaveBeenCalled();
+  });
+
+  it('бот играет свою сторону: если он белый, первый ход за ним', async () => {
+    
+    bossPlays();
+
+    
+    await renderApp(bossHref(BOT_1_ID), { as: 'lite' });
+    expect(await screen.findByText(STR.playground.bossPlaysWhite)).toBeInTheDocument();
+    await startFight();
+
+    
+    
+    await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalled());
+    await waitFor(() => expect(moveNames()).toHaveLength(1), { timeout: 5000 });
   });
 
   it('босс ходит со своим профилем силы и партия сохраняется на устройстве', async () => {
     
     bossPlays();
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+    await startFight();
 
     
     await playAndWaitForBoss('e2', 'e4', 0);
@@ -114,14 +139,14 @@ describe('Площадка: бой с боссом', () => {
     
     expect(moveNames()).toHaveLength(2);
     await waitFor(() => expect(useFightStore.getState().fight?.moves).toHaveLength(2));
-    expect(localStorage.getItem(FIGHT_KEY)).toContain('gosha-gambit');
+    expect(localStorage.getItem(FIGHT_KEY)).toContain(BOT_0_ID);
   });
 
   it('мат игрока закрывает бой: вердикт, реплика босса и путь в разбор', async () => {
     
     bossPlays(['f7f6', 'g7g5']);
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+    await startFight();
 
     
     await playAndWaitForBoss('e2', 'e4', 0);
@@ -131,7 +156,7 @@ describe('Площадка: бой с боссом', () => {
     
     expect(await screen.findByText(STR.playground.winText)).toBeInTheDocument();
     expect(screen.getByText(STR.playground.reasonCheckmate)).toBeInTheDocument();
-    expect(screen.getByText(STR.playground.bosses['gosha-gambit'].resign)).toBeInTheDocument();
+    expect(screen.getByText(STR.playground.replies.resign)).toBeInTheDocument();
     
     expect(screen.getByRole('link', { name: STR.playground.fightReviewCta })).toHaveAttribute(
       'href',
@@ -143,7 +168,7 @@ describe('Площадка: бой с боссом', () => {
     ).toHaveAttribute('href', expect.stringContaining(`${ROUTES.gameReview}?pgn=`));
     expect(screen.getByRole('link', { name: STR.playground.nextBossCta })).toHaveAttribute(
       'href',
-      bossHref('baba-zina'),
+      bossHref(BOT_1_ID),
     );
     
     const calls = engine.analyzePosition.mock.calls.length;
@@ -154,8 +179,8 @@ describe('Площадка: бой с боссом', () => {
   it('перевес не заканчивает партию: босс не сдаётся по своей оценке', async () => {
     
     bossPlays([], { kind: 'cp', value: -900 });
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+    await startFight();
 
     
     await playAndWaitForBoss('e2', 'e4', 0);
@@ -168,8 +193,8 @@ describe('Площадка: бой с боссом', () => {
   it('ход назад выключен, пока не сделан свой ход, и объясняет почему', async () => {
     
     bossPlays();
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+    await startFight();
 
     
     expect(screen.getByRole('button', { name: STR.playground.undoCta })).toBeDisabled();
@@ -186,8 +211,8 @@ describe('Площадка: бой с боссом', () => {
   it('ход назад откатывает пару ходов и тратится один раз', async () => {
     
     bossPlays();
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+    await startFight();
     await playAndWaitForBoss('e2', 'e4', 0);
     expect(moveNames()).toHaveLength(2);
 
@@ -204,8 +229,8 @@ describe('Площадка: бой с боссом', () => {
   it('сдача закрывает бой и «Ещё раз» начинает заново', async () => {
     
     bossPlays();
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+    await startFight();
 
     
     await userEvent.click(screen.getByRole('button', { name: STR.playground.surrenderCta }));
@@ -218,7 +243,7 @@ describe('Площадка: бой с боссом', () => {
     await userEvent.click(screen.getByRole('button', { name: STR.playground.againCta }));
 
     
-    expect(await screen.findByText(STR.playground.chooseSideTitle)).toBeInTheDocument();
+    expect(await screen.findByText(STR.playground.startTitle)).toBeInTheDocument();
     expect(moveNames()).toHaveLength(0);
     expect(useFightStore.getState().fight).toBeNull();
   });
@@ -226,8 +251,8 @@ describe('Площадка: бой с боссом', () => {
   it('мега-босс играет на глубине 22 без права на ход назад', async () => {
     
     bossPlays();
-    await renderApp(bossHref('cyclop-22'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_8_ID), { as: 'lite' });
+    await startFight();
 
     
     await playAndWaitForBoss('e2', 'e4', 0);
@@ -246,8 +271,8 @@ describe('Площадка: бой с боссом', () => {
   it('сбой движка виден в бою и повторяется кнопкой', async () => {
     
     bossFails();
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+    await startFight();
 
     
     await playMoveAndWait('e2', 'e4');
@@ -263,8 +288,8 @@ describe('Площадка: бой с боссом', () => {
     
     engine.isEngineSupported.mockReturnValue(false);
     bossPlays();
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+    await startFight();
 
     
     await playMoveAndWait('e2', 'e4');
@@ -286,8 +311,8 @@ describe('Площадка: бой с боссом', () => {
         cancel: () => undefined,
       };
     });
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
-    await chooseWhite();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+    await startFight();
 
     
     await playMoveAndWait('e2', 'e4');
@@ -308,15 +333,21 @@ describe('Площадка: бой с боссом', () => {
   it('неоконченная партия продолжается с того же места и той же стороной', async () => {
     
     useFightStore.setState({
-      fight: { bossId: 'gosha-gambit', side: 'b', moves: ['e2e4', 'e7e5'], undone: false },
+      fight: {
+        bossId: BOT_0_ID,
+        fen: START_FEN,
+        side: 'b',
+        moves: ['e2e4', 'e7e5'],
+        undone: false,
+      },
     });
     bossPlays();
 
     
-    await renderApp(bossHref('gosha-gambit'), { as: 'lite' });
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
 
     
-    expect(screen.queryByText(STR.playground.chooseSideTitle)).toBeNull();
+    expect(screen.queryByText(STR.playground.startTitle)).toBeNull();
     
     const resumed = new Chess(START_FEN);
     resumed.move('e4');

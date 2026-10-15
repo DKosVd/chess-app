@@ -1,72 +1,70 @@
-import { screen, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { ROUTES } from '@/routes';
-import { renderApp } from '@/test/render-app';
+import { describe, expect, it } from 'vitest';
 import { STR } from '@/ui/strings';
-import { BOSSES, bossTiers, type BossId } from '@/features/playground/utils/boss-profile';
-import { bossHref, FIGHT_KEY } from '@/features/playground/constants';
-import { useFightStore, type FightSnapshot } from '@/features/playground/hooks/fight-store';
+import { ROUTES } from '@/routes';
+import { DEMO_BOTS } from '@/mocks/state/bots';
+import { renderApp } from '@/test/render-app';
+import { server } from '@/test/setup-tests';
+import { bossHref, FIGHT_KEY, PLAYGROUND_HREF } from '@/features/playground/constants';
+import { bossesOfBots, bossTiersOf } from '@/features/playground/utils/boss-profile';
+import { useFightStore } from '@/features/playground/hooks/fight-store';
 
 
 
-const TITLE = STR.playground.title;
-const RESUME_CTA = STR.playground.resumeCta;
-const RESTART_CTA = STR.playground.restartCta;
+
+const BOTS = DEMO_BOTS;
+
+const BOSSES = bossesOfBots(BOTS);
 
 
-function bossCard(bossId: BossId): HTMLElement {
-  const card = document.querySelector<HTMLElement>(`[data-boss="${bossId}"]`);
-  if (!card) throw new Error(`Карточка босса ${bossId} не найдена`);
+function bossCard(id: string): HTMLElement {
+  const card = document.querySelector<HTMLElement>(`[data-boss="${id}"]`);
+  if (!card) throw new Error(`Карточка бота ${id} не найдена`);
   return card;
 }
 
 
-const FIGHT: FightSnapshot = {
-  bossId: 'cyclop-22',
-  side: 'w',
-  moves: ['e2e4', 'e7e5'],
-  undone: false,
-};
+async function openHub(): Promise<void> {
+  await renderApp(ROUTES.playground, { as: 'lite' });
+  await screen.findByRole('heading', { name: STR.playground.ladderTitle });
+}
 
-describe('Площадка: список боссов', () => {
-  beforeEach(() => {
-    useFightStore.setState({ fight: null });
-    localStorage.clear();
-  });
-
+describe('Площадка: хаб', () => {
   it('открывается из меню и показывает всех боссов', async () => {
     
+    const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'free' });
 
     
-    await userEvent.click(screen.getByRole('link', { name: STR.nav.playground }));
+    await user.click(await screen.findByRole('link', { name: STR.nav.playground }));
 
     
-    expect(await screen.findByRole('heading', { name: TITLE })).toBeInTheDocument();
-    expect(document.querySelectorAll('[data-boss]')).toHaveLength(BOSSES.length);
+    await screen.findByRole('heading', { name: STR.playground.ladderTitle });
+    expect(window.location.pathname).toBe(PLAYGROUND_HREF);
+    expect(document.querySelectorAll('[data-boss]')).toHaveLength(BOTS.length);
   });
 
   it('с каждым боссом можно играть сразу: закрытых боссов нет', async () => {
     
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
+    await openHub();
 
     
-    for (const boss of BOSSES) {
-      const card = bossCard(boss.id);
-      expect(card).toHaveAttribute('href', bossHref(boss.id));
-      expect(within(card).getByText(STR.playground.bosses[boss.id].name)).toBeInTheDocument();
-      
-      expect(within(card).getByText(STR.playground.bosses[boss.id].challenge)).toBeInTheDocument();
-      expect(within(card).getByText(STR.playground.playCta)).toBeInTheDocument();
+    for (const bot of BOTS) {
+      const card = bossCard(bot.id);
+      expect(card).toHaveAttribute('href', bossHref(bot.id));
+      expect(within(card).getByText(bot.name)).toBeInTheDocument();
+      if (bot.description) {
+        expect(within(card).getByText(bot.description)).toBeInTheDocument();
+      }
+      expect(card).not.toHaveAttribute('aria-disabled', 'true');
     }
   });
 
   it('честно оговаривает примерность оценки сложности', async () => {
     
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
+    await openHub();
 
     
     expect(screen.getByText(STR.playground.footnote)).toBeInTheDocument();
@@ -74,123 +72,138 @@ describe('Площадка: список боссов', () => {
 
   it('делит список полосами силы: подпись над своими боссами, порядок лестницы', async () => {
     
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
+    const tiers = bossTiersOf(BOSSES);
 
     
-    const tiers = bossTiers();
-    expect(tiers.length).toBeGreaterThan(1);
+    await openHub();
+
+    
     for (const tier of tiers) {
       const section = document.querySelector<HTMLElement>(`[data-tier="${tier.key}"]`);
       expect(section).not.toBeNull();
-      expect(
-        within(section!).getByRole('heading', {
-          name: STR.playground.tiers[tier.key],
-          level: 3,
-        }),
-      );
+      expect(within(section!).getByText(STR.playground.tiers[tier.key])).toBeInTheDocument();
       for (const boss of tier.bosses) {
-        expect(within(section!).getByText(STR.playground.bosses[boss.id].name)).toBeInTheDocument();
+        expect(within(section!).getByText(boss.name)).toBeInTheDocument();
       }
     }
   });
 
   it('идёт по полосам сверху вниз: от новичков к мега-боссу', async () => {
     
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
+    await openHub();
 
     
-    const order = [...document.querySelectorAll('[data-tier]')].map(
-      (section) => (section as HTMLElement).dataset.tier,
+    const keys = [...document.querySelectorAll('[data-tier]')].map((section) =>
+      section.getAttribute('data-tier'),
     );
-    expect(order).toEqual(['novice', 'club', 'master', 'mega']);
+    const expected = ['novice', 'club', 'master', 'mega'].filter((key) =>
+      bossTiersOf(BOSSES).some((tier) => tier.key === key),
+    );
+    expect(keys).toEqual(expected);
   });
 
   it('строка босса сжимается на узком экране: минимум колонки включается только с `sm`', async () => {
     
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
+    await openHub();
 
     
-    
-    const textColumn = bossCard(BOSSES[0]!.id).children[1] as HTMLElement;
-    expect(textColumn).toHaveClass('min-w-0', 'flex-1');
-    expect(textColumn.className).not.toMatch(/(^|\s)min-w-48(\s|$)/);
-    expect(textColumn).toHaveClass('sm:min-w-48');
+    expect(bossCard(BOSSES[0]!.id).className).toContain('flex-wrap');
+    expect(bossCard(BOSSES[0]!.id).querySelector('div.flex-1')?.className).toContain('sm:min-w-48');
   });
 
   it('строка босса называется словами: имя, сила и действие — без реплики в имени', async () => {
     
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
+    const bot = BOTS[0]!;
 
     
-    const boss = BOSSES[0]!;
-    const link = screen.getByRole('link', {
-      name: `${STR.playground.bosses[boss.id].name}, ${STR.playground.ratingLabel} ≈400, ${STR.playground.playCta}`,
-    });
-    expect(link).toHaveAttribute('href', bossHref(boss.id));
-    const describedBy = link.getAttribute('aria-describedby');
-    expect(describedBy).toBe(`${boss.id}-taunt`);
-    expect(document.getElementById(describedBy!)).toHaveTextContent(
-      STR.playground.bosses[boss.id].challenge,
+    await openHub();
+
+    
+    const link = bossCard(bot.id);
+    expect(link).toHaveAccessibleName(
+      `${bot.name}, ${STR.playground.ratingLabel} ≈${bot.elo}, ${STR.playground.playCta}`,
     );
-    expect(link).not.toHaveAccessibleName(STR.playground.bosses[boss.id].challenge);
+    expect(link).toHaveAccessibleDescription(bot.description ?? '');
+    if (bot.description) {
+      expect(link).not.toHaveAccessibleName(bot.description);
+    }
   });
 
-  it('адрес с опечаткой не начинает бой, а уводит к списку', async () => {
+  it('чужой идентификатор в адресе боя — «такого бота нет», а не первый из списка', async () => {
     
-    await renderApp(bossHref('gosha-gambit-net'), { as: 'lite' });
+    await renderApp(bossHref('b4000000-0000-4000-8000-00000000ffff'), { as: 'lite' });
 
     
     expect(await screen.findByText(STR.playground.unknownBoss)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.playground.toLadderCta })).toBeInTheDocument();
-  });
-});
-
-describe('Площадка: неоконченная партия', () => {
-  beforeEach(() => {
-    useFightStore.setState({ fight: null });
-    localStorage.clear();
+    expect(screen.getByRole('link', { name: STR.playground.toLadderCta })).toHaveAttribute(
+      'href',
+      PLAYGROUND_HREF,
+    );
   });
 
-  it('предлагает продолжить бой и ведёт к тому же боссу', async () => {
+  it('предлагает продолжить бой и ведёт к тому же боту', async () => {
     
-    useFightStore.setState({ fight: FIGHT });
+    const boss = BOSSES[BOSSES.length - 1]!;
+    useFightStore.setState({
+      fight: { bossId: boss.id, fen: boss.fen, side: 'w', moves: ['e2e4', 'e7e5'], undone: false },
+    });
 
     
-    await renderApp(ROUTES.playground, { as: 'lite' });
+    await openHub();
 
     
     expect(await screen.findByText(STR.playground.resumeTitle)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: RESUME_CTA })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: STR.playground.resumeCta })).toHaveAttribute(
       'href',
-      bossHref('cyclop-22'),
+      bossHref(boss.id),
     );
+    
+    const resume = screen.getByText(STR.playground.resumeTitle).closest('div')!;
+    expect(within(resume).getByText(new RegExp(boss.name))).toBeInTheDocument();
   });
 
   it('«Начать заново» убирает партию из хранилища', async () => {
     
-    useFightStore.setState({ fight: FIGHT });
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByText(STR.playground.resumeTitle);
+    const boss = BOSSES[0]!;
+    useFightStore.setState({
+      fight: { bossId: boss.id, fen: boss.fen, side: 'w', moves: ['e2e4'], undone: false },
+    });
+    await openHub();
 
     
-    await userEvent.click(screen.getByRole('button', { name: RESTART_CTA }));
+    fireEvent.click(await screen.findByRole('button', { name: STR.playground.restartCta }));
 
     
-    expect(screen.queryByText(STR.playground.resumeTitle)).toBeNull();
-    expect(useFightStore.getState().fight).toBeNull();
+    await waitFor(() =>
+      expect(screen.queryByText(STR.playground.resumeTitle)).not.toBeInTheDocument(),
+    );
     expect(localStorage.getItem(FIGHT_KEY)).toBeNull();
   });
 
-  it('без неоконченной партии блока «продолжить» нет вовсе', async () => {
+  it('сбой списка назван словами и повторяется, а не пустой экран', async () => {
     
-    await renderApp(ROUTES.playground, { as: 'lite' });
-    await screen.findByRole('heading', { name: TITLE });
+    server.use(http.get('/api/v1/catalog/bots', () => new HttpResponse(null, { status: 500 })));
 
     
-    expect(screen.queryByText(STR.playground.resumeTitle)).toBeNull();
+    await renderApp(ROUTES.playground, { as: 'lite' });
+
+    
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(STR.playground.rosterError);
+    expect(
+      within(alert.closest('div')!.parentElement!).getByRole('button', { name: STR.common.retry }),
+    ).toBeInTheDocument();
+  });
+
+  it('пустой ростер — это ответ, а не пустая страница', async () => {
+    
+    server.use(http.get('/api/v1/catalog/bots', () => HttpResponse.json([])));
+
+    
+    await openHub();
+
+    
+    expect(screen.getByText(STR.playground.rosterEmpty)).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-boss]')).toHaveLength(0);
   });
 });

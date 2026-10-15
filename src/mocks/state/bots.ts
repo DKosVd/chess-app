@@ -8,7 +8,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Отдаёт пешку за темп и верит, что ты не заметишь.',
     elo: 400,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'WHITE',
+    side: 'BLACK',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000002',
@@ -16,7 +16,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Играет дворовым напором: лишь бы фигуры двигались.',
     elo: 700,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'BLACK',
+    side: 'WHITE',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000003',
@@ -24,7 +24,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Знает три дебюта и очень ими гордится.',
     elo: 1000,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'WHITE',
+    side: 'BLACK',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000004',
@@ -32,7 +32,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Любит открытые линии и считает их лучше тебя.',
     elo: 1320,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'BLACK',
+    side: 'WHITE',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000005',
@@ -40,7 +40,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Всё видит ходом коня — даже когда его нет.',
     elo: 1600,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'WHITE',
+    side: 'BLACK',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000006',
@@ -48,7 +48,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Аккуратно доводит партию до выигранного эндшпиля.',
     elo: 1900,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'BLACK',
+    side: 'WHITE',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000007',
@@ -56,7 +56,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Не отдаёт фигуру просто так и всегда доводит атаку.',
     elo: 2300,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'WHITE',
+    side: 'BLACK',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000008',
@@ -64,7 +64,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Забирает партию в окончании — считает его лучше тебя.',
     elo: 2700,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'BLACK',
+    side: 'WHITE',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000009',
@@ -72,7 +72,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Считает на двадцать два полухода и не даёт взять ход назад.',
     elo: 3000,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'WHITE',
+    side: 'BLACK',
   },
 ];
 

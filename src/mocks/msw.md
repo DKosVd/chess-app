@@ -24,10 +24,11 @@ if (import.meta.env.VITE_USE_MOCKS === '1') {
 | Папка/файл | Назначение |
 |---|---|
 | `mocks/handlers.ts` | реестр handlers (все домены) |
-| `mocks/handlers/*.ts` | handlers по доменам: auth, light (progress/daily-plan/onboarding), session, review, challenge, billing, drills, puzzles, media |
-| `mocks/state/*.ts` | «серверное» состояние в памяти: progress, sessions, review, plan (разданный день), challenge, billing, drills, puzzles, tracked-themes |
+| `mocks/handlers/*.ts` | handlers по доменам: auth, light (progress/daily-plan/onboarding), session, review, challenge, billing, drills, puzzles, media, bots |
+| `mocks/state/*.ts` | «серверное» состояние в памяти: progress, sessions, review, plan (разданный день), challenge, billing, drills, puzzles, tracked-themes, bots |
 | `mocks/data/positions.ts` | демо-позиции (SolutionTree), общие для сессий/ревью/плана |
 | `mocks/data/drills.ts` | демо-карточки дриллов по видам (INTUITION/QUIET/EVAL/GUESS) |
+| `mocks/state/bots.ts` | каталог ботов площадки (`DEMO_BOTS`): имя, описание-вызов, Elo, `fen`, сторона — то, что заводит админка |
 | `mocks/data/videos.ts` | демо-медиа: ролик (`demoVideo()`) и обложка (`demoCover()`) объектом `MediaUploadResponse`; dev-режиму нужен интернет, тестам — нет |
 | `mocks/handlers/helpers.ts` | `jsonError`/`UNAUTHORIZED` |
 | `mocks/uuid.ts` | `uuid()` (fallback для worker-окружения) |
@@ -83,6 +84,10 @@ http.get('/api/v1/foo', ({ request }) => {
   - `next.puzzleRating` — рейтинг **пути** (фильтр → `endgame` → общий), а не
     трудность пазла: контракт описывает это как рейтинг игрока по пулу.
   Шаг ±12 вместо Glicko-2 — заглушка (`FEATURE.md`, «Известные долги»).
+- **Боты площадки:** `handlers/bots.ts` + `state/bots.ts` отдают каталог как
+  админка (`BotResponse`), без записи — CRUD живёт в админских ручках, которых
+  клиент не зовёт. Стороны в сидах перевёрнуты (`side: 'BLACK'` у первых ботов),
+  чтобы человек по умолчанию начинал белыми, а рейтинг задаёт силу бота.
 - **Профиль и темы:** `handlers/auth.ts` собирает `GET /profile` одним билдером
   (`profileResponse`), а `PUT /profile/tracked-themes` (`state/tracked-themes.ts`)
   сохраняет выбор осей и возвращает **тот же** ответ — иначе клиент увидел бы

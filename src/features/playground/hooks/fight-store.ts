@@ -1,14 +1,17 @@
+import { Chess } from 'chess.js';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { Side } from '@/features/board/utils/chess-utils';
-import { BOSS_IDS, type BossId } from '@/features/playground/utils/boss-profile';
 import { FIGHT_KEY, FIGHT_MAX_PLIES } from '@/features/playground/constants';
 
 
 
 
 export interface FightSnapshot {
-  bossId: BossId;
+  
+  bossId: string;
+  
+  fen: string;
   
   side: Side;
   
@@ -18,10 +21,26 @@ export interface FightSnapshot {
 }
 
 
-function sanitizeBossId(raw: unknown): BossId | null {
-  return typeof raw === 'string' && (BOSS_IDS as readonly string[]).includes(raw)
-    ? (raw as BossId)
-    : null;
+const BOSS_ID_MAX_LENGTH = 64;
+
+
+const FEN_MAX_LENGTH = 128;
+
+
+function sanitizeBossId(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const id = raw.trim();
+  return id.length > 0 && id.length <= BOSS_ID_MAX_LENGTH ? id : null;
+}
+
+
+function sanitizeFen(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw.length === 0 || raw.length > FEN_MAX_LENGTH) return null;
+  try {
+    return new Chess(raw).fen();
+  } catch {
+    return null;
+  }
 }
 
 
@@ -29,14 +48,15 @@ export function sanitizeFight(raw: unknown): FightSnapshot | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const value = raw as Partial<FightSnapshot>;
   const bossId = sanitizeBossId(value.bossId);
-  if (bossId === null) return null;
+  const fen = sanitizeFen(value.fen);
+  if (bossId === null || fen === null) return null;
   if (value.side !== 'w' && value.side !== 'b') return null;
   const moves = Array.isArray(value.moves)
     ? value.moves
         .filter((move): move is string => typeof move === 'string')
         .slice(0, FIGHT_MAX_PLIES)
     : [];
-  return { bossId, side: value.side, moves, undone: value.undone === true };
+  return { bossId, fen, side: value.side, moves, undone: value.undone === true };
 }
 
 

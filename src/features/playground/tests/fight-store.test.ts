@@ -8,6 +8,10 @@ import {
 
 
 
+
+const FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const BOSS_ID = 'b4000000-0000-4000-8000-000000000001';
+
 describe('Бой из хранилища: нормализация', () => {
   it('мусор вместо боя читается как «боя нет»', () => {
     
@@ -16,22 +20,29 @@ describe('Бой из хранилища: нормализация', () => {
     expect(sanitizeFight(42)).toBeNull();
   });
 
-  it('чужой босс, которого нет в ростере, не восстанавливается', () => {
+  it('идентификатор бота — непустая строка, остальное не восстанавливается', () => {
     
-    expect(sanitizeFight({ bossId: 'boss-from-extension', side: 'w', moves: [] })).toBeNull();
+    expect(sanitizeFight({ bossId: '', fen: FEN, side: 'w', moves: [] })).toBeNull();
     expect(sanitizeFight({ side: 'w', moves: [] })).toBeNull();
+  });
+
+  it('позиция боя обязана быть разбираемым FEN', () => {
+    
+    expect(sanitizeFight({ bossId: BOSS_ID, side: 'w', moves: [] })).toBeNull();
+    expect(sanitizeFight({ bossId: BOSS_ID, fen: 'не fen', side: 'w', moves: [] })).toBeNull();
   });
 
   it('сторона обязана быть `w` или `b`', () => {
     
-    expect(sanitizeFight({ bossId: 'gosha-gambit', side: 'x', moves: [] })).toBeNull();
-    expect(sanitizeFight({ bossId: 'gosha-gambit', moves: [] })).toBeNull();
+    expect(sanitizeFight({ bossId: BOSS_ID, fen: FEN, side: 'x', moves: [] })).toBeNull();
+    expect(sanitizeFight({ bossId: BOSS_ID, fen: FEN, moves: [] })).toBeNull();
   });
 
   it('ходы: только строки, с потолком длины; нет списка — пустая линия', () => {
     
     const fight = sanitizeFight({
-      bossId: 'cyclop-22',
+      bossId: BOSS_ID,
+      fen: FEN,
       side: 'b',
       moves: ['e2e4', 42, null, ...Array.from({ length: FIGHT_MAX_PLIES + 10 }, () => 'g1f3')],
       undone: 'yes',
@@ -41,17 +52,17 @@ describe('Бой из хранилища: нормализация', () => {
     expect(fight?.moves[0]).toBe('e2e4');
     expect(fight?.moves).toHaveLength(FIGHT_MAX_PLIES);
     expect(fight?.undone).toBe(false);
-    expect(sanitizeFight({ bossId: 'gosha-gambit', side: 'w' })?.moves).toEqual([]);
+    expect(sanitizeFight({ bossId: BOSS_ID, fen: FEN, side: 'w' })?.moves).toEqual([]);
   });
 
   it('пометка хода назад читается строго: только `true`', () => {
     
     expect(
-      sanitizeFight({ bossId: 'gosha-gambit', side: 'w', moves: [], undone: true })?.undone,
+      sanitizeFight({ bossId: BOSS_ID, fen: FEN, side: 'w', moves: [], undone: true })?.undone,
     ).toBe(true);
-    expect(sanitizeFight({ bossId: 'gosha-gambit', side: 'w', moves: [], undone: 1 })?.undone).toBe(
-      false,
-    );
+    expect(
+      sanitizeFight({ bossId: BOSS_ID, fen: FEN, side: 'w', moves: [], undone: 1 })?.undone,
+    ).toBe(false);
   });
 });
 

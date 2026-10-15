@@ -15,57 +15,51 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, VERDICT_REGION_CLASS } from '@/ui/tone';
 import { BossPortrait } from './boss-portrait';
-import { bossHref, PLAYGROUND_HREF, START_FEN } from '@/features/playground/constants';
+import { bossHref, PLAYGROUND_HREF } from '@/features/playground/constants';
 import { fightPgnOf } from '@/features/playground/utils/fight-record';
-import { eloLabel, nextBoss, type BossProfile } from '@/features/playground/utils/boss-profile';
+import { eloLabel, nextBossIn, type BossProfile } from '@/features/playground/utils/boss-profile';
 import type { FightOutcome, FightReason } from '@/features/playground/utils/outcome';
 import {
   searchProblem,
   usePlaygroundFight,
   type PlaygroundFight,
 } from '@/features/playground/hooks/use-playground-fight';
+import { useBossList } from '@/features/playground/hooks/use-playground-hub';
 
 
 
 
 function BossHeader({ boss }: { boss: BossProfile }) {
-  const texts = STR.playground.bosses[boss.id];
   return (
     <div className="flex items-start gap-3">
       <BossPortrait boss={boss} />
       <div className="flex min-w-0 flex-col gap-1">
         <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-          {texts.name}
+          {boss.name}
         </h1>
         <p className="figure text-[13px] text-ink-2">{eloLabel(boss)}</p>
-        <p className="text-[13px] text-ink-2">{texts.challenge}</p>
+        
+        {boss.description ? <p className="text-[13px] text-ink-2">{boss.description}</p> : null}
       </div>
     </div>
   );
 }
 
 
-function SideChoice({ onChoose }: { onChoose: (choice: 'w' | 'b' | 'random') => void }) {
+function FightIntro({ boss, onStart }: { boss: BossProfile; onStart: () => void }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <p className="text-[15px] font-semibold text-ink">{STR.playground.chooseSideTitle}</p>
-        <p className="text-[13px] text-ink-3">{STR.playground.chooseSideHint}</p>
+        <p className="text-[15px] font-semibold text-ink">{STR.playground.startTitle}</p>
+        
+        <p className="text-[13px] text-ink-2">
+          {boss.side === 'WHITE' ? STR.playground.bossPlaysWhite : STR.playground.bossPlaysBlack}
+        </p>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={() => onChoose('w')}>
-          <Play aria-hidden="true" />
-          {STR.playground.chooseWhite}
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => onChoose('b')}>
-          <Play aria-hidden="true" />
-          {STR.playground.chooseBlack}
-        </Button>
-        <Button type="button" variant="outline" onClick={() => onChoose('random')}>
-          <RotateCcw aria-hidden="true" />
-          {STR.playground.chooseRandom}
-        </Button>
-      </div>
+      <Button type="button" className="self-start" onClick={onStart}>
+        <Play aria-hidden="true" />
+        {STR.playground.startCta}
+      </Button>
     </div>
   );
 }
@@ -138,20 +132,35 @@ function verdictText(outcome: FightOutcome): { headline: string; reason: string 
 }
 
 
+function NextBossLink({ boss }: { boss: BossProfile }) {
+  const { bosses } = useBossList();
+  const next = nextBossIn(bosses, boss);
+  if (!next) return null;
+
+  return (
+    <Link
+      href={bossHref(next.id)}
+      className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+    >
+      {STR.playground.nextBossCta}
+    </Link>
+  );
+}
+
+
 function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () => void }) {
   if (!fight.outcome) return null;
 
   const { headline, reason } = verdictText(fight.outcome);
-  const texts = STR.playground.bosses[fight.boss.id];
+  
   const line =
     fight.outcome.kind === 'win'
-      ? texts.resign
+      ? STR.playground.replies.resign
       : fight.outcome.kind === 'loss'
-        ? texts.victory
-        : texts.draw;
+        ? STR.playground.replies.victory
+        : STR.playground.replies.draw;
   
-  const pgn = fightPgnOf(START_FEN, fight.sans);
-  const next = fight.outcome.kind === 'win' ? nextBoss(fight.boss) : null;
+  const pgn = fightPgnOf(fight.boss.fen, fight.sans);
 
   return (
     <div className="flex flex-col gap-3">
@@ -175,14 +184,7 @@ function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () =
           <RotateCcw aria-hidden="true" />
           {STR.playground.againCta}
         </Button>
-        {next ? (
-          <Link
-            href={bossHref(next.id)}
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-          >
-            {STR.playground.nextBossCta}
-          </Link>
-        ) : null}
+        {fight.outcome.kind === 'win' ? <NextBossLink boss={fight.boss} /> : null}
       </div>
       
       {pgn ? (
@@ -265,7 +267,7 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
   const [, navigate] = useLocation();
 
   
-  const history = usePlayedHistory(START_FEN, fight.fen, fight.records);
+  const history = usePlayedHistory(fight.boss.fen, fight.fen, fight.records);
   
   const frozen = history.viewing || fight.phase !== 'fight';
   
@@ -319,7 +321,7 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
               {STR.playground.viewingHint}
             </p>
           ) : null}
-          {fight.phase === 'choose' ? <SideChoice onChoose={fight.chooseSide} /> : null}
+          {fight.phase === 'choose' ? <FightIntro boss={fight.boss} onStart={fight.start} /> : null}
           <BossStatus fight={fight} />
           <FightActions fight={fight} />
           <Verdict fight={fight} onRestart={fight.restart} />

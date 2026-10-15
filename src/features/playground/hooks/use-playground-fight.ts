@@ -7,7 +7,7 @@ import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import type { MoveRecord } from '@/features/session/utils/position-solver';
 import type { BossProfile } from '@/features/playground/utils/boss-profile';
 import { thinkDelayMs } from '@/features/playground/utils/boss-move';
-import { BOSS_THINK_MIN_MS, START_FEN, UNDO_LIMIT } from '@/features/playground/constants';
+import { BOSS_THINK_MIN_MS, UNDO_LIMIT } from '@/features/playground/constants';
 import {
   moveUciOf,
   resumeFightFor,
@@ -21,9 +21,6 @@ import { useBossSearch, type BossSearch } from './use-boss-search';
 
 
 export type FightPhase = 'choose' | 'fight' | 'over';
-
-
-export type SideChoice = Side | 'random';
 
 export interface PlaygroundFight {
   boss: BossProfile;
@@ -49,18 +46,14 @@ export interface PlaygroundFight {
   undone: boolean;
   
   surrenderAsking: boolean;
-  chooseSide: (choice: SideChoice) => void;
+  
+  start: () => void;
   undo: () => void;
   askSurrender: () => void;
   cancelSurrender: () => void;
   surrender: () => void;
   
   restart: () => void;
-}
-
-
-function randomSide(): Side {
-  return Math.random() < 0.5 ? 'w' : 'b';
 }
 
 
@@ -75,6 +68,11 @@ export function searchProblem(search: BossSearch): BossSearchProblem | null {
 
 export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
   
+  const botFen = boss.fen;
+  
+  const playerSide: Side = boss.side === 'WHITE' ? 'b' : 'w';
+
+  
   const setFight = useFightStore((state) => state.setFight);
 
   
@@ -87,7 +85,8 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
   const [outcome, setOutcome] = useState<FightOutcome | null>(null);
   const [undone, setUndone] = useState(initial.undone);
   const [surrenderAsking, setSurrenderAsking] = useState(false);
-  const game = useChessGame(START_FEN, initial.moves);
+  const startFen = initial.fen ?? botFen;
+  const game = useChessGame(startFen, initial.moves);
   const flip = useBoardFlip();
 
   
@@ -121,7 +120,7 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     
     
     if (sans.length === 0 && !undoneRef.current) return;
-    setFight(snapshotOf(boss.id, side, uciLineOf(START_FEN, sans), undoneRef.current));
+    setFight(snapshotOf(boss.id, startFen, side, uciLineOf(startFen, sans), undoneRef.current));
   }, [boss.id, game, setFight, side]);
 
   
@@ -130,7 +129,7 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
       if (finishedRef.current || side === null || game.turn !== side) return false;
       const move = game.play(`${from}${to}${promotion ?? ''}`);
       if (!move) return false;
-      const live = outcomeOfLine(START_FEN, game.currentSans(), side);
+      const live = outcomeOfLine(startFen, game.currentSans(), side);
       if (live) {
         finish(live);
         return true;
@@ -158,7 +157,7 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
         if (finishedRef.current) return;
         game.playSequence([uci], BOARD_ANIMATION_MS, () => {
           if (finishedRef.current) return;
-          const live = outcomeOfLine(START_FEN, game.currentSans(), side ?? 'w');
+          const live = outcomeOfLine(startFen, game.currentSans(), side ?? 'w');
           if (live) {
             finish(live);
             return;
@@ -214,11 +213,11 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     setOutcome(null);
     setSurrenderAsking(false);
     setSide(null);
-    game.setPosition(START_FEN);
-  }, [game, setFight]);
+    game.setPosition(startFen);
+  }, [game, setFight, startFen]);
 
-  const chooseSide = useCallback((choice: SideChoice) => {
-    setSide(choice === 'random' ? randomSide() : choice);
+  const start = useCallback(() => {
+    setSide(playerSide);
   }, []);
 
   
@@ -247,7 +246,7 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
     undoLeft: boss.undoAllowed && !undone && phase === 'fight' && myPlies > 0 ? UNDO_LIMIT : 0,
     undone,
     surrenderAsking,
-    chooseSide,
+    start,
     undo,
     askSurrender,
     cancelSurrender,

@@ -1,6 +1,5 @@
 import { Chess } from 'chess.js';
 import type { Side } from '@/features/board/utils/chess-utils';
-import type { BossId } from './boss-profile';
 import type { FightSnapshot } from '@/features/playground/hooks/fight-store';
 
 
@@ -35,21 +34,22 @@ export function uciLineOf(startFen: string, sans: readonly string[]): string[] {
 
 
 export function snapshotOf(
-  bossId: BossId,
+  bossId: string,
+  fen: string,
   side: Side,
   ucis: readonly string[],
   undone: boolean,
 ): FightSnapshot {
-  return { bossId, side, moves: [...ucis], undone };
+  return { bossId, fen, side, moves: [...ucis], undone };
 }
 
 
 export function resumeFightFor(
   fight: FightSnapshot | null,
-  bossId: BossId,
-): { side: Side | null; moves: string[]; undone: boolean } {
-  if (!fight || fight.bossId !== bossId) return { side: null, moves: [], undone: false };
-  return { side: fight.side, moves: [...fight.moves], undone: fight.undone };
+  bossId: string,
+): { fen: string | null; side: Side | null; moves: string[]; undone: boolean } {
+  if (!fight || fight.bossId !== bossId) return { fen: null, side: null, moves: [], undone: false };
+  return { fen: fight.fen, side: fight.side, moves: [...fight.moves], undone: fight.undone };
 }
 
 

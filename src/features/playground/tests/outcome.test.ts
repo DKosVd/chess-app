@@ -1,7 +1,10 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { START_FEN } from '@/features/playground/constants';
+import { DEMO_BOTS } from '@/mocks/state/bots';
 import { outcomeOf, outcomeOfLine } from '@/features/playground/utils/outcome';
+
+
+const START_FEN = DEMO_BOTS[0]!.fen;
 
 
 
