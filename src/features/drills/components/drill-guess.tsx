@@ -200,49 +200,52 @@ function DrillGuessBody({
               <p className="text-[13px] text-ink-2">{STR.drills.guessSkipPrice}</p>
             ) : null}
 
-            {finished && !skipped ? (
-              <>
-                <p
-                  role="alert"
-                  className={cn(
-                    'rounded-md border px-3 py-2 text-sm font-medium',
-                    VERDICT_REGION_CLASS.success,
-                  )}
-                >
-                  {STR.drills.guessFinished}
-                </p>
-                {custom ? (
-                  <p className="text-sm text-ink-2">{STR.drills.guessCustomNote}</p>
-                ) : attempt.isError ? (
-                  <>
-                    <p role="alert" className="text-sm text-miss-text">
-                      {STR.drills.attemptError}
-                    </p>
-                    <Button
-                      type="button"
-                      disabled={attempt.isPending}
-                      onClick={() => attempt.mutate({ id: item.id, body: run.counters })}
-                    >
-                      {STR.common.retry}
-                    </Button>
-                  </>
-                ) : (
-                  <p className="text-sm text-ink-2">
-                    {attempt.isPending ? STR.drills.guessSending : STR.drills.guessSubmitted}
-                  </p>
-                )}
-              </>
-            ) : null}
             
             {finished && !skipped ? (
+              custom ? (
+                <p className="text-sm text-ink-2">{STR.drills.guessCustomNote}</p>
+              ) : attempt.isError ? (
+                <>
+                  <p role="alert" className="text-sm text-miss-text">
+                    {STR.drills.attemptError}
+                  </p>
+                  <Button
+                    type="button"
+                    disabled={attempt.isPending}
+                    onClick={() => attempt.mutate({ id: item.id, body: run.counters })}
+                  >
+                    {STR.common.retry}
+                  </Button>
+                </>
+              ) : (
+                <p className="text-sm text-ink-2">
+                  {attempt.isPending ? STR.drills.guessSending : STR.drills.guessSubmitted}
+                </p>
+              )
+            ) : null}
+          </>
+        }
+        
+        below={
+          finished && !skipped ? (
+            <>
+              <p
+                role="alert"
+                className={cn(
+                  'rounded-md border px-3 py-2 text-sm font-medium',
+                  VERDICT_REGION_CLASS.success,
+                )}
+              >
+                {STR.drills.guessFinished}
+              </p>
               <GuessSummary
                 counters={run.counters}
                 records={run.records}
                 estimate={run.estimate}
                 completed={run.completed}
               />
-            ) : null}
-          </>
+            </>
+          ) : null
         }
       />
     </div>

@@ -46,6 +46,8 @@ const LAYOUT_CELLS = {
     side: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1',
     
     panel: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2',
+    
+    below: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-3',
   },
   rail: {
     
@@ -56,6 +58,8 @@ const LAYOUT_CELLS = {
       'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
     side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1',
     panel: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-2',
+    
+    below: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-3',
   },
 } as const;
 
@@ -78,6 +82,7 @@ export function BoardLayout({
   turn,
   board,
   panel,
+  below,
   back,
   meta,
   tool,
@@ -93,6 +98,8 @@ export function BoardLayout({
   board: ReactNode;
   
   panel: ReactNode;
+  
+  below?: ReactNode;
   
   back?: ReactNode;
   
@@ -165,6 +172,12 @@ export function BoardLayout({
             />
           </div>
         </div>
+        
+        {below ? (
+          <div data-play-board-below="" className={cells.below}>
+            {below}
+          </div>
+        ) : null}
         <div data-play-panel="" className={cells.panel}>
           {panel}
         </div>

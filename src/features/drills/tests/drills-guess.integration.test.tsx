@@ -266,13 +266,21 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(screen.getByText(STR.drills.guessMovesTitle)).toBeInTheDocument();
 
     
-    const panel = document.querySelector<HTMLElement>('[data-play-panel]');
-    expect(panel).not.toBeNull();
-    expect(panel).toContainElement(screen.getByText(STR.drills.guessSummaryTitle));
-    expect(panel).toContainElement(screen.getByText(STR.drills.guessMovesTitle));
+    
+    
+    const below = document.querySelector<HTMLElement>('[data-play-board-below]');
+    expect(below).not.toBeNull();
+    expect(below).toContainElement(screen.getByText(STR.drills.guessFinished));
+    expect(below).toContainElement(screen.getByText(STR.drills.guessSummaryTitle));
+    expect(below).toContainElement(screen.getByText(STR.drills.guessMovesTitle));
     expect(document.querySelector<HTMLElement>('[data-play-board]')).not.toContainElement(
       screen.getByText(STR.drills.guessSummaryTitle),
     );
+    
+    const panel = document.querySelector<HTMLElement>('[data-play-panel]');
+    expect(panel).not.toBeNull();
+    expect(panel).toContainElement(screen.getByText(STR.drills.guessSubmitted));
+    expect(panel).not.toContainElement(screen.getByText(STR.drills.guessSummaryTitle));
   });
 
   it('неверный ход откатывается назад, а ход мастера приходит следующим кадром', async () => {
