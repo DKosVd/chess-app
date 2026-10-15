@@ -1,10 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { play } from '@/features/board/utils/chess-utils';
-import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { courseLine, type CourseLine } from '@/features/catalog/utils/course-line';
 import { useMoveTrainer } from '@/features/catalog/hooks/use-move-trainer';
-import { DEMO_GAP_MS, HINT_SHOW_MS } from '@/features/catalog/hooks/use-move-trainer';
+import { DEMO_GAP_MS, HINT_SHOW_MS, LINE_STEP_MS } from '@/features/catalog/constants';
 
 
 
@@ -41,7 +40,7 @@ describe('Тренажёр: прелюдия линии', () => {
 
     
     act(() => {
-      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+      vi.advanceTimersByTime(LINE_STEP_MS);
     });
 
     
@@ -54,7 +53,7 @@ describe('Тренажёр: прелюдия линии', () => {
     const line = lineOf('1. e4 e5', 'BLACK');
     const { result } = renderHook(() => useMoveTrainer(line, () => undefined));
     act(() => {
-      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+      vi.advanceTimersByTime(LINE_STEP_MS);
     });
     const afterPrelude = result.current.fen;
     const played = fenAfter(afterPrelude, 'e7e5');
@@ -71,7 +70,7 @@ describe('Тренажёр: прелюдия линии', () => {
 
     
     act(() => {
-      vi.advanceTimersByTime(BOARD_ANIMATION_MS * 3);
+      vi.advanceTimersByTime(LINE_STEP_MS * 3);
     });
 
     
@@ -153,7 +152,7 @@ describe('Тренажёр: первый проход показывает хо�
 
     
     act(() => {
-      vi.advanceTimersByTime(BOARD_ANIMATION_MS * 10);
+      vi.advanceTimersByTime(LINE_STEP_MS * 10);
     });
 
     
@@ -175,7 +174,7 @@ describe('Тренажёр: первый проход показывает хо�
     
     act(() => {
       result.current.makeDrop('e2', 'e4', 'wp');
-      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+      vi.advanceTimersByTime(LINE_STEP_MS);
     });
     const afterReply = result.current.fen;
     expect(afterReply).toBe(fenAfter(fenAfter(line.fen, 'e2e4'), 'e7e5'));
@@ -241,7 +240,7 @@ describe('Тренажёр: первый проход показывает хо�
     
     act(() => {
       result.current.selectSquare('e4');
-      vi.advanceTimersByTime(BOARD_ANIMATION_MS * 4);
+      vi.advanceTimersByTime(LINE_STEP_MS * 4);
     });
 
     

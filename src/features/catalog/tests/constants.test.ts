@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
+import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import {
   CATALOG_TABS,
   catalogTabHref,
@@ -12,6 +13,9 @@ import {
   gameHref,
   ideaHref,
   isCatalogId,
+  DEMO_GAP_MS,
+  HINT_SHOW_MS,
+  LINE_STEP_MS,
   lineFromSearch,
   tabFromSearch,
 } from '@/features/catalog/constants';
@@ -142,5 +146,17 @@ describe('Каталог: адрес повторения курса', () => {
     expect(courseReviewLineFromSearch('')).toBeNull();
     
     expect(courseReviewLineFromSearch('?tab=courses')).toBeNull();
+  });
+});
+
+describe('Каталог: темп линии тренажёра', () => {
+  it('шаг линии и показ хода медленнее самой анимации хода', () => {
+    
+    
+    
+    expect(LINE_STEP_MS).toBeGreaterThan(BOARD_ANIMATION_MS);
+    
+    expect(HINT_SHOW_MS).toBeGreaterThan(DEMO_GAP_MS);
+    expect(DEMO_GAP_MS).toBeGreaterThanOrEqual(BOARD_ANIMATION_MS);
   });
 });

@@ -7,6 +7,7 @@ import {
   type CourseKind,
   type CoursePage,
 } from '@/api/catalog';
+import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { LIMITS } from '@/features/access/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -24,6 +25,15 @@ export const CHAPTER_PAGE_SIZE = 50;
 
 
 export const CATALOG_PGN_MAX_CHARS = 50_000;
+
+
+export const LINE_STEP_MS = BOARD_ANIMATION_MS * 2;
+
+
+export const DEMO_GAP_MS = BOARD_ANIMATION_MS * 2;
+
+
+export const HINT_SHOW_MS = BOARD_ANIMATION_MS * 5;
 
 
 export function courseHref(courseId: string): string {

@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
 import { play, turnOf, type Side } from '@/features/board/utils/chess-utils';
-import { BOARD_ANIMATION_MS } from '@/features/board/constants';
+import { DEMO_GAP_MS, HINT_SHOW_MS, LINE_STEP_MS } from '@/features/catalog/constants';
 import { historyStepId } from '@/features/board/utils/sequence-tokens';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
-
-
-export const HINT_SHOW_MS = BOARD_ANIMATION_MS * 3;
-
-
-export const DEMO_GAP_MS = BOARD_ANIMATION_MS;
 
 export type TrainerPhase = 'running' | 'done';
 
@@ -149,7 +143,7 @@ export function useMoveTrainer(
   const playPrelude = useCallback(() => {
     
     
-    playSequence(prelude, BOARD_ANIMATION_MS, () => showExpected(DEMO_GAP_MS));
+    playSequence(prelude, LINE_STEP_MS, () => showExpected(DEMO_GAP_MS));
   }, [playSequence, prelude, showExpected]);
 
   useEffect(playPrelude, [playPrelude]);
@@ -175,7 +169,7 @@ export function useMoveTrainer(
         i += 1;
       }
       const nextIdx = i;
-      game.playSequence(tail, BOARD_ANIMATION_MS, () => {
+      game.playSequence(tail, LINE_STEP_MS, () => {
         if (nextIdx >= moves.length) {
           finish({
             perfect: mistakesRef.current === 0,
