@@ -50,6 +50,26 @@ function byClass(fragment: string): HTMLElement[] {
 }
 
 describe('Каталог: ряд карточек', () => {
+  it('карточки идут вдвое плотнее: в ряд входит вдвое больше', async () => {
+    
+    stubCards();
+
+    
+    await renderApp(ROUTES.catalog, { as: 'lite' });
+    await screen.findByText(shortCard.title);
+
+    
+    
+    
+    
+    const grid = screen.getByText(shortCard.title).closest('ul');
+    expect(grid?.className).toContain('lg:grid-cols-4');
+    expect(grid?.className).toContain('xl:grid-cols-6');
+    expect(grid?.className).toContain('gap-3');
+    const headers = byClass('px-3') ?? [];
+    expect(headers.length).toBeGreaterThan(0);
+  });
+
   it('под заголовок и пояснение зарезервированы строки — у короткого и у длинного текста', async () => {
     
     stubCards();

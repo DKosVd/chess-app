@@ -83,7 +83,8 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
     <Card className="flex h-full flex-col overflow-hidden">
       
       <CoverImage owner={course} reserve className="rounded-none border-x-0 border-t-0" />
-      <CardHeader>
+      
+      <CardHeader className="px-3 pt-3 pb-2">
         
         <div className="flex items-center gap-2">
           
@@ -101,12 +102,12 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
           ) : null}
         </div>
         
-        <CardTitle as="h3" className={cn('mt-2', COURSE_CARD_TITLE_BOX)}>
+        <CardTitle as="h3" className={cn('mt-1.5', COURSE_CARD_TITLE_BOX)}>
           {course.title}
         </CardTitle>
         <CardDescription className={COURSE_CARD_TEXT_BOX}>{course.description}</CardDescription>
       </CardHeader>
-      <CardContent className="mt-auto flex flex-col gap-3">
+      <CardContent className="mt-auto flex flex-col gap-2 px-3 py-2.5">
         <p className="text-[13px] text-ink-3">
           {course.authorName} · {course.estimatedMinutes} {STR.catalog.card.minutes} ·{' '}
           {course.variationCount} {STR.catalog.card.variations}
@@ -190,7 +191,10 @@ function CoursesSection() {
           )}
         </div>
       ) : (
-        <ul aria-busy={isFetching} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          aria-busy={isFetching}
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6"
+        >
           {courses.map((course) => (
             <li key={course.id} className="min-w-0">
               <CourseCardItem course={course} />
