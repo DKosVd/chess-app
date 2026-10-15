@@ -73,6 +73,10 @@ export interface InteractiveBoardProps {
   
   onPieceDrop?: (from: string, to: string, pieceType: string) => boolean;
   
+  onPieceDropOutside?: (from: string, pieceType: string) => boolean;
+  
+  onInputStart?: () => void;
+  
   onSquareClick?: (square: string, pieceType: string | null) => void;
   
   promotion?: { color: Side } | null;
@@ -151,6 +155,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   allowDrawing,
   arrows,
   onPieceDrop,
+  onPieceDropOutside,
+  onInputStart,
   onSquareClick,
   promotion,
   onPromotionPick,
@@ -288,7 +294,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       animationDurationInMs: reducedMotion ? 0 : BOARD_ANIMATION_MS,
       
       
-      allowDragging: onPieceDrop !== undefined,
+      allowDragging: onPieceDrop !== undefined || onPieceDropOutside !== undefined,
       
       
       
@@ -314,20 +320,29 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       draggingPieceStyle: DRAGGING_PIECE_STYLE,
       
-      onPieceDrag: ({ square }) => setDragFrom(square),
+      onPieceDrag: ({ square }) => {
+        
+        onInputStart?.();
+        setDragFrom(square);
+      },
       onPieceDragCancel: () => setDragFrom(null),
       ...squareColors,
       
       
       ...notationStyles,
-      onPieceDrop: ({ piece, sourceSquare, targetSquare }) =>
-        targetSquare && onPieceDrop
+      onPieceDrop: ({ piece, sourceSquare, targetSquare }) => {
+        
+        
+        if (!targetSquare)
+          return (setDragFrom(null), onPieceDropOutside?.(sourceSquare, piece.pieceType)) ?? false;
+        return onPieceDrop
           ? 
             
             ((animation.viaDrag.current = true),
             setDragFrom(null),
             onPieceDrop(sourceSquare, targetSquare, piece.pieceType))
-          : (setDragFrom(null), false),
+          : (setDragFrom(null), false);
+      },
       onSquareClick: ({ square, piece }) => {
         
         
@@ -339,6 +354,9 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       
       
       onSquareMouseDown: ({ square }, event) => {
+        
+        
+        onInputStart?.();
         if (event.button !== 2) return;
         marks.rememberModifiers(event);
         drawn.begin(square, event);
@@ -372,6 +390,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       drawn.finish,
       drawn.clear,
       onPieceDrop,
+      onPieceDropOutside,
+      onInputStart,
       onSquareClick,
       canDraw,
       canDragPieceRule,

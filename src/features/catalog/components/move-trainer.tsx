@@ -154,6 +154,9 @@ function MoveTrainerBody({
           
           onPieceDrop={view.interactive ? trainer.makeDrop : undefined}
           onSquareClick={view.interactive ? trainer.selectSquare : undefined}
+          
+          
+          onInputStart={trainer.onInputStart}
           promotion={trainer.promotion}
           onPromotionPick={trainer.pickPromotion}
           onPromotionCancel={trainer.cancelPromotion}
@@ -195,6 +198,10 @@ function MoveTrainerBody({
           
           {running && !view.reading ? (
             <>
+              
+              {firstPass && trainer.hasKeys ? (
+                <p className="text-[13px] text-ink-3">{STR.trainer.firstPassNote}</p>
+              ) : null}
               {trainer.feedback === 'wrong' && (
                 <p role="alert" className="text-sm text-miss-text">
                   {STR.trainer.wrongText}

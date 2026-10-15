@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
 import { play, turnOf, type Side } from '@/features/board/utils/chess-utils';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
-import { historyStepId, sequenceTokens } from '@/features/board/utils/sequence-tokens';
+import { historyStepId } from '@/features/board/utils/sequence-tokens';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 
 
-const HINT_SHOW_MS = BOARD_ANIMATION_MS * 3;
+export const HINT_SHOW_MS = BOARD_ANIMATION_MS * 3;
+
+
+export const DEMO_GAP_MS = BOARD_ANIMATION_MS;
 
 export type TrainerPhase = 'running' | 'done';
 
@@ -74,8 +77,18 @@ export function useMoveTrainer(
   firstPassRef.current = firstPass;
   
   const hintTimerRef = useRef<number | null>(null);
+  
+  const demoTimerRef = useRef<number | null>(null);
+  
+  const demoOnBoardRef = useRef(false);
+  
+  const demoSquaresRef = useRef<{ from: string; to: string } | null>(null);
 
   const cancelHint = useCallback(() => {
+    if (demoTimerRef.current !== null) {
+      window.clearTimeout(demoTimerRef.current);
+      demoTimerRef.current = null;
+    }
     if (hintTimerRef.current === null) return;
     window.clearTimeout(hintTimerRef.current);
     hintTimerRef.current = null;
@@ -86,11 +99,58 @@ export function useMoveTrainer(
   
   
   
-  const { playSequence } = game;
+  
+  const { play: playMove, revert: revertMove, playSequence } = game;
+
+  
+  const showExpected = useCallback(
+    (gapMs: number) => {
+      if (!firstPassRef.current || phaseRef.current !== 'running') return;
+      const move = moves[expectedIdxRef.current];
+      if (!move) return;
+      cancelHint();
+      demoTimerRef.current = window.setTimeout(() => {
+        demoTimerRef.current = null;
+        playMove(move.uci);
+        
+        demoOnBoardRef.current = true;
+        demoSquaresRef.current = { from: move.uci.slice(0, 2), to: move.uci.slice(2, 4) };
+        hintTimerRef.current = window.setTimeout(() => {
+          hintTimerRef.current = null;
+          demoOnBoardRef.current = false;
+          demoSquaresRef.current = null;
+          
+          revertMove();
+        }, HINT_SHOW_MS);
+      }, gapMs);
+    },
+    [cancelHint, moves, playMove, revertMove],
+  );
+
+  
+  const abortDemo = useCallback(() => {
+    const onBoard = demoOnBoardRef.current;
+    cancelHint();
+    demoOnBoardRef.current = false;
+    demoSquaresRef.current = null;
+    if (!onBoard) return false;
+    revertMove();
+    return true;
+  }, [cancelHint, revertMove]);
+
+  
+  const realSquare = useCallback((square: string): string => {
+    const demo = demoSquaresRef.current;
+    return demo && square === demo.to ? demo.from : square;
+  }, []);
+
+  
+  
   const playPrelude = useCallback(() => {
-    if (prelude.length === 0) return;
-    playSequence(prelude, BOARD_ANIMATION_MS);
-  }, [playSequence, prelude]);
+    
+    
+    playSequence(prelude, BOARD_ANIMATION_MS, () => showExpected(DEMO_GAP_MS));
+  }, [playSequence, prelude, showExpected]);
 
   useEffect(playPrelude, [playPrelude]);
 
@@ -125,10 +185,12 @@ export function useMoveTrainer(
           expectedIdxRef.current = nextIdx;
           setExpectedIdx(nextIdx);
           setFeedback('idle');
+          
+          showExpected(DEMO_GAP_MS);
         }
       });
     },
-    [moves, game, finish],
+    [moves, game, finish, showExpected],
   );
 
   
@@ -144,11 +206,17 @@ export function useMoveTrainer(
   const makeMove = useCallback(
     (from: string, to: string, promotion?: string): boolean => {
       if (phaseRef.current !== 'running') return false;
-      const piece = game.pieceAt(from);
+      
+      
+      const start = realSquare(from);
+      
+      
+      abortDemo();
+      const piece = game.pieceAt(start);
       if (!piece || piece.color !== userColor) return false;
 
       const expected = moves[expectedIdxRef.current];
-      const uci = `${from}${to}${promotion ?? ''}`;
+      const uci = `${start}${to}${promotion ?? ''}`;
       if (game.tryMove(uci) === null) return false;
 
       if (uci === expected.uci) {
@@ -165,26 +233,20 @@ export function useMoveTrainer(
       setMistakes(mistakesRef.current);
       return true;
     },
-    [game, moves, userColor, applyCorrect],
+    [abortDemo, game, moves, realSquare, userColor, applyCorrect],
   );
 
   
   const revealMove = useCallback(() => {
     if (phaseRef.current !== 'running' || !firstPassRef.current) return;
-    const move = moves[expectedIdxRef.current];
-    if (!move) return;
-    cancelHint();
-    game.play(move.uci);
-    hintTimerRef.current = window.setTimeout(() => {
-      hintTimerRef.current = null;
-      
-      game.revert();
-    }, HINT_SHOW_MS);
-  }, [cancelHint, game, moves]);
+    
+    
+    showExpected(0);
+  }, [showExpected]);
 
   
   const reset = useCallback(() => {
-    cancelHint();
+    abortDemo();
     doneRef.current = false;
     mistakesRef.current = 0;
     setResult(null);
@@ -196,9 +258,36 @@ export function useMoveTrainer(
     setPhase(hasKeys ? 'running' : 'done');
     
     playPrelude();
-  }, [cancelHint, game, line.fen, firstKeyIdx, hasKeys, playPrelude]);
+  }, [abortDemo, game, line.fen, firstKeyIdx, hasKeys, playPrelude]);
 
-  const input = useBoardInput({ fen: game.fen, onMove: makeMove });
+  const input = useBoardInput({
+    fen: game.fen,
+    
+    liveFen: game.currentFen,
+    onMove: makeMove,
+  });
+
+  
+  const makeDrop = useCallback(
+    (from: string, to: string, pieceType: string) => {
+      const real = realSquare(from);
+      abortDemo();
+      return input.makeDrop(real, to, pieceType);
+    },
+    [abortDemo, input.makeDrop, realSquare],
+  );
+
+  
+  const selectSquare = useCallback(
+    (square: string) => {
+      const demo = demoSquaresRef.current;
+      const real = demo && square === demo.to && input.selectedFrom === null ? demo.from : square;
+      abortDemo();
+      const piece = game.pieceAt(real);
+      input.selectSquare(real, piece ? `${piece.color}${piece.type}` : null);
+    },
+    [abortDemo, game, input],
+  );
 
   return {
     fen: game.fen,
@@ -209,18 +298,16 @@ export function useMoveTrainer(
     feedback,
     mistakes,
     
-    tokens: sequenceTokens(
-      line.fen,
-      
-      moves,
-    ),
+    firstPass,
     currentId: historyStepId(phase === 'done' ? moves.length : expectedIdx + 1),
     
     shownPly: phase === 'done' ? moves.length : expectedIdx,
     hasKeys,
     squareStyles: input.squareStyles,
-    makeDrop: input.makeDrop,
-    selectSquare: input.selectSquare,
+    makeDrop,
+    selectSquare,
+    
+    onInputStart: abortDemo,
     promotion: input.pendingPromotion,
     pickPromotion: input.promote,
     cancelPromotion: input.cancelPromotion,

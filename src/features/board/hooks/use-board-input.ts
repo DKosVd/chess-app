@@ -15,6 +15,8 @@ export interface BoardInputOptions {
   
   fen: string;
   
+  liveFen?: () => string;
+  
   onMove: (from: string, to: string, promotion?: string) => boolean;
   
   targetsFor?: (from: string, fen: string) => string[];
@@ -37,17 +39,22 @@ export interface BoardInput {
   clearSelection: () => void;
 }
 
-export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): BoardInput {
+export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOptions): BoardInput {
   const [selectedFrom, setSelectedFrom] = useState<string | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<{
     from: string;
     to: string;
   } | null>(null);
-  const turn = turnOf(fen);
+
+  
+  const boardFen = useCallback(() => liveFen?.() ?? fen, [liveFen, fen]);
+  
+  const turnNow = useCallback(() => turnOf(boardFen()), [boardFen]);
 
   const targetsOf = useCallback(
-    (from: string): string[] => (targetsFor ? targetsFor(from, fen) : legalTargets(fen, from)),
-    [targetsFor, fen],
+    (from: string): string[] =>
+      targetsFor ? targetsFor(from, boardFen()) : legalTargets(boardFen(), from),
+    [targetsFor, boardFen],
   );
 
   const targets = useMemo(
@@ -64,19 +71,19 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
   
   const attemptMove = useCallback(
     (from: string, to: string): boolean => {
-      if (needsPromotion(fen, from, to)) {
+      if (needsPromotion(boardFen(), from, to)) {
         setPendingPromotion({ from, to });
         return false;
       }
-      const promotion = promotionFor(fen, from, to);
+      const promotion = promotionFor(boardFen(), from, to);
       return onMove(from, to, promotion);
     },
-    [fen, onMove],
+    [boardFen, onMove],
   );
 
   const selectSquare = useCallback(
     (square: string, pieceType: string | null): void => {
-      const isOwnPiece = pieceType !== null && pieceType[0] === turn;
+      const isOwnPiece = pieceType !== null && pieceType[0] === turnNow();
 
       if (selectedFrom === null) {
         
@@ -97,7 +104,7 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
       setSelectedFrom(null);
       if (isOwnPiece && targetsOf(square).length > 0) setSelectedFrom(square);
     },
-    [selectedFrom, turn, targetsOf, attemptMove],
+    [selectedFrom, turnNow, targetsOf, attemptMove],
   );
 
   const makeDrop = useCallback(
@@ -107,24 +114,24 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
       if (to === from) return false;
       
       
-      if (pieceType !== '' && pieceType[0] !== turn) return false;
+      if (pieceType !== '' && pieceType[0] !== turnNow()) return false;
       
       
       
       
       
-      if (!legalTargets(fen, from).includes(to)) return false;
+      if (!legalTargets(boardFen(), from).includes(to)) return false;
       
       
-      if (needsPromotion(fen, from, to)) {
+      if (needsPromotion(boardFen(), from, to)) {
         setSelectedFrom(from);
         setPendingPromotion({ from, to });
         return false;
       }
-      const promotion = promotionFor(fen, from, to);
+      const promotion = promotionFor(boardFen(), from, to);
       return onMove(from, to, promotion);
     },
-    [fen, onMove],
+    [boardFen, onMove, turnNow],
   );
 
   
@@ -169,8 +176,9 @@ export function useBoardInput({ fen, onMove, targetsFor }: BoardInputOptions): B
   
   
   const promotion = useMemo(
-    () => (pendingPromotion ? { ...pendingPromotion, color: turn } : null),
-    [pendingPromotion, turn],
+    
+    () => (pendingPromotion ? { ...pendingPromotion, color: turnNow() } : null),
+    [pendingPromotion, turnNow],
   );
 
   return {

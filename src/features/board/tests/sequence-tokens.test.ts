@@ -63,6 +63,21 @@ describe('Токены линейной истории', () => {
     ).toBe(false);
   });
 
+  it('числовая оценка записи доезжает до хода и печатается числом', () => {
+    
+    
+    const tokens = sequenceTokens(START_FEN, movesOf(['e4', 'e5']), [
+      { evalCp: 24, glyph: '!' },
+      { evalCp: -40 },
+    ]);
+
+    
+    
+    const moves = tokens.filter((token) => token.kind === 'move');
+    expect(moves.map((move) => move.evalCp ?? null)).toEqual([24, -40]);
+    expect(moves[0]?.glyph).toBe('!');
+  });
+
   it('вариации хода идут сразу за ним, а после ветки номер печатается снова', () => {
     
     const variations: MoveListToken[] = [

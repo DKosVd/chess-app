@@ -4,6 +4,7 @@ import { play } from '@/features/board/utils/chess-utils';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { courseLine, type CourseLine } from '@/features/catalog/utils/course-line';
 import { useMoveTrainer } from '@/features/catalog/hooks/use-move-trainer';
+import { DEMO_GAP_MS, HINT_SHOW_MS } from '@/features/catalog/hooks/use-move-trainer';
 
 
 
@@ -92,7 +93,7 @@ describe('Тренажёр: прелюдия линии', () => {
 });
 
 describe('Тренажёр: окно подсказки', () => {
-  it('пока подсказка показывает ход, доска хода не принимает, а потом откат возвращает позицию', () => {
+  it('подсказка не блокирует ввод: показ снимается, а ход идёт по настоящей позиции', () => {
     
     vi.useFakeTimers();
     const line = lineOf('1. e4', 'WHITE');
@@ -101,28 +102,149 @@ describe('Тренажёр: окно подсказки', () => {
     
     act(() => {
       result.current.revealMove();
+      vi.advanceTimersByTime(0);
     });
-    const shown = result.current.fen;
-    expect(shown).toBe(fenAfter(line.fen, 'e2e4'));
-
-    
-    let accepted = true;
-    act(() => {
-      accepted = result.current.makeDrop('d2', 'd4', 'wp');
-    });
-
-    
-    
-    
-    expect(accepted).toBe(false);
-    expect(result.current.fen).toBe(shown);
+    expect(result.current.fen).toBe(fenAfter(line.fen, 'e2e4'));
 
     
     act(() => {
-      vi.advanceTimersByTime(BOARD_ANIMATION_MS * 3);
+      result.current.selectSquare('g1');
     });
 
     
     expect(result.current.fen).toBe(line.fen);
+    expect(result.current.squareStyles.g1).toBeDefined();
+  });
+});
+
+describe('Тренажёр: первый проход показывает ход', () => {
+  it('в первом проходе ход показывается сам: доска едет туда и обратно', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4', 'WHITE');
+    const { result } = renderHook(() => useMoveTrainer(line, () => undefined, { firstPass: true }));
+
+    
+    expect(result.current.fen).toBe(line.fen);
+
+    
+    act(() => {
+      vi.advanceTimersByTime(DEMO_GAP_MS);
+    });
+
+    
+    expect(result.current.fen).toBe(fenAfter(line.fen, 'e2e4'));
+
+    
+    act(() => {
+      vi.advanceTimersByTime(HINT_SHOW_MS);
+    });
+
+    
+    expect(result.current.fen).toBe(line.fen);
+    expect(result.current.result).toBeNull();
+  });
+
+  it('повторный проход молчит: там линия проверяется, а не показывается', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4', 'WHITE');
+    const { result } = renderHook(() => useMoveTrainer(line, () => undefined));
+
+    
+    act(() => {
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS * 10);
+    });
+
+    
+    expect(result.current.fen).toBe(line.fen);
+  });
+
+  it('следующий ход линии тоже показывается, когда предыдущий сыгран', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4 e5 2. Nf3', 'WHITE');
+    const { result } = renderHook(() => useMoveTrainer(line, () => undefined, { firstPass: true }));
+
+    
+    act(() => {
+      vi.advanceTimersByTime(DEMO_GAP_MS + HINT_SHOW_MS);
+    });
+    expect(result.current.fen).toBe(line.fen);
+
+    
+    act(() => {
+      result.current.makeDrop('e2', 'e4', 'wp');
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS);
+    });
+    const afterReply = result.current.fen;
+    expect(afterReply).toBe(fenAfter(fenAfter(line.fen, 'e2e4'), 'e7e5'));
+
+    
+    act(() => {
+      vi.advanceTimersByTime(DEMO_GAP_MS);
+    });
+
+    
+    expect(result.current.fen).toBe(fenAfter(afterReply, 'g1f3'));
+
+    
+    act(() => {
+      vi.advanceTimersByTime(HINT_SHOW_MS);
+    });
+    expect(result.current.fen).toBe(afterReply);
+  });
+
+  it('ход во время показа принимается: показ снимается, а не съедает ввод', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4', 'WHITE');
+    const { result } = renderHook(() => useMoveTrainer(line, () => undefined, { firstPass: true }));
+    act(() => {
+      vi.advanceTimersByTime(DEMO_GAP_MS);
+    });
+    expect(result.current.fen).toBe(fenAfter(line.fen, 'e2e4'));
+
+    
+    let accepted = false;
+    act(() => {
+      accepted = result.current.makeDrop('g1', 'f3', 'wn');
+    });
+
+    
+    
+    expect(accepted).toBe(true);
+    expect(result.current.feedback).toBe('wrong');
+    expect(result.current.fen).toBe(line.fen);
+    expect(result.current.mistakes).toBe(0);
+  });
+
+  it('повтор показанного хода зачитывает линию: клик по клетке показа считается по настоящей', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4', 'WHITE');
+    const onComplete = vi.fn();
+    const { result } = renderHook(() => useMoveTrainer(line, onComplete, { firstPass: true }));
+    act(() => {
+      vi.advanceTimersByTime(DEMO_GAP_MS);
+    });
+
+    
+    act(() => {
+      result.current.selectSquare('e4');
+    });
+
+    
+    expect(result.current.fen).toBe(line.fen);
+    expect(result.current.squareStyles.e2).toBeDefined();
+
+    
+    act(() => {
+      result.current.selectSquare('e4');
+      vi.advanceTimersByTime(BOARD_ANIMATION_MS * 4);
+    });
+
+    
+    expect(onComplete).toHaveBeenCalledWith({ perfect: true, mistakes: 0 });
   });
 });
