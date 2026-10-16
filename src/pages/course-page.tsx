@@ -132,7 +132,8 @@ const DESCRIPTION_ID = 'course-description';
 function CourseHero({ course }: { course: CoursePage }) {
   return (
     <div className="flex max-w-4xl flex-col gap-3">
-      <CoverImage owner={course} priority />
+      
+      <CoverImage owner={course} priority className="max-w-2xl" />
       <div className="flex flex-col gap-1">
         <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {course.title}

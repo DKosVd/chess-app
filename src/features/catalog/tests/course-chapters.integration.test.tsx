@@ -7,7 +7,7 @@ import { renderApp } from '@/test/render-app';
 import { videoSrcs } from '@/test/video';
 import { STR } from '@/ui/strings';
 import {
-  CARD_COVER_SIDE,
+  CARD_COVER_BOX,
   COURSE_DESCRIPTION_BOX,
   courseChapterHref,
   courseHref,
@@ -55,8 +55,9 @@ describe('Страница курса: главы карточками', () => {
     );
     expect(card).not.toBeNull();
     const cover = card?.querySelector<HTMLElement>('[data-cover]');
-    expect(cover?.className).toContain(CARD_COVER_SIDE);
+    expect(cover?.className).toContain(CARD_COVER_BOX);
     expect(cover?.className).toContain('shrink-0');
+    expect(cover?.className).toContain('aspect-[4/3]');
   });
 
   it('настройки повторения стоят на уровне карточек глав, а не шапки курса', async () => {

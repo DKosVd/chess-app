@@ -5,7 +5,7 @@ import { SectionHead } from '@/components/ui/section-head';
 import type { CourseChapter } from '@/api/catalog';
 import { CoverImage } from './cover-image';
 import {
-  CARD_COVER_SIDE,
+  CARD_COVER_BOX,
   CARD_GRID,
   chapterLinesLabel,
   COURSE_CARD_TEXT_BOX,
@@ -26,7 +26,7 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
         className="block h-full rounded-lg"
       >
         <Card className="flex h-full flex-row overflow-hidden transition-colors hover:border-border-strong">
-          <CoverImage owner={chapter} reserve className={CARD_COVER_SIDE} />
+          <CoverImage owner={chapter} reserve className={CARD_COVER_BOX} />
           <div className="flex min-w-0 flex-1 flex-col">
             <CardHeader className="px-3 pt-3 pb-2">
               

@@ -5,7 +5,7 @@ import type { CourseCardPage } from '@/api/catalog';
 import { CATALOG_COURSE_CARDS } from '@/mocks/data/catalog';
 import { ROUTES } from '@/routes';
 import {
-  CARD_COVER_SIDE,
+  CARD_COVER_BOX,
   COURSE_CARD_TEXT_BOX,
   COURSE_CARD_TEXT_LINE,
   COURSE_CARD_TITLE_BOX,
@@ -75,9 +75,10 @@ describe('Каталог: ряд карточек', () => {
       .closest('div[class*="rounded-lg"]')
       ?.querySelector<HTMLElement>('[data-cover]');
     expect(cover).not.toBeNull();
-    expect(cover?.className).toContain('aspect-auto');
+    expect(cover?.className).toContain('aspect-[4/3]');
     expect(cover?.className).toContain('shrink-0');
-    expect(cover?.className).toContain(CARD_COVER_SIDE);
+    expect(cover?.className).toContain(CARD_COVER_BOX);
+    expect(cover?.querySelector('img')?.className).toContain('object-contain');
 
     
     const card = cover?.closest('div[class*="rounded-lg"]');

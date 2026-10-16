@@ -10,6 +10,7 @@ export function CoverImage({
   reserve = false,
 }: {
   owner: CoverFields;
+  
   className?: string;
   
   priority?: boolean;
@@ -25,12 +26,13 @@ export function CoverImage({
       
       data-cover={cover ? 'image' : 'empty'}
       className={cn(
-        'aspect-video w-full overflow-hidden rounded-md border border-border',
-        !cover && 'bg-surface-2',
+        
+        
+        'flex aspect-[4/3] w-full items-center justify-center',
         className,
       )}
     >
-      {cover && (
+      {cover ? (
         <img
           src={cover.url}
           alt=""
@@ -40,7 +42,15 @@ export function CoverImage({
           fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
           onError={cover.onError}
-          className="h-full w-full object-cover"
+          
+          
+          className="block h-auto max-h-full w-auto max-w-full rounded-md border border-border object-contain"
+        />
+      ) : (
+        
+        <span
+          aria-hidden="true"
+          className="h-full w-full rounded-md border border-border bg-surface-2"
         />
       )}
     </div>

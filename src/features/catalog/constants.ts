@@ -82,8 +82,7 @@ export const COURSE_CARD_TEXT_LINE = 'text-[13px] leading-snug';
 
 
 
-export const CARD_COVER_SIDE =
-  'aspect-auto h-full w-32 shrink-0 rounded-none border-y-0 border-l-0 sm:w-44 lg:w-52';
+export const CARD_COVER_BOX = 'w-1/2 max-w-80 shrink-0 self-center';
 
 
 export const CARD_GRID = 'grid gap-4 lg:grid-cols-2';

@@ -3,7 +3,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { CourseCardPage } from '@/api/catalog';
 import { CATALOG_COURSE_CARDS } from '@/mocks/data/catalog';
-import { DEMO_COVER_URL, demoCover } from '@/mocks/data/videos';
+import { DEMO_COVER_ODD_URL, DEMO_COVER_URL, demoCover } from '@/mocks/data/videos';
 import { mediaSrcOf } from '@/lib/media-url';
 
 
@@ -92,15 +92,65 @@ describe('Каталог: обложки', () => {
     
     await renderApp(ROUTES.catalog, { as: 'lite' });
     await screen.findByText(withCover.title);
-    const image = document.querySelector<HTMLImageElement>(`img[src="${COVER_SRC}"]`);
+    
+    
+    const card = document.querySelector<HTMLElement>('[data-cover]')?.closest('li');
+    const image = card?.querySelector<HTMLImageElement>(`img[src="${COVER_SRC}"]`);
     expect(image).not.toBeNull();
 
     
     fireEvent.error(image as HTMLImageElement);
 
     
-    await waitFor(() => expect(document.querySelector(`img[src="${COVER_SRC}"]`)).toBeNull());
+    await waitFor(() => expect(card?.querySelector(`img[src="${COVER_SRC}"]`)).toBeNull());
+    expect(card?.querySelector('[data-cover]')?.getAttribute('data-cover')).toBe('empty');
     expect(coverBands()).toContain('empty');
+  });
+
+  it('обложка не по канону: кадр держит 4:3, а картинка показывается целиком', async () => {
+    
+    
+    const odd = { ...withCover, cover: demoCover(DEMO_COVER_ODD_URL), coverUrl: null };
+    server.use(
+      http.get('/api/v1/catalog/courses', () =>
+        HttpResponse.json({
+          items: [odd],
+          page: 1,
+          pageSize: COURSE_PAGE_SIZE,
+          total: 1,
+        } satisfies CourseCardPage),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.catalog, { as: 'lite' });
+    await screen.findByText(odd.title);
+
+    
+    const band = document.querySelector<HTMLElement>('[data-cover]');
+    expect(band?.className).toContain('aspect-[4/3]');
+    expect(band?.getAttribute('data-cover')).toBe('image');
+
+    
+    
+    const image = band?.querySelector('img');
+    const classes = (image?.className ?? '').split(/\s+/);
+    expect(classes).toContain('object-contain');
+    expect(classes).not.toContain('object-cover');
+    
+    
+    expect(classes).toContain('h-auto');
+    expect(classes).toContain('w-auto');
+    expect(classes).toContain('max-h-full');
+    expect(classes).toContain('max-w-full');
+    expect(classes).not.toContain('h-full');
+    expect(classes).not.toContain('w-full');
+
+    
+    
+    expect(image?.className).toContain('rounded-md');
+    expect(band?.className).not.toContain('bg-surface');
+    expect(band?.querySelector('span')).toBeNull();
   });
 
   it('обложка курса стоит и в шапке страницы курса', async () => {

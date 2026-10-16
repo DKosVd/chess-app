@@ -519,6 +519,13 @@ paths:
     post:
       tags: [Media]
       summary: Upload a video or image through the API (S3 key = UUID)
+      description: >
+        **Требование к обложке** (`kind: image`, она же `coverUrl`/`cover` карточек
+        и шапок): 4:3, 1200×900, JPEG или WebP, до 1 МБ — кадр карточки в каталоге
+        ровно такой, поэтому «своя» обложка занимает его целиком. Файл другой
+        пропорции принимается, но показывается вписанным в кадр 4:3 (целиком, с
+        полями вокруг картинки в её родной пропорции), а не обрезанным по кадру.
+        Видео — как обычно, 16:9: кадр плеера другой.
       operationId: uploadMedia
       security: [{ cookieAuth: [] }]
       requestBody:
@@ -2992,6 +2999,11 @@ components:
     MediaUploadResponse:
       type: object
       required: [id, kind, title, url]
+      description: >
+        Обложка (`kind: image`) — канон 4:3, 1200×900 (кадр каталога ровно такой:
+        такая картинка занимает его целиком). Другая пропорция показывается
+        вписанной в этот кадр целиком — клиент не обрезает её и не подкладывает
+        фон (`src/features/catalog/FEATURE.md` → «Обложка»).
       properties:
         id: { type: string, format: uuid }
         kind: { type: string, enum: [video, image] }

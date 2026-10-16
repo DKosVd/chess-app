@@ -14,7 +14,7 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import { CoverImage } from '@/features/catalog/components/cover-image';
 import { CatalogLoadError } from '@/features/catalog/components/catalog-gates';
 import {
-  CARD_COVER_SIDE,
+  CARD_COVER_BOX,
   CARD_GRID,
   courseColorLabel,
   courseHref,
@@ -84,7 +84,7 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
   return (
     <Card className="flex h-full flex-row overflow-hidden">
       
-      <CoverImage owner={course} reserve className={CARD_COVER_SIDE} />
+      <CoverImage owner={course} reserve className={CARD_COVER_BOX} />
       <div className="flex min-w-0 flex-1 flex-col">
         <CardHeader className="px-3 pt-3 pb-2">
           
