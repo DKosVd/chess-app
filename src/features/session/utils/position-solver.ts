@@ -25,20 +25,6 @@ export interface SolvedAttempt {
 }
 
 
-export function shownSolutionAttempt(): SolvedAttempt {
-  return {
-    result: 'SKIPPED',
-    hadError: false,
-    hintPieceUsed: false,
-    hintMoveUsed: false,
-    wrongMoves: [],
-    attemptCount: 0,
-    pathNodeIds: [],
-    timeSpentSeconds: 0,
-  };
-}
-
-
 export interface MoveRecord {
   san: string;
   color: 'w' | 'b';
@@ -125,6 +111,20 @@ export function usePositionSolver(
   const hintPieceSquares = (): string[] =>
     [...new Set(acceptUcis().map((uci) => parseUci(uci).from))].sort();
 
+  
+  const snapshot = useCallback(
+    (): Omit<SolvedAttempt, 'result'> => ({
+      hadError: errorRef.current,
+      hintPieceUsed: pieceHintRef.current,
+      hintMoveUsed: moveHintRef.current,
+      wrongMoves: wrongRef.current,
+      attemptCount: attemptsRef.current,
+      pathNodeIds: pathRef.current,
+      timeSpentSeconds: Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000)),
+    }),
+    [],
+  );
+
   const finish = useCallback(
     (result: PositionResult, keepPlaying = false) => {
       if (reportedRef.current) return;
@@ -134,18 +134,9 @@ export function usePositionSolver(
       clearRevert();
       
       game.cancelSequence();
-      onFinish({
-        result,
-        hadError: errorRef.current,
-        hintPieceUsed: pieceHintRef.current,
-        hintMoveUsed: moveHintRef.current,
-        wrongMoves: wrongRef.current,
-        attemptCount: attemptsRef.current,
-        pathNodeIds: pathRef.current,
-        timeSpentSeconds: Math.max(0, Math.round((Date.now() - startedAtRef.current) / 1000)),
-      });
+      onFinish({ result, ...snapshot() });
     },
-    [clearRevert, onFinish],
+    [clearRevert, onFinish, snapshot],
   );
 
   
@@ -331,5 +322,6 @@ export function usePositionSolver(
     hintWords,
     hintMove,
     skip,
+    snapshot,
   };
 }

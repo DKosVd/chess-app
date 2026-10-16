@@ -4,7 +4,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import type { PuzzleCompleteResponse, PuzzleNextResponse } from '@/api/puzzles';
 import { solutionFromCard } from '@/features/board/utils/solution';
 import { PositionNotice, SolutionBoardBody } from '@/features/session/components/position-player';
-import { shownSolutionAttempt, type SolvedAttempt } from '@/features/session/utils/position-solver';
+import { type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { VERDICT_REGION_CLASS } from '@/ui/tone';
@@ -226,7 +226,10 @@ export function PuzzleRun({
     [navigate],
   );
   
-  const closeWithShownSolution = useCallback(() => onAttempt(shownSolutionAttempt()), [onAttempt]);
+  const closeWithShownSolution = useCallback(
+    (closed: SolvedAttempt) => onAttempt(closed),
+    [onAttempt],
+  );
 
   
   const panelExtra = (

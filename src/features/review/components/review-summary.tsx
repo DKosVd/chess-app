@@ -63,14 +63,14 @@ export function ReviewSummaryPanel({
   userId,
   positionIds,
   solved,
-  skipped,
+  unresolved,
   total,
   onBackToList,
 }: {
   userId: string | undefined;
   positionIds: string[];
   solved: number;
-  skipped: number;
+  unresolved: number;
   total: number;
   onBackToList: () => void;
 }) {
@@ -83,7 +83,7 @@ export function ReviewSummaryPanel({
       <CardContent className="flex flex-col gap-5">
         <div className="flex flex-wrap gap-x-8 gap-y-4">
           <Figure value={solved} label={STR.session.summarySolved} size="lg" tone="good" />
-          <Figure value={skipped} label={STR.session.summarySkipped} size="lg" />
+          <Figure value={unresolved} label={STR.session.summaryUnresolved} size="lg" />
           <Figure value={total} label={STR.session.summaryPositions} size="lg" />
         </div>
 

@@ -598,8 +598,14 @@ describe('Тема дня: прогон нерешённых', () => {
     expect(document.querySelectorAll('[data-play-panel] [data-node-id]').length).toBeGreaterThan(0);
 
     
+    
+    
     await waitFor(() => expect(attempts.current).toHaveLength(1));
-    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'SKIPPED' });
+    expect(attempts.current[0]).toMatchObject({
+      positionId: TASK.id,
+      result: 'FAILED',
+      hintPieceUsed: true,
+    });
 
     
     await user.click(screen.getByRole('button', { name: STR.session.next }));

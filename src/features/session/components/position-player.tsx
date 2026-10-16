@@ -147,7 +147,7 @@ export function PositionBoardBody({
   
   revealSkip?: boolean;
   
-  onRevealSolved?: () => void;
+  onRevealSolved?: (attempt: SolvedAttempt) => void;
   
   panelExtra?: ReactNode;
   
@@ -282,7 +282,7 @@ export function SolutionBoardBody({
   
   revealNotice?: string;
   
-  onRevealSolved?: () => void;
+  onRevealSolved?: (attempt: SolvedAttempt) => void;
   
   panelExtra?: ReactNode;
   
@@ -315,6 +315,7 @@ export function SolutionBoardBody({
     analysisEval,
     analyzeTarget,
     advanceNow,
+    closedAttempt,
   } = usePositionSolve(line, onAttempt, {
     engineAfter: allowEngine,
     mateWins,
@@ -381,8 +382,10 @@ export function SolutionBoardBody({
   useEffect(() => {
     if (!revealed || revealSolvedRef.current) return;
     revealSolvedRef.current = true;
-    onRevealSolved?.();
-  }, [revealed, onRevealSolved]);
+    
+    
+    onRevealSolved?.(closedAttempt());
+  }, [revealed, onRevealSolved, closedAttempt]);
 
   
   const goNext = submitOnSolve && onNext ? onNext : advanceNow;
@@ -649,7 +652,7 @@ function PositionBoard({
   
   revealSkip?: boolean;
   
-  onRevealSolved?: () => void;
+  onRevealSolved?: (attempt: SolvedAttempt) => void;
   
   panelExtra?: ReactNode;
   
@@ -745,7 +748,7 @@ export function PositionPlayer({
   
   revealSkip?: boolean;
   
-  onRevealSolved?: () => void;
+  onRevealSolved?: (attempt: SolvedAttempt) => void;
   
   submitOnSolve?: 'immediate' | 'delayed';
   

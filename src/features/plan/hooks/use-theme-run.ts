@@ -3,8 +3,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { dailyPlanApi } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
-import { shownSolutionAttempt, type SolvedAttempt } from '@/features/session/utils/position-solver';
+import { type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { dailyPlanKeys } from '@/features/plan/api/queries';
+import { outcomeOfAttempt, type ThemeTaskOutcome } from '@/features/plan/utils/task-outcome';
 import { STR } from '@/ui/strings';
 
 
@@ -13,7 +14,8 @@ export type ThemeRunPhase = 'idle' | 'running' | 'summary';
 export interface ThemeRunSummary {
   total: number;
   solved: number;
-  skipped: number;
+  
+  unresolved: number;
 }
 
 
@@ -23,7 +25,7 @@ export interface ThemeRunResult {
 }
 
 
-export type ThemeTaskOutcome = 'SOLVED' | 'SKIPPED';
+export type { ThemeTaskOutcome };
 
 export interface ThemeRun {
   phase: ThemeRunPhase;
@@ -39,7 +41,7 @@ export interface ThemeRun {
   
   onAttempt: (attempt: SolvedAttempt) => void;
   
-  onRevealSolved: () => void;
+  onRevealSolved: (attempt: SolvedAttempt) => void;
   retry: () => void;
   
   advance: () => void;
@@ -122,7 +124,10 @@ export function useThemeRun(): ThemeRun {
     [],
   );
   
-  const onRevealSolved = useCallback(() => submitRef.current(shownSolutionAttempt(), false), []);
+  const onRevealSolved = useCallback(
+    (closed: SolvedAttempt) => submitRef.current(closed, false),
+    [],
+  );
 
   
   const retry = useCallback(() => {
@@ -151,7 +156,8 @@ export function useThemeRun(): ThemeRun {
   const outcomes = useMemo(() => {
     const map = new Map<string, ThemeTaskOutcome>();
     for (const result of results) {
-      map.set(result.position.id, result.attempt.result === 'SKIPPED' ? 'SKIPPED' : 'SOLVED');
+      
+      map.set(result.position.id, outcomeOfAttempt(result.attempt.result));
     }
     return map;
   }, [results]);
@@ -170,7 +176,8 @@ export function useThemeRun(): ThemeRun {
     summary: {
       total: results.length,
       solved: results.filter((result) => result.attempt.result.startsWith('SOLVED')).length,
-      skipped: results.filter((result) => result.attempt.result === 'SKIPPED').length,
+      
+      unresolved: results.filter((result) => !result.attempt.result.startsWith('SOLVED')).length,
     },
     start,
     onAttempt,

@@ -61,7 +61,7 @@ function ReviewProgressBody() {
           userId={user?.id}
           positionIds={run.queue}
           solved={run.summary.solved}
-          skipped={run.summary.skipped}
+          unresolved={run.summary.unresolved}
           total={run.summary.total}
           onBackToList={() => navigate(ROUTES.review)}
         />

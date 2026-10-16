@@ -131,6 +131,15 @@ export function usePositionSolve(
   const hintWords = useCallback(() => hint(solver.hintWords), [hint, solver.hintWords]);
 
   
+  const closedAttempt = useCallback(
+    (): SolvedAttempt => ({
+      ...solver.snapshot(),
+      result: hintsExhausted ? 'FAILED' : 'SKIPPED',
+    }),
+    [hintsExhausted, solver.snapshot],
+  );
+
+  
   const analyzeTarget = useMemo<AnalysisTarget | null>(() => {
     if (!pending) return null;
     return {
@@ -150,6 +159,7 @@ export function usePositionSolve(
     revealed,
     hintsExhausted,
     reveal,
+    closedAttempt,
     engineOn: engineAfter && solved && engineOn,
     toggleEngine,
     analysisStatus: (solved && engineOn ? analysisStatus : 'idle') as EngineAnalysisStatus,

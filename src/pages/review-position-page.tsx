@@ -8,7 +8,6 @@ import type { Position } from '@/api/session';
 import { PositionBoardBody } from '@/features/session/components/position-player';
 import { usePosition } from '@/features/session/hooks/use-position';
 import { positionMeta } from '@/features/session/utils/position-meta';
-import { shownSolutionAttempt } from '@/features/session/utils/position-solver';
 import { ReviewPositionView } from '@/features/review/components/review-position-view';
 import { useReviewAccess } from '@/features/review/hooks/use-review-access';
 import { useReviewAttempt } from '@/features/review/hooks/use-review-attempt';
@@ -83,7 +82,7 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
       
       freeHints={1}
       
-      onRevealSolved={() => attempt.submit(shownSolutionAttempt())}
+      onRevealSolved={(closed) => attempt.submit(closed)}
       
       allowSkip={false}
       revealSkip={false}

@@ -42,12 +42,15 @@ function TaskStatus({ closed, outcome }: { closed: boolean; outcome: ThemeTaskOu
   }
 
   const solved = outcome === 'SOLVED';
+  
   const label =
     outcome === 'SKIPPED'
       ? STR.daily.skippedToday
       : solved
         ? STR.daily.solvedToday
-        : STR.daily.playedToday;
+        : outcome === 'FAILED'
+          ? STR.daily.notSolved
+          : STR.daily.playedToday;
 
   return (
     <span

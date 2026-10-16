@@ -5,7 +5,7 @@ import { reviewApi } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { sessionQueryOptions } from '@/features/session/api/queries';
-import { shownSolutionAttempt, type SolvedAttempt } from '@/features/session/utils/position-solver';
+import { type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { progressKeys } from '@/features/progress/api/queries';
 import { reviewKeys } from '@/features/review/api/queries';
 import { STR } from '@/ui/strings';
@@ -18,7 +18,8 @@ function queueOf(session: Session | null): string[] {
 export interface SessionSummary {
   total: number;
   solved: number;
-  skipped: number;
+  
+  unresolved: number;
 }
 
 
@@ -65,8 +66,9 @@ export function useReviewRun(sessionId: string | null) {
     await refresh();
     const total = attemptsRef.current.length;
     const solved = attemptsRef.current.filter((a) => a.result.startsWith('SOLVED')).length;
-    const skipped = attemptsRef.current.filter((a) => a.result === 'SKIPPED').length;
-    setSummary({ total, solved, skipped });
+    
+    const unresolved = attemptsRef.current.filter((a) => !a.result.startsWith('SOLVED')).length;
+    setSummary({ total, solved, unresolved });
   }, [sessionId, refresh]);
 
   
@@ -114,7 +116,10 @@ export function useReviewRun(sessionId: string | null) {
     [],
   );
   
-  const onRevealSolved = useCallback(() => submitRef.current(shownSolutionAttempt(), false), []);
+  const onRevealSolved = useCallback(
+    (closed: SolvedAttempt) => submitRef.current(closed, false),
+    [],
+  );
 
   
   const retry = useCallback(() => {

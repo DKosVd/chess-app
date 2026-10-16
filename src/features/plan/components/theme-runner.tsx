@@ -31,7 +31,7 @@ export function ThemeRunner({
   error: string | null;
   onAttempt: (attempt: SolvedAttempt) => void;
   
-  onRevealSolved: () => void;
+  onRevealSolved: (attempt: SolvedAttempt) => void;
   onRetry: () => void;
   onExit: () => void;
   
@@ -88,7 +88,7 @@ export function ThemeRunFigures({ summary }: { summary: ThemeRunSummary }) {
   return (
     <div className="flex flex-wrap gap-x-8 gap-y-4">
       <Figure value={summary.solved} label={STR.session.summarySolved} size="lg" tone="good" />
-      <Figure value={summary.skipped} label={STR.session.summarySkipped} size="lg" />
+      <Figure value={summary.unresolved} label={STR.session.summaryUnresolved} size="lg" />
       <Figure value={summary.total} label={STR.session.summaryPositions} size="lg" />
     </div>
   );

@@ -190,7 +190,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Авторизация и сессия | `src/features/auth/FEATURE.md` | `auth-store.ts` (ядро) + `login.integration.test.tsx`, `register.integration.test.tsx`, `guards.integration.test.tsx`, `session.integration.test.tsx` |
 | Доступ по тирам | `src/features/access/FEATURE.md` | `access.test.ts`, `access-matrix.test.ts`, `use-access.test.tsx`, `access-discipline.test.ts` + `access-nav.integration.test.tsx` |
 | Сессия тренировки | `src/features/session/FEATURE.md` | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
-| План на день и тема дня | `src/features/plan/FEATURE.md` | `use-theme-tasks.test.ts` (ядро) + `theme-page.integration.test.tsx` |
+| План на день и тема дня | `src/features/plan/FEATURE.md` | `use-theme-tasks.test.ts`, `task-outcome.test.ts` (ядра) + `theme-page.integration.test.tsx` |
 | Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `weekly-metrics.test.ts`, `chart-geometry.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
 | Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
 | Профиль сессии | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро) |

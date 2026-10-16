@@ -306,7 +306,7 @@ describe('Сессия: решение позиций', () => {
       return within(element);
     };
     expect(block(STR.session.summarySolved).getByText('2')).toBeInTheDocument();
-    expect(block(STR.session.summarySkipped).getByText('0')).toBeInTheDocument();
+    expect(block(STR.session.summaryUnresolved).getByText('0')).toBeInTheDocument();
     expect(block(STR.session.summaryPositions).getByText('2')).toBeInTheDocument();
 
     

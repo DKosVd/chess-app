@@ -336,10 +336,13 @@ describe('Ревью: задача пересмотра', () => {
     expect(await screen.findByText(STR.session.hintsLimited)).toBeInTheDocument();
     expect(screen.queryByText(STR.session.revealedText)).not.toBeInTheDocument();
     
+    
+    
     await waitFor(() => expect(attempts.current).toHaveLength(1));
     expect(attempts.current[0]).toMatchObject({
       positionId: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111',
-      result: 'SKIPPED',
+      result: 'FAILED',
+      hintPieceUsed: true,
     });
   });
 
