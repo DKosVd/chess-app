@@ -543,6 +543,9 @@ describe('Главная: многогранник по типам задач', 
     expect(await within(card).findByRole('img', { name: STR.home.radarAria })).toBeInTheDocument();
     expect(within(card).getByText(STR.session.categoryLabels.TACTICS)).toBeInTheDocument();
     expect(within(card).getByText('1560')).toBeInTheDocument();
+    
+    
+    expect(within(card).getByText(STR.home.radarLead)).toBeInTheDocument();
   });
 
   it('строк меньше трёх — блок говорит словами, а не рисует обрубок', async () => {
@@ -563,6 +566,8 @@ describe('Главная: многогранник по типам задач', 
     expect(await within(card).findByText(STR.home.radarEmpty)).toBeInTheDocument();
     expect(within(card).queryByRole('img', { name: STR.home.radarAria })).toBeNull();
     expect(within(card).queryByText(STR.session.categoryLabels.TACTICS)).toBeNull();
+    
+    expect(within(card).queryByText(STR.home.radarLead)).toBeNull();
   });
 });
 

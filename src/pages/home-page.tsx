@@ -354,6 +354,8 @@ function CategoryRadar() {
 
   return (
     <div className="flex flex-col gap-4">
+      
+      <p className="text-sm text-ink-2">{STR.home.radarLead}</p>
       <RadarChart geometry={geometry} ariaLabel={STR.home.radarAria} />
       <ul className="flex flex-col gap-1.5 text-sm">
         {axes.map((axis) => (
