@@ -1,34 +1,51 @@
 import type { ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
-import { TreeViewer } from '@/features/board/components/tree-viewer';
-import { PositionNotice } from '@/features/session/components/position-player';
-import { positionLine } from '@/features/session/utils/position-line';
+import { BoardActionsRow } from '@/features/board/components/board-actions';
+import { BoardLayout } from '@/features/board/components/board-layout';
+import { InteractiveBoard } from '@/features/board/components/interactive-board';
+import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
+import { orientationForSide, turnOf, type Side } from '@/features/board/utils/chess-utils';
+import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
+import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { STR } from '@/ui/strings';
 
 
 export function ReviewPositionView({
   position,
-  back,
+  header,
 }: {
   position: Position;
   
-  back?: ReactNode;
+  header?: ReactNode;
 }) {
-  const line = positionLine(position);
-
+  const { prefs } = useBoardPrefs();
+  const look = useBoardLook();
   
-  
-  if (!line) return <PositionNotice header={back} text={STR.common.noSolution} />;
+  const flip = useBoardFlip();
+  const turn: Side = turnOf(position.fen);
 
   return (
-    <TreeViewer
-      title={position.questionTitle}
-      description={position.questionDescription ?? undefined}
-      tree={line.tree}
-      startFen={line.fen}
-      back={back}
-      panelExtra={<ReviewNotDueNotice position={position} />}
+    <BoardLayout
+      header={header}
+      turn={turn}
+      flip={flip}
+      board={
+        <InteractiveBoard
+          fen={position.fen}
+          lastMove={null}
+          orientation={orientationForSide(turn, flip.flipped)}
+          look={look}
+          showNotation={prefs.showNotation}
+        />
+      }
+      panel={
+        <>
+          
+          <BoardActionsRow />
+          <ReviewNotDueNotice position={position} />
+        </>
+      }
     />
   );
 }

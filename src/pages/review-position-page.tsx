@@ -1,8 +1,10 @@
 import { Link, useLocation, useRoute } from 'wouter';
+import type { ReactNode } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { AreaLoader } from '@/components/ui/loader';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import type { Position } from '@/api/session';
 import { PositionBoardBody } from '@/features/session/components/position-player';
 import { usePosition } from '@/features/session/hooks/use-position';
 import { positionMeta } from '@/features/session/utils/position-meta';
@@ -56,8 +58,19 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
   if (isLoading || !position || access === 'checking') return <AreaLoader />;
 
   
+  
   if (access === 'readonly') {
-    return <ReviewPositionView position={position} back={<ReviewPositionHeader />} />;
+    return (
+      <ReviewPositionView
+        position={position}
+        header={
+          <div className="flex flex-col gap-3">
+            <ReviewPositionHeader />
+            {taskHeader(position)}
+          </div>
+        }
+      />
+    );
   }
 
   return (
@@ -91,22 +104,27 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
       
       mediaRefresh={() => void refetch()}
       
-      header={
-        <PageHeader
-          compact
-          title={position.questionTitle}
-          description={position.questionDescription ?? undefined}
-          
-          meta={[
-            positionMeta(position),
-            position.editorialRating > 0
-              ? `${STR.review.ratingLabel}: ${position.editorialRating}`
-              : null,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        />
-      }
+      header={taskHeader(position)}
+    />
+  );
+}
+
+
+function taskHeader(position: Position): ReactNode {
+  return (
+    <PageHeader
+      compact
+      title={position.questionTitle}
+      description={position.questionDescription ?? undefined}
+      
+      meta={[
+        positionMeta(position),
+        position.editorialRating > 0
+          ? `${STR.review.ratingLabel}: ${position.editorialRating}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
     />
   );
 }

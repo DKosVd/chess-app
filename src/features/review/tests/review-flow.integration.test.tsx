@@ -230,7 +230,10 @@ describe('Ревью: задача пересмотра', () => {
     expect(screen.queryByRole('button', { name: STR.session.next })).toBeNull();
 
     
-    expect(document.querySelector('[data-move-list]')).not.toBeNull();
+    
+    
+    expect(document.querySelector('[data-move-list]')).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.gameHistory.nextMove })).toBeNull();
   });
 
   it('сбой отправки: попытка не теряется, «Дальше» до успеха нет', async () => {
