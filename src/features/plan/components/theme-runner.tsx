@@ -7,6 +7,7 @@ import { PositionBoardBody, PositionHeader } from '@/features/session/components
 import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { STR } from '@/ui/strings';
 import type { ThemeRunSummary } from '@/features/plan/hooks/use-theme-run';
+import { leadOf } from '@/features/plan/utils/run-summary';
 
 
 export function ThemeRunner({
@@ -73,6 +74,17 @@ export function ThemeRunner({
 }
 
 
+export function ThemeRunFigures({ summary }: { summary: ThemeRunSummary }) {
+  return (
+    <div className="flex flex-wrap gap-x-8 gap-y-4">
+      <Figure value={summary.solved} label={STR.session.summarySolved} size="lg" tone="good" />
+      <Figure value={summary.skipped} label={STR.session.summarySkipped} size="lg" />
+      <Figure value={summary.total} label={STR.session.summaryPositions} size="lg" />
+    </div>
+  );
+}
+
+
 export function ThemeSummary({
   summary,
   onBackToList,
@@ -80,26 +92,14 @@ export function ThemeSummary({
   summary: ThemeRunSummary;
   onBackToList: () => void;
 }) {
-  
-  const lead =
-    summary.solved === summary.total
-      ? STR.daily.runLeadAll
-      : summary.solved === 0
-        ? STR.daily.runLeadNone
-        : STR.daily.runLeadSome;
-
   return (
     <Card className="max-w-lg">
       <CardHeader>
         <CardTitle>{STR.daily.runTitle}</CardTitle>
-        <CardDescription>{lead}</CardDescription>
+        <CardDescription>{leadOf(summary)}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        <div className="flex flex-wrap gap-x-8 gap-y-4">
-          <Figure value={summary.solved} label={STR.session.summarySolved} size="lg" tone="good" />
-          <Figure value={summary.skipped} label={STR.session.summarySkipped} size="lg" />
-          <Figure value={summary.total} label={STR.session.summaryPositions} size="lg" />
-        </div>
+        <ThemeRunFigures summary={summary} />
         <Button type="button" size="sm" onClick={onBackToList} className="self-start">
           {STR.daily.backToTasks}
         </Button>

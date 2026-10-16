@@ -6,6 +6,7 @@ import { STR } from '@/ui/strings';
 import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { ThemeRunner, ThemeSummary } from '@/features/plan/components/theme-runner';
+import { ThemeSummaryDialog } from '@/features/plan/components/theme-summary-dialog';
 import { ThemeTaskList } from '@/features/plan/components/theme-task-list';
 import { useThemeRun } from '@/features/plan/hooks/use-theme-run';
 import { useThemeTasks } from '@/features/plan/hooks/use-theme-tasks';
@@ -78,7 +79,14 @@ function ThemeFlow({ themeId }: { themeId: string }) {
   }
 
   if (run.phase === 'summary') {
-    return <ThemeSummary summary={run.summary} onBackToList={run.toList} />;
+    
+    
+    return (
+      <>
+        <ThemeSummary summary={run.summary} onBackToList={run.toList} />
+        <ThemeSummaryDialog summary={run.summary} onBackToList={run.toList} />
+      </>
+    );
   }
 
   return (

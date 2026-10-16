@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -367,18 +367,63 @@ describe('Тема дня: прогон нерешённых', () => {
     await solveTask('e2', 'e4');
 
     
-    expect(await screen.findByText(DAILY.runTitle)).toBeInTheDocument();
+    
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(DAILY.runTitle)).toBeInTheDocument();
     await waitFor(() => expect(attempts.current).toHaveLength(2));
     expect(attempts.current[1]).toMatchObject({ positionId: NEXT_TASK.id, result: 'SOLVED' });
 
     
-    await user.click(screen.getByRole('button', { name: DAILY.backToTasks }));
+    await user.click(within(dialog).getByRole('button', { name: DAILY.backToTasks }));
 
     
     expect(await screen.findByText(DAILY.themeDone)).toBeInTheDocument();
     expect(screen.getAllByText(DAILY.solvedToday)).toHaveLength(2);
     expectDayCounter(2, 2);
     expect(screen.queryByRole('button', { name: DAILY.startTasks })).not.toBeInTheDocument();
+  });
+
+  it('итог прогона: слой с весёлым лицом, если решено больше половины задач', async () => {
+    
+    captureAttempt();
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    await screen.findByText('1 / 2');
+    await solveTask('f7', 'g7');
+    await screen.findByText(NEXT_TASK.questionTitle);
+    await solveTask('e2', 'e4');
+
+    
+    
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('img', { name: DAILY.runFaceHappy })).toBeInTheDocument();
+    expect(within(dialog).getByText(DAILY.runLeadAll)).toBeInTheDocument();
+    expect(within(dialog).getByText(STR.session.summarySolved)).toBeInTheDocument();
+
+    
+    await user.click(within(dialog).getByRole('button', { name: STR.common.close }));
+
+    
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByText(DAILY.runTitle)).toBeInTheDocument();
+  });
+
+  it('итог прогона: лицо задумчивое, если решена половина — порог строгий', async () => {
+    
+    captureAttempt();
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    await screen.findByText('1 / 2');
+    await user.click(screen.getByRole('button', { name: STR.session.skip }));
+    await screen.findByText(NEXT_TASK.questionTitle);
+    await solveTask('e2', 'e4');
+
+    
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('img', { name: DAILY.runFaceThoughtful })).toBeInTheDocument();
+    expect(within(dialog).getByText(DAILY.runLeadSome)).toBeInTheDocument();
   });
 
   it('сбой отправки не теряет попытку: ошибка и «Повторить» рядом', async () => {
