@@ -47,7 +47,6 @@ function renderBoardOnly(position: Position): void {
         header={null}
         position={position}
         onAttempt={vi.fn()}
-        allowEngine={false}
         
         exit={{ label: 'К списку', onExit: vi.fn() }}
       />

@@ -284,7 +284,6 @@ export function PuzzleRun({
         key={card.puzzleId}
         line={line}
         onAttempt={onAttempt}
-        allowEngine={false}
         
         mateWins
         

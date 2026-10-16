@@ -16,7 +16,6 @@ import {
 } from '@/features/board/utils/solution';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
-import { EngineAnalysisPanel } from '@/features/engine/components/engine-analysis-panel';
 import { positionLine } from '@/features/session/utils/position-line';
 import { positionMeta } from '@/features/session/utils/position-meta';
 import { usePosition } from '@/features/session/hooks/use-position';
@@ -103,7 +102,6 @@ export function PositionBoardBody({
   header,
   position,
   onAttempt,
-  allowEngine = true,
   allowSkip = true,
   enginePanel,
   warnAlternatives = false,
@@ -123,7 +121,6 @@ export function PositionBoardBody({
   header?: ReactNode;
   position: Position;
   onAttempt: (attempt: SolvedAttempt) => void;
-  allowEngine?: boolean;
   
   allowSkip?: boolean;
   
@@ -172,7 +169,6 @@ export function PositionBoardBody({
       header={header}
       line={line}
       onAttempt={onAttempt}
-      allowEngine={allowEngine}
       allowSkip={allowSkip}
       enginePanel={enginePanel}
       warnAlternatives={warnAlternatives}
@@ -215,7 +211,6 @@ export function SolutionBoardBody({
   header,
   line,
   onAttempt,
-  allowEngine = true,
   allowSkip = true,
   mateWins = false,
   submitOnSolve,
@@ -241,7 +236,6 @@ export function SolutionBoardBody({
   header?: ReactNode;
   line: SolutionLine;
   onAttempt: (attempt: SolvedAttempt) => void;
-  allowEngine?: boolean;
   
   allowSkip?: boolean;
   
@@ -309,15 +303,10 @@ export function SolutionBoardBody({
     hintMove,
     skip,
     squareStyles,
-    engineOn,
-    toggleEngine,
-    analysisStatus,
-    analysisEval,
     analyzeTarget,
     advanceNow,
     closedAttempt,
   } = usePositionSolve(line, onAttempt, {
-    engineAfter: allowEngine,
     mateWins,
     submitOnSolve,
     warnAlternatives,
@@ -480,32 +469,10 @@ export function SolutionBoardBody({
                     </div>
                   )
                 ) : submitOnSolve && !onNext ? null : (
-                  <>
-                    {allowEngine && !enginePanel ? (
-                      <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
-                        <input
-                          type="checkbox"
-                          checked={engineOn}
-                          onChange={toggleEngine}
-                          className="size-4 accent-accent"
-                        />
-                        {STR.session.engineToggle}
-                      </label>
-                    ) : null}
-                    {allowEngine && engineOn && !enginePanel ? (
-                      <EngineAnalysisPanel
-                        fen={line.fen}
-                        status={analysisStatus}
-                        evaluation={analysisEval}
-                        onNext={goNext}
-                      />
-                    ) : (
-                      <Button onClick={goNext}>
-                        <ArrowRight aria-hidden="true" />
-                        {STR.session.next}
-                      </Button>
-                    )}
-                  </>
+                  <Button onClick={goNext}>
+                    <ArrowRight aria-hidden="true" />
+                    {STR.session.next}
+                  </Button>
                 )}
                 
                 {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}
@@ -621,7 +588,6 @@ function PositionBoard({
   index,
   total,
   onAttempt,
-  allowEngine = true,
   allowSkip = true,
   pageMeta,
   exit,
@@ -641,7 +607,6 @@ function PositionBoard({
   index: number;
   total: number;
   onAttempt: (attempt: SolvedAttempt) => void;
-  allowEngine?: boolean;
   
   allowSkip?: boolean;
   
@@ -670,12 +635,17 @@ function PositionBoard({
   wholeLineWhenSolved?: boolean;
   
   mediaRefresh?: () => void;
+  
+  enginePanel?: (view: {
+    fen: string;
+    turn: Side;
+    onArrows: (arrows: BoardArrow[]) => void;
+  }) => ReactNode;
 }) {
   return (
     <PositionBoardBody
       position={position}
       onAttempt={onAttempt}
-      allowEngine={allowEngine}
       allowSkip={allowSkip}
       exit={exit}
       onNext={onNext}
@@ -722,8 +692,8 @@ export function PositionPlayer({
   index,
   total,
   onAttempt,
-  allowEngine = true,
   allowSkip = true,
+  enginePanel,
   pageMeta,
   exit,
   onNext,
@@ -740,8 +710,6 @@ export function PositionPlayer({
   index: number;
   total: number;
   onAttempt: (attempt: SolvedAttempt) => void;
-  
-  allowEngine?: boolean;
   
   allowSkip?: boolean;
   
@@ -766,6 +734,12 @@ export function PositionPlayer({
   moves?: 'list' | 'nav';
   
   wholeLineWhenSolved?: boolean;
+  
+  enginePanel?: (view: {
+    fen: string;
+    turn: Side;
+    onArrows: (arrows: BoardArrow[]) => void;
+  }) => ReactNode;
 }) {
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
@@ -793,8 +767,8 @@ export function PositionPlayer({
       index={index}
       total={total}
       onAttempt={onAttempt}
-      allowEngine={allowEngine}
       allowSkip={allowSkip}
+      enginePanel={enginePanel}
       pageMeta={pageMeta}
       exit={exit}
       onNext={onNext}

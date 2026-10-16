@@ -4,6 +4,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { AreaLoader } from '@/components/ui/loader';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { BoardEnginePanel } from '@/features/analysis/components/board-engine';
 import type { Position } from '@/api/session';
 import { PositionBoardBody } from '@/features/session/components/position-player';
 import { usePosition } from '@/features/session/hooks/use-position';
@@ -91,6 +92,10 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
       
       moves="nav"
       wholeLineWhenSolved
+      
+      enginePanel={({ fen, turn, onArrows }) => (
+        <BoardEnginePanel fen={fen} turn={turn} onArrows={onArrows} />
+      )}
       
       onNext={() => navigate(ROUTES.review)}
       

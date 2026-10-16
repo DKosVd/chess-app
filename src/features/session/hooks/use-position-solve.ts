@@ -3,9 +3,6 @@ import type { AnalysisTarget } from '@/features/analysis/constants';
 import type { SolutionLine } from '@/features/board/utils/solution';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { usePositionSolver, type SolvedAttempt } from '@/features/session/utils/position-solver';
-import { useEngineAnalysis } from '@/features/engine/hooks/use-engine-analysis';
-import type { EngineAnalysisStatus } from '@/features/engine/hooks/use-engine-analysis';
-import type { EngineEval } from '@/features/engine/utils/engine-client';
 
 
 const SKIP_ADVANCE_MS = 900;
@@ -15,8 +12,6 @@ const SOLVE_SUBMIT_MS = 400;
 
 
 export interface PositionSolvePolicy {
-  
-  engineAfter?: boolean;
   
   mateWins?: boolean;
   
@@ -37,14 +32,12 @@ export function usePositionSolve(
 ) {
   const {
     sourcePgn,
-    engineAfter = true,
     mateWins = false,
     submitOnSolve,
     warnAlternatives = false,
     freeHints,
   } = policy;
   const [pending, setPending] = useState<SolvedAttempt | null>(null);
-  const [engineOn, setEngineOn] = useState(false);
   
   const [revealed, setRevealed] = useState(false);
   
@@ -58,11 +51,6 @@ export function usePositionSolve(
   const solver = usePositionSolver(line, handleFinish, { mateWins, warnAlternatives });
   
   const { clearSelection } = solver;
-
-  const solved = pending !== null && pending.result !== 'SKIPPED';
-  
-  const analysisFen = engineAfter && solved && engineOn ? line.fen : null;
-  const { status: analysisStatus, evaluation } = useEngineAnalysis(analysisFen);
 
   
   const firedRef = useRef(false);
@@ -99,11 +87,6 @@ export function usePositionSolve(
     if (!pending || firedRef.current) return;
     fire(pending);
   }, [pending, fire]);
-
-  
-  const toggleEngine = useCallback(() => {
-    setEngineOn((on) => (solved ? !on : on));
-  }, [solved]);
 
   
   const reveal = useCallback(() => {
@@ -157,13 +140,7 @@ export function usePositionSolve(
     hintsExhausted,
     reveal,
     closedAttempt,
-    engineOn: engineAfter && solved && engineOn,
-    toggleEngine,
-    analysisStatus: (solved && engineOn ? analysisStatus : 'idle') as EngineAnalysisStatus,
-    analysisEval: solved && engineOn ? evaluation : null,
     analyzeTarget,
     advanceNow,
   };
 }
-
-export type { EngineAnalysisStatus, EngineEval };

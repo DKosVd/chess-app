@@ -246,6 +246,34 @@ describe('Ревью: задача пересмотра', () => {
     expect(attempts.current).toHaveLength(1);
   });
 
+  it('разбор после решения — панелью ходов: переключатель движка, а не чекбокс у итога', async () => {
+    
+    await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
+    await screen.findByRole('button', { name: STR.session.hintMove });
+
+    
+    solveFirstPosition();
+    await screen.findByText(STR.session.solvedText);
+
+    
+    
+    
+    expect(
+      screen.queryByRole('checkbox', { name: STR.analysisEngine.title }),
+    ).not.toBeInTheDocument();
+
+    
+    
+    const engineToggle = screen.getByRole('switch', { name: STR.analysisEngine.title });
+    const panel = document.querySelector('[data-play-panel]');
+    const nav = screen.getByRole('button', { name: STR.gameHistory.toEnd });
+    expect(panel).not.toBeNull();
+    expect(panel?.contains(engineToggle)).toBe(true);
+    expect(
+      engineToggle.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('альтернативу не зачитывают: «неплохой ход, но есть лучше» и откат, как в задачах дня', async () => {
     
     await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));

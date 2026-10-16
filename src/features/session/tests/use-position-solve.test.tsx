@@ -21,9 +21,7 @@ const ONE_MOVE: SolutionLine = {
 
 function solveOf(policy?: PositionSolvePolicy) {
   const onAttempt = vi.fn<(attempt: SolvedAttempt) => void>();
-  const view = renderHook(() =>
-    usePositionSolve(ONE_MOVE, onAttempt, { engineAfter: false, ...policy }),
-  );
+  const view = renderHook(() => usePositionSolve(ONE_MOVE, onAttempt, { ...policy }));
   return { onAttempt, ...view };
 }
 

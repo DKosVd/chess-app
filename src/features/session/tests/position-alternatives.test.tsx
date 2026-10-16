@@ -71,7 +71,6 @@ function renderBoard(enginePanel?: EnginePanel, position: Position = POSITION): 
         header={null}
         position={position}
         onAttempt={vi.fn()}
-        allowEngine={false}
         
         warnAlternatives
         {...(enginePanel ? { enginePanel } : {})}

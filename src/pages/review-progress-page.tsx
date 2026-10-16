@@ -8,6 +8,7 @@ import { ReviewHeader } from '@/features/review/components/review-header';
 import { ReviewSummaryPanel } from '@/features/review/components/review-summary';
 import { reviewSessionOf } from '@/features/review/constants';
 import { PositionPlayer } from '@/features/session/components/position-player';
+import { BoardEnginePanel } from '@/features/analysis/components/board-engine';
 import { useReviewRun } from '@/features/session/hooks/use-review-run';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -96,6 +97,10 @@ function ReviewProgressBody() {
         onRetry: run.retry,
       }}
       onNext={run.advance}
+      
+      enginePanel={({ fen, turn, onArrows }) => (
+        <BoardEnginePanel fen={fen} turn={turn} onArrows={onArrows} />
+      )}
       
       exit={{
         label: STR.review.exit,
