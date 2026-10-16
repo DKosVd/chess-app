@@ -162,9 +162,10 @@ function ThemeTasksHeader({
         </p>
       </div>
       <div className="flex items-center gap-3">
+        
         <Link
           href={ROUTES.home}
-          className="text-sm text-ink-2 underline-offset-4 transition-colors hover:text-ink hover:underline"
+          className="hit-target text-sm text-ink-2 underline-offset-4 transition-colors hover:text-ink hover:underline"
         >
           {STR.daily.backToPlan}
         </Link>

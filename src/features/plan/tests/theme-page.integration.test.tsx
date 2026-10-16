@@ -219,6 +219,18 @@ describe('Тема дня: список задач', () => {
     expectDayCounter(2, 2);
   });
 
+  it('ссылка «К плану» — цель пальцем: 44px через `hit-target`', async () => {
+    
+    await openTheme();
+
+    
+    
+    
+    const back = screen.getByRole('link', { name: DAILY.backToPlan });
+    expect(back).toHaveClass('hit-target');
+    expect(back).toHaveAttribute('href', ROUTES.home);
+  });
+
   it('тема без задач — спокойный пустой экран, а не ошибка', async () => {
     
     const plan = getDailyPlan(PERSONAS.lite.userId);

@@ -226,7 +226,8 @@ function SidebarAccount({
         <Link
           href={ROUTES.billing}
           aria-label={`${STR.auth.tierAria}: ${tier}`}
-          className="rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-ink-2 uppercase transition-colors hover:border-border-strong hover:text-ink group-data-[state=collapsed]/sidebar:hidden"
+          
+          className="hit-target rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-ink-2 uppercase transition-colors hover:border-border-strong hover:text-ink group-data-[state=collapsed]/sidebar:hidden"
         >
           {tier}
         </Link>
