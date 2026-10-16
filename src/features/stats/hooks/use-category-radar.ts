@@ -5,20 +5,14 @@ import {
   categoryRadarAxes,
   radarGeometry,
   type RadarGeometry,
-  type RadarInput,
 } from '@/features/stats/utils/radar-geometry';
 
 
-export function useCategoryRadar(): {
-  axes: RadarInput[];
-  geometry: RadarGeometry | null;
-} {
+export function useCategoryRadar(): RadarGeometry | null {
   const categories = useProfileStore((state) => state.profile?.categories);
 
   
   
   const axes = useMemo(() => categoryRadarAxes(categories, progressCategoryName), [categories]);
-  const geometry = useMemo(() => radarGeometry(axes), [axes]);
-
-  return { axes, geometry };
+  return useMemo(() => radarGeometry(axes), [axes]);
 }

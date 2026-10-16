@@ -554,14 +554,16 @@ describe('Главная: многогранник по типам задач', 
 
     
     
+    
     const shape = await within(card).findByRole('img', { name: STR.home.radarAria });
-    expect(within(card).getAllByText(STR.session.categoryLabels.TACTICS)).toHaveLength(2);
-    expect(within(card).getByText('1560')).toBeInTheDocument();
-
-    
-    
-    
     expect(shape.querySelectorAll('text')).toHaveLength(3);
+    
+    
+    expect(within(card).getAllByText(STR.session.categoryLabels.TACTICS)).toHaveLength(1);
+    expect(within(card).queryByRole('list')).toBeNull();
+    
+    
+    expect(within(card).queryByText('1560')).toBeNull();
     
     
     expect(within(card).getByText(STR.home.radarLead)).toBeInTheDocument();

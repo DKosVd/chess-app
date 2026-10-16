@@ -30,7 +30,7 @@ import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
-import { RadarAxisLine, RadarChart } from '@/features/stats/components/radar-chart';
+import { RadarChart } from '@/features/stats/components/radar-chart';
 import { WeekFigures } from '@/features/stats/components/week-figures';
 import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
@@ -346,7 +346,7 @@ function TrainingRoomStrip() {
 
 
 function CategoryRadar() {
-  const { axes, geometry } = useCategoryRadar();
+  const geometry = useCategoryRadar();
 
   if (!geometry) {
     return <p className="text-sm text-ink-2">{STR.home.radarEmpty}</p>;
@@ -358,14 +358,6 @@ function CategoryRadar() {
       <p className="text-sm text-ink-2">{STR.home.radarLead}</p>
       
       <RadarChart geometry={geometry} ariaLabel={STR.home.radarAria} labels />
-      <ul className="flex flex-col gap-1.5 text-sm">
-        {axes.map((axis) => (
-          
-          <li key={axis.color} className="flex items-center gap-2">
-            <RadarAxisLine axis={axis} />
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
