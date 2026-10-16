@@ -64,7 +64,14 @@ curl -sI $H/ | grep -iE 'cross-origin|strict-transport|referrer-policy|x-frame'
 curl -sI $H/sw.js | grep -i cache-control                 # no-cache
 curl -sI $H/manifest.webmanifest | grep -i content-type   # application/manifest+json
 curl -sI $H/engines/stockfish-19-lite.wasm | grep -i content-type  # application/wasm
-curl -sI "$H/media-proxy/<путь-медиа>" | grep -iE 'HTTP/|content-type'  # 200 с типом файла, не HTML
+curl -s -o /dev/null -D - "$H/media-proxy/<путь-медиа>" | grep -iE 'HTTP/|content-type'  # 200 и тип файла, а не HTML
+# Медиа проксируется **нашим сервером**: проверяем, что сервер сам достаёт хранилище.
+# Проверять нужно GET-ом: подпись S3 привязана к методу, и `curl -I` даст 403 даже
+# на исправном прокси. 502 на строке выше почти всегда означает одно из двух —
+# нет `proxy_ssl_server_name on` или у сервера закрыты исходящие (разбор — «Медиа — только от бэкенда»).
+getent hosts s3.twcstorage.ru                    # имя резолвится?
+curl -sI https://s3.twcstorage.ru/ | head -1     # 200/403 — исходящие есть; пусто — закрыты
+tail -5 /var/log/nginx/error.log                 # точная причина 502 (см. ниже)
 echo | openssl s_client -connect example.com:443 -servername example.com -showcerts 2>/dev/null | grep -c 'BEGIN CERTIFICATE'  # 2+
 ```
 
@@ -148,8 +155,54 @@ Full»), поэтому качают её только те, кому нужна
   `vite.config.ts`). Требования к прокси:
   - `Host` = хост медиа (`proxy_set_header Host`): подпись S3 покрывает `Host`,
     иначе presigned-ссылка станет недействительной;
+  - **`proxy_ssl_server_name on;`** — без него nginx не отправляет SNI (умолчание
+    директивы — `off` и со статичным именем тоже), и хранилище отвечает **502**:
+    это и была поломка прода 2026-10-16 (воспроизведена локально: без строки 502,
+    с ней 200 `image/jpeg`, `Range` → 206). **В dev этого не видно**: прокси Vite
+    (`http-proxy`) отправляет SNI сам, поэтому баг ловится только на стенде — и
+    именно поэтому в этом же файле есть проверка прокси; сторож директив —
+    `src/lib/media-url.test.ts`;
   - путь и `query` — как есть: подпись и срок лежат в query;
   - только `GET`/`HEAD` и `Range` (видео листают) — загрузок через этот путь нет.
+    **Проверять прокси нужно `GET`-ом:** подпись привязана к методу, поэтому
+    `curl -I` по подписанной ссылке даёт `403` даже на живом прокси (проверено).
+
+  **Хост медиа в конфиге не хардкодим, а держим переменной** (`set $media_upstream`)
+  и резолвим на каждом запросе (`resolver`, `proxy_ssl_server_name on`): со
+  статичным `proxy_pass` имя резолвится **один раз при старте**, и смена IP у
+  хранилища держит 502 до `nginx -s reload`. Значение обязано совпадать с хостом в
+  `cover.url` из ответа API (`s3.twcstorage.ru` — Timeweb,
+  `s3.ru-1.storage.selcloud.ru` — Selectel): подпись покрывает `Host`.
+
+  **Прокси отвечает 502 — что проверить (в этом порядке).** 502 отдаёт наш nginx,
+  когда не смог дойти до хранилища; приложение тут ни при чём — оно получает тот же
+  адрес и тот же текст ошибки. Сам `location` при этом на месте: блок действительно
+  обработан (признак — наш `Cache-Control: private, max-age=3600` на ответе 502).
+  1. **`proxy_ssl_server_name on` в блоке есть?** Это была причина прода
+  2026-10-16: без SNI рукопожатие не проходит и **любой** запрос к прокси даёт 502.
+  Лечится строкой в `location` + `nginx -t && systemctl reload nginx`.
+  2. **Хранилище живо?** С любой *другой* машины (или из браузера) тот же адрес с
+  `Host` хранилища → должен быть `200`. Если 200 есть, а сервер отдаёт 502 —
+  причина на сервере (SNI, DNS, исходящие), а не в ссылке.
+  3. **Сервер достаёт хранилище?** `curl -sI https://s3.twcstorage.ru/ | head -1`,
+  затем `getent hosts s3.twcstorage.ru`. Пусто/ошибка — у сервера нет исходящих
+  на 443 или DNS (хостинг/фаервол/пустой `/etc/resolv.conf`).
+  4. **`tail -5 /var/log/nginx/error.log`** — строка называет причину точно:
+  `connect() failed (113: No route to host)` / `(110: Connection timed out)` —
+  исходящие закрыты; `could not resolve host` — DNS; `no resolver defined to
+  resolve …` — в блоке нет `resolver` (бывает при переменной в `proxy_pass`);
+  `SSL_do_handshake() failed` — нет `proxy_ssl_server_name on` (см. пункт 1).
+  После правки конфига — `nginx -t && systemctl reload nginx` и повторить
+  `curl -s -o /dev/null -D - "$H/media-proxy/<путь-медиа>"` (именно `GET`).
+
+  **Если исходящие на хранилище закрыть нельзя** — прокси не нужен вообще:
+  бэкенд умеет отдавать байты сам (`GET /api/v1/media/{id}/file`, в спеке —
+  «Stream bytes through the API (fallback when S3 is off)»). Достаточно, чтобы API
+  возвращал в `cover.url`/`video.url` относительный адрес `этого` пути: он своего
+  origin, идёт через `location /api/`, под `COEP` грузится без CORP/CORS, и весь
+  класс поломок «502/504 на прокси» уходит вместе с ним (клиент такую форму уже
+  понимает — `mediaSrcOf` оставляет свой путь как есть).
+
   Плеер чужого хостинга (`kinescope`) через прокси **не** идёт: он отдаёт HTML со
   своими относительными адресами. Такой `iframe` под `require-corp` требует
   `Cross-Origin-Resource-Policy` от самого хостинга.

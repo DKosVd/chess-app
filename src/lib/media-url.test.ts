@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { MEDIA_PROXY_PREFIX, MEDIA_URL_MAX_CHARS, mediaSrcOf, playableMediaUrl } from './media-url';
 
@@ -72,5 +74,36 @@ describe('Адрес медиа: чужой origin уходит через св�
     expect(
       mediaSrcOf('https://cdn.example/line.mp4'.repeat(200), 'http://localhost:5173'),
     ).toBeNull();
+  });
+});
+
+
+describe('Адрес медиа: конфиг прокси держит обязательные директивы', () => {
+  const nginx = readFileSync(
+    fileURLToPath(new URL('../../deploy/nginx.conf.example', import.meta.url)),
+    'utf8',
+  );
+
+  it('SNI включён: без него хранилище отвечает 502 на каждый запрос', () => {
+    
+    expect(nginx).toContain('proxy_ssl_server_name on;');
+  });
+
+  it('Host = хост медиа: подпись S3 покрывает Host', () => {
+    
+    expect(nginx).toMatch(/proxy_set_header Host \$media_upstream;/);
+  });
+
+  it('хост медиа — переменной, поэтому есть resolver: иначе nginx отдаёт 502', () => {
+    
+    
+    expect(nginx).toContain('set $media_upstream');
+    expect(nginx).toMatch(/resolver [^;]+;/);
+    expect(nginx).toContain('rewrite ^/media-proxy(/.*)$ $1 break;');
+  });
+
+  it('через прокси только чтение', () => {
+    
+    expect(nginx).toMatch(/limit_except GET HEAD \{/);
   });
 });
