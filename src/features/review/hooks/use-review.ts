@@ -12,6 +12,7 @@ import {
   reviewListQueryOptions,
   REVIEW_PAGE_SIZE,
 } from '@/features/review/api/queries';
+import { orderReviewRows } from '@/features/review/utils/order-rows';
 
 
 
@@ -99,7 +100,8 @@ export function useReviewPanel(userId: string | undefined) {
     setKind: changeKind,
     
     kindAvailable: supportsReviewKind(filter),
-    rows: list.items,
+    
+    rows: orderReviewRows(list.items),
     page,
     totalPages,
     setPage,

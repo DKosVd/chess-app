@@ -8,7 +8,7 @@ import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { reviewPositionHref } from '@/features/review/constants';
 import { DEMO_POSITIONS, DEMO_POSITION_COMMENT, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { recordPlanAttempt } from '@/mocks/state/plan';
-import { submitReviewAttempt } from '@/mocks/state/review';
+import { listReviews, reviewCounts, submitReviewAttempt } from '@/mocks/state/review';
 import { ROUTES } from '@/routes';
 import { nestedCards } from '@/test/nested-cards';
 import { PERSONAS } from '@/test/personas';
@@ -73,6 +73,31 @@ describe('Ревью: очередь повторений', () => {
     expect(
       start.compareDocumentPosition(grid as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
+  });
+
+  it('поднимает доступное к решению: строка «Играть сейчас» — первой', async () => {
+    
+    
+    const journal = [...listReviews(PERSONAS.lite.userId, 'ALL')].reverse();
+    server.use(
+      http.get('/api/v1/review', () =>
+        HttpResponse.json({
+          items: journal,
+          page: 1,
+          pageSize: 20,
+          total: journal.length,
+          ...reviewCounts(PERSONAS.lite.userId),
+        }),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.review);
+
+    
+    
+    const cards = await screen.findAllByRole('link', { name: new RegExp(STR.review.openTask) });
+    expect(within(reviewRowOf(cards[0])).getByText(STR.review.badge.READY)).toBeInTheDocument();
   });
 
   it('показывает карточку позиции: превью, бейдж и статус', async () => {
