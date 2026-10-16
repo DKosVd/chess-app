@@ -414,10 +414,17 @@ describe('Доска: растягивание за угол', () => {
     
     
     
-    expect(handle.className).toContain('right-1');
-    expect(handle.className).toContain('bottom-1');
-    expect(handle.className).toContain('lg:-right-2');
-    expect(handle.className).toContain('lg:-bottom-2');
+    
+    
+    
+    expect(handle.className).toContain('-right-2');
+    expect(handle.className).toContain('-bottom-2');
+    expect(handle.className).toContain('max-lg:[--hit-min:100%]');
+    expect(handle.className).not.toContain('right-1');
+    expect(handle.className).not.toContain('bottom-1');
+    
+    expect(handle.className).toContain('size-6');
+    expect(handle.className).toContain('lg:size-7');
     
     expect(boxWidth()).toBeNull();
 
