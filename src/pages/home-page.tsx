@@ -2,8 +2,8 @@ import { Check, ChevronRight, Library } from 'lucide-react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
-import type { CategoryRatingHistory, ProgressSnapshot } from '@/api/progress';
-import { buttonVariants } from '@/components/ui/button';
+import type { ProgressSnapshot } from '@/api/progress';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import { Meter } from '@/components/ui/meter';
@@ -345,8 +345,8 @@ function TrainingRoomStrip() {
 }
 
 
-function CategoryRadar({ categories }: { categories?: CategoryRatingHistory[] }) {
-  const { axes, geometry } = useCategoryRadar(categories);
+function CategoryRadar() {
+  const { axes, geometry } = useCategoryRadar();
 
   if (!geometry) {
     return <p className="text-sm text-ink-2">{STR.home.radarEmpty}</p>;
@@ -376,6 +376,7 @@ function ProgressCard({
     data: ProgressSnapshot | undefined;
     isLoading: boolean;
     isError: boolean;
+    refetch: () => void;
   };
   userId?: string;
 }) {
@@ -394,31 +395,29 @@ function ProgressCard({
         {progress.isLoading ? (
           <LoadingArea />
         ) : progress.isError || !progress.data ? (
-          <p role="alert" className="text-sm text-miss-text">
-            {STR.home.errorLoad}
-          </p>
+          
+          <div className="flex flex-col items-start gap-3">
+            <p role="alert" className="text-sm text-miss-text">
+              {STR.home.errorLoad}
+            </p>
+            <Button variant="outline" size="sm" type="button" onClick={progress.refetch}>
+              {STR.common.retry}
+            </Button>
+          </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-baseline gap-x-8 gap-y-4">
-              <Figure
-                value={Math.round(progress.data.trainingRating)}
-                label={STR.home.labels.trainingRating}
-                size="lg"
-                tone="accent"
-              />
-              
-              <Figure
-                value={progress.data.streak}
-                label={STR.home.labels.days}
-                size="lg"
-                tone={progress.data.streak > 0 ? 'live' : 'muted'}
-              />
-            </div>
+            
+            <Figure
+              value={progress.data.streak}
+              label={STR.home.labels.days}
+              size="lg"
+              tone={progress.data.streak > 0 ? 'live' : 'muted'}
+            />
             <div className="flex flex-col gap-3 border-t border-border pt-6">
               <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
                 {STR.home.radarTitle}
               </h3>
-              <CategoryRadar categories={progress.data.categories} />
+              <CategoryRadar />
             </div>
             <div className="border-t border-border pt-6">
               <WeekFigures userId={userId} labels={STR.home.weekLabels} />

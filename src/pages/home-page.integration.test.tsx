@@ -2,8 +2,9 @@ import { screen, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
-import type { CategoryRatingHistory, ProgressSnapshot } from '@/api/progress';
+import type { CategoryRating, ProfileResponse } from '@/api/profile';
 import type { WeeklyReview } from '@/api/rating';
+import { buildProfileResponse } from '@/mocks/handlers/auth';
 import { PLAN_PANEL, themeHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { longDate } from '@/lib/format-date';
@@ -78,31 +79,13 @@ function stubPlan(plan: DailyPlan) {
 }
 
 
-function point(ratingAfter: number) {
-  return {
-    date: '2026-10-16',
-    ratingBefore: ratingAfter - 5,
-    ratingAfter,
-    delta: 5,
-    ratedPositions: 3,
-  };
+function categoryRow(category: string, rating: number, games = 5): CategoryRating {
+  return { category, rating, deviation: 100, volatility: 0.06, games };
 }
 
 
-function progressWithCategories(categories: CategoryRatingHistory[]): ProgressSnapshot {
-  return {
-    trainingDays30: 18,
-    positions30: 34,
-    streak: 3,
-    trainingRating: 1500,
-    ratedPositionsCount: 2,
-    masteredCount: 12,
-    readyCount: 0,
-    scheduledCount: 0,
-    learningQueue: [],
-    history: [point(1500)],
-    categories,
-  };
+function profileWithCategories(categories: CategoryRating[]): ProfileResponse {
+  return { ...buildProfileResponse(PERSONAS.lite.userId), categories };
 }
 
 
@@ -450,7 +433,8 @@ describe('Главная: неделя в карточке прогресса', 
 
     
     
-    expect(await within(card).findByText(STR.home.labels.trainingRating)).toBeInTheDocument();
+    expect(await within(card).findByText(STR.home.labels.days)).toBeInTheDocument();
+    expect(await within(card).findByText(STR.home.radarTitle)).toBeInTheDocument();
     expect(await within(card).findByText(STR.home.weekLabels.days)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: STR.weekly.toStats })).toHaveAttribute(
       'href',
@@ -536,15 +520,15 @@ describe('Главная: неделя в карточке прогресса', 
 });
 
 describe('Главная: многогранник по типам задач', () => {
-  it('рисует форму по кривым типов и называет числа рядом', async () => {
+  it('рисует форму по рейтингам типов из профиля и называет числа рядом', async () => {
     
     server.use(
-      http.get('/api/v1/progress', () =>
+      http.get('/api/v1/profile', () =>
         HttpResponse.json(
-          progressWithCategories([
-            { category: 'TACTICS', history: [point(1560)] },
-            { category: 'DEFENSE', history: [point(1480)] },
-            { category: 'ENDGAME', history: [point(1390)] },
+          profileWithCategories([
+            categoryRow('TACTICS', 1560),
+            categoryRow('DEFENSE', 1480),
+            categoryRow('ENDGAME', 1390),
           ]),
         ),
       ),
@@ -561,14 +545,15 @@ describe('Главная: многогранник по типам задач', 
     expect(within(card).getByText('1560')).toBeInTheDocument();
   });
 
-  it('с двумя типами формы нет — блок говорит словами, а не рисует обрубок', async () => {
+  it('тип без сыгранных партий ось не получает — и это может оставить блок без формы', async () => {
     
     server.use(
-      http.get('/api/v1/progress', () =>
+      http.get('/api/v1/profile', () =>
         HttpResponse.json(
-          progressWithCategories([
-            { category: 'TACTICS', history: [point(1560)] },
-            { category: 'ENDGAME', history: [point(1390)] },
+          profileWithCategories([
+            categoryRow('TACTICS', 1560),
+            categoryRow('DEFENSE', 1480),
+            categoryRow('ENDGAME', 1500, 0),
           ]),
         ),
       ),
@@ -581,7 +566,7 @@ describe('Главная: многогранник по типам задач', 
     
     expect(await within(card).findByText(STR.home.radarEmpty)).toBeInTheDocument();
     expect(within(card).queryByRole('img', { name: STR.home.radarAria })).toBeNull();
-    expect(within(card).queryByText(STR.session.categoryLabels.ENDGAME)).toBeNull();
+    expect(within(card).queryByText(STR.session.categoryLabels.TACTICS)).toBeNull();
   });
 });
 

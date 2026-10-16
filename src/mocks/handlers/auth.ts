@@ -8,6 +8,7 @@ import {
   type PuzzleMixStrategy,
 } from '@/api/profile';
 import { HTTP_STATUS } from '@/constants';
+import { categoryRatingsOf } from '@/mocks/data/category-ratings';
 import { SEED_USERS, type MockUser } from '@/mocks/data/users';
 import { drillStats } from '@/mocks/state/drills';
 import { mixStrategyOf, setMixStrategy } from '@/mocks/state/puzzle-mix';
@@ -178,7 +179,7 @@ function isMixStrategy(value: unknown): value is PuzzleMixStrategy {
 }
 
 
-function profileResponse(userId: string): ProfileResponse {
+export function buildProfileResponse(userId: string): ProfileResponse {
   const user = findById(userId) as MockUser;
   return {
     tier: effectiveMockTier(user.id, user.tier),
@@ -190,7 +191,7 @@ function profileResponse(userId: string): ProfileResponse {
     groupCode: null,
     boardSettings: boardSettingsOf(user.id),
     puzzleMixStrategy: mixStrategyOf(user.id),
-    categories: [],
+    categories: categoryRatingsOf(user.trainingRating),
     themes: [...EDITORIAL_THEMES],
     trackedThemeIds: trackedThemeIds(user.id),
     
@@ -272,7 +273,7 @@ export const authHandlers = [
     if (!user) {
       return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
     }
-    return HttpResponse.json(profileResponse(user.id));
+    return HttpResponse.json(buildProfileResponse(user.id));
   }),
 
   
@@ -294,7 +295,7 @@ export const authHandlers = [
     if (isMixStrategy(body.puzzleMixStrategy)) {
       setMixStrategy(user.id, body.puzzleMixStrategy);
     }
-    return HttpResponse.json(profileResponse(user.id));
+    return HttpResponse.json(buildProfileResponse(user.id));
   }),
 
   
@@ -310,6 +311,6 @@ export const authHandlers = [
       ? body.themeIds.filter((id): id is string => typeof id === 'string')
       : [];
     setTrackedThemes(user.id, themeIds);
-    return HttpResponse.json(profileResponse(user.id));
+    return HttpResponse.json(buildProfileResponse(user.id));
   }),
 ];

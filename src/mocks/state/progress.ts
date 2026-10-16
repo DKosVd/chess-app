@@ -5,6 +5,7 @@ import {
   type LearningQueueItem,
   type ProgressSnapshot,
 } from '@/api/progress';
+import { categoryRatingOf } from '@/mocks/data/category-ratings';
 import type { ReviewCounts } from '@/api/review';
 import type { SessionAttempt } from '@/api/session';
 
@@ -50,19 +51,10 @@ function seedHistory(endRating: number): DailyRatingChange[] {
 }
 
 
-const CATEGORY_OFFSETS: Record<string, number> = {
-  TACTICS: 60,
-  CALCULATION: -20,
-  STRATEGY: 10,
-  DEFENSE: -70,
-  ENDGAME: -140,
-};
-
-
 function seedCategories(endRating: number): CategoryRatingHistory[] {
   return PROGRESS_CATEGORIES.map((category) => ({
     category,
-    history: seedHistory(endRating + (CATEGORY_OFFSETS[category] ?? 0)),
+    history: seedHistory(categoryRatingOf(category, endRating)),
   }));
 }
 
