@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CategoryRating } from '@/api/profile';
 import {
   RADAR_COLORS,
+  RADAR_INSET,
   RADAR_MAX_AXES,
   RADAR_SIZE,
   categoryRadarAxes,
@@ -230,5 +231,36 @@ describe('Оси многогранника по типам задач', () => {
     
     expect(categoryRadarAxes(undefined, nameOf)).toEqual([]);
     expect(categoryRadarAxes([], nameOf)).toEqual([]);
+  });
+});
+
+describe('Подписи осей многогранника', () => {
+  it('подпись стоит у своего конца спицы, с просветом до линии', () => {
+    
+    const geometry = radarGeometry(axesOf(1500, 1520, 1540, 1560));
+    const center = RADAR_SIZE / 2;
+    const labels = geometry?.labels ?? [];
+
+    
+    expect(labels.map((label) => label.text)).toEqual(['ось 1', 'ось 2', 'ось 3', 'ось 4']);
+    
+    expect(labels[0]?.x).toBeCloseTo(center, 1);
+    expect(labels[0]?.y).toBeLessThan(center - (center - RADAR_INSET));
+    expect(labels[2]?.y).toBeGreaterThan(center + (center - RADAR_INSET));
+  });
+
+  it('выравнивание и сдвиг выбирает сторона оси', () => {
+    
+    const labels = radarGeometry(axesOf(1500, 1520, 1540, 1560))?.labels ?? [];
+
+    
+    
+    expect(labels.map((label) => label.anchor)).toEqual(['middle', 'start', 'middle', 'end']);
+    expect(labels.map((label) => label.dy)).toEqual([-4, 4, 12, 4]);
+  });
+
+  it('подписей столько же, сколько осей — и на трёх, и на пяти', () => {
+    expect(radarGeometry(axesOf(1500, 1520, 1540))?.labels).toHaveLength(3);
+    expect(radarGeometry(axesOf(1500, 1520, 1540, 1560, 1580))?.labels).toHaveLength(5);
   });
 });

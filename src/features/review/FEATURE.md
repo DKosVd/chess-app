@@ -349,7 +349,7 @@ query: `?session=…`). Раньше и то, и другое жило фаза�
 | Список не ставит карточку в карточку: панель над сеткой — не панель (`nestedCards`) | integration | `review-cards.integration.test.tsx` |
 | Итоги пересмотра не ставят карточку в карточку: строки — блоки внутри карточки итога (`nestedCards`) | integration | `review-flow.integration.test.tsx` |
 | Выбранный фильтр помечен `aria-pressed` | integration | `review-cards.integration.test.tsx` |
-| Обновление списка объявлено словом, а не приглушением карточек (иначе текст уходит ниже AA) | integration | `review-cards.integration.test.tsx` |
+| Обновление списка — лоадер с подложкой поверх карточек (прошлые карточки на месте, слова — только скринридеру) | integration | `review-cards.integration.test.tsx` |
 | Drill-строка лога ведёт в повтор карточки и без избранного | integration | `review-flow.integration.test.tsx` |
 | Избранное переключается в списке и после решения | integration | `review-flow.integration.test.tsx` |
 | Задача: верное решение → запись ушла сама, статус и счётчик обновились | integration | `review-flow.integration.test.tsx` |

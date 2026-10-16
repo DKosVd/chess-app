@@ -11,6 +11,9 @@ export const RADAR_SIZE = 240;
 
 export const RADAR_INSET = 14;
 
+
+export const RADAR_LABEL_GAP = 12;
+
 export const RADAR_MIN_SPAN = 80;
 
 
@@ -58,6 +61,18 @@ export interface RadarSpoke {
   color: string;
 }
 
+
+export interface RadarLabel {
+  
+  x: number;
+  y: number;
+  
+  anchor: 'start' | 'middle' | 'end';
+  
+  dy: number;
+  text: string;
+}
+
 export interface RadarGeometry {
   vertices: RadarVertex[];
   
@@ -66,6 +81,8 @@ export interface RadarGeometry {
   rings: string[];
   
   spokes: RadarSpoke[];
+  
+  labels: RadarLabel[];
   
   lo: number;
   hi: number;
@@ -77,8 +94,12 @@ function round(value: number): number {
 }
 
 
+function angleAt(index: number, count: number): number {
+  return (Math.PI * 2 * index) / count - Math.PI / 2;
+}
+
 function pointAt(index: number, count: number, radius: number, center: number) {
-  const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
+  const angle = angleAt(index, count);
   return {
     x: round(center + radius * Math.cos(angle)),
     y: round(center + radius * Math.sin(angle)),
@@ -113,6 +134,19 @@ export function radarGeometry(
     return { ...pointAt(index, axes.length, value, center), axis };
   });
 
+  
+  const labels: RadarLabel[] = axes.map((axis, index) => {
+    const angle = angleAt(index, axes.length);
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    return {
+      ...pointAt(index, axes.length, radius + RADAR_LABEL_GAP, center),
+      anchor: Math.abs(cos) < 0.5 ? 'middle' : cos > 0 ? 'start' : 'end',
+      dy: sin < -0.5 ? -4 : sin > 0.5 ? 12 : 4,
+      text: axis.label,
+    };
+  });
+
   return {
     vertices,
     polygon: vertices.map((vertex) => `${vertex.x},${vertex.y}`).join(' '),
@@ -124,6 +158,7 @@ export function radarGeometry(
       ...pointAt(index, axes.length, radius, center),
       color: axis.color,
     })),
+    labels,
     lo,
     hi,
   };

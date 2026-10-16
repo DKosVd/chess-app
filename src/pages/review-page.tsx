@@ -2,7 +2,7 @@ import { Link, useLocation } from 'wouter';
 import { memo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
-import { LoadingArea } from '@/components/ui/loader';
+import { LoadingArea, Loader } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
 import { Select } from '@/components/ui/select';
 import { AreaLoader } from '@/components/ui/loader';
@@ -219,12 +219,7 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
         )
       ) : (
         
-        <>
-          {panel.isFetching ? (
-            <p role="status" className="text-[13px] text-ink-2">
-              {STR.review.updating}
-            </p>
-          ) : null}
+        <div className="relative">
           <ul
             data-review-grid
             aria-busy={panel.isFetching}
@@ -239,7 +234,15 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
               />
             ))}
           </ul>
-        </>
+          
+          {panel.isFetching ? (
+            <div className="absolute inset-0 z-10 rounded-md bg-bg/70 backdrop-blur-[2px]">
+              <div className="sticky top-[45vh] flex justify-center">
+                <Loader label={STR.review.updating} />
+              </div>
+            </div>
+          ) : null}
+        </div>
       )}
 
       

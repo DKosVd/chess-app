@@ -143,15 +143,17 @@ describe('Ревью: карточка позиции', () => {
     await waitFor(() => expect(document.querySelector('[data-review-grid]')).not.toBeNull());
 
     
-    const filters = document.querySelector('[data-review-filters]')!;
-    const grid = document.querySelector('[data-review-grid]')!;
+    
+    
+    const filters = document.querySelector<HTMLElement>('[data-review-filters]')!;
+    const grid = document.querySelector<HTMLElement>('[data-review-grid]')!;
     const parent = filters.parentElement!;
-    expect(parent).toBe(grid.parentElement);
+    expect(parent).toContainElement(grid);
     expect(parent.className).not.toContain('overflow-hidden');
     expect(filters.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('об обновлении говорит словами, а не приглушением карточек', async () => {
+  it('об обновлении говорит лоадером поверх списка, а не подписью строкой', async () => {
     
     await renderApp(ROUTES.review);
     await waitForCards();
@@ -173,7 +175,13 @@ describe('Ревью: карточка позиции', () => {
     await userEvent.click(screen.getByRole('button', { name: STR.review.filters.READY }));
 
     
-    expect(await screen.findByText(STR.review.updating)).toBeInTheDocument();
+    
+    
+    
+    const overlay = await waitFor(() =>
+      within(document.querySelector('[data-review-grid]')!.parentElement!).getByRole('status'),
+    );
+    expect(overlay).toHaveTextContent(STR.review.updating);
     expect(document.querySelector('[data-review-grid]')).toHaveAttribute('aria-busy', 'true');
     expect(reviewTaskCards().length).toBeGreaterThan(0);
   });

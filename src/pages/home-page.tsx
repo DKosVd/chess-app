@@ -356,7 +356,8 @@ function CategoryRadar() {
     <div className="flex flex-col gap-4">
       
       <p className="text-sm text-ink-2">{STR.home.radarLead}</p>
-      <RadarChart geometry={geometry} ariaLabel={STR.home.radarAria} />
+      
+      <RadarChart geometry={geometry} ariaLabel={STR.home.radarAria} labels />
       <ul className="flex flex-col gap-1.5 text-sm">
         {axes.map((axis) => (
           
@@ -366,6 +367,20 @@ function CategoryRadar() {
         ))}
       </ul>
     </div>
+  );
+}
+
+
+function CategoryRadarCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{STR.home.radarTitle}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <CategoryRadar />
+      </CardContent>
+    </Card>
   );
 }
 
@@ -415,12 +430,6 @@ function ProgressCard({
               size="lg"
               tone={progress.data.streak > 0 ? 'live' : 'muted'}
             />
-            <div className="flex flex-col gap-3 border-t border-border pt-6">
-              <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
-                {STR.home.radarTitle}
-              </h3>
-              <CategoryRadar />
-            </div>
             <div className="border-t border-border pt-6">
               <WeekFigures userId={userId} labels={STR.home.weekLabels} />
             </div>
@@ -485,6 +494,7 @@ export function HomePage() {
         
         <div className="flex min-w-0 flex-col gap-6">
           <UpgradeCta layout="card" />
+          <CategoryRadarCard />
           <ProgressCard progress={progress} userId={user?.id} />
         </div>
       </div>

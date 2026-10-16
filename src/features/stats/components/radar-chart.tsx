@@ -6,21 +6,32 @@ import {
 } from '@/features/stats/utils/radar-geometry';
 
 
+const RADAR_LABEL_PAD_X = 64;
+const RADAR_LABEL_PAD_Y = 18;
+
+
 export function RadarChart({
   geometry,
   ariaLabel,
+  labels = false,
   className,
 }: {
   geometry: RadarGeometry;
   
   ariaLabel: string;
+  
+  labels?: boolean;
   className?: string;
 }) {
   const center = RADAR_SIZE / 2;
+  
+  const viewBox = labels
+    ? `${-RADAR_LABEL_PAD_X} ${-RADAR_LABEL_PAD_Y} ${RADAR_SIZE + RADAR_LABEL_PAD_X * 2} ${RADAR_SIZE + RADAR_LABEL_PAD_Y * 2}`
+    : `0 0 ${RADAR_SIZE} ${RADAR_SIZE}`;
 
   return (
     <svg
-      viewBox={`0 0 ${RADAR_SIZE} ${RADAR_SIZE}`}
+      viewBox={viewBox}
       role="img"
       aria-label={ariaLabel}
       className={cn('mx-auto h-auto w-full max-w-[300px]', className)}
@@ -67,6 +78,24 @@ export function RadarChart({
           strokeWidth={1.6}
         />
       ))}
+
+      
+      {labels
+        ? geometry.labels.map((label) => (
+            <text
+              key={label.text}
+              x={label.x}
+              y={label.y}
+              dy={label.dy}
+              textAnchor={label.anchor}
+              fontSize={13}
+              fill="currentColor"
+              className="text-ink-2"
+            >
+              {label.text}
+            </text>
+          ))
+        : null}
     </svg>
   );
 }

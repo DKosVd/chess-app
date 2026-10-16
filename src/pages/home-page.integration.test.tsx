@@ -40,6 +40,15 @@ async function progressCard(): Promise<HTMLElement> {
 }
 
 
+async function radarCard(): Promise<HTMLElement> {
+  const card = (await screen.findByText(STR.home.radarTitle)).closest<HTMLElement>(
+    'div.rounded-lg',
+  );
+  if (!card) throw new Error('Карточка многогранника не найдена');
+  return card;
+}
+
+
 function weeklyWith(over: Partial<WeeklyReview> = {}): WeeklyReview {
   return {
     weekStart: '2026-09-14',
@@ -426,20 +435,25 @@ describe('Главная: игры тренинг-рума', () => {
 });
 
 describe('Главная: неделя в карточке прогресса', () => {
-  it('объединяет неделю с прогрессом: одна карточка, отдельной нет', async () => {
+  it('объединяет неделю с прогрессом, а фигуру выносит своей карточкой выше', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     const card = await progressCard();
+    const radar = await radarCard();
 
     
-    
     expect(await within(card).findByText(STR.home.labels.days)).toBeInTheDocument();
-    expect(await within(card).findByText(STR.home.radarTitle)).toBeInTheDocument();
     expect(await within(card).findByText(STR.home.weekLabels.days)).toBeInTheDocument();
+    expect(within(card).queryByRole('img', { name: STR.home.radarAria })).toBeNull();
     expect(screen.getByRole('link', { name: STR.weekly.toStats })).toHaveAttribute(
       'href',
       ROUTES.stats,
     );
+
+    
+    
+    expect(radar).not.toBe(card);
+    expect(radar.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('считает доли попыток: решённые и самостоятельные', async () => {
@@ -536,13 +550,18 @@ describe('Главная: многогранник по типам задач', 
 
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    const card = await progressCard();
+    const card = await radarCard();
 
     
     
-    expect(await within(card).findByRole('img', { name: STR.home.radarAria })).toBeInTheDocument();
-    expect(within(card).getByText(STR.session.categoryLabels.TACTICS)).toBeInTheDocument();
+    const shape = await within(card).findByRole('img', { name: STR.home.radarAria });
+    expect(within(card).getAllByText(STR.session.categoryLabels.TACTICS)).toHaveLength(2);
     expect(within(card).getByText('1560')).toBeInTheDocument();
+
+    
+    
+    
+    expect(shape.querySelectorAll('text')).toHaveLength(3);
     
     
     expect(within(card).getByText(STR.home.radarLead)).toBeInTheDocument();
@@ -560,7 +579,7 @@ describe('Главная: многогранник по типам задач', 
 
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    const card = await progressCard();
+    const card = await radarCard();
 
     
     expect(await within(card).findByText(STR.home.radarEmpty)).toBeInTheDocument();
