@@ -87,6 +87,8 @@ function ReviewProgressBody() {
       onRevealSolved={run.onRevealSolved}
       
       freeHints={1}
+      
+      warnAlternatives
       send={{
         status: run.sending ? 'sending' : run.sendError ? 'failed' : 'idle',
         sending: STR.review.sending,

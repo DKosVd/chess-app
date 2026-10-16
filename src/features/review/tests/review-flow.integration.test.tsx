@@ -34,6 +34,12 @@ function solveFirstPosition() {
 }
 
 
+function solveAlternative() {
+  clickSquare('f7');
+  clickSquare('f8');
+}
+
+
 function captureAttempt(failFirst = false): { current: SessionAttempt[] } {
   const captured = { current: [] as SessionAttempt[] };
   let failing = failFirst;
@@ -238,6 +244,39 @@ describe('Ревью: задача пересмотра', () => {
     await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));
     
     expect(attempts.current).toHaveLength(1);
+  });
+
+  it('альтернативу не зачитывают: «неплохой ход, но есть лучше» и откат, как в задачах дня', async () => {
+    
+    await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
+    await screen.findByRole('button', { name: STR.session.hintMove });
+
+    
+    solveAlternative();
+
+    
+    
+    
+    expect(await screen.findByText(STR.session.alternativeText)).toBeInTheDocument();
+    expect(screen.queryByText(STR.session.solvedText)).not.toBeInTheDocument();
+
+    
+    
+    const fenNow = () => document.querySelector('[data-board] p')?.textContent ?? '';
+    await waitFor(() => expect(fenNow()).toContain('7k/5Q2/6K1'));
+    await waitFor(
+      () => expect(screen.queryByText(STR.session.alternativeText)).not.toBeInTheDocument(),
+      { timeout: 3000 },
+    );
+    
+    
+    await waitFor(
+      () => {
+        solveFirstPosition();
+        expect(screen.queryByText(STR.session.solvedText)).not.toBeNull();
+      },
+      { timeout: 4000 },
+    );
   });
 
   it('задача из журнала зачитывается рамкой прогона: сессия REVIEW и complete с попыткой', async () => {

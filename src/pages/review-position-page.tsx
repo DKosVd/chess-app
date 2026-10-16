@@ -82,6 +82,8 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
       
       freeHints={1}
       
+      warnAlternatives
+      
       onRevealSolved={(closed) => attempt.submit(closed)}
       
       allowSkip={false}

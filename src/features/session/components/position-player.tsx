@@ -632,6 +632,7 @@ function PositionBoard({
   submitOnSolve,
   freeHints,
   send,
+  warnAlternatives = false,
   moves = 'list',
   wholeLineWhenSolved = false,
   mediaRefresh,
@@ -662,6 +663,8 @@ function PositionBoard({
   
   send?: BoardSendState;
   
+  warnAlternatives?: boolean;
+  
   moves?: 'list' | 'nav';
   
   wholeLineWhenSolved?: boolean;
@@ -682,6 +685,7 @@ function PositionBoard({
       submitOnSolve={submitOnSolve}
       freeHints={freeHints}
       send={send}
+      warnAlternatives={warnAlternatives}
       moves={moves}
       wholeLineWhenSolved={wholeLineWhenSolved}
       mediaRefresh={mediaRefresh}
@@ -728,6 +732,7 @@ export function PositionPlayer({
   submitOnSolve,
   freeHints,
   send,
+  warnAlternatives = false,
   moves = 'list',
   wholeLineWhenSolved = false,
 }: {
@@ -755,6 +760,8 @@ export function PositionPlayer({
   freeHints?: number;
   
   send?: BoardSendState;
+  
+  warnAlternatives?: boolean;
   
   moves?: 'list' | 'nav';
   
@@ -796,6 +803,7 @@ export function PositionPlayer({
       submitOnSolve={submitOnSolve}
       freeHints={freeHints}
       send={send}
+      warnAlternatives={warnAlternatives}
       moves={moves}
       wholeLineWhenSolved={wholeLineWhenSolved}
       mediaRefresh={() => void refetch()}

@@ -132,11 +132,8 @@ export function usePositionSolve(
 
   
   const closedAttempt = useCallback(
-    (): SolvedAttempt => ({
-      ...solver.snapshot(),
-      result: hintsExhausted ? 'FAILED' : 'SKIPPED',
-    }),
-    [hintsExhausted, solver.snapshot],
+    (): SolvedAttempt => ({ ...solver.snapshot(), result: 'FAILED' }),
+    [solver.snapshot],
   );
 
   

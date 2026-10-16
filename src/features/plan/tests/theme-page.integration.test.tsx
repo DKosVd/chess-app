@@ -360,7 +360,7 @@ describe('Тема дня: прогон нерешённых', () => {
     expect(document.querySelector('[data-play-panel] [data-move-list]')).not.toBeNull();
   });
 
-  it('показ решения сам записывает задачу: `SKIPPED` уходит без «Дальше»', async () => {
+  it('показ решения сам записывает задачу: `FAILED` уходит без «Дальше»', async () => {
     
     const attempts = captureAttempt();
     const user = userEvent.setup();
@@ -374,8 +374,10 @@ describe('Тема дня: прогон нерешённых', () => {
 
     
     
+    
+    
     await waitFor(() => expect(attempts.current).toHaveLength(1));
-    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'SKIPPED' });
+    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'FAILED' });
   });
 
   it('«Начать» идёт по задачам подряд: попытка уходит, статус обновляется', async () => {
@@ -561,8 +563,10 @@ describe('Тема дня: прогон нерешённых', () => {
     expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
 
     
+    
+    
     await waitFor(() => expect(attempts.current).toHaveLength(1));
-    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'SKIPPED' });
+    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'FAILED' });
 
     await user.click(screen.getByRole('button', { name: STR.session.next }));
 

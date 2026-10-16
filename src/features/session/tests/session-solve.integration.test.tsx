@@ -407,7 +407,7 @@ describe('Сессия: решение позиций', () => {
     expect(attempts.current).toHaveLength(0);
   });
 
-  it('«Показать решение»: линия видна, запись уходит пропуском, доска закрыта', async () => {
+  it('«Показать решение»: линия видна, запись уходит провалом, доска закрыта', async () => {
     
     const attempts = captureAttempts();
     const user = await startSession();
@@ -424,11 +424,13 @@ describe('Сессия: решение позиций', () => {
     clickSquare('f7');
 
     
+    
+    
     expect(screen.queryByText(SOLVED)).not.toBeInTheDocument();
     await waitFor(() => expect(attempts.current).toHaveLength(1));
     expect(attempts.current[0]).toMatchObject({
       positionId: DEMO_POSITION_IDS[0],
-      result: 'SKIPPED',
+      result: 'FAILED',
     });
 
     

@@ -82,6 +82,46 @@ describe('Сессия: решение по дереву', () => {
     vi.useRealTimers();
   });
 
+  it('политика задач дня: альтернатива — «неплохой ход, но есть лучше», а не решение', () => {
+    
+    vi.useFakeTimers();
+    const { result, onFinish } = solverOf(TWO_STEP, { warnAlternatives: true });
+
+    
+    act(() => {
+      result.current.makeMove('d2', 'd4');
+    });
+
+    
+    expect(result.current.feedback).toBe('alternative');
+    expect(onFinish).not.toHaveBeenCalled();
+
+    
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    
+    expect(result.current.fen).toBe(START_FEN);
+    expect(result.current.moveHistory).toHaveLength(0);
+    vi.useRealTimers();
+  });
+
+  it('политика задач дня: подсказка «фигура» показывает только основную линию', () => {
+    
+    const { result } = solverOf(TWO_STEP, { warnAlternatives: true });
+
+    
+    act(() => {
+      result.current.hintPiece();
+    });
+
+    
+    
+    
+    expect(result.current.pieceHint).toEqual(['e2']);
+  });
+
   it('ответ соперника приходит после хода игрока, а не тем же кадром', () => {
     
     
