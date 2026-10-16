@@ -81,6 +81,24 @@ export const COURSE_CARD_TITLE_LINE = 'text-[15px] leading-tight';
 export const COURSE_CARD_TEXT_LINE = 'text-[13px] leading-snug';
 
 
+
+export const CARD_COVER_SIDE =
+  'aspect-auto h-full w-24 shrink-0 rounded-none border-y-0 border-l-0 sm:w-32 lg:w-36';
+
+
+export const CARD_GRID = 'grid gap-4 lg:grid-cols-2';
+
+
+export const COURSE_DESCRIPTION_BOX = 'line-clamp-4';
+
+
+export const COURSE_DESCRIPTION_TOGGLE_CHARS = 280;
+
+
+export function descriptionNeedsToggle(text: string): boolean {
+  return text.length > COURSE_DESCRIPTION_TOGGLE_CHARS;
+}
+
 export const COURSE_CARD_TITLE_BOX = `${COURSE_CARD_TITLE_LINE} line-clamp-2 min-h-[2.5em]`;
 
 export const COURSE_CARD_TEXT_BOX = `${COURSE_CARD_TEXT_LINE} line-clamp-2 min-h-[2.75em]`;

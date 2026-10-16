@@ -3,6 +3,7 @@ import { ROUTES } from '@/routes';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import {
   CATALOG_TABS,
+  COURSE_DESCRIPTION_TOGGLE_CHARS,
   catalogTabHref,
   chapterOfCourse,
   courseChapterHref,
@@ -10,6 +11,7 @@ import {
   courseLineHref,
   courseReviewHref,
   courseReviewLineFromSearch,
+  descriptionNeedsToggle,
   gameHref,
   ideaHref,
   isCatalogId,
@@ -146,6 +148,17 @@ describe('Каталог: адрес повторения курса', () => {
     expect(courseReviewLineFromSearch('')).toBeNull();
     
     expect(courseReviewLineFromSearch('?tab=courses')).toBeNull();
+  });
+});
+
+describe('Каталог: раскрытие описания курса', () => {
+  it('кнопка раскрытия нужна только длинному описанию', () => {
+    
+    expect(descriptionNeedsToggle('Коротко.')).toBe(false);
+    
+    
+    expect(descriptionNeedsToggle('а'.repeat(COURSE_DESCRIPTION_TOGGLE_CHARS))).toBe(false);
+    expect(descriptionNeedsToggle('а'.repeat(COURSE_DESCRIPTION_TOGGLE_CHARS + 1))).toBe(true);
   });
 });
 

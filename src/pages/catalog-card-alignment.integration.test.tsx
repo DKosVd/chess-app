@@ -5,6 +5,7 @@ import type { CourseCardPage } from '@/api/catalog';
 import { CATALOG_COURSE_CARDS } from '@/mocks/data/catalog';
 import { ROUTES } from '@/routes';
 import {
+  CARD_COVER_SIDE,
   COURSE_CARD_TEXT_BOX,
   COURSE_CARD_TEXT_LINE,
   COURSE_CARD_TITLE_BOX,
@@ -50,7 +51,7 @@ function byClass(fragment: string): HTMLElement[] {
 }
 
 describe('Каталог: ряд карточек', () => {
-  it('карточки идут вдвое плотнее: в ряд входит вдвое больше', async () => {
+  it('карточка горизонтальная и занимает половину ряда', async () => {
     
     stubCards();
 
@@ -63,11 +64,24 @@ describe('Каталог: ряд карточек', () => {
     
     
     const grid = screen.getByText(shortCard.title).closest('ul');
-    expect(grid?.className).toContain('lg:grid-cols-4');
-    expect(grid?.className).toContain('xl:grid-cols-6');
-    expect(grid?.className).toContain('gap-3');
-    const headers = byClass('px-3') ?? [];
-    expect(headers.length).toBeGreaterThan(0);
+    expect(grid?.className).toContain('lg:grid-cols-2');
+    expect(grid?.className).toContain('gap-4');
+    expect(grid?.className).not.toContain('xl:grid-cols-6');
+
+    
+    
+    const cover = screen
+      .getByText(shortCard.title)
+      .closest('div[class*="rounded-lg"]')
+      ?.querySelector<HTMLElement>('[data-cover]');
+    expect(cover).not.toBeNull();
+    expect(cover?.className).toContain('aspect-auto');
+    expect(cover?.className).toContain('shrink-0');
+    expect(cover?.className).toContain(CARD_COVER_SIDE);
+
+    
+    const card = cover?.closest('div[class*="rounded-lg"]');
+    expect(card?.className).toContain('flex-row');
   });
 
   it('под заголовок и пояснение зарезервированы строки — у короткого и у длинного текста', async () => {

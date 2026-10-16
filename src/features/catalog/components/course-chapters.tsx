@@ -5,6 +5,8 @@ import { SectionHead } from '@/components/ui/section-head';
 import type { CourseChapter } from '@/api/catalog';
 import { CoverImage } from './cover-image';
 import {
+  CARD_COVER_SIDE,
+  CARD_GRID,
   chapterLinesLabel,
   COURSE_CARD_TEXT_BOX,
   COURSE_CARD_TITLE_BOX,
@@ -23,27 +25,29 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
         aria-label={`${STR.course.openChapter}: ${chapter.title}`}
         className="block h-full rounded-lg"
       >
-        <Card className="flex h-full flex-col overflow-hidden transition-colors hover:border-border-strong">
-          <CoverImage owner={chapter} reserve className="rounded-none border-x-0 border-t-0" />
-          <CardHeader className="px-3 pt-3 pb-2">
-            
-            <CardTitle as="h3" className={COURSE_CARD_TITLE_BOX}>
-              {chapter.title}
-            </CardTitle>
-            {chapter.description ? (
-              <CardDescription className={COURSE_CARD_TEXT_BOX}>
-                {chapter.description}
-              </CardDescription>
-            ) : null}
-          </CardHeader>
-          <CardContent className="mt-auto flex items-center justify-between gap-2 px-3 py-2.5">
-            <span className="text-[13px] text-ink-3">{chapterLinesLabel(chapter)}</span>
-            
-            <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text">
-              {STR.course.openChapter}
-              <ChevronRight aria-hidden="true" className="size-4" />
-            </span>
-          </CardContent>
+        <Card className="flex h-full flex-row overflow-hidden transition-colors hover:border-border-strong">
+          <CoverImage owner={chapter} reserve className={CARD_COVER_SIDE} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <CardHeader className="px-3 pt-3 pb-2">
+              
+              <CardTitle as="h3" className={COURSE_CARD_TITLE_BOX}>
+                {chapter.title}
+              </CardTitle>
+              {chapter.description ? (
+                <CardDescription className={COURSE_CARD_TEXT_BOX}>
+                  {chapter.description}
+                </CardDescription>
+              ) : null}
+            </CardHeader>
+            <CardContent className="mt-auto flex items-center justify-between gap-2 px-3 py-2.5">
+              <span className="text-[13px] text-ink-3">{chapterLinesLabel(chapter)}</span>
+              
+              <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text">
+                {STR.course.openChapter}
+                <ChevronRight aria-hidden="true" className="size-4" />
+              </span>
+            </CardContent>
+          </div>
         </Card>
       </Link>
     </li>
@@ -65,7 +69,7 @@ export function CourseChapters({
   return (
     <section className="flex flex-col gap-3">
       <SectionHead title={STR.course.chaptersLabel} />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className={CARD_GRID}>
         {chapters.map((chapter) => (
           <CourseChapterCard key={chapter.id} courseId={courseId} chapter={chapter} />
         ))}

@@ -1,11 +1,13 @@
 import { Link, useRoute } from 'wouter';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Meter } from '@/components/ui/meter';
 import { LoadingArea } from '@/components/ui/loader';
 import type { CoursePage } from '@/api/catalog';
 import { CoverImage } from '@/features/catalog/components/cover-image';
 import { CourseChapters } from '@/features/catalog/components/course-chapters';
+import { COURSE_DESCRIPTION_BOX, descriptionNeedsToggle } from '@/features/catalog/constants';
+import { useExpandedText } from '@/features/catalog/hooks/use-expanded-text';
 import {
   CourseLoadError,
   CourseNotFound,
@@ -94,6 +96,39 @@ function CourseProgressBar({ trained, total }: { trained: number; total: number 
 }
 
 
+function CourseDescription({ text }: { text: string }) {
+  const { expanded, toggle } = useExpandedText();
+  const long = descriptionNeedsToggle(text);
+
+  return (
+    <div className="flex max-w-[68ch] flex-col items-start gap-1.5">
+      <p
+        id={DESCRIPTION_ID}
+        className={cn('text-sm text-ink-2', !expanded && long && COURSE_DESCRIPTION_BOX)}
+      >
+        {text}
+      </p>
+      
+      {long ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-expanded={expanded}
+          aria-controls={DESCRIPTION_ID}
+          onClick={toggle}
+        >
+          {expanded ? STR.course.descriptionCollapse : STR.course.descriptionReadMore}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+
+const DESCRIPTION_ID = 'course-description';
+
+
 function CourseHero({ course }: { course: CoursePage }) {
   return (
     <div className="flex max-w-4xl flex-col gap-3">
@@ -102,7 +137,7 @@ function CourseHero({ course }: { course: CoursePage }) {
         <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {course.title}
         </h1>
-        <p className="max-w-[68ch] text-sm text-ink-2">{course.description}</p>
+        <CourseDescription text={course.description} />
       </div>
       <CourseMeta course={course} />
       <CourseProgressBar trained={course.progress.learned} total={course.progress.total} />
@@ -115,19 +150,31 @@ function CourseReviewLink({ course }: { course: CoursePage }) {
   const due = course.dueCount ?? 0;
 
   return (
-    <div className="flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
+    <div
+      
+      
+      
+      
+      className={cn(
+        'flex max-w-4xl flex-wrap items-center justify-between gap-3',
+        'rounded-md border border-accent-edge bg-accent-soft px-3 py-2.5',
+      )}
+    >
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm font-medium text-ink">{STR.courseReview.title}</span>
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-ink">{STR.courseReview.title}</span>
+          
+          {due > 0 ? (
+            <Badge variant="neutral" size="sm">
+              {due} {STR.courseReview.dueBadge}
+            </Badge>
+          ) : null}
+        </span>
         <span className="text-[13px] text-ink-2">
-          {due > 0
-            ? `${due} ${STR.courseReview.queueTitle.toLowerCase()}`
-            : STR.courseReview.nothingDue}
+          {due > 0 ? STR.courseReview.dueHint : STR.courseReview.nothingDue}
         </span>
       </span>
-      <Link
-        href={courseReviewHref(course.id)}
-        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-      >
+      <Link href={courseReviewHref(course.id)} className={cn(buttonVariants({ size: 'sm' }))}>
         {due > 0 ? STR.courseReview.repeat : STR.courseReview.open}
       </Link>
     </div>
@@ -174,25 +221,24 @@ function CourseBody() {
   if (gated) return <CoursePremiumGate />;
 
   return (
-    <article className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <article className="flex flex-col gap-5">
+      <CourseBackLink />
+      <CourseHero course={course} />
       
-      <div className="flex flex-col gap-5">
-        <CourseBackLink />
-        <CourseHero course={course} />
-        
-        <CourseReviewLink course={course} />
-        
-        <VideoBlock
-          source={videoSourceOf(course)}
-          title={STR.video.titles.course}
-          defaultOpen={false}
-          onRefresh={() => void refetch()}
-        />
+      <CourseReviewLink course={course} />
+      
+      <VideoBlock
+        source={videoSourceOf(course)}
+        title={STR.video.titles.course}
+        defaultOpen={false}
+        onRefresh={() => void refetch()}
+      />
+      
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <CourseChapters courseId={course.id} chapters={course.chapters} />
+        
+        <CourseSettingsAside courseId={course.id} allowed />
       </div>
-
-      
-      <CourseSettingsAside courseId={course.id} allowed />
     </article>
   );
 }

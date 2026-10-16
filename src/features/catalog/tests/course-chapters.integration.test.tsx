@@ -1,10 +1,18 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
+import { server } from '@/test/setup-tests';
 import { renderApp } from '@/test/render-app';
 import { videoSrcs } from '@/test/video';
 import { STR } from '@/ui/strings';
-import { courseChapterHref, courseHref, courseLineHref } from '@/features/catalog/constants';
+import {
+  CARD_COVER_SIDE,
+  COURSE_DESCRIPTION_BOX,
+  courseChapterHref,
+  courseHref,
+  courseLineHref,
+} from '@/features/catalog/constants';
 
 
 
@@ -29,7 +37,7 @@ function menu(): ReturnType<typeof within> {
   return within(node as HTMLElement);
 }
 describe('Страница курса: главы карточками', () => {
-  it('карточки глав идут вдвое плотнее: в ряд входит вдвое больше', async () => {
+  it('карточки глав горизонтальные: обложка слева, текст справа, по две в ряд', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
     await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
@@ -37,15 +45,101 @@ describe('Страница курса: главы карточками', () => {
     
     
     
-    
     const grid = chapterLink(firstChapter.title).closest('ul');
-    expect(grid?.className).toContain('lg:grid-cols-3');
-    expect(grid?.className).toContain('xl:grid-cols-4');
-    expect(grid?.className).toContain('gap-3');
-    const body = [...chapterLink(firstChapter.title).querySelectorAll('div')].map(
-      (node) => node.className,
+    expect(grid?.className).toContain('lg:grid-cols-2');
+    expect(grid?.className).toContain('gap-4');
+
+    
+    const card = chapterLink(firstChapter.title).querySelector<HTMLElement>(
+      'div[class*="flex-row"]',
     );
-    expect(body.some((name) => name.includes('px-3 pt-3'))).toBe(true);
+    expect(card).not.toBeNull();
+    const cover = card?.querySelector<HTMLElement>('[data-cover]');
+    expect(cover?.className).toContain(CARD_COVER_SIDE);
+    expect(cover?.className).toContain('shrink-0');
+  });
+
+  it('настройки повторения стоят на уровне карточек глав, а не шапки курса', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    const chapters = await screen.findByRole('heading', {
+      name: STR.course.chaptersLabel,
+      level: 2,
+    });
+
+    
+    
+    
+    const aside = document.querySelector('[data-course-aside]');
+    const row = chapters.closest('section')?.parentElement;
+    expect(aside).not.toBeNull();
+    expect(row).not.toBeNull();
+    expect(row).toContainElement(aside as HTMLElement);
+    expect(row?.className).toContain('lg:grid-cols-[minmax(0,1fr)_20rem]');
+
+    
+    
+    const sections = [...(row?.children ?? [])];
+    expect(sections.indexOf(chapters.closest('section') as Element)).toBeLessThan(
+      sections.indexOf(aside as Element),
+    );
+  });
+
+  it('повторение курса — акцентная карточка, а счётчик к повторению — плашкой', async () => {
+    
+    const withProgress = COURSE_PAGES.find((page) => page.progress.variations.length > 0);
+    if (!withProgress) throw new Error('В сиде нет курса с прогрессом линий');
+
+    
+    await renderApp(courseHref(withProgress.id), { as: 'lite' });
+
+    
+    
+    
+    const repeat = await screen.findByText(STR.courseReview.title);
+    const card = repeat.closest('div[class*="accent"]');
+    expect(card?.className).toContain('bg-accent-soft');
+    expect(card?.className).toContain('border-accent-edge');
+
+    
+    expect(within(card as HTMLElement).getByText(/^\d+ к повторению$/)).toBeInTheDocument();
+  });
+
+  it('длинное описание курса обрезано и раскрывается кнопкой', async () => {
+    
+    
+    const long =
+      'Курс про форсированные линии: как считать вилки, связки и открытые нападения до конца, ' +
+      'где искать промежуточный ход и почему выигрыш темпа важнее выигрыша материала, ' +
+      'как не съесть отравленную пешку и когда жертва на f7 сильнее спокойного развития. ' +
+      'Разберём типовые жертвы на f7, двойной удар конём, ловушки дебюта и защиту от них.';
+    server.use(
+      http.get('/api/v1/catalog/courses/:id', () =>
+        HttpResponse.json({ ...multiChapterCourse, description: long }),
+      ),
+    );
+
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    const more = await screen.findByRole('button', {
+      name: STR.course.descriptionReadMore,
+    });
+
+    
+    const text = screen.getByText(long);
+    expect(text.className).toContain(COURSE_DESCRIPTION_BOX);
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(more).toHaveAttribute('aria-controls', text.id);
+
+    
+    await fireEvent.click(more);
+
+    
+    expect(screen.getByText(long).className).not.toContain('line-clamp-4');
+    expect(screen.getByRole('button', { name: STR.course.descriptionCollapse })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
   });
 
   it('показывает главы карточками-ссылками и ни одной линии курса', async () => {
