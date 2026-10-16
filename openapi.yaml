@@ -3008,7 +3008,16 @@ components:
         id: { type: string, format: uuid }
         kind: { type: string, enum: [video, image] }
         title: { type: string }
-        url: { type: string, description: Presigned S3 GET; frontend fetches this itself }
+        url:
+          type: string
+          description: >
+            Presigned S3 GET (frontend fetches this itself) — или, для
+            `provider: kinescope`, ссылка на видео хостинга: лучше **прямая на
+            поток** (`https://kinescope.io/{id}/master.m3u8`), но страница
+            (`https://kinescope.io/{id}` и `.../embed/{id}`) тоже подойдёт —
+            клиент выведет поток из неё сам. Вставку (`iframe`) фронт не
+            использует: под `COEP: require-corp` кадр хостинга не грузится,
+            поток играется своим плеером (`src/features/video/video.md`).
         expiresAtEpochSeconds: { type: integer, format: int64, nullable: true }
         originalFilename: { type: string, nullable: true }
         contentType: { type: string, nullable: true }
@@ -3016,7 +3025,7 @@ components:
         durationSeconds: { type: integer, nullable: true }
         createdAt: { type: string, format: date-time, nullable: true }
         createdBy: { type: string, format: uuid, nullable: true }
-        provider: { type: string, description: "s3 or kinescope" }
+        provider: { type: string, description: "s3 or kinescope (ссылка в `url`)" }
     HostedVideoResponse:
       type: object
       required: [id, provider, remoteId, title, status]

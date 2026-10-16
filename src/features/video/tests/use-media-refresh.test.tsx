@@ -13,7 +13,14 @@ function source(
   url = 'https://cdn.example/v.mp4',
   id = MEDIA_ID,
 ) {
-  return { id, url, frame: 'video' as const, expiresAtEpochSeconds } satisfies VideoSource;
+  return {
+    id,
+    url,
+    frame: 'video' as const,
+    hls: false,
+    external: null,
+    expiresAtEpochSeconds,
+  } satisfies VideoSource;
 }
 
 
