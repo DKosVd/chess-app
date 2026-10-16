@@ -22,7 +22,7 @@ export interface PositionSolvePolicy {
   
   warnAlternatives?: boolean;
   
-  submitOnSolve?: boolean;
+  submitOnSolve?: 'immediate' | 'delayed';
   
   sourcePgn?: string;
 }
@@ -37,7 +37,7 @@ export function usePositionSolve(
     sourcePgn,
     engineAfter = true,
     mateWins = false,
-    submitOnSolve = false,
+    submitOnSolve,
     warnAlternatives = false,
   } = policy;
   const [pending, setPending] = useState<SolvedAttempt | null>(null);
@@ -78,6 +78,12 @@ export function usePositionSolve(
   
   useEffect(() => {
     if (!submitOnSolve || !pending || pending.result === 'SKIPPED') return;
+    
+    
+    if (submitOnSolve === 'immediate') {
+      fire(pending);
+      return;
+    }
     const timer = window.setTimeout(() => fire(pending), SOLVE_SUBMIT_MS);
     return () => window.clearTimeout(timer);
   }, [submitOnSolve, pending, fire]);

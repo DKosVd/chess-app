@@ -107,9 +107,10 @@ export function PositionBoardBody({
   allowSkip = true,
   enginePanel,
   warnAlternatives = false,
+  submitOnSolve,
   send,
   exit,
-  onRevealNext,
+  onNext,
   revealSkip,
   onRevealSolved,
   panelExtra,
@@ -133,11 +134,13 @@ export function PositionBoardBody({
   
   warnAlternatives?: boolean;
   
+  submitOnSolve?: 'immediate' | 'delayed';
+  
   send?: BoardSendState;
   
   exit: TaskExit;
   
-  onRevealNext?: () => void;
+  onNext?: () => void;
   
   revealSkip?: boolean;
   
@@ -170,13 +173,14 @@ export function PositionBoardBody({
       allowSkip={allowSkip}
       enginePanel={enginePanel}
       warnAlternatives={warnAlternatives}
+      submitOnSolve={submitOnSolve}
       
       wordsHint={positionMeta(position)}
       
       analyzePgn={position.pgn}
       send={send}
       exit={exit}
-      onRevealNext={onRevealNext}
+      onNext={onNext}
       revealSkip={revealSkip}
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
@@ -210,14 +214,14 @@ export function SolutionBoardBody({
   allowEngine = true,
   allowSkip = true,
   mateWins = false,
-  submitOnSolve = false,
+  submitOnSolve,
   warnAlternatives = false,
   wordsHint,
   analyzePgn,
   enginePanel,
   send,
   exit,
-  onRevealNext,
+  onNext,
   revealSkip = true,
   hintNotice,
   revealNotice,
@@ -238,7 +242,7 @@ export function SolutionBoardBody({
   
   mateWins?: boolean;
   
-  submitOnSolve?: boolean;
+  submitOnSolve?: 'immediate' | 'delayed';
   
   warnAlternatives?: boolean;
   
@@ -259,7 +263,7 @@ export function SolutionBoardBody({
   
   exit: TaskExit;
   
-  onRevealNext?: () => void;
+  onNext?: () => void;
   
   revealSkip?: boolean;
   
@@ -325,7 +329,7 @@ export function SolutionBoardBody({
   
   const notes = useMemo(() => (solved ? lineNotes(line) : undefined), [line, solved]);
   
-  const wholeLine = wholeLineWhenSolved && solved;
+  const wholeLine = wholeLineWhenSolved && (solved || revealed);
   const lineMoves = useMemo(
     () => (wholeLine ? mainlineMovesOf(line) : NO_MOVES),
     [wholeLine, line],
@@ -371,6 +375,9 @@ export function SolutionBoardBody({
   }, [revealed, onRevealSolved]);
 
   
+  const goNext = submitOnSolve && onNext ? onNext : advanceNow;
+
+  
   const frozen = history.viewing || revealed;
 
   return (
@@ -413,12 +420,13 @@ export function SolutionBoardBody({
         revealed ? (
           <SolutionRevealPanel
             viewer={viewer}
-            moves={moves}
+            
+            moves={wholeLineWhenSolved ? 'list' : moves}
             
             announce={!verdictInPanel}
             
             onSkip={revealSkip ? skip : undefined}
-            onNext={onRevealNext}
+            onNext={onNext}
             extra={panelExtra}
           />
         ) : (
@@ -456,7 +464,7 @@ export function SolutionBoardBody({
                       </Button>
                     </div>
                   )
-                ) : submitOnSolve ? null : (
+                ) : submitOnSolve && !onNext ? null : (
                   <>
                     {allowEngine && !enginePanel ? (
                       <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2 select-none">
@@ -474,10 +482,10 @@ export function SolutionBoardBody({
                         fen={line.fen}
                         status={analysisStatus}
                         evaluation={analysisEval}
-                        onNext={advanceNow}
+                        onNext={goNext}
                       />
                     ) : (
-                      <Button onClick={advanceNow}>
+                      <Button onClick={goNext}>
                         <ArrowRight aria-hidden="true" />
                         {STR.session.next}
                       </Button>
@@ -602,7 +610,7 @@ function PositionBoard({
   allowSkip = true,
   pageMeta,
   exit,
-  onRevealNext,
+  onNext,
   revealSkip,
   onRevealSolved,
   panelExtra,
@@ -620,7 +628,7 @@ function PositionBoard({
   
   exit: TaskExit;
   
-  onRevealNext?: () => void;
+  onNext?: () => void;
   
   revealSkip?: boolean;
   
@@ -637,7 +645,7 @@ function PositionBoard({
       allowEngine={allowEngine}
       allowSkip={allowSkip}
       exit={exit}
-      onRevealNext={onRevealNext}
+      onNext={onNext}
       revealSkip={revealSkip}
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
@@ -679,7 +687,7 @@ export function PositionPlayer({
   allowSkip = true,
   pageMeta,
   exit,
-  onRevealNext,
+  onNext,
   revealSkip,
 }: {
   positionId: string;
@@ -695,7 +703,7 @@ export function PositionPlayer({
   
   exit: TaskExit;
   
-  onRevealNext?: () => void;
+  onNext?: () => void;
   
   revealSkip?: boolean;
 }) {
@@ -729,7 +737,7 @@ export function PositionPlayer({
       allowSkip={allowSkip}
       pageMeta={pageMeta}
       exit={exit}
-      onRevealNext={onRevealNext}
+      onNext={onNext}
       revealSkip={revealSkip}
       mediaRefresh={() => void refetch()}
     />

@@ -472,7 +472,7 @@ function ReviewFlow() {
         
         
         revealSkip={false}
-        onRevealNext={flow.advance}
+        onNext={flow.advance}
         
         exit={{ label: STR.review.exit, onExit: flow.backHome }}
       />

@@ -18,6 +18,7 @@ export function ThemeRunner({
   sending,
   error,
   onAttempt,
+  onRevealSolved,
   onRetry,
   onExit,
   onAdvance,
@@ -29,6 +30,8 @@ export function ThemeRunner({
   sending: boolean;
   error: string | null;
   onAttempt: (attempt: SolvedAttempt) => void;
+  
+  onRevealSolved: () => void;
   onRetry: () => void;
   onExit: () => void;
   
@@ -39,7 +42,12 @@ export function ThemeRunner({
       key={position.id}
       position={position}
       onAttempt={onAttempt}
-      onRevealNext={onAdvance}
+      
+      submitOnSolve="immediate"
+      onRevealSolved={onRevealSolved}
+      
+      revealSkip={false}
+      onNext={onAdvance}
       
       enginePanel={({ fen, turn, onArrows }) => (
         <BoardEnginePanel fen={fen} turn={turn} onArrows={onArrows} />

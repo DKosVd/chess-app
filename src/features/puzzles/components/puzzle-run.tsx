@@ -285,7 +285,8 @@ export function PuzzleRun({
         
         mateWins
         
-        submitOnSolve
+        
+        submitOnSolve="delayed"
         
         hintNotice={STR.puzzles.hintNotice}
         

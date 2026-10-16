@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { dailyPlanApi } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
-import type { SolvedAttempt } from '@/features/session/utils/position-solver';
+import { shownSolutionAttempt, type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { dailyPlanKeys } from '@/features/plan/api/queries';
 import { STR } from '@/ui/strings';
 
@@ -38,6 +38,8 @@ export interface ThemeRun {
   start: (positions: Position[], fromPositionId?: string) => void;
   
   onAttempt: (attempt: SolvedAttempt) => void;
+  
+  onRevealSolved: () => void;
   retry: () => void;
   
   advance: () => void;
@@ -66,12 +68,15 @@ export function useThemeRun(): ThemeRun {
   const [error, setError] = useState<string | null>(null);
   const lastAttemptRef = useRef<SolvedAttempt | null>(null);
   
+  const lastAdvanceRef = useRef(false);
+  
   const inflightRef = useRef<string | null>(null);
 
   const start = useCallback((positions: Position[], fromPositionId?: string) => {
     const queue = themeQueue(positions, fromPositionId);
     if (queue.length === 0) return;
     lastAttemptRef.current = null;
+    lastAdvanceRef.current = false;
     inflightRef.current = null;
     setQueue(queue);
     setIndex(0);
@@ -80,11 +85,12 @@ export function useThemeRun(): ThemeRun {
   }, []);
 
   const submit = useCallback(
-    async (attempt: SolvedAttempt) => {
+    async (attempt: SolvedAttempt, advance: boolean) => {
       const position = queue?.[index];
       if (!position || inflightRef.current === position.id) return;
       inflightRef.current = position.id;
       lastAttemptRef.current = attempt;
+      lastAdvanceRef.current = advance;
       setSending(true);
       setError(null);
       try {
@@ -92,7 +98,11 @@ export function useThemeRun(): ThemeRun {
         if (userId) queryClient.setQueryData(dailyPlanKeys.detail(userId), plan);
         setResults((previous) => [...previous, { position, attempt }]);
         
-        setIndex((previous) => previous + 1);
+        
+        
+        
+        
+        if (advance) setIndex((previous) => previous + 1);
       } catch {
         
         inflightRef.current = null;
@@ -105,14 +115,19 @@ export function useThemeRun(): ThemeRun {
   );
 
   
-  const submitRef = useRef<(attempt: SolvedAttempt) => void>(() => {});
-  submitRef.current = (attempt) => void submit(attempt);
-  const onAttempt = useCallback((attempt: SolvedAttempt) => submitRef.current(attempt), []);
+  const submitRef = useRef<(attempt: SolvedAttempt, advance: boolean) => void>(() => {});
+  submitRef.current = (attempt, advance) => void submit(attempt, advance);
+  const onAttempt = useCallback(
+    (attempt: SolvedAttempt) => submitRef.current(attempt, attempt.result === 'SKIPPED'),
+    [],
+  );
+  
+  const onRevealSolved = useCallback(() => submitRef.current(shownSolutionAttempt(), false), []);
 
   
   const retry = useCallback(() => {
     const attempt = lastAttemptRef.current;
-    if (attempt) void submit(attempt);
+    if (attempt) void submit(attempt, lastAdvanceRef.current);
   }, [submit]);
 
   
@@ -123,6 +138,7 @@ export function useThemeRun(): ThemeRun {
   
   const toList = useCallback(() => {
     lastAttemptRef.current = null;
+    lastAdvanceRef.current = false;
     inflightRef.current = null;
     setQueue(null);
     setIndex(0);
@@ -158,6 +174,7 @@ export function useThemeRun(): ThemeRun {
     },
     start,
     onAttempt,
+    onRevealSolved,
     retry,
     advance,
     toList,

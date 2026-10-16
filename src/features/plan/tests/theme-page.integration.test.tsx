@@ -72,11 +72,17 @@ function expectDayCounter(done: number, total: number) {
 }
 
 
-async function solveTask(from: string, to: string) {
-  const user = userEvent.setup();
+async function solveOnly(from: string, to: string) {
   await playMoveAndWait(from, to);
   await screen.findByText(STR.session.solvedText);
-  await user.click(screen.getByRole('button', { name: STR.session.next }));
+}
+
+
+async function solveTask(from: string, to: string) {
+  await solveOnly(from, to);
+  
+  const next = await screen.findByRole('button', { name: STR.session.next });
+  await userEvent.setup().click(next);
 }
 
 describe('План дня: оглавление на главной', () => {
@@ -309,7 +315,7 @@ describe('Тема дня: прогон нерешённых', () => {
     ).toBeTruthy();
   });
 
-  it('показанное решение тоже без списка: листать линию можно перемоткой', async () => {
+  it('показанное решение — тот же разбор задачи: весь PGN списком и перемотка', async () => {
     
     const user = userEvent.setup();
     await openTheme();
@@ -320,9 +326,11 @@ describe('Тема дня: прогон нерешённых', () => {
     await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
 
     
+    
+    
     await screen.findByText(STR.session.revealedText);
-    expect(document.querySelector('[data-play-panel] [data-move-list]')).toBeNull();
-    expect(document.querySelector('[data-move-note]')).toBeNull();
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).not.toBeNull();
+    expect(document.querySelectorAll('[data-play-panel] [data-node-id]').length).toBeGreaterThan(0);
 
     
     
@@ -337,7 +345,25 @@ describe('Тема дня: прогон нерешённых', () => {
     await waitFor(() => expect(described()).not.toBe(atEnd));
 
     
-    expect(document.querySelector('[data-play-panel] [data-move-list]')).toBeNull();
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).not.toBeNull();
+  });
+
+  it('показ решения сам записывает задачу: `SKIPPED` уходит без «Дальше»', async () => {
+    
+    const attempts = captureAttempt();
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    await screen.findByText('1 / 2');
+
+    
+    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
+    await screen.findByText(STR.session.revealedText);
+
+    
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'SKIPPED' });
   });
 
   it('«Начать» идёт по задачам подряд: попытка уходит, статус обновляется', async () => {
@@ -446,7 +472,8 @@ describe('Тема дня: прогон нерешённых', () => {
     await screen.findByText('1 / 2');
 
     
-    await solveTask('f7', 'g7');
+    
+    await solveOnly('f7', 'g7');
 
     
     
@@ -460,9 +487,12 @@ describe('Тема дня: прогон нерешённых', () => {
     await user.click(screen.getByRole('button', { name: STR.common.retry }));
 
     
+    
     await waitFor(() => expect(attempts.current).toHaveLength(1));
     expect(attempts.current[0]).toMatchObject({ positionId: TASK.id });
+    await user.click(await screen.findByRole('button', { name: STR.session.next }));
     expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
+    expect(attempts.current).toHaveLength(1);
   });
 
   it('пропущенная задача в списке — «пропущено сегодня», а не «решено»', async () => {
@@ -506,7 +536,7 @@ describe('Тема дня: прогон нерешённых', () => {
     expect(screen.getAllByText(DAILY.notSolved)).toHaveLength(2);
   });
 
-  it('«Показать решение»: «Дальше» ведёт дальше без попытки на сервере', async () => {
+  it('«Показать решение»: запись уходит сама, «Дальше» её не повторяет', async () => {
     
     const attempts = captureAttempt();
     const user = userEvent.setup();
@@ -518,11 +548,15 @@ describe('Тема дня: прогон нерешённых', () => {
     await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
     expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
 
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'SKIPPED' });
+
     await user.click(screen.getByRole('button', { name: STR.session.next }));
 
     
     expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
-    expect(attempts.current).toHaveLength(0);
+    expect(attempts.current).toHaveLength(1);
   });
 
   it('выход из прогона не трогает попытки: уход — это шаг назад, а не ответ', async () => {
@@ -534,7 +568,6 @@ describe('Тема дня: прогон нерешённых', () => {
     await screen.findByText('1 / 2');
 
     
-    await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
     await user.click(screen.getByRole('button', { name: EXIT }));
 
     

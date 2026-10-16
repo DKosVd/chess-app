@@ -71,6 +71,7 @@ function ThemeFlow({ themeId }: { themeId: string }) {
         sending={run.sending}
         error={run.error}
         onAttempt={run.onAttempt}
+        onRevealSolved={run.onRevealSolved}
         onRetry={run.retry}
         onExit={run.toList}
         onAdvance={run.advance}
