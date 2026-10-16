@@ -436,6 +436,7 @@
 | Что | Откуда |
 |---|---|
 | Карточки (single / storm) | `GET /drills/{kind}/next?mode=` |
+| Карточка по номеру (**повтор** сыгранного, вход из журнала пересмотра) | `GET /drills/{id}` |
 | Итог карточки | `POST /drills/{id}/attempts` |
 | Итог спринта и лидерборд | `POST /drills/{kind}/storm/submit`, `GET /drills/{kind}/storm/leaderboard` |
 | Поля по видам и тела попыток | `DRILLS.md` §«Поля по kind» |

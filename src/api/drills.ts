@@ -224,6 +224,11 @@ export const drillsApi = {
   },
 
   
+  async byId(id: string): Promise<DrillItem> {
+    return request<DrillItem>(`/drills/${id}`);
+  },
+
+  
   async attempt(id: string, body: DrillAttemptBody): Promise<DrillAttemptResponse> {
     return request<DrillAttemptResponse>(`/drills/${id}/attempts`, {
       method: 'POST',

@@ -84,7 +84,10 @@ describe('Ревью: карточка позиции', () => {
     await waitForCards();
 
     
-    const journalRows = [...document.querySelectorAll('a[href^="/analysis?"]')];
+    const journalRows = [
+      ...document.querySelectorAll('a[href^="/review/drill/"]'),
+      ...document.querySelectorAll('a[href^="/analysis?"]'),
+    ];
 
     
     

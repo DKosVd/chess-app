@@ -12,6 +12,7 @@ export function reviewTaskCards(): HTMLElement[] {
 export function reviewJournalCards(): HTMLElement[] {
   return [
     ...screen.queryAllByRole('link', { name: new RegExp(STR.review.openTask) }),
+    ...screen.queryAllByRole('link', { name: new RegExp(STR.review.repeatDrill) }),
     ...screen.queryAllByRole('link', { name: new RegExp(STR.review.openAnalysis) }),
   ];
 }

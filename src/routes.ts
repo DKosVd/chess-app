@@ -28,6 +28,8 @@ export const ROUTES = {
   review: '/review',
   reviewPosition: '/review/:positionId',
   
+  reviewDrill: '/review/drill/:drillItemId',
+  
   puzzlesRun: '/puzzles/:angle',
   
   theme: '/training-room/theme/:themeId',

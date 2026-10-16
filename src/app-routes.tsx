@@ -96,6 +96,10 @@ const ReviewPage = lazy(() =>
 const ReviewPositionPage = lazy(() =>
   import('@/pages/review-position-page').then((m) => ({ default: m.ReviewPositionPage })),
 );
+
+const ReviewDrillPage = lazy(() =>
+  import('@/pages/review-drill-page').then((m) => ({ default: m.ReviewDrillPage })),
+);
 const ChallengePage = lazy(() =>
   import('@/pages/challenge-page').then((m) => ({ default: m.ChallengePage })),
 );
@@ -357,6 +361,15 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'review',
     chrome: 'board',
     title: STR.nav.review,
+  },
+  {
+    
+    path: ROUTES.reviewDrill,
+    Component: ReviewDrillPage,
+    layout: 'auth',
+    feature: 'review',
+    chrome: 'board',
+    title: STR.review.repeatDrill,
   },
   {
     path: ROUTES.courseReview,

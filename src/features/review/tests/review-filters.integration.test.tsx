@@ -53,9 +53,9 @@ describe('Ревью: вид записи в журнале', () => {
     
     await waitFor(() => expect(reviewJournalCards()).toHaveLength(1));
     expect(reviewJournalCards().length).toBeLessThan(allRows);
-    expect(screen.getByRole('link', { name: new RegExp(STR.review.openAnalysis) })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: new RegExp(STR.review.repeatDrill) })).toHaveAttribute(
       'href',
-      expect.stringContaining('/analysis?fen='),
+      expect.stringContaining('/review/drill/'),
     );
   });
 

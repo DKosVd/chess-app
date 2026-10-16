@@ -107,18 +107,18 @@ describe('Ревью: очередь повторений', () => {
     expect(screen.queryByText(STR.review.empty)).not.toBeInTheDocument();
   });
 
-  it('в общем логе drill-строка ведёт в разбор по своему FEN, а не в позицию', async () => {
+  it('в общем логе drill-строка ведёт в повтор своей карточки', async () => {
     
     await renderApp(ROUTES.review);
 
     
     const drillRows = await screen.findAllByRole('link', {
-      name: new RegExp(STR.review.openAnalysis),
+      name: new RegExp(STR.review.repeatDrill),
     });
 
     
     
-    expect(drillRows[0]).toHaveAttribute('href', expect.stringContaining('/analysis?fen='));
+    expect(drillRows[0]).toHaveAttribute('href', expect.stringContaining('/review/drill/'));
     const row = reviewRowOf(drillRows[0]);
     expect(within(row).getByText(STR.drills.kinds.INTUITION)).toBeInTheDocument();
     

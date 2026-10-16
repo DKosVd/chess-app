@@ -54,9 +54,17 @@ export function reviewPositionHref(positionId: string): string {
 }
 
 
+export function reviewDrillHref(drillItemId: string): string {
+  return ROUTES.reviewDrill.replace(':drillItemId', drillItemId);
+}
+
+
 export function reviewRowTarget(item: ReviewItem): { href: string; label: string } | null {
   if (item.positionId) {
     return { href: reviewPositionHref(item.positionId), label: STR.review.openTask };
+  }
+  if (item.drillItemId) {
+    return { href: reviewDrillHref(item.drillItemId), label: STR.review.repeatDrill };
   }
   if (item.fen) {
     return { href: fenHref(item.fen), label: STR.review.openAnalysis };

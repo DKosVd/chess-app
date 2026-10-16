@@ -167,6 +167,11 @@ export function nextDrills(
 }
 
 
+export function drillById(id: string): DrillItem | null {
+  return DEMO_DRILLS.find((item) => item.id === id) ?? null;
+}
+
+
 function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
   if (filter.color && drillSide(item) !== filter.color) return false;
   if (filter.eco && item.game?.eco?.toUpperCase() !== filter.eco) return false;

@@ -30,6 +30,8 @@ export const drillKeys = {
     ] as const,
   
   players: (query: string) => ['drills', 'players', query] as const,
+  
+  byId: (id: string) => ['drills', 'item', id] as const,
   stormLeaderboard: (kind: DrillKind) => ['drills', 'storm-leaderboard', kind] as const,
 };
 
@@ -45,6 +47,17 @@ export function drillNextQueryOptions(
     enabled: Boolean(userId),
     queryFn: () => drillsApi.next(kind, mode, filter),
     staleTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
+
+export function drillItemQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: drillKeys.byId(id),
+    queryFn: () => drillsApi.byId(id),
+    staleTime: 30 * 60_000,
     retry: false,
     refetchOnWindowFocus: false,
   });

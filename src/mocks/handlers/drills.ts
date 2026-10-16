@@ -19,6 +19,7 @@ import {
   type DrillMode,
 } from '@/api/drills';
 import {
+  drillById,
   drillStormLeaderboard,
   nextDrills,
   recordDrillAttempt,
@@ -78,6 +79,17 @@ export const drillHandlers = [
     }
     const limit = Number(params.get('limit') ?? 20);
     return HttpResponse.json(searchDrillPlayers(query, Number.isFinite(limit) ? limit : 20));
+  }),
+
+  http.get('/api/v1/drills/:id', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+
+    
+    
+    const item = drillById(String(params.id));
+    if (!item) return jsonError(HTTP_STATUS.NOT_FOUND, 'Unknown drill');
+    return HttpResponse.json(item);
   }),
 
   http.get('/api/v1/drills/:kind/next', ({ request, params }) => {
