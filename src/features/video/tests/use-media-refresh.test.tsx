@@ -17,8 +17,6 @@ function source(
     id,
     url,
     frame: 'video' as const,
-    hls: false,
-    external: null,
     expiresAtEpochSeconds,
   } satisfies VideoSource;
 }

@@ -1,21 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { STR } from '@/ui/strings';
 import type { VideoSource } from '@/features/video/utils/video-source';
 import { VideoBlock } from '@/features/video/components/video-block';
-
-
-vi.mock('hls.js', () => ({
-  default: class FakeHls {
-    static isSupported = () => true;
-    static Events = { ERROR: 'hlsError' };
-    on() {}
-    loadSource() {}
-    attachMedia() {}
-    destroy() {}
-  },
-}));
 
 
 
@@ -28,8 +16,6 @@ function fileSource(overrides: Partial<VideoSource> = {}): VideoSource {
     id: '11111111-1111-4111-8111-11111111110b',
     url: URL,
     frame: 'video',
-    hls: false,
-    external: null,
     expiresAtEpochSeconds: null,
     ...overrides,
   };
@@ -72,14 +58,11 @@ describe('Видео разбора: блок в колонке', () => {
     expect(video?.closest('div')).toHaveClass('aspect-video', 'w-full');
   });
 
-  it('кадр тот же и у потока хостинга: чужого плеера в `iframe` у блока нет', async () => {
+  it('кадр чужого хостинга играет его плеером, и на весь экран — его кнопкой', async () => {
     
     const user = userEvent.setup();
     const { container } = render(
-      <VideoBlock
-        source={fileSource({ hls: true, url: 'https://kinescope.io/abc123/master.m3u8' })}
-        title={TITLE}
-      />,
+      <VideoBlock source={fileSource({ frame: 'iframe' })} title={TITLE} />,
     );
 
     
@@ -87,8 +70,10 @@ describe('Видео разбора: блок в колонке', () => {
 
     
     
-    expect(container.querySelector('iframe')).toBeNull();
-    expect(container.querySelector('video')).not.toBeNull();
+    const frame = container.querySelector('iframe');
+    expect(frame).toHaveAttribute('src', URL);
+    expect(frame).toHaveAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+    expect(frame).toHaveAttribute('title', TITLE);
   });
 
   it('блок сворачивается: подпись остаётся, содержимое прячется', async () => {

@@ -6,45 +6,6 @@ import type { VideoSource } from '@/features/video/utils/video-source';
 
 
 
-
-const hlsCalls = vi.hoisted(() => ({
-  supported: true,
-  instances: [] as {
-    url: string;
-    media: HTMLVideoElement | null;
-    destroyed: boolean;
-    errors: (() => void)[];
-  }[],
-}));
-
-vi.mock('hls.js', () => ({
-  default: class FakeHls {
-    static isSupported = () => hlsCalls.supported;
-    static Events = { ERROR: 'hlsError' };
-    private record = {
-      url: '',
-      media: null as HTMLVideoElement | null,
-      destroyed: false,
-      errors: [] as (() => void)[],
-    };
-    constructor() {
-      hlsCalls.instances.push(this.record);
-    }
-    on(event: string, handler: (event: string, data: { fatal: boolean }) => void) {
-      if (event === 'hlsError') this.record.errors.push(() => handler(event, { fatal: true }));
-    }
-    loadSource(url: string) {
-      this.record.url = url;
-    }
-    attachMedia(media: HTMLVideoElement) {
-      this.record.media = media;
-    }
-    destroy() {
-      this.record.destroyed = true;
-    }
-  },
-}));
-
 const TITLE = STR.video.titles.course;
 const URL = 'https://cdn.example/line.mp4';
 
@@ -54,19 +15,16 @@ function fileSource(overrides: Partial<VideoSource> = {}): VideoSource {
     id: '11111111-1111-4111-8111-11111111110a',
     url: URL,
     frame: 'video',
-    hls: false,
-    external: null,
     expiresAtEpochSeconds: null,
     ...overrides,
   };
 }
 
 
-function streamSource(overrides: Partial<VideoSource> = {}): VideoSource {
+function hostedSource(overrides: Partial<VideoSource> = {}): VideoSource {
   return fileSource({
-    url: 'https://kinescope.io/abc123/master.m3u8',
-    hls: true,
-    external: 'https://kinescope.io/embed/abc123',
+    url: 'https://runtime.video.yandex.example/player/video/abc123',
+    frame: 'iframe',
     ...overrides,
   });
 }
@@ -118,88 +76,28 @@ describe('Видео: блок плеера', () => {
     expect(screen.getByRole('link', { name: STR.video.openExternal })).toHaveAttribute('href', URL);
   });
 
-  it('поток хостинга играет тот же плеер, но через hls.js и без `src`', async () => {
+  it('хостинг играет его плеером в iframe, и имя у рамки своё', () => {
     
-    hlsCalls.instances.length = 0;
-    const source = streamSource();
+    const source = hostedSource();
 
     
     const { container } = render(<VideoPlayer source={source} title={TITLE} />);
-    const video = playerOf(container);
+    const frame = container.querySelector('iframe');
 
     
     
-    expect(video).not.toHaveAttribute('src');
-    expect(video).toHaveAttribute('controls');
-
-    
-    await waitFor(() => expect(hlsCalls.instances).toHaveLength(1));
-    expect(hlsCalls.instances[0]).toMatchObject({
-      url: source.url,
-      media: video,
-      destroyed: false,
-    });
-  });
-
-  it('фатальный отказ потока идёт тем же путём, что отказ элемента', async () => {
-    
-    hlsCalls.instances.length = 0;
-    const refresh = vi.fn();
-    const { container } = render(
-      <VideoPlayer source={streamSource()} title={TITLE} onRefresh={refresh} />,
-    );
-    await waitFor(() => expect(hlsCalls.instances).toHaveLength(1));
-
-    
-    hlsCalls.instances[0].errors.forEach((fire) => fire());
-
-    
-    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(container.querySelector('video')).not.toBeNull();
-  });
-
-  it('фатальный отказ потока без обновления показывает текст и путь наружу', async () => {
-    
-    hlsCalls.instances.length = 0;
-    const source = streamSource();
-    render(<VideoPlayer source={source} title={TITLE} />);
-    await waitFor(() => expect(hlsCalls.instances).toHaveLength(1));
-
-    
-    hlsCalls.instances[0].errors.forEach((fire) => fire());
-
-    
-    
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(STR.video.error));
-    expect(screen.getByRole('link', { name: STR.video.openExternal })).toHaveAttribute(
-      'href',
-      source.external,
-    );
-  });
-
-  it('ссылку хостинга незнакомой формы не играем — сразу ведём наружу', () => {
-    
-    const page = 'https://kinescope.io/';
-
-    
-    const { container } = render(
-      <VideoPlayer
-        source={fileSource({ frame: 'external', url: page, external: page })}
-        title={TITLE}
-      />,
-    );
-
-    
+    expect(frame).not.toBeNull();
+    expect(frame).toHaveAttribute('src', source.url);
+    expect(frame).toHaveAttribute('title', TITLE);
+    expect(frame).toHaveAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+    expect(frame).not.toHaveAttribute('allowfullscreen');
     expect(container.querySelector('video')).toBeNull();
-    expect(screen.getByRole('alert')).toHaveTextContent(STR.video.hosted);
-    expect(screen.getByRole('link', { name: STR.video.openExternal })).toHaveAttribute(
-      'href',
-      page,
-    );
+    
+    
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('до готовности кадра видно ожидание: поток и файл едут не мгновенно', async () => {
+  it('до готовности кадра видно ожидание: ни файл, ни вставка не готовы мгновенно', async () => {
     
     const { container } = render(<VideoPlayer source={fileSource()} title={TITLE} />);
 
@@ -214,7 +112,7 @@ describe('Видео: блок плеера', () => {
     expect(container.querySelector('video')).not.toBeNull();
   });
 
-  it('отказ с обновлением не хоронит видео: просит свежую ссылку и ждёт ответ', () => {
+  it('до готовности кадра видно ожидание: файл не готов мгновенно', async () => {
     
     const refresh = vi.fn();
     const { container } = render(

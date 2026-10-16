@@ -81,16 +81,24 @@ export default defineConfig(({ mode }) => {
       
       
       
-      proxy: {
-        '/media-proxy': {
-          target: env.VITE_MEDIA_PROXY_TARGET || 'https://s3.twcstorage.ru',
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/media-proxy/, ''),
-        },
-        '/api': {
-          target: env.VITE_API_PROXY_TARGET || 'http://localhost:8080',
-          changeOrigin: true,
-        },
+      
+      
+      
+      
+      
+      
+      ...(env.VITE_MEDIA_PROXY_TARGET
+        ? {
+            '/media-proxy': {
+              target: env.VITE_MEDIA_PROXY_TARGET,
+              changeOrigin: true,
+              rewrite: (path: string) => path.replace(/^\/media-proxy/, ''),
+            },
+          }
+        : {}),
+      '/api': {
+        target: env.VITE_API_PROXY_TARGET || 'http://localhost:8080',
+        changeOrigin: true,
       },
     },
     

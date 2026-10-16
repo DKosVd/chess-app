@@ -31,99 +31,49 @@ describe('Видео: какая ссылка попадает в плеер', (
       
       url: mediaSrcOf(CDN_VIDEO),
       frame: 'video',
-      
-      hls: false,
-      external: null,
       expiresAtEpochSeconds: 1_800_000_000,
     });
   });
 
-  it('ссылка хостинга превращается в поток, а не играется его страницей', () => {
+  it('хостинг (`yandex_cloud_video`) играем его страницей в iframe, и без прокси', () => {
     
-    const page = 'https://kinescope.io/embed/7Avd6X9YTcdfcDM1jk4BKj';
+    const page = 'https://runtime.video.yandex.example/player/video/abc123';
 
     
-    const source = videoSourceOf({ video: media({ provider: 'kinescope', url: page }) });
+    const source = videoSourceOf({ video: media({ provider: 'yandex_cloud_video', url: page }) });
 
     
     
     expect(source).toEqual({
       id: '11111111-1111-4111-8111-111111111111',
-      url: 'https://kinescope.io/7Avd6X9YTcdfcDM1jk4BKj/master.m3u8',
-      frame: 'video',
-      hls: true,
-      external: page,
+      url: page,
+      frame: 'iframe',
       expiresAtEpochSeconds: 1_800_000_000,
     });
-    
-    expect(source?.url.startsWith('/media-proxy')).toBe(false);
   });
 
-  it('поток собираем и без `embed`, а готовый плейлист берём как есть', () => {
+  it('незнакомый хостинг играем файлом, а не его страницей', () => {
     
-    expect(
-      videoSourceOf({ video: media({ provider: 'kinescope', url: 'https://kinescope.io/abc123' }) })
-        ?.url,
-    ).toBe('https://kinescope.io/abc123/master.m3u8');
-
-    
-    const direct = 'https://kinescope.io/abc123/master.m3u8?token=xyz';
-    const source = videoSourceOf({ video: media({ provider: 'kinescope', url: direct }) });
-    expect(source?.url).toBe(direct);
-    expect(source?.hls).toBe(true);
-    
-    expect(source?.external).toBeNull();
-  });
-
-  it('плейлист с любого хоста играем потоком — но не через прокси', () => {
-    
-    const playlist = 'https://cdn.example/lines/master.m3u8';
-
-    
-    const source = videoSourceOf({ video: media({ url: playlist }) });
-
-    
-    
-    expect(source?.url).toBe(playlist);
-    expect(source?.hls).toBe(true);
-    expect(source?.external).toBeNull();
-  });
-
-  it('ссылку хостинга незнакомой формы не играем — ведём наружу', () => {
-    
-    const broken = 'https://kinescope.io/';
-
-    
-    
-    expect(videoSourceOf({ video: media({ provider: 'kinescope', url: broken }) })).toEqual({
-      id: '11111111-1111-4111-8111-111111111111',
-      url: broken,
-      frame: 'external',
-      hls: false,
-      external: broken,
-      expiresAtEpochSeconds: 1_800_000_000,
-    });
-    
-    expect(videoSourceOf({ video: media({ provider: 'unknown-cloud' }) })).toEqual({
-      id: '11111111-1111-4111-8111-111111111111',
-      url: mediaSrcOf(CDN_VIDEO),
-      frame: 'video',
-      hls: false,
-      external: null,
-      expiresAtEpochSeconds: 1_800_000_000,
-    });
+    expect(videoSourceOf({ video: media({ provider: 'unknown-cloud' }) })?.frame).toBe('video');
     expect(videoSourceOf({ video: media({ provider: null }) })?.frame).toBe('video');
   });
 
-  it('ссылку хостинга в старой строке тоже играем потоком', () => {
+  it('у хостинга адрес тоже проверяем: чужая схема — не кадр', () => {
     
-    expect(videoSourceOf({ videoId: 'https://kinescope.io/embed/abc123' })).toEqual({
-      id: null,
-      url: 'https://kinescope.io/abc123/master.m3u8',
-      frame: 'video',
-      hls: true,
-      external: 'https://kinescope.io/embed/abc123',
-      expiresAtEpochSeconds: null,
+    for (const url of ['javascript:alert(1)', 'data:text/html,<b>1</b>', 'player/video/1']) {
+      expect(
+        videoSourceOf({ video: media({ provider: 'yandex_cloud_video', url }) }),
+        url,
+      ).toBeNull();
+    }
+    
+    expect(
+      videoSourceOf({ video: media({ provider: 'yandex_cloud_video', url: '/media/1' }) }),
+    ).toEqual({
+      id: '11111111-1111-4111-8111-111111111111',
+      url: '/media/1',
+      frame: 'iframe',
+      expiresAtEpochSeconds: 1_800_000_000,
     });
   });
 
@@ -175,8 +125,6 @@ describe('Видео: какая ссылка попадает в плеер', (
       
       url: mediaSrcOf(CDN_VIDEO),
       frame: 'video',
-      hls: false,
-      external: null,
       expiresAtEpochSeconds: null,
     });
     expect(

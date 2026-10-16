@@ -10,7 +10,6 @@ export const SW_PRECACHE_IGNORES = [
   '**/sounds/**', 
   '**/pieces/**', 
   '**/splash/**', 
-  '**/hls-*.js', 
   '**/mockServiceWorker.js', 
 ] as const;
 
@@ -54,12 +53,5 @@ export const SW_RUNTIME_CACHING: readonly SwCacheRule[] = [
   {
     urlPattern: /\/api\//,
     handler: 'NetworkOnly',
-  },
-  
-  
-  {
-    urlPattern: /\/hls-[\w-]+\.js$/,
-    handler: 'CacheFirst',
-    options: { cacheName: 'hls-player', expiration: { maxEntries: 4, maxAgeSeconds: YEAR } },
   },
 ];

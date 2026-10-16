@@ -586,7 +586,7 @@ paths:
   /admin/cloud-videos:
     post:
       tags: [Media]
-      summary: Upload a course video to Kinescope. Images stay on POST /admin/media.
+      summary: Upload a course video to Yandex Cloud Video (tus). Images stay on POST /admin/media.
       operationId: uploadCloudVideo
       security: [{ cookieAuth: [] }]
       requestBody:
@@ -3012,12 +3012,12 @@ components:
           type: string
           description: >
             Presigned S3 GET (frontend fetches this itself) — или, для
-            `provider: kinescope`, ссылка на видео хостинга: лучше **прямая на
-            поток** (`https://kinescope.io/{id}/master.m3u8`), но страница
-            (`https://kinescope.io/{id}` и `.../embed/{id}`) тоже подойдёт —
-            клиент выведет поток из неё сам. Вставку (`iframe`) фронт не
-            использует: под `COEP: require-corp` кадр хостинга не грузится,
-            поток играется своим плеером (`src/features/video/video.md`).
+            `provider: yandex_cloud_video`, ссылка на страницу плеера хостинга
+            (`HostedVideoResponse.playerUrl`): её фронт отдаёт в `iframe`.
+            Прямая ссылка на поток тоже подойдёт — из неё строится `<video>` с
+            нативными контролами (у потоков обычно есть CORS, а чужому кадру под
+            `COEP: require-corp` нужен ещё `Cross-Origin-Resource-Policy`;
+            `src/features/video/video.md`).
         expiresAtEpochSeconds: { type: integer, format: int64, nullable: true }
         originalFilename: { type: string, nullable: true }
         contentType: { type: string, nullable: true }
@@ -3025,13 +3025,13 @@ components:
         durationSeconds: { type: integer, nullable: true }
         createdAt: { type: string, format: date-time, nullable: true }
         createdBy: { type: string, format: uuid, nullable: true }
-        provider: { type: string, description: "s3 or kinescope (ссылка в `url`)" }
+        provider: { type: string, description: "s3 or yandex_cloud_video" }
     HostedVideoResponse:
       type: object
       required: [id, provider, remoteId, title, status]
       properties:
         id: { type: string, format: uuid }
-        provider: { type: string, example: kinescope }
+        provider: { type: string, example: yandex_cloud_video }
         remoteId: { type: string }
         title: { type: string }
         status: { type: string }

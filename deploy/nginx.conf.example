@@ -175,11 +175,13 @@ server {
 
 
 
+
+
     location ^~ /media-proxy/ {
         limit_except GET HEAD {
             deny all;
         }
-        set $media_upstream s3.twcstorage.ru;
+        set $media_upstream media-host.example;
 
 
 

@@ -28,16 +28,6 @@ describe('PWA: precache оболочки', () => {
     
     expect(ignores).toContain('/pieces/');
   });
-
-  it('ленивый чанк потока HLS — в установку не идёт, но кэшируется по использованию', () => {
-    
-    
-    expect(SW_PRECACHE_IGNORES.join(' ')).toContain('hls-');
-    
-    const rule = ruleFor('/assets/hls-BFpXDghs.js');
-    expect(rule?.handler).toBe('CacheFirst');
-    expect(rule?.options?.cacheName).toBe('hls-player');
-  });
 });
 
 describe('PWA: офлайн-навигации', () => {
