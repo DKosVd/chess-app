@@ -33,12 +33,12 @@ const LAYOUT_CELLS = {
   
   meta: 'order-last w-full min-w-0 lg:order-none lg:w-40 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-2 lg:self-start',
   
-  side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1',
+  side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-span-2 lg:row-start-1',
   
   board:
     'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
   
-  panel: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-2',
+  panel: 'flex min-w-0 flex-col gap-3',
   
   below: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-3',
 } as const;
@@ -139,12 +139,17 @@ export function BoardLayout({
           </div>
         ) : null}
         
-        {turn || (!headerLeft && header) ? (
-          <div data-play-meta="" className={cells.side}>
-            {headerLeft ? null : <div className="min-w-0">{header}</div>}
-            {turn ? <TurnHint turn={turn} /> : null}
+        <div className={cells.side}>
+          {turn || (!headerLeft && header) ? (
+            <div data-play-meta="" className="flex min-w-0 flex-col gap-3">
+              {headerLeft ? null : <div className="min-w-0">{header}</div>}
+              {turn ? <TurnHint turn={turn} /> : null}
+            </div>
+          ) : null}
+          <div data-play-panel="" className={cells.panel}>
+            {panel}
           </div>
-        ) : null}
+        </div>
         <div data-play-board="" className={cells.board}>
           
           <div
@@ -168,9 +173,6 @@ export function BoardLayout({
             {below}
           </div>
         ) : null}
-        <div data-play-panel="" className={cells.panel}>
-          {panel}
-        </div>
       </div>
     </BoardActionsProvider>
   );

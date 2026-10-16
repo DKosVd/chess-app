@@ -132,6 +132,40 @@ describe('Каркас доски: метаинформация рядом с д
     expect(layout).toContainElement(boardCell);
   });
 
+  it('правая колонка начинается с верха доски: панель не ждёт пустого ряда', async () => {
+    
+    
+    await renderApp(ROUTES.analysis, { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+
+    
+    
+    
+    
+    
+    const panel = cell('[data-play-panel]');
+    const column = panel.parentElement as HTMLElement;
+    expect(column).not.toBeNull();
+    expect(column.className).toContain('lg:row-span-2');
+    expect(column.className).toContain('lg:row-start-1');
+    expect(panel.className).not.toContain('lg:row-start-2');
+    expect(cell('[data-play-board]').className).toContain('lg:row-start-1');
+  });
+
+  it('подсказка о ходе и панель — одна колонка, а не две ячейки', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.challenge);
+    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
+
+    
+    
+    const hint = cell('[data-play-meta]');
+    const panel = cell('[data-play-panel]');
+    expect(hint.parentElement).toBe(panel.parentElement);
+    expect(hint.className).not.toContain('lg:row-start-1');
+  });
+
   it('доска носит имя и описывает позицию словами', async () => {
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
