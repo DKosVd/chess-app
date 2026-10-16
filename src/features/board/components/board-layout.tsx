@@ -10,14 +10,25 @@ import { cn } from '@/lib/cn';
 
 
 
-
-
 export const BOARD_COLUMN =
-  'lg:grid-cols-[11rem_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_36rem))_minmax(22rem,26rem)]';
+  'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_23.5rem))_minmax(22rem,26rem)]';
 
 
 export const BOARD_COLUMN_VIDEO =
-  'lg:grid-cols-[11rem_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_36rem))_minmax(22rem,50%)]';
+  'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_23.5rem))_minmax(22rem,50%)]';
+
+
+export const BOARD_COLUMN_BACK_VIDEO =
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.75rem))_minmax(22rem,50%)]';
+
+
+export const BOARD_COLUMN_BACK =
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.75rem))_minmax(22rem,26rem)]';
+
+
+export const BOARD_COLUMN_META =
+  'lg:grid-cols-[minmax(min-content,10rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_35rem))_minmax(22rem,26rem)]';
+
 
 export const BOARD_COLUMN_TOOL =
   'lg:grid-cols-[minmax(4.5rem,5rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_30rem))_minmax(22rem,26rem)]';
@@ -28,30 +39,41 @@ export const BOARD_GRID =
 
 
 const LAYOUT_CELLS = {
-  
-  rail: 'flex w-full flex-col gap-4 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-1 lg:self-start',
-  
-  meta: 'order-last w-full min-w-0 lg:order-none lg:w-40 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-2 lg:self-start',
-  
-  side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-span-2 lg:row-start-1',
-  
-  board:
-    'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
-  
-  panel: 'flex min-w-0 flex-col gap-3',
-  
-  below: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-3',
+  plain: {
+    board:
+      'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start',
+    
+    side: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1',
+    
+    panel: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2',
+    
+    below: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-3',
+  },
+  rail: {
+    
+    back: 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-1',
+    
+    meta: 'order-last w-full min-w-0 lg:order-none lg:w-40 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-2 lg:self-start',
+    board:
+      'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
+    side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1',
+    panel: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-2',
+    
+    below: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-3',
+  },
 } as const;
 
 
 const TOOL_CELL = 'min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start';
 
 
-function columnsFor(tool: boolean, video: boolean): string {
+function columnsFor(back: boolean, meta: boolean, tool: boolean, video: boolean): string {
   
   
   
+  if (meta) return BOARD_COLUMN_META;
   if (tool) return BOARD_COLUMN_TOOL;
+  if (back) return video ? BOARD_COLUMN_BACK_VIDEO : BOARD_COLUMN_BACK;
   return video ? BOARD_COLUMN_VIDEO : BOARD_COLUMN;
 }
 
@@ -95,17 +117,7 @@ export function BoardLayout({
   const resize = useBoardResize(boxRef);
   const boardStyle: CSSProperties | undefined =
     resize.size === null ? undefined : { width: resize.size };
-  
-  
-  const cells = LAYOUT_CELLS;
-  
-  
-  const headerLeft = !tool;
-  const headerBlock = header ? (
-    <div data-play-header="" className="min-w-0">
-      {header}
-    </div>
-  ) : null;
+  const cells = back || meta || tool ? LAYOUT_CELLS.rail : LAYOUT_CELLS.plain;
   return (
     
     <BoardActionsProvider flip={flip}>
@@ -115,7 +127,7 @@ export function BoardLayout({
           
           
           BOARD_GRID,
-          columnsFor(Boolean(tool), videoPanel),
+          columnsFor(Boolean(back), Boolean(meta), Boolean(tool), videoPanel),
           className,
         )}
       >
@@ -125,31 +137,24 @@ export function BoardLayout({
             {tool}
           </div>
         ) : null}
-        
-        {back || (headerLeft && headerBlock) ? (
-          <div data-play-back="" className={cells.rail}>
+        {back ? (
+          <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
             {back}
-            {headerLeft ? headerBlock : null}
           </div>
         ) : null}
         
         {meta ? (
-          <div data-play-board-meta="" className={cells.meta}>
+          <div data-play-board-meta="" className={LAYOUT_CELLS.rail.meta}>
             {meta}
           </div>
         ) : null}
-        
-        <div className={cells.side}>
-          {turn || (!headerLeft && header) ? (
-            <div data-play-meta="" className="flex min-w-0 flex-col gap-3">
-              {headerLeft ? null : <div className="min-w-0">{header}</div>}
-              {turn ? <TurnHint turn={turn} /> : null}
-            </div>
-          ) : null}
-          <div data-play-panel="" className={cells.panel}>
-            {panel}
+        {header || turn ? (
+          <div data-play-meta="" className={cells.side}>
+            
+            <div className="min-w-0">{header}</div>
+            {turn ? <TurnHint turn={turn} /> : null}
           </div>
-        </div>
+        ) : null}
         <div data-play-board="" className={cells.board}>
           
           <div
@@ -173,6 +178,9 @@ export function BoardLayout({
             {below}
           </div>
         ) : null}
+        <div data-play-panel="" className={cells.panel}>
+          {panel}
+        </div>
       </div>
     </BoardActionsProvider>
   );

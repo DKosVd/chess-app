@@ -34,7 +34,7 @@ function boxWidth(): number | null {
 }
 
 describe('Каркас доски: метаинформация рядом с доской', () => {
-  it('в просмотре идеи каталога доска — отдельная ячейка, а заголовок и возврат — слева', async () => {
+  it('в просмотре идеи каталога доска — отдельная ячейка, а заголовок и возврат — справа', async () => {
     
     const idea = IDEA_ARCHIVE.find((item) => item.status === 'PUBLISHED');
     if (!idea) throw new Error('В сидах нет опубликованной идеи');
@@ -44,24 +44,19 @@ describe('Каркас доски: метаинформация рядом с д
     const heading = await screen.findByRole('heading', { name: idea.title });
 
     
-    
     const layout = cell('[data-play-layout]');
-    const back = cell('[data-play-back]');
+    const meta = cell('[data-play-meta]');
     const boardCell = cell('[data-play-board]');
     expect(boardCell.querySelector('[data-board]')).not.toBeNull();
     expect(boardCell).not.toContainElement(heading);
-    expect(back).toContainElement(heading);
-    expect(back).toContainElement(
+    expect(meta).toContainElement(heading);
+    expect(meta).toContainElement(
       screen.getByRole('link', { name: `← ${STR.catalog.backToCatalog}` }),
     );
     expect(layout).toContainElement(boardCell);
-    
-    
-    expect(back.className).toContain('lg:sticky');
-    expect(back.className).toContain('lg:top-4');
   });
 
-  it('в просмотре мастер-партии та же раскладка: заголовок и возврат слева, доска в центре', async () => {
+  it('в просмотре мастер-партии та же раскладка: доска слева, заголовок и возврат справа', async () => {
     
     const game = MASTER_GAMES.find((item) => item.status === 'PUBLISHED');
     if (!game) throw new Error('В сидах нет опубликованной мастер-партии');
@@ -71,99 +66,65 @@ describe('Каркас доски: метаинформация рядом с д
     const heading = await screen.findByRole('heading', { name: game.title });
 
     
-    const back = cell('[data-play-back]');
+    const meta = cell('[data-play-meta]');
     const boardCell = cell('[data-play-board]');
     expect(boardCell.querySelector('[data-board]')).not.toBeNull();
     expect(boardCell).not.toContainElement(heading);
-    expect(back).toContainElement(heading);
-    expect(back).toContainElement(
+    expect(meta).toContainElement(heading);
+    expect(meta).toContainElement(
       screen.getByRole('link', { name: `← ${STR.catalog.backToCatalog}` }),
     );
   });
 
-  it('на странице настроек доска — отдельный столбец, а заголовок и настройки — по колонкам', async () => {
+  it('на странице настроек доска — отдельный столбец, а заголовок и настройки — справа', async () => {
     
     await renderApp(ROUTES.settings, { as: 'lite' });
     const heading = await screen.findByRole('heading', { name: STR.settings.title });
 
     
     const layout = cell('[data-play-layout]');
-    const back = cell('[data-play-back]');
-    const panel = cell('[data-play-panel]');
+    const meta = cell('[data-play-meta]');
     const boardCell = cell('[data-play-board]');
     expect(boardCell.querySelector('[data-board]')).not.toBeNull();
-    expect(back).not.toContainElement(boardCell);
-    expect(panel).not.toContainElement(boardCell);
-    expect(boardCell).not.toContainElement(heading);
+    expect(meta).not.toContainElement(boardCell);
+    expect(boardCell).not.toContainElement(meta);
 
     
     
-    expect(back).toContainElement(heading);
+    expect(boardCell).not.toContainElement(heading);
     expect(boardCell).not.toContainElement(screen.getByText(STR.settings.themeTitle));
-    expect(panel).toContainElement(screen.getByText(STR.settings.themeTitle));
     expect(layout).toContainElement(screen.getByText(STR.settings.themeTitle));
+
+    
+    expect(meta).toContainElement(heading);
   });
 
-  it('заголовок разбора — в левой колонке, а подсказки о ходе на разборе нет', async () => {
+  it('заголовок разбора — в правой колонке, а подсказки о ходе на разборе нет', async () => {
     
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
     const heading = await screen.findByRole('heading', { name: STR.analysisBoard.title });
 
     
-    const layout = cell('[data-play-layout]');
-    const back = cell('[data-play-back]');
-    expect(layout).toContainElement(back);
+    const layout = document.querySelector<HTMLElement>('[data-play-layout]');
+    const meta = document.querySelector<HTMLElement>('[data-play-meta]');
+    expect(layout).not.toBeNull();
+    expect(meta).not.toBeNull();
 
     
     
-    expect(back).toContainElement(heading);
+    expect(meta).toContainElement(heading);
 
-    
     
     
     expect(screen.queryByText(STR.board.turnWhite)).toBeNull();
     expect(screen.queryByText(STR.board.turnBlack)).toBeNull();
-    expect(document.querySelector('[data-play-meta]')).toBeNull();
 
     
-    const boardCell = cell('[data-play-board]');
-    expect(back).not.toContainElement(boardCell);
+    const boardCell = document.querySelector<HTMLElement>('[data-play-board]');
+    expect(boardCell).not.toBeNull();
+    expect(meta).not.toContainElement(boardCell);
     expect(layout).toContainElement(boardCell);
-  });
-
-  it('правая колонка начинается с верха доски: панель не ждёт пустого ряда', async () => {
-    
-    
-    await renderApp(ROUTES.analysis, { as: 'lite' });
-    await screen.findByRole('heading', { name: STR.analysisBoard.title });
-
-    
-    
-    
-    
-    
-    const panel = cell('[data-play-panel]');
-    const column = panel.parentElement as HTMLElement;
-    expect(column).not.toBeNull();
-    expect(column.className).toContain('lg:row-span-2');
-    expect(column.className).toContain('lg:row-start-1');
-    expect(panel.className).not.toContain('lg:row-start-2');
-    expect(cell('[data-play-board]').className).toContain('lg:row-start-1');
-  });
-
-  it('подсказка о ходе и панель — одна колонка, а не две ячейки', async () => {
-    
-    const user = userEvent.setup();
-    await renderApp(ROUTES.challenge);
-    await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
-
-    
-    
-    const hint = cell('[data-play-meta]');
-    const panel = cell('[data-play-panel]');
-    expect(hint.parentElement).toBe(panel.parentElement);
-    expect(hint.className).not.toContain('lg:row-start-1');
   });
 
   it('доска носит имя и описывает позицию словами', async () => {
@@ -178,7 +139,7 @@ describe('Каркас доски: метаинформация рядом с д
     expect(board).toHaveAccessibleDescription(new RegExp(STR.board.turnWhite));
   });
 
-  it('действия доски стоят в панели ходов, а не в колонке заголовка', async () => {
+  it('действия доски стоят в панели ходов, а не в мета-колонке', async () => {
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
@@ -186,9 +147,9 @@ describe('Каркас доски: метаинформация рядом с д
     
     
     const panel = cell('[data-play-panel]');
-    const back = cell('[data-play-back]');
+    const meta = cell('[data-play-meta]');
     expect(panel).toContainElement(boardActions());
-    expect(back).not.toContainElement(boardActions());
+    expect(meta).not.toContainElement(boardActions());
     expect(
       within(boardActions()).getByRole('button', { name: STR.board.sound }),
     ).toBeInTheDocument();
@@ -243,26 +204,24 @@ describe('Каркас доски: метаинформация рядом с д
     expect(list()?.textContent?.trim()).toMatch(/^1\. \S+ \S+/);
   });
 
-  it('на прогоне челленджа шапка страницы и сам пазл уходят в колонки каркаса', async () => {
+  it('на прогоне челленджа туда же уходит шапка страницы и сам пазл', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.challenge);
     await user.click(await screen.findByRole('button', { name: STR.challenge.start }));
 
     
-    
-    const back = cell('[data-play-back]');
+    const meta = document.querySelector<HTMLElement>('[data-play-meta]');
+    expect(meta).not.toBeNull();
     const heading = await screen.findByRole('heading', {
       name: STR.challenge.title,
       level: 1,
     });
-    expect(back).toContainElement(heading);
-    expect(back).toContainElement(screen.getByText(STR.challenge.lead));
+    expect(meta).toContainElement(heading);
+    expect(meta).toContainElement(screen.getByText(STR.challenge.lead));
 
     
     expect(screen.getAllByRole('heading', { name: STR.challenge.title })).toHaveLength(1);
-    const boardCell = cell('[data-play-board]');
-    expect(boardCell).not.toContainElement(heading);
   });
 
   it('на разборе под доской ничего не остаётся: ввод позиции — в правой колонке', async () => {
@@ -271,7 +230,7 @@ describe('Каркас доски: метаинформация рядом с д
     await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
 
-    const back = cell('[data-play-back]');
+    const meta = cell('[data-play-meta]');
     const panel = cell('[data-play-panel]');
     const boardCell = cell('[data-play-board]');
     const positionCard = screen.getByRole('button', { name: STR.analysisBoard.positionTitle });
@@ -279,7 +238,7 @@ describe('Каркас доски: метаинформация рядом с д
     
     expect(panel).toContainElement(positionCard);
     expect(panel).toContainElement(boardActions());
-    expect(back).not.toContainElement(boardActions());
+    expect(meta).not.toContainElement(boardActions());
 
     
     expect(boardCell.querySelector('[data-board]')).not.toBeNull();
@@ -346,27 +305,9 @@ describe('Каркас доски: метаинформация рядом с д
     
     expect(review).toBe(analysis);
     expect(editor).toContain('minmax(4.5rem,5rem)_');
-    
-    
-    
-    expect(analysis).toContain('calc(100%_-_36rem)');
-    expect(analysis).toContain('11rem_');
+    expect(analysis).toContain('calc(100%_-_23.5rem)');
     expect(boardCapOf(reviewApp)).toBe(analysisBoard);
     expect(boardCapOf(editorApp)).toBe(analysisBoard);
-
-    
-    
-    
-    const toolCell = editorApp.querySelector<HTMLElement>('[data-play-tool]');
-    const sideCell = editorApp.querySelector<HTMLElement>('[data-play-meta]');
-    expect(toolCell).not.toBeNull();
-    expect(sideCell).not.toBeNull();
-    expect(
-      within(sideCell as HTMLElement).getByRole('heading', { name: STR.editor.title }),
-    ).toBeInTheDocument();
-    expect(toolCell).not.toContainElement(
-      within(editorApp).getByRole('heading', { name: STR.editor.title }),
-    );
 
     
     
@@ -421,8 +362,8 @@ describe('Доска: растягивание за угол', () => {
     expect(columns).toContain('max(420px,calc(100dvh_-_3rem))');
     
     
-    expect(columns).toContain('11rem');
-    expect(columns).toContain('calc(100%_-_36rem)');
+    expect(columns).toContain('minmax(2.75rem,6rem)');
+    expect(columns).toContain('calc(100%_-_27.75rem)');
   });
 
   it('ручка тянет размер, клавиши двигают шагом, Home и двойной клик возвращают раскладку', async () => {

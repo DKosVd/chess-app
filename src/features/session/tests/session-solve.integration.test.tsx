@@ -99,20 +99,18 @@ describe('Сессия: решение позиций', () => {
     expect(screen.queryByText(STR.session.startError)).toBeNull();
   });
 
-  it('заголовок страницы стоит в левой колонке каркаса, а не шапкой над доской', async () => {
+  it('заголовок страницы стоит в столбце метаинформации рядом с доской, а не над ней', async () => {
     
     await startSession();
     await screen.findByText(FIRST_POSITION);
 
     
     
-    
-    const left = document.querySelector<HTMLElement>('[data-play-back]');
-    expect(left).not.toBeNull();
-    expect(left).toContainElement(
+    const meta = document.querySelector<HTMLElement>('[data-play-meta]');
+    expect(meta).not.toBeNull();
+    expect(meta).toContainElement(
       screen.getByRole('heading', { name: STR.review.title, level: 1 }),
     );
-    expect(left?.className).toContain('lg:sticky');
   });
 
   it('верный ход решает позицию, но «Дальше» жмёт человек', async () => {

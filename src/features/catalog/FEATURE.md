@@ -399,7 +399,7 @@
 | Прямой заход в просмотр: идея/партия за лимитом → замок без доски, у LITE — просмотр | integration | `catalog-gates.integration.test.tsx` |
 | Чужой адрес просмотра — «материал не найден» с выходом к списку | integration | `catalog-gates.integration.test.tsx` |
 | Ссылки просмотра, таб в адресе и проверка id из адреса (uuid, мусор → «не найдено») | unit | `constants.test.ts` |
-| Просмотр каталога — поверхность доски: доска в своей ячейке, заголовок и возврат слева | integration | `board-layout.integration.test.tsx` |
+| Просмотр каталога — поверхность доски: доска в своей ячейке, заголовок и возврат справа | integration | `board-layout.integration.test.tsx` |
 | Пагинация курсов: одна страница — пагинации нет | integration | `catalog-pagination.integration.test.tsx` |
 | Пагинация курсов: «Назад» зажата на первой, «Вперёд» открывает вторую страницу | integration | `catalog-pagination.integration.test.tsx` |
 | Пустая страница у FREE: свой текст («курсов твоего тарифа нет»), пагинация остаётся | integration | `catalog-pagination.integration.test.tsx` |

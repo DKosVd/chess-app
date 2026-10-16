@@ -410,11 +410,9 @@ describe('Челлендж: прохождение', () => {
 
     
     
-    
-    
     const layout = document.querySelector('[data-play-layout]');
     const boardCell = document.querySelector('[data-play-board]');
-    expect(meta?.closest('[data-play-header]')).not.toBeNull();
+    expect(meta?.closest('[data-play-meta]')).not.toBeNull();
     const timer = screen.getByRole('timer', { name: new RegExp(`^${STR.challenge.timeLeft}`) });
     const score = screen.getByLabelText(scoreLabel(0, 0));
     expect(layout).toContainElement(timer);
