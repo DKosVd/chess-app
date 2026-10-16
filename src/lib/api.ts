@@ -20,6 +20,9 @@ interface RequestOptions {
 }
 
 
+const JSON_CONTENT_TYPE = /^application\/(?:[\w.+-]+\+)?json\b/i;
+
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body } = options;
 
@@ -49,12 +52,19 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   const text = await response.text();
+  const isJson = JSON_CONTENT_TYPE.test(response.headers.get('content-type') ?? '');
+  
+  if (text && !isJson) {
+    throw new ApiError('unexpected_content', response.status);
+  }
+
   let data: unknown = null;
   if (text) {
     try {
       data = JSON.parse(text);
     } catch {
-      data = text;
+      
+      throw new ApiError('unexpected_content', response.status);
     }
   }
 

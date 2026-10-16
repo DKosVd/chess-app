@@ -64,14 +64,10 @@ curl -sI $H/ | grep -iE 'cross-origin|strict-transport|referrer-policy|x-frame'
 curl -sI $H/sw.js | grep -i cache-control                 # no-cache
 curl -sI $H/manifest.webmanifest | grep -i content-type   # application/manifest+json
 curl -sI $H/engines/stockfish-19-lite.wasm | grep -i content-type  # application/wasm
-curl -s -o /dev/null -D - "$H/media-proxy/<путь-медиа>" | grep -iE 'HTTP/|content-type'  # 200 и тип файла, а не HTML
-# Медиа проксируется **нашим сервером**: проверяем, что сервер сам достаёт хранилище.
-# Проверять нужно GET-ом: подпись S3 привязана к методу, и `curl -I` даст 403 даже
-# на исправном прокси. 502 на строке выше почти всегда означает одно из двух —
-# нет `proxy_ssl_server_name on` или у сервера закрыты исходящие (разбор — «Медиа — только от бэкенда»).
-getent hosts "$MEDIA_HOST"                       # имя резолвится?
-curl -sI "https://$MEDIA_HOST/" | head -1         # 200/403 — исходящие есть; пусто — закрыты
-tail -5 /var/log/nginx/error.log                 # точная причина 502 (см. ниже)
+curl -s -D - -o /dev/null "$H/api/v1/me" | grep -iE 'HTTP/|content-type'  # JSON и 401/200, а не HTML
+# API обязано отвечать JSON: если на `/api/v1/*` прилетела SPA-оболочка (в nginx не
+# настроен `location /api/` или он ведёт не туда), клиент считает это отказом, а не
+# «пустым профилем» (`src/lib/api.ts`) — но симптом надо видеть на выкладке.
 echo | openssl s_client -connect example.com:443 -servername example.com -showcerts 2>/dev/null | grep -c 'BEGIN CERTIFICATE'  # 2+
 ```
 

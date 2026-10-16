@@ -1,4 +1,5 @@
-import { request } from '@/lib/api';
+import { HTTP_STATUS } from '@/constants';
+import { ApiError, request } from '@/lib/api';
 
 
 export type Tier = 'FREE' | 'LITE' | 'PRO';
@@ -40,7 +41,12 @@ export const authApi = {
 
   
   async me(): Promise<User> {
-    return request<User>('/me');
+    const me = await request<User>('/me');
+    if (!me || typeof me.id !== 'string' || me.id === '') {
+      
+      throw new ApiError('unexpected_content', HTTP_STATUS.OK);
+    }
+    return me;
   },
 
   

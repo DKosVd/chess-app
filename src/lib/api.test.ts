@@ -56,15 +56,48 @@ describe('Запрос: успешный ответ', () => {
     await expect(request('/sessions/1/complete', { method: 'POST' })).resolves.toBeUndefined();
   });
 
-  it('пустое тело и не-JSON текст возвращаются как есть', async () => {
+  it('пустое тело — это отсутствие данных, а не ошибка', async () => {
     
     stubFetch(new Response('', { status: 200 }));
-    await expect(request('/profile')).resolves.toBeNull();
-
-    stubFetch(new Response('gateway timeout', { status: 200 }));
 
     
-    await expect(request('/profile')).resolves.toBe('gateway timeout');
+    await expect(request('/profile')).resolves.toBeNull();
+  });
+
+  it('SPA-оболочка вместо API — отказ, а не данные профиля', async () => {
+    
+    
+    stubFetch(
+      new Response('<!doctype html><html><body>shell</body></html>', {
+        status: 200,
+        headers: { 'Content-Type': 'text/html' },
+      }),
+    );
+
+    
+    const error = await request('/me').catch((e: unknown) => e);
+
+    
+    
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ message: 'unexpected_content', status: 200 });
+    expect((error as ApiError).message).not.toContain('<html');
+  });
+
+  it('JSON-заголовок с битым телом — тот же случай', async () => {
+    
+    stubFetch(
+      new Response('{"id":', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    
+    const error = await request('/me').catch((e: unknown) => e);
+
+    
+    expect(error).toMatchObject({ message: 'unexpected_content', status: 200 });
   });
 });
 
@@ -85,8 +118,16 @@ describe('Запрос: ошибки', () => {
     ['без тела', new Response(null, { status: 404 }), 'HTTP 404'],
     ['с пустым detail', Response.json({ detail: '' }, { status: 400 }), 'HTTP 400'],
     ['с null в detail', Response.json({ detail: null }, { status: 422 }), 'HTTP 422'],
-    ['с текстом вместо объекта', new Response('oops', { status: 400 }), 'HTTP 400'],
-  ])('ошибка %s даёт сообщение по статусу', async (_label, response, message) => {
+    ['с текстом вместо объекта', new Response('oops', { status: 400 }), 'unexpected_content'],
+    [
+      'с HTML-страницей прокси',
+      new Response('<html>502 Bad Gateway</html>', {
+        status: 502,
+        headers: { 'Content-Type': 'text/html' },
+      }),
+      'unexpected_content',
+    ],
+  ])('ошибка %s даёт сообщение по статусу или коду', async (_label, response, message) => {
     
     stubFetch(response);
 
