@@ -22,14 +22,7 @@ export function GuessLastMove({
       {phase ? <span className="text-xs text-ink-3">{STR.drills.guessPreviousMove}</span> : null}
       
       {record.same ? (
-        <span
-          className={cn(
-            'self-start rounded-md border px-2 py-0.5 text-xs font-medium',
-            MOVE_QUALITY_TONE_CLASS.success,
-          )}
-        >
-          {STR.drills.guessMatch}
-        </span>
+        <p className="text-sm font-medium">{STR.drills.guessMatch}</p>
       ) : (
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="text-xs text-ink-3">{STR.drills.guessLastMoveTitle}</span>

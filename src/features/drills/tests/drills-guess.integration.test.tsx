@@ -213,9 +213,12 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     
     
+    
+    
     const plateBox = plate.closest('div') as HTMLElement;
     expect(within(plateBox).queryByText(STR.drills.guessMasterMove)).toBeNull();
     expect(within(plateBox).queryByText(STR.drills.guessLastMoveTitle)).toBeNull();
+    expect(plate.className).not.toMatch(/\bborder\b|\bbg-|\brounded-/u);
 
     
     
