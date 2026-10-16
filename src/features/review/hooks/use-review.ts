@@ -117,3 +117,6 @@ export function useReviewPanel(userId: string | undefined) {
     queueCount: list.counts.readyCount + list.counts.scheduledCount,
   };
 }
+
+
+export type ReviewPanelState = ReturnType<typeof useReviewPanel>;

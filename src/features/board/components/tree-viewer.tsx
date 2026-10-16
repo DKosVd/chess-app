@@ -44,6 +44,7 @@ function TreeViewerBody({
   state,
   onExit,
   video,
+  panelExtra,
 }: {
   
   header?: ReactNode;
@@ -52,6 +53,8 @@ function TreeViewerBody({
   onExit?: () => void;
   
   video?: ReactNode;
+  
+  panelExtra?: ReactNode;
 }) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -81,6 +84,9 @@ function TreeViewerBody({
         <>
           
           {video}
+
+          
+          {panelExtra}
 
           
           <HistoryPanel
@@ -120,6 +126,7 @@ export function TreeViewer({
   startFen,
   onExit,
   back,
+  panelExtra,
   video,
 }: {
   title: string;
@@ -130,6 +137,8 @@ export function TreeViewer({
   
   back?: ReactNode;
   
+  panelExtra?: ReactNode;
+  
   video?: ReactNode;
 }) {
   const state = useTreeViewer(tree, startFen);
@@ -138,6 +147,7 @@ export function TreeViewer({
       state={state}
       onExit={onExit}
       video={video}
+      panelExtra={panelExtra}
       header={<TreeViewerHeader title={title} description={description} back={back} />}
     />
   );

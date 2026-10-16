@@ -105,6 +105,11 @@ export const reviewApi = {
   },
 
   
+  async due(): Promise<ReviewItem[]> {
+    return request<ReviewItem[]>('/review/due');
+  },
+
+  
   async start(): Promise<Session> {
     return request<Session>('/review/start', {
       method: 'POST',

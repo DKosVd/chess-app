@@ -59,6 +59,22 @@ function fenOfPosition(id: string): string {
 }
 
 describe('Ревью: очередь повторений', () => {
+  it('кнопка пересмотра стоит в шапке — над списком, а не под ним', async () => {
+    
+    await renderApp(ROUTES.review);
+    const start = await screen.findByRole('button', {
+      name: new RegExp(STR.review.startReview),
+    });
+
+    
+    
+    await waitFor(() => expect(document.querySelector('[data-review-grid]')).not.toBeNull());
+    const grid = document.querySelector('[data-review-grid]');
+    expect(
+      start.compareDocumentPosition(grid as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+  });
+
   it('показывает карточку позиции: превью, бейдж и статус', async () => {
     
     await renderApp(ROUTES.review);
@@ -195,6 +211,26 @@ describe('Ревью: задача пересмотра', () => {
     await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));
     
     expect(attempts.current).toHaveLength(1);
+  });
+
+  it('позиция вне очереди — просмотр: решать нельзя, но есть путь в разбор', async () => {
+    
+    await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-444444444444'));
+
+    
+    expect(await screen.findByText(STR.review.notDueTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.review.notDueText)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.analysisBoard.openInAnalysis })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/analysis?'),
+    );
+
+    
+    expect(screen.queryByRole('button', { name: STR.session.hintMove })).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.session.next })).toBeNull();
+
+    
+    expect(document.querySelector('[data-move-list]')).not.toBeNull();
   });
 
   it('сбой отправки: попытка не теряется, «Дальше» до успеха нет', async () => {

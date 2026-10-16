@@ -7,6 +7,8 @@ import { PositionBoardBody } from '@/features/session/components/position-player
 import { usePosition } from '@/features/session/hooks/use-position';
 import { positionMeta } from '@/features/session/utils/position-meta';
 import { shownSolutionAttempt } from '@/features/session/utils/position-solver';
+import { ReviewPositionView } from '@/features/review/components/review-position-view';
+import { useReviewAccess } from '@/features/review/hooks/use-review-access';
 import { useReviewAttempt } from '@/features/review/hooks/use-review-attempt';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -31,6 +33,7 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
+  const access = useReviewAccess(user?.id, positionId);
   const attempt = useReviewAttempt(user?.id, positionId);
 
   
@@ -48,7 +51,14 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
     );
   }
 
-  if (isLoading || !position) return <AreaLoader />;
+  
+  
+  if (isLoading || !position || access === 'checking') return <AreaLoader />;
+
+  
+  if (access === 'readonly') {
+    return <ReviewPositionView position={position} back={<ReviewPositionHeader />} />;
+  }
 
   return (
     <PositionBoardBody
@@ -108,7 +118,8 @@ export function ReviewPositionPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {positionId ? <ReviewPositionBody positionId={positionId} /> : null}
+      
+      {positionId ? <ReviewPositionBody key={positionId} positionId={positionId} /> : null}
     </div>
   );
 }

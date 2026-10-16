@@ -36,6 +36,13 @@ export const reviewHandlers = [
     });
   }),
 
+  http.get('/api/v1/review/due', ({ request }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    
+    return HttpResponse.json(listReviews(userId, 'READY'));
+  }),
+
   http.post('/api/v1/review/start', ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();

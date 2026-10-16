@@ -1,6 +1,6 @@
 import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { INNER_ROW } from '@/components/ui/list-row';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,7 +25,11 @@ import {
 } from '@/features/review/constants';
 import { CHIP_CLASS, ReviewStatusChips } from '@/features/review/components/review-badge-chip';
 import { reviewChips } from '@/features/review/utils/review-badge';
-import { useReviewFavorite, useReviewPanel } from '@/features/review/hooks/use-review';
+import {
+  useReviewFavorite,
+  useReviewPanel,
+  type ReviewPanelState,
+} from '@/features/review/hooks/use-review';
 import {
   useReviewSummary,
   type ReviewSummaryRow,
@@ -86,8 +90,15 @@ function FavouriteButton({
 }
 
 
-function ReviewHeader({ compact = false }: { compact?: boolean }) {
-  return <PageHeader compact={compact} title={STR.review.title} description={STR.review.lead} />;
+function ReviewHeader({ compact = false, action }: { compact?: boolean; action?: ReactNode }) {
+  return (
+    <PageHeader
+      compact={compact}
+      title={STR.review.title}
+      description={STR.review.lead}
+      actions={action}
+    />
+  );
 }
 
 
@@ -187,9 +198,7 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
 });
 
 
-function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
-  const panel = useReviewPanel(userId);
-
+function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
   return (
     <div className="flex flex-col gap-5">
       
@@ -299,28 +308,47 @@ function ReviewPanelBody({ userId, onStart }: { userId: string | undefined; onSt
           onNext={() => panel.setPage(panel.page + 1)}
         />
       ) : null}
-
-      <div className="flex flex-col items-start gap-1.5 border-t border-border pt-4">
-        <Button
-          type="button"
-          disabled={panel.isLoading || panel.readyCount === 0}
-          onClick={onStart}
-        >
-          {STR.review.startReview} ({panel.readyCount})
-        </Button>
-      </div>
     </div>
   );
 }
 
 
-function ReviewListPanel({ userId, onStart }: { userId: string | undefined; onStart: () => void }) {
+function ReviewPicking({
+  userId,
+  startError,
+  onStart,
+}: {
+  userId: string | undefined;
+  startError: string | null;
+  onStart: () => void;
+}) {
+  const panel = useReviewPanel(userId);
   return (
-    <div className="flex w-full flex-col">
-      <ReviewPanelBody userId={userId} onStart={onStart} />
+    <div className="flex flex-col gap-6">
+      <ReviewHeader
+        action={
+          <Button
+            type="button"
+            size="lg"
+            
+            disabled={panel.isLoading || panel.readyCount === 0}
+            onClick={onStart}
+          >
+            {STR.review.startReview} ({panel.readyCount})
+          </Button>
+        }
+      />
+      
+      {startError ? (
+        <p role="alert" className="text-sm text-miss-text">
+          {startError}
+        </p>
+      ) : null}
+      <ReviewPanelBody panel={panel} />
     </div>
   );
 }
+
 
 
 function ReviewSummaryHeader() {
@@ -430,16 +458,11 @@ function ReviewFlow() {
 
   if (flow.phase === 'picking') {
     return (
-      <div className="flex flex-col gap-6">
-        <ReviewHeader />
-        
-        {flow.startError ? (
-          <p role="alert" className="text-sm text-miss-text">
-            {flow.startError}
-          </p>
-        ) : null}
-        <ReviewListPanel userId={userId} onStart={() => void flow.startReview()} />
-      </div>
+      <ReviewPicking
+        userId={userId}
+        startError={flow.startError}
+        onStart={() => void flow.startReview()}
+      />
     );
   }
 

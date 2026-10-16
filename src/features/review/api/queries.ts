@@ -10,6 +10,8 @@ export const reviewKeys = {
   byUser: (userId: string | undefined) => ['review', userId] as const,
   list: (userId: string | undefined, filter: ReviewFilter, page: number, kind: ReviewKind | null) =>
     ['review', userId, filter, kind, page] as const,
+  
+  due: (userId: string | undefined) => ['review', userId, 'due'] as const,
 };
 
 
@@ -25,5 +27,17 @@ export function reviewListQueryOptions(
     enabled: Boolean(userId),
     staleTime: 15_000,
     placeholderData: (prev) => prev,
+  });
+}
+
+
+export function reviewDueQueryOptions(userId: string | undefined) {
+  return queryOptions({
+    queryKey: reviewKeys.due(userId),
+    queryFn: () => reviewApi.due(),
+    enabled: Boolean(userId),
+    staleTime: 30_000,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
 }

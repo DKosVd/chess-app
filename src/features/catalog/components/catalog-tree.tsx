@@ -4,7 +4,7 @@ import { PositionNotice } from '@/features/session/components/position-player';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import { STR } from '@/ui/strings';
-import { TreeViewer, TreeViewerHeader } from './tree-viewer';
+import { TreeViewer, TreeViewerHeader } from '@/features/board/components/tree-viewer';
 import { useTreeLine } from '@/features/catalog/hooks/use-tree-line';
 
 

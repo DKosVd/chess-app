@@ -13,10 +13,13 @@ export function AnalyzeButton({
   text,
   
   label,
+  
+  variant = 'ghost',
   className,
 }: AnalysisTarget & {
   text?: string;
   label?: string;
+  variant?: 'ghost' | 'outline';
   className?: string;
 }) {
   return (
@@ -32,11 +35,7 @@ export function AnalyzeButton({
         
         
         aria-label={label}
-        className={cn(
-          buttonVariants({ variant: 'ghost', size: 'sm' }),
-          'self-start text-xs',
-          className,
-        )}
+        className={cn(buttonVariants({ variant, size: 'sm' }), 'self-start text-xs', className)}
       >
         {text ?? STR.analysisBoard.openInAnalysis}
       </a>
