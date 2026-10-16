@@ -39,6 +39,15 @@ export function CoverImage({
           loading={priority ? 'eager' : 'lazy'}
           
           
+          
+          
+          
+          
+          
+          
+          crossOrigin="anonymous"
+          
+          
           fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
           onError={cover.onError}

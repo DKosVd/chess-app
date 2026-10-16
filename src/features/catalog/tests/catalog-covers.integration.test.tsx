@@ -44,6 +44,18 @@ describe('Каталог: обложки', () => {
     expect(imageSrcs()).toContain(COVER_SRC);
   });
 
+  it('картинка просится в режиме CORS: иначе чужая обложка не загрузится', async () => {
+    
+    await renderApp(ROUTES.catalog, { as: 'lite' });
+    await screen.findByText(withCover.title);
+
+    
+    
+    
+    const image = document.querySelector<HTMLImageElement>(`img[src="${COVER_SRC}"]`);
+    expect(image).toHaveAttribute('crossorigin', 'anonymous');
+  });
+
   it('путь метаданных в старой строке: адрес спрашивают у сервера, а не рисуют его', async () => {
     
     const servedUrl = playableMediaUrl('https://cdn.example/media-cover.jpg') ?? '';
