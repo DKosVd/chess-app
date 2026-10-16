@@ -1,7 +1,7 @@
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import type { MediaRef } from '@/api/media';
-import { MEDIA_URL_MAX_CHARS, mediaSrcOf } from '@/lib/media-url';
+import { MEDIA_URL_MAX_CHARS, playableMediaUrl } from '@/lib/media-url';
 
 
 const CDN_VIDEO = 'https://cdn.example/line.mp4';
@@ -29,20 +29,19 @@ describe('Видео: какая ссылка попадает в плеер', (
       
       id: '11111111-1111-4111-8111-111111111111',
       
-      url: mediaSrcOf(CDN_VIDEO),
+      url: playableMediaUrl(CDN_VIDEO),
       frame: 'video',
       expiresAtEpochSeconds: 1_800_000_000,
     });
   });
 
-  it('хостинг (`yandex_cloud_video`) играем его страницей в iframe, и без прокси', () => {
+  it('хостинг (`yandex_cloud_video`) играем его страницей в iframe', () => {
     
     const page = 'https://runtime.video.yandex.example/player/video/abc123';
 
     
     const source = videoSourceOf({ video: media({ provider: 'yandex_cloud_video', url: page }) });
 
-    
     
     expect(source).toEqual({
       id: '11111111-1111-4111-8111-111111111111',
@@ -104,7 +103,7 @@ describe('Видео: какая ссылка попадает в плеер', (
       '/media/line.mp4',
     );
     expect(videoSourceOf({ video: media({ url: '  https://cdn.example/line.mp4  ' }) })?.url).toBe(
-      mediaSrcOf(CDN_VIDEO),
+      playableMediaUrl(CDN_VIDEO),
     );
     expect(videoSourceOf({ video: media({ url: 'javascript:alert(1)' }) })).toBeNull();
     
@@ -112,7 +111,7 @@ describe('Видео: какая ссылка попадает в плеер', (
     expect(videoSourceOf({ video: { ...media(), url: undefined } })).toBeNull();
     
     expect(videoSourceOf({ video: media({ url: null }), videoId: CDN_VIDEO })?.url).toBe(
-      mediaSrcOf(CDN_VIDEO),
+      playableMediaUrl(CDN_VIDEO),
     );
     expect(videoSourceOf({ video: media({ url: null }), videoId: 'not a link' })).toBeNull();
   });
@@ -123,7 +122,7 @@ describe('Видео: какая ссылка попадает в плеер', (
       
       id: null,
       
-      url: mediaSrcOf(CDN_VIDEO),
+      url: playableMediaUrl(CDN_VIDEO),
       frame: 'video',
       expiresAtEpochSeconds: null,
     });
@@ -132,14 +131,14 @@ describe('Видео: какая ссылка попадает в плеер', (
         videoId: 'https://cdn.example/old.mp4',
         videoUrl: 'https://cdn.example/new.mp4',
       })?.url,
-    ).toBe(mediaSrcOf('https://cdn.example/new.mp4'));
+    ).toBe(playableMediaUrl('https://cdn.example/new.mp4'));
     
     expect(videoSourceOf({ videoId: '/media/line.mp4' })?.url).toBe('/media/line.mp4');
     expect(videoSourceOf({ videoId: 'http://cdn.example/line.mp4' })?.url).toBe(
-      mediaSrcOf('http://cdn.example/line.mp4'),
+      playableMediaUrl('http://cdn.example/line.mp4'),
     );
     expect(videoSourceOf({ videoId: '  https://cdn.example/line.mp4  ' })?.url).toBe(
-      mediaSrcOf(CDN_VIDEO),
+      playableMediaUrl(CDN_VIDEO),
     );
   });
 
@@ -185,11 +184,11 @@ describe('Видео: какая ссылка попадает в плеер', (
     const position = {
       id: 'p1',
       fen: DEFAULT_POSITION,
-      videoId: mediaSrcOf('https://cdn.example/p1.mp4'),
+      videoId: playableMediaUrl('https://cdn.example/p1.mp4'),
     };
 
     
-    expect(videoSourceOf(position)?.url).toBe(mediaSrcOf('https://cdn.example/p1.mp4'));
+    expect(videoSourceOf(position)?.url).toBe(playableMediaUrl('https://cdn.example/p1.mp4'));
     expect(videoSourceOf({ ...position, videoId: null })).toBeNull();
   });
 });

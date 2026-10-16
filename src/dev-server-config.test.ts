@@ -20,14 +20,13 @@ describe('Конфиг dev-сервера', () => {
     expect(server?.proxy?.['/api']).toMatchObject({ changeOrigin: true });
   });
 
-  it('правило медиа появляется только с заданным хостом хранилища', async () => {
+  it('правила медиа в dev нет: адрес из контракта идёт в разметку как есть', async () => {
     
     const { server } = await devConfig();
-    const env = process.env.VITE_MEDIA_PROXY_TARGET;
 
     
     
-    expect(server?.proxy?.['/media-proxy'] ? true : false).toBe(Boolean(env));
+    expect(server?.proxy?.['/media-proxy']).toBeUndefined();
   });
 
   it('изоляция документа включена: без COOP/COEP движок теряет потоки', async () => {

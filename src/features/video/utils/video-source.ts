@@ -1,5 +1,5 @@
 import type { MediaRef } from '@/api/media';
-import { mediaSrcOf, playableMediaUrl } from '@/lib/media-url';
+import { playableMediaUrl } from '@/lib/media-url';
 
 
 
@@ -38,7 +38,7 @@ export function videoSourceOf(owner: VideoFields): VideoSource | null {
 
   
   
-  const url = mediaSrcOf(legacy);
+  const url = playableMediaUrl(legacy);
   return url ? { id: null, url, frame: 'video', expiresAtEpochSeconds: null } : null;
 }
 
@@ -46,8 +46,9 @@ export function videoSourceOf(owner: VideoFields): VideoSource | null {
 function mediaSource(media: MediaRef): VideoSource | null {
   const frame: VideoFrame = media.provider === CLOUD_VIDEO_PROVIDER ? 'iframe' : 'video';
   
+  
   const raw = (media.url ?? '').trim();
-  const url = frame === 'video' ? mediaSrcOf(raw) : playableMediaUrl(raw);
+  const url = playableMediaUrl(raw);
   if (!url) return null;
 
   return {

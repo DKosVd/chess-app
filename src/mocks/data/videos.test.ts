@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { mediaSrcOf } from '@/lib/media-url';
+import { playableMediaUrl } from '@/lib/media-url';
 import { CATALOG_COURSE_CARDS } from './catalog';
 import { DEMO_COVER_ODD_URL, DEMO_COVER_URL, DEMO_VIDEO_URL } from './videos';
 
@@ -25,7 +25,7 @@ describe('Демо-медиа моков: адрес свой, файл на м�
       
       expect(url, what).toMatch(/^\/(?!\/)/);
       
-      expect(mediaSrcOf(url, 'https://www.strong-moves.ru'), what).toBe(url);
+      expect(playableMediaUrl(url), what).toBe(url);
     }
   });
 

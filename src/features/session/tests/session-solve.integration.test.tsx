@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
-import { mediaSrcOf } from '@/lib/media-url';
+import { playableMediaUrl } from '@/lib/media-url';
 
 
-const VIDEO_SRC = mediaSrcOf(DEMO_VIDEO_URL) ?? DEMO_VIDEO_URL;
+const VIDEO_SRC = playableMediaUrl(DEMO_VIDEO_URL) ?? DEMO_VIDEO_URL;
 import { completeSession, createSession } from '@/mocks/state/sessions';
 import { ROUTES } from '@/routes';
 import { clickSquare, hasPiece, playMoveAndWait } from '@/test/board';

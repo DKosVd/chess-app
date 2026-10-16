@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import type { CourseCardPage } from '@/api/catalog';
 import { CATALOG_COURSE_CARDS } from '@/mocks/data/catalog';
 import { DEMO_COVER_ODD_URL, DEMO_COVER_URL, demoCover } from '@/mocks/data/videos';
-import { mediaSrcOf } from '@/lib/media-url';
+import { playableMediaUrl } from '@/lib/media-url';
 
 
-const COVER_SRC = mediaSrcOf(DEMO_COVER_URL) ?? DEMO_COVER_URL;
+const COVER_SRC = playableMediaUrl(DEMO_COVER_URL) ?? DEMO_COVER_URL;
 import { ROUTES } from '@/routes';
 import { COURSE_PAGE_SIZE, courseHref } from '@/features/catalog/constants';
 import { renderApp } from '@/test/render-app';
@@ -46,7 +46,7 @@ describe('Каталог: обложки', () => {
 
   it('путь метаданных в старой строке: адрес спрашивают у сервера, а не рисуют его', async () => {
     
-    const servedUrl = mediaSrcOf('https://cdn.example/media-cover.jpg') ?? '';
+    const servedUrl = playableMediaUrl('https://cdn.example/media-cover.jpg') ?? '';
     server.use(http.get('/api/v1/media/:id', () => HttpResponse.json({ ...demoCover(servedUrl) })));
 
     
@@ -61,8 +61,8 @@ describe('Каталог: обложки', () => {
   it('протухший адрес метаданных: после отказа просим свежий и рисуем его', async () => {
     
     
-    const stale = mediaSrcOf('https://cdn.example/stale.jpg') ?? '';
-    const fresh = mediaSrcOf('https://cdn.example/fresh.jpg') ?? '';
+    const stale = playableMediaUrl('https://cdn.example/stale.jpg') ?? '';
+    const fresh = playableMediaUrl('https://cdn.example/fresh.jpg') ?? '';
     let calls = 0;
     server.use(
       http.get('/api/v1/media/:id', () => {

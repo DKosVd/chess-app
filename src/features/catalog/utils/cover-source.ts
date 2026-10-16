@@ -1,5 +1,5 @@
 import type { MediaRef } from '@/api/media';
-import { mediaSrcOf } from '@/lib/media-url';
+import { playableMediaUrl } from '@/lib/media-url';
 
 
 
@@ -22,7 +22,7 @@ export interface CoverFields {
 export function coverSourceOf(owner: CoverFields): CoverSource | null {
   
   
-  const fromObject = mediaSrcOf((owner.cover?.url ?? '').trim());
+  const fromObject = playableMediaUrl((owner.cover?.url ?? '').trim());
   if (fromObject) return { kind: 'url', url: fromObject };
 
   const legacy = (owner.coverUrl ?? '').trim();
@@ -32,7 +32,7 @@ export function coverSourceOf(owner: CoverFields): CoverSource | null {
   
   if (legacy.startsWith(MEDIA_API_PREFIX)) return mediaSourceOf(legacy);
 
-  const legacyUrl = mediaSrcOf(legacy);
+  const legacyUrl = playableMediaUrl(legacy);
   return legacyUrl ? { kind: 'url', url: legacyUrl } : null;
 }
 

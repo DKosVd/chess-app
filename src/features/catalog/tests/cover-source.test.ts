@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { MediaRef } from '@/api/media';
 import { coverSourceOf } from '@/features/catalog/utils/cover-source';
-import { mediaSrcOf } from '@/lib/media-url';
+import { playableMediaUrl } from '@/lib/media-url';
 
 
-const CDN_COVER = mediaSrcOf('https://cdn.example/cover.jpg')!;
+const CDN_COVER = playableMediaUrl('https://cdn.example/cover.jpg')!;
 
 
 
