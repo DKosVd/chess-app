@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { boardActions } from '@/test/board';
+import { BoardLayout } from '@/features/board/components/board-layout';
 import { gameHref, ideaHref } from '@/features/catalog/constants';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
@@ -32,6 +33,41 @@ function boxWidth(): number | null {
   const width = cell('[data-play-board-box]').style.width;
   return width === '' ? null : Number.parseInt(width, 10);
 }
+
+describe('Каркас доски: полоса итога и приклеенность доски', () => {
+  it('с полосой итога доска не приклеена — иначе она накрывает полосу при прокрутке', () => {
+    
+    
+    render(
+      <BoardLayout
+        back={<span>назад</span>}
+        board={<span>доска</span>}
+        panel={<span>панель</span>}
+        below={<span>итог</span>}
+        turn={null}
+      />,
+    );
+
+    
+    
+    
+    const board = cell('[data-play-board]');
+    expect(board.className).not.toContain('lg:sticky');
+    
+    
+    expect(board.compareDocumentPosition(cell('[data-play-board-below]'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('без полосы итога доска приклеена: длинная панель её не сдвигает', () => {
+    
+    render(<BoardLayout board={<span>доска</span>} panel={<span>панель</span>} turn={null} />);
+
+    
+    expect(cell('[data-play-board]').className).toContain('lg:sticky');
+  });
+});
 
 describe('Каркас доски: метаинформация рядом с доской', () => {
   it('в просмотре идеи каталога доска — отдельная ячейка, а заголовок и возврат — справа', async () => {

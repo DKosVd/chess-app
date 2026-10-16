@@ -38,10 +38,13 @@ export const BOARD_GRID =
   'grid grid-cols-1 items-start gap-4 lg:min-h-[calc(100dvh-2rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:justify-center lg:gap-x-6';
 
 
+const STICKY_BOARD = 'lg:sticky lg:top-4';
+
+
 const LAYOUT_CELLS = {
   plain: {
     board:
-      'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start',
+      'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start',
     
     side: 'flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-1',
     
@@ -55,7 +58,7 @@ const LAYOUT_CELLS = {
     
     meta: 'order-last w-full min-w-0 lg:order-none lg:w-40 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-2 lg:self-start',
     board:
-      'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
+      'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
     side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1',
     panel: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-2',
     
@@ -155,7 +158,7 @@ export function BoardLayout({
             {turn ? <TurnHint turn={turn} /> : null}
           </div>
         ) : null}
-        <div data-play-board="" className={cells.board}>
+        <div data-play-board="" className={cn(cells.board, !below && STICKY_BOARD)}>
           
           <div
             ref={boxRef}
