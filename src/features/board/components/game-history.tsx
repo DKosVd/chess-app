@@ -69,6 +69,8 @@ export interface GameHistoryNavProps {
   canVariation?: boolean;
   
   ply?: number;
+  
+  counter?: ReactNode;
   className?: string;
 }
 
@@ -83,6 +85,7 @@ export const GameHistoryNav = memo(function GameHistoryNav({
   onVariation,
   canVariation = false,
   ply,
+  counter,
   className,
 }: GameHistoryNavProps) {
   return (
@@ -149,7 +152,9 @@ export const GameHistoryNav = memo(function GameHistoryNav({
           </NavButton>
         </div>
       ) : null}
-      {ply === undefined ? null : (
+      {counter !== undefined ? (
+        <span className="ml-auto text-xs text-ink-3">{counter}</span>
+      ) : ply === undefined ? null : (
         <span className="ml-auto font-mono text-xs text-ink-3 figure" aria-hidden>
           {ply}
         </span>

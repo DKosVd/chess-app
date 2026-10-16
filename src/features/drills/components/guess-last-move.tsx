@@ -20,10 +20,7 @@ export function GuessLastMove({
       )}
     >
       {phase ? <span className="text-xs text-ink-3">{STR.drills.guessPreviousMove}</span> : null}
-      <dl className="flex flex-col gap-0.5">
-        <MoveLine label={STR.drills.guessLastMoveTitle} san={record.userSan} />
-        <MoveLine label={STR.drills.guessMasterMove} san={record.playerSan} />
-      </dl>
+      
       {record.same ? (
         <span
           className={cn(
@@ -33,17 +30,21 @@ export function GuessLastMove({
         >
           {STR.drills.guessMatch}
         </span>
-      ) : null}
-    </div>
-  );
-}
-
-
-function MoveLine({ label, san }: { label: string; san: string }) {
-  return (
-    <div className="flex items-baseline gap-2">
-      <dt className="w-24 shrink-0 text-xs text-ink-3">{label}</dt>
-      <dd className="figure text-base leading-tight font-semibold text-ink">{san}</dd>
+      ) : (
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <span className="text-xs text-ink-3">{STR.drills.guessLastMoveTitle}</span>
+          <span className="figure text-base leading-tight font-semibold text-ink">
+            {record.userSan}
+          </span>
+          <span aria-hidden className="text-xs text-ink-3">
+            ·
+          </span>
+          <span className="text-xs text-ink-3">{STR.drills.guessMasterMove}</span>
+          <span className="figure text-base leading-tight font-semibold text-ink">
+            {record.playerSan}
+          </span>
+        </p>
+      )}
     </div>
   );
 }

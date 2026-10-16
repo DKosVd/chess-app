@@ -44,7 +44,6 @@ export function TrainingMasterMovesPage() {
           filter={filter}
           pgn={pgn}
           paused={setupOpen}
-          onSetup={() => setSetupOpen(true)}
         />
       </div>
       <DrillSetupDialog

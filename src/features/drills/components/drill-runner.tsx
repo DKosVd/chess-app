@@ -29,15 +29,12 @@ function DrillRunnerHeader({
   filter,
   hub,
   withBack = true,
-  onSetup,
 }: {
   kind: DrillKind;
   filter: DrillFilter;
   
   hub: { href: string; label: string };
   withBack?: boolean;
-  
-  onSetup?: () => void;
 }) {
   const filterText = drillFilterText(filter);
   return (
@@ -64,15 +61,6 @@ function DrillRunnerHeader({
         </Link>
       ) : null}
       
-      {onSetup ? (
-        <button
-          type="button"
-          onClick={onSetup}
-          className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
-        >
-          {STR.drills.setupTitle}
-        </button>
-      ) : null}
     </div>
   );
 }
@@ -83,7 +71,6 @@ function DrillRunnerBody({
   mode,
   filter,
   header,
-  onSetup,
   paused = false,
 }: {
   kind: DrillKind;
@@ -91,8 +78,6 @@ function DrillRunnerBody({
   filter: DrillFilter;
   
   header: ReactNode;
-  
-  onSetup?: () => void;
   
   paused?: boolean;
 }) {
@@ -161,9 +146,7 @@ function DrillRunnerBody({
   }
 
   
-  const boardHeader = (
-    <DrillRunnerHeader kind={kind} filter={filter} hub={hub} withBack={false} onSetup={onSetup} />
-  );
+  const boardHeader = <DrillRunnerHeader kind={kind} filter={filter} hub={hub} withBack={false} />;
 
   if (kind === GUESS_DRILL_KIND) {
     
@@ -212,7 +195,6 @@ export function DrillRunner({
   mode,
   filter = {},
   pgn = '',
-  onSetup,
   paused = false,
 }: {
   kind: DrillKind;
@@ -221,8 +203,6 @@ export function DrillRunner({
   filter?: DrillFilter;
   
   pgn?: string;
-  
-  onSetup?: () => void;
   
   paused?: boolean;
 }) {
@@ -234,13 +214,7 @@ export function DrillRunner({
         pgn={pgn}
         filter={filter}
         header={
-          <DrillRunnerHeader
-            kind={kind}
-            filter={filter}
-            hub={drillHub(kind)}
-            withBack={false}
-            onSetup={onSetup}
-          />
+          <DrillRunnerHeader kind={kind} filter={filter} hub={drillHub(kind)} withBack={false} />
         }
       />
     );
@@ -250,10 +224,7 @@ export function DrillRunner({
       kind={kind}
       mode={mode}
       filter={filter}
-      header={
-        <DrillRunnerHeader kind={kind} filter={filter} hub={drillHub(kind)} onSetup={onSetup} />
-      }
-      onSetup={onSetup}
+      header={<DrillRunnerHeader kind={kind} filter={filter} hub={drillHub(kind)} />}
       paused={paused}
     />
   );

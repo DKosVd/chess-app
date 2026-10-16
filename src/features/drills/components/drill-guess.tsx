@@ -166,6 +166,8 @@ function DrillGuessBody({
                 onPrev: history.toPrev,
                 onNext: history.toNext,
                 onEnd: history.toEnd,
+                
+                counter: `${STR.drills.guessProgress}: ${run.moveNumber} / ${run.totalMoves}`,
               }}
             />
             {history.viewing ? (
@@ -174,9 +176,6 @@ function DrillGuessBody({
               </p>
             ) : null}
             
-            <p className="figure text-xs text-ink-3">
-              {STR.drills.guessProgress}: {run.moveNumber} / {run.totalMoves}
-            </p>
             
             <Button
               type="button"

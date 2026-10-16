@@ -205,16 +205,38 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     
     
-    const plate = screen.getByText(STR.drills.guessLastMoveTitle);
+    const plate = screen.getByText(STR.drills.guessMatch);
     const list = document.querySelector<HTMLElement>('[data-move-list]');
     expect(list).not.toBeNull();
     expect(plate.compareDocumentPosition(list as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
     
     
+    
+    const plateBox = plate.closest('div') as HTMLElement;
+    expect(within(plateBox).queryByText(STR.drills.guessMasterMove)).toBeNull();
+    expect(within(plateBox).queryByText(STR.drills.guessLastMoveTitle)).toBeNull();
+
+    
+    
     const finish = screen.getByRole('button', { name: STR.drills.guessFinish });
     expect((list as Node).compareDocumentPosition(finish)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(finish).toHaveClass('bg-caution-soft', 'text-caution-text', 'border-caution-edge');
+  });
+
+  it('счёт прогона стоит в ряду перемотки, а не строкой под списком', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await guessReady();
+
+    
+    
+    
+    const counter = screen.getByText(new RegExp(`^${STR.drills.guessProgress}: \\d+ / \\d+$`, 'u'));
+    const nav = counter.parentElement as HTMLElement;
+    expect(nav).not.toBeNull();
+    expect(within(nav).getByRole('button', { name: STR.gameHistory.toEnd })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: STR.gameHistory.prevMove })).toBeInTheDocument();
   });
 
   it('фазу называет строка ожидания, а плашка — только помечает предыдущий ход', async () => {
@@ -229,7 +251,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(GUESS_BEAT_MS * 3 + BOARD_ANIMATION_MS + 20);
     });
-    expect(screen.queryByText(STR.drills.guessLastMoveTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.drills.guessMatch)).toBeInTheDocument();
     playMove(moves[1]);
 
     
@@ -344,6 +366,14 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     expect(pieceOn(first.to)).toBe(true);
     vi.useRealTimers();
+
+    
+    
+    
+    const plate = screen.getByText(STR.drills.guessLastMoveTitle).closest('p');
+    expect(plate).not.toBeNull();
+    expect(within(plate as HTMLElement).getByText(STR.drills.guessMasterMove)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.guessMatch)).toBeNull();
   });
 
   it('«К следующей партии» без ходов не показывает нулевой итог, а берёт следующую', async () => {
@@ -467,7 +497,10 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     
-    expect(screen.getByRole('button', { name: STR.drills.setupTitle })).toBeInTheDocument();
+    
+    
+    expect(screen.queryByRole('button', { name: STR.drills.setupTitle })).toBeNull();
+    expect(screen.getByRole('button', { name: STR.drills.backToMasterMoves })).toBeInTheDocument();
   });
 
   it('после доигранной партии кнопка ведёт к следующей, а не запирает в итоге', async () => {

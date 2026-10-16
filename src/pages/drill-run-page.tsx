@@ -47,14 +47,7 @@ export function DrillRunPage() {
     <>
       
       <div inert={setupOpen || undefined}>
-        <DrillRunner
-          kind={kind}
-          mode={mode}
-          filter={filter}
-          pgn={pgn}
-          paused={setupOpen}
-          onSetup={() => setSetupOpen(true)}
-        />
+        <DrillRunner kind={kind} mode={mode} filter={filter} pgn={pgn} paused={setupOpen} />
       </div>
       <DrillSetupDialog
         kind={kind}
