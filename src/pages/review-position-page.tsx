@@ -88,6 +88,9 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
       allowSkip={false}
       revealSkip={false}
       
+      moves="nav"
+      wholeLineWhenSolved
+      
       onNext={() => navigate(ROUTES.review)}
       
       send={{

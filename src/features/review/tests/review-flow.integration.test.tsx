@@ -59,7 +59,7 @@ function fenOfPosition(id: string): string {
 }
 
 describe('Ревью: очередь повторений', () => {
-  it('кнопка пересмотра стоит в шапке — над списком, а не под ним', async () => {
+  it('кнопка пересмотра стоит своим рядом — над табами, а не в шапке', async () => {
     
     await renderApp(ROUTES.review);
     const start = await screen.findByRole('button', {
@@ -68,11 +68,12 @@ describe('Ревью: очередь повторений', () => {
 
     
     
+    
     await waitFor(() => expect(document.querySelector('[data-review-grid]')).not.toBeNull());
-    const grid = document.querySelector('[data-review-grid]');
-    expect(
-      start.compareDocumentPosition(grid as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).not.toBe(0);
+    const filters = document.querySelector('[data-review-filters]') as HTMLElement;
+    const grid = document.querySelector('[data-review-grid]') as HTMLElement;
+    expect(start.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(start.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   });
 
   it('поднимает доступное к решению: строка «Играть сейчас» — первой', async () => {
@@ -323,7 +324,10 @@ describe('Ревью: задача пересмотра', () => {
 
     
     
-    expect(document.querySelector('[data-play-panel] [data-move-list]')).not.toBeNull();
+    
+    
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).toBeNull();
+    expect(screen.getByRole('button', { name: STR.gameHistory.prevMove })).toBeInTheDocument();
 
     
     solveFirstPosition();

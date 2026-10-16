@@ -1,6 +1,6 @@
 import { Heart } from 'lucide-react';
 import { Link } from 'wouter';
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
 import { INNER_ROW } from '@/components/ui/list-row';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -90,15 +90,8 @@ function FavouriteButton({
 }
 
 
-function ReviewHeader({ compact = false, action }: { compact?: boolean; action?: ReactNode }) {
-  return (
-    <PageHeader
-      compact={compact}
-      title={STR.review.title}
-      description={STR.review.lead}
-      actions={action}
-    />
-  );
+function ReviewHeader({ compact = false }: { compact?: boolean }) {
+  return <PageHeader compact={compact} title={STR.review.title} description={STR.review.lead} />;
 }
 
 
@@ -325,25 +318,24 @@ function ReviewPicking({
   const panel = useReviewPanel(userId);
   return (
     <div className="flex flex-col gap-6">
-      <ReviewHeader
-        action={
-          <Button
-            type="button"
-            size="lg"
-            
-            disabled={panel.isLoading || panel.readyCount === 0}
-            onClick={onStart}
-          >
-            {STR.review.startReview} ({panel.readyCount})
-          </Button>
-        }
-      />
+      <ReviewHeader />
       
       {startError ? (
         <p role="alert" className="text-sm text-miss-text">
           {startError}
         </p>
       ) : null}
+      
+      <Button
+        type="button"
+        size="lg"
+        className="self-start"
+        
+        disabled={panel.isLoading || panel.readyCount === 0}
+        onClick={onStart}
+      >
+        {STR.review.startReview} ({panel.readyCount})
+      </Button>
       <ReviewPanelBody panel={panel} />
     </div>
   );
