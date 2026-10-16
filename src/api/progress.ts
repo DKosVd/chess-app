@@ -1,6 +1,18 @@
 import { request } from '@/lib/api';
 
 
+export const PROGRESS_CATEGORIES = [
+  'TACTICS',
+  'CALCULATION',
+  'STRATEGY',
+  'DEFENSE',
+  'ENDGAME',
+] as const;
+
+
+export type ProgressCategory = (typeof PROGRESS_CATEGORIES)[number];
+
+
 export interface DailyRatingChange {
   
   date: string;

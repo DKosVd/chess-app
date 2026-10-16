@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useProgress } from '@/features/progress/hooks/use-progress';
+import { progressCategoryName } from '@/features/progress/utils/category-label';
 import { DrillRatingsCard } from '@/features/stats/components/drill-ratings-card';
 import { PuzzleRadarCard } from '@/features/stats/components/puzzle-radar';
 import { RatingChart, ratingPointsFrom } from '@/features/stats/components/rating-chart';
@@ -79,7 +80,6 @@ function RatingCard({ userId }: { userId?: string }) {
 function CategoryCurvesCard({ userId }: { userId?: string }) {
   const { data, isLoading, isError, refetch } = useProgress(userId);
   const categories = (data?.categories ?? []).filter((c) => c.history.length >= 2);
-  const labels = STR.session.categoryLabels as Record<string, string>;
   
   
   const curves = useMemo(
@@ -105,7 +105,7 @@ function CategoryCurvesCard({ userId }: { userId?: string }) {
           <div className="flex flex-col gap-5">
             {curves.map((c) => (
               <div key={c.category} className="flex flex-col gap-1.5">
-                <p className="text-sm font-medium text-ink">{labels[c.category] ?? c.category}</p>
+                <p className="text-sm font-medium text-ink">{progressCategoryName(c.category)}</p>
                 
                 <RatingChart points={c.points} hint={false} />
               </div>

@@ -1,4 +1,10 @@
-import type { DailyRatingChange, LearningQueueItem, ProgressSnapshot } from '@/api/progress';
+import {
+  PROGRESS_CATEGORIES,
+  type CategoryRatingHistory,
+  type DailyRatingChange,
+  type LearningQueueItem,
+  type ProgressSnapshot,
+} from '@/api/progress';
 import type { ReviewCounts } from '@/api/review';
 import type { SessionAttempt } from '@/api/session';
 
@@ -43,6 +49,23 @@ function seedHistory(endRating: number): DailyRatingChange[] {
   return points;
 }
 
+
+const CATEGORY_OFFSETS: Record<string, number> = {
+  TACTICS: 60,
+  CALCULATION: -20,
+  STRATEGY: 10,
+  DEFENSE: -70,
+  ENDGAME: -140,
+};
+
+
+function seedCategories(endRating: number): CategoryRatingHistory[] {
+  return PROGRESS_CATEGORIES.map((category) => ({
+    category,
+    history: seedHistory(endRating + (CATEGORY_OFFSETS[category] ?? 0)),
+  }));
+}
+
 function snapshot(over: Partial<Snapshot> & Pick<Snapshot, 'trainingRating'>): Snapshot {
   const history = seedHistory(Math.round(over.trainingRating));
   return {
@@ -55,6 +78,7 @@ function snapshot(over: Partial<Snapshot> & Pick<Snapshot, 'trainingRating'>): S
     learningQueue: [],
     ratedPositionsCount: history.length,
     history,
+    categories: seedCategories(Math.round(over.trainingRating)),
     ...over,
   };
 }
@@ -115,6 +139,8 @@ function fallback(): Snapshot {
     learningQueue: [],
     ratedPositionsCount: 0,
     history: [],
+    
+    categories: PROGRESS_CATEGORIES.map((category) => ({ category, history: [] })),
   };
 }
 

@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
+import type { CategoryRatingHistory, ProgressSnapshot } from '@/api/progress';
 import type { WeeklyReview } from '@/api/rating';
 import { PLAN_PANEL, themeHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
@@ -55,8 +56,7 @@ function weeklyWith(over: Partial<WeeklyReview> = {}): WeeklyReview {
   };
 }
 
-
-function closedPlan(): DailyPlan {
+ function closedPlan(): DailyPlan {
   const plan = getDailyPlan(PERSONAS.lite.userId);
   const blocks = plan.blocks ?? [];
   return {
@@ -75,6 +75,34 @@ function closedPlan(): DailyPlan {
 
 function stubPlan(plan: DailyPlan) {
   server.use(http.get('/api/v1/plans/daily', () => HttpResponse.json(plan)));
+}
+
+
+function point(ratingAfter: number) {
+  return {
+    date: '2026-10-16',
+    ratingBefore: ratingAfter - 5,
+    ratingAfter,
+    delta: 5,
+    ratedPositions: 3,
+  };
+}
+
+
+function progressWithCategories(categories: CategoryRatingHistory[]): ProgressSnapshot {
+  return {
+    trainingDays30: 18,
+    positions30: 34,
+    streak: 3,
+    trainingRating: 1500,
+    ratedPositionsCount: 2,
+    masteredCount: 12,
+    readyCount: 0,
+    scheduledCount: 0,
+    learningQueue: [],
+    history: [point(1500)],
+    categories,
+  };
 }
 
 
@@ -504,6 +532,56 @@ describe('Главная: неделя в карточке прогресса', 
     
     expect(await screen.findByText(STR.weekly.error)).toBeInTheDocument();
     expect(await screen.findByText(STR.home.planTitle)).toBeInTheDocument();
+  });
+});
+
+describe('Главная: многогранник по типам задач', () => {
+  it('рисует форму по кривым типов и называет числа рядом', async () => {
+    
+    server.use(
+      http.get('/api/v1/progress', () =>
+        HttpResponse.json(
+          progressWithCategories([
+            { category: 'TACTICS', history: [point(1560)] },
+            { category: 'DEFENSE', history: [point(1480)] },
+            { category: 'ENDGAME', history: [point(1390)] },
+          ]),
+        ),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    const card = await progressCard();
+
+    
+    
+    expect(await within(card).findByRole('img', { name: STR.home.radarAria })).toBeInTheDocument();
+    expect(within(card).getByText(STR.session.categoryLabels.TACTICS)).toBeInTheDocument();
+    expect(within(card).getByText('1560')).toBeInTheDocument();
+  });
+
+  it('с двумя типами формы нет — блок говорит словами, а не рисует обрубок', async () => {
+    
+    server.use(
+      http.get('/api/v1/progress', () =>
+        HttpResponse.json(
+          progressWithCategories([
+            { category: 'TACTICS', history: [point(1560)] },
+            { category: 'ENDGAME', history: [point(1390)] },
+          ]),
+        ),
+      ),
+    );
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    const card = await progressCard();
+
+    
+    expect(await within(card).findByText(STR.home.radarEmpty)).toBeInTheDocument();
+    expect(within(card).queryByRole('img', { name: STR.home.radarAria })).toBeNull();
+    expect(within(card).queryByText(STR.session.categoryLabels.ENDGAME)).toBeNull();
   });
 });
 

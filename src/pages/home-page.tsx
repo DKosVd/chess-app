@@ -2,7 +2,7 @@ import { Check, ChevronRight, Library } from 'lucide-react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
-import type { ProgressSnapshot } from '@/api/progress';
+import type { CategoryRatingHistory, ProgressSnapshot } from '@/api/progress';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
@@ -30,7 +30,9 @@ import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
+import { RadarAxisLine, RadarChart } from '@/features/stats/components/radar-chart';
 import { WeekFigures } from '@/features/stats/components/week-figures';
+import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
 import { longDate } from '@/lib/format-date';
 import { pluralForm } from '@/lib/plural';
@@ -343,6 +345,29 @@ function TrainingRoomStrip() {
 }
 
 
+function CategoryRadar({ categories }: { categories?: CategoryRatingHistory[] }) {
+  const { axes, geometry } = useCategoryRadar(categories);
+
+  if (!geometry) {
+    return <p className="text-sm text-ink-2">{STR.home.radarEmpty}</p>;
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <RadarChart geometry={geometry} ariaLabel={STR.home.radarAria} />
+      <ul className="flex flex-col gap-1.5 text-sm">
+        {axes.map((axis) => (
+          
+          <li key={axis.color} className="flex items-center gap-2">
+            <RadarAxisLine axis={axis} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+
 function ProgressCard({
   progress,
   userId,
@@ -388,6 +413,12 @@ function ProgressCard({
                 size="lg"
                 tone={progress.data.streak > 0 ? 'live' : 'muted'}
               />
+            </div>
+            <div className="flex flex-col gap-3 border-t border-border pt-6">
+              <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+                {STR.home.radarTitle}
+              </h3>
+              <CategoryRadar categories={progress.data.categories} />
             </div>
             <div className="border-t border-border pt-6">
               <WeekFigures userId={userId} labels={STR.home.weekLabels} />
@@ -441,7 +472,7 @@ export function HomePage() {
 
       {showOnboardingPin ? <OnboardingPin /> : null}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
           
           <PlanCard plan={plan} budget={budget} />

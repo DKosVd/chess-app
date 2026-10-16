@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { DailyRatingChange } from '@/api/progress';
 import {
   RADAR_COLORS,
   RADAR_MAX_AXES,
   RADAR_SIZE,
+  categoryRadarAxes,
   radarAxesOf,
   radarColorAt,
   radarGeometry,
@@ -172,5 +174,81 @@ describe('Оси многогранника', () => {
 
     
     expect(radarAxesOf(many, nameOf)).toHaveLength(RADAR_MAX_AXES);
+  });
+});
+
+describe('Оси многогранника по типам задач', () => {
+  
+  const nameOf = (category: string) => category;
+
+  
+  const point = (date: string, ratingAfter: number): DailyRatingChange => ({
+    date,
+    ratingBefore: ratingAfter - 5,
+    ratingAfter,
+    delta: 5,
+    ratedPositions: 3,
+  });
+
+  
+  const pointWithoutRating = (date: string): DailyRatingChange => ({
+    ...point(date, 1500),
+    ratingAfter: null as unknown as number,
+  });
+
+  it('оси идут в порядке контракта, а значение — последняя по дате точка', () => {
+    
+    const axes = categoryRadarAxes(
+      [
+        { category: 'ENDGAME', history: [point('2026-10-12', 1400), point('2026-10-16', 1420)] },
+        { category: 'TACTICS', history: [point('2026-10-16', 1560), point('2026-10-12', 1500)] },
+        { category: 'DEFENSE', history: [point('2026-10-16', 1480)] },
+      ],
+      nameOf,
+    );
+
+    
+    
+    expect(axes.map((axis) => axis.label)).toEqual(['TACTICS', 'DEFENSE', 'ENDGAME']);
+    expect(axes.map((axis) => axis.value)).toEqual([1560, 1480, 1420]);
+  });
+
+  it('точку без рейтинга пропускаем: ось берёт прежнее число, а не ноль', () => {
+    
+    const axes = categoryRadarAxes(
+      [
+        {
+          category: 'TACTICS',
+          history: [pointWithoutRating('2026-10-16'), point('2026-10-10', 1500)],
+        },
+      ],
+      nameOf,
+    );
+
+    
+    expect(axes.map((axis) => axis.value)).toEqual([1500]);
+  });
+
+  it('тип сохраняет своё место и цвет, даже если соседние не рейтинговались', () => {
+    
+    const axes = categoryRadarAxes(
+      [
+        { category: 'ENDGAME', history: [point('2026-10-16', 1400)] },
+        { category: 'TACTICS', history: [point('2026-10-16', 1500)] },
+      ],
+      nameOf,
+    );
+
+    
+    expect(axes.map((axis) => axis.color)).toEqual([radarColorAt(0), radarColorAt(4)]);
+  });
+
+  it('без кривых, с пустой историей и с незнакомым типом осей нет', () => {
+    
+    expect(categoryRadarAxes(undefined, nameOf)).toEqual([]);
+    expect(categoryRadarAxes([{ category: 'TACTICS', history: [] }], nameOf)).toEqual([]);
+    expect(
+      categoryRadarAxes([{ category: 'DEFENSE_2', history: [point('2026-10-16', 1500)] }], nameOf),
+    ).toEqual([]);
   });
 });

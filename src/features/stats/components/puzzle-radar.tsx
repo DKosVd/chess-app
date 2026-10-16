@@ -1,72 +1,13 @@
 import { LoadingArea } from '@/components/ui/loader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { RadarAxisLine, RadarChart } from './radar-chart';
 import { StatsError } from './stats-error';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import {
-  RADAR_MIN_AXES,
-  RADAR_SIZE,
-  type RadarAxis,
-  type RadarGeometry,
-} from '@/features/stats/utils/radar-geometry';
+import { RADAR_MIN_AXES, type RadarAxis } from '@/features/stats/utils/radar-geometry';
 import { usePuzzleRadar } from '@/features/stats/hooks/use-puzzle-radar';
 
 
-function RadarChart({ geometry }: { geometry: RadarGeometry }) {
-  const center = RADAR_SIZE / 2;
-
-  return (
-    <svg
-      viewBox={`0 0 ${RADAR_SIZE} ${RADAR_SIZE}`}
-      role="img"
-      aria-label={STR.stats.radarAria}
-      className="mx-auto h-auto w-full max-w-[300px]"
-    >
-      <title>{STR.stats.radarAria}</title>
-
-      
-      {geometry.rings.map((ring) => (
-        <polygon key={ring} points={ring} fill="none" stroke="currentColor" strokeOpacity={0.08} />
-      ))}
-      {geometry.spokes.map((spoke) => (
-        <line
-          key={spoke.color}
-          x1={center}
-          y1={center}
-          x2={spoke.x}
-          y2={spoke.y}
-          stroke={spoke.color}
-          strokeOpacity={0.35}
-          strokeWidth={1.2}
-        />
-      ))}
-
-      
-      <polygon
-        points={geometry.polygon}
-        fill="currentColor"
-        opacity={0.1}
-        stroke="currentColor"
-        strokeWidth={1.6}
-        strokeLinejoin="round"
-        className="text-accent-text"
-      />
-
-      
-      {geometry.vertices.map((vertex) => (
-        <circle
-          key={vertex.axis.color}
-          cx={vertex.x}
-          cy={vertex.y}
-          r={4}
-          fill={vertex.axis.color}
-          stroke="var(--surface)"
-          strokeWidth={1.6}
-        />
-      ))}
-    </svg>
-  );
-}
 
 
 function AxisToggle({
@@ -93,17 +34,7 @@ function AxisToggle({
           : 'border-border text-ink-2 hover:border-border-strong hover:text-ink',
       )}
     >
-      <span
-        aria-hidden="true"
-        style={{ backgroundColor: axis.color }}
-        className={cn(
-          'size-2.5 shrink-0 rounded-full transition-opacity',
-          on ? 'opacity-100' : 'opacity-25',
-        )}
-      />
-      
-      <span className="truncate">{axis.label}</span>
-      <span className="figure shrink-0 text-xs text-ink-2">{Math.round(axis.value)}</span>
+      <RadarAxisLine axis={axis} on={on} />
     </button>
   );
 }
@@ -150,7 +81,7 @@ function PuzzleRadarBody() {
     <CardContent className="flex flex-col gap-4">
       
       {geometry ? (
-        <RadarChart geometry={geometry} />
+        <RadarChart geometry={geometry} ariaLabel={STR.stats.radarAria} />
       ) : (
         <p className="text-sm text-ink-2">{STR.stats.radarNeedAxes}</p>
       )}

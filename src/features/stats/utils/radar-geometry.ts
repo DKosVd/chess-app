@@ -1,4 +1,9 @@
 
+import {
+  PROGRESS_CATEGORIES,
+  type CategoryRatingHistory,
+  type DailyRatingChange,
+} from '@/api/progress';
 import type { PuzzleTagRating } from '@/api/profile';
 
 
@@ -145,4 +150,30 @@ export function radarAxesOf(
       value: tag.rating,
       color: radarColorAt(index),
     }));
+}
+
+
+export function categoryRadarAxes(
+  categories: readonly CategoryRatingHistory[] | undefined,
+  nameOf: (category: string) => string,
+): RadarInput[] {
+  const byCode = new Map((categories ?? []).map((row) => [row.category, row]));
+
+  return PROGRESS_CATEGORIES.flatMap((code, index) => {
+    const latest = latestPoint(byCode.get(code)?.history);
+    if (!latest) return [];
+    return [{ label: nameOf(code), value: latest.ratingAfter, color: radarColorAt(index) }];
+  });
+}
+
+
+function latestPoint(
+  history: readonly DailyRatingChange[] | undefined,
+): DailyRatingChange | undefined {
+  return (history ?? [])
+    .filter((point) => typeof point.ratingAfter === 'number')
+    .reduce<DailyRatingChange | undefined>(
+      (latest, point) => (!latest || point.date > latest.date ? point : latest),
+      undefined,
+    );
 }
