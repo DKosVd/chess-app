@@ -470,6 +470,17 @@ describe('Главная: неделя в карточке прогресса', 
     expect(before(radar, strip)).toBe(true);
     
     expect(before(radar, card)).toBe(true);
+
+    
+    
+    
+    
+    
+    expect(dayGrid?.className).not.toContain('items-start');
+    const planCard = plan.closest<HTMLElement>('div.rounded-lg');
+    expect(planCard?.className).toContain('flex-1');
+    expect(planCard?.className).toContain('flex-col');
+    expect(planCard?.querySelector('p.mt-auto')).not.toBeNull();
   });
 
   it('считает доли попыток: решённые и самостоятельные', async () => {
@@ -571,15 +582,18 @@ describe('Главная: многогранник по типам задач', 
     
     
     
+    
     const shape = await within(card).findByRole('img', { name: STR.home.radarAria });
-    expect(shape.querySelectorAll('text')).toHaveLength(3);
+    const labelsOnCanvas = [...shape.querySelectorAll('text')].map((t) => t.textContent ?? '');
+    expect(labelsOnCanvas).toHaveLength(3);
+    const labelsText = labelsOnCanvas.join(' | ');
+    expect(labelsText).toContain(STR.session.categoryLabels.TACTICS);
+    expect(labelsText).toContain('1560');
+    expect(labelsText).toContain('1390');
     
     
     expect(within(card).getAllByText(STR.session.categoryLabels.TACTICS)).toHaveLength(1);
     expect(within(card).queryByRole('list')).toBeNull();
-    
-    
-    expect(within(card).queryByText('1560')).toBeNull();
     
     
     expect(within(card).getByText(STR.home.radarLead)).toBeInTheDocument();

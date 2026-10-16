@@ -9,6 +9,8 @@ import {
 const RADAR_LABEL_PAD_X = 64;
 const RADAR_LABEL_PAD_Y = 18;
 
+const RADAR_LABEL_LINE = 15;
+
 
 export function RadarChart({
   geometry,
@@ -90,9 +92,17 @@ export function RadarChart({
               textAnchor={label.anchor}
               fontSize={13}
               fill="currentColor"
-              className="text-ink-2"
+              
+              className="text-ink-2 font-semibold"
             >
               {label.text}
+              {label.anchor === 'middle' ? (
+                <tspan> {Math.round(label.value)}</tspan>
+              ) : (
+                <tspan x={label.x} dy={RADAR_LABEL_LINE}>
+                  {Math.round(label.value)}
+                </tspan>
+              )}
             </text>
           ))
         : null}

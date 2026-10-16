@@ -21,6 +21,7 @@ import { budgetLabel } from '@/features/plan/utils/budget-label';
 import {
   PLAN_PANEL,
   PLAN_PANEL_ACTION,
+  PLAN_PANEL_FILL,
   PLAN_PANEL_MUTED,
   PLAN_PANEL_QUIET,
   PLAN_PANEL_ROW,
@@ -150,7 +151,7 @@ function PlanOpenCard({
   const left = counts.planned - counts.done;
 
   return (
-    <Card className={PLAN_PANEL}>
+    <Card className={cn(PLAN_PANEL, PLAN_PANEL_FILL)}>
       
       <CardHeader className="flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="flex min-w-0 flex-col gap-1">
@@ -184,7 +185,7 @@ function PlanOpenCard({
           </Link>
         ) : null}
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="flex flex-1 flex-col gap-4">
         {plan.isLoading ? (
           
           <LoadingArea tone="on-accent" />
@@ -215,9 +216,10 @@ function PlanOpenCard({
                 <BlockRow key={block.themeId} block={block} complete={complete} />
               ))}
             </ul>
+            
             <p
               className={cn(
-                'flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px]',
+                'mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px]',
                 PLAN_PANEL_MUTED,
               )}
             >
@@ -243,7 +245,7 @@ function PlanOpenCard({
 
 function PlanLockedCard() {
   return (
-    <Card>
+    <Card className={PLAN_PANEL_FILL}>
       <CardHeader>
         <CardTitle>{STR.home.planTitle}</CardTitle>
         <CardDescription>{STR.home.planText}</CardDescription>
@@ -480,7 +482,7 @@ export function HomePage() {
           
           <div
             data-home-day=""
-            className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
+            className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
           >
             <div data-home-day-main="" className="flex min-w-0 flex-col gap-6">
               

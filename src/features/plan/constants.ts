@@ -8,6 +8,8 @@ export function themeHref(themeId: string): string {
 
 export const PLAN_PANEL = 'border-accent-deep bg-accent-deep text-accent-ink';
 
+export const PLAN_PANEL_FILL = 'flex flex-1 flex-col';
+
 export const PLAN_PANEL_MUTED = 'text-accent-ink-2';
 
 export const PLAN_PANEL_ROW = 'hover:bg-accent-ink/10';

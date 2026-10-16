@@ -70,7 +70,10 @@ export interface RadarLabel {
   anchor: 'start' | 'middle' | 'end';
   
   dy: number;
+  
   text: string;
+  
+  value: number;
 }
 
 export interface RadarGeometry {
@@ -144,6 +147,7 @@ export function radarGeometry(
       anchor: Math.abs(cos) < 0.5 ? 'middle' : cos > 0 ? 'start' : 'end',
       dy: sin < -0.5 ? -4 : sin > 0.5 ? 12 : 4,
       text: axis.label,
+      value: axis.value,
     };
   });
 

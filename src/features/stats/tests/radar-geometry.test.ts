@@ -242,7 +242,10 @@ describe('Подписи осей многогранника', () => {
     const labels = geometry?.labels ?? [];
 
     
+    
+    
     expect(labels.map((label) => label.text)).toEqual(['ось 1', 'ось 2', 'ось 3', 'ось 4']);
+    expect(labels.map((label) => label.value)).toEqual([1500, 1520, 1540, 1560]);
     
     expect(labels[0]?.x).toBeCloseTo(center, 1);
     expect(labels[0]?.y).toBeLessThan(center - (center - RADAR_INSET));
