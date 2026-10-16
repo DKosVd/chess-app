@@ -333,6 +333,47 @@ describe('Сессия: решение позиций', () => {
     expect(completion.current.map((attempt) => attempt.result)).toEqual(['SOLVED', 'SOLVED']);
   });
 
+  it('сбой закрытия прогона: сказан словами, а «Повторить» закрывает его, не повторяя попытки', async () => {
+    
+    
+    const attempts = captureAttempts();
+    const completions: SessionAttempt[][] = [];
+    let failing = true;
+    server.use(
+      http.post('/api/v1/sessions/:sessionId/complete', async ({ request, params }) => {
+        const body = (await request.json()) as { attempts?: SessionAttempt[] };
+        if (failing) {
+          failing = false;
+          return new HttpResponse(null, { status: 500 });
+        }
+        completions.push(body.attempts ?? []);
+        return HttpResponse.json(completeSession(String(params.sessionId), body.attempts ?? []));
+      }),
+    );
+    const user = await startSession();
+
+    
+    await solveMate();
+    await user.click(screen.getByRole('button', { name: NEXT }));
+    await solveFirstMove(user);
+
+    
+    
+    
+    expect(await screen.findByText(STR.review.finishError)).toBeInTheDocument();
+    expect(screen.queryByText(STR.review.summaryTitle)).toBeNull();
+    expect(attempts.current).toHaveLength(2);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.common.retry }));
+
+    
+    expect(await screen.findByText(STR.review.summaryTitle)).toBeInTheDocument();
+    expect(completions).toHaveLength(1);
+    expect(completions[0]).toHaveLength(2);
+    expect(attempts.current).toHaveLength(2);
+  });
+
   it('подсвечивает клетки сделанного хода — откуда и куда', async () => {
     
     await startSession();

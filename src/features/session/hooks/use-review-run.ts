@@ -44,6 +44,8 @@ export function useReviewRun(sessionId: string | null) {
   const advanceRef = useRef(false);
   
   const inflightRef = useRef<string | null>(null);
+  
+  const finishFailedRef = useRef(false);
 
   const userIdRef = useRef(user?.id);
   userIdRef.current = user?.id;
@@ -58,17 +60,26 @@ export function useReviewRun(sessionId: string | null) {
     await queryClient.invalidateQueries({ queryKey: progressKeys.detail(userId) });
   }, [queryClient]);
 
+  
   const finish = useCallback(async () => {
     if (!sessionId) return;
-    
-    
-    await sessionApi.complete(sessionId, attemptsRef.current);
-    await refresh();
-    const total = attemptsRef.current.length;
-    const solved = attemptsRef.current.filter((a) => a.result.startsWith('SOLVED')).length;
-    
-    const unresolved = attemptsRef.current.filter((a) => !a.result.startsWith('SOLVED')).length;
-    setSummary({ total, solved, unresolved });
+    setSending(true);
+    setSendError(null);
+    try {
+      await sessionApi.complete(sessionId, attemptsRef.current);
+      await refresh();
+      const total = attemptsRef.current.length;
+      const solved = attemptsRef.current.filter((a) => a.result.startsWith('SOLVED')).length;
+      
+      const unresolved = attemptsRef.current.filter((a) => !a.result.startsWith('SOLVED')).length;
+      setSummary({ total, solved, unresolved });
+    } catch {
+      
+      finishFailedRef.current = true;
+      setSendError(STR.review.finishError);
+    } finally {
+      setSending(false);
+    }
   }, [sessionId, refresh]);
 
   
@@ -92,6 +103,7 @@ export function useReviewRun(sessionId: string | null) {
       setSending(true);
       setSendError(null);
       try {
+        finishFailedRef.current = false;
         await reviewApi.attempt({ positionId, ...attempt });
         attemptsRef.current = [...attemptsRef.current, { ...attempt, positionId }];
         
@@ -123,9 +135,14 @@ export function useReviewRun(sessionId: string | null) {
 
   
   const retry = useCallback(() => {
+    if (finishFailedRef.current) {
+      finishFailedRef.current = false;
+      void finish();
+      return;
+    }
     const attempt = lastAttemptRef.current;
     if (attempt) void submit(attempt, advanceRef.current);
-  }, [submit]);
+  }, [finish, submit]);
 
   
   const leave = useCallback(() => {
