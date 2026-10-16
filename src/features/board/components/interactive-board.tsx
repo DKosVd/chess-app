@@ -37,6 +37,7 @@ import { useBoardA11y } from '@/features/board/hooks/use-board-a11y';
 import { useBoardAnimation } from '@/features/board/hooks/use-board-animation';
 import { useBoardDrawing } from '@/features/board/hooks/board-extras-store';
 import { useBoardArrows } from '@/features/board/hooks/use-board-arrows';
+import { squareCornerStyle } from '@/features/board/utils/square-corner';
 import { useBoardMarks } from '@/features/board/hooks/use-board-marks';
 import { useBoardSound } from '@/features/board/hooks/use-board-sound';
 import { useReducedMotion } from '@/features/board/hooks/use-reduced-motion';
@@ -71,6 +72,8 @@ export interface InteractiveBoardProps {
   
   arrows?: BoardArrow[];
   
+  pieceBadge?: PieceBadge | null;
+  
   onPieceDrop?: (from: string, to: string, pieceType: string) => boolean;
   
   onPieceDropOutside?: (from: string, pieceType: string) => boolean;
@@ -91,6 +94,16 @@ export interface InteractiveBoardProps {
 }
 
 
+export interface PieceBadge {
+  
+  square: string;
+  
+  marker: React.ReactNode;
+  
+  title?: string;
+}
+
+
 const BoardSurface = memo(function BoardSurface({ options }: { options: ChessboardOptions }) {
   return (
     <ChessboardProvider options={options}>
@@ -99,6 +112,30 @@ const BoardSurface = memo(function BoardSurface({ options }: { options: Chessboa
   );
 });
 
+
+
+const PieceBadgeLayer = memo(function PieceBadgeLayer({
+  badge,
+  orientation,
+}: {
+  badge?: PieceBadge | null;
+  orientation: ArrowOrientation;
+}) {
+  const style = badge ? squareCornerStyle(badge.square, orientation) : null;
+  if (!badge || !style) return null;
+
+  return (
+    <span
+      data-piece-badge=""
+      title={badge.title}
+      aria-hidden
+      style={style}
+      className="pointer-events-none absolute z-20 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border border-border-strong bg-surface px-1 py-0.5 shadow-[var(--shadow-1)]"
+    >
+      {badge.marker}
+    </span>
+  );
+});
 
 const ArrowLayer = memo(function ArrowLayer({
   arrows,
@@ -154,6 +191,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   onSquareRightClick,
   allowDrawing,
   arrows,
+  pieceBadge,
   onPieceDrop,
   onPieceDropOutside,
   onInputStart,
@@ -432,6 +470,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       >
         <BoardSurface options={options} />
         <ArrowLayer arrows={boardArrows} orientation={orientation} />
+        <PieceBadgeLayer badge={pieceBadge} orientation={orientation} />
       </div>
 
       

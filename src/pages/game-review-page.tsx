@@ -5,7 +5,9 @@ import { HistoryPanel } from '@/features/board/components/history-panel';
 import { DepthPickerModal } from '@/features/game-review/components/depth-picker-modal';
 import { GameReviewSetupDialog } from '@/features/game-review/components/setup-dialog';
 import { GameSummary } from '@/features/game-review/components/game-summary';
+import { LabelBadge } from '@/features/game-review/components/label-badge';
 import { MoveHint } from '@/features/game-review/components/move-hint';
+import { classificationLabel } from '@/features/game-review/utils/classification-label';
 import { PartyRow } from '@/features/game-review/components/party-row';
 import { ReviewRunBlock } from '@/features/game-review/components/review-run-block';
 import { EMPTY_REVIEW_GAME, type ReviewGame } from '@/features/game-review/utils/review-game';
@@ -71,6 +73,25 @@ function GameReviewSession({
                 orientation={view.orientation}
                 look={view.look}
                 showNotation={view.showNotation}
+                
+                pieceBadge={
+                  view.lastMove && screen.label
+                    ? {
+                        square: view.lastMove.to,
+                        title: classificationLabel(screen.label),
+                        marker: (
+                          <>
+                            <LabelBadge label={screen.label} />
+                            {screen.scoreText ? (
+                              <span className="figure text-[11px] text-ink-2">
+                                {screen.scoreText}
+                              </span>
+                            ) : null}
+                          </>
+                        ),
+                      }
+                    : null
+                }
               />
             </div>
           </div>

@@ -338,7 +338,9 @@ describe('Оценка игры: прогон движка', () => {
     expect(greatCells[2]).toBe('0');
 
     
-    const mark = await screen.findByTitle(STR.classification.blunder);
+    
+    const movesList = await waitForMoves(STR.gameReview.movesTitle);
+    const mark = await within(movesList).findByTitle(STR.classification.blunder);
     expect(mark).toHaveTextContent(STR.classificationShort.blunder);
 
     
@@ -359,7 +361,44 @@ describe('Оценка игры: прогон движка', () => {
 
     
     
-    expect(screen.getByText('+3.00')).toBeInTheDocument();
+    
+    expect(within(hint as HTMLElement).getByText('+3.00')).toBeInTheDocument();
+  });
+
+  it('оценка хода стоит у самой фигуры на доске: значок метки и цифра', async () => {
+    
+    
+    scriptScores([0, 0, 300]);
+    await openGame('1. e4 e5');
+    await startRun();
+    await screen.findByText(STR.gameReview.accuracyTitle);
+
+    
+    expect(document.querySelector('[data-piece-badge]')).toBeNull();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: /^e5/u }));
+
+    
+    
+    
+    
+    const badge = document.querySelector<HTMLElement>('[data-piece-badge]');
+    expect(badge).not.toBeNull();
+    expect(badge?.getAttribute('title')).toBe(STR.classification.blunder);
+    expect(badge).toHaveTextContent(STR.classificationShort.blunder);
+    expect(badge).toHaveTextContent('+3.00');
+    
+    
+    expect(badge?.style.left).toBe('62.5%');
+    expect(badge?.style.top).toBe('37.5%');
+    
+    
+    expect(badge).toHaveAttribute('aria-hidden', 'true');
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.toStart }));
+    await waitFor(() => expect(document.querySelector('[data-piece-badge]')).toBeNull());
   });
 
   it('недосчитанная позиция попадает в оговорку числом, а не молчанием', async () => {
