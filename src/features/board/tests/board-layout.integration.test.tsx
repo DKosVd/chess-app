@@ -155,7 +155,8 @@ describe('Каркас доски: метаинформация рядом с д
     ).toBeInTheDocument();
   });
 
-  it('в ряду действий есть переворот, звук и вид списка, а пути к внешнему виду нет', async () => {
+  it('в ряду действий есть переворот и звук, а пути к внешнему виду нет', async () => {
+    
     
     const user = userEvent.setup();
     await renderApp(ROUTES.challenge);
@@ -171,9 +172,8 @@ describe('Каркас доски: метаинформация рядом с д
     expect(within(row).getByRole('button', { name: STR.board.sound })).toBeInTheDocument();
 
     
-    expect(
-      within(row).getByRole('button', { name: STR.gameHistory.viewLabel }),
-    ).toBeInTheDocument();
+    
+    expect(within(row).queryByRole('button', { name: STR.gameHistory.viewLabel })).toBeNull();
 
     
     

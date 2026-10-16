@@ -58,6 +58,8 @@ export function usePlayedHistory(
   notes?: ReadonlyMap<string, SolutionNote>,
   
   playedCount: number = moves.length,
+  
+  keys = true,
 ): PlayedHistory {
   
   const [viewPly, setViewPly] = useState<number | null>(null);
@@ -159,7 +161,7 @@ export function usePlayedHistory(
   );
 
   
-  useHistoryKeyboard({ toStart, toPrev, toNext, toEnd });
+  useHistoryKeyboard({ toStart, toPrev, toNext, toEnd }, keys);
 
   return {
     fen,

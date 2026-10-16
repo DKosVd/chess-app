@@ -10,7 +10,6 @@ import { AreaLoader } from '@/components/ui/loader';
 import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
-import { HistoryPanel } from '@/features/board/components/history-panel';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
@@ -491,7 +490,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   
   const flip = useBoardFlip();
   
-  const history = usePlayedHistory(startFen, fen, moves);
+  
+  const history = usePlayedHistory(startFen, fen, moves, undefined, undefined, undefined, false);
   
   
   const orientation = orientationForSide(turnOf(line.fen), flip.flipped);
@@ -512,40 +512,19 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
           fen={history.fen}
           lastMove={history.lastMove}
           orientation={orientation}
-          
-          
-          squareStyles={history.viewing ? undefined : squareStyles}
+          squareStyles={squareStyles}
           look={look}
           showNotation={prefs.showNotation}
-          onPieceDrop={history.viewing ? undefined : makeDrop}
-          onSquareClick={history.viewing ? undefined : selectSquare}
-          promotion={history.viewing ? null : promotion}
+          onPieceDrop={makeDrop}
+          onSquareClick={selectSquare}
+          promotion={promotion}
           onPromotionPick={pickPromotion}
           onPromotionCancel={cancelPromotion}
         />
       }
       panel={
         <>
-          <HistoryPanel
-            list={{
-              tokens: history.tokens,
-              currentId: history.currentId,
-              onJump: history.jumpTo,
-            }}
-            nav={{
-              canPrev: history.canPrev,
-              canNext: history.canNext,
-              onStart: history.toStart,
-              onPrev: history.toPrev,
-              onNext: history.toNext,
-              onEnd: history.toEnd,
-            }}
-          />
-          {history.viewing ? (
-            <p role="status" className="text-[13px] text-hint-text">
-              {STR.session.historyViewing}
-            </p>
-          ) : null}
+          
           
           <div className="flex flex-col gap-2 rounded-md border border-border bg-surface-2 px-3 py-2">
             <ChallengeProgress items={challengeProgress(total, results, index)} />
@@ -606,6 +585,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               )}
             </div>
           )}
+          
+          <BoardActionsRow />
         </>
       }
     />

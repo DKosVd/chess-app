@@ -112,6 +112,26 @@ describe('Челлендж: прохождение', () => {
     expectScore(1, 0);
   });
 
+  it('в прогоне нет панели ходов и перемотки: список ходов не мешает решать', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await startRun();
+    playMove('f7', 'g7');
+
+    
+    
+    
+    expect(document.querySelector('[data-move-list]')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.gameHistory.toStart })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.gameHistory.toEnd })).not.toBeInTheDocument();
+
+    
+    
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(screen.getByText(STR.challenge.correctText)).toBeInTheDocument();
+    expect(screen.queryByText(STR.session.historyViewing)).not.toBeInTheDocument();
+  });
+
   it('прогресс прогона: галочка за верный пазл, крестик за ошибку, будущие — пустые', async () => {
     
     

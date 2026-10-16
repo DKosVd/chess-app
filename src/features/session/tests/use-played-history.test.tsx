@@ -157,6 +157,24 @@ describe('Перемотка по сыгранному', () => {
     expect(result.current.fen).toBe(afterE5);
   });
 
+  it('клавиши молчат, когда перемотки нет вовсе (`keys = false`)', () => {
+    
+    const { result } = renderHook(() =>
+      usePlayedHistory(START_FEN, afterE5, MOVES, undefined, undefined, undefined, false),
+    );
+
+    
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+    });
+
+    
+    expect(result.current.viewing).toBe(false);
+    expect(result.current.fen).toBe(afterE5);
+    expect(result.current.currentId).toBe('ply:2');
+  });
+
   it('«в конец» и клик по последнему ходу возвращают к решению', () => {
     const { result } = history();
 
