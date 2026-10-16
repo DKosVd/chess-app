@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 import type { SessionAttempt } from '@/api/session';
 import { fenHref } from '@/features/analysis/constants';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
-import { reviewPositionHref } from '@/features/review/constants';
+import { reviewPositionHref, reviewSessionOf } from '@/features/review/constants';
 import { DEMO_POSITIONS, DEMO_POSITION_COMMENT, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 import { recordPlanAttempt } from '@/mocks/state/plan';
 import { listReviews, reviewCounts, submitReviewAttempt } from '@/mocks/state/review';
+import { completeSession } from '@/mocks/state/sessions';
 import { ROUTES } from '@/routes';
 import { nestedCards } from '@/test/nested-cards';
 import { PERSONAS } from '@/test/personas';
@@ -239,6 +240,35 @@ describe('Ревью: задача пересмотра', () => {
     expect(attempts.current).toHaveLength(1);
   });
 
+  it('задача из журнала зачитывается рамкой прогона: сессия REVIEW и complete с попыткой', async () => {
+    
+    const completions: SessionAttempt[][] = [];
+    server.use(
+      http.post('/api/v1/sessions/:sessionId/complete', async ({ request, params }) => {
+        const body = (await request.json()) as { attempts?: SessionAttempt[] };
+        completions.push(body.attempts ?? []);
+        return HttpResponse.json(completeSession(String(params.sessionId), body.attempts ?? []));
+      }),
+    );
+    await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
+
+    
+    await screen.findByRole('button', { name: STR.session.hintMove });
+    solveFirstPosition();
+    await screen.findByText(STR.session.solvedText);
+
+    
+    
+    
+    
+    await waitFor(() => expect(completions).toHaveLength(1));
+    expect(completions[0]).toHaveLength(1);
+    expect(completions[0][0]).toMatchObject({
+      positionId: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111',
+      result: 'SOLVED',
+    });
+  });
+
   it('позиция вне очереди — просмотр: решать нельзя, но есть путь в разбор', async () => {
     
     await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-444444444444'));
@@ -375,6 +405,10 @@ describe('Ревью: задача пересмотра', () => {
     );
 
     
+    
+    
+    await waitFor(() => expect(window.location.pathname).toBe(ROUTES.reviewProgress));
+    expect(reviewSessionOf(window.location.search)).not.toBeNull();
     expect(await screen.findByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: STR.review.openTask })).not.toBeInTheDocument();
     
@@ -384,6 +418,18 @@ describe('Ревью: задача пересмотра', () => {
     expect(screen.queryByRole('button', { name: STR.session.skip })).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: STR.session.next }));
     expect(await screen.findByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
+  });
+
+  it('прогона в адресе нет — называем причину и даём путь к списку', async () => {
+    
+    
+    await renderApp(ROUTES.reviewProgress);
+
+    
+    
+    expect(await screen.findByText(STR.review.progressMissing)).toBeInTheDocument();
+    const back = screen.getByRole('link', { name: STR.review.toList });
+    expect(back).toHaveAttribute('href', ROUTES.review);
   });
 });
 

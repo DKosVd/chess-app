@@ -1,44 +1,32 @@
-import { Heart } from 'lucide-react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { memo } from 'react';
-import { INNER_ROW } from '@/components/ui/list-row';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Figure } from '@/components/ui/figure';
+import { Button } from '@/components/ui/button';
+import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { LoadingArea } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
-import { PageHeader } from '@/components/ui/page-header';
 import { Select } from '@/components/ui/select';
 import { AreaLoader } from '@/components/ui/loader';
 import type { ReviewItem, ReviewKind } from '@/api/review';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
-import { PositionPlayer } from '@/features/session/components/position-player';
-import { useSessionFlow } from '@/features/session/hooks/use-session-flow';
-import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
+import { ReviewHeader } from '@/features/review/components/review-header';
+import { FavouriteButton } from '@/features/review/components/review-favourite';
+import { useReviewStart } from '@/features/session/hooks/use-review-start';
 import {
   REVIEW_DEFAULT_FILTER,
   REVIEW_FILTERS,
   REVIEW_KIND_OPTIONS,
+  reviewProgressHref,
   reviewRowTarget,
 } from '@/features/review/constants';
 import { CHIP_CLASS, ReviewStatusChips } from '@/features/review/components/review-badge-chip';
 import { reviewChips } from '@/features/review/utils/review-badge';
-import {
-  useReviewFavorite,
-  useReviewPanel,
-  type ReviewPanelState,
-} from '@/features/review/hooks/use-review';
-import {
-  useReviewSummary,
-  type ReviewSummaryRow,
-} from '@/features/review/hooks/use-review-summary';
+import { useReviewPanel, type ReviewPanelState } from '@/features/review/hooks/use-review';
 import { cn } from '@/lib/cn';
 import { fenToBoardSvg } from '@/lib/fen-svg';
 import { longDate } from '@/lib/format-date';
 import { svgDataUrl } from '@/lib/svg';
-import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
@@ -55,44 +43,6 @@ function reviewDateLabel(row: ReviewItem): string | null {
 }
 
 
-function FavouriteButton({
-  active,
-  pending,
-  onToggle,
-  className,
-}: {
-  active: boolean;
-  pending: boolean;
-  onToggle: () => void;
-  
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      aria-label={active ? STR.review.favouriteOn : STR.review.favouriteOff}
-      disabled={pending}
-      onClick={onToggle}
-      className={cn(
-        
-        'hit-target grid size-8 place-items-center rounded-md border transition-colors',
-        active
-          ? 'border-live-edge bg-live-soft text-live-text'
-          : 'border-border bg-surface text-ink-3 hover:bg-surface-2 hover:text-ink',
-        pending && 'cursor-wait opacity-60',
-        className,
-      )}
-    >
-      <Heart aria-hidden="true" className={cn('size-4', active && 'fill-current')} />
-    </button>
-  );
-}
-
-
-function ReviewHeader({ compact = false }: { compact?: boolean }) {
-  return <PageHeader compact={compact} title={STR.review.title} description={STR.review.lead} />;
-}
 
 
 
@@ -308,10 +258,13 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
 
 function ReviewPicking({
   userId,
+  starting,
   startError,
   onStart,
 }: {
   userId: string | undefined;
+  
+  starting: boolean;
   startError: string | null;
   onStart: () => void;
 }) {
@@ -331,7 +284,7 @@ function ReviewPicking({
         size="lg"
         className="self-start"
         
-        disabled={panel.isLoading || panel.readyCount === 0}
+        disabled={starting || panel.isLoading || panel.readyCount === 0}
         onClick={onStart}
       >
         {STR.review.startReview} ({panel.readyCount})
@@ -343,184 +296,24 @@ function ReviewPicking({
 
 
 
-function ReviewSummaryHeader() {
-  return (
-    <CardHeader>
-      <CardTitle>{STR.review.summaryTitle}</CardTitle>
-      <CardDescription>{STR.review.summaryLead}</CardDescription>
-    </CardHeader>
-  );
-}
-
-
-function ReviewSummaryRowItem({
-  row,
-  pending,
-  onToggleFavourite,
-}: {
-  row: ReviewSummaryRow;
-  pending: boolean;
-  onToggleFavourite: () => void;
-}) {
-  return (
-    <li className={INNER_ROW}>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        
-        <p className="truncate text-sm font-medium text-ink" title={row.position.topic}>
-          {row.position.topic}
-        </p>
-        
-        {row.position.subtopic ? (
-          <p className="truncate text-xs text-ink-3" title={row.position.subtopic}>
-            {row.position.subtopic}
-          </p>
-        ) : null}
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        
-        <AnalyzeButton fen={row.position.fen} />
-        <FavouriteButton active={row.saved} pending={pending} onToggle={onToggleFavourite} />
-      </div>
-    </li>
-  );
-}
-
-
-function ReviewSummaryPanel({
-  userId,
-  positionIds,
-  solved,
-  skipped,
-  total,
-  onBackToList,
-}: {
-  userId: string | undefined;
-  positionIds: string[];
-  solved: number;
-  skipped: number;
-  total: number;
-  onBackToList: () => void;
-}) {
-  const { rows, isLoading } = useReviewSummary(positionIds, userId);
-  const favourite = useReviewFavorite(userId);
-
-  return (
-    <Card className="max-w-3xl">
-      <ReviewSummaryHeader />
-      <CardContent className="flex flex-col gap-5">
-        <div className="flex flex-wrap gap-x-8 gap-y-4">
-          <Figure value={solved} label={STR.session.summarySolved} size="lg" tone="good" />
-          <Figure value={skipped} label={STR.session.summarySkipped} size="lg" />
-          <Figure value={total} label={STR.session.summaryPositions} size="lg" />
-        </div>
-
-        {isLoading ? (
-          <LoadingArea />
-        ) : rows.length === 0 ? null : (
-          <ul className="flex flex-col gap-2">
-            {rows.map((row) => (
-              <ReviewSummaryRowItem
-                key={row.position.id}
-                row={row}
-                pending={favourite.pendingId === row.position.id}
-                onToggleFavourite={() => favourite.toggle(row.position.id)}
-              />
-            ))}
-          </ul>
-        )}
-
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" type="button" onClick={onBackToList}>
-            {STR.review.toList}
-          </Button>
-          <Link href={ROUTES.home} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
-            {STR.review.backHome}
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-
 function ReviewFlow() {
   const { user } = useAuth();
-  const flow = useSessionFlow();
-  const userId = user?.id;
+  const [, navigate] = useLocation();
+  const { start, starting, error } = useReviewStart();
 
-  if (flow.phase === 'picking') {
-    return (
-      <ReviewPicking
-        userId={userId}
-        startError={flow.startError}
-        onStart={() => void flow.startReview()}
-      />
-    );
-  }
-
-  if (flow.phase === 'starting') return <AreaLoader />;
-
-  if (flow.phase === 'running' && flow.session) {
-    
-    
-    if (flow.queue.length === 0) {
-      return (
-        <div className="flex flex-col gap-6">
-          <ReviewHeader />
-          <p className="text-sm text-ink-2">{STR.review.empty}</p>
-        </div>
-      );
-    }
-
-    return (
-      <PositionPlayer
-        key={`${flow.session.id}-${flow.index}`}
-        positionId={flow.queue[flow.index]}
-        index={flow.index}
-        total={flow.total}
-        
-        pageMeta={<ReviewHeader compact />}
-        onAttempt={(attempt) => flow.onAttempt(attempt)}
-        
-        allowSkip={false}
-        
-        
-        revealSkip={false}
-        
-        submitOnSolve="immediate"
-        onRevealSolved={flow.onRevealSolved}
-        
-        freeHints={1}
-        send={{
-          status: flow.sending ? 'sending' : flow.sendError ? 'failed' : 'idle',
-          sending: STR.review.sending,
-          error: flow.sendError,
-          onRetry: flow.retry,
-        }}
-        onNext={flow.advance}
-        
-        exit={{ label: STR.review.exit, onExit: flow.backHome }}
-      />
-    );
-  }
-
-  if (flow.phase === 'summary' && flow.session && flow.summary) {
-    return (
-      <div className="flex flex-col gap-6">
-        <ReviewHeader />
-        <ReviewSummaryPanel
-          userId={userId}
-          positionIds={flow.queue}
-          solved={flow.summary.solved}
-          skipped={flow.summary.skipped}
-          total={flow.summary.total}
-          onBackToList={flow.backHome}
-        />
-      </div>
-    );
-  }
-
-  return null;
+  return (
+    <ReviewPicking
+      userId={user?.id}
+      starting={starting}
+      startError={error}
+      
+      onStart={() => {
+        void start().then((sessionId) => {
+          if (sessionId) navigate(reviewProgressHref(sessionId));
+        });
+      }}
+    />
+  );
 }
 
 

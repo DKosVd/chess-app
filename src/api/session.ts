@@ -73,6 +73,17 @@ export const sessionApi = {
   },
 
   
+  async start(type: SessionType, positionIds: string[]): Promise<Session> {
+    return request<Session>('/sessions', {
+      method: 'POST',
+      body: { type, positionIds },
+    });
+  },
+  
+  async get(id: string): Promise<Session> {
+    return request<Session>(`/sessions/${id}`);
+  },
+  
   async complete(sessionId: string, attempts: SessionAttempt[]): Promise<Session> {
     return request<Session>(`/sessions/${sessionId}/complete`, {
       method: 'POST',

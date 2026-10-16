@@ -97,6 +97,10 @@ const ReviewPositionPage = lazy(() =>
   import('@/pages/review-position-page').then((m) => ({ default: m.ReviewPositionPage })),
 );
 
+const ReviewProgressPage = lazy(() =>
+  import('@/pages/review-progress-page').then((m) => ({ default: m.ReviewProgressPage })),
+);
+
 const ReviewDrillPage = lazy(() =>
   import('@/pages/review-drill-page').then((m) => ({ default: m.ReviewDrillPage })),
 );
@@ -353,6 +357,15 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     
     chrome: 'board',
     nav: { id: 'settings', label: STR.nav.settings, icon: Settings },
+  },
+  {
+    
+    path: ROUTES.reviewProgress,
+    Component: ReviewProgressPage,
+    layout: 'auth',
+    feature: 'review',
+    chrome: 'board',
+    title: STR.nav.review,
   },
   {
     path: ROUTES.reviewPosition,

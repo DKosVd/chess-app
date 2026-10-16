@@ -12,3 +12,10 @@ export async function expectEmptyMoveList(): Promise<HTMLElement> {
     return element;
   });
 }
+
+
+export async function expectNoMoveList(): Promise<void> {
+  await waitFor(() => {
+    expect(document.querySelector('[data-move-list]')).toBeNull();
+  });
+}

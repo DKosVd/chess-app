@@ -26,6 +26,8 @@ export const ROUTES = {
   editor: '/editor',
   drillRun: '/drills/:kind/run',
   review: '/review',
+  
+  reviewProgress: '/review/progress',
   reviewPosition: '/review/:positionId',
   
   reviewDrill: '/review/drill/:drillItemId',

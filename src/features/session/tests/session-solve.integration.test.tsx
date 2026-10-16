@@ -18,7 +18,7 @@ import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { videoSrcs } from '@/test/video';
-import { expectEmptyMoveList } from '@/test/move-list';
+import { expectNoMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 
 
@@ -148,7 +148,9 @@ describe('Сессия: решение позиций', () => {
     expect(await screen.findByText(SECOND_POSITION)).toBeInTheDocument();
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
     
-    await expectEmptyMoveList();
+    
+    
+    await expectNoMoveList();
   });
 
   it('решённая задача не показывает «Пропущено»: вердикт стоит сверху и закрывает фазу', async () => {
@@ -156,11 +158,17 @@ describe('Сессия: решение позиций', () => {
     await startSession();
 
     
+    await expectNoMoveList();
+
+    
     await solveMate();
 
     
     expect(await screen.findByText(STR.session.solvedText)).toBeInTheDocument();
     expect(screen.queryByText(STR.session.skippedText)).not.toBeInTheDocument();
+    
+    
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).not.toBeNull();
   });
 
   it('перемотка показывает пройденное, хода не принимает, «в конец» возвращает к решению', async () => {
@@ -197,11 +205,15 @@ describe('Сессия: решение позиций', () => {
     await screen.findByText(FIRST_POSITION);
 
     
+    
+    
+    
     const hint = screen.getByText(STR.board.turnWhite);
     const layout = hint.closest('[data-play-layout]');
     expect(layout).not.toBeNull();
     expect(layout).toContainElement(document.querySelector<HTMLElement>('[data-square="e4"]'));
-    expect(layout).toContainElement(document.querySelector<HTMLElement>('[data-move-list]'));
+    await expectNoMoveList();
+    expect(layout).toContainElement(screen.getByRole('button', { name: STR.gameHistory.toEnd }));
 
     
     await playMoveAndWait('f7', 'g7');
@@ -232,7 +244,7 @@ describe('Сессия: решение позиций', () => {
       expect(hasPiece('g6')).toBe(true);
       expect(hasPiece('h6')).toBe(false);
     });
-    await expectEmptyMoveList();
+    await expectNoMoveList();
   });
 
   it('первая подсказка помечает результат позиции решённым с помощью', async () => {
@@ -313,7 +325,12 @@ describe('Сессия: решение позиций', () => {
     });
     
     
-    expect(completion.current).toEqual([]);
+    
+    expect(completion.current.map((attempt) => attempt.positionId)).toEqual([
+      DEMO_POSITION_IDS[0],
+      DEMO_POSITION_IDS[1],
+    ]);
+    expect(completion.current.map((attempt) => attempt.result)).toEqual(['SOLVED', 'SOLVED']);
   });
 
   it('подсвечивает клетки сделанного хода — откуда и куда', async () => {

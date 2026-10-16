@@ -3,7 +3,12 @@ import type { SessionAttempt } from '@/api/session';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { DEMO_POSITIONS } from '@/mocks/data/positions';
-import { completeSession, createSession, demoPositionOr404 } from '@/mocks/state/sessions';
+import {
+  completeSession,
+  createSession,
+  demoPositionOr404,
+  findSession,
+} from '@/mocks/state/sessions';
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
@@ -12,12 +17,30 @@ export const sessionHandlers = [
   http.post('/api/v1/sessions', async ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    const body = (await request.json().catch(() => ({}))) as { type?: string };
+    const body = (await request.json().catch(() => ({}))) as {
+      type?: string;
+      positionIds?: string[];
+    };
     if (body.type === 'DAILY_PLAN') {
       
       return HttpResponse.json(createSession(userId, 'DAILY_PLAN', []));
     }
+    
+    
+    if (body.type === 'REVIEW' && body.positionIds?.length) {
+      return HttpResponse.json(createSession(userId, 'REVIEW', body.positionIds));
+    }
     return jsonError(HTTP_STATUS.BAD_REQUEST, 'Unsupported session type');
+  }),
+
+  http.get('/api/v1/sessions/:sessionId', ({ request, params }) => {
+    if (!userIdFromBearer(request)) return UNAUTHORIZED();
+    try {
+      return HttpResponse.json(findSession(String(params.sessionId)));
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
   }),
 
   http.get('/api/v1/tasks/next', ({ request }) => {

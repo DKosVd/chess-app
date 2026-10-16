@@ -1,9 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { sessionApi } from '@/api/session';
 import { reviewApi } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { sessionQueryOptions } from '@/features/session/api/queries';
 import { shownSolutionAttempt, type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { progressKeys } from '@/features/progress/api/queries';
 import { reviewKeys } from '@/features/review/api/queries';
@@ -14,8 +15,6 @@ function queueOf(session: Session | null): string[] {
   return session?.positionIds ?? [];
 }
 
-export type FlowPhase = 'picking' | 'starting' | 'running' | 'summary';
-
 export interface SessionSummary {
   total: number;
   solved: number;
@@ -23,21 +22,18 @@ export interface SessionSummary {
 }
 
 
-export function useSessionFlow() {
+export function useReviewRun(sessionId: string | null) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const session = useQuery(sessionQueryOptions(sessionId));
 
-  const [phase, setPhase] = useState<FlowPhase>('picking');
-  const [session, setSession] = useState<Session | null>(null);
   const [index, setIndex] = useState(0);
   
-  const [startError, setStartError] = useState<string | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
-  const sessionRef = useRef<Session | null>(null);
   const indexRef = useRef(0);
   
   const attemptsRef = useRef<SessionAttempt[]>([]);
@@ -51,60 +47,42 @@ export function useSessionFlow() {
   const userIdRef = useRef(user?.id);
   userIdRef.current = user?.id;
 
-  const startReview = useCallback(async () => {
-    setPhase('starting');
-    setStartError(null);
-    setSendError(null);
-    attemptsRef.current = [];
-    lastAttemptRef.current = null;
-    inflightRef.current = null;
-    try {
-      const s = await reviewApi.start();
-      sessionRef.current = s;
-      indexRef.current = 0;
-      setSession(s);
-      setIndex(0);
-      setPhase('running');
-    } catch {
-      setPhase('picking');
-      setStartError(STR.session.startError);
-    }
-  }, []);
+  const data = session.data ?? null;
 
-  const complete = useCallback(async () => {
-    const s = sessionRef.current;
-    if (!s) return;
+  
+  const refresh = useCallback(async () => {
+    const userId = userIdRef.current;
+    if (!userId) return;
+    await queryClient.invalidateQueries({ queryKey: reviewKeys.byUser(userId) });
+    await queryClient.invalidateQueries({ queryKey: progressKeys.detail(userId) });
+  }, [queryClient]);
+
+  const finish = useCallback(async () => {
+    if (!sessionId) return;
     
-    const result = await sessionApi.complete(s.id, []);
-    sessionRef.current = result;
     
-    if (userIdRef.current) {
-      await queryClient.invalidateQueries({ queryKey: progressKeys.detail(userIdRef.current) });
-      if (result.type === 'REVIEW') {
-        await queryClient.invalidateQueries({ queryKey: reviewKeys.byUser(userIdRef.current) });
-      }
-    }
+    await sessionApi.complete(sessionId, attemptsRef.current);
+    await refresh();
     const total = attemptsRef.current.length;
     const solved = attemptsRef.current.filter((a) => a.result.startsWith('SOLVED')).length;
     const skipped = attemptsRef.current.filter((a) => a.result === 'SKIPPED').length;
     setSummary({ total, solved, skipped });
-    setPhase('summary');
-  }, [queryClient]);
+  }, [sessionId, refresh]);
 
   
-  const moveNext = useCallback(() => {
+  const advance = useCallback(() => {
     const nextIndex = indexRef.current + 1;
-    if (nextIndex < queueOf(sessionRef.current).length) {
+    if (nextIndex < queueOf(data).length) {
       indexRef.current = nextIndex;
       setIndex(nextIndex);
     } else {
-      void complete();
+      void finish();
     }
-  }, [complete]);
+  }, [data, finish]);
 
   const submit = useCallback(
     async (attempt: SolvedAttempt, advanceAfter: boolean) => {
-      const positionId = queueOf(sessionRef.current)[indexRef.current];
+      const positionId = queueOf(data)[indexRef.current];
       if (!positionId || inflightRef.current === positionId) return;
       inflightRef.current = positionId;
       lastAttemptRef.current = attempt;
@@ -116,7 +94,7 @@ export function useSessionFlow() {
         attemptsRef.current = [...attemptsRef.current, { ...attempt, positionId }];
         
         
-        if (advanceAfter) moveNext();
+        if (advanceAfter) advance();
       } catch {
         
         inflightRef.current = null;
@@ -125,12 +103,12 @@ export function useSessionFlow() {
         setSending(false);
       }
     },
-    [moveNext],
+    [advance, data],
   );
 
   
   const submitRef = useRef<(attempt: SolvedAttempt, advance: boolean) => void>(() => {});
-  submitRef.current = (attempt, advance) => void submit(attempt, advance);
+  submitRef.current = (attempt, goNext) => void submit(attempt, goNext);
   const onAttempt = useCallback(
     (attempt: SolvedAttempt) => submitRef.current(attempt, attempt.result === 'SKIPPED'),
     [],
@@ -144,40 +122,34 @@ export function useSessionFlow() {
     if (attempt) void submit(attempt, advanceRef.current);
   }, [submit]);
 
-  const backHome = useCallback(() => {
-    setPhase('picking');
-    setSession(null);
-    setIndex(0);
-    setSummary(null);
-    setSendError(null);
-    attemptsRef.current = [];
-    lastAttemptRef.current = null;
-    inflightRef.current = null;
-    sessionRef.current = null;
-    
-    if (userIdRef.current) {
-      void queryClient.invalidateQueries({ queryKey: reviewKeys.byUser(userIdRef.current) });
-    }
-  }, [queryClient]);
+  
+  const leave = useCallback(() => {
+    void refresh();
+  }, [refresh]);
 
   return {
-    phase,
-    session,
+    
+    status: !sessionId
+      ? 'missing'
+      : session.isPending
+        ? 'loading'
+        : session.isError
+          ? 'missing'
+          : 'ready',
+    session: data,
+    
+    queue: queueOf(data),
     index,
+    total: queueOf(data).length,
     
-    queue: queueOf(session),
-    total: queueOf(session).length,
     summary,
-    
-    startError,
     
     sending,
     sendError,
-    startReview,
     onAttempt,
     onRevealSolved,
     retry,
-    advance: moveNext,
-    backHome,
+    advance,
+    leave,
   };
 }

@@ -59,6 +59,20 @@ export function reviewDrillHref(drillItemId: string): string {
 }
 
 
+export const REVIEW_SESSION_PARAM = 'session';
+
+
+export function reviewProgressHref(sessionId: string): string {
+  return `${ROUTES.reviewProgress}?${REVIEW_SESSION_PARAM}=${encodeURIComponent(sessionId)}`;
+}
+
+
+export function reviewSessionOf(search: string): string | null {
+  const value = new URLSearchParams(search).get(REVIEW_SESSION_PARAM);
+  return value ? value : null;
+}
+
+
 export function reviewRowTarget(item: ReviewItem): { href: string; label: string } | null {
   if (item.positionId) {
     return { href: reviewPositionHref(item.positionId), label: STR.review.openTask };

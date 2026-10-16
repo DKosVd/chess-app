@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { reviewApi } from '@/api/review';
+import { sessionApi } from '@/api/session';
 import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { reviewKeys } from '@/features/review/api/queries';
 import { progressKeys } from '@/features/progress/api/queries';
@@ -23,7 +24,11 @@ export function useReviewAttempt(userId: string | undefined, positionId: string)
       setSending(true);
       setFailed(false);
       try {
+        
         await reviewApi.attempt({ positionId, ...attempt });
+        
+        const session = await sessionApi.start('REVIEW', [positionId]);
+        await sessionApi.complete(session.id, [{ positionId, ...attempt }]);
         
         
         if (userId) {
