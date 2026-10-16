@@ -435,7 +435,7 @@ describe('Главная: игры тренинг-рума', () => {
 });
 
 describe('Главная: неделя в карточке прогресса', () => {
-  it('объединяет неделю с прогрессом, а фигуру выносит своей карточкой выше', async () => {
+  it('объединяет неделю с прогрессом, а фигуру ставит в колонку дня', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     const card = await progressCard();
@@ -452,8 +452,17 @@ describe('Главная: неделя в карточке прогресса', 
 
     
     
-    expect(radar).not.toBe(card);
-    expect(radar.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    
+    const before = (first: Element, second: Element): boolean =>
+      (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const plan = screen.getByText(STR.home.planTitle);
+    const idea = screen.getByText(STR.catalog.ideaDay.rowTitle);
+    const strip = screen.getByRole('region', { name: STR.home.moreTraining });
+    expect(before(plan, radar)).toBe(true);
+    expect(before(idea, radar)).toBe(true);
+    expect(before(radar, strip)).toBe(true);
+    
+    expect(before(radar, card)).toBe(true);
   });
 
   it('считает доли попыток: решённые и самостоятельные', async () => {

@@ -353,11 +353,17 @@ function CategoryRadar() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
       
-      <p className="text-sm text-ink-2">{STR.home.radarLead}</p>
+      <p className="min-w-0 flex-1 text-sm text-ink-2">{STR.home.radarLead}</p>
       
-      <RadarChart geometry={geometry} ariaLabel={STR.home.radarAria} labels />
+      <RadarChart
+        geometry={geometry}
+        ariaLabel={STR.home.radarAria}
+        labels
+        className="sm:w-[300px] sm:shrink-0"
+      />
     </div>
   );
 }
@@ -481,12 +487,13 @@ export function HomePage() {
           
           <IdeaOfDayRow />
           
+          <CategoryRadarCard />
+          
           <TrainingRoomStrip />
         </div>
         
         <div className="flex min-w-0 flex-col gap-6">
           <UpgradeCta layout="card" />
-          <CategoryRadarCard />
           <ProgressCard progress={progress} userId={user?.id} />
         </div>
       </div>
