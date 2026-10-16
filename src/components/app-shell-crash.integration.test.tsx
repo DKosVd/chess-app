@@ -7,8 +7,9 @@ import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 
 
-vi.mock('@/features/review/components/review-task-player', () => ({
-  ReviewTaskPlayer: () => {
+vi.mock('@/features/session/components/position-player', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/session/components/position-player')>()),
+  PositionBoardBody: () => {
     throw new Error('Страница сломалась');
   },
 }));

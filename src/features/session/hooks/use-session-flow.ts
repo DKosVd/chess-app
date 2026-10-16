@@ -4,6 +4,7 @@ import { sessionApi } from '@/api/session';
 import { reviewApi } from '@/api/review';
 import type { Session, SessionAttempt } from '@/api/session';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { shownSolutionAttempt, type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { progressKeys } from '@/features/progress/api/queries';
 import { reviewKeys } from '@/features/review/api/queries';
 import { STR } from '@/ui/strings';
@@ -32,10 +33,20 @@ export function useSessionFlow() {
   
   const [startError, setStartError] = useState<string | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
+  
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   const sessionRef = useRef<Session | null>(null);
   const indexRef = useRef(0);
+  
   const attemptsRef = useRef<SessionAttempt[]>([]);
+  
+  const lastAttemptRef = useRef<SolvedAttempt | null>(null);
+  
+  const advanceRef = useRef(false);
+  
+  const inflightRef = useRef<string | null>(null);
 
   const userIdRef = useRef(user?.id);
   userIdRef.current = user?.id;
@@ -43,7 +54,10 @@ export function useSessionFlow() {
   const startReview = useCallback(async () => {
     setPhase('starting');
     setStartError(null);
+    setSendError(null);
     attemptsRef.current = [];
+    lastAttemptRef.current = null;
+    inflightRef.current = null;
     try {
       const s = await reviewApi.start();
       sessionRef.current = s;
@@ -60,12 +74,12 @@ export function useSessionFlow() {
   const complete = useCallback(async () => {
     const s = sessionRef.current;
     if (!s) return;
-    const result = await sessionApi.complete(s.id, attemptsRef.current);
+    
+    const result = await sessionApi.complete(s.id, []);
     sessionRef.current = result;
     
     if (userIdRef.current) {
       await queryClient.invalidateQueries({ queryKey: progressKeys.detail(userIdRef.current) });
-      
       if (result.type === 'REVIEW') {
         await queryClient.invalidateQueries({ queryKey: reviewKeys.byUser(userIdRef.current) });
       }
@@ -77,49 +91,74 @@ export function useSessionFlow() {
     setPhase('summary');
   }, [queryClient]);
 
-  const onAttempt = useCallback(
-    (attempt: Omit<SessionAttempt, 'positionId'>) => {
-      const s = sessionRef.current;
-      if (!s) return;
-      const currentIndex = indexRef.current;
-      const full: SessionAttempt = {
-        ...attempt,
-        positionId: queueOf(s)[currentIndex],
-      };
-      attemptsRef.current = [...attemptsRef.current, full];
-
-      const nextIndex = currentIndex + 1;
-      if (nextIndex < queueOf(s).length) {
-        indexRef.current = nextIndex;
-        setIndex(nextIndex);
-      } else {
-        void complete();
-      }
-    },
-    [complete],
-  );
-
-  const backHome = useCallback(() => {
-    setPhase('picking');
-    setSession(null);
-    setIndex(0);
-    setSummary(null);
-    attemptsRef.current = [];
-    sessionRef.current = null;
-  }, []);
-
   
-  const advance = useCallback(() => {
-    const s = sessionRef.current;
-    if (!s) return;
+  const moveNext = useCallback(() => {
     const nextIndex = indexRef.current + 1;
-    if (nextIndex < queueOf(s).length) {
+    if (nextIndex < queueOf(sessionRef.current).length) {
       indexRef.current = nextIndex;
       setIndex(nextIndex);
     } else {
       void complete();
     }
   }, [complete]);
+
+  const submit = useCallback(
+    async (attempt: SolvedAttempt, advanceAfter: boolean) => {
+      const positionId = queueOf(sessionRef.current)[indexRef.current];
+      if (!positionId || inflightRef.current === positionId) return;
+      inflightRef.current = positionId;
+      lastAttemptRef.current = attempt;
+      advanceRef.current = advanceAfter;
+      setSending(true);
+      setSendError(null);
+      try {
+        await reviewApi.attempt({ positionId, ...attempt });
+        attemptsRef.current = [...attemptsRef.current, { ...attempt, positionId }];
+        
+        
+        if (advanceAfter) moveNext();
+      } catch {
+        
+        inflightRef.current = null;
+        setSendError(STR.review.attemptError);
+      } finally {
+        setSending(false);
+      }
+    },
+    [moveNext],
+  );
+
+  
+  const submitRef = useRef<(attempt: SolvedAttempt, advance: boolean) => void>(() => {});
+  submitRef.current = (attempt, advance) => void submit(attempt, advance);
+  const onAttempt = useCallback(
+    (attempt: SolvedAttempt) => submitRef.current(attempt, attempt.result === 'SKIPPED'),
+    [],
+  );
+  
+  const onRevealSolved = useCallback(() => submitRef.current(shownSolutionAttempt(), false), []);
+
+  
+  const retry = useCallback(() => {
+    const attempt = lastAttemptRef.current;
+    if (attempt) void submit(attempt, advanceRef.current);
+  }, [submit]);
+
+  const backHome = useCallback(() => {
+    setPhase('picking');
+    setSession(null);
+    setIndex(0);
+    setSummary(null);
+    setSendError(null);
+    attemptsRef.current = [];
+    lastAttemptRef.current = null;
+    inflightRef.current = null;
+    sessionRef.current = null;
+    
+    if (userIdRef.current) {
+      void queryClient.invalidateQueries({ queryKey: reviewKeys.byUser(userIdRef.current) });
+    }
+  }, [queryClient]);
 
   return {
     phase,
@@ -131,9 +170,14 @@ export function useSessionFlow() {
     summary,
     
     startError,
+    
+    sending,
+    sendError,
     startReview,
     onAttempt,
-    advance,
+    onRevealSolved,
+    retry,
+    advance: moveNext,
     backHome,
   };
 }

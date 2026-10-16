@@ -467,11 +467,21 @@ function ReviewFlow() {
         pageMeta={<ReviewHeader compact />}
         onAttempt={(attempt) => flow.onAttempt(attempt)}
         
-        
         allowSkip={false}
         
         
         revealSkip={false}
+        
+        submitOnSolve="immediate"
+        onRevealSolved={flow.onRevealSolved}
+        
+        freeHints={1}
+        send={{
+          status: flow.sending ? 'sending' : flow.sendError ? 'failed' : 'idle',
+          sending: STR.review.sending,
+          error: flow.sendError,
+          onRetry: flow.retry,
+        }}
         onNext={flow.advance}
         
         exit={{ label: STR.review.exit, onExit: flow.backHome }}

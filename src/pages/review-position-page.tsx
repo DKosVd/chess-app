@@ -2,12 +2,17 @@ import { Link, useLocation, useRoute } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { AreaLoader } from '@/components/ui/loader';
-import { ReviewTaskPlayer } from '@/features/review/components/review-task-player';
+import { useAuth } from '@/features/auth/hooks/use-auth';
+import { PositionBoardBody } from '@/features/session/components/position-player';
 import { usePosition } from '@/features/session/hooks/use-position';
 import { positionMeta } from '@/features/session/utils/position-meta';
+import { shownSolutionAttempt } from '@/features/session/utils/position-solver';
+import { useReviewAttempt } from '@/features/review/hooks/use-review-attempt';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+
+
 
 
 function ReviewPositionHeader() {
@@ -24,7 +29,9 @@ function ReviewPositionHeader() {
 
 function ReviewPositionBody({ positionId }: { positionId: string }) {
   const [, navigate] = useLocation();
+  const { user } = useAuth();
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
+  const attempt = useReviewAttempt(user?.id, positionId);
 
   
   if (isError && !position) {
@@ -44,9 +51,28 @@ function ReviewPositionBody({ positionId }: { positionId: string }) {
   if (isLoading || !position) return <AreaLoader />;
 
   return (
-    <ReviewTaskPlayer
+    <PositionBoardBody
       key={position.id}
       position={position}
+      onAttempt={attempt.submit}
+      
+      submitOnSolve="immediate"
+      
+      freeHints={1}
+      
+      onRevealSolved={() => attempt.submit(shownSolutionAttempt())}
+      
+      allowSkip={false}
+      revealSkip={false}
+      
+      onNext={() => navigate(ROUTES.review)}
+      
+      send={{
+        status: attempt.sending ? 'sending' : attempt.failed ? 'failed' : 'idle',
+        sending: STR.review.sending,
+        error: attempt.failed ? STR.review.attemptError : null,
+        onRetry: attempt.retry,
+      }}
       
       exit={{
         label: STR.review.toList,

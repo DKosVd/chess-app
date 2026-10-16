@@ -2,12 +2,16 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import type { SessionAttempt } from '@/api/session';
 import { fenHref } from '@/features/analysis/constants';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { reviewPositionHref } from '@/features/review/constants';
 import { DEMO_POSITIONS, DEMO_POSITION_COMMENT, DEMO_POSITION_IDS } from '@/mocks/data/positions';
+import { recordPlanAttempt } from '@/mocks/state/plan';
+import { submitReviewAttempt } from '@/mocks/state/review';
 import { ROUTES } from '@/routes';
 import { nestedCards } from '@/test/nested-cards';
+import { PERSONAS } from '@/test/personas';
 import { reviewRowOf, reviewTaskCards } from '@/test/review';
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
@@ -26,6 +30,25 @@ function clickSquare(square: string) {
 function solveFirstPosition() {
   clickSquare('f7');
   clickSquare('g7');
+}
+
+
+function captureAttempt(failFirst = false): { current: SessionAttempt[] } {
+  const captured = { current: [] as SessionAttempt[] };
+  let failing = failFirst;
+  server.use(
+    http.post('/api/v1/attempts', async ({ request }) => {
+      if (failing) {
+        failing = false;
+        return new HttpResponse(null, { status: 500 });
+      }
+      const body = (await request.json()) as SessionAttempt;
+      captured.current.push(body);
+      submitReviewAttempt(PERSONAS.lite.userId, body);
+      return HttpResponse.json(recordPlanAttempt(PERSONAS.lite.userId, body));
+    }),
+  );
+  return captured;
 }
 
 
@@ -131,8 +154,9 @@ describe('Ревью: очередь повторений', () => {
 });
 
 describe('Ревью: задача пересмотра', () => {
-  it('решает позицию, отправляет итог и обновляет очередь', async () => {
+  it('решает позицию, отправляет итог сразу и обновляет очередь', async () => {
     
+    const attempts = captureAttempt();
     const user = userEvent.setup();
     await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
 
@@ -152,17 +176,76 @@ describe('Ревью: задача пересмотра', () => {
     expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
     
     expect(screen.getByText(STR.video.titles.position)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: STR.review.done }));
 
     
-    expect(await screen.findByText(STR.review.attemptSent)).toBeInTheDocument();
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({
+      positionId: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111',
+      result: 'SOLVED',
+    });
+    expect(screen.queryByText(STR.review.sending)).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: STR.session.next })).toBeInTheDocument();
 
     
-    await user.click(screen.getByRole('button', { name: STR.review.toList }));
+    await user.click(screen.getByRole('button', { name: STR.session.next }));
     await user.click(await screen.findByRole('button', { name: STR.review.filters.READY }));
 
     
     await waitFor(() => expect(reviewTaskCards()).toHaveLength(1));
+    
+    expect(attempts.current).toHaveLength(1);
+  });
+
+  it('сбой отправки: попытка не теряется, «Дальше» до успеха нет', async () => {
+    
+    const attempts = captureAttempt(true);
+    const user = userEvent.setup();
+    await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
+    await screen.findByRole('button', { name: STR.session.hintMove });
+
+    
+    solveFirstPosition();
+
+    
+    expect(await screen.findByText(STR.review.attemptError)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.session.next })).not.toBeInTheDocument();
+    expect(attempts.current).toEqual([]);
+
+    
+    await user.click(screen.getByRole('button', { name: STR.common.retry }));
+
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(await screen.findByRole('button', { name: STR.session.next })).toBeInTheDocument();
+  });
+
+  it('вторая подсказка открывает решение и снимает зачёт', async () => {
+    
+    const attempts = captureAttempt();
+    const user = userEvent.setup();
+    await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
+    await screen.findByRole('button', { name: STR.session.hintHighlight });
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));
+
+    
+    expect(screen.queryByText(STR.session.hintsLimited)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
+
+    
+    expect(await screen.findByText(STR.session.hintsLimited)).toBeInTheDocument();
+    expect(screen.queryByText(STR.session.revealedText)).not.toBeInTheDocument();
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({
+      positionId: 'aaaaaaaa-bbbb-4ccc-8ddd-111111111111',
+      result: 'SKIPPED',
+    });
   });
 
   it('после решения показывает материал PGN: комментарий в списке ходов и разметку на доске', async () => {

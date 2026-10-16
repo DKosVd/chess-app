@@ -10,6 +10,8 @@ import { playableMediaUrl } from '@/lib/media-url';
 
 const VIDEO_SRC = playableMediaUrl(DEMO_VIDEO_URL) ?? DEMO_VIDEO_URL;
 import { completeSession, createSession } from '@/mocks/state/sessions';
+import { recordPlanAttempt } from '@/mocks/state/plan';
+import { submitReviewAttempt } from '@/mocks/state/review';
 import { ROUTES } from '@/routes';
 import { clickSquare, hasPiece, playMoveAndWait } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
@@ -48,6 +50,20 @@ async function startSession(
 
 
 function captureAttempts(): { current: SessionAttempt[] } {
+  const captured = { current: [] as SessionAttempt[] };
+  server.use(
+    http.post('/api/v1/attempts', async ({ request }) => {
+      const body = (await request.json()) as SessionAttempt;
+      captured.current.push(body);
+      submitReviewAttempt(PERSONAS.lite.userId, body);
+      return HttpResponse.json(recordPlanAttempt(PERSONAS.lite.userId, body));
+    }),
+  );
+  return captured;
+}
+
+
+function captureCompletion(): { current: SessionAttempt[] } {
   const captured = { current: [] as SessionAttempt[] };
   server.use(
     http.post('/api/v1/sessions/:sessionId/complete', async ({ request, params }) => {
@@ -219,7 +235,7 @@ describe('Сессия: решение позиций', () => {
     await expectEmptyMoveList();
   });
 
-  it('подсказки берутся один раз и помечают результат позиции', async () => {
+  it('первая подсказка помечает результат позиции решённым с помощью', async () => {
     
     const attempts = captureAttempts();
     const user = await startSession();
@@ -227,21 +243,16 @@ describe('Сессия: решение позиций', () => {
     
     await screen.findByText(FIRST_POSITION);
     await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));
-    await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
     await playMoveAndWait('f7', 'g7');
     await screen.findByText(SOLVED);
-    await user.click(screen.getByRole('button', { name: NEXT }));
 
     
-    await solveFirstMove(user);
-
-    
-    await waitFor(() => expect(attempts.current).toHaveLength(2));
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
     expect(attempts.current[0]).toMatchObject({
       positionId: DEMO_POSITION_IDS[0],
       result: 'SOLVED_WITH_HELP',
       hintPieceUsed: true,
-      hintMoveUsed: true,
+      hintMoveUsed: false,
       attemptCount: 1,
       hadError: false,
     });
@@ -264,9 +275,10 @@ describe('Сессия: решение позиций', () => {
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
   });
 
-  it('последняя позиция завершает сессию: попытки уходят на сервер, итоги сходятся', async () => {
+  it('последняя позиция завершает сессию: попытки уходят поштучно, итоги сходятся', async () => {
     
     const attempts = captureAttempts();
+    const completion = captureCompletion();
     const user = await startSession();
 
     
@@ -299,6 +311,9 @@ describe('Сессия: решение позиций', () => {
       wrongMoves: [],
       pathNodeIds: ['n0'],
     });
+    
+    
+    expect(completion.current).toEqual([]);
   });
 
   it('подсвечивает клетки сделанного хода — откуда и куда', async () => {
@@ -334,7 +349,7 @@ describe('Сессия: решение позиций', () => {
     expect(attempts.current).toHaveLength(0);
   });
 
-  it('«Показать решение»: линия видна, попытка не уходит, доска закрыта', async () => {
+  it('«Показать решение»: линия видна, запись уходит пропуском, доска закрыта', async () => {
     
     const attempts = captureAttempts();
     const user = await startSession();
@@ -352,14 +367,18 @@ describe('Сессия: решение позиций', () => {
 
     
     expect(screen.queryByText(SOLVED)).not.toBeInTheDocument();
-    expect(attempts.current).toHaveLength(0);
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({
+      positionId: DEMO_POSITION_IDS[0],
+      result: 'SKIPPED',
+    });
 
     
     await user.click(screen.getByRole('button', { name: NEXT }));
 
     
     expect(await screen.findByText(SECOND_POSITION)).toBeInTheDocument();
-    expect(attempts.current).toHaveLength(0);
+    expect(attempts.current).toHaveLength(1);
   });
 
   it('превращение пешки требует выбора фигуры и решается только после него', async () => {
@@ -380,14 +399,19 @@ describe('Сессия: решение позиций', () => {
     await user.click(within(picker).getByRole('button', { name: STR.board.promotionQueen }));
 
     
+    
     expect(await screen.findByText(SOLVED)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: NEXT }));
     await waitFor(() => expect(attempts.current).toHaveLength(1));
     expect(attempts.current[0]).toMatchObject({
       positionId: DEMO_POSITION_IDS[2],
       result: 'SOLVED',
       pathNodeIds: ['n0'],
     });
+
+    
+    await user.click(screen.getByRole('button', { name: NEXT }));
+    expect(await screen.findByText(STR.review.summaryTitle)).toBeInTheDocument();
+    expect(attempts.current).toHaveLength(1);
   });
 
   it('позиция не загрузилась — ошибка с «Повторить»', async () => {

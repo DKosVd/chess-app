@@ -626,6 +626,9 @@ function PositionBoard({
   revealSkip,
   onRevealSolved,
   panelExtra,
+  submitOnSolve,
+  freeHints,
+  send,
   mediaRefresh,
 }: {
   position: Position;
@@ -648,6 +651,12 @@ function PositionBoard({
   
   panelExtra?: ReactNode;
   
+  submitOnSolve?: 'immediate' | 'delayed';
+  
+  freeHints?: number;
+  
+  send?: BoardSendState;
+  
   mediaRefresh?: () => void;
 }) {
   return (
@@ -661,6 +670,9 @@ function PositionBoard({
       revealSkip={revealSkip}
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
+      submitOnSolve={submitOnSolve}
+      freeHints={freeHints}
+      send={send}
       mediaRefresh={mediaRefresh}
       header={
         <PositionBoardHeader position={position} index={index} total={total} pageMeta={pageMeta} />
@@ -701,6 +713,10 @@ export function PositionPlayer({
   exit,
   onNext,
   revealSkip,
+  onRevealSolved,
+  submitOnSolve,
+  freeHints,
+  send,
 }: {
   positionId: string;
   index: number;
@@ -718,6 +734,14 @@ export function PositionPlayer({
   onNext?: () => void;
   
   revealSkip?: boolean;
+  
+  onRevealSolved?: () => void;
+  
+  submitOnSolve?: 'immediate' | 'delayed';
+  
+  freeHints?: number;
+  
+  send?: BoardSendState;
 }) {
   const { data: position, isLoading, isError, refetch } = usePosition(positionId);
 
@@ -751,6 +775,10 @@ export function PositionPlayer({
       exit={exit}
       onNext={onNext}
       revealSkip={revealSkip}
+      onRevealSolved={onRevealSolved}
+      submitOnSolve={submitOnSolve}
+      freeHints={freeHints}
+      send={send}
       mediaRefresh={() => void refetch()}
     />
   );
