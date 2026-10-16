@@ -453,12 +453,19 @@ describe('Главная: неделя в карточке прогресса', 
     
     
     
+    
     const before = (first: Element, second: Element): boolean =>
       (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
     const plan = screen.getByText(STR.home.planTitle);
     const idea = screen.getByText(STR.catalog.ideaDay.rowTitle);
     const strip = screen.getByRole('region', { name: STR.home.moreTraining });
-    expect(before(plan, radar)).toBe(true);
+    const dayGrid = radar.parentElement;
+    expect(dayGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_22rem]');
+    expect(dayGrid?.contains(plan)).toBe(true);
+    expect(dayGrid?.contains(idea)).toBe(true);
+    expect(dayGrid?.contains(radar)).toBe(true);
+    
+    expect(before(plan, idea)).toBe(true);
     expect(before(idea, radar)).toBe(true);
     expect(before(radar, strip)).toBe(true);
     
