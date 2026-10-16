@@ -202,12 +202,12 @@ describe('Оси многогранника по типам задач', () => {
     expect(axes.map((axis) => axis.value)).toEqual([1560, 1480, 1420]);
   });
 
-  it('тип без рейтинговых партий ось не получает', () => {
+  it('ось есть и без сыгранных партий: рейтинг типа показывается сразу', () => {
     
-    const axes = categoryRadarAxes([row('TACTICS', 1500), row('ENDGAME', 1500, 0)], nameOf);
+    const axes = categoryRadarAxes([row('TACTICS', 1500, 0), row('ENDGAME', 1500, 0)], nameOf);
 
     
-    expect(axes.map((axis) => axis.label)).toEqual(['TACTICS']);
+    expect(axes.map((axis) => axis.value)).toEqual([1500, 1500]);
   });
 
   it('рейтинг без числа не даёт вершину на нуле', () => {

@@ -156,9 +156,9 @@ export function categoryRadarAxes(
   const byCode = new Map((categories ?? []).map((row) => [row.category, row]));
 
   return PROGRESS_CATEGORIES.flatMap((code, index) => {
-    const row = byCode.get(code);
+    const rating = byCode.get(code)?.rating;
     
-    if (!row || row.games <= 0 || typeof row.rating !== 'number') return [];
-    return [{ label: nameOf(code), value: row.rating, color: radarColorAt(index) }];
+    if (typeof rating !== 'number') return [];
+    return [{ label: nameOf(code), value: rating, color: radarColorAt(index) }];
   });
 }

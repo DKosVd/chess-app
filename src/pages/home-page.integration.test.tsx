@@ -526,9 +526,9 @@ describe('Главная: многогранник по типам задач', 
       http.get('/api/v1/profile', () =>
         HttpResponse.json(
           profileWithCategories([
-            categoryRow('TACTICS', 1560),
-            categoryRow('DEFENSE', 1480),
-            categoryRow('ENDGAME', 1390),
+            categoryRow('TACTICS', 1560, 0),
+            categoryRow('DEFENSE', 1480, 0),
+            categoryRow('ENDGAME', 1390, 0),
           ]),
         ),
       ),
@@ -545,16 +545,12 @@ describe('Главная: многогранник по типам задач', 
     expect(within(card).getByText('1560')).toBeInTheDocument();
   });
 
-  it('тип без сыгранных партий ось не получает — и это может оставить блок без формы', async () => {
+  it('строк меньше трёх — блок говорит словами, а не рисует обрубок', async () => {
     
     server.use(
       http.get('/api/v1/profile', () =>
         HttpResponse.json(
-          profileWithCategories([
-            categoryRow('TACTICS', 1560),
-            categoryRow('DEFENSE', 1480),
-            categoryRow('ENDGAME', 1500, 0),
-          ]),
+          profileWithCategories([categoryRow('TACTICS', 1560), categoryRow('DEFENSE', 1480)]),
         ),
       ),
     );
