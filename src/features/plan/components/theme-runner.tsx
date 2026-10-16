@@ -44,6 +44,8 @@ export function ThemeRunner({
       onAttempt={onAttempt}
       
       submitOnSolve="immediate"
+      
+      freeHints={1}
       onRevealSolved={onRevealSolved}
       
       revealSkip={false}

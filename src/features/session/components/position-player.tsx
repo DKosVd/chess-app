@@ -108,6 +108,7 @@ export function PositionBoardBody({
   enginePanel,
   warnAlternatives = false,
   submitOnSolve,
+  freeHints,
   send,
   exit,
   onNext,
@@ -135,6 +136,8 @@ export function PositionBoardBody({
   warnAlternatives?: boolean;
   
   submitOnSolve?: 'immediate' | 'delayed';
+  
+  freeHints?: number;
   
   send?: BoardSendState;
   
@@ -174,6 +177,7 @@ export function PositionBoardBody({
       enginePanel={enginePanel}
       warnAlternatives={warnAlternatives}
       submitOnSolve={submitOnSolve}
+      freeHints={freeHints}
       
       wordsHint={positionMeta(position)}
       
@@ -216,6 +220,7 @@ export function SolutionBoardBody({
   mateWins = false,
   submitOnSolve,
   warnAlternatives = false,
+  freeHints,
   wordsHint,
   analyzePgn,
   enginePanel,
@@ -245,6 +250,8 @@ export function SolutionBoardBody({
   submitOnSolve?: 'immediate' | 'delayed';
   
   warnAlternatives?: boolean;
+  
+  freeHints?: number;
   
   analyzePgn?: string;
   
@@ -286,6 +293,8 @@ export function SolutionBoardBody({
     feedback,
     pending,
     revealed,
+    
+    hintsExhausted,
     reveal,
     hintUsed,
     moveHistory,
@@ -311,6 +320,7 @@ export function SolutionBoardBody({
     mateWins,
     submitOnSolve,
     warnAlternatives,
+    freeHints,
     sourcePgn: analyzePgn,
   });
   
@@ -420,6 +430,8 @@ export function SolutionBoardBody({
         revealed ? (
           <SolutionRevealPanel
             viewer={viewer}
+            
+            text={hintsExhausted ? STR.session.hintsLimited : undefined}
             
             moves={wholeLineWhenSolved ? 'list' : moves}
             

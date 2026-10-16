@@ -559,6 +559,42 @@ describe('Тема дня: прогон нерешённых', () => {
     expect(attempts.current).toHaveLength(1);
   });
 
+  it('вторая подсказка: задача больше не засчитана, а решение открывается само', async () => {
+    
+    const attempts = captureAttempt();
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+    await screen.findByText('1 / 2');
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));
+
+    
+    expect(screen.queryByText(STR.session.hintsLimited)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
+
+    
+    expect(await screen.findByText(STR.session.hintsLimited)).toBeInTheDocument();
+    expect(screen.queryByText(STR.session.revealedText)).not.toBeInTheDocument();
+
+    
+    expect(document.querySelector('[data-play-panel] [data-move-list]')).not.toBeNull();
+    expect(document.querySelectorAll('[data-play-panel] [data-node-id]').length).toBeGreaterThan(0);
+
+    
+    await waitFor(() => expect(attempts.current).toHaveLength(1));
+    expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'SKIPPED' });
+
+    
+    await user.click(screen.getByRole('button', { name: STR.session.next }));
+    expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
+    expect(attempts.current).toHaveLength(1);
+  });
+
   it('выход из прогона не трогает попытки: уход — это шаг назад, а не ответ', async () => {
     
     const attempts = captureAttempt();

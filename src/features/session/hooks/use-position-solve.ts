@@ -25,6 +25,8 @@ export interface PositionSolvePolicy {
   submitOnSolve?: 'immediate' | 'delayed';
   
   sourcePgn?: string;
+  
+  freeHints?: number;
 }
 
 
@@ -39,11 +41,16 @@ export function usePositionSolve(
     mateWins = false,
     submitOnSolve,
     warnAlternatives = false,
+    freeHints,
   } = policy;
   const [pending, setPending] = useState<SolvedAttempt | null>(null);
   const [engineOn, setEngineOn] = useState(false);
   
   const [revealed, setRevealed] = useState(false);
+  
+  const [hintsExhausted, setHintsExhausted] = useState(false);
+  
+  const hintsTakenRef = useRef(0);
 
   const handleFinish = (attempt: SolvedAttempt) => setPending(attempt);
   
@@ -106,6 +113,24 @@ export function usePositionSolve(
   }, [pending, clearSelection]);
 
   
+  const hint = useCallback(
+    (apply: () => void) => {
+      if (pending) return;
+      if (freeHints === undefined || hintsTakenRef.current < freeHints) {
+        hintsTakenRef.current += 1;
+        apply();
+        return;
+      }
+      setHintsExhausted(true);
+      reveal();
+    },
+    [freeHints, pending, reveal],
+  );
+  const hintPiece = useCallback(() => hint(solver.hintPiece), [hint, solver.hintPiece]);
+  const hintMove = useCallback(() => hint(solver.hintMove), [hint, solver.hintMove]);
+  const hintWords = useCallback(() => hint(solver.hintWords), [hint, solver.hintWords]);
+
+  
   const analyzeTarget = useMemo<AnalysisTarget | null>(() => {
     if (!pending) return null;
     return {
@@ -117,8 +142,13 @@ export function usePositionSolve(
 
   return {
     ...solver,
+    
+    hintPiece,
+    hintMove,
+    hintWords,
     pending,
     revealed,
+    hintsExhausted,
     reveal,
     engineOn: engineAfter && solved && engineOn,
     toggleEngine,
