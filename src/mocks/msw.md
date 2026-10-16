@@ -26,7 +26,7 @@ if (import.meta.env.VITE_USE_MOCKS === '1') {
 | `mocks/handlers.ts` | реестр handlers (все домены) |
 | `mocks/handlers/*.ts` | handlers по доменам: auth, light (progress/daily-plan/onboarding), session, review, challenge, billing, drills, puzzles, media, bots |
 | `mocks/state/*.ts` | «серверное» состояние в памяти: progress, sessions, review, plan (разданный день), challenge, billing, drills, puzzles, tracked-themes, bots |
-| `mocks/data/positions.ts` | демо-позиции (SolutionTree), общие для сессий/ревью/плана |
+| `mocks/data/positions.ts` | демо-позиции (SolutionTree), общие для сессий/ревью/плана; ветки PGN — `DEMO_POSITION_VARIATIONS` |
 | `mocks/data/drills.ts` | демо-карточки дриллов по видам (INTUITION/QUIET/EVAL/GUESS) |
 | `mocks/state/bots.ts` | каталог ботов площадки (`DEMO_BOTS`): имя, описание-вызов, Elo, `fen`, сторона — то, что заводит админка |
 | `mocks/data/videos.ts` | демо-медиа: ролик (`demoVideo()`) и обложка (`demoCover()`) объектом `MediaUploadResponse`; dev-режиму нужен интернет, тестам — нет |
@@ -93,6 +93,14 @@ http.get('/api/v1/foo', ({ request }) => {
   админка (`BotResponse`), без записи — CRUD живёт в админских ручках, которых
   клиент не зовёт. Стороны в сидах перевёрнуты (`side: 'BLACK'` у первых ботов),
   чтобы человек по умолчанию начинал белыми, а рейтинг задаёт силу бота.
+- **Ветки PGN в демо — там, где их видно вживую.** `DEMO_POSITION_VARIATIONS`
+  (`mocks/data/positions.ts`) добавляет саб-линию к PGN по **id** позиции (не по
+  месту в списке): первая позиция — альтернатива, которая тоже мат, вторая —
+  дельный, но не решающий ход. Обе входят и в план дня (`state/plan.ts` берёт
+  первые две карточки), и в очередь пересмотра, поэтому политику
+  «ход неплохой, но есть лучше» (`session/FEATURE.md`, правило 7а) видно и в
+  задаче дня, и в пересмотре. Остальные позиции — без веток: так в демо остаются
+  оба состояния списка ходов. Сторож — `mocks/data/positions.test.ts`.
 - **Медиа моков — свои файлы** (`public/demo/`: `cover-canon.svg` — канон 4:3
   1200×900, `cover-odd.svg` — 16:9, `clip.mp4` — 3 с, 640×360, записан из `canvas`
   в браузере). Чужой адрес в мок не годится: приложение адрес из контракта **не
