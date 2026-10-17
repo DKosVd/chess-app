@@ -43,6 +43,12 @@ const buttonVariants = cva(
         caution:
           'border border-caution-edge bg-caution-soft text-caution-text hover:border-caution',
         success: 'bg-good text-on-good hover:opacity-90',
+        
+        
+        
+        
+        
+        soft: 'border border-accent-edge bg-accent-soft text-ink hover:border-accent',
       },
       size: {
         

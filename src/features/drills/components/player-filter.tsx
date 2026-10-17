@@ -29,16 +29,6 @@ export const PLAYER_LABELS: PlayerFilterLabels = {
 };
 
 
-export const OPPONENT_LABELS: PlayerFilterLabels = {
-  label: STR.drills.opponentLabel,
-  placeholder: STR.drills.opponentPlaceholder,
-  hint: STR.drills.opponentHint,
-  empty: STR.drills.opponentEmpty,
-  clear: STR.drills.opponentClear,
-  suggestions: STR.drills.opponentSuggestions,
-};
-
-
 function fieldIds(fieldId: string) {
   return {
     input: fieldId,

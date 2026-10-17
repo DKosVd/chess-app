@@ -429,9 +429,12 @@ describe('Главная: кнопка статистики и место фиг
     expect(pageGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_26rem]');
     
     expect(column.children).toHaveLength(3);
-    expect(column.children[1]).toBe(radar);
-    expect(column.children[2]).toBe(cta);
-    expect(before(column.children[0]!, radar)).toBe(true);
+    expect(column.children[1]).toBe(cta);
+    expect(column.children[2]).toBe(radar);
+    expect(before(column.children[0]!, cta)).toBe(true);
+    
+    expect(cta.className).toContain('bg-accent-soft');
+    expect(cta.className).toContain('border-accent-edge');
 
     
     

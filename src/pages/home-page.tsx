@@ -382,10 +382,7 @@ function StatsCta() {
   return (
     <Link
       href={ROUTES.stats}
-      className={cn(
-        buttonVariants({ variant: 'secondary', size: 'lg' }),
-        'w-full justify-center gap-2',
-      )}
+      className={cn(buttonVariants({ variant: 'soft', size: 'lg' }), 'w-full justify-center gap-2')}
     >
       <TrendingUp aria-hidden="true" className="size-4" />
       {STR.home.statsCta}
@@ -453,8 +450,8 @@ export function HomePage() {
         
         <div className="flex min-w-0 flex-col gap-6">
           <UpgradeCta layout="card" />
-          <CategoryRadarCard />
           <StatsCta />
+          <CategoryRadarCard />
         </div>
       </div>
     </div>

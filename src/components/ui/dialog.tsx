@@ -41,6 +41,24 @@ export function DialogContent(props: DialogContentProps) {
 }
 
 
+function usePageScrollLock() {
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const scrollbar = window.innerWidth - root.clientWidth;
+    const previousOverflow = root.style.overflow;
+    const previousPadding = root.style.paddingRight;
+
+    root.style.overflow = 'hidden';
+    if (scrollbar > 0) root.style.paddingRight = `${scrollbar}px`;
+
+    return () => {
+      root.style.overflow = previousOverflow;
+      root.style.paddingRight = previousPadding;
+    };
+  }, []);
+}
+
+
 function DialogLayer({
   className,
   children,
@@ -48,6 +66,9 @@ function DialogLayer({
   layer = 'in-surface',
   outsideClick = 'close',
 }: DialogContentProps) {
+  
+  
+  usePageScrollLock();
   const layerClass = layer === 'viewport' ? 'fixed inset-0 z-50' : 'absolute inset-0 z-10';
   
   
@@ -75,7 +96,9 @@ function DialogLayer({
       <div
         className={cn(
           'pointer-events-none grid place-items-center',
-          layer === 'viewport' ? 'fixed inset-0 z-50 overflow-y-auto' : 'absolute inset-0 z-10',
+          layer === 'viewport'
+            ? 'fixed inset-0 z-50 overflow-y-auto overscroll-contain'
+            : 'absolute inset-0 z-10',
           'p-2',
         )}
       >

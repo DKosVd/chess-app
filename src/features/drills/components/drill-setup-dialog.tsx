@@ -19,7 +19,7 @@ import type { DrillSettingId } from '@/features/drills/utils/drill-settings';
 import { CUSTOM_DRILL_KIND } from '@/features/drills/utils/custom-game';
 import { CustomGameField } from './custom-game-field';
 import { EcoFilter } from './eco-filter';
-import { OPPONENT_LABELS, PlayerFilter } from './player-filter';
+import { PlayerFilter } from './player-filter';
 import { useDrillSetup } from '@/features/drills/hooks/use-drill-setup';
 
 
@@ -154,18 +154,11 @@ function DrillSetupBody({
     setMode,
     settings,
     showModes,
-    query,
-    setQuery,
     eco,
     setEco,
-    opening,
-    setOpening,
     playerDraft,
     setPlayerDraft,
     setPlayer,
-    opponentDraft,
-    setOpponentDraft,
-    setOpponent,
     result,
     setResult,
     fenDraft,
@@ -249,38 +242,9 @@ function DrillSetupBody({
         
         {custom ? null : (
           <>
-            
-            <TextField
-              label={STR.drills.filterLabel}
-              hint={STR.drills.filterHint}
-              placeholder={STR.drills.filterPlaceholder}
-              value={query}
-              onChange={setQuery}
-              fieldId="drill-query"
-            />
-
             <EcoFilter value={eco} onChange={setEco} />
 
-            
-            <TextField
-              label={STR.drills.openingLabel}
-              hint={STR.drills.openingHint}
-              placeholder={STR.drills.openingPlaceholder}
-              value={opening}
-              onChange={setOpening}
-              fieldId="drill-opening"
-            />
-
             <PlayerFilter value={playerDraft} onChange={setPlayerDraft} onChoose={setPlayer} />
-
-            
-            <PlayerFilter
-              value={opponentDraft}
-              onChange={setOpponentDraft}
-              onChoose={setOpponent}
-              labels={OPPONENT_LABELS}
-              fieldId="drill-opponent"
-            />
 
             
             <div className="flex flex-col gap-2.5">
