@@ -6,14 +6,13 @@ import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import type { ChallengePuzzleDetail } from '@/features/challenge/constants';
 
-export type PuzzlePhase = 'solving' | 'solved' | 'failed' | 'skipped';
+export type PuzzlePhase = 'solving' | 'solved' | 'failed';
 
-export type PuzzleResult = 'correct' | 'wrong' | 'skipped';
+export type PuzzleResult = 'correct' | 'wrong';
 
 
 function phaseOfResult(result: PuzzleResult): PuzzlePhase {
-  if (result === 'correct') return 'solved';
-  return result === 'skipped' ? 'skipped' : 'failed';
+  return result === 'correct' ? 'solved' : 'failed';
 }
 
 
@@ -114,7 +113,7 @@ export function useChallengePuzzle(
   const skip = useCallback(() => {
     if (phase !== 'solving' || doneRef.current) return;
     const expected = childrenRef.current[0]?.uciMove;
-    finish('skipped', {
+    finish('wrong', {
       sans: game.currentSans(),
       playedSan: null,
       expectedSan: expected ? uciToSan(game.fen, expected) : null,

@@ -4,7 +4,7 @@ import { pgnFromSans } from '@/lib/pgn';
 import type { ChallengePuzzleResult } from '@/features/challenge/constants';
 
 
-export type ChallengeVerdict = 'correct' | 'wrong' | 'skipped';
+export type ChallengeVerdict = 'correct' | 'wrong';
 
 
 export interface ChallengeReviewRow {

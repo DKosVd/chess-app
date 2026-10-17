@@ -498,7 +498,6 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
 
   const solved = phase === 'solved';
   const failed = phase === 'failed';
-  const skipped = phase === 'skipped';
 
   return (
     <BoardLayout
@@ -564,19 +563,6 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               
               <p role="alert" className="font-medium text-miss-text">
                 {STR.challenge.wrongText}
-              </p>
-              {expectedSan && (
-                <p className="text-ink">
-                  {STR.challenge.correctMove}: <span className="font-mono">{expectedSan}</span>
-                </p>
-              )}
-            </div>
-          )}
-          
-          {skipped && (
-            <div className="flex flex-col gap-1.5 rounded-md border border-border bg-surface-2 px-3 py-2 text-sm">
-              <p role="status" className="font-medium text-ink-2">
-                {STR.challenge.skippedText}
               </p>
               {expectedSan && (
                 <p className="text-ink">

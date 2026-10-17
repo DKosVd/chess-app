@@ -76,14 +76,15 @@ describe('Строки разбора челленджа', () => {
     expect(rows[0]?.number).toBe(1);
   });
 
-  it('пропуск — свой вердикт, а не ошибка: ход не сыгран, верный показан', () => {
+  it('«Пропустить» — ошибка: хода нет, но вердикт `wrong` и верный ход показан', () => {
+    
     
     const rows = challengeReviewRows([
-      played({ sans: [], result: 'skipped', playedSan: null, expectedSan: 'Ra8#' }),
+      played({ sans: [], result: 'wrong', playedSan: null, expectedSan: 'Ra8#' }),
     ]);
 
     
-    expect(rows[0]?.verdict).toBe('skipped');
+    expect(rows[0]?.verdict).toBe('wrong');
     expect(rows[0]?.playedSan).toBeNull();
     expect(rows[0]?.expectedSan).toBe('Ra8#');
   });

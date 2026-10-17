@@ -1,6 +1,6 @@
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { cn } from '@/lib/cn';
-import { NEUTRAL_TONE_CLASS, VERDICT_TONE_CLASS } from '@/ui/tone';
+import { VERDICT_TONE_CLASS } from '@/ui/tone';
 import { STR } from '@/ui/strings';
 import type { ChallengePuzzleResult } from '@/features/challenge/constants';
 import {
@@ -27,13 +27,11 @@ export function ChallengeReviewHeader() {
 const VERDICT_CLASS: Record<ChallengeVerdict, string> = {
   correct: VERDICT_TONE_CLASS.success,
   wrong: VERDICT_TONE_CLASS.danger,
-  skipped: NEUTRAL_TONE_CLASS,
 };
 
 const VERDICT_LABEL: Record<ChallengeVerdict, string> = {
   correct: STR.challenge.solvedLabel,
   wrong: STR.challenge.wrongLabel,
-  skipped: STR.challenge.skippedLabel,
 };
 
 

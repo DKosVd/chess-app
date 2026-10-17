@@ -178,7 +178,7 @@ describe('Челлендж: прохождение', () => {
     expectScore(0, 1);
   });
 
-  it('пропуск — явный пропуск, а не ошибка: счёт ошибок цел, пазл отмечен пропущенным', async () => {
+  it('пропуск — ошибка: счёт ошибок растёт, пазл в ленте отмечен ошибкой', async () => {
     
     
     await renderApp(ROUTES.challenge);
@@ -190,16 +190,16 @@ describe('Челлендж: прохождение', () => {
     fireEvent.click(screen.getByRole('button', { name: TASK_ACTIONS.skip }));
 
     
-    expect(screen.getByText(STR.challenge.skippedText)).toBeInTheDocument();
-    expect(screen.queryByText(STR.challenge.wrongText)).not.toBeInTheDocument();
+    
+    expect(screen.getByRole('alert')).toHaveTextContent(STR.challenge.wrongText);
     expect(screen.getByText(new RegExp(STR.challenge.correctMove))).toHaveTextContent('Qg7#');
-    expectScore(0, 0);
+    expectScore(0, 1);
 
     
     await advanceTimers(RESULT_PAUSE_MS);
 
     
-    expect(within(progressList()).getByText(progressItemLabel(1, 'skipped'))).toBeInTheDocument();
+    expect(within(progressList()).getByText(progressItemLabel(1, 'wrong'))).toBeInTheDocument();
     expect(within(progressList()).getByText(progressItemLabel(2, 'current'))).toBeInTheDocument();
   });
 

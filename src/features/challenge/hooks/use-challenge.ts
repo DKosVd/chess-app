@@ -181,10 +181,6 @@ export function useChallenge(userId: string | undefined) {
 
       
       
-      if (result === 'skipped') {
-        advance(at);
-        return;
-      }
 
       
       

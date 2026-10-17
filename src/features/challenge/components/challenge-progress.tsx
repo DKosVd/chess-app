@@ -1,4 +1,4 @@
-import { Check, Minus, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import {
@@ -11,8 +11,6 @@ import {
 const ITEM_CLASS: Record<ChallengeProgressState, string> = {
   correct: 'size-5 rounded-full border border-transparent bg-good text-on-good',
   wrong: 'size-5 rounded-full border border-transparent bg-miss text-on-miss',
-  
-  skipped: 'size-5 rounded-full border border-border-strong bg-surface-3 text-ink-2',
   current: 'size-5 rounded-full border border-accent bg-accent-soft text-accent-text',
   pending: 'size-1.5 rounded-full border border-transparent bg-border-strong',
 };
@@ -32,9 +30,6 @@ export function ChallengeProgress({ items }: { items: readonly ChallengeProgress
           ) : null}
           {item.state === 'wrong' ? (
             <X aria-hidden="true" className="size-3.5" strokeWidth={3} />
-          ) : null}
-          {item.state === 'skipped' ? (
-            <Minus aria-hidden="true" className="size-3.5" strokeWidth={3} />
           ) : null}
         </li>
       ))}

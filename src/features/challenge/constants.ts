@@ -21,7 +21,7 @@ export interface ChallengePuzzleResult {
   
   number: number;
   
-  result: 'correct' | 'wrong' | 'skipped';
+  result: 'correct' | 'wrong';
   
   sans: string[];
   
@@ -59,7 +59,7 @@ export function scoreLabel(correct: number, errors: number): string {
 }
 
 
-export type ChallengeProgressState = 'correct' | 'wrong' | 'skipped' | 'current' | 'pending';
+export type ChallengeProgressState = 'correct' | 'wrong' | 'current' | 'pending';
 
 
 export interface ChallengeProgressItem {
@@ -84,7 +84,6 @@ export function challengeProgress(
 const PROGRESS_WORDS: Record<ChallengeProgressState, string> = {
   correct: STR.challenge.progressSolved,
   wrong: STR.challenge.progressFailed,
-  skipped: STR.challenge.progressSkipped,
   current: STR.challenge.progressCurrent,
   pending: STR.challenge.progressPending,
 };
