@@ -382,6 +382,40 @@ export function SolutionBoardBody({
   
   const frozen = history.viewing || revealed;
 
+  
+  const verdict = revealed ? null : solved ? (
+    verdictInPanel ? null : (
+      <p
+        className={cn(
+          'rounded-md border px-3 py-2 text-sm font-medium',
+          VERDICT_REGION_CLASS.success,
+        )}
+      >
+        {STR.session.solvedText}
+      </p>
+    )
+  ) : pending ? (
+    verdictInPanel ? null : (
+      <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm font-medium text-ink-2">
+        {STR.session.skippedText}
+      </p>
+    )
+  ) : history.viewing ? null : feedback === 'wrong' ? (
+    <p
+      role="alert"
+      className={cn('rounded-md border px-3 py-2 text-sm font-medium', VERDICT_REGION_CLASS.danger)}
+    >
+      {wrongNotice ?? STR.session.wrongText}
+    </p>
+  ) : feedback === 'alternative' ? (
+    <p
+      role="alert"
+      className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-sm font-medium text-hint-text"
+    >
+      {STR.session.alternativeText}
+    </p>
+  ) : null;
+
   return (
     <BoardLayout
       header={header}
@@ -392,6 +426,7 @@ export function SolutionBoardBody({
       
       
       turn={pending || revealed ? null : turnOf(history.fen)}
+      verdict={verdict}
       flip={flip}
       board={
         <InteractiveBoard
@@ -439,17 +474,6 @@ export function SolutionBoardBody({
             
             {solved ? (
               <>
-                
-                {verdictInPanel ? null : (
-                  <p
-                    className={cn(
-                      'rounded-md border px-3 py-2 text-sm font-medium',
-                      VERDICT_REGION_CLASS.success,
-                    )}
-                  >
-                    {STR.session.solvedText}
-                  </p>
-                )}
                 
                 <HintNotice text={hintUsed ? hintNotice : undefined} />
                 
@@ -526,27 +550,6 @@ export function SolutionBoardBody({
             ) : !pending ? (
               <>
                 
-                {feedback === 'wrong' && (
-                  <p
-                    role="alert"
-                    className={cn(
-                      'rounded-md border px-3 py-2 text-sm font-medium',
-                      VERDICT_REGION_CLASS.danger,
-                    )}
-                  >
-                    {wrongNotice ?? STR.session.wrongText}
-                  </p>
-                )}
-                
-                {feedback === 'alternative' && (
-                  <p
-                    role="alert"
-                    className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-sm font-medium text-hint-text"
-                  >
-                    {STR.session.alternativeText}
-                  </p>
-                )}
-                
                 <div className="flex flex-col gap-2">
                   <TaskHints
                     onHighlight={hintPiece}
@@ -562,17 +565,8 @@ export function SolutionBoardBody({
                 {revealNotice ? <p className="text-[13px] text-ink-2">{revealNotice}</p> : null}
                 <TaskActions onSkip={allowSkip ? skip : undefined} onReveal={reveal} />
               </>
-            ) : solved ? null : verdictInPanel ? null : (
-              
-              
-              <p
-                className={cn(
-                  'rounded-md border border-border bg-surface-2 px-3 py-2 text-sm font-medium text-ink-2',
-                )}
-              >
-                {STR.session.skippedText}
-              </p>
-            )}
+            ) : null}
+            
             
             {panelExtra}
           </>

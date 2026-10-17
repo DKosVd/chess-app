@@ -164,8 +164,15 @@ describe('Сессия: решение позиций', () => {
     await solveMate();
 
     
-    expect(await screen.findByText(STR.session.solvedText)).toBeInTheDocument();
+    const verdict = await screen.findByText(STR.session.solvedText);
     expect(screen.queryByText(STR.session.skippedText)).not.toBeInTheDocument();
+    
+    
+    
+    expect(verdict.closest('[data-play-meta]')).not.toBeNull();
+    expect(verdict.closest('[data-play-panel]')).toBeNull();
+    const board = document.querySelector('[data-play-board]');
+    expect(verdict.compareDocumentPosition(board!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     
     
     expect(document.querySelector('[data-play-panel] [data-move-list]')).not.toBeNull();
@@ -233,7 +240,10 @@ describe('Сессия: решение позиций', () => {
     clickSquare('h6');
 
     
-    expect(await screen.findByText(STR.session.wrongText)).toBeInTheDocument();
+    const wrong = await screen.findByText(STR.session.wrongText);
+    
+    
+    expect(wrong.closest('[data-play-meta]')).not.toBeNull();
     await waitFor(() => {
       expect(hasPiece('h6')).toBe(true);
       expect(hasPiece('g6')).toBe(false);
