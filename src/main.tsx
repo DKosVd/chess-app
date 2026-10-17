@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { bootstrapAuth } from '@/features/auth/hooks/auth-store';
+import { watchSwUpdatesInBrowser } from '@/features/pwa/utils/register-sw';
 import { App } from '@/app';
 import { ErrorBoundary } from '@/components/error-boundary';
 import '@/styles/global.css';
@@ -50,5 +51,11 @@ async function startApp(): Promise<void> {
     </StrictMode>,
   );
 }
+
+
+
+
+
+if (import.meta.env.PROD) watchSwUpdatesInBrowser();
 
 void startApp();

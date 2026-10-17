@@ -47,6 +47,9 @@ export default defineConfig(({ mode }) => {
           navigateFallbackDenylist: [...SW_NAVIGATE_DENYLIST],
           runtimeCaching: [...SW_RUNTIME_CACHING],
           cleanupOutdatedCaches: true,
+          
+          skipWaiting: true,
+          clientsClaim: true,
         },
       }),
       {
