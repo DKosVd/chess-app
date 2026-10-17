@@ -95,6 +95,14 @@ echo | openssl s_client -connect example.com:443 -servername example.com -showce
   и изоляция пропадёт (движок молча станет однопоточным). Поэтому `no-cache`
   документа задаётся **`expires -1;`** (он не считается `add_header`), а не
   `add_header Cache-Control`.
+- **`expires -1` и `add_header Cache-Control` вместе — два заголовка.** Первое
+  всё равно отдаёт `Cache-Control: no-cache`, второе добавляет свой — в ответе
+  две строки `Cache-Control` (проверено на nginx: `no-cache` и
+  `no-store, no-cache, must-revalidate, …`), а вместе с ними теряются все
+  серверные `add_header` (COOP/COEP, HSTS, nosniff, `X-Frame-Options`,
+  `Referrer-Policy`) — их в ответе того же блока уже нет. `no-store` документу не
+  нужен: он запрещает и bfcache, и дисковый кеш целиком, а `no-cache` уже требует
+  ревалидации каждого захода. Выберите одно: только `expires -1;`.
 - **Подстановка `try_files` не переключает location.** Запрос `/catalog`, которого
   нет на диске, отдаётся документом **в конфиге `location /`** — заголовки
   соседнего `location = /index.html` к нему не применяются (проверено замером).
