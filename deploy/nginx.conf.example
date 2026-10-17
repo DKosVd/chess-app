@@ -184,7 +184,17 @@ server {
 
 
 
+
+
+
+
+
+
+
+
+
     location / {
+        expires -1;
         try_files $uri $uri/ /index.html =404;
     }
 

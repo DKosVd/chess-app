@@ -49,6 +49,21 @@ HTTPS), плейсхолдеры в угловых скобках, блоки «
 неделя (имена без хеша содержимого); `/sw.js`, `/registerSW.js` и
 `/manifest.webmanifest` — `no-cache`, иначе клиент застрянет на старой версии.
 
+**Документ (`/index.html`) — `no-cache`.** `expires -1;` стоит **в самом
+`location /`**: `try_files` отдаёт документ в том же location, поэтому заголовок
+получает любой адрес SPA (замерено: у отдельного `location = /index.html`
+заголовки на ответ `/catalog` не приезжали). Без него браузер вправе применить
+эвристическую свежесть и отдать старый HTML, который ссылается на уже удалённые
+ассеты, — со стороны это выглядит как «нужен Ctrl+Shift+R». Почему `expires`, а не
+`add_header`, — в «Граблях nginx» ниже.
+
+**Что остаётся за service worker'ом.** `index.html` к тому же лежит в precache
+(`navigateFallback`), иначе не было бы офлайн-запуска: пока воркер не обновился,
+навигация получает оболочку из его кеша, а не с сервера. Заголовок документа
+закрывает сетевую часть (первый заход, жёсткая перезагрузка, момент установки
+нового воркера), а после выкладки новой версии приложение открывается обычной
+перезагрузкой — вторая (без Shift) нужна только если установка воркера ещё шла.
+
 **Инвалидация `immutable`-файлов — только сменой адреса.** Год кэша безопасен,
 пока URL меняется вместе с содержимым: у `/assets/` в имени хеш, а у движка
 (`/engines/…`) — версия из `ENGINE_FILES_VERSION` (клиент сам приписывает `?v=`).
@@ -61,6 +76,8 @@ HTTPS), плейсхолдеры в угловых скобках, блоки «
 ```bash
 H=https://example.com
 curl -sI $H/ | grep -iE 'cross-origin|strict-transport|referrer-policy|x-frame'
+curl -sI $H/ | grep -i cache-control                       # no-cache — документ не кешируется
+curl -sI $H/catalog | grep -i cache-control                # no-cache — и SPA-маршрут тоже
 curl -sI $H/sw.js | grep -i cache-control                 # no-cache
 curl -sI $H/manifest.webmanifest | grep -i content-type   # application/manifest+json
 curl -sI $H/engines/stockfish-19-lite.wasm | grep -i content-type  # application/wasm
@@ -75,8 +92,16 @@ echo | openssl s_client -connect example.com:443 -servername example.com -showce
 
 - `add_header` **не наследуется** в блок, у которого есть свой `add_header`:
   достаточно добавить `add_header` в `location /` — документ потеряет COOP/COEP
-  и изоляция пропадёт (движок молча станет однопоточным). Нужен явный `no-cache`
-  на документе — `expires -1;` (он не считается `add_header`).
+  и изоляция пропадёт (движок молча станет однопоточным). Поэтому `no-cache`
+  документа задаётся **`expires -1;`** (он не считается `add_header`), а не
+  `add_header Cache-Control`.
+- **Подстановка `try_files` не переключает location.** Запрос `/catalog`, которого
+  нет на диске, отдаётся документом **в конфиге `location /`** — заголовки
+  соседнего `location = /index.html` к нему не применяются (проверено замером).
+  Поэтому `expires -1` живёт в `location /`; если заголовка нет на `/catalog` —
+  смотри, не уехал ли он в отдельный блок. Обратная сторона: тот же `no-cache`
+  получают файлы в корне выкладки (иконки, `logo.svg`) — их немного и они всё
+  равно приходят из precache service worker'а.
 - `types {}` в `location` **заменяет** карту MIME целиком, а не дополняет: пустой
   блок ставим только там, где отдаётся ровно один файл (манифест, `.wasm`).
 - **Регулярка перекрывает префиксный location.** `location ~* \.wasm$` побеждает
