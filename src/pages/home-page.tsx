@@ -440,27 +440,20 @@ export function HomePage() {
 
       {showOnboardingPin ? <OnboardingPin /> : null}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+        
         <div className="flex min-w-0 flex-col gap-6">
           
-          <div
-            data-home-day=""
-            className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]"
-          >
-            <div data-home-day-main="" className="flex min-w-0 flex-col gap-6">
-              
-              <PlanCard plan={plan} budget={budget} />
-              
-              <IdeaOfDayRow />
-            </div>
-            <CategoryRadarCard />
-          </div>
+          <PlanCard plan={plan} budget={budget} />
+          
+          <IdeaOfDayRow />
           
           <TrainingRoomStrip />
         </div>
         
         <div className="flex min-w-0 flex-col gap-6">
           <UpgradeCta layout="card" />
+          <CategoryRadarCard />
           <StatsCta />
         </div>
       </div>

@@ -412,7 +412,7 @@ describe('Главная: кнопка статистики и место фиг
     expect(screen.queryByText(STR.stats.weekLabels.days)).toBeNull();
   });
 
-  it('фигура стоит справа от колонки плана и идеи, и колонки равны по высоте', async () => {
+  it('правый столбец читается как тариф → фигура → кнопка статистики', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     const radar = await radarCard();
@@ -420,34 +420,28 @@ describe('Главная: кнопка статистики и место фиг
     
     
     
-    
     const before = (first: Element, second: Element): boolean =>
       (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-    const plan = screen.getByText(STR.home.planTitle);
-    const idea = await screen.findByText(STR.catalog.ideaDay.rowTitle);
-    const strip = screen.getByRole('region', { name: STR.home.moreTraining });
-    const dayGrid = radar.parentElement;
+    const column = radar.parentElement!;
+    const pageGrid = column.parentElement;
+    const cta = screen.getByRole('link', { name: STR.home.statsCta });
+    expect(pageGrid?.className).toContain('lg:grid-cols-[minmax(0,1fr)_22rem]');
+    expect(pageGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_26rem]');
     
-    
-    expect(dayGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_26rem]');
-    expect(dayGrid?.contains(plan)).toBe(true);
-    expect(dayGrid?.contains(idea)).toBe(true);
-    expect(dayGrid?.contains(radar)).toBe(true);
-    
-    expect(before(plan, idea)).toBe(true);
-    expect(before(idea, radar)).toBe(true);
-    expect(before(radar, strip)).toBe(true);
+    expect(column.children).toHaveLength(3);
+    expect(column.children[1]).toBe(radar);
+    expect(column.children[2]).toBe(cta);
+    expect(before(column.children[0]!, radar)).toBe(true);
 
     
     
-    
-    
-    
-    expect(dayGrid?.className).not.toContain('items-start');
-    const planCard = plan.closest<HTMLElement>('div.rounded-lg');
-    expect(planCard?.className).toContain('flex-1');
-    expect(planCard?.className).toContain('flex-col');
-    expect(planCard?.querySelector('p.mt-auto')).not.toBeNull();
+    const plan = screen.getByText(STR.home.planTitle);
+    const idea = await screen.findByText(STR.catalog.ideaDay.rowTitle);
+    const strip = screen.getByRole('region', { name: STR.home.moreTraining });
+    expect(before(plan, idea)).toBe(true);
+    expect(before(idea, strip)).toBe(true);
+    expect(before(strip, radar)).toBe(true);
+    expect(radar.closest('[data-home-day]')).toBeNull();
   });
 
   it('стрик — метка в строке заголовка, а не число в карточке', async () => {
