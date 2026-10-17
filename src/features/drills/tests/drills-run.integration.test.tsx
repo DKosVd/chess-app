@@ -425,22 +425,21 @@ describe('Дриллы: слой настройки', () => {
     expect(heading.closest('header')?.querySelector('svg')).not.toBeNull();
 
     
-    expect(screen.getByText(STR.drills.filterTitle)).toBeInTheDocument();
-
-    
     
     
     expect(screen.getByRole('button', { name: STR.drills.setupClose })).toBeInTheDocument();
     expect(screen.queryByText(STR.drills.kindRules.INTUITION.verdict)).not.toBeInTheDocument();
   });
 
-  it('подпись идёт за выбранным режимом: одна карточка и спринт — разные прогоны', async () => {
+  it('подпись идёт за выбранным режимом: у «Спринта» есть пояснение, у одной карточки его нет', async () => {
     
     const user = userEvent.setup();
     await renderApp(drillSetupHref('INTUITION'));
 
     
-    expect(await screen.findByText(STR.drills.modeHints.single)).toBeInTheDocument();
+    
+    expect(await screen.findByText(STR.drills.modeLabel)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.modeHints.stormTimed)).not.toBeInTheDocument();
 
     
     await user.click(screen.getByRole('button', { name: STR.drills.modes.storm }));
@@ -448,7 +447,6 @@ describe('Дриллы: слой настройки', () => {
     
     
     expect(screen.getByText(STR.drills.modeHints.stormTimed)).toBeInTheDocument();
-    expect(screen.queryByText(STR.drills.modeHints.single)).not.toBeInTheDocument();
   });
 
   it('у вида без таймера спринт описан по карточкам: подпись не обещает лишнего', async () => {
@@ -664,7 +662,7 @@ describe('Дриллы: своя партия в «Ходе мастера»', (
     await renderApp(drillSetupHref('GUESS'));
 
     
-    expect(await screen.findByText(STR.drills.filterTitle)).toBeInTheDocument();
+    expect(await screen.findByLabelText(STR.drills.ecoLabel)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: STR.drills.colors.any })).toBeInTheDocument();
 
     
@@ -674,7 +672,7 @@ describe('Дриллы: своя партия в «Ходе мастера»', (
 
     
     
-    expect(screen.queryByText(STR.drills.filterTitle)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(STR.drills.ecoLabel)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(STR.drills.ecoLabel)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(STR.drills.playerLabel)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: STR.drills.colors.any })).not.toBeInTheDocument();

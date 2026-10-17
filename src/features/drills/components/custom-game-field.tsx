@@ -52,11 +52,9 @@ export function CustomGameField({
         <p role="alert" className="text-xs text-miss-text">
           {errorText}
         </p>
-      ) : (
-        <p className="max-w-md text-xs text-ink-3">
-          {active ? STR.drills.customGame.hintActive : STR.drills.customGame.hint}
-        </p>
-      )}
+      ) : active ? (
+        <p className="max-w-md text-xs text-ink-3">{STR.drills.customGame.hintActive}</p>
+      ) : null}
     </div>
   );
 }

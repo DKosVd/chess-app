@@ -167,11 +167,7 @@ export function EditorPanel({
             <p id={FEN_SLOT_ID} role="status" className="text-xs text-ink-2">
               {copiedNotice}
             </p>
-          ) : (
-            <p id={FEN_SLOT_ID} className="text-xs text-ink-2">
-              {STR.editor.linkHint}
-            </p>
-          )}
+          ) : null}
 
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" size="sm" onClick={onCopyFen}>
@@ -224,7 +220,7 @@ export function EditorPanel({
       </div>
 
       
-      <p id={KEYBOARD_HINT_ID} className="text-xs text-ink-2">
+      <p id={KEYBOARD_HINT_ID} className="sr-only">
         {STR.editor.keyboardHint}
       </p>
     </div>

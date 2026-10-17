@@ -23,7 +23,7 @@ export function DepthChoice({
   return (
     <fieldset className="flex flex-col gap-2">
       
-      <legend className="text-[13px] text-ink-2">{STR.gameReview.depth.lead}</legend>
+      <legend className="sr-only">{STR.gameReview.depth.lead}</legend>
       <div className="grid grid-cols-2 gap-2">
         {DEPTH_VALUES.map((option, index) => (
           <label key={option} className="relative">

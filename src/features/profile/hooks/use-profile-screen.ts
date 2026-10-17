@@ -22,6 +22,11 @@ export interface ProfileScreen {
 }
 
 
+function roundedOrNull(value: number | null | undefined): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : null;
+}
+
+
 export function useProfileScreen(): ProfileScreen {
   const { user, profile } = useProfile();
 
@@ -29,9 +34,9 @@ export function useProfileScreen(): ProfileScreen {
     () => ({
       ...accountLabel(user),
       tier: profile?.tier ?? null,
-      rating: profile ? Math.round(profile.trainingRating) : null,
-      deviation: profile ? Math.round(profile.ratingDeviation) : null,
-      ratedPositions: profile?.ratedPositionsCount ?? null,
+      rating: roundedOrNull(profile?.trainingRating),
+      deviation: roundedOrNull(profile?.ratingDeviation),
+      ratedPositions: roundedOrNull(profile?.ratedPositionsCount),
       group: profile?.groupCode ?? null,
       isLoading: profile === null,
     }),

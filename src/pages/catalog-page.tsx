@@ -169,7 +169,6 @@ function CoursesSection() {
         <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
           {STR.catalog.coursesTitle}
         </h2>
-        <p className="mt-1 text-sm text-ink-2">{STR.catalog.coursesHint}</p>
       </div>
 
       <CourseFilterBar filters={filters} onChange={setFilters} onReset={reset} />

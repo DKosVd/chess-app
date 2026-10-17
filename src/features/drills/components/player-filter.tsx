@@ -12,7 +12,6 @@ import { useDrillPlayerField } from '@/features/drills/hooks/use-drill-player-fi
 export interface PlayerFilterLabels {
   label: string;
   placeholder: string;
-  hint: string;
   empty: string;
   clear: string;
   suggestions: string;
@@ -22,7 +21,6 @@ export interface PlayerFilterLabels {
 export const PLAYER_LABELS: PlayerFilterLabels = {
   label: STR.drills.playerLabel,
   placeholder: STR.drills.playerPlaceholder,
-  hint: STR.drills.playerHint,
   empty: STR.drills.playerEmpty,
   clear: STR.drills.playerClear,
   suggestions: STR.drills.playerSuggestions,
@@ -133,7 +131,7 @@ function PlayerFilterBody({
         maxLength={DRILL_FILTER_MAX_LENGTH}
         autoComplete="off"
         spellCheck={false}
-        aria-describedby={ids.hint}
+        aria-describedby={field.isSearching ? ids.hint : undefined}
         role="combobox"
         aria-expanded={field.open}
         aria-autocomplete="list"
@@ -151,7 +149,7 @@ function PlayerFilterBody({
         />
       ) : null}
       <p id={ids.hint} className="mt-1 max-w-md text-xs text-ink-2">
-        {field.isSearching ? `${labels.hint} ${STR.drills.playerSearching}` : labels.hint}
+        {field.isSearching ? STR.drills.playerSearching : null}
       </p>
       
       {field.invalid ? (

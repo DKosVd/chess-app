@@ -331,12 +331,15 @@ describe('Редактор доски: панель', () => {
     expect(reason).toHaveTextContent(STR.editor.analyzeBlockedFix);
   });
 
-  it('ссылка говорит, где живёт позиция, и что разбор вернётся сам', async () => {
+  it('подсказки о ссылке больше нет, а копирование осталось', async () => {
     
     await openEditor(`?fen=${encodeURIComponent('8/8/8/8/8/8/8/8 w - - 0 1')}`);
 
     
-    expect(screen.getByText(STR.editor.linkHint)).toBeInTheDocument();
+    
+    expect(screen.queryByText(/позиция в ссылке/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.editor.copyFen })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.editor.copyLink })).toBeInTheDocument();
   });
 
   it('позицию из партии разбор открывает ссылкой в новой вкладке', async () => {

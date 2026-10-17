@@ -77,7 +77,7 @@ function EcoFilterBody({ value, onChange }: { value: string; onChange: (next: st
         maxLength={DRILL_ECO_INPUT_MAX_LENGTH}
         autoComplete="off"
         spellCheck={false}
-        aria-describedby={ECO_HINT_ID}
+        aria-describedby={field.isSearching ? ECO_HINT_ID : undefined}
         role="combobox"
         aria-expanded={field.open}
         aria-autocomplete="list"
@@ -93,9 +93,7 @@ function EcoFilterBody({ value, onChange }: { value: string; onChange: (next: st
         />
       ) : null}
       <p id={ECO_HINT_ID} className="mt-1 max-w-md text-xs text-ink-2">
-        {field.isSearching
-          ? `${STR.drills.ecoHint} ${STR.drills.ecoSearching}`
-          : STR.drills.ecoHint}
+        {field.isSearching ? STR.drills.ecoSearching : null}
       </p>
       
       {field.invalid ? (

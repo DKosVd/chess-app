@@ -41,7 +41,8 @@ function TextField({
   mono = false,
 }: {
   label: string;
-  hint: string;
+  
+  hint?: string;
   placeholder: string;
   value: string;
   onChange: (next: string) => void;
@@ -63,16 +64,18 @@ function TextField({
         maxLength={DRILL_FILTER_MAX_LENGTH}
         autoComplete="off"
         spellCheck={false}
-        aria-describedby={hintId}
+        aria-describedby={hint ? hintId : undefined}
         className={cn('w-full max-w-md', mono ? 'machine' : null)}
       />
-      <p
-        id={hintId}
-        role={error ? 'alert' : undefined}
-        className={cn('max-w-md text-xs', error ? 'text-miss-text' : 'text-ink-2')}
-      >
-        {hint}
-      </p>
+      {hint ? (
+        <p
+          id={hintId}
+          role={error ? 'alert' : undefined}
+          className={cn('max-w-md text-xs', error ? 'text-miss-text' : 'text-ink-2')}
+        >
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -215,7 +218,6 @@ function DrillSetupBody({
           start();
         }}
       >
-        {custom ? null : <p className="text-sm font-medium text-ink">{STR.drills.filterTitle}</p>}
         
         <div className="flex flex-col gap-2.5">
           <p className="text-sm font-medium text-ink">{STR.drills.colorLabel}</p>
@@ -264,14 +266,13 @@ function DrillSetupBody({
                   </ChoiceButton>
                 ))}
               </div>
-              <p className="text-xs text-ink-2">{STR.drills.resultHint}</p>
             </div>
 
             
             {kind === GUESS_DRILL_KIND ? (
               <TextField
                 label={STR.drills.fenLabel}
-                hint={fenError ? STR.drills.fenInvalid : STR.drills.fenHint}
+                hint={fenError ? STR.drills.fenInvalid : undefined}
                 placeholder={STR.drills.fenPlaceholder}
                 value={fenDraft}
                 onChange={setFen}
@@ -322,9 +323,7 @@ function DrillSetupBody({
             ))}
           </div>
           
-          <p className="max-w-md text-xs text-ink-2">
-            {mode === 'storm' ? stormHint : STR.drills.modeHints.single}
-          </p>
+          {mode === 'storm' ? <p className="max-w-md text-xs text-ink-2">{stormHint}</p> : null}
         </div>
       ) : null}
 

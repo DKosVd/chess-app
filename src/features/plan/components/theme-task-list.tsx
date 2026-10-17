@@ -233,7 +233,6 @@ export function ThemeTaskList({
               />
             ))}
           </ul>
-          <p className="max-w-[68ch] text-sm text-ink-2">{STR.daily.tasksLead}</p>
           {unsolved === 0 ? (
             <p role="status" className="text-sm text-good-text">
               {STR.daily.themeDone}

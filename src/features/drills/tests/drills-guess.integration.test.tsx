@@ -487,7 +487,6 @@ describe('Дриллы: GUESS — ходы мастера', () => {
 
     
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText(STR.drills.filterTitle)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: STR.drills.start })).toBeInTheDocument();
   });
 
