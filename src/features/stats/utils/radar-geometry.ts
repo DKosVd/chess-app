@@ -17,6 +17,12 @@ export const RADAR_LABEL_GAP = 12;
 export const RADAR_MIN_SPAN = 80;
 
 
+export const RADAR_BASE_RADIUS = 0.6;
+
+
+const RADAR_RINGS = [1, 0.8, RADAR_BASE_RADIUS] as const;
+
+
 export const RADAR_COLORS = [
   'var(--series-1)',
   'var(--series-2)',
@@ -133,7 +139,10 @@ export function radarGeometry(
   const hi = max + pad;
 
   const vertices = axes.map((axis, index) => {
-    const value = ((axis.value - lo) / (hi - lo)) * radius;
+    
+    
+    const share = (axis.value - lo) / (hi - lo);
+    const value = radius * (RADAR_BASE_RADIUS + (1 - RADAR_BASE_RADIUS) * share);
     return { ...pointAt(index, axes.length, value, center), axis };
   });
 
@@ -154,10 +163,7 @@ export function radarGeometry(
   return {
     vertices,
     polygon: vertices.map((vertex) => `${vertex.x},${vertex.y}`).join(' '),
-    rings: [
-      ringPoints(axes.length, radius, center),
-      ringPoints(axes.length, radius * 0.62, center),
-    ],
+    rings: RADAR_RINGS.map((share) => ringPoints(axes.length, radius * share, center)),
     spokes: axes.map((axis, index) => ({
       ...pointAt(index, axes.length, radius, center),
       color: axis.color,

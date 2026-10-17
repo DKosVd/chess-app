@@ -74,7 +74,7 @@ describe('Статистика: многогранник по мотивам', (
       true,
     );
     const chart = screen.getByRole('img', { name: STR.stats.radarAria });
-    expect(chart.querySelectorAll('polygon')).toHaveLength(3);
+    expect(chart.querySelectorAll('polygon')).toHaveLength(4);
     
     expect(chart.querySelectorAll('line')).toHaveLength(3);
     const dots = [...chart.querySelectorAll('circle')];

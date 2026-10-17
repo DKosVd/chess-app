@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CategoryRating } from '@/api/profile';
 import {
+  RADAR_BASE_RADIUS,
   RADAR_COLORS,
   RADAR_INSET,
   RADAR_MAX_AXES,
@@ -73,8 +74,28 @@ describe('Геометрия многогранника', () => {
     const geometry = radarGeometry(axesOf(1500, 1600, 1700));
 
     
-    expect(geometry?.rings).toHaveLength(2);
-    expect(geometry?.rings[0]).not.toEqual(geometry?.rings[1]);
+    
+    expect(geometry?.rings).toHaveLength(3);
+    expect(new Set(geometry?.rings).size).toBe(3);
+  });
+
+  it('разница в 200 — мягкая впадина, а не провал к центру', () => {
+    
+    const geometry = radarGeometry(axesOf(1360, 1460, 1560));
+    const center = RADAR_SIZE / 2;
+    const radius = center - RADAR_INSET;
+    const distance = (index: number) => {
+      const vertex = geometry?.vertices[index];
+      return vertex ? Math.hypot(vertex.x - center, vertex.y - center) / radius : 0;
+    };
+
+    
+    expect(distance(0)).toBeGreaterThanOrEqual(RADAR_BASE_RADIUS);
+    
+    expect(distance(2) - distance(0)).toBeLessThan(0.5);
+    
+    expect(distance(2)).toBeGreaterThan(distance(1));
+    expect(distance(1)).toBeGreaterThan(distance(0));
   });
 
   it('спицы стоят на тех же местах, что вершины, и несут цвет оси', () => {
