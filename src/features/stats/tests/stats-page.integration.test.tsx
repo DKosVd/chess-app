@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, delay, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { ProgressSnapshot } from '@/api/progress';
+import type { WeeklyReview } from '@/api/rating';
 import { HTTP_STATUS } from '@/constants';
 import { recordDrillAttempt } from '@/mocks/state/drills';
 import { ROUTES } from '@/routes';
@@ -51,6 +52,31 @@ function progressWith(over: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
 async function openStats() {
   await renderApp(ROUTES.stats);
   await screen.findByText(STR.stats.title);
+}
+
+
+function weeklyWith(over: Partial<WeeklyReview> = {}): WeeklyReview {
+  return {
+    weekStart: '2026-09-14',
+    trainingDays: 5,
+    positionsAttempted: 41,
+    independent: 32,
+    withError: 5,
+    withHelp: 4,
+    ratingBefore: 1488,
+    ratingAfter: 1500,
+    ratingDelta: 12,
+    reviewPositionIds: [],
+    demotionRecommended: true,
+    ...over,
+  };
+}
+
+
+async function weekMetric(label: string): Promise<string> {
+  const row = (await screen.findByText(label)).closest('li');
+  if (!row) throw new Error(`Строка недели «${label}» не найдена`);
+  return row.querySelector('.figure')?.textContent?.trim() ?? '';
 }
 
 describe('Статистика: показатели', () => {
@@ -221,5 +247,83 @@ describe('Статистика: режимы', () => {
     
     await waitFor(() => expect(screen.getByText(STR.stats.title)).toBeInTheDocument());
     expect(metric(STR.stats.labels.streak)).toBe('3');
+  });
+});
+
+describe('Статистика: неделя', () => {
+  it('считает доли попыток: решённые и самостоятельные', async () => {
+    
+    const weekly = weeklyWith();
+    server.use(http.get('/api/v1/progress/weekly-review', () => HttpResponse.json(weekly)));
+
+    
+    await openStats();
+
+    
+    
+    
+    expect(screen.getByText(STR.stats.weekTitle)).toBeInTheDocument();
+    expect(await weekMetric(STR.stats.weekLabels.days)).toBe(`${weekly.trainingDays}`);
+    expect(await weekMetric(STR.stats.weekLabels.positions)).toBe(`${weekly.positionsAttempted}`);
+    expect(await weekMetric(STR.stats.weekLabels.solved)).toBe('100%');
+    expect(await weekMetric(STR.stats.weekLabels.independent)).toBe('78%');
+  });
+
+  it('доля решённых не превышает 100 %, даже если счётчики спорят', async () => {
+    
+    server.use(
+      http.get('/api/v1/progress/weekly-review', () =>
+        HttpResponse.json(
+          weeklyWith({ positionsAttempted: 10, independent: 8, withError: 3, withHelp: 3 }),
+        ),
+      ),
+    );
+
+    
+    await openStats();
+
+    
+    expect(await weekMetric(STR.stats.weekLabels.solved)).toBe('100%');
+  });
+
+  it('пустая неделя — спокойный текст вместо нулей', async () => {
+    
+    server.use(
+      http.get('/api/v1/progress/weekly-review', () =>
+        HttpResponse.json(
+          weeklyWith({
+            trainingDays: 0,
+            positionsAttempted: 0,
+            independent: 0,
+            withError: 0,
+            withHelp: 0,
+            ratingDelta: 0,
+          }),
+        ),
+      ),
+    );
+
+    
+    await openStats();
+
+    
+    expect(await screen.findByText(STR.weekly.empty)).toBeInTheDocument();
+    expect(screen.queryByText(STR.stats.weekLabels.solved)).toBeNull();
+  });
+
+  it('сбой недели не гасит страницу', async () => {
+    
+    server.use(
+      http.get('/api/v1/progress/weekly-review', () =>
+        HttpResponse.json({ detail: 'Internal' }, { status: HTTP_STATUS.BAD_REQUEST }),
+      ),
+    );
+
+    
+    await openStats();
+
+    
+    expect(await screen.findByText(STR.weekly.error)).toBeInTheDocument();
+    expect(screen.getByText(STR.stats.title)).toBeInTheDocument();
   });
 });

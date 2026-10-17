@@ -10,6 +10,7 @@ import { DrillRatingsCard } from '@/features/stats/components/drill-ratings-card
 import { PuzzleRadarCard } from '@/features/stats/components/puzzle-radar';
 import { RatingChart, ratingPointsFrom } from '@/features/stats/components/rating-chart';
 import { StatsError } from '@/features/stats/components/stats-error';
+import { WeekFigures } from '@/features/stats/components/week-figures';
 import { STR } from '@/ui/strings';
 
 
@@ -77,6 +78,20 @@ function RatingCard({ userId }: { userId?: string }) {
 }
 
 
+function WeekCard({ userId }: { userId?: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle as="h2">{STR.stats.weekTitle}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <WeekFigures userId={userId} labels={STR.stats.weekLabels} />
+      </CardContent>
+    </Card>
+  );
+}
+
+
 function CategoryCurvesCard({ userId }: { userId?: string }) {
   const { data, isLoading, isError, refetch } = useProgress(userId);
   const categories = (data?.categories ?? []).filter((c) => c.history.length >= 2);
@@ -132,6 +147,9 @@ function StatsBody() {
       </section>
 
       <RatingCard userId={userId} />
+
+      
+      <WeekCard userId={userId} />
 
       <DrillRatingsCard />
 

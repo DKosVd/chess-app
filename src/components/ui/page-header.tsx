@@ -6,6 +6,7 @@ export function PageHeader({
   title,
   description,
   meta,
+  badge,
   actions,
   compact = false,
   className,
@@ -15,6 +16,8 @@ export function PageHeader({
   
   meta?: string;
   
+  badge?: ReactNode;
+  
   actions?: ReactNode;
   
   compact?: boolean;
@@ -23,14 +26,17 @@ export function PageHeader({
   return (
     <header className={cn('flex flex-wrap items-start justify-between gap-x-6 gap-y-3', className)}>
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h1
-          className={cn(
-            'leading-tight font-semibold text-ink',
-            compact ? 'text-[17px] tracking-[-0.01em]' : 'text-[26px] tracking-[-0.02em]',
-          )}
-        >
-          {title}
-        </h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h1
+            className={cn(
+              'leading-tight font-semibold text-ink',
+              compact ? 'text-[17px] tracking-[-0.01em]' : 'text-[26px] tracking-[-0.02em]',
+            )}
+          >
+            {title}
+          </h1>
+          {badge ? <div className="shrink-0">{badge}</div> : null}
+        </div>
         {description ? (
           <p
             className={cn(

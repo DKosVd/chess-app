@@ -36,13 +36,13 @@ export function RadarChart({
       viewBox={viewBox}
       role="img"
       aria-label={ariaLabel}
-      className={cn('mx-auto h-auto w-full max-w-[300px]', className)}
+      className={cn('mx-auto h-auto w-full max-w-90', className)}
     >
       <title>{ariaLabel}</title>
 
       
       {geometry.rings.map((ring) => (
-        <polygon key={ring} points={ring} fill="none" stroke="currentColor" strokeOpacity={0.08} />
+        <polygon key={ring} points={ring} fill="none" stroke="currentColor" strokeOpacity={0.1} />
       ))}
       {geometry.spokes.map((spoke) => (
         <line
@@ -52,7 +52,7 @@ export function RadarChart({
           x2={spoke.x}
           y2={spoke.y}
           stroke={spoke.color}
-          strokeOpacity={0.35}
+          strokeOpacity={0.4}
           strokeWidth={1.2}
         />
       ))}
@@ -61,9 +61,9 @@ export function RadarChart({
       <polygon
         points={geometry.polygon}
         fill="currentColor"
-        opacity={0.1}
+        opacity={0.16}
         stroke="currentColor"
-        strokeWidth={1.6}
+        strokeWidth={2.4}
         strokeLinejoin="round"
         className="text-accent-text"
       />
@@ -74,10 +74,10 @@ export function RadarChart({
           key={vertex.axis.color}
           cx={vertex.x}
           cy={vertex.y}
-          r={4}
+          r={5}
           fill={vertex.axis.color}
           stroke="var(--surface)"
-          strokeWidth={1.6}
+          strokeWidth={2}
         />
       ))}
 

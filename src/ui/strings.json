@@ -140,7 +140,12 @@
     "onboardingPinTitle": "Настроить профиль",
     "onboardingPinText": "Расскажи о рейтинге и бюджете времени — и тренировки будут собраны под тебя.",
     "onboardingPinCta": "Пройти настройку",
-    "progressTitle": "Прогресс",
+    "statsCta": "Посмотреть статистику",
+    "streakForms": {
+      "one": "день подряд",
+      "few": "дня подряд",
+      "many": "дней подряд"
+    },
     "radarTitle": "По типам задач",
     "radarLead": "Дальше от центра — выше рейтинг.",
     "radarAria": "Многогранник рейтинга по типам задач",
@@ -167,12 +172,6 @@
       "few": "темы",
       "many": "тем"
     },
-    "weekLabels": {
-      "days": "дней за неделю",
-      "positions": "позиций за неделю",
-      "solved": "решено за неделю",
-      "independent": "решено самому за неделю"
-    },
     "reviewTitle": "Мои позиции",
     "reviewCta": "Перейти",
     "reviewEmpty": "Повторять пока нечего — очередь пуста.",
@@ -195,8 +194,7 @@
       "due": "к повторению",
       "planned": "позиций",
       "solved": "решено",
-      "of": "из",
-      "days": "дней подряд"
+      "of": "из"
     }
   },
   "session": {
@@ -656,7 +654,6 @@
     "puzzleOf": "из",
     "correctText": "Верно!",
     "wrongText": "Неверно.",
-    "skippedText": "Пропущено — пазл не решён.",
     "correctMove": "Верный ход",
     "errorsText": "ошибок",
     "errorForms": {
@@ -669,14 +666,12 @@
     "timeText": "время",
     "solvedLabel": "решено",
     "wrongLabel": "ошибка",
-    "skippedLabel": "пропущено",
     "runSolved": "решено",
     "runErrors": "ошибки",
     "outOf": "из",
     "progressLabel": "Пазлы прогона",
     "progressSolved": "решён верно",
     "progressFailed": "ошибка",
-    "progressSkipped": "пропущен",
     "progressCurrent": "сейчас решаешь",
     "progressPending": "ещё не играли",
     "errorsWarning": "Ещё одна ошибка — и челлендж завершится.",
@@ -1247,6 +1242,13 @@
   "stats": {
     "title": "Статистика тренировок",
     "overviewTitle": "Показатели",
+    "weekTitle": "Неделя",
+    "weekLabels": {
+      "days": "дней за неделю",
+      "positions": "позиций за неделю",
+      "solved": "решено за неделю",
+      "independent": "решено самому за неделю"
+    },
     "ratingTitle": "Тренировочный рейтинг",
     "ratingHint": "Изменение после рейтинговых решений.",
     "ratingEmpty": "Рейтинговых решений пока нет — линия появится после первых сессий.",
@@ -1301,7 +1303,6 @@
     "positionsDone": "позиций",
     "solvedPercent": "решено",
     "independentPercent": "решено самостоятельно",
-    "toStats": "Вся статистика",
     "empty": "За неделю пока нет данных — начни с короткой тренировки.",
     "error": "Не удалось загрузить неделю. Попробуйте позже."
   },

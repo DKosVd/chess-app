@@ -1,11 +1,9 @@
-import { Check, ChevronRight, Library } from 'lucide-react';
+import { Check, ChevronRight, Library, TrendingUp } from 'lucide-react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
-import type { ProgressSnapshot } from '@/api/progress';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Figure } from '@/components/ui/figure';
 import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
@@ -32,7 +30,7 @@ import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
 import { RadarChart } from '@/features/stats/components/radar-chart';
-import { WeekFigures } from '@/features/stats/components/week-figures';
+import { StreakChip } from '@/features/stats/components/streak-chip';
 import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
 import { longDate } from '@/lib/format-date';
@@ -380,58 +378,18 @@ function CategoryRadarCard() {
 }
 
 
-function ProgressCard({
-  progress,
-  userId,
-}: {
-  progress: {
-    data: ProgressSnapshot | undefined;
-    isLoading: boolean;
-    isError: boolean;
-    refetch: () => void;
-  };
-  userId?: string;
-}) {
+function StatsCta() {
   return (
-    <Card>
-      <CardHeader className="flex-row items-start justify-between gap-4">
-        <CardTitle>{STR.home.progressTitle}</CardTitle>
-        <Link
-          href={ROUTES.stats}
-          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'shrink-0')}
-        >
-          {STR.weekly.toStats}
-        </Link>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-7">
-        {progress.isLoading ? (
-          <LoadingArea />
-        ) : progress.isError || !progress.data ? (
-          
-          <div className="flex flex-col items-start gap-3">
-            <p role="alert" className="text-sm text-miss-text">
-              {STR.home.errorLoad}
-            </p>
-            <Button variant="outline" size="sm" type="button" onClick={progress.refetch}>
-              {STR.common.retry}
-            </Button>
-          </div>
-        ) : (
-          <>
-            
-            <Figure
-              value={progress.data.streak}
-              label={STR.home.labels.days}
-              size="lg"
-              tone={progress.data.streak > 0 ? 'live' : 'muted'}
-            />
-            <div className="border-t border-border pt-6">
-              <WeekFigures userId={userId} labels={STR.home.weekLabels} />
-            </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
+    <Link
+      href={ROUTES.stats}
+      className={cn(
+        buttonVariants({ variant: 'secondary', size: 'lg' }),
+        'w-full justify-center gap-2',
+      )}
+    >
+      <TrendingUp aria-hidden="true" className="size-4" />
+      {STR.home.statsCta}
+    </Link>
   );
 }
 
@@ -473,7 +431,12 @@ export function HomePage() {
   return (
     <div className="flex flex-col gap-6">
       
-      <PageHeader title={STR.home.title} meta={date} />
+      
+      <PageHeader
+        title={STR.home.title}
+        meta={date}
+        badge={progress.data ? <StreakChip days={progress.data.streak} /> : null}
+      />
 
       {showOnboardingPin ? <OnboardingPin /> : null}
 
@@ -482,7 +445,7 @@ export function HomePage() {
           
           <div
             data-home-day=""
-            className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]"
+            className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]"
           >
             <div data-home-day-main="" className="flex min-w-0 flex-col gap-6">
               
@@ -498,7 +461,7 @@ export function HomePage() {
         
         <div className="flex min-w-0 flex-col gap-6">
           <UpgradeCta layout="card" />
-          <ProgressCard progress={progress} userId={user?.id} />
+          <StatsCta />
         </div>
       </div>
     </div>
