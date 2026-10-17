@@ -1,7 +1,7 @@
 
 
 
-export const SW_PRECACHE_PATTERNS = ['**/*.{js,css,html,svg,png,ico,webmanifest}'] as const;
+export const SW_PRECACHE_PATTERNS = ['**/*.{js,css,svg,png,ico,webmanifest}'] as const;
 
 
 export const SW_PRECACHE_IGNORES = [
@@ -14,20 +14,19 @@ export const SW_PRECACHE_IGNORES = [
 ] as const;
 
 
-export const SW_NAVIGATE_FALLBACK = '/index.html';
+export type SwHandler = 'CacheFirst' | 'NetworkFirst' | 'NetworkOnly';
 
 
-export const SW_NAVIGATE_DENYLIST: readonly RegExp[] = [/^\/api\//, /^\/engines\//];
-
-
-export type SwHandler = 'CacheFirst' | 'NetworkOnly';
+export type SwUrlPattern = RegExp | ((context: { request: Request }) => boolean);
 
 export interface SwCacheRule {
-  urlPattern: RegExp;
+  urlPattern: SwUrlPattern;
   handler: SwHandler;
   options?: {
     cacheName?: string;
     expiration?: { maxEntries?: number; maxAgeSeconds?: number };
+    
+    networkTimeoutSeconds?: number;
   };
 }
 
@@ -36,6 +35,16 @@ const YEAR = 60 * 60 * 24 * 365;
 
 
 export const SW_RUNTIME_CACHING: readonly SwCacheRule[] = [
+  
+  {
+    urlPattern: ({ request }) => request.mode === 'navigate',
+    handler: 'NetworkFirst',
+    options: {
+      cacheName: 'html-cache',
+      expiration: { maxEntries: 1 },
+      networkTimeoutSeconds: 3,
+    },
+  },
   
   
   {

@@ -1,24 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import {
-  SW_NAVIGATE_DENYLIST,
-  SW_NAVIGATE_FALLBACK,
-  SW_PRECACHE_IGNORES,
-  SW_PRECACHE_PATTERNS,
-  SW_RUNTIME_CACHING,
-} from './sw-config';
+import { SW_PRECACHE_IGNORES, SW_PRECACHE_PATTERNS, SW_RUNTIME_CACHING } from './sw-config';
 
 
+
+
+const asNavigation = { request: { mode: 'navigate' } } as unknown as { request: Request };
 
 
 const ruleFor = (path: string) =>
-  SW_RUNTIME_CACHING.find((rule) => rule.urlPattern.test(`https://strong-moves.ru${path}`)) ?? null;
+  SW_RUNTIME_CACHING.find((rule) =>
+    rule.urlPattern instanceof RegExp
+      ? rule.urlPattern.test(`https://strong-moves.ru${path}`)
+      : false,
+  ) ?? null;
 
 describe('PWA: precache оболочки', () => {
-  it('ассеты, html и иконки приложения кэшируются', () => {
+  it('ассеты, иконки и манифест кэшируются на установку', () => {
     const patterns = SW_PRECACHE_PATTERNS.join(' ');
-    for (const ext of ['js', 'css', 'html', 'svg', 'png', 'ico', 'webmanifest']) {
+    for (const ext of ['js', 'css', 'svg', 'png', 'ico', 'webmanifest']) {
       expect(patterns, ext).toContain(ext);
     }
+  });
+
+  it('документа (`html`) в precache нет: свежую версию отдаёт сеть', () => {
+    
+    
+    expect(SW_PRECACHE_PATTERNS.join(' ')).not.toContain('html');
   });
 
   it('тяжёлый движок в precache не попадает', () => {
@@ -31,17 +38,26 @@ describe('PWA: precache оболочки', () => {
 });
 
 describe('PWA: офлайн-навигации', () => {
-  it('отдают SPA-оболочку', () => {
-    expect(SW_NAVIGATE_FALLBACK).toBe('/index.html');
+  it('документ запрашивается сначала в сети, кеш — страховка на офлайн', () => {
+    
+    const navigation = SW_RUNTIME_CACHING[0];
+    if (!navigation) throw new Error('В правилах нет правила навигации');
+    expect(typeof navigation.urlPattern).toBe('function');
+
+    
+    const matches = navigation.urlPattern as (context: { request: Request }) => boolean;
+    expect(matches(asNavigation)).toBe(true);
+    expect(navigation.handler).toBe('NetworkFirst');
+    expect(navigation.options?.cacheName).toBe('html-cache');
+    
+    expect(navigation.options?.networkTimeoutSeconds).toBe(3);
   });
 
-  it('но не API и не движок', () => {
-    for (const path of ['/api/v1/review', '/engines/stockfish-19.js']) {
-      expect(
-        SW_NAVIGATE_DENYLIST.some((re) => re.test(path)),
-        path,
-      ).toBe(true);
-    }
+  it('навигацию не перехватывают правила ассетов и API', () => {
+    
+    
+    expect(ruleFor('/api/v1/review')?.handler).toBe('NetworkOnly');
+    expect(ruleFor('/engines/stockfish-19-lite.wasm')?.handler).toBe('CacheFirst');
   });
 });
 
@@ -49,7 +65,9 @@ describe('PWA: правила выполнения запросов', () => {
   it('шаблон сверяется с полным URL — как в Workbox', () => {
     
     const engine = SW_RUNTIME_CACHING.find((rule) => rule.options?.cacheName === 'engine-lite');
-    expect(engine?.urlPattern.test('https://strong-moves.ru/engines/stockfish-19-lite.wasm')).toBe(
+    const pattern = engine?.urlPattern;
+    expect(pattern).toBeInstanceOf(RegExp);
+    expect((pattern as RegExp).test('https://strong-moves.ru/engines/stockfish-19-lite.wasm')).toBe(
       true,
     );
   });
