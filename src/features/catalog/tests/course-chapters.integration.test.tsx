@@ -113,6 +113,40 @@ describe('Страница курса: главы карточками', () => {
     expect(
       within(chapterLink(secondChapter.title)).getByText('Выучено 8 из 8'),
     ).toBeInTheDocument();
+
+    
+    
+    const first = within(chapterLink(firstChapter.title)).getByRole('progressbar');
+    expect(first).toHaveAttribute('aria-valuenow', '13');
+    expect(first).toHaveAccessibleName('Выучено 1 из 8');
+    expect(within(chapterLink(secondChapter.title)).getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '100',
+    );
+  });
+
+  it('без числа выученных шкалы нет: пустая полоса утверждала бы «не выучено ничего»', async () => {
+    
+    server.use(
+      http.get('/api/v1/catalog/courses/:id', () =>
+        HttpResponse.json({
+          ...multiChapterCourse,
+          chapters: [firstChapter, secondChapter].map((chapter) => ({
+            ...chapter,
+            variations: [],
+            variationCount: 2,
+          })),
+        }),
+      ),
+    );
+
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+
+    
+    expect(within(chapterLink(firstChapter.title)).getByText('2 вариации')).toBeInTheDocument();
+    expect(within(chapterLink(firstChapter.title)).queryByRole('progressbar')).toBeNull();
   });
 
   it('повторение курса — акцентная карточка, а счётчик к повторению — плашкой', async () => {

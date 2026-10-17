@@ -6,6 +6,7 @@ import {
   COURSE_DESCRIPTION_TOGGLE_CHARS,
   catalogTabHref,
   chapterOfCourse,
+  chapterLearnedPercent,
   chapterProgressLabel,
   courseChapterHref,
   courseIsLearned,
@@ -156,6 +157,15 @@ describe('Каталог: подпись карточки главы', () => {
     expect(chapterProgressLabel({ ...chapter, variationCount: 8 })).toBe('8 вариаций');
     
     expect(chapterProgressLabel({ ...chapter, variationCount: 1 })).toBe('1 вариация');
+  });
+
+  it('доля для шкалы считается от линий главы, а без числа выученных её нет', () => {
+    expect(chapterLearnedPercent({ ...chapter, variationCount: 8, learnedCount: 1 })).toBe(13);
+    expect(chapterLearnedPercent({ ...chapter, variationCount: 2, learnedCount: 1 })).toBe(50);
+    expect(chapterLearnedPercent({ ...chapter, variationCount: 2, learnedCount: 2 })).toBe(100);
+    
+    expect(chapterLearnedPercent({ ...chapter, variationCount: 8 })).toBeNull();
+    expect(chapterLearnedPercent({ ...chapter, variationCount: 0, learnedCount: 0 })).toBeNull();
   });
 });
 

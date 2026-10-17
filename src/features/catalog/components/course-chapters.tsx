@@ -1,12 +1,14 @@
 import { Link } from 'wouter';
 import { ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Meter } from '@/components/ui/meter';
 import { SectionHead } from '@/components/ui/section-head';
 import type { CourseChapter } from '@/api/catalog';
 import { CoverImage } from './cover-image';
 import {
   CARD_COVER_BOX,
   CARD_GRID,
+  chapterLearnedPercent,
   chapterProgressLabel,
   COURSE_CARD_TEXT_BOX,
   COURSE_CARD_TITLE_BOX,
@@ -15,6 +17,19 @@ import {
 import { STR } from '@/ui/strings';
 
 
+
+
+function ChapterLearned({ chapter }: { chapter: CourseChapter }) {
+  const percent = chapterLearnedPercent(chapter);
+  return (
+    <div className="mt-1.5 flex flex-col gap-1">
+      <p className="text-[13px] font-medium text-ink-2">{chapterProgressLabel(chapter)}</p>
+      {percent === null ? null : (
+        <Meter percent={percent} label={chapterProgressLabel(chapter)} showValue={false} />
+      )}
+    </div>
+  );
+}
 
 
 function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: CourseChapter }) {
@@ -39,7 +54,7 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
                 </CardDescription>
               ) : null}
               
-              <p className="mt-1.5 text-[13px] text-ink-3">{chapterProgressLabel(chapter)}</p>
+              <ChapterLearned chapter={chapter} />
             </CardHeader>
             <CardContent className="mt-auto flex items-center justify-end px-3 py-2.5">
               

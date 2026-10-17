@@ -84,6 +84,15 @@ export function chapterProgressLabel(chapter: CourseChapter): string {
 }
 
 
+export function chapterLearnedPercent(chapter: CourseChapter): number | null {
+  if (chapter.learnedCount == null) return null;
+  const total = chapter.variationCount ?? chapter.variations.length;
+  if (total <= 0) return null;
+  const percent = Math.round((chapter.learnedCount / total) * 100);
+  return Math.min(100, Math.max(0, percent));
+}
+
+
 export const COURSE_CARD_TITLE_LINE = 'text-[15px] leading-tight';
 
 
