@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { catalogApi } from '@/api/catalog';
+import { catalogApi, type UserCourseSettings } from '@/api/catalog';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { catalogKeys, courseSettingsQueryOptions } from '@/features/catalog/api/queries';
 
@@ -12,15 +12,27 @@ export function useCourseSettings(courseId: string | undefined, allowed: boolean
 
   
   const save = useMutation({
-    mutationFn: (requiredAttempts: number) =>
-      catalogApi.saveCourseSettings(courseId as string, { requiredAttempts }),
+    mutationFn: (patch: Partial<UserCourseSettings>) =>
+      
+      
+      catalogApi.saveCourseSettings(
+        courseId as string,
+        {
+          ...query.data,
+          ...patch,
+        } as UserCourseSettings,
+      ),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: catalogKeys.all }),
   });
 
   return {
     
     requiredAttempts: query.data?.requiredAttempts ?? null,
-    saveRequiredAttempts: save.mutate,
+    
+    quizTiming: query.data?.quizTiming ?? null,
+    
+    quizDepthMoves: query.data?.quizDepthMoves ?? null,
+    saveSettings: save.mutate,
     settingsSaved: save.isSuccess,
     settingsError: save.isError,
   };

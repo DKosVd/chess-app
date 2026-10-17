@@ -106,6 +106,64 @@ describe('Страница курса: главы карточками', () => {
     expect(within(card as HTMLElement).getByText(/^\d+ к повторению$/)).toBeInTheDocument();
   });
 
+  it('три настройки повторения стоят в панели курса, каждая со своим именем', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id), { as: 'lite' });
+
+    
+    
+    for (const name of [
+      STR.courseReview.settingsTitle,
+      STR.courseReview.timingTitle,
+      STR.courseReview.depthTitle,
+    ]) {
+      expect(await screen.findByRole('tablist', { name })).toBeInTheDocument();
+    }
+  });
+
+  it('новые настройки самотеста не стирают друг друга при сохранении', async () => {
+    
+    let stored: Record<string, unknown> = {
+      requiredAttempts: 2,
+      quizTiming: 'AFTER_LEARN',
+      quizDepthMoves: null,
+    };
+    const bodies: Record<string, unknown>[] = [];
+    server.use(
+      http.get('/api/v1/catalog/courses/:id/settings', () => HttpResponse.json(stored)),
+      http.put('/api/v1/catalog/courses/:id/settings', async ({ request }) => {
+        stored = (await request.json()) as Record<string, unknown>;
+        bodies.push(stored);
+        return HttpResponse.json(stored);
+      }),
+    );
+
+    
+    await renderApp(courseHref(multiChapterCourse.id), { as: 'lite' });
+    const timing = await screen.findByRole('tablist', { name: STR.courseReview.timingTitle });
+    fireEvent.click(
+      within(timing).getByRole('tab', { name: STR.courseReview.timingOptions.IMMEDIATE }),
+    );
+    await waitFor(() => expect(bodies).toHaveLength(1));
+
+    const depth = screen.getByRole('tablist', { name: STR.courseReview.depthTitle });
+    fireEvent.click(within(depth).getByRole('tab', { name: '10 ходов' }));
+
+    
+    
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[0]).toEqual({
+      requiredAttempts: 2,
+      quizTiming: 'IMMEDIATE',
+      quizDepthMoves: null,
+    });
+    expect(bodies[1]).toEqual({
+      requiredAttempts: 2,
+      quizTiming: 'IMMEDIATE',
+      quizDepthMoves: 10,
+    });
+  });
+
   it('длинное описание курса обрезано и раскрывается кнопкой', async () => {
     
     

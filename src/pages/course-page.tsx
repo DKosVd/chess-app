@@ -20,6 +20,7 @@ import { useCourseSettings } from '@/features/catalog/hooks/use-course-settings'
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import { cn } from '@/lib/cn';
+import { pluralForm } from '@/lib/plural';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
@@ -47,7 +48,7 @@ function courseMetaParts(course: CoursePage): string[] {
     courseColorLabel(course.color),
     `${course.authorName} — ${STR.course.metaAuthor}`,
     `${course.estimatedMinutes} ${STR.course.metaMinutes}`,
-    `${course.variationCount} ${STR.course.metaVariations} · ${course.chapterCount} ${STR.course.metaChapters}`,
+    `${course.variationCount} ${pluralForm(course.variationCount, STR.course.metaVariationsForms)} · ${course.chapterCount} ${pluralForm(course.chapterCount, STR.course.metaChaptersForms)}`,
     ...(level ? [`${STR.course.metaLevel}: ${level}`] : []),
   ];
 }
@@ -195,7 +196,9 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
       {settings.requiredAttempts === null ? null : (
         <CourseReviewSettings
           requiredAttempts={settings.requiredAttempts}
-          onSave={settings.saveRequiredAttempts}
+          quizTiming={settings.quizTiming}
+          quizDepthMoves={settings.quizDepthMoves}
+          onSave={settings.saveSettings}
           saved={settings.settingsSaved}
           error={settings.settingsError}
         />

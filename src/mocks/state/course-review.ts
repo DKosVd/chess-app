@@ -1,6 +1,9 @@
 import {
+  DEFAULT_QUIZ_TIMING,
   MAX_REQUIRED_ATTEMPTS,
   MIN_REQUIRED_ATTEMPTS,
+  normalizeQuizDepthMoves,
+  normalizeQuizTiming,
   type CourseProgress,
   type CourseVariation,
   type CourseVariationAttemptRequest,
@@ -18,6 +21,12 @@ import { HTTP_STATUS } from '@/constants';
 
 
 const DEFAULT_REQUIRED_ATTEMPTS = 2;
+
+const DEFAULT_SETTINGS: UserCourseSettings = {
+  requiredAttempts: DEFAULT_REQUIRED_ATTEMPTS,
+  quizTiming: DEFAULT_QUIZ_TIMING,
+  quizDepthMoves: null,
+};
 
 const LADDER_STEP_DAYS = 7;
 
@@ -129,7 +138,7 @@ export function courseReviewPage(
 
 
 export function courseSettingsOf(userId: string, courseId: string): UserCourseSettings {
-  return stateOf(userId).settings[courseId] ?? { requiredAttempts: DEFAULT_REQUIRED_ATTEMPTS };
+  return stateOf(userId).settings[courseId] ?? { ...DEFAULT_SETTINGS };
 }
 
 
@@ -138,9 +147,18 @@ export function saveCourseSettings(
   courseId: string,
   settings: UserCourseSettings,
 ): UserCourseSettings {
+  const current = courseSettingsOf(userId, courseId);
   const requested = Math.round(settings.requiredAttempts);
   const saved: UserCourseSettings = {
     requiredAttempts: Math.min(MAX_REQUIRED_ATTEMPTS, Math.max(MIN_REQUIRED_ATTEMPTS, requested)),
+    quizTiming:
+      settings.quizTiming === undefined
+        ? current.quizTiming
+        : normalizeQuizTiming(settings.quizTiming),
+    quizDepthMoves:
+      settings.quizDepthMoves === undefined
+        ? (current.quizDepthMoves ?? null)
+        : normalizeQuizDepthMoves(settings.quizDepthMoves),
   };
   stateOf(userId).settings[courseId] = saved;
   return saved;

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MAX_REQUIRED_ATTEMPTS, MIN_REQUIRED_ATTEMPTS } from '@/api/catalog';
+import {
+  DEFAULT_QUIZ_TIMING,
+  MAX_QUIZ_DEPTH_MOVES,
+  MAX_REQUIRED_ATTEMPTS,
+  MIN_QUIZ_DEPTH_MOVES,
+  MIN_REQUIRED_ATTEMPTS,
+} from '@/api/catalog';
 import { COURSE_PAGES } from '@/mocks/data/catalog';
 import { coursePageOr404 } from './catalog';
 import {
@@ -125,8 +131,11 @@ describe('Мок повторения курса: лестница линии', 
   it('настройку серии можно сузить и расширить, но только в границах 1..3', () => {
     
     
+    
     expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 1 })).toEqual({
       requiredAttempts: 1,
+      quizTiming: DEFAULT_QUIZ_TIMING,
+      quizDepthMoves: null,
     });
     expect(courseSettingsOf(USER, COURSE).requiredAttempts).toBe(1);
     expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 5 }).requiredAttempts).toBe(
@@ -138,6 +147,66 @@ describe('Мок повторения курса: лестница линии', 
     expect(saveCourseSettings(USER, COURSE, { requiredAttempts: 0 }).requiredAttempts).toBe(
       MIN_REQUIRED_ATTEMPTS,
     );
+  });
+
+  it('до сохранения отдаёт дефолт: серия 2, самотест после изучения, вся линия', () => {
+    
+    expect(courseSettingsOf(USER, COURSE)).toEqual({
+      requiredAttempts: 2,
+      quizTiming: DEFAULT_QUIZ_TIMING,
+      quizDepthMoves: null,
+    });
+  });
+
+  it('момент и глубину самотеста сохраняет, но не выходит из границ контракта', () => {
+    
+    const saved = saveCourseSettings(USER, COURSE, {
+      requiredAttempts: 2,
+      quizTiming: 'IMMEDIATE',
+      quizDepthMoves: 10,
+    });
+    const clamped = saveCourseSettings(USER, COURSE, {
+      requiredAttempts: 2,
+      quizTiming: 'AFTER_LEARN',
+      quizDepthMoves: 99,
+    });
+    const tooSmall = saveCourseSettings(USER, COURSE, {
+      requiredAttempts: 2,
+      quizTiming: 'AFTER_LEARN',
+      quizDepthMoves: 1,
+    });
+
+    
+    expect(saved).toEqual({
+      requiredAttempts: 2,
+      quizTiming: 'IMMEDIATE',
+      quizDepthMoves: 10,
+    });
+    expect(clamped.quizDepthMoves).toBe(MAX_QUIZ_DEPTH_MOVES);
+    expect(tooSmall.quizDepthMoves).toBe(MIN_QUIZ_DEPTH_MOVES);
+    expect(
+      saveCourseSettings(USER, COURSE, { requiredAttempts: 2, quizDepthMoves: null })
+        .quizDepthMoves,
+    ).toBeNull();
+  });
+
+  it('запрос без полей самотеста не сбрасывает их в дефолт', () => {
+    
+    saveCourseSettings(USER, COURSE, {
+      requiredAttempts: 2,
+      quizTiming: 'IMMEDIATE',
+      quizDepthMoves: 10,
+    });
+
+    
+    const saved = saveCourseSettings(USER, COURSE, { requiredAttempts: 3 });
+
+    
+    expect(saved).toEqual({
+      requiredAttempts: 3,
+      quizTiming: 'IMMEDIATE',
+      quizDepthMoves: 10,
+    });
   });
 
   it('с одной настройкой серия набирается за один реп', () => {

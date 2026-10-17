@@ -1178,7 +1178,7 @@ paths:
     get:
       tags: [Catalog]
       operationId: getCourseSettings
-      summary: Self-service, per learner — how many consecutive correct self-tests graduate a line.
+      summary: Self-service, per learner — how a course self-tests a line (requiredAttempts, quizTiming, quizDepthMoves).
       security: [{ cookieAuth: [] }]
       parameters:
         - name: id
@@ -1187,13 +1187,14 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '200':
-          description: Current setting (default 2)
+          description: Current settings — requiredAttempts defaults to 2, quizTiming to AFTER_LEARN, quizDepthMoves to null (the full line)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/UserCourseSettings' }
     put:
       tags: [Catalog]
       operationId: upsertCourseSettings
+      description: Replaces the whole settings object — send every field, not just the changed one (a partial body resets the rest to their defaults).
       security: [{ cookieAuth: [] }]
       parameters:
         - name: id
@@ -1205,7 +1206,7 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/UserCourseSettings' }
-            example: { "requiredAttempts": 2 }
+            example: { "requiredAttempts": 2, "quizTiming": "AFTER_LEARN", "quizDepthMoves": null }
       responses:
         '200':
           description: Saved
@@ -3233,6 +3234,7 @@ components:
         chapterCount: { type: integer }
         variationCount: { type: integer }
         progressPercent: { type: integer }
+        learnedCount: { type: integer, description: Lines past the requiredAttempts self-tests (server-computed) — shown as learnedCount / variationCount next to the card status }
         status: { type: string }
         dueCount: { type: integer, description: Lines LEARNING or READY to repeat in this course right now }
     CourseCardPage:
@@ -3333,6 +3335,18 @@ components:
       required: [requiredAttempts]
       properties:
         requiredAttempts: { type: integer, minimum: 1, maximum: 3, description: Consecutive correct self-tests (no dates) before a line enters the repeat ladder }
+        quizTiming:
+          type: string
+          enum: [IMMEDIATE, AFTER_LEARN]
+          default: AFTER_LEARN
+          description: When the first self-test of a line is asked — right after studying it, or only once you come back to it
+        quizDepthMoves:
+          type: integer
+          minimum: 3
+          maximum: 20
+          nullable: true
+          default: null
+          description: How deep the self-test goes — null (default) is the full line; shorter depth asks only the first moves
     CourseReviewItem:
       type: object
       required: [variation, progress]

@@ -31,6 +31,9 @@ export function listCourseCards(
       ...card,
       progressPercent: pagesById.get(card.id)?.progress.percent ?? card.progressPercent,
       dueCount: dueCountOf(card.id, userId),
+      
+      
+      learnedCount: courseProgressOf(card.id, userId).learned,
     }))
     .filter((card) => {
       if (filters.premium !== undefined && card.premium !== filters.premium) return false;

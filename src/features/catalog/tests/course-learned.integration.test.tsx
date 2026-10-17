@@ -68,6 +68,33 @@ describe('Каталог: состояние завершения курса', (
     expect(within(courseCard()).queryByRole('progressbar')).toBeNull();
   });
 
+  it('сколько линий выучено — числом рядом со статусом курса', async () => {
+    
+    server.use(
+      http.get('/api/v1/catalog/courses', () =>
+        HttpResponse.json({
+          items: [{ ...LEARNING_COURSE, progressPercent: 50, learnedCount: 3 }],
+          page: 1,
+          pageSize: 12,
+          total: 1,
+        }),
+      ),
+    );
+
+    
+    await renderApp('/catalog');
+    await screen.findByText(LEARNING_COURSE.title);
+
+    
+    
+    
+    const card = courseCard();
+    expect(within(card).getByText('3 / 4')).toBeInTheDocument();
+    expect(within(card).getByText(new RegExp(STR.catalog.card.learnedLines))).toBeInTheDocument();
+    
+    expect(within(card).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
+  });
+
   it('не изучен на 99 %: округление вверх не выдаёт галочку', async () => {
     
     mockCourses(99);
@@ -120,5 +147,7 @@ describe('Каталог: состояние завершения курса', (
     expect(within(card).getByText(STR.catalog.card.trained)).toBeInTheDocument();
     expect(within(card).queryByText(STR.catalog.card.learned)).toBeNull();
     expect(within(card).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
+    
+    expect(within(card).queryByText(new RegExp(STR.catalog.card.learnedLines))).toBeNull();
   });
 });

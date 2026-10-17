@@ -79,6 +79,8 @@ export interface CourseCard {
   
   dueCount?: number;
   
+  learnedCount?: number;
+  
   videoId?: string | null;
   
   video?: MediaRef | null;
@@ -158,6 +160,39 @@ export interface CourseProgress {
 
 export interface UserCourseSettings {
   requiredAttempts: number;
+  quizTiming?: CourseQuizTiming;
+  quizDepthMoves?: number | null;
+}
+
+
+export const COURSE_QUIZ_TIMINGS = ['IMMEDIATE', 'AFTER_LEARN'] as const;
+
+export type CourseQuizTiming = (typeof COURSE_QUIZ_TIMINGS)[number];
+
+
+export const DEFAULT_QUIZ_TIMING: CourseQuizTiming = 'AFTER_LEARN';
+
+
+export const MIN_QUIZ_DEPTH_MOVES = 3;
+
+
+export const MAX_QUIZ_DEPTH_MOVES = 20;
+
+
+export const QUIZ_DEPTH_CHOICES = [null, 5, 10, 20] as const;
+
+
+export function normalizeQuizDepthMoves(value: number | null | undefined): number | null {
+  if (value === null || value === undefined) return null;
+  if (!Number.isFinite(value)) return null;
+  return Math.min(MAX_QUIZ_DEPTH_MOVES, Math.max(MIN_QUIZ_DEPTH_MOVES, Math.round(value)));
+}
+
+
+export function normalizeQuizTiming(value: string | null | undefined): CourseQuizTiming {
+  return COURSE_QUIZ_TIMINGS.includes(value as CourseQuizTiming)
+    ? (value as CourseQuizTiming)
+    : DEFAULT_QUIZ_TIMING;
 }
 
 

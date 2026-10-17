@@ -37,6 +37,7 @@ import {
 } from '@/features/catalog/hooks/use-catalog-ideas';
 import { useMasterGames } from '@/features/catalog/hooks/use-master-games';
 import { cn } from '@/lib/cn';
+import { pluralForm } from '@/lib/plural';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
@@ -112,19 +113,28 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
         <CardContent className="mt-auto flex flex-col gap-2 px-3 py-2.5">
           <p className="text-[13px] text-ink-3">
             {course.authorName} · {course.estimatedMinutes} {STR.catalog.card.minutes} ·{' '}
-            {course.variationCount} {STR.catalog.card.variations}
+            {course.variationCount}{' '}
+            {pluralForm(course.variationCount, STR.catalog.card.variationsForms)}
           </p>
 
           
           <div className="flex flex-col gap-1.5">
-            <span className="flex items-center gap-1.5 text-[13px] text-ink-2">
-              {learned ? (
-                <>
-                  <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
-                  <span className="text-good-text">{STR.catalog.card.learned}</span>
-                </>
-              ) : (
-                STR.catalog.card.trained
+            <span className="flex items-center justify-between gap-2 text-[13px] text-ink-2">
+              <span className="flex items-center gap-1.5">
+                {learned ? (
+                  <>
+                    <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
+                    <span className="text-good-text">{STR.catalog.card.learned}</span>
+                  </>
+                ) : (
+                  STR.catalog.card.trained
+                )}
+              </span>
+              {course.learnedCount == null ? null : (
+                <span className="figure shrink-0 text-ink-3">
+                  <span className="sr-only">{STR.catalog.card.learnedLines}: </span>
+                  {course.learnedCount} / {course.variationCount}
+                </span>
               )}
             </span>
             {learned ? null : <Meter percent={percent} label={STR.catalog.card.progressAria} />}
