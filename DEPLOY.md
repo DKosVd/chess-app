@@ -166,7 +166,7 @@ echo | openssl s_client -connect example.com:443 -servername example.com -showce
 положите те же четыре пары в каталог из `deploy/nginx.conf.example`.
 
 **В артефакт движок не попадает ни в каком виде**: сборка вычищает `dist/engines`
-после билда (плагин `strip-non-artifact-files`), а `release.yml` повторяет это
+после билда (плагин `strip-non-artifact-files`), а этап `release` в `pipeline.yml` повторяет это
 страховкой. Отсюда следствие: на `pnpm run preview` движка нет — проверять его в
 `pnpm run dev` (dev-сервер отдаёт `public/` напрямую) или на живом стенде.
 
@@ -304,13 +304,30 @@ sips -p <H> <W> --padColor 081626 public/pwa-512x512.png --out public/splash/spl
 ## CI/CD (GitHub Actions)
 
 Воркфлоу лежат в `.github/workflows/`. Сборка идёт на GitHub-раннере, версии
-хранит GitHub Release (бесплатно), на сервер льётся **одна** выбранная версия.
+хранит GitHub Release (бесплатно), на сервер льётся **одна** версия.
 
-| Воркфлоу | Триггер | Что делает |
+**Один путь на пуш — `pipeline.yml`** (решение пользователя 2026-10-17: «ci →
+release → deploy, всё автоматически; красный этап останавливает следующие»):
+
+| Этап (`job`) | Что делает | Остановит следующие? |
 |---|---|---|
-| `ci.yml` | push в `main`, PR | `pnpm install --frozen-lockfile` → `pnpm run check` (полный гейт) |
-| `release.yml` | публикация релиза в UI (+ запасной `workflow_dispatch`) | проверяет, что тег релиза = `v<version>` из `package.json` → гейт → прод-сборка (`VITE_USE_MOCKS=0`) → архив `strong-moves-v<version>.tar.gz` → прикладывает архив к релизу |
-| `deploy.yml` | **вручную**, поле `version` | тянет архив выбранного релиза → кладёт прямо в `$DEPLOY_PATH` через `rsync --delete` (одна версия; подкаталог `engines/` исключён) |
+| `check` | `pnpm install --frozen-lockfile` → `pnpm run check` (полный гейт) | да |
+| `release` | прод-сборка (`VITE_USE_MOCKS=0`) → архив `strong-moves-v<version>.tar.gz` → релиз `v<version>` из `package.json` (создаёт тег у проверенного коммита; если версия уже выпущена — перезаписывает архив) | да |
+| `deploy` | архив из этапа `release` тем же битом (artifact) → `rsync --delete` прямо в `$DEPLOY_PATH` (одна версия; `engines/` исключён) → smoke-проверка `curl -f` | — |
+
+Цепочка держится на `needs:` — упавший этап означает, что следующий просто не
+запустится, а не «запустится и упадёт». Артефакт между этапами передаётся через
+`actions/upload-artifact` / `download-artifact`, поэтому на сервер едет ровно та
+сборка, которую проверил гейт.
+
+| Ещё | Триггер | Что делает |
+|---|---|---|
+| `ci.yml` | **только PR** | тот же гейт; push в `main` его не дублирует (это делает `pipeline.yml`) |
+
+Ручной повтор — `Actions → Pipeline → Run workflow` (например, после правки
+секретов). Выкладку вручную «по выбору версии» больше не делаем: на сервере
+всегда та версия, что прошла гейт в этом прогоне; старые версии остаются в
+GitHub Release.
 
 **Установка зависимостей на раннере.** Оба воркфлоу ставят pnpm через
 `pnpm/action-setup` (версия — из `packageManager` в `package.json`, один источник

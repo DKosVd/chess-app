@@ -139,4 +139,4 @@ src/
 
 Правила — в `AGENTS.md` (коммит после каждой фичи, `summary.md` после фазы,
 проверки vercel/security-скиллов после изменений). Тесты пишем; CI/CD — GitHub
-Actions (`.github/workflows/`: `CI`, `Release`, `Deploy`; детали — `DEPLOY.md`).
+Actions (`.github/workflows/`: `Pipeline` — на push в `main` гейт → релиз → выкладка; `CI` — гейт на PR; детали — `DEPLOY.md`).

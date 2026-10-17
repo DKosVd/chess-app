@@ -1,0 +1,218 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+name: Pipeline
+
+on:
+  push:
+    branches: [main]
+
+
+  workflow_dispatch:
+
+
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+
+  check:
+    name: Check (lint + format + types + tests + build + audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+
+
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Check
+        run: pnpm run check
+
+
+  release:
+    name: Release (build + archive + GitHub Release)
+    needs: check
+    runs-on: ubuntu-latest
+
+
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Resolve version from package.json
+        id: version
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::Версия в package.json не semver: '$VERSION'"
+            exit 1
+          fi
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "### Версия \`v$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
+
+
+
+      - name: Build (production)
+        env:
+          VITE_USE_MOCKS: '0'
+        run: pnpm run build
+
+
+
+      - name: Drop engine binaries from dist
+        run: rm -rf dist/engines
+
+      - name: Package dist
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: tar -czf "strong-moves-${TAG}.tar.gz" -C dist .
+
+
+
+      - name: Share archive with the deploy job
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-archive
+          path: strong-moves-*.tar.gz
+          retention-days: 1
+
+      - name: Publish release (create or update asset)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ARCHIVE="strong-moves-${TAG}.tar.gz"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Версия уже выпущена (повторный пуш без бампа версии) — обновляем
+            # архив у того же релиза, тег не двигаем: так история версий остаётся
+            # предсказуемой, а на сервер всё равно едет текущая сборка.
+            gh release upload "$TAG" "$ARCHIVE" --clobber --repo "$GITHUB_REPOSITORY"
+            echo "Архив обновлён в релизе $TAG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            # Первый пуш с этой версией: тег и релиз создаются здесь же, у того
+            # коммита, который прошёл гейт.
+            gh release create "$TAG" "$ARCHIVE" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+            echo "Релиз $TAG создан" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+
+  deploy:
+    name: Deploy (rsync на сервер)
+    needs: release
+    runs-on: ubuntu-latest
+
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+      DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+    steps:
+
+
+      - name: Check deploy secrets
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_SSH_KEY; do
+            [ -n "${!name:-}" ] || missing+=("$name")
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Не заданы секреты: ${missing[*]}"
+            echo "::error::Добавь их в Settings → Secrets and variables → Actions — в самом репозитории или в окружении 'production'"
+            exit 1
+          fi
+
+      - name: Download archive from the release job
+        uses: actions/download-artifact@v4
+        with:
+          name: release-archive
+
+      - name: Set up SSH
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "${DEPLOY_PORT:-22}" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Upload and activate
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          ARCHIVE="strong-moves-${TAG}.tar.gz"
+          scp -P "$PORT" -i ~/.ssh/id_deploy "$ARCHIVE" \
+            "$DEPLOY_USER@$DEPLOY_HOST:/tmp/$ARCHIVE"
+
+          # Скрипт выполняется на сервере: распаковка во временный каталог и
+          # замена содержимого каталога выкладки одной операцией `rsync --delete`.
+          ssh -p "$PORT" -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \
+            "ROOT='$DEPLOY_PATH' ARCHIVE='/tmp/$ARCHIVE' TAG='$TAG' bash -s" <<'REMOTE'
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          tar -xzf "$ARCHIVE" -C "$TMP"
+          mkdir -p "$ROOT"
+          # Одна версия: содержимое релиза кладётся прямо в каталог, лишние файлы
+          # прошлой сборки удаляются (`--delete`). `engines/` исключён — в релиз
+          # он не входит, а `--delete` снёс бы движок со всеми сборками.
+          rsync -a --delete --exclude='engines/' "$TMP/" "$ROOT/"
+          rm -rf "$TMP" "$ARCHIVE"
+          echo "Выложено: $TAG → $ROOT"
+          REMOTE
+
+      - name: Smoke check
+        if: ${{ env.DEPLOY_URL != '' }}
+        run: |
+          set -euo pipefail
+          curl -fsS "$DEPLOY_URL" > /dev/null
+          echo "Ответ прод-страницы: 200 OK ($DEPLOY_URL)"
