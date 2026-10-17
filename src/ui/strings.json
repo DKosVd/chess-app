@@ -1026,6 +1026,7 @@
     "emptyChapters": "В курсе пока нет глав — загляни позже.",
     "metaChaptersForms": { "one": "глава", "few": "главы", "many": "глав" },
     "chaptersLabel": "Главы курса",
+    "chapterLearned": "Выучено {learned} из {total}",
     "noLine": "Эту линию пока нельзя потренировать: в данных нет ходов.",
     "progressTitle": "Прогресс",
     "statusTrained": "Тренирована",

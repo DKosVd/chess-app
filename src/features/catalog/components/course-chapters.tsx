@@ -7,7 +7,7 @@ import { CoverImage } from './cover-image';
 import {
   CARD_COVER_BOX,
   CARD_GRID,
-  chapterLinesLabel,
+  chapterProgressLabel,
   COURSE_CARD_TEXT_BOX,
   COURSE_CARD_TITLE_BOX,
   courseChapterHref,
@@ -38,9 +38,10 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
                   {chapter.description}
                 </CardDescription>
               ) : null}
+              
+              <p className="mt-1.5 text-[13px] text-ink-3">{chapterProgressLabel(chapter)}</p>
             </CardHeader>
-            <CardContent className="mt-auto flex items-center justify-between gap-2 px-3 py-2.5">
-              <span className="text-[13px] text-ink-3">{chapterLinesLabel(chapter)}</span>
+            <CardContent className="mt-auto flex items-center justify-end px-3 py-2.5">
               
               <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text">
                 {STR.course.openChapter}

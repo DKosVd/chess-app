@@ -32,6 +32,8 @@ export interface CourseChapter {
   cover?: MediaRef | null;
   
   variationCount?: number;
+  
+  learnedCount?: number;
   variations: CourseVariation[];
 }
 

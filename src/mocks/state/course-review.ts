@@ -89,6 +89,14 @@ export function dueCountOf(courseId: string, userId?: string): number {
 }
 
 
+export function learnedCountOf(variations: readonly CourseVariation[], userId?: string): number {
+  return variations.filter((variation) => {
+    const status = variationProgressOf(variation.id, userId)?.status;
+    return status !== undefined && status !== 'LEARNING';
+  }).length;
+}
+
+
 function queueRank(status: VariationStatus): number {
   return status === 'LEARNING' ? 0 : 1;
 }

@@ -12,7 +12,7 @@ import { HTTP_STATUS } from '@/constants';
 import { CATALOG_COURSE_CARDS, COURSE_PAGES } from '@/mocks/data/catalog';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
-import { courseProgressOf, dueCountOf } from './course-review';
+import { courseProgressOf, dueCountOf, learnedCountOf } from './course-review';
 
 
 
@@ -64,6 +64,8 @@ export function coursePageOr404(id: string, userId?: string): CoursePage {
   const chapters = page.chapters.map((chapter) => ({
     ...chapter,
     variationCount: chapter.variations.length,
+    
+    learnedCount: learnedCountOf(chapter.variations, userId),
     variations: [],
   }));
   return {

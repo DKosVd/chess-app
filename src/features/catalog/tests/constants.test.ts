@@ -6,6 +6,7 @@ import {
   COURSE_DESCRIPTION_TOGGLE_CHARS,
   catalogTabHref,
   chapterOfCourse,
+  chapterProgressLabel,
   courseChapterHref,
   courseIsLearned,
   courseLineHref,
@@ -134,6 +135,27 @@ describe('Каталог: глава курса', () => {
     expect(chapterOfCourse(course, 'chapter')?.title).toBe('Глава');
     expect(chapterOfCourse(course, 'чужой')).toBeUndefined();
     expect(chapterOfCourse(course, undefined)).toBeUndefined();
+  });
+});
+
+describe('Каталог: подпись карточки главы', () => {
+  
+  const chapter = {
+    id: 'chapter',
+    title: 'Глава',
+    variations: [],
+  } as unknown as Parameters<typeof chapterProgressLabel>[0];
+
+  it('с серверным `learnedCount` говорит «выучено N из M», а не только «M линий»', () => {
+    expect(chapterProgressLabel({ ...chapter, variationCount: 8, learnedCount: 1 })).toBe(
+      'Выучено 1 из 8',
+    );
+  });
+
+  it('без числа выученных остаётся числом линий: «0 из 8» не выдумываем', () => {
+    expect(chapterProgressLabel({ ...chapter, variationCount: 8 })).toBe('8 вариаций');
+    
+    expect(chapterProgressLabel({ ...chapter, variationCount: 1 })).toBe('1 вариация');
   });
 });
 

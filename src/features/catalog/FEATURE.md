@@ -83,9 +83,10 @@
    - Мастер-партии: список (белые/чёрные с рейтингами, турнир, дата, результат).
 2. **Страница курса**: мета (уровень, автор, минуты, вариации, главы), прогресс-бар,
    интро курса **свёрнутой строкой** (плеер в потоке отодвигал главы на экран вниз)
-   и **главы карточками** — обложка, название, пояснение, число линий и «Открыть
-   главу». Карточка ведёт на **свою страницу главы**: следующая ступень, а не режим
-   внутри курса. Карточка главы — **горизонтальная, как карточка курса в каталоге**
+   и **главы карточками** — обложка, название, пояснение, **подпись «Выучено 1 из 8»**
+   (сколько линий главы уже выучено, `CourseChapter.learnedCount` — число считает
+   сервер; не прислал — остаётся «8 вариаций») и «Открыть главу». Карточка ведёт на
+   **свою страницу главы**: следующая ступень, а не режим внутри курса. Карточка главы — **горизонтальная, как карточка курса в каталоге**
    (решение пользователя 2026-10-16): обложка тем же кадром 4:3 слева
    (`CARD_COVER_BOX`), текст справа, ряд — общий `CARD_GRID` (две карточки).
    Раньше карточка была
@@ -263,7 +264,10 @@
     расходятся. Нет числа в ответе — нет и счётчика: «0 / 20» не выдумываем. Пара
     чисел подписана для скринридера («Выучено линий: 3 / 20»): «3 / 20» само по себе
     ничего не называет. У незаконченного курса шкала остаётся — счётчик её дополняет,
-    а не заменяет.
+    а не заменяет. Тем же приёмом говорит карточка главы — «Выучено 1 из 8»
+    (`chapterProgressLabel`): главы сравнивают по этому числу до клика, а в моках
+    сумма глав обязана сходиться со счётчиком курса (сторож в
+    `mocks/state/course-review.test.ts`).
 5б. **Подсказка тарифа объясняет ценность, а не показывает замок** (§20): вместо
     «полный каталог — на LITE» строка говорит, что именно откроется (идеи без лимита
     дня, все мастер-партии и платные курсы), и ведёт к тарифам. Тем же тоном говорит и
@@ -423,7 +427,7 @@
 | Курсы и страница курса | `GET /catalog/courses?page=&pageSize=&premium=&kind=&inProgress=` (`CourseCardPage`), `GET /catalog/courses/{id}` (главы — саммари) |
 | Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/utils/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn`; проход линии уходит на сервер репом (`POST .../variations/{variationId}/attempts`, `useLineReps`) — и со страницы главы, и из повторения курса. `POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт |
-| Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`; читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
+| Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`, `CourseCard.learnedCount`; читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
 | Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3, `quizTiming` `IMMEDIATE|AFTER_LEARN`, `quizDepthMoves` `3..20|null`), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseCard.learnedCount`, `CourseProgress.due` |
 | Настройки повторения курса | Блок `course-review-settings.tsx` — в **боковой панели страницы курса** (`course-page.tsx`): три настройки (`requiredAttempts`, `quizTiming`, `quizDepthMoves`) на весь курс; в линиях и очереди их нет |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/utils/tree-line.ts` |
@@ -467,6 +471,7 @@
 | Три настройки повторения в панели курса называются каждая своим именем (серия, момент, глубина) | integration | `course-chapters.integration.test.tsx` |
 | Правка одной настройки не стирает остальные: в теле `PUT` все три поля, «вся линия» — это `null` | integration | `course-chapters.integration.test.tsx` |
 | Счётчик выученных линий на карточке курса (`learnedCount / variationCount`) с подписью; сервер не прислал — счётчика нет | integration | `course-learned.integration.test.tsx` |
+| Карточка главы говорит, сколько её линий выучено («Выучено 1 из 8»), а без `learnedCount` — только число линий | integration + unit | `course-chapters.integration.test.tsx`, `constants.test.ts` |
 | Настройки стоят одной строкой с карточками глав (ниже шапки), на узком экране — после них | integration | `course-chapters.integration.test.tsx` |
 | Карточки курса и глав горизонтальные: обложка кадром 4:3 слева, две в ряд | integration | `catalog-card-alignment.integration.test.tsx`, `course-chapters.integration.test.tsx` |
 | Обложка не по канону показывается целиком: кадр держит 4:3, картинка вписывается без обрезки и без фона кадра | integration | `catalog-covers.integration.test.tsx` |
@@ -476,6 +481,7 @@
 | Адрес повторения: без линии — очередь, с линией — тренажёр; чужой параметр линии её не выбирает | unit | `constants.test.ts` |
 | Лестница линии (мок как стенд): серия верных репов, сброс промахом, no-op до срока, настройка 1..3, счётчик `dueCount` | unit | `mocks/state/course-review.test.ts` |
 | Настройки курса на стенде: дефолты (2 / после изучения / вся линия), границы 3..20 у глубины, патч без полей самотеста не сбрасывает их | unit | `mocks/state/course-review.test.ts` |
+| Выученное в главах сходится с прогрессом курса: сумма по главам = `progress.learned` = число линий вне само-тестов | unit | `mocks/state/course-review.test.ts` |
 | Идея дня: 404 → «на сегодня идеи нет» + переход в архив | integration | `catalog-ideas.integration.test.tsx` |
 | Идея дня на главной: строка называет материал и ведёт в него; без публикации строки нет — пустой карточки «на сегодня нет» на главной тоже нет | integration | `home-page.integration.test.tsx` |
 | Просмотр идеи: дерево листается (главная линия + боковые варианты) | integration | `catalog-ideas.integration.test.tsx` |

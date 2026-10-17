@@ -9,6 +9,7 @@ import {
 } from '@/api/catalog';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import { LIMITS } from '@/features/access/constants';
+import { fill } from '@/lib/fill';
 import { pluralForm } from '@/lib/plural';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -71,11 +72,15 @@ export function chapterOfCourse(
 }
 
 
-export function chapterLinesLabel(chapter: CourseChapter): string {
-  return `${chapter.variationCount ?? chapter.variations.length} ${pluralForm(
-    chapter.variationCount ?? chapter.variations.length,
-    STR.course.metaVariationsForms,
-  )}`;
+export function chapterProgressLabel(chapter: CourseChapter): string {
+  const total = chapter.variationCount ?? chapter.variations.length;
+  if (chapter.learnedCount == null) {
+    return `${total} ${pluralForm(total, STR.course.metaVariationsForms)}`;
+  }
+  return fill(STR.course.chapterLearned, {
+    learned: String(chapter.learnedCount),
+    total: String(total),
+  });
 }
 
 

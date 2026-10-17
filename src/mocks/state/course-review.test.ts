@@ -13,6 +13,7 @@ import {
   courseReviewPage,
   courseSettingsOf,
   dueCountOf,
+  learnedCountOf,
   recordVariationAttempt,
   resetCourseReviewState,
   saveCourseSettings,
@@ -248,6 +249,21 @@ describe('Мок повторения курса: лестница линии', 
     
     
     expect(courseProgressOf(COURSE, USER)).toEqual(coursePageOr404(COURSE, USER).progress);
+  });
+
+  it('выученное в главах сходится с прогрессом курса', () => {
+    
+    const page = coursePageOr404(COURSE, USER);
+
+    
+    
+    const inChapters = page.chapters.reduce((sum, chapter) => sum + (chapter.learnedCount ?? 0), 0);
+    expect(inChapters).toBe(page.progress.learned);
+    
+    const lines = (COURSE_PAGES.find((item) => item.id === COURSE)?.chapters ?? []).flatMap(
+      (chapter) => chapter.variations,
+    );
+    expect(learnedCountOf(lines, USER)).toBe(page.progress.learned);
   });
 
   it('реп двигает прогресс: линия выходит из само-тестов, и счётчик уменьшается', () => {

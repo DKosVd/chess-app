@@ -86,6 +86,35 @@ describe('Страница курса: главы карточками', () => {
     );
   });
 
+  it('карточка главы говорит, сколько её линий выучено, а не только сколько их', async () => {
+    
+    
+    server.use(
+      http.get('/api/v1/catalog/courses/:id', () =>
+        HttpResponse.json({
+          ...multiChapterCourse,
+          chapters: [firstChapter, secondChapter].map((chapter, index) => ({
+            ...chapter,
+            variations: [],
+            variationCount: index === 0 ? 8 : 8,
+            learnedCount: index === 0 ? 1 : 8,
+          })),
+        }),
+      ),
+    );
+
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+
+    
+    
+    expect(within(chapterLink(firstChapter.title)).getByText('Выучено 1 из 8')).toBeInTheDocument();
+    expect(
+      within(chapterLink(secondChapter.title)).getByText('Выучено 8 из 8'),
+    ).toBeInTheDocument();
+  });
+
   it('повторение курса — акцентная карточка, а счётчик к повторению — плашкой', async () => {
     
     const withProgress = COURSE_PAGES.find((page) => page.progress.variations.length > 0);

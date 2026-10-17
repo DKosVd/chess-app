@@ -3205,6 +3205,7 @@ components:
         cover: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved when coverUrl is /api/v1/media/{id}. Use cover.url in <img>." }
         video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         variationCount: { type: integer }
+        learnedCount: { type: integer, description: Lines of this chapter past the requiredAttempts self-tests (server-computed) — the chapter card shows it as learned / total }
         variations:
           type: array
           items: { $ref: '#/components/schemas/CourseVariation' }
