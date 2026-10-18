@@ -49,6 +49,8 @@ function CourseExplorerBoard({
           fen={view.fen}
           orientation={orientationForSide(view.turn, view.flip.flipped)}
           squareStyles={view.input.squareStyles}
+          
+          arrows={view.arrows}
           look={view.look}
           showNotation={view.showNotation}
           onPieceDrop={view.input.makeDrop}
@@ -60,11 +62,13 @@ function CourseExplorerBoard({
       }
       panel={
         <CourseExplorerPanel
-          tab={view.tab}
-          onTabChange={view.setTab}
+          bookOpen={view.bookOpen}
+          onToggleBook={view.toggleBook}
           book={view.book}
-          played={view.played}
+          hasMoves={view.hasMoves}
           onPlay={view.playBookMove}
+          onHover={view.hoverMove}
+          onHoverEnd={view.clearHover}
           onReset={view.reset}
           courseHref={courseHref(courseId)}
         />

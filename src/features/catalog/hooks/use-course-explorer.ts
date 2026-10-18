@@ -1,18 +1,17 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { DEFAULT_POSITION } from 'chess.js';
 import type { CourseExplorerMove } from '@/api/catalog';
+import type { BoardArrow } from '@/features/board/components/interactive-board';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { courseExplorerQueryOptions } from '@/features/catalog/api/queries';
+import { arrowOfBookMove } from '@/features/catalog/utils/book-arrow';
 
 
-
-
-export type ExplorerTab = 'book' | 'moves';
 
 export interface CourseExplorerView {
   
@@ -22,8 +21,6 @@ export interface CourseExplorerView {
   showNotation: boolean;
   look: ReturnType<typeof useBoardLook>;
   input: ReturnType<typeof useBoardInput>;
-  tab: ExplorerTab;
-  setTab: (next: ExplorerTab) => void;
   
   book: {
     moves: CourseExplorerMove[];
@@ -32,6 +29,15 @@ export interface CourseExplorerView {
     isError: boolean;
     refetch: () => void;
   };
+  
+  bookOpen: boolean;
+  toggleBook: () => void;
+  
+  arrows: BoardArrow[];
+  
+  hoverMove: (move: CourseExplorerMove) => void;
+  
+  clearHover: () => void;
   
   played: string[];
   
@@ -46,7 +52,10 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
   const flip = useBoardFlip();
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
-  const [tab, setTab] = useState<ExplorerTab>('book');
+  
+  const [bookOpen, setBookOpen] = useState(true);
+  
+  const [hoveredUci, setHoveredUci] = useState<string | null>(null);
 
   
   
@@ -57,14 +66,33 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
 
   const query = useQuery(courseExplorerQueryOptions(courseId, game.fen));
 
+  
+  const arrows = useMemo<BoardArrow[]>(() => {
+    if (!hoveredUci) return [];
+    const arrow = arrowOfBookMove(hoveredUci);
+    return arrow ? [arrow] : [];
+  }, [hoveredUci]);
+
   const playBookMove = useCallback(
     (move: CourseExplorerMove) => {
+      
+      setHoveredUci(null);
       game.play(move.uci);
     },
     [game],
   );
 
-  const reset = useCallback(() => game.setPosition(DEFAULT_POSITION), [game]);
+  const reset = useCallback(() => {
+    setHoveredUci(null);
+    game.setPosition(DEFAULT_POSITION);
+  }, [game]);
+  const hoverMove = useCallback((move: CourseExplorerMove) => setHoveredUci(move.uci), []);
+  const clearHover = useCallback(() => setHoveredUci(null), []);
+  const toggleBook = useCallback(() => {
+    
+    setHoveredUci(null);
+    setBookOpen((previous) => !previous);
+  }, []);
 
   return {
     fen: game.fen,
@@ -73,8 +101,6 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
     showNotation: prefs.showNotation,
     look,
     input,
-    tab,
-    setTab,
     book: {
       moves: query.data?.moves ?? [],
       lineCount: query.data?.lineCount ?? 0,
@@ -82,6 +108,11 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
       isError: query.isError,
       refetch: () => void query.refetch(),
     },
+    bookOpen,
+    toggleBook,
+    arrows,
+    hoverMove,
+    clearHover,
     played: game.sanHistory,
     playBookMove,
     reset,

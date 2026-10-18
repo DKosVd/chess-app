@@ -1,43 +1,58 @@
-import { ArrowLeft, BookOpen, ListOrdered } from 'lucide-react';
+import { ArrowLeft, BookOpen } from 'lucide-react';
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Meter } from '@/components/ui/meter';
-import { Segmented } from '@/components/ui/segmented';
+import { Tooltip } from '@/components/ui/tooltip';
 import type { CourseExplorerMove } from '@/api/catalog';
 import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
-import type { ExplorerTab } from '@/features/catalog/hooks/use-course-explorer';
 
 
 
-const TAB_OPTIONS: readonly { value: ExplorerTab; label: string; icon: React.ReactNode }[] = [
-  {
-    value: 'book',
-    label: STR.catalog.explorer.tabs.book,
-    icon: <BookOpen aria-hidden="true" className="size-4" />,
-  },
-  {
-    value: 'moves',
-    label: STR.catalog.explorer.tabs.moves,
-    icon: <ListOrdered aria-hidden="true" className="size-4" />,
-  },
-];
+
+function BookToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <Tooltip label={open ? STR.catalog.explorer.hideBook : STR.catalog.explorer.showBook}>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 shrink-0 text-ink-2"
+        
+        aria-label={STR.catalog.explorer.bookToggle}
+        aria-pressed={open}
+        onClick={onToggle}
+      >
+        <BookOpen aria-hidden="true" />
+      </Button>
+    </Tooltip>
+  );
+}
 
 
 function BookMoveRow({
   move,
   onPlay,
+  onHover,
+  onHoverEnd,
 }: {
   move: CourseExplorerMove;
   onPlay: (move: CourseExplorerMove) => void;
+  
+  onHover: (move: CourseExplorerMove) => void;
+  onHoverEnd: () => void;
 }) {
   return (
     <li className="list-none">
       <button
         type="button"
         onClick={() => onPlay(move)}
+        
+        onMouseEnter={() => onHover(move)}
+        onMouseLeave={onHoverEnd}
+        onFocus={() => onHover(move)}
+        onBlur={onHoverEnd}
         
         aria-label={`${move.san}: ${move.lines} ${pluralForm(move.lines, STR.catalog.explorer.linesForms)}, ${STR.catalog.explorer.lineShare} ${move.percent}%`}
         className="flex w-full flex-col gap-1.5 rounded-md border border-border bg-surface-2 px-3 py-2 text-left transition-colors hover:border-border-strong hover:bg-surface-3"
@@ -60,12 +75,16 @@ function BookView({
   isLoading,
   isError,
   onPlay,
+  onHover,
+  onHoverEnd,
   onRetry,
 }: {
   moves: readonly CourseExplorerMove[];
   isLoading: boolean;
   isError: boolean;
   onPlay: (move: CourseExplorerMove) => void;
+  onHover: (move: CourseExplorerMove) => void;
+  onHoverEnd: () => void;
   onRetry: () => void;
 }) {
   if (isError) {
@@ -96,85 +115,75 @@ function BookView({
   return (
     <ul className="flex flex-col gap-1.5" aria-label={STR.catalog.explorer.bookTitle}>
       {moves.map((move) => (
-        <BookMoveRow key={move.uci} move={move} onPlay={onPlay} />
+        <BookMoveRow
+          key={move.uci}
+          move={move}
+          onPlay={onPlay}
+          onHover={onHover}
+          onHoverEnd={onHoverEnd}
+        />
       ))}
     </ul>
   );
 }
 
 
-function MovesView({ played, onReset }: { played: readonly string[]; onReset: () => void }) {
-  if (played.length === 0) {
-    return <p className="text-[13px] text-ink-2">{STR.catalog.explorer.bookEmpty}</p>;
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="machine text-[13px] leading-relaxed text-ink">
-        {played.map((san, index) => (
-          <span key={`${san}-${index}`}>
-            {index % 2 === 0 ? `${index / 2 + 1}. ` : ''}
-            {san}{' '}
-          </span>
-        ))}
-      </p>
-      <button
-        type="button"
-        onClick={onReset}
-        className="self-start text-xs text-ink-2 transition-colors hover:text-ink"
-      >
-        {STR.catalog.explorer.reset}
-      </button>
-    </div>
-  );
-}
-
-
 export function CourseExplorerPanel({
-  tab,
-  onTabChange,
+  bookOpen,
+  onToggleBook,
   book,
-  played,
+  hasMoves,
   onPlay,
+  onHover,
+  onHoverEnd,
   onReset,
   courseHref,
 }: {
-  tab: ExplorerTab;
-  onTabChange: (next: ExplorerTab) => void;
+  bookOpen: boolean;
+  onToggleBook: () => void;
   book: {
     moves: readonly CourseExplorerMove[];
     isLoading: boolean;
     isError: boolean;
     refetch: () => void;
   };
-  played: readonly string[];
+  
+  hasMoves: boolean;
   onPlay: (move: CourseExplorerMove) => void;
+  onHover: (move: CourseExplorerMove) => void;
+  onHoverEnd: () => void;
   onReset: () => void;
   courseHref: string;
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <Segmented
-        label={STR.catalog.explorer.tabsLabel}
-        value={tab}
-        onChange={onTabChange}
-        options={TAB_OPTIONS}
-        size="sm"
-        className="self-start"
-      />
-      {tab === 'book' ? (
-        <BookView
-          moves={book.moves}
-          isLoading={book.isLoading}
-          isError={book.isError}
-          onPlay={onPlay}
-          onRetry={book.refetch}
-        />
-      ) : (
-        <MovesView played={played} onReset={onReset} />
-      )}
+      {bookOpen ? (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+            {STR.catalog.explorer.bookTitle}
+          </h2>
+          <BookView
+            moves={book.moves}
+            isLoading={book.isLoading}
+            isError={book.isError}
+            onPlay={onPlay}
+            onHover={onHover}
+            onHoverEnd={onHoverEnd}
+            onRetry={book.refetch}
+          />
+          {hasMoves ? (
+            <button
+              type="button"
+              onClick={onReset}
+              className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
+            >
+              {STR.catalog.explorer.reset}
+            </button>
+          ) : null}
+        </section>
+      ) : null}
       <div className="flex items-center gap-2">
-        <BoardActionsRow />
+        <BoardActionsRow extra={<BookToggle open={bookOpen} onToggle={onToggleBook} />} />
         <Link
           href={courseHref}
           className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'ml-auto')}

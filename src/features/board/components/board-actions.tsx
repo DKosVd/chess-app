@@ -73,7 +73,13 @@ function ListViewAction() {
 }
 
 
-export function BoardActionsRow({ listView = false }: { listView?: boolean } = {}) {
+export function BoardActionsRow({
+  listView = false,
+  extra,
+}: {
+  listView?: boolean;
+  extra?: ReactNode;
+} = {}) {
   const actions = useContext(BoardActionsContext);
   if (!actions) return null;
 
@@ -84,6 +90,7 @@ export function BoardActionsRow({ listView = false }: { listView?: boolean } = {
       ) : null}
       <SoundAction />
       {listView ? <ListViewAction /> : null}
+      {extra}
     </div>
   );
 }
