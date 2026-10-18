@@ -20,6 +20,14 @@ export interface DailyPlanBlock {
 }
 
 
+export interface RatingChange {
+  
+  category: string;
+  ratingBefore: number;
+  ratingAfter: number;
+}
+
+
 export interface DailyPlan {
   date: string;
   groupId: string;
@@ -36,6 +44,12 @@ export interface DailyPlan {
   
   progressPercent: number;
   completedPositionIds: string[] | null;
+  
+  weakSpotDay?: boolean | null;
+  
+  weakSpotCategories?: string[] | null;
+  
+  ratingChange?: RatingChange | null;
 }
 
 export const dailyPlanApi = {

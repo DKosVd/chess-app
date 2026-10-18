@@ -6,6 +6,7 @@ import { solutionFromCard } from '@/features/board/utils/solution';
 import { PositionNotice, SolutionBoardBody } from '@/features/session/components/position-player';
 import { type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { cn } from '@/lib/cn';
+import { RATING_DELTA_TONE_CLASS } from '@/lib/rating-delta';
 import { STR } from '@/ui/strings';
 import { VERDICT_REGION_CLASS } from '@/ui/tone';
 import { PUZZLES_HUB_HREF, formatRatingDelta, poolLabel } from '@/features/puzzles/constants';
@@ -16,13 +17,6 @@ import {
   ratingDeltaSign,
   type PuzzleRatingsView,
 } from '@/features/puzzles/utils/puzzle-ratings';
-
-
-const RATING_DELTA_TONE_CLASS: Record<ReturnType<typeof ratingDeltaSign>, string> = {
-  good: 'text-good-text',
-  miss: 'text-miss-text',
-  flat: 'text-ink-3',
-};
 
 
 function PuzzleRunHeader({

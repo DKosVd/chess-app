@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { dailyPlanApi } from '@/api/daily-plan';
+import { dailyPlanApi, type RatingChange } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { type SolvedAttempt } from '@/features/session/utils/position-solver';
@@ -35,6 +35,8 @@ export interface ThemeRun {
   total: number;
   sending: boolean;
   error: string | null;
+  
+  change: RatingChange | null;
   summary: ThemeRunSummary;
   
   start: (positions: Position[], fromPositionId?: string) => void;
@@ -68,6 +70,7 @@ export function useThemeRun(): ThemeRun {
   const [results, setResults] = useState<ThemeRunResult[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [change, setChange] = useState<RatingChange | null>(null);
   const lastAttemptRef = useRef<SolvedAttempt | null>(null);
   
   const lastAdvanceRef = useRef(false);
@@ -84,6 +87,7 @@ export function useThemeRun(): ThemeRun {
     setIndex(0);
     setResults([]);
     setError(null);
+    setChange(null);
   }, []);
 
   const submit = useCallback(
@@ -99,6 +103,7 @@ export function useThemeRun(): ThemeRun {
         const plan = await dailyPlanApi.recordAttempt({ positionId: position.id, ...attempt });
         if (userId) queryClient.setQueryData(dailyPlanKeys.detail(userId), plan);
         setResults((previous) => [...previous, { position, attempt }]);
+        setChange(plan.ratingChange ?? null);
         
         
         
@@ -137,6 +142,8 @@ export function useThemeRun(): ThemeRun {
 
   
   const advance = useCallback(() => {
+    
+    setChange(null);
     setIndex((previous) => previous + 1);
   }, []);
 
@@ -148,6 +155,7 @@ export function useThemeRun(): ThemeRun {
     setQueue(null);
     setIndex(0);
     setError(null);
+    setChange(null);
   }, []);
 
   const phase: ThemeRunPhase =
@@ -173,6 +181,7 @@ export function useThemeRun(): ThemeRun {
     total: queue?.length ?? 0,
     sending,
     error,
+    change,
     summary: {
       total: results.length,
       solved: results.filter((result) => result.attempt.result.startsWith('SOLVED')).length,

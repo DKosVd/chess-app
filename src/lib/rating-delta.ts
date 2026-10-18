@@ -13,3 +13,10 @@ export function formatDelta(delta: number): string {
   if (rounded === 0) return '0';
   return rounded > 0 ? `+${rounded}` : `−${Math.abs(rounded)}`;
 }
+
+
+export const RATING_DELTA_TONE_CLASS: Record<RatingDeltaSign, string> = {
+  good: 'text-good-text',
+  miss: 'text-miss-text',
+  flat: 'text-ink-3',
+};

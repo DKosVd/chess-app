@@ -27,6 +27,7 @@ import {
 } from '@/features/plan/constants';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
+import { weakSpotText } from '@/features/plan/utils/weak-spot';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
 import { RadarChart } from '@/features/stats/components/radar-chart';
@@ -147,6 +148,10 @@ function PlanOpenCard({
     .filter(Boolean)
     .join(' · ');
   const left = counts.planned - counts.done;
+  
+  
+  
+  const weakSpot = plan.data?.weakSpotDay ? weakSpotText(plan.data.weakSpotCategories) : null;
 
   return (
     <Card className={cn(PLAN_PANEL, PLAN_PANEL_FILL)}>
@@ -157,6 +162,11 @@ function PlanOpenCard({
           <CardDescription className={PLAN_PANEL_MUTED}>
             {complete ? STR.home.planDoneText : counts.planned > 0 ? scope : STR.home.planText}
           </CardDescription>
+          {weakSpot ? (
+            <p className={cn('text-[13px]', PLAN_PANEL_MUTED)}>
+              {STR.home.planWeakSpotLabel}: <span className="text-accent-ink">{weakSpot}</span>
+            </p>
+          ) : null}
         </div>
         {complete ? (
           <div className="flex shrink-0 flex-wrap gap-2">

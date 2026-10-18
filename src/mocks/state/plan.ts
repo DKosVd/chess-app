@@ -9,6 +9,20 @@ const THEME_ID = 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2cd';
 
 const DAY_SIZE = 2;
 
+const WEAK_SPOT_CATEGORIES = ['TACTICS', 'ENDGAME'] as const;
+
+
+const CATEGORY_OF_THEME: Record<string, string> = {
+  tactics: 'TACTICS',
+  calculation: 'CALCULATION',
+  strategy: 'STRATEGY',
+  defense: 'DEFENSE',
+  endgame: 'ENDGAME',
+};
+
+
+const RATING_START = 1482;
+const RATING_STEP = 8;
 
 function localDate(): string {
   const d = new Date();
@@ -53,6 +67,8 @@ function seedPlan(): DailyPlan {
     done: 0,
     progressPercent: 0,
     completedPositionIds: [],
+    weakSpotDay: true,
+    weakSpotCategories: [...WEAK_SPOT_CATEGORIES],
   };
 }
 
@@ -76,7 +92,9 @@ export function recordPlanAttempt(userId: string, attempt: SessionAttempt): Dail
   const block = (plan.blocks ?? []).find((candidate) =>
     (candidate.positionIds ?? []).includes(attempt.positionId),
   );
-  if (block && !(block.completedPositionIds ?? []).includes(attempt.positionId)) {
+  
+  const first = block && !(block.completedPositionIds ?? []).includes(attempt.positionId);
+  if (block && first) {
     block.completedPositionIds = [...(block.completedPositionIds ?? []), attempt.positionId];
     block.done = block.completedPositionIds.length;
     plan.completedPositionIds = [...(plan.completedPositionIds ?? []), attempt.positionId];
@@ -85,5 +103,17 @@ export function recordPlanAttempt(userId: string, attempt: SessionAttempt): Dail
       ? Math.round((plan.done / plan.plannedCount) * 100)
       : 0;
   }
-  return structuredClone(plan);
+  const clone = structuredClone(plan);
+  
+  
+  const solved = attempt.result === 'SOLVED' || attempt.result === 'SOLVED_AFTER_ERROR';
+  if (clone.blocks && first && solved) {
+    const before = RATING_START + (clone.done - 1) * RATING_STEP;
+    clone.ratingChange = {
+      category: CATEGORY_OF_THEME[block?.themeCode ?? ''] ?? 'TACTICS',
+      ratingBefore: before,
+      ratingAfter: before + RATING_STEP,
+    };
+  }
+  return clone;
 }

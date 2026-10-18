@@ -327,6 +327,25 @@ describe('Тема дня: прогон нерешённых', () => {
     ).toBeTruthy();
   });
 
+  it('решение двигает рейтинг категории — шаг виден рядом с задачей', async () => {
+    
+    const user = userEvent.setup();
+    await openTheme();
+    await user.click(screen.getByRole('button', { name: DAILY.startTasks }));
+
+    
+    await playMoveAndWait('f7', 'g7');
+    await screen.findByText(STR.session.solvedText);
+
+    
+    const line = (await screen.findAllByRole('status')).find((node) =>
+      node.textContent?.includes(DAILY.ratingChangeLabel),
+    );
+    expect(line).toBeDefined();
+    expect(line).toHaveTextContent(STR.session.categoryLabels.TACTICS);
+    expect(line).toHaveTextContent('+8');
+  });
+
   it('показанное решение — тот же разбор задачи: весь PGN списком и перемотка', async () => {
     
     const user = userEvent.setup();

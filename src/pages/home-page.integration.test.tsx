@@ -104,6 +104,40 @@ describe('Главная: план дня', () => {
     expect(screen.getByRole('link', { name: STR.home.planOpen })).toBeInTheDocument();
   });
 
+  it('день слабых мест называет свои категории', async () => {
+    
+    stubPlan({
+      ...planWithThemes([{ topic: 'Вилки', cards: 2 }]),
+      weakSpotDay: true,
+      weakSpotCategories: ['ENDGAME', 'TACTICS'],
+    });
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    
+    const line = await screen.findByText(new RegExp(STR.home.planWeakSpotLabel));
+    expect(line).toHaveTextContent(STR.session.categoryLabels.ENDGAME);
+    expect(line).toHaveTextContent(STR.session.categoryLabels.TACTICS);
+  });
+
+  it('обычный день о слабых местах молчит', async () => {
+    
+    stubPlan({
+      ...planWithThemes([{ topic: 'Вилки', cards: 2 }]),
+      weakSpotDay: false,
+      weakSpotCategories: [],
+    });
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.home.planTitle);
+
+    
+    expect(screen.queryByText(new RegExp(STR.home.planWeakSpotLabel))).not.toBeInTheDocument();
+  });
+
   it('день закрыт — итог дня и два выхода вместо «Начать» и полосы', async () => {
     
     stubPlan(closedPlan());

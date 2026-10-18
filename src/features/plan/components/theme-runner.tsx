@@ -3,11 +3,13 @@ import { BoardEnginePanel } from '@/features/analysis/components/board-engine';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
 import type { Position } from '@/api/session';
+import type { RatingChange } from '@/api/daily-plan';
 import { PositionBoardBody, PositionHeader } from '@/features/session/components/position-player';
 import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { STR } from '@/ui/strings';
 import type { ThemeRunSummary } from '@/features/plan/hooks/use-theme-run';
 import { leadOf } from '@/features/plan/utils/run-summary';
+import { RatingChangeLine } from '@/features/plan/components/rating-change-line';
 
 
 export function ThemeRunner({
@@ -17,6 +19,7 @@ export function ThemeRunner({
   total,
   sending,
   error,
+  change,
   onAttempt,
   onRevealSolved,
   onRetry,
@@ -29,6 +32,8 @@ export function ThemeRunner({
   total: number;
   sending: boolean;
   error: string | null;
+  
+  change: RatingChange | null;
   onAttempt: (attempt: SolvedAttempt) => void;
   
   onRevealSolved: (attempt: SolvedAttempt) => void;
@@ -77,6 +82,9 @@ export function ThemeRunner({
           <h1 className="text-[13px] font-medium text-ink-2">{topic}</h1>
 
           <PositionHeader position={position} index={index} total={total} />
+
+          
+          {change ? <RatingChangeLine change={change} /> : null}
         </div>
       }
     />
