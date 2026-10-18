@@ -1,11 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { courseExplorerHref } from '@/features/catalog/constants';
 import { ROUTES } from '@/routes';
 import { clickSquare, hasPiece } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { watchRequests } from '@/test/requests';
+import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 
 
@@ -83,6 +85,29 @@ describe('Вариации курса: книга и доска', () => {
     expect(screen.queryByRole('heading', { name: STR.catalog.explorer.bookTitle })).toBeNull();
     
     expect(bookList()).toHaveClass('divide-y');
+  });
+
+  it('пока книга грузится — подложка и лоадер, а не текст', async () => {
+    
+    server.use(
+      http.get('/api/v1/catalog/courses/:id/explorer', async () => {
+        await delay(200);
+        return HttpResponse.json({ moves: [], lineCount: 0 });
+      }),
+    );
+
+    
+    await renderApp(courseExplorerHref(COURSE_ID));
+
+    
+    await waitFor(() => {
+      const loader = document.querySelector('[data-move-list] [role="status"]');
+      expect(loader).not.toBeNull();
+      
+      expect(loader).toHaveTextContent(STR.catalog.explorer.bookLoading);
+    });
+    
+    expect(screen.queryByText(STR.catalog.explorer.bookLoading, { selector: 'p' })).toBeNull();
   });
 
   it('движок стоит шапкой карточки ходов и считает показанную позицию', async () => {

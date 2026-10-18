@@ -2,6 +2,7 @@ import { ArrowLeft, BookOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Loader } from '@/components/ui/loader';
 import { Tooltip } from '@/components/ui/tooltip';
 import type { CourseExplorerMove } from '@/api/catalog';
 import { HistoryPanel } from '@/features/board/components/history-panel';
@@ -107,10 +108,20 @@ function BookView({
   }
 
   if (isLoading) {
+    
+    
+    
     return (
-      <p role="status" className="text-[13px] text-ink-2">
-        {STR.catalog.explorer.bookLoading}
-      </p>
+      <div className="flex flex-col gap-1.5">
+        {[0, 1, 2].map((row) => (
+          <div key={row} aria-hidden className={cn(BOOK_GRID, 'py-1.5')}>
+            <span className="h-3.5 w-12 rounded-sm bg-surface-3 motion-safe:animate-pulse" />
+            <span className="h-3.5 w-6 justify-self-end rounded-sm bg-surface-3 motion-safe:animate-pulse" />
+            <span className="h-3.5 w-8 justify-self-end rounded-sm bg-surface-3 motion-safe:animate-pulse" />
+          </div>
+        ))}
+        <Loader size="sm" label={STR.catalog.explorer.bookLoading} className="self-center" />
+      </div>
     );
   }
 
