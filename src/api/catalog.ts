@@ -278,6 +278,27 @@ export function sortChapterLines(items: CourseVariation[]): CourseVariation[] {
   return [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
+
+export interface CourseExplorerMove {
+  
+  uci: string;
+  
+  san: string;
+  
+  lines: number;
+  
+  percent: number;
+}
+
+
+export interface CourseExplorerResponse {
+  courseId: string;
+  fen: string;
+  
+  lineCount: number;
+  moves: CourseExplorerMove[];
+}
+
 export const catalogApi = {
   
   async listCourses(page = 1, pageSize = 20, filters: CourseFilters = {}): Promise<CourseCardPage> {
@@ -295,7 +316,11 @@ export const catalogApi = {
   async getCourseProgress(id: string): Promise<CourseProgress> {
     return request<CourseProgress>(`/catalog/courses/${id}/progress`);
   },
-
+  
+  async exploreCourse(id: string, fen: string): Promise<CourseExplorerResponse> {
+    const params = new URLSearchParams({ fen });
+    return request<CourseExplorerResponse>(`/catalog/courses/${id}/explorer?${params.toString()}`);
+  },
   
   async getCourseReview(id: string, page = 1, pageSize = 20): Promise<CourseReviewPage> {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });

@@ -40,6 +40,9 @@ export const catalogKeys = {
   
   courseSettings: (id: string | undefined, userId: string | undefined) =>
     ['catalog', 'courseSettings', id, userId] as const,
+  
+  courseExplorer: (id: string | undefined, fen: string) =>
+    ['catalog', 'courseExplorer', id, fen] as const,
 };
 
 
@@ -177,5 +180,16 @@ export function catalogMasterGameQueryOptions(id: string | null, userId: string 
     queryFn: () => catalogApi.getMasterGame(id as string),
     enabled: Boolean(userId && id),
     staleTime: 60_000,
+  });
+}
+
+
+export function courseExplorerQueryOptions(courseId: string | undefined, fen: string) {
+  return queryOptions({
+    queryKey: catalogKeys.courseExplorer(courseId, fen),
+    queryFn: () => catalogApi.exploreCourse(courseId as string, fen),
+    enabled: Boolean(courseId),
+    staleTime: 30_000,
+    retry: false,
   });
 }

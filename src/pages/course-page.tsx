@@ -1,4 +1,5 @@
 import { Link, useRoute } from 'wouter';
+import { BookOpen } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Meter } from '@/components/ui/meter';
@@ -13,7 +14,12 @@ import {
   CourseNotFound,
   CoursePremiumGate,
 } from '@/features/catalog/components/course-gates';
-import { courseColorLabel, courseKindLabel, courseReviewHref } from '@/features/catalog/constants';
+import {
+  courseColorLabel,
+  courseKindLabel,
+  courseExplorerHref,
+  courseReviewHref,
+} from '@/features/catalog/constants';
 import { CourseReviewSettings } from '@/features/catalog/components/course-review-settings';
 import { useCourse } from '@/features/catalog/hooks/use-course';
 import { useCourseSettings } from '@/features/catalog/hooks/use-course-settings';
@@ -193,6 +199,14 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
       data-course-aside=""
       className="flex flex-col gap-3 rounded-md border border-border bg-surface px-3 py-2.5"
     >
+      
+      <Link
+        href={courseExplorerHref(courseId)}
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'justify-center')}
+      >
+        <BookOpen aria-hidden="true" className="size-4" />
+        {STR.catalog.explorer.openLink}
+      </Link>
       {settings.requiredAttempts === null ? null : (
         <CourseReviewSettings
           requiredAttempts={settings.requiredAttempts}

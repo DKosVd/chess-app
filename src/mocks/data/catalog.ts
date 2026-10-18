@@ -45,7 +45,7 @@ const COURSE_1111: CoursePage = {
   premium: false,
   priceCents: null,
   chapterCount: 2,
-  variationCount: 3,
+  variationCount: 5,
   progressPercent: 0,
   status: 'PUBLISHED',
   
@@ -75,6 +75,19 @@ const COURSE_1111: CoursePage = {
           'Конь идёт на d6 с шахом — король e8 и ферзь f7 атакованы.',
           '4k3/5q2/8/1N6/8/8/8/6K1 w - - 0 1',
         ),
+        
+        courseVariation(
+          '11111111-1111-4111-8111-111111111114',
+          'Итальянская: центр и слон c4',
+          '1. e4 e5 2. Nf3 Nc6 3. Bc4 {Классическая итальянская: слон смотрит на f7.}',
+          'Открытый центр, слон на c4 давит на слабое поле f7.',
+        ),
+        courseVariation(
+          '11111111-1111-4111-8111-111111111115',
+          'Испанская: слон b5',
+          '1. e4 e5 2. Nf3 Nc6 3. Bb5 {Испанская партия: давление на коня c6.}',
+          'Слон на b5 связывает коня c6 с королём не напрямую — давит на центр.',
+        ),
       ],
     },
     {
@@ -97,9 +110,9 @@ const COURSE_1111: CoursePage = {
     courseId: '11111111-1111-4111-8111-111111111111',
     
     learned: 1,
-    total: 3,
+    total: 5,
     due: 2,
-    percent: 33,
+    percent: 20,
     
     
     

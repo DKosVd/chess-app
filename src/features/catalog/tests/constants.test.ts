@@ -9,6 +9,7 @@ import {
   chapterLearnedPercent,
   chapterProgressLabel,
   courseChapterHref,
+  courseExplorerHref,
   courseIsLearned,
   courseLineHref,
   courseReviewHref,
@@ -95,6 +96,8 @@ describe('Каталог: адрес главы и линии', () => {
     
     expect(ROUTES.courseChapter).toBe('/catalog/courses/:id/chapters/:chapterId');
     expect(courseChapterHref('course', 'chapter')).toBe('/catalog/courses/course/chapters/chapter');
+    
+    expect(courseExplorerHref('course')).toBe('/catalog/courses/course/explorer');
     expect(courseLineHref('course', 'chapter', 'line')).toBe(
       '/catalog/courses/course/chapters/chapter?line=line',
     );

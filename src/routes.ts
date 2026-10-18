@@ -46,6 +46,8 @@ export const ROUTES = {
   
   courseChapter: '/catalog/courses/:id/chapters/:chapterId',
   
+  courseExplorer: '/catalog/courses/:id/explorer',
+  
   catalogIdea: '/catalog/ideas/:id',
   catalogGame: '/catalog/games/:id',
   stats: '/stats',

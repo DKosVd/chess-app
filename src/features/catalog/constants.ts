@@ -50,6 +50,11 @@ export function courseChapterHref(courseId: string, chapterId: string): string {
 }
 
 
+export function courseExplorerHref(courseId: string): string {
+  return ROUTES.courseExplorer.replace(':id', encodeURIComponent(courseId));
+}
+
+
 export const COURSE_LINE_PARAM = 'line';
 
 

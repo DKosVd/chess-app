@@ -8,6 +8,7 @@ import {
 import { ApiError } from '@/lib/api';
 import {
   courseChapterPageOr404,
+  courseExplorerOr404,
   coursePageOr404,
   ideaOfDateOr404,
   listCourseCards,
@@ -82,6 +83,20 @@ export const catalogHandlers = [
     try {
       coursePageOr404(String(params.id), userId);
       return HttpResponse.json(courseProgressOf(String(params.id), userId));
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
+  }),
+
+  
+  http.get('/api/v1/catalog/courses/:id/explorer', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    const query = new URL(request.url).searchParams;
+    const fen = query.get('fen')?.trim() || undefined;
+    try {
+      return HttpResponse.json(courseExplorerOr404(String(params.id), fen));
     } catch (err) {
       if (err instanceof ApiError) return jsonError(err.status, err.message);
       throw err;

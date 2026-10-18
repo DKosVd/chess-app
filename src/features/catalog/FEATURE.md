@@ -258,12 +258,14 @@
     показывал «Изучено 100 %» — галочка обещала бы законченность, которой нет.
     Слово «Освоено» на карточке курса не используется: в ревью это статус `MASTERED`
     (курс завершён), и одно слово на два смысла путало бы.
-5г. **Рядом со статусом — сколько линий выучено** (`learnedCount / variationCount`,
-    правка пользователя 2026-10-17): процент отвечает «как далеко», а пара чисел —
-    «сколько из скольких», и её видно без шкалы. `learnedCount` считает сервер (линии,
-    прошедшие норму `requiredAttempts`), поэтому карточка и страница курса не
-    расходятся. Нет числа в ответе — нет и счётчика: «0 / 20» не выдумываем. Пара
-    чисел подписана для скринридера («Выучено линий: 3 / 20»): «3 / 20» само по себе
+5г. **Рядом со статусом — сколько линий выучено** (`N / variationCount`,
+    правка пользователя 2026-10-17; источник числа поменялся 2026-10-18): процент
+    отвечает «как далеко», а пара чисел — «сколько из скольких», и её видно без
+    шкалы. Контракт 18.10.2026 убрал `CourseCard.learnedCount`, поэтому число
+    **выводится из `progressPercent`** (`learnedLinesOf`: процент и есть доля
+    выученных линий курса), а на нуле его нет — «0 / 20» ничего не сообщает.
+    Пара чисел подписана для скринридера («Выучено линий: 3 / 20»): «3 / 20» само по
+    себе
     ничего не называет. У незаконченного курса шкала остаётся — счётчик её дополняет,
     а не заменяет. Тем же приёмом говорит карточка главы — «Выучено 1 из 8»
     (`chapterProgressLabel`) и шкала под подписью (`chapterLearnedPercent`): главы
@@ -271,6 +273,18 @@
     ступень громче пояснения (`text-ink-2`, `font-medium`) — тихие чернила делали её
     хвостом описания (замечание пользователя 2026-10-17). В моках сумма глав обязана
     сходиться со счётчиком курса (сторож в `mocks/state/course-review.test.ts`).
+5д. **Вариации курса — отдельная поверхность с доской** (`/catalog/courses/:id/explorer`,
+    контракт 18.10.2026, правка пользователя 2026-10-18): на странице курса справа
+    есть «Посмотреть вариации», а страница открывает доску свободной игры и **книгу
+    курса** — какие ходы его линий идут из текущей позиции (`GET
+    /catalog/courses/{id}/explorer?fen=`), сколько линий и какую долю. Книга —
+    вкладкой с иконкой (`Segmented`, «Книга» / «Ходы»), потому что это главное на
+    экране; ход из книги играется на доске, и книга пересчитывается на новую позицию.
+    Позиция — часть ключа кэша (`catalogKeys.courseExplorer`): ответ прошлой позиции
+    новой не годится. Перемотки нет осознанно: это просмотр книги, а не решение
+    задачи, — вернуть доску в начало можно кнопкой. Пустой ответ — не ошибка: курс
+    этой позиции просто не играет (либо индекс ещё строится), и текст говорит, что
+    делать.
 5б. **Подсказка тарифа объясняет ценность, а не показывает замок** (§20): вместо
     «полный каталог — на LITE» строка говорит, что именно откроется (идеи без лимита
     дня, все мастер-партии и платные курсы), и ведёт к тарифам. Тем же тоном говорит и
@@ -432,6 +446,7 @@
 | Тренировка курса | локальный MoveTrainer по `pgn`; проход линии уходит на сервер репом (`POST .../variations/{variationId}/attempts`, `useLineReps`) — и со страницы главы, и из повторения курса. `POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт |
 | Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent` (**счётчик «выучено N из M» выводится из него** — `learnedLinesOf`, контракт 18.10.2026 убрал `CourseCard.learnedCount`); читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
 | Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3, `quizTiming` `IMMEDIATE|AFTER_LEARN`, `quizDepthMoves` `3..20|null`), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due`, `CourseChapterPage.learnedCount`, `CourseVariation.learned` |
+| Книга курса (вариации) | `GET /catalog/courses/{id}/explorer?fen=` → `CourseExplorerResponse` (`courseExplorerQueryOptions`); страница — `pages/course-explorer-page.tsx` + `features/catalog/hooks/use-course-explorer.ts` + `components/course-explorer-panel.tsx`; вход — «Посмотреть вариации» в правой колонке страницы курса (`courseExplorerHref`) |
 | Настройки повторения курса | Блок `course-review-settings.tsx` — в **боковой панели страницы курса** (`course-page.tsx`): три настройки (`requiredAttempts`, `quizTiming`, `quizDepthMoves`) на весь курс; в линиях и очереди их нет |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/utils/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
@@ -474,6 +489,7 @@
 | Три настройки повторения в панели курса называются каждая своим именем (серия, момент, глубина) | integration | `course-chapters.integration.test.tsx` |
 | Правка одной настройки не стирает остальные: в теле `PUT` все три поля, «вся линия» — это `null` | integration | `course-chapters.integration.test.tsx` |
 | Счётчик выученных линий на карточке курса (`N / variationCount`, `N` — из `progressPercent`) с подписью; на нуле не показываем | integration + unit | `course-learned.integration.test.tsx`, `constants.test.ts` |
+| Вариации курса: страница курса ведёт к книге, книга показывает ходы/линии/долю из старта, ход из книги играется и книга пересчитывается, пустая позиция объясняет себя, вкладка «Ходы» показывает SAN и возвращает в начало | integration | `course-explorer.integration.test.tsx` |
 | Карточка главы говорит, сколько её линий выучено («Выучено 1 из 8») и показывает шкалу; без `learnedCount` — только число линий и никакой шкалы | integration + unit | `course-chapters.integration.test.tsx`, `constants.test.ts` |
 | Настройки стоят одной строкой с карточками глав (ниже шапки), на узком экране — после них | integration | `course-chapters.integration.test.tsx` |
 | Карточки курса и глав горизонтальные: обложка кадром 4:3 слева, две в ряд | integration | `catalog-card-alignment.integration.test.tsx`, `course-chapters.integration.test.tsx` |

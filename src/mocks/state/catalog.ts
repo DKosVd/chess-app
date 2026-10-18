@@ -1,6 +1,9 @@
+import { DEFAULT_POSITION } from 'chess.js';
 import type {
   CourseCardPage,
   CourseChapterPage,
+  CourseExplorerMove,
+  CourseExplorerResponse,
   CourseFilters,
   CoursePage,
   CourseVariation,
@@ -10,6 +13,8 @@ import type {
 } from '@/api/catalog';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
+import { parsePgn, type PgnMove } from '@/lib/pgn';
+import { normalizeFen } from '@/features/board/utils/chess-utils';
 import { CATALOG_COURSE_CARDS, COURSE_PAGES } from '@/mocks/data/catalog';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
@@ -123,6 +128,60 @@ export function courseChapterPageOr404(
 function withLearnedFlag(variation: CourseVariation, userId?: string): CourseVariation {
   const status = variationProgressOf(variation.id, userId)?.status;
   return { ...variation, learned: status ? status !== 'LEARNING' : null };
+}
+
+
+function positionKey(fen: string): string {
+  return fen.split(' ').slice(0, 4).join(' ');
+}
+
+
+export function courseExplorerOr404(courseId: string, fen?: string): CourseExplorerResponse {
+  const page = pagesById.get(courseId);
+  if (!page) throw new ApiError('Course not found', HTTP_STATUS.NOT_FOUND);
+
+  const start = normalizeFen(fen ?? DEFAULT_POSITION);
+  if (!start) throw new ApiError('fen is not a position', HTTP_STATUS.BAD_REQUEST);
+  const wanted = positionKey(start);
+
+  const moves = new Map<string, CourseExplorerMove>();
+  let lineCount = 0;
+
+  for (const chapter of page.chapters) {
+    for (const variation of chapter.variations) {
+      const parsed = parsePgn(variation.pgn);
+      if (!parsed.ok) continue;
+      let reaches = false;
+
+      const walk = (sequence: readonly PgnMove[]): void => {
+        for (const move of sequence) {
+          if (positionKey(move.before) === wanted) {
+            reaches = true;
+            const counted = moves.get(move.uci);
+            moves.set(move.uci, {
+              uci: move.uci,
+              san: move.san,
+              lines: (counted?.lines ?? 0) + 1,
+              percent: 0,
+            });
+          }
+          for (const alternative of move.variations) walk(alternative);
+        }
+      };
+
+      walk(parsed.value.nodes);
+      if (reaches) lineCount += 1;
+    }
+  }
+
+  const list = [...moves.values()]
+    .map((move) => ({
+      ...move,
+      percent: lineCount > 0 ? Math.round((move.lines / lineCount) * 100) : 0,
+    }))
+    .sort((left, right) => right.lines - left.lines || left.san.localeCompare(right.san));
+
+  return { courseId, fen: start, lineCount, moves: list };
 }
 
 
