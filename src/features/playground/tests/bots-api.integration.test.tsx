@@ -22,7 +22,7 @@ describe('Боты: контракт каталога', () => {
       expect(bot.name).toBeTruthy();
       expect(bot.elo).toBeGreaterThan(0);
       expect(bot.fen).toContain(' ');
-      expect(['WHITE', 'BLACK']).toContain(bot.side);
+      expect(['WHITE', 'BLACK', 'ANY']).toContain(bot.side);
     }
   });
 

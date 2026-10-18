@@ -18,6 +18,8 @@ const BOT_0_ID = BOTS[0]!.id;
 const BOT_1_ID = BOTS[1]!.id;
 const BOT_8_ID = BOTS[8]!.id;
 
+const BOT_ANY_ID = BOTS[3]!.id;
+
 const START_FEN = BOTS[0]!.fen;
 
 
@@ -102,6 +104,49 @@ describe('Площадка: бой с боссом', () => {
     expect(screen.getByText(STR.playground.bossPlaysBlack)).toBeInTheDocument();
     expect(moveNames()).toHaveLength(0);
     expect(engine.analyzePosition).not.toHaveBeenCalled();
+  });
+
+  it('бот готов за любую сторону — сторону выбирает игрок', async () => {
+    
+    bossPlays();
+
+    
+    await renderApp(bossHref(BOT_ANY_ID), { as: 'lite' });
+
+    
+    expect(await screen.findByText(STR.playground.bossPlaysAny)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.playground.startCta })).not.toBeInTheDocument();
+    expect(moveNames()).toHaveLength(0);
+
+    
+    await userEvent.click(screen.getByRole('button', { name: STR.playground.playBlackCta }));
+
+    
+    await waitFor(() => expect(engine.analyzePosition).toHaveBeenCalled());
+    await waitFor(() => expect(moveNames()).toHaveLength(1), { timeout: 5000 });
+  });
+
+  it('часы боя: пресет бота на экране, время идёт у того, чей ход', async () => {
+    
+    bossPlays();
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+
+    
+    expect(await screen.findByText(`${STR.playground.clockControl}: 10+5`)).toBeInTheDocument();
+    const clocks = screen.getByRole('group', { name: STR.playground.clockAria });
+    expect(within(clocks).getByText(STR.playground.clockWhite)).toBeInTheDocument();
+    expect(within(clocks).getByText(STR.playground.clockBlack)).toBeInTheDocument();
+
+    
+    await startFight();
+
+    
+    expect(clocks).toHaveTextContent(`${STR.playground.clockWhite} · ${STR.playground.clockYou}`);
+
+    
+    await waitFor(() => expect(within(clocks).getByText(/^9:5\d$/)).toBeInTheDocument(), {
+      timeout: 5000,
+    });
   });
 
   it('бот играет свою сторону: если он белый, первый ход за ним', async () => {

@@ -67,6 +67,8 @@ export interface BossProfile {
   
   side: BotSide;
   
+  timeControl: string | null;
+  
   limit: EngineLimit;
   
   options?: Record<string, string | number>;
@@ -137,6 +139,7 @@ export function bossOfBot(bot: Bot, order = 0): BossProfile {
     description: bot.description ?? null,
     fen: bot.fen,
     side: bot.side,
+    timeControl: bot.timeControl ?? null,
     limit: step.limit,
     options,
     threads: step.threads,

@@ -9,6 +9,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     elo: 400,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     side: 'BLACK',
+    timeControl: '10+5',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000002',
@@ -17,6 +18,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     elo: 700,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     side: 'WHITE',
+    timeControl: '10+5',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000003',
@@ -25,6 +27,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     elo: 1000,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     side: 'BLACK',
+    timeControl: '5+5',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000004',
@@ -32,7 +35,8 @@ export const DEMO_BOTS: readonly Bot[] = [
     description: 'Любит открытые линии и считает их лучше тебя.',
     elo: 1320,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-    side: 'WHITE',
+    side: 'ANY',
+    timeControl: '5+5',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000005',
@@ -41,6 +45,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     elo: 1600,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     side: 'BLACK',
+    timeControl: '5+3',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000006',
@@ -49,6 +54,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     elo: 1900,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     side: 'WHITE',
+    timeControl: '5+3',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000007',
@@ -57,6 +63,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     elo: 2300,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     side: 'BLACK',
+    timeControl: '3+2',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000008',
@@ -65,6 +72,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     elo: 2700,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     side: 'WHITE',
+    timeControl: '3+2',
   },
   {
     id: 'b4000000-0000-4000-8000-000000000009',
@@ -73,6 +81,7 @@ export const DEMO_BOTS: readonly Bot[] = [
     elo: 3000,
     fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     side: 'BLACK',
+    timeControl: '3+2',
   },
 ];
 

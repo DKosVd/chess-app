@@ -10,7 +10,9 @@ export type FightReason =
   | 'repetition'
   | 'fifty'
   | 'material'
-  | 'resign';
+  | 'resign'
+  
+  | 'time';
 
 
 export interface FightOutcome {

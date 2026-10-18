@@ -26,3 +26,6 @@ export const MEGA_DEPTH = 22;
 
 
 export const FIGHT_MAX_PLIES = 512;
+
+
+export const FIGHT_CLOCK_TICK_MS = 250;

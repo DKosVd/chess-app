@@ -6,7 +6,7 @@ import { GameReviewLink } from '@/features/game-review/components/open-in-game-r
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { HistoryPanel } from '@/features/board/components/history-panel';
-import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
+import { orientationForSide, turnOf, type Side } from '@/features/board/utils/chess-utils';
 import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
@@ -15,6 +15,7 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, VERDICT_REGION_CLASS } from '@/ui/tone';
 import { BossPortrait } from './boss-portrait';
+import { FightClocks } from './fight-clocks';
 import { bossHref, PLAYGROUND_HREF } from '@/features/playground/constants';
 import { fightPgnOf } from '@/features/playground/utils/fight-record';
 import { eloLabel, nextBossIn, type BossProfile } from '@/features/playground/utils/boss-profile';
@@ -46,20 +47,44 @@ function BossHeader({ boss }: { boss: BossProfile }) {
 }
 
 
-function FightIntro({ boss, onStart }: { boss: BossProfile; onStart: () => void }) {
+function FightIntro({
+  boss,
+  needsSideChoice,
+  onStart,
+}: {
+  boss: BossProfile;
+  needsSideChoice: boolean;
+  onStart: (picked?: Side) => void;
+}) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <p className="text-[15px] font-semibold text-ink">{STR.playground.startTitle}</p>
         
         <p className="text-[13px] text-ink-2">
-          {boss.side === 'WHITE' ? STR.playground.bossPlaysWhite : STR.playground.bossPlaysBlack}
+          {needsSideChoice
+            ? STR.playground.bossPlaysAny
+            : boss.side === 'WHITE'
+              ? STR.playground.bossPlaysWhite
+              : STR.playground.bossPlaysBlack}
         </p>
       </div>
-      <Button type="button" className="self-start" onClick={onStart}>
-        <Play aria-hidden="true" />
-        {STR.playground.startCta}
-      </Button>
+      {needsSideChoice ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" onClick={() => onStart('w')}>
+            <Play aria-hidden="true" />
+            {STR.playground.playWhiteCta}
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => onStart('b')}>
+            {STR.playground.playBlackCta}
+          </Button>
+        </div>
+      ) : (
+        <Button type="button" className="self-start" onClick={() => onStart()}>
+          <Play aria-hidden="true" />
+          {STR.playground.startCta}
+        </Button>
+      )}
     </div>
   );
 }
@@ -115,6 +140,7 @@ function verdictText(outcome: FightOutcome): { headline: string; reason: string 
     fifty: STR.playground.reasonFifty,
     material: STR.playground.reasonMaterial,
     resign: null,
+    time: STR.playground.reasonTime,
   };
   if (outcome.kind === 'win') {
     
@@ -278,7 +304,20 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
 
   return (
     <BoardLayout
-      header={<BossHeader boss={fight.boss} />}
+      header={
+        <div className="flex flex-col gap-3">
+          <BossHeader boss={fight.boss} />
+          
+          {fight.clock.control ? (
+            <FightClocks
+              control={fight.clock.control}
+              left={fight.clock.left}
+              runningSide={fight.clock.runningSide}
+              playerSide={fight.side}
+            />
+          ) : null}
+        </div>
+      }
       back={<TaskBack exit={exit} />}
       
       turn={fight.phase === 'fight' ? turnOf(fight.fen) : null}
@@ -321,7 +360,13 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
               {STR.playground.viewingHint}
             </p>
           ) : null}
-          {fight.phase === 'choose' ? <FightIntro boss={fight.boss} onStart={fight.start} /> : null}
+          {fight.phase === 'choose' ? (
+            <FightIntro
+              boss={fight.boss}
+              needsSideChoice={fight.needsSideChoice}
+              onStart={fight.start}
+            />
+          ) : null}
           <BossStatus fight={fight} />
           <FightActions fight={fight} />
           <Verdict fight={fight} onRestart={fight.restart} />

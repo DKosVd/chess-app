@@ -4,7 +4,7 @@ import type { MediaRef } from '@/api/media';
 
 
 
-export type BotSide = 'WHITE' | 'BLACK';
+export type BotSide = 'WHITE' | 'BLACK' | 'ANY';
 
 
 export interface Bot {
@@ -18,6 +18,8 @@ export interface Bot {
   coverUrl?: string | null;
   
   cover?: MediaRef | null;
+  
+  timeControl?: string | null;
 }
 
 export const botsApi = {
