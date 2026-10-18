@@ -2,7 +2,6 @@ import { ArrowLeft, BookOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Loader } from '@/components/ui/loader';
 import { Tooltip } from '@/components/ui/tooltip';
 import type { CourseExplorerMove } from '@/api/catalog';
 import { HistoryPanel } from '@/features/board/components/history-panel';
@@ -113,9 +112,10 @@ function BookView({
     
     
     
+    
     return (
-      <div className="flex min-h-16 flex-1 items-center justify-center rounded-md bg-surface-2">
-        <Loader size="sm" label={STR.catalog.explorer.bookLoading} />
+      <div role="status" aria-busy="true" className="min-h-16 flex-1 rounded-md bg-surface-2">
+        <span className="sr-only">{STR.catalog.explorer.bookLoading}</span>
       </div>
     );
   }
