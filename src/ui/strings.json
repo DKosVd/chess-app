@@ -759,7 +759,6 @@
     "groupNone": "без группы",
     "labels": {
       "rating": "рейтинг",
-      "deviation": "отклонение",
       "group": "группа"
     },
     "ratedPositions": {
@@ -1296,12 +1295,6 @@
     "ratingLabel": "Твой рейтинг",
     "ratingPlaceholder": "Например, 1500",
     "noRating": "Не знаю / нет рейтинга",
-    "sourceLabel": "Откуда рейтинг",
-    "sourceOptions": {
-      "self": "Самооценка",
-      "chesscom": "chess.com",
-      "lichess": "Lichess"
-    },
     "budgetTitle": "Сколько готов(а) тренироваться в день",
     "budgetOptions": {
       "M20_30": "20–30 мин",
@@ -1310,27 +1303,10 @@
       "M60_90": "60–90 мин",
       "M90_PLUS": "90+ мин"
     },
-    "goalTitle": "Главная цель",
-    "goalPresets": {
-      "rating": "Поднять рейтинг",
-      "shape": "Вернуться в форму",
-      "tournament": "Подготовка к турниру",
-      "maintain": "Держать форму"
-    },
-    "goalCustom": "Свой вариант",
-    "goalCustomPlaceholder": "Опиши свою цель…",
-    "targetLabel": "Целевой рейтинг (необязательно)",
-    "nicksTitle": "Ники (необязательно)",
-    "chessComNickLabel": "chess.com",
-    "chessComNickPlaceholder": "Например, mashachess",
-    "lichessNickLabel": "Lichess",
-    "lichessNickPlaceholder": "Например, masha",
     "submit": "Собрать план",
     "errorRatingRequired": "Укажи рейтинг или отметь «не знаю».",
     "errorRatingRange": "Рейтинг — число от 400 до 3000.",
-    "errorSource": "Выбери источник рейтинга.",
     "errorBudget": "Выбери бюджет времени.",
-    "errorGoal": "Выбери цель или напиши свою.",
     "doneTitle": "Готово",
     "doneText": "Профиль сохранён. План соберём под тебя."
   },

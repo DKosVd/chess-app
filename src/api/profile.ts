@@ -307,9 +307,7 @@ export type PuzzleMixStrategy = 'WEAKEST' | 'ROUND_ROBIN';
 
 export interface ProfileResponse {
   tier: 'FREE' | 'LITE' | 'PRO';
-  trainingRating: number;
-  ratingDeviation: number;
-  ratingVolatility: number;
+  
   ratedPositionsCount: number;
   ratingGroupId: string | null;
   groupCode: string | null;

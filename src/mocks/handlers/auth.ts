@@ -183,9 +183,8 @@ export function buildProfileResponse(userId: string): ProfileResponse {
   const user = findById(userId) as MockUser;
   return {
     tier: effectiveMockTier(user.id, user.tier),
-    trainingRating: user.trainingRating,
-    ratingDeviation: 350,
-    ratingVolatility: 0.06,
+    
+    
     ratedPositionsCount: user.ratedPositionsCount,
     ratingGroupId: null,
     groupCode: null,

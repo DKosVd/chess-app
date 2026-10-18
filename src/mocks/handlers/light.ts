@@ -29,8 +29,10 @@ export const lightHandlers = [
   http.post('/api/v1/onboarding/free', async ({ request }) => {
     if (!userIdFromBearer(request)) return UNAUTHORIZED();
     const input = (await request.json().catch(() => ({}))) as Partial<FreeOnboardingInput>;
-    if (!input.timeBudget || !input.mainGoal?.trim()) {
-      return jsonError(HTTP_STATUS.BAD_REQUEST, 'timeBudget and mainGoal are required');
+    
+    
+    if (!input.timeBudget) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'timeBudget is required');
     }
     return new HttpResponse(null, { status: 204 });
   }),

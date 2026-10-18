@@ -14,7 +14,6 @@ async function completeOnboarding() {
   
   fireEvent.click(await screen.findByRole('checkbox', { name: STR.onboarding.noRating }));
   fireEvent.click(screen.getByRole('button', { name: STR.onboarding.budgetOptions.M30_45 }));
-  fireEvent.click(screen.getByRole('button', { name: STR.onboarding.goalPresets.rating }));
   fireEvent.click(screen.getByRole('button', { name: STR.onboarding.submit }));
 }
 

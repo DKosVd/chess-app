@@ -103,13 +103,11 @@ function SettingsCard() {
 
 function RatingCard({
   rating,
-  deviation,
   ratedPositions,
   group,
   isLoading,
 }: {
   rating: number | null;
-  deviation: number | null;
   ratedPositions: number | null;
   group: string | null;
   isLoading: boolean;
@@ -126,7 +124,6 @@ function RatingCard({
         ) : (
           <div className="flex flex-wrap gap-x-8 gap-y-4">
             <Figure value={rating ?? '—'} label={STR.profile.labels.rating} />
-            <Figure value={deviation ?? '—'} label={STR.profile.labels.deviation} />
             {ratedPositions !== null ? (
               <Figure
                 value={ratedPositions}
@@ -143,7 +140,7 @@ function RatingCard({
 
 
 function ProfileBody() {
-  const { name, email, rating, deviation, ratedPositions, group, isLoading } = useProfileScreen();
+  const { name, email, rating, ratedPositions, group, isLoading } = useProfileScreen();
   const { logout } = useAuth();
   const access = useAccess();
   
@@ -158,7 +155,6 @@ function ProfileBody() {
       </div>
       <RatingCard
         rating={rating}
-        deviation={deviation}
         ratedPositions={ratedPositions}
         group={group}
         isLoading={isLoading}

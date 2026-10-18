@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
@@ -45,7 +45,9 @@ describe('Профиль: страница', () => {
 
     
     
-    expect(metric(STR.profile.labels.rating)).toHaveTextContent('1500');
+    
+    
+    await waitFor(() => expect(metric(STR.profile.labels.rating)).toHaveTextContent('1500'));
     expect(metric(STR.profile.ratedPositions.many)).toHaveTextContent('12');
     expect(within(page()).getByText(STR.profile.groupNone)).toBeInTheDocument();
 

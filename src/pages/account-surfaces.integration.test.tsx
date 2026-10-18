@@ -13,7 +13,8 @@ describe('Главная и аккаунт: структура и действи
     
     
     const regions = await screen.findAllByRole('region');
-    expect(regions).toHaveLength(4);
+    
+    expect(regions).toHaveLength(2);
     for (const region of regions) {
       expect(region).toHaveAccessibleName();
     }

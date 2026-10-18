@@ -3,28 +3,16 @@ import { useLocation } from 'wouter';
 import { onboardingApi } from '@/api/onboarding';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ROOT_SERVER_ERROR } from '@/constants';
-import {
-  GOAL_CUSTOM,
-  RATING_MAX,
-  RATING_MIN,
-  type GoalPreset,
-  type RatingSource,
-  type TimeBudget,
-} from '@/features/onboarding/constants';
+import { RATING_MAX, RATING_MIN, type TimeBudget } from '@/features/onboarding/constants';
 import { markOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
+
 export interface OnboardingFormValues {
   noRating: boolean;
   reportedRating: string;
-  ratingSource: RatingSource | '';
   timeBudget: TimeBudget | '';
-  goalPreset: GoalPreset | typeof GOAL_CUSTOM | '';
-  goalText: string;
-  targetRating: string;
-  chessComNick: string;
-  lichessNick: string;
 }
 
 type RootServerError = { serverError?: { message?: string } };
@@ -52,26 +40,16 @@ export function useOnboardingForm() {
     defaultValues: {
       noRating: false,
       reportedRating: '',
-      ratingSource: '',
       timeBudget: '',
-      goalPreset: '',
-      goalText: '',
-      targetRating: '',
-      chessComNick: '',
-      lichessNick: '',
     },
   });
 
   
-  register('ratingSource');
   register('timeBudget');
-  register('goalPreset');
 
   
   const noRating = useWatch({ control, name: 'noRating', defaultValue: false });
-  const selectedSource = useWatch({ control, name: 'ratingSource', defaultValue: '' });
   const selectedBudget = useWatch({ control, name: 'timeBudget', defaultValue: '' });
-  const selectedGoal = useWatch({ control, name: 'goalPreset', defaultValue: '' });
 
   const serverError = (errors.root as RootServerError | undefined)?.serverError?.message;
 
@@ -79,21 +57,10 @@ export function useOnboardingForm() {
     const hasErrors = validate(values);
     if (hasErrors) return;
 
-    const ratingValue = values.noRating ? null : parseRating(values.reportedRating);
-    const mainGoal =
-      values.goalPreset === GOAL_CUSTOM
-        ? values.goalText.trim()
-        : STR.onboarding.goalPresets[values.goalPreset as GoalPreset];
-
     try {
       await onboardingApi.complete({
-        reportedRating: ratingValue,
-        ratingSource: values.noRating ? null : (values.ratingSource as RatingSource),
-        chessComNick: values.chessComNick.trim() || undefined,
-        lichessNick: values.lichessNick.trim() || undefined,
+        reportedRating: values.noRating ? null : parseRating(values.reportedRating),
         timeBudget: values.timeBudget as TimeBudget,
-        mainGoal,
-        targetRating: parseRating(values.targetRating),
       });
       if (user) {
         markOnboardingDone(user.id);
@@ -109,7 +76,7 @@ export function useOnboardingForm() {
 
   function validate(values: OnboardingFormValues): boolean {
     
-    clearErrors(['reportedRating', 'ratingSource', 'timeBudget', 'goalText']);
+    clearErrors(['reportedRating', 'timeBudget']);
     let hasError = false;
 
     if (!values.noRating) {
@@ -127,19 +94,10 @@ export function useOnboardingForm() {
         });
         hasError = true;
       }
-      if (!values.ratingSource) {
-        setError('ratingSource', { type: 'required', message: STR.onboarding.errorSource });
-        hasError = true;
-      }
     }
 
     if (!values.timeBudget) {
       setError('timeBudget', { type: 'required', message: STR.onboarding.errorBudget });
-      hasError = true;
-    }
-
-    if (!values.goalPreset || (values.goalPreset === GOAL_CUSTOM && !values.goalText.trim())) {
-      setError('goalText', { type: 'required', message: STR.onboarding.errorGoal });
       hasError = true;
     }
 
@@ -154,8 +112,6 @@ export function useOnboardingForm() {
     serverError,
     setValue,
     noRating,
-    selectedSource,
     selectedBudget,
-    selectedGoal,
   };
 }
