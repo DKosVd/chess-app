@@ -15,8 +15,24 @@ const COURSE_ID = '11111111-1111-4111-8111-111111111111';
 const PREMIUM_COURSE_ID = '44444444-4444-4444-8444-444444444444';
 
 
+function bookList(): HTMLElement {
+  return screen.getByRole('list', { name: STR.catalog.explorer.bookTitle });
+}
+
+
 function bookRow(san: string): HTMLElement {
-  return screen.getByRole('button', { name: new RegExp(`^${san}`) });
+  return within(bookList()).getByRole('button', { name: new RegExp(`^${san}`) });
+}
+
+
+async function findBookRow(san: string): Promise<HTMLElement> {
+  const list = await screen.findByRole('list', { name: STR.catalog.explorer.bookTitle });
+  return within(list).findByRole('button', { name: new RegExp(`^${san}`) });
+}
+
+
+function queryBookRow(san: string): HTMLElement | null {
+  return within(bookList()).queryByRole('button', { name: new RegExp(`^${san}`) });
 }
 
 describe('Вариации курса: книга и доска', () => {
@@ -34,7 +50,7 @@ describe('Вариации курса: книга и доска', () => {
       await screen.findByRole('heading', { level: 1, name: 'Тактика: вилки и связки' }),
     ).toBeInTheDocument();
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
-    expect(await screen.findByRole('button', { name: /^e4/ })).toBeInTheDocument();
+    expect(await findBookRow('e4')).toBeInTheDocument();
   });
 
   it('книга показывает ходы линий курса из стартовой позиции', async () => {
@@ -42,7 +58,7 @@ describe('Вариации курса: книга и доска', () => {
     await renderApp(courseExplorerHref(COURSE_ID));
 
     
-    const row = await screen.findByRole('button', { name: /^e4/ });
+    const row = await findBookRow('e4');
     expect(row).toHaveTextContent('2 линии');
     expect(within(row).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     
@@ -53,7 +69,7 @@ describe('Вариации курса: книга и доска', () => {
     
     const user = userEvent.setup();
     await renderApp(courseExplorerHref(COURSE_ID));
-    await screen.findByRole('button', { name: /^e4/ });
+    await findBookRow('e4');
 
     
     const toggle = screen.getByRole('button', { name: STR.catalog.explorer.bookToggle });
@@ -63,18 +79,18 @@ describe('Вариации курса: книга и доска', () => {
     
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.queryByRole('button', { name: /^e4/ })).toBeNull();
+    expect(screen.queryByRole('list', { name: STR.catalog.explorer.bookTitle })).toBeNull();
 
     
     await user.click(toggle);
-    expect(await screen.findByRole('button', { name: /^e4/ })).toBeInTheDocument();
+    expect(await findBookRow('e4')).toBeInTheDocument();
   });
 
   it('наведение на ход показывает стрелку, а уход её убирает', async () => {
     
     const user = userEvent.setup();
     await renderApp(courseExplorerHref(COURSE_ID));
-    const row = await screen.findByRole('button', { name: /^e4/ });
+    const row = await findBookRow('e4');
     expect(document.querySelector('[data-arrow]')).toBeNull();
 
     
@@ -91,28 +107,94 @@ describe('Вариации курса: книга и доска', () => {
     expect(document.querySelector('[data-arrow]')).toBeNull();
   });
 
-  it('сыгранный ход возвращается кнопкой «В начало»', async () => {
+  it('сыгранное хранится в панели ходов, и перемотка возвращает позицию', async () => {
     
     const user = userEvent.setup();
     await renderApp(courseExplorerHref(COURSE_ID));
-    await user.click(await screen.findByRole('button', { name: /^e4/ }));
+    await user.click(await findBookRow('e4'));
     await waitFor(() => expect(hasPiece('e4')).toBe(true));
 
     
-    await user.click(screen.getByRole('button', { name: STR.catalog.explorer.reset }));
+    const list = screen.getByRole('list', { name: STR.catalog.explorer.movesLabel });
+    expect(within(list).getByRole('button', { name: 'e4' })).toBeInTheDocument();
 
     
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.toStart }));
+
     
     await waitFor(() => expect(hasPiece('e2')).toBe(true));
     expect(hasPiece('e4')).toBe(false);
-    expect(screen.queryByRole('button', { name: STR.catalog.explorer.reset })).toBeNull();
+    expect(await screen.findByText(STR.catalog.explorer.viewingHint)).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.toEnd }));
+    await waitFor(() => expect(hasPiece('e4')).toBe(true));
+    expect(screen.queryByText(STR.catalog.explorer.viewingHint)).toBeNull();
+  });
+
+  it('отмотал назад — книга снова про ту позицию', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(courseExplorerHref(COURSE_ID));
+    await user.click(await findBookRow('e4'));
+    expect(await findBookRow('e5')).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
+
+    
+    await waitFor(() => expect(hasPiece('e2')).toBe(true));
+    expect(await findBookRow('e4')).toBeInTheDocument();
+    expect(queryBookRow('e5')).toBeNull();
+  });
+
+  it('ход из книги на просмотре начинает новую линию, а не продолжает старую', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(courseExplorerHref(COURSE_ID));
+    await user.click(await findBookRow('e4'));
+    await findBookRow('e5');
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
+    await waitFor(() => expect(hasPiece('e2')).toBe(true));
+
+    
+    await user.click(await findBookRow('e4'));
+
+    
+    await waitFor(() => expect(hasPiece('e4')).toBe(true));
+    const list = screen.getByRole('list', { name: STR.catalog.explorer.movesLabel });
+    expect(within(list).getAllByRole('button')).toHaveLength(1);
+    expect(screen.queryByText(STR.catalog.explorer.viewingHint)).toBeNull();
+  });
+
+  it('ход с доски на просмотре тоже начинает новую линию', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(courseExplorerHref(COURSE_ID));
+    await user.click(await findBookRow('e4'));
+    await waitFor(() => expect(hasPiece('e4')).toBe(true));
+    await user.click(screen.getByRole('button', { name: STR.gameHistory.toStart }));
+    await waitFor(() => expect(hasPiece('e2')).toBe(true));
+
+    
+    clickSquare('d2');
+    clickSquare('d4');
+
+    
+    await waitFor(() => expect(hasPiece('d4')).toBe(true));
+    expect(hasPiece('d2')).toBe(false);
+    expect(hasPiece('e4')).toBe(false);
+    expect(screen.queryByText(STR.catalog.explorer.viewingHint)).toBeNull();
+    const list = screen.getByRole('list', { name: STR.catalog.explorer.movesLabel });
+    expect(within(list).getAllByRole('button')).toHaveLength(1);
+    expect(within(list).getByRole('button', { name: 'd4' })).toBeInTheDocument();
   });
 
   it('ход из книги играется на доске, и книга пересчитывается', async () => {
     
     const user = userEvent.setup();
     await renderApp(courseExplorerHref(COURSE_ID));
-    await screen.findByRole('button', { name: /^e4/ });
+    await findBookRow('e4');
 
     
     await user.click(bookRow('e4'));
@@ -120,7 +202,7 @@ describe('Вариации курса: книга и доска', () => {
     
     await waitFor(() => expect(hasPiece('e4')).toBe(true));
     expect(hasPiece('e2')).toBe(false);
-    expect(await screen.findByRole('button', { name: /^e5/ })).toBeInTheDocument();
+    expect(await findBookRow('e5')).toBeInTheDocument();
   });
 
   it('позиция, которую курс не играет, честно пуста', async () => {

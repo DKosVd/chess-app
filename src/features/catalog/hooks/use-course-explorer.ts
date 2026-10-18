@@ -10,6 +10,8 @@ import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { courseExplorerQueryOptions } from '@/features/catalog/api/queries';
 import { arrowOfBookMove } from '@/features/catalog/utils/book-arrow';
+import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
+import type { MoveRecord } from '@/features/session/utils/position-solver';
 
 
 
@@ -17,6 +19,12 @@ export interface CourseExplorerView {
   
   fen: string;
   turn: 'w' | 'b';
+  
+  viewing: boolean;
+  
+  lastMove: ReturnType<typeof usePlayedHistory>['lastMove'];
+  
+  history: ReturnType<typeof usePlayedHistory>;
   flip: { flipped: boolean; flip: () => void };
   showNotation: boolean;
   look: ReturnType<typeof useBoardLook>;
@@ -39,16 +47,25 @@ export interface CourseExplorerView {
   
   clearHover: () => void;
   
-  played: string[];
-  
   playBookMove: (move: CourseExplorerMove) => void;
-  
-  reset: () => void;
-  hasMoves: boolean;
 }
 
 export function useCourseExplorer(courseId: string | undefined): CourseExplorerView {
   const game = useChessGame(DEFAULT_POSITION);
+  
+  const records = useMemo<MoveRecord[]>(
+    () =>
+      game.moveHistory.map((move) => ({
+        san: move.san,
+        color: move.color,
+        uci: `${move.from}${move.to}${move.promotion ?? ''}`,
+      })),
+    
+    [game.fen],
+  );
+  
+  
+  const history = usePlayedHistory(DEFAULT_POSITION, game.fen, records);
   const flip = useBoardFlip();
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -58,13 +75,30 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
   const [hoveredUci, setHoveredUci] = useState<string | null>(null);
 
   
+  const branchFromShown = useCallback(() => {
+    if (!history.viewing) return;
+    game.truncateTo(history.ply ?? 0);
+    history.toEnd();
+  }, [game, history]);
+
+  
+  
+  
+  
+  
+  
   
   const input = useBoardInput({
-    fen: game.fen,
-    onMove: (from, to, promotion) => game.play(`${from}${to}${promotion ?? ''}`) !== null,
+    fen: history.fen,
+    onMove: (from, to, promotion) => {
+      branchFromShown();
+      return game.play(`${from}${to}${promotion ?? ''}`) !== null;
+    },
   });
 
-  const query = useQuery(courseExplorerQueryOptions(courseId, game.fen));
+  
+  
+  const query = useQuery(courseExplorerQueryOptions(courseId, history.fen));
 
   
   const arrows = useMemo<BoardArrow[]>(() => {
@@ -77,15 +111,12 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
     (move: CourseExplorerMove) => {
       
       setHoveredUci(null);
+      branchFromShown();
       game.play(move.uci);
     },
-    [game],
+    [game, branchFromShown],
   );
 
-  const reset = useCallback(() => {
-    setHoveredUci(null);
-    game.setPosition(DEFAULT_POSITION);
-  }, [game]);
   const hoverMove = useCallback((move: CourseExplorerMove) => setHoveredUci(move.uci), []);
   const clearHover = useCallback(() => setHoveredUci(null), []);
   const toggleBook = useCallback(() => {
@@ -95,8 +126,11 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
   }, []);
 
   return {
-    fen: game.fen,
+    fen: history.fen,
     turn: game.turn,
+    viewing: history.viewing,
+    lastMove: history.lastMove,
+    history,
     flip,
     showNotation: prefs.showNotation,
     look,
@@ -113,9 +147,6 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
     arrows,
     hoverMove,
     clearHover,
-    played: game.sanHistory,
     playBookMove,
-    reset,
-    hasMoves: game.sanHistory.length > 0,
   };
 }

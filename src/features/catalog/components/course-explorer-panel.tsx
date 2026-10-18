@@ -4,7 +4,8 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Meter } from '@/components/ui/meter';
 import { Tooltip } from '@/components/ui/tooltip';
 import type { CourseExplorerMove } from '@/api/catalog';
-import { BoardActionsRow } from '@/features/board/components/board-actions';
+import { HistoryPanel } from '@/features/board/components/history-panel';
+import type { MoveListToken } from '@/lib/move-tree';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
@@ -132,11 +133,10 @@ export function CourseExplorerPanel({
   bookOpen,
   onToggleBook,
   book,
-  hasMoves,
+  history,
   onPlay,
   onHover,
   onHoverEnd,
-  onReset,
   courseHref,
 }: {
   bookOpen: boolean;
@@ -148,11 +148,21 @@ export function CourseExplorerPanel({
     refetch: () => void;
   };
   
-  hasMoves: boolean;
+  history: {
+    tokens: MoveListToken[];
+    currentId: string | null;
+    viewing: boolean;
+    canPrev: boolean;
+    canNext: boolean;
+    onJump: (nodeId: string) => void;
+    onStart: () => void;
+    onPrev: () => void;
+    onNext: () => void;
+    onEnd: () => void;
+  };
   onPlay: (move: CourseExplorerMove) => void;
   onHover: (move: CourseExplorerMove) => void;
   onHoverEnd: () => void;
-  onReset: () => void;
   courseHref: string;
 }) {
   return (
@@ -171,27 +181,37 @@ export function CourseExplorerPanel({
             onHoverEnd={onHoverEnd}
             onRetry={book.refetch}
           />
-          {hasMoves ? (
-            <button
-              type="button"
-              onClick={onReset}
-              className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
-            >
-              {STR.catalog.explorer.reset}
-            </button>
-          ) : null}
         </section>
       ) : null}
-      <div className="flex items-center gap-2">
-        <BoardActionsRow extra={<BookToggle open={bookOpen} onToggle={onToggleBook} />} />
-        <Link
-          href={courseHref}
-          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'ml-auto')}
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          {STR.catalog.explorer.backToCourse}
-        </Link>
-      </div>
+      <HistoryPanel
+        list={{
+          tokens: history.tokens,
+          currentId: history.currentId,
+          onJump: history.onJump,
+          title: STR.catalog.explorer.movesLabel,
+        }}
+        nav={{
+          canPrev: history.canPrev,
+          canNext: history.canNext,
+          onStart: history.onStart,
+          onPrev: history.onPrev,
+          onNext: history.onNext,
+          onEnd: history.onEnd,
+        }}
+        extra={<BookToggle open={bookOpen} onToggle={onToggleBook} />}
+      />
+      {history.viewing ? (
+        <p role="status" className="text-[13px] text-hint-text">
+          {STR.catalog.explorer.viewingHint}
+        </p>
+      ) : null}
+      <Link
+        href={courseHref}
+        className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        {STR.catalog.explorer.backToCourse}
+      </Link>
     </div>
   );
 }

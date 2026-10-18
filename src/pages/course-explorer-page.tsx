@@ -47,6 +47,7 @@ function CourseExplorerBoard({
       board={
         <InteractiveBoard
           fen={view.fen}
+          lastMove={view.lastMove}
           orientation={orientationForSide(view.turn, view.flip.flipped)}
           squareStyles={view.input.squareStyles}
           
@@ -65,11 +66,21 @@ function CourseExplorerBoard({
           bookOpen={view.bookOpen}
           onToggleBook={view.toggleBook}
           book={view.book}
-          hasMoves={view.hasMoves}
+          history={{
+            tokens: view.history.tokens,
+            currentId: view.history.currentId,
+            viewing: view.history.viewing,
+            canPrev: view.history.canPrev,
+            canNext: view.history.canNext,
+            onJump: view.history.jumpTo,
+            onStart: view.history.toStart,
+            onPrev: view.history.toPrev,
+            onNext: view.history.toNext,
+            onEnd: view.history.toEnd,
+          }}
           onPlay={view.playBookMove}
           onHover={view.hoverMove}
           onHoverEnd={view.clearHover}
-          onReset={view.reset}
           courseHref={courseHref(courseId)}
         />
       }
