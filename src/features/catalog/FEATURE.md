@@ -430,8 +430,8 @@
 | Курсы и страница курса | `GET /catalog/courses?page=&pageSize=&premium=&kind=&inProgress=` (`CourseCardPage`), `GET /catalog/courses/{id}` (главы — саммари) |
 | Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/utils/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn`; проход линии уходит на сервер репом (`POST .../variations/{variationId}/attempts`, `useLineReps`) — и со страницы главы, и из повторения курса. `POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт |
-| Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent`, `CourseCard.learnedCount`; читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
-| Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3, `quizTiming` `IMMEDIATE|AFTER_LEARN`, `quizDepthMoves` `3..20|null`), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseCard.learnedCount`, `CourseProgress.due` |
+| Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent` (**счётчик «выучено N из M» выводится из него** — `learnedLinesOf`, контракт 18.10.2026 убрал `CourseCard.learnedCount`); читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
+| Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3, `quizTiming` `IMMEDIATE|AFTER_LEARN`, `quizDepthMoves` `3..20|null`), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due`, `CourseChapterPage.learnedCount`, `CourseVariation.learned` |
 | Настройки повторения курса | Блок `course-review-settings.tsx` — в **боковой панели страницы курса** (`course-page.tsx`): три настройки (`requiredAttempts`, `quizTiming`, `quizDepthMoves`) на весь курс; в линиях и очереди их нет |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/utils/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
@@ -473,7 +473,7 @@
 | Настройка повторения — в боковой панели страницы курса: меняется, сохраняется и предлагает ровно диапазон 1..3 | integration | `course-progress.integration.test.tsx` |
 | Три настройки повторения в панели курса называются каждая своим именем (серия, момент, глубина) | integration | `course-chapters.integration.test.tsx` |
 | Правка одной настройки не стирает остальные: в теле `PUT` все три поля, «вся линия» — это `null` | integration | `course-chapters.integration.test.tsx` |
-| Счётчик выученных линий на карточке курса (`learnedCount / variationCount`) с подписью; сервер не прислал — счётчика нет | integration | `course-learned.integration.test.tsx` |
+| Счётчик выученных линий на карточке курса (`N / variationCount`, `N` — из `progressPercent`) с подписью; на нуле не показываем | integration + unit | `course-learned.integration.test.tsx`, `constants.test.ts` |
 | Карточка главы говорит, сколько её линий выучено («Выучено 1 из 8») и показывает шкалу; без `learnedCount` — только число линий и никакой шкалы | integration + unit | `course-chapters.integration.test.tsx`, `constants.test.ts` |
 | Настройки стоят одной строкой с карточками глав (ниже шапки), на узком экране — после них | integration | `course-chapters.integration.test.tsx` |
 | Карточки курса и глав горизонтальные: обложка кадром 4:3 слева, две в ряд | integration | `catalog-card-alignment.integration.test.tsx`, `course-chapters.integration.test.tsx` |

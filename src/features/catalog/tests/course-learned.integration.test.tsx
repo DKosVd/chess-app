@@ -70,10 +70,11 @@ describe('Каталог: состояние завершения курса', (
 
   it('сколько линий выучено — числом рядом со статусом курса', async () => {
     
+    
     server.use(
       http.get('/api/v1/catalog/courses', () =>
         HttpResponse.json({
-          items: [{ ...LEARNING_COURSE, progressPercent: 50, learnedCount: 3 }],
+          items: [{ ...LEARNING_COURSE, progressPercent: 50, variationCount: 4 }],
           page: 1,
           pageSize: 12,
           total: 1,
@@ -89,7 +90,7 @@ describe('Каталог: состояние завершения курса', (
     
     
     const card = courseCard();
-    expect(within(card).getByText('3 / 4')).toBeInTheDocument();
+    expect(within(card).getByText('2 / 4')).toBeInTheDocument();
     expect(within(card).getByText(new RegExp(STR.catalog.card.learnedLines))).toBeInTheDocument();
     
     expect(within(card).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
@@ -148,6 +149,7 @@ describe('Каталог: состояние завершения курса', (
     expect(within(card).queryByText(STR.catalog.card.learned)).toBeNull();
     expect(within(card).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
     
-    expect(within(card).queryByText(new RegExp(STR.catalog.card.learnedLines))).toBeNull();
+    expect(within(card).getByText('2 / 4')).toBeInTheDocument();
+    expect(within(card).getByText(new RegExp(STR.catalog.card.learnedLines))).toBeInTheDocument();
   });
 });

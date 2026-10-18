@@ -72,6 +72,19 @@ export function chapterOfCourse(
 }
 
 
+export function learnedLinesOf(course: {
+  progressPercent?: number | null;
+  variationCount?: number | null;
+}): number | null {
+  const percent = course.progressPercent;
+  const total = course.variationCount;
+  if (typeof percent !== 'number' || !Number.isFinite(percent)) return null;
+  if (typeof total !== 'number' || !Number.isFinite(total) || total <= 0) return null;
+  const learned = Math.round((Math.min(100, Math.max(0, percent)) / 100) * total);
+  return Math.min(total, learned);
+}
+
+
 export function chapterProgressLabel(chapter: CourseChapter): string {
   const total = chapter.variationCount ?? chapter.variations.length;
   if (chapter.learnedCount == null) {

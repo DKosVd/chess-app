@@ -24,6 +24,7 @@ import {
   COURSE_CARD_TITLE_BOX,
   gameHref,
   ideaHref,
+  learnedLinesOf,
   type CatalogTabId,
 } from '@/features/catalog/constants';
 import { CourseFilterBar } from '@/features/catalog/components/course-filter-bar';
@@ -81,6 +82,8 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
   
   const percent = Math.min(100, Math.max(0, Math.floor(course.progressPercent)));
   const learned = courseIsLearned(percent);
+  
+  const learnedLines = learnedLinesOf({ ...course, progressPercent: percent });
 
   return (
     <Card className="flex h-full flex-row overflow-hidden">
@@ -130,10 +133,10 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
                   STR.catalog.card.trained
                 )}
               </span>
-              {course.learnedCount == null ? null : (
+              {learnedLines == null || learnedLines === 0 ? null : (
                 <span className="figure shrink-0 text-ink-3">
                   <span className="sr-only">{STR.catalog.card.learnedLines}: </span>
-                  {course.learnedCount} / {course.variationCount}
+                  {learnedLines} / {course.variationCount}
                 </span>
               )}
             </span>

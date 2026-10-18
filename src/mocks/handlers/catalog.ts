@@ -166,6 +166,7 @@ export const catalogHandlers = [
           String(params.chapterId),
           pageParam(query.get('page'), 1),
           pageParam(query.get('pageSize'), 20),
+          userId,
         ),
       );
     } catch (err) {

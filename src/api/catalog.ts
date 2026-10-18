@@ -17,6 +17,8 @@ export interface CourseVariation {
   video?: MediaRef | null;
   
   order?: number | null;
+  
+  learned?: boolean | null;
 }
 
 
@@ -50,6 +52,8 @@ export interface CourseChapterPage {
   
   cover?: MediaRef | null;
   variationCount?: number;
+  
+  learnedCount?: number;
   items: CourseVariation[];
   page: number;
   pageSize: number;
@@ -80,8 +84,6 @@ export interface CourseCard {
   status: string;
   
   dueCount?: number;
-  
-  learnedCount?: number;
   
   videoId?: string | null;
   

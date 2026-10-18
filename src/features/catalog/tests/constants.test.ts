@@ -17,6 +17,7 @@ import {
   gameHref,
   ideaHref,
   isCatalogId,
+  learnedLinesOf,
   DEMO_GAP_MS,
   HINT_SHOW_MS,
   LINE_STEP_MS,
@@ -166,6 +167,28 @@ describe('Каталог: подпись карточки главы', () => {
     
     expect(chapterLearnedPercent({ ...chapter, variationCount: 8 })).toBeNull();
     expect(chapterLearnedPercent({ ...chapter, variationCount: 0, learnedCount: 0 })).toBeNull();
+  });
+});
+
+describe('Каталог: сколько линий курса выучено', () => {
+  it('считаем из процента: доля выученных линий и есть `progressPercent`', () => {
+    
+    expect(learnedLinesOf({ progressPercent: 50, variationCount: 4 })).toBe(2);
+    expect(learnedLinesOf({ progressPercent: 100, variationCount: 5 })).toBe(5);
+    expect(learnedLinesOf({ progressPercent: 99, variationCount: 5 })).toBe(5);
+    expect(learnedLinesOf({ progressPercent: 1, variationCount: 8 })).toBe(0);
+  });
+
+  it('без процента или без линий числа нет — не выдумываем «0 из 4»', () => {
+    expect(learnedLinesOf({ variationCount: 4 })).toBeNull();
+    expect(learnedLinesOf({ progressPercent: 50 })).toBeNull();
+    expect(learnedLinesOf({ progressPercent: 50, variationCount: 0 })).toBeNull();
+    expect(learnedLinesOf({ progressPercent: Number.NaN, variationCount: 4 })).toBeNull();
+  });
+
+  it('не выходим за границы курса: округление и мусорный процент', () => {
+    expect(learnedLinesOf({ progressPercent: 120, variationCount: 4 })).toBe(4);
+    expect(learnedLinesOf({ progressPercent: -20, variationCount: 4 })).toBe(0);
   });
 });
 

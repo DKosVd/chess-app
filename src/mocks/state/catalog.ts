@@ -3,6 +3,7 @@ import type {
   CourseChapterPage,
   CourseFilters,
   CoursePage,
+  CourseVariation,
   Idea,
   MasterGame,
   MasterGameSummary,
@@ -12,7 +13,7 @@ import { HTTP_STATUS } from '@/constants';
 import { CATALOG_COURSE_CARDS, COURSE_PAGES } from '@/mocks/data/catalog';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
-import { courseProgressOf, dueCountOf, learnedCountOf } from './course-review';
+import { courseProgressOf, dueCountOf, learnedCountOf, variationProgressOf } from './course-review';
 
 
 
@@ -33,7 +34,6 @@ export function listCourseCards(
       dueCount: dueCountOf(card.id, userId),
       
       
-      learnedCount: courseProgressOf(card.id, userId).learned,
     }))
     .filter((card) => {
       if (filters.premium !== undefined && card.premium !== filters.premium) return false;
@@ -87,6 +87,7 @@ export function courseChapterPageOr404(
   chapterId: string,
   page = 1,
   pageSize = 20,
+  userId?: string,
 ): CourseChapterPage {
   const course = pagesById.get(courseId);
   const chapter = course?.chapters.find((item) => item.id === chapterId);
@@ -106,11 +107,22 @@ export function courseChapterPageOr404(
     video: chapter.video ?? null,
     coverUrl: chapter.coverUrl ?? null,
     variationCount: chapter.variations.length,
-    items: chapter.variations.slice(start, start + safeSize),
+    
+    
+    learnedCount: learnedCountOf(chapter.variations, userId),
+    items: chapter.variations
+      .slice(start, start + safeSize)
+      .map((variation) => withLearnedFlag(variation, userId)),
     page: safePage,
     pageSize: safeSize,
     total: chapter.variations.length,
   };
+}
+
+
+function withLearnedFlag(variation: CourseVariation, userId?: string): CourseVariation {
+  const status = variationProgressOf(variation.id, userId)?.status;
+  return { ...variation, learned: status ? status !== 'LEARNING' : null };
 }
 
 
