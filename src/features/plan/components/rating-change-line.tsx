@@ -8,11 +8,7 @@ import { STR } from '@/ui/strings';
 export function RatingChangeLine({ change }: { change: RatingChange }) {
   const delta = change.ratingAfter - change.ratingBefore;
   return (
-    <p
-      
-      role="status"
-      className="flex flex-wrap items-baseline gap-x-2 text-[13px] text-ink-2"
-    >
+    <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] text-ink-2">
       <span>{STR.daily.ratingChangeLabel}</span>
       <span>{progressCategoryName(change.category)}:</span>
       

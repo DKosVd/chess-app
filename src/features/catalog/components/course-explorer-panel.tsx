@@ -38,6 +38,8 @@ function BookMoveRow({
       <button
         type="button"
         onClick={() => onPlay(move)}
+        
+        aria-label={`${move.san}: ${move.lines} ${pluralForm(move.lines, STR.catalog.explorer.linesForms)}, ${STR.catalog.explorer.lineShare} ${move.percent}%`}
         className="flex w-full flex-col gap-1.5 rounded-md border border-border bg-surface-2 px-3 py-2 text-left transition-colors hover:border-border-strong hover:bg-surface-3"
       >
         <span className="flex items-baseline justify-between gap-2">

@@ -1,9 +1,16 @@
 import { useRoute } from 'wouter';
+import { LoadingArea } from '@/components/ui/loader';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { orientationForSide } from '@/features/board/utils/chess-utils';
+import {
+  CourseLoadError,
+  CourseNotFound,
+  CoursePremiumGate,
+} from '@/features/catalog/components/course-gates';
 import { CourseExplorerPanel } from '@/features/catalog/components/course-explorer-panel';
 import { courseHref } from '@/features/catalog/constants';
+import { useCourse } from '@/features/catalog/hooks/use-course';
 import { useCourseExplorer } from '@/features/catalog/hooks/use-course-explorer';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -11,11 +18,11 @@ import { STR } from '@/ui/strings';
 
 
 
-function CourseExplorerHeader() {
+function CourseExplorerHeader({ courseTitle }: { courseTitle: string | null }) {
   return (
     <div className="flex flex-col gap-1">
       <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-        {STR.catalog.explorer.title}
+        {courseTitle ?? STR.catalog.explorer.title}
       </h1>
       <p className="text-[13px] text-ink-2">{STR.catalog.explorer.lead}</p>
     </div>
@@ -23,12 +30,18 @@ function CourseExplorerHeader() {
 }
 
 
-function CourseExplorerBody({ courseId }: { courseId: string }) {
+function CourseExplorerBoard({
+  courseId,
+  courseTitle,
+}: {
+  courseId: string;
+  courseTitle: string | null;
+}) {
   const view = useCourseExplorer(courseId);
 
   return (
     <BoardLayout
-      header={<CourseExplorerHeader />}
+      header={<CourseExplorerHeader courseTitle={courseTitle} />}
       turn={view.turn}
       flip={view.flip}
       board={
@@ -61,6 +74,18 @@ function CourseExplorerBody({ courseId }: { courseId: string }) {
 }
 
 
+function CourseExplorerBody({ courseId }: { courseId: string }) {
+  const course = useCourse(courseId);
+
+  if (course.isLoading) return <LoadingArea size="lg" className="min-h-[50dvh]" />;
+  if (course.notFound) return <CourseNotFound />;
+  if (course.gated) return <CoursePremiumGate />;
+  if (course.isError) return <CourseLoadError onRetry={course.refetch} />;
+
+  return <CourseExplorerBoard courseId={courseId} courseTitle={course.course?.title ?? null} />;
+}
+
+
 export function CourseExplorerPage() {
   const [match, params] = useRoute(ROUTES.courseExplorer);
   const courseId = match ? params?.id : undefined;
@@ -70,7 +95,7 @@ export function CourseExplorerPage() {
   if (!courseId) {
     return (
       <div className="flex flex-col gap-4">
-        <CourseExplorerHeader />
+        <CourseExplorerHeader courseTitle={null} />
         <a href={ROUTES.catalog} className="text-sm text-accent-text">
           {STR.catalog.backToCatalog}
         </a>

@@ -338,12 +338,14 @@ describe('Тема дня: прогон нерешённых', () => {
     await screen.findByText(STR.session.solvedText);
 
     
-    const line = (await screen.findAllByRole('status')).find((node) =>
-      node.textContent?.includes(DAILY.ratingChangeLabel),
-    );
-    expect(line).toBeDefined();
+    
+    const label = await screen.findByText(new RegExp(DAILY.ratingChangeLabel));
+    const line = label.closest('p');
     expect(line).toHaveTextContent(STR.session.categoryLabels.TACTICS);
     expect(line).toHaveTextContent('+8');
+    
+    const verdict = screen.getByText(STR.session.solvedText);
+    expect(verdict.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('показанное решение — тот же разбор задачи: весь PGN списком и перемотка', async () => {

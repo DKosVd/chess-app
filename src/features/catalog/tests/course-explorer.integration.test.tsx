@@ -5,11 +5,14 @@ import { courseExplorerHref } from '@/features/catalog/constants';
 import { ROUTES } from '@/routes';
 import { clickSquare, hasPiece } from '@/test/board';
 import { renderApp } from '@/test/render-app';
+import { watchRequests } from '@/test/requests';
 import { STR } from '@/ui/strings';
 
 
 
 const COURSE_ID = '11111111-1111-4111-8111-111111111111';
+
+const PREMIUM_COURSE_ID = '44444444-4444-4444-8444-444444444444';
 
 
 function bookRow(san: string): HTMLElement {
@@ -25,7 +28,11 @@ describe('Вариации курса: книга и доска', () => {
 
     
     expect(window.location.pathname).toBe(courseExplorerHref(COURSE_ID));
-    expect(await screen.findByText(STR.catalog.explorer.title)).toBeInTheDocument();
+    
+    
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Тактика: вилки и связки' }),
+    ).toBeInTheDocument();
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
     expect(await screen.findByRole('button', { name: /^e4/ })).toBeInTheDocument();
   });
@@ -88,5 +95,45 @@ describe('Вариации курса: книга и доска', () => {
     
     await waitFor(() => expect(hasPiece('e2')).toBe(true));
     expect(hasPiece('e4')).toBe(false);
+  });
+});
+
+describe('Вариации курса: доступ и адрес', () => {
+  it('курса нет — говорим это словами, а не «проверь связь»', async () => {
+    
+    const requests = watchRequests(['/catalog/courses/']);
+
+    
+    await renderApp(courseExplorerHref('9f0d3b6e-0000-4000-8000-000000000000'));
+
+    
+    expect(
+      await screen.findByRole('heading', { name: STR.course.notFoundTitle }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    
+    expect(screen.getAllByRole('link', { name: STR.catalog.backToCatalog }).length).toBeGreaterThan(
+      0,
+    );
+    
+    expect(requests.seen.some((path) => path.endsWith('/explorer'))).toBe(false);
+    requests.stop();
+  });
+
+  it('премиум-курс на FREE — плашка и ни одного запроса книги', async () => {
+    
+    const requests = watchRequests([`/catalog/courses/${PREMIUM_COURSE_ID}`]);
+
+    
+    await renderApp(courseExplorerHref(PREMIUM_COURSE_ID), { as: 'free' });
+
+    
+    expect(
+      await screen.findByRole('heading', { name: STR.course.premiumGateTitle }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.course.premiumGateCta })).toBeInTheDocument();
+    
+    expect(requests.seen.some((path) => path.includes('/explorer'))).toBe(false);
+    requests.stop();
   });
 });

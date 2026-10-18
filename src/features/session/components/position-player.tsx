@@ -113,6 +113,7 @@ export function PositionBoardBody({
   revealSkip,
   onRevealSolved,
   panelExtra,
+  afterVerdict,
   mediaRefresh,
   moves = 'list',
   wholeLineWhenSolved = false,
@@ -147,6 +148,8 @@ export function PositionBoardBody({
   onRevealSolved?: (attempt: SolvedAttempt) => void;
   
   panelExtra?: ReactNode;
+  
+  afterVerdict?: ReactNode;
   
   mediaRefresh?: () => void;
   
@@ -184,6 +187,7 @@ export function PositionBoardBody({
       revealSkip={revealSkip}
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
+      afterVerdict={afterVerdict}
       
       video={
         video ? (
@@ -229,6 +233,7 @@ export function SolutionBoardBody({
   verdictInPanel = false,
   onRevealSolved,
   panelExtra,
+  afterVerdict,
   video,
   moves = 'list',
   wholeLineWhenSolved = false,
@@ -279,6 +284,8 @@ export function SolutionBoardBody({
   onRevealSolved?: (attempt: SolvedAttempt) => void;
   
   panelExtra?: ReactNode;
+  
+  afterVerdict?: ReactNode;
   
   video?: ReactNode;
 }) {
@@ -386,6 +393,8 @@ export function SolutionBoardBody({
   const verdict = revealed ? null : solved ? (
     verdictInPanel ? null : (
       <p
+        
+        role="status"
         className={cn(
           'rounded-md border px-3 py-2 text-sm font-medium',
           VERDICT_REGION_CLASS.success,
@@ -426,7 +435,16 @@ export function SolutionBoardBody({
       
       
       turn={pending || revealed ? null : turnOf(history.fen)}
-      verdict={verdict}
+      verdict={
+        afterVerdict ? (
+          <div className="flex flex-col gap-2">
+            {verdict}
+            {afterVerdict}
+          </div>
+        ) : (
+          verdict
+        )
+      }
       flip={flip}
       board={
         <InteractiveBoard

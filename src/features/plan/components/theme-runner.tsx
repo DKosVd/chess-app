@@ -76,15 +76,14 @@ export function ThemeRunner({
         onRetry,
       }}
       
+      afterVerdict={change ? <RatingChangeLine change={change} /> : null}
+      
       header={
         <div className="flex flex-col gap-3">
           
           <h1 className="text-[13px] font-medium text-ink-2">{topic}</h1>
 
           <PositionHeader position={position} index={index} total={total} />
-
-          
-          {change ? <RatingChangeLine change={change} /> : null}
         </div>
       }
     />
