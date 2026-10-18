@@ -161,6 +161,8 @@ function DrillRunnerBody({
         item={items[0]}
         header={boardHeader}
         exit={exit}
+        
+        filter={filter}
         onNext={() => {
           nextRound();
           void query.refetch();

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import type { DrillItem } from '@/api/drills';
+import type { DrillColor, DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
@@ -31,6 +31,7 @@ function DrillGuessBody({
   exit,
   header,
   source = 'pool',
+  filter,
 }: {
   item: DrillItem;
   onNext: () => void;
@@ -40,6 +41,8 @@ function DrillGuessBody({
   header?: ReactNode;
   
   source?: 'pool' | 'custom';
+  
+  filter?: { player?: string | null; color?: DrillColor | null };
 }) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -55,7 +58,7 @@ function DrillGuessBody({
     [attempt, custom, item.id],
   );
 
-  const run = useGuessRun(item, handleFinish);
+  const run = useGuessRun(item, handleFinish, filter);
   
   const flip = useBoardFlip();
   
@@ -258,6 +261,7 @@ export function DrillGuess({
   exit,
   header,
   source,
+  filter,
 }: {
   item: DrillItem;
   onNext: () => void;
@@ -265,6 +269,17 @@ export function DrillGuess({
   header?: ReactNode;
   
   source?: 'pool' | 'custom';
+  
+  filter?: { player?: string | null; color?: DrillColor | null };
 }) {
-  return <DrillGuessBody item={item} onNext={onNext} exit={exit} header={header} source={source} />;
+  return (
+    <DrillGuessBody
+      item={item}
+      onNext={onNext}
+      exit={exit}
+      header={header}
+      source={source}
+      filter={filter}
+    />
+  );
 }

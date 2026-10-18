@@ -129,6 +129,18 @@ const OTHER_WHITE_MOVES: SquareMove[] = [
 ];
 
 describe('Дриллы: GUESS — ходы мастера', () => {
+  it('доска стоит стороной игрока из фильтра: угадываем Капабланку — он снизу', async () => {
+    
+    
+    await renderApp(drillRunHref('GUESS', 'single', { player: 'Капабланка, Хосе Рауль' }));
+    await guessReady();
+
+    
+    const first = document.querySelector('[data-square]');
+    expect(first?.getAttribute('data-square')).toBe('h1');
+    expect(pieceOn('a8')).toBe(true);
+  });
+
   it('партия-источник стоит слева от доски своей ячейкой, а панель держит действия', async () => {
     
     await renderApp(drillRunHref('GUESS', 'single'));

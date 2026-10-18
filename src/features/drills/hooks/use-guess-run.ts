@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { DrillItem } from '@/api/drills';
+import type { DrillColor, DrillItem } from '@/api/drills';
 import { play } from '@/features/board/utils/chess-utils';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
@@ -35,6 +35,7 @@ import {
   type GuessRatingEstimate,
 } from '@/features/drills/utils/guess-rating';
 import { GUESS_ANALYZE_BUDGET_MS, GUESS_BEAT_MS } from '@/features/drills/constants';
+import { guessSide } from '@/features/drills/utils/guess-side';
 
 
 function beat(): Promise<void> {
@@ -94,6 +95,8 @@ function normalizeStartPly(value: number | null | undefined): number {
 export function useGuessRun(
   item: DrillItem,
   onFinish: (counters: GuessCounters) => void,
+  
+  filter: { player?: string | null; color?: DrillColor | null } = {},
 ): GuessRun {
   const plies = useMemo(() => buildGuessLine(item.pgn ?? ''), [item.pgn]);
   const startPly = normalizeStartPly(item.startPly);
@@ -107,10 +110,11 @@ export function useGuessRun(
   const userPlies = useMemo(() => userPlyIndexes(plies, startPly), [plies, startPly]);
   const totalMoves = userPlies.length;
   
-  const playerColor: 'w' | 'b' = useMemo(() => {
-    if (item.colorToMove === 'w' || item.colorToMove === 'b') return item.colorToMove;
-    return startPly % 2 === 0 ? 'w' : 'b';
-  }, [item.colorToMove, startPly]);
+  const playerColor: 'w' | 'b' = useMemo(
+    () => guessSide(item, filter),
+    
+    [item, filter.player, filter.color],
+  );
 
   const game = useChessGame(startFenOf(plies, startPly));
   const [moveIndex, setMoveIndex] = useState(0);
