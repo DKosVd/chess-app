@@ -65,7 +65,8 @@ function BookMoveRow({
           
           
           
-          'w-full py-1.5 text-left transition-colors hover:bg-surface-3',
+          
+          'w-full bg-surface-2 py-1.5 text-left transition-colors hover:bg-surface-3',
         )}
       >
         <span className="machine truncate text-[15px] font-medium text-ink">{move.san}</span>
@@ -111,16 +112,10 @@ function BookView({
     
     
     
+    
     return (
-      <div className="flex flex-col gap-1.5">
-        {[0, 1, 2].map((row) => (
-          <div key={row} aria-hidden className={cn(BOOK_GRID, 'py-1.5')}>
-            <span className="h-3.5 w-12 rounded-sm bg-surface-3 motion-safe:animate-pulse" />
-            <span className="h-3.5 w-6 justify-self-end rounded-sm bg-surface-3 motion-safe:animate-pulse" />
-            <span className="h-3.5 w-8 justify-self-end rounded-sm bg-surface-3 motion-safe:animate-pulse" />
-          </div>
-        ))}
-        <Loader size="sm" label={STR.catalog.explorer.bookLoading} className="self-center" />
+      <div className="flex min-h-16 flex-1 items-center justify-center rounded-md bg-surface-2">
+        <Loader size="sm" label={STR.catalog.explorer.bookLoading} />
       </div>
     );
   }
