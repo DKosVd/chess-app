@@ -10,7 +10,12 @@ import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
 import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
-import { courseLine, type CourseLine, type CoursePly } from '@/features/catalog/utils/course-line';
+import {
+  courseLine,
+  lineText,
+  type CourseLine,
+  type CoursePly,
+} from '@/features/catalog/utils/course-line';
 import { courseHref, courseLineHref } from '@/features/catalog/constants';
 
 
@@ -200,6 +205,15 @@ async function startTrainer() {
   await screen.findByRole('heading', { name: FIXTURE.variation.title });
 }
 
+
+function mockQuizTiming(timing: 'IMMEDIATE' | 'AFTER_LEARN') {
+  server.use(
+    http.get(`/api/v1/catalog/courses/${FIXTURE.page.id}/settings`, () =>
+      HttpResponse.json({ requiredAttempts: 2, quizTiming: timing, quizDepthMoves: null }),
+    ),
+  );
+}
+
 describe('Каталог: MoveTrainer спрашивает своё и доигрывает чужое', () => {
   it('спрашивает ключевой ход, а чужой ход показывает сам', async () => {
     
@@ -327,6 +341,32 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
     expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
+  });
+
+  it('знакомство: линия целиком видна сбоку, а ходы всё равно повторяют', async () => {
+    
+    mockQuizTiming('AFTER_LEARN');
+    mockLineProgress(0);
+    await startTrainer();
+
+    
+    expect(await screen.findByText(STR.trainer.lineTitle)).toBeInTheDocument();
+    expect(screen.getByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeInTheDocument();
+    expect(screen.getByText(STR.trainer.firstPassNote)).toBeInTheDocument();
+  });
+
+  it('«сразу»: на первом проходе ходов не показываем и подсказки нет', async () => {
+    
+    mockQuizTiming('IMMEDIATE');
+    mockLineProgress(0);
+    await startTrainer();
+
+    
+    
+    expect(screen.queryByText(STR.trainer.lineTitle)).toBeNull();
+    expect(screen.queryByText(STR.trainer.firstPassNote)).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
+    await expectEmptyMoveList();
   });
 
   it('после линии перечитывает прогресс, а не всю страницу курса', async () => {

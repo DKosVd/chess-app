@@ -80,7 +80,10 @@ function CourseChapterBody() {
         
         series={view.series}
         
+        
+        
         firstPass={view.firstPass}
+        showLine={view.showLine}
         
         note={repNote(view)}
       />

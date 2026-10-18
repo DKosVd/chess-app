@@ -14,6 +14,7 @@ import { PositionNotice } from '@/features/session/components/position-player';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
+import { lineText } from '@/features/catalog/utils/course-line';
 import { useCourseLine } from '@/features/catalog/hooks/use-course-line';
 import { useLineView } from '@/features/catalog/hooks/use-line-view';
 import { splitLineTitle } from '@/features/catalog/utils/line-title';
@@ -95,6 +96,7 @@ function MoveTrainerBody({
   series,
   note,
   firstPass = false,
+  showLine = false,
 }: {
   variation: CourseVariation;
   
@@ -112,6 +114,8 @@ function MoveTrainerBody({
   note?: ReactNode;
   
   firstPass?: boolean;
+  
+  showLine?: boolean;
 }) {
   const trainer = useMoveTrainer(line, onComplete, { firstPass });
   
@@ -130,6 +134,8 @@ function MoveTrainerBody({
   const result = trainer.result ?? NO_MISTAKES;
   
   const video = videoSourceOf(variation);
+  
+  const lineTextNote = firstPass && showLine ? lineText(variation.pgn ?? '') : null;
 
   return (
     <BoardLayout
@@ -167,6 +173,14 @@ function MoveTrainerBody({
           
           {video ? (
             <VideoBlock source={video} title={STR.video.titles.line} onRefresh={onRefresh} />
+          ) : null}
+
+          
+          {lineTextNote ? (
+            <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
+              <p className="text-sm font-medium text-ink">{STR.trainer.lineTitle}</p>
+              <p className="font-mono text-[13px] break-words text-ink-2">{lineTextNote}</p>
+            </div>
           ) : null}
 
           
@@ -287,6 +301,7 @@ export function MoveTrainer({
   series,
   note,
   firstPass,
+  showLine,
 }: {
   variation: CourseVariation;
   
@@ -304,6 +319,8 @@ export function MoveTrainer({
   note?: ReactNode;
   
   firstPass?: boolean;
+  
+  showLine?: boolean;
 }) {
   const line = useCourseLine(variation, courseColor);
 
@@ -318,6 +335,7 @@ export function MoveTrainer({
       series={series}
       note={note}
       firstPass={firstPass}
+      showLine={showLine}
     />
   ) : (
     

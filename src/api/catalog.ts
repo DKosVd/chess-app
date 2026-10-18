@@ -183,7 +183,13 @@ export const MIN_QUIZ_DEPTH_MOVES = 3;
 export const MAX_QUIZ_DEPTH_MOVES = 20;
 
 
-export const QUIZ_DEPTH_CHOICES = [null, 5, 10, 20] as const;
+export const QUIZ_DEPTH_CHOICES: readonly (number | null)[] = [
+  null,
+  ...Array.from(
+    { length: MAX_QUIZ_DEPTH_MOVES - MIN_QUIZ_DEPTH_MOVES + 1 },
+    (_, index) => MIN_QUIZ_DEPTH_MOVES + index,
+  ),
+];
 
 
 export function normalizeQuizDepthMoves(value: number | null | undefined): number | null {

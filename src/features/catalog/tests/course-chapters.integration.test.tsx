@@ -175,13 +175,51 @@ describe('Страница курса: главы карточками', () => {
 
     
     
-    for (const name of [
-      STR.courseReview.settingsTitle,
-      STR.courseReview.timingTitle,
-      STR.courseReview.depthTitle,
-    ]) {
+    for (const name of [STR.courseReview.settingsTitle, STR.courseReview.timingTitle]) {
       expect(await screen.findByRole('tablist', { name })).toBeInTheDocument();
     }
+    expect(screen.getByLabelText(STR.courseReview.depthTitle)).toBeInstanceOf(HTMLSelectElement);
+  });
+
+  it('глубина самотеста — список 3…20 целиком, и любое число уходит на сервер', async () => {
+    
+    let stored: Record<string, unknown> = {
+      requiredAttempts: 2,
+      quizTiming: 'AFTER_LEARN',
+      quizDepthMoves: null,
+    };
+    const bodies: Record<string, unknown>[] = [];
+    server.use(
+      http.get('/api/v1/catalog/courses/:id/settings', () => HttpResponse.json(stored)),
+      http.put('/api/v1/catalog/courses/:id/settings', async ({ request }) => {
+        stored = (await request.json()) as Record<string, unknown>;
+        bodies.push(stored);
+        return HttpResponse.json(stored);
+      }),
+    );
+
+    
+    await renderApp(courseHref(multiChapterCourse.id), { as: 'lite' });
+    const depth = (await screen.findByLabelText(STR.courseReview.depthTitle)) as HTMLSelectElement;
+
+    
+    const values = [...depth.options].map((option) => option.value);
+    expect(values[0]).toBe('full');
+    expect(values).toHaveLength(19);
+    expect(values).toContain('17');
+    expect(values).toContain('3');
+    expect(values).toContain('20');
+
+    
+    fireEvent.change(depth, { target: { value: '17' } });
+
+    
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toEqual({
+      requiredAttempts: 2,
+      quizTiming: 'AFTER_LEARN',
+      quizDepthMoves: 17,
+    });
   });
 
   it('новые настройки самотеста не стирают друг друга при сохранении', async () => {
@@ -209,8 +247,8 @@ describe('Страница курса: главы карточками', () => {
     );
     await waitFor(() => expect(bodies).toHaveLength(1));
 
-    const depth = screen.getByRole('tablist', { name: STR.courseReview.depthTitle });
-    fireEvent.click(within(depth).getByRole('tab', { name: '10 ходов' }));
+    const depth = screen.getByLabelText(STR.courseReview.depthTitle);
+    fireEvent.change(depth, { target: { value: '10' } });
 
     
     

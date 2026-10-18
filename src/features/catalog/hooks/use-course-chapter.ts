@@ -1,5 +1,6 @@
 import { useSearch } from 'wouter';
 import { chapterOfCourse, lineFromSearch } from '@/features/catalog/constants';
+import { DEFAULT_QUIZ_TIMING } from '@/api/catalog';
 import { useCourse } from './use-course';
 import { useCourseChapters } from './use-course-chapters';
 import { useCourseSettings } from './use-course-settings';
@@ -35,7 +36,9 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
     
     series: reps.series,
     
-    firstPass: reps.firstPass,
+    firstPass: reps.firstPass && (settings.quizTiming ?? DEFAULT_QUIZ_TIMING) === 'AFTER_LEARN',
+    
+    showLine: (settings.quizTiming ?? DEFAULT_QUIZ_TIMING) === 'AFTER_LEARN',
     recordRep: reps.recordRep,
     repSent: reps.repSent,
     repError: reps.repError,

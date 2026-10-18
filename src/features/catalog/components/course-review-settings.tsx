@@ -7,6 +7,7 @@ import {
   type UserCourseSettings,
 } from '@/api/catalog';
 import { Segmented } from '@/components/ui/segmented';
+import { Select } from '@/components/ui/select';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
@@ -82,11 +83,10 @@ export function CourseReviewSettings({
 
       
       <div className="flex flex-col gap-2">
-        <Segmented
+        <Select
           label={STR.courseReview.depthTitle}
-          size="sm"
           value={quizDepthMoves === null ? DEPTH_FULL : String(quizDepthMoves)}
-          onChange={(value) =>
+          onValueChange={(value) =>
             onSave({ quizDepthMoves: value === DEPTH_FULL ? null : Number(value) })
           }
           options={QUIZ_DEPTH_CHOICES.map((choice) => ({
