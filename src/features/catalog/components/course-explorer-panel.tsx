@@ -31,6 +31,9 @@ function BookToggle({ open, onToggle }: { open: boolean; onToggle: () => void })
 }
 
 
+const BOOK_GRID = 'grid grid-cols-[minmax(0,1fr)_4rem_3.5rem] items-baseline gap-2 px-2.5';
+
+
 function BookMoveRow({
   move,
   onPlay,
@@ -43,7 +46,6 @@ function BookMoveRow({
   onHover: (move: CourseExplorerMove) => void;
   onHoverEnd: () => void;
 }) {
-  const lines = `${move.lines} ${pluralForm(move.lines, STR.catalog.explorer.linesForms)}`;
   return (
     <li className="list-none">
       <button
@@ -55,11 +57,18 @@ function BookMoveRow({
         onFocus={() => onHover(move)}
         onBlur={onHoverEnd}
         
-        aria-label={`${move.san}: ${lines}`}
-        className="flex w-full items-baseline justify-between gap-2 rounded-md border border-border bg-surface-2 px-2.5 py-1.5 text-left transition-colors hover:border-border-strong hover:bg-surface-3"
+        aria-label={`${move.san}: ${move.lines} ${pluralForm(move.lines, STR.catalog.explorer.linesForms)}, ${STR.catalog.explorer.bookColumns.games} ${move.percent}%`}
+        className={cn(
+          BOOK_GRID,
+          
+          
+          
+          'w-full py-1.5 text-left transition-colors hover:bg-surface-3',
+        )}
       >
-        <span className="machine text-[15px] font-medium text-ink">{move.san}</span>
-        <span className="text-[13px] text-ink-2">{lines}</span>
+        <span className="machine truncate text-[15px] font-medium text-ink">{move.san}</span>
+        <span className="text-right text-[13px] text-ink-2 tabular-nums">{move.lines}</span>
+        <span className="text-right text-[13px] text-ink-2 tabular-nums">{move.percent}%</span>
       </button>
     </li>
   );
@@ -109,17 +118,33 @@ function BookView({
   }
 
   return (
-    <ul className="flex flex-col gap-1.5" aria-label={STR.catalog.explorer.bookTitle}>
-      {moves.map((move) => (
-        <BookMoveRow
-          key={move.uci}
-          move={move}
-          onPlay={onPlay}
-          onHover={onHover}
-          onHoverEnd={onHoverEnd}
-        />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-1">
+      
+      <div
+        aria-hidden
+        className={cn(
+          BOOK_GRID,
+          
+          
+          'sticky top-0 z-10 border-b border-border bg-surface pb-1.5 font-mono text-[11px] font-medium tracking-[0.06em] text-ink-3 uppercase',
+        )}
+      >
+        <span>{STR.catalog.explorer.bookColumns.move}</span>
+        <span className="text-right">{STR.catalog.explorer.bookColumns.lines}</span>
+        <span className="text-right">{STR.catalog.explorer.bookColumns.games}</span>
+      </div>
+      <ul className="flex flex-col" aria-label={STR.catalog.explorer.bookTitle}>
+        {moves.map((move) => (
+          <BookMoveRow
+            key={move.uci}
+            move={move}
+            onPlay={onPlay}
+            onHover={onHover}
+            onHoverEnd={onHoverEnd}
+          />
+        ))}
+      </ul>
+    </div>
   );
 }
 

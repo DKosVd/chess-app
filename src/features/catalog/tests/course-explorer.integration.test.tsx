@@ -53,14 +53,19 @@ describe('Вариации курса: книга и доска', () => {
     expect(await findBookRow('e4')).toBeInTheDocument();
   });
 
-  it('книга показывает ходы линий курса из стартовой позиции', async () => {
+  it('книга — таблица «ход · линии · игры» из стартовой позиции', async () => {
     
     await renderApp(courseExplorerHref(COURSE_ID));
 
     
-    
     const row = await findBookRow('e4');
-    expect(row).toHaveTextContent('2 линии');
+    expect(row).toHaveTextContent('e4');
+    expect(row).toHaveTextContent('2');
+    expect(row).toHaveTextContent('100%');
+    expect(screen.getByText(STR.catalog.explorer.bookColumns.move)).toBeInTheDocument();
+    expect(screen.getByText(STR.catalog.explorer.bookColumns.lines)).toBeInTheDocument();
+    expect(screen.getByText(STR.catalog.explorer.bookColumns.games)).toBeInTheDocument();
+    
     expect(within(row).queryByRole('progressbar')).toBeNull();
     
     expect(screen.queryByRole('tablist')).toBeNull();
