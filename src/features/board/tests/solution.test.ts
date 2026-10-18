@@ -458,6 +458,17 @@ describe('Решение из дампа Lichess (fen + UCI-строка)', () =
     expect(castle.replyUci ?? null).toBeNull();
   });
 
+  it('ход ладьи с e1 на край не путается с рокировкой', () => {
+    
+    
+    
+    const line = lineOf(solutionFromUci('4k3/8/8/8/8/8/8/1K2R3 w - - 0 1', 'e1h1 e8d8', 'w'));
+
+    
+    expect(nodeAt(line, 0).san).toBe('Rh1');
+    expect(chainOf(line.tree)[0]).toMatchObject({ uci: 'e1h1', reply: 'e8d8' });
+  });
+
   it('дамп знает только один мат: второй ответ приходит правилом режима', () => {
     
     

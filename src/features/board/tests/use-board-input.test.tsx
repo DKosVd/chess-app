@@ -412,4 +412,36 @@ describe('Доска: рокировка королём на ладью', () => 
     expect(result.current.targets).toEqual(['c1', 'd1', 'a1']);
     expect(result.current.targets).not.toContain('h1');
   });
+
+  it('ладья, стоящая на e1, доезжает до края, а не «рокирует» на g1', () => {
+    
+    
+    
+    const rookOnE1 = '4k3/8/8/8/8/8/8/1K2R3 w - - 0 1';
+    const { result, onMove } = inputOf(rookOnE1);
+
+    
+    let accepted = false;
+    act(() => {
+      accepted = result.current.makeDrop('e1', 'h1', 'wR');
+    });
+
+    
+    expect(accepted).toBe(true);
+    expect(onMove).toHaveBeenCalledWith('e1', 'h1', undefined);
+
+    
+    onMove.mockClear();
+    act(() => result.current.selectSquare('e1', 'wR'));
+
+    
+    expect(result.current.targets).toContain('h1');
+    expect(result.current.squareStyles.h1?.backgroundImage).toContain('var(--board-dot)');
+
+    
+    act(() => result.current.selectSquare('h1', null));
+
+    
+    expect(onMove).toHaveBeenCalledWith('e1', 'h1', undefined);
+  });
 });

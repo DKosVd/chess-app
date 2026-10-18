@@ -206,15 +206,29 @@ const CASTLE_DESTINATION_BY_ROOK = new Map<string, string>(
 );
 
 
-export function castlingRookOf(from: string, to: string): string | null {
-  return CASTLE_ROOK_BY_MOVE.get(`${from}${to}`) ?? null;
+function isCastlingMove(fen: string, from: string, to: string): boolean {
+  try {
+    const chess = new Chess(fen);
+    return chess
+      .moves({ square: from as Square, verbose: true })
+      .some((move) => move.to === to && (move.flags.includes('k') || move.flags.includes('q')));
+  } catch {
+    return false;
+  }
+}
+
+
+export function castlingRookOf(fen: string, from: string, to: string): string | null {
+  const rook = CASTLE_ROOK_BY_MOVE.get(`${from}${to}`);
+  if (!rook) return null;
+  return isCastlingMove(fen, from, to) ? rook : null;
 }
 
 
 export function castlingDestination(fen: string, from: string, to: string): string | null {
   const destination = CASTLE_DESTINATION_BY_ROOK.get(`${from}${to}`);
   if (!destination) return null;
-  return legalTargets(fen, from).includes(destination) ? destination : null;
+  return isCastlingMove(fen, from, destination) ? destination : null;
 }
 
 

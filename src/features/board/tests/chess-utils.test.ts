@@ -187,13 +187,13 @@ describe('Доска: FEN и цели', () => {
 
 describe('Доска: рокировка в двух записях', () => {
   it('стандартная запись знает свою ладью, остальное — нет', () => {
-    expect(castlingRookOf('e1', 'g1')).toBe('h1');
-    expect(castlingRookOf('e1', 'c1')).toBe('a1');
-    expect(castlingRookOf('e8', 'g8')).toBe('h8');
-    expect(castlingRookOf('e8', 'c8')).toBe('a8');
+    expect(castlingRookOf(CAN_CASTLE, 'e1', 'g1')).toBe('h1');
+    expect(castlingRookOf(CAN_CASTLE, 'e1', 'c1')).toBe('a1');
+    expect(castlingRookOf(BLACK_TO_MOVE, 'e8', 'g8')).toBe('h8');
+    expect(castlingRookOf(BLACK_TO_MOVE, 'e8', 'c8')).toBe('a8');
     
-    expect(castlingRookOf('e1', 'e2')).toBeNull();
-    expect(castlingRookOf('g1', 'h1')).toBeNull();
+    expect(castlingRookOf(CAN_CASTLE, 'e1', 'e2')).toBeNull();
+    expect(castlingRookOf(CAN_CASTLE, 'g1', 'h1')).toBeNull();
   });
 
   it('бросок короля на ладью — рокировка, когда она возможна по правилам', () => {
@@ -220,7 +220,32 @@ describe('Доска: рокировка в двух записях', () => {
     expect(castlingDestination('мусор', 'e1', 'h1')).toBeNull();
     
     expect(castlingDestination(CAN_CASTLE, 'con', 'structor')).toBeNull();
-    expect(castlingRookOf('con', 'structor')).toBeNull();
+    expect(castlingRookOf(CAN_CASTLE, 'con', 'structor')).toBeNull();
+  });
+
+  it('ладья на месте короля идёт на край, а не «рокирует»', () => {
+    
+    
+    
+    
+    const rookOnE1 = '4k3/8/8/8/8/8/8/1K2R3 w - - 0 1';
+
+    
+    
+    expect(castlingDestination(rookOnE1, 'e1', 'h1')).toBeNull();
+    expect(castlingRookOf(rookOnE1, 'e1', 'g1')).toBeNull();
+    expect(legalTargets(rookOnE1, 'e1')).toContain('h1');
+
+    
+    const rookOnE1KingF1 = '4k3/8/8/8/8/8/8/4RK2 w - - 0 1';
+    expect(castlingDestination(rookOnE1KingF1, 'e1', 'a1')).toBeNull();
+    expect(castlingRookOf(rookOnE1KingF1, 'e1', 'c1')).toBeNull();
+    expect(legalTargets(rookOnE1KingF1, 'e1')).toContain('a1');
+
+    
+    const blackRookOnE8 = '4r3/8/8/8/8/8/8/1K5k b - - 0 1';
+    expect(castlingDestination(blackRookOnE8, 'e8', 'h8')).toBeNull();
+    expect(legalTargets(blackRookOnE8, 'e8')).toContain('h8');
   });
 });
 

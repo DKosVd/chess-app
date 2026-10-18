@@ -49,7 +49,7 @@ export function targetSquareStyles(fen: string, from: string): Record<string, CS
     
     
     
-    const rook = castlingRookOf(from, target);
+    const rook = castlingRookOf(fen, from, target);
     if (rook) styles[rook] = targetSquareStyle('castle');
   }
   return styles;

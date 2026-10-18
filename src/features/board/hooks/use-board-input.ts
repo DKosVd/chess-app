@@ -60,7 +60,7 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
       const fen = boardFen();
       const base = targetsFor ? targetsFor(from, fen) : legalTargets(fen, from);
       const rooks = base
-        .map((to) => castlingRookOf(from, to))
+        .map((to) => castlingRookOf(fen, from, to))
         .filter((rook): rook is string => rook !== null);
       return rooks.length === 0 ? base : [...base, ...rooks];
     },
@@ -78,7 +78,7 @@ export function useBoardInput({ fen, liveFen, onMove, targetsFor }: BoardInputOp
     if (!selectedFrom) return {} as Record<string, TargetKind>;
     const kinds: Record<string, TargetKind> = legalMoveKinds(fen, selectedFrom);
     for (const target of targets) {
-      const rook = castlingRookOf(selectedFrom, target);
+      const rook = castlingRookOf(fen, selectedFrom, target);
       if (rook) kinds[rook] = 'castle';
     }
     return kinds;

@@ -83,6 +83,19 @@ describe('Цели фигуры', () => {
     expect(styles.g1).toBeUndefined();
   });
 
+  it('подсветка не путает ладью на e1 с королём: край — обычная цель', () => {
+    
+    const rookOnE1 = '4k3/8/8/8/8/8/8/1K2R3 w - - 0 1';
+
+    
+    const styles = targetSquareStyles(rookOnE1, 'e1');
+
+    
+    
+    expect(styles.h1).toEqual(targetSquareStyle('move'));
+    expect(styles.g1).toEqual(targetSquareStyle('move'));
+  });
+
   it('стиль рокировки — мягкая заливка, а не точка и не заливка взятия', () => {
     const castle = targetSquareStyle('castle');
     

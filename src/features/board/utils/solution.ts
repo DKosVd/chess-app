@@ -578,7 +578,7 @@ export function solutionFromUci(
 
   for (const raw of moves.trim().split(/\s+/)) {
     if (!raw) continue;
-    const played = play(cursor, canonicalUci(raw));
+    const played = play(cursor, raw) ?? play(cursor, canonicalUci(raw));
     if (!played) break;
     plies.push({ uci: raw, san: played.san, before: cursor, alternatives: [], variations: [] });
     cursor = played.fen;
