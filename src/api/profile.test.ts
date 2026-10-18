@@ -129,15 +129,15 @@ describe('Настройки доски: контракт', () => {
 describe('Набор фигур', () => {
   it('выбор едет в профиль номером и возвращается набором', () => {
     
-    const dto = boardPrefsToDto({ ...DEFAULT_BOARD_PREFS, pieceSet: 'minimal' });
+    const dto = boardPrefsToDto({ ...DEFAULT_BOARD_PREFS, pieceSet: 'flat' });
     const back = boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 2 });
 
     
     expect(dto.pieceSet).toBe(2);
-    expect(back.pieceSet).toBe('minimal');
+    expect(back.pieceSet).toBe('flat');
   });
 
-  it('номера наборов уникальны, а чужой номер — это библиотечный набор', () => {
+  it('номера наборов уникальны, а чужой номер — это запасной набор', () => {
     
     const numbers = Object.values(BOARD_PIECE_SET_NUMBER);
 
@@ -145,12 +145,8 @@ describe('Набор фигур', () => {
     expect(new Set(numbers).size).toBe(numbers.length);
     expect(BOARD_PIECE_SET_NUMBER).toEqual({
       classic: 1,
-      minimal: 2,
-      funny: 3,
-      'volume-classic': 4,
-      'volume-marble': 5,
-      'volume-neon': 6,
-      'volume-wood': 7,
+      flat: 2,
+      wood: 3,
     });
     expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 99 }).pieceSet).toBe(
       'classic',

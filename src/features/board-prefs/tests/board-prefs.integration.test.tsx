@@ -282,15 +282,15 @@ describe('Настройки доски: сохранение', () => {
   it('набор фигур сохраняется в профиль, применяется на доске и не зависит от пресета', async () => {
     
     await openSettings();
-    expect(boardPieceSets('minimal')).toHaveLength(0);
+    expect(boardPieceSets('flat')).toHaveLength(0);
     
-    expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('svg[data-piece-set="flat"]').length).toBeGreaterThan(0);
 
     
-    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.minimal));
+    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.flat));
 
     
-    await waitFor(() => expect(boardPieceSets('minimal').length).toBeGreaterThan(0));
+    await waitFor(() => expect(boardPieceSets('flat').length).toBeGreaterThan(0));
     await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(2));
 
     
@@ -300,34 +300,33 @@ describe('Настройки доски: сохранение', () => {
 
     
     expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(2);
-    expect(boardPieceSets('minimal').length).toBeGreaterThan(0);
+    expect(boardPieceSets('flat').length).toBeGreaterThan(0);
   });
 
   it('смена набора заменяет фигуры доски, а не рисует два набора сразу', async () => {
     
     await openSettings();
-    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.minimal));
-    await waitFor(() => expect(boardPieceSets('minimal').length).toBeGreaterThan(0));
+    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.flat));
+    await waitFor(() => expect(boardPieceSets('flat').length).toBeGreaterThan(0));
 
     
-    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.funny));
+    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.wood));
 
     
-    await waitFor(() => expect(boardPieceSets('funny').length).toBeGreaterThan(0));
-    expect(boardPieceSets('minimal')).toHaveLength(0);
+    await waitFor(() => expect(boardPieceSets('wood').length).toBeGreaterThan(0));
+    expect(boardPieceSets('flat')).toHaveLength(0);
     await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(3));
 
     
     fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.classic));
 
     
-    await waitFor(() =>
-      expect(document.querySelectorAll('[data-board] svg[data-piece-set]')).toHaveLength(0),
-    );
+    await waitFor(() => expect(boardPieceSets('classic').length).toBeGreaterThan(0));
+    expect(boardPieceSets('wood')).toHaveLength(0);
     await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(1));
   });
 
-  it('варианты «Объёмных» — отдельные наборы: видны все, и выбранный ставит свой номер', async () => {
+  it('все наборы из списка видны в выборе, и выбранный ставит свой номер', async () => {
     
     await openSettings();
 
@@ -343,12 +342,12 @@ describe('Настройки доски: сохранение', () => {
     }
 
     
-    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces['volume-marble']));
+    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.wood));
 
     
-    await waitFor(() => expect(boardPieceSets('volume-marble').length).toBeGreaterThan(0));
-    expect(boardPieceSets('volume-classic')).toHaveLength(0);
-    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(5));
+    await waitFor(() => expect(boardPieceSets('wood').length).toBeGreaterThan(0));
+    expect(boardPieceSets('classic')).toHaveLength(0);
+    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(3));
   });
 
   it('тонкая настройка переживает перезагрузку и не трогает профиль', async () => {

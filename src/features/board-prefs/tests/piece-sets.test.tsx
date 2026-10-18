@@ -1,16 +1,16 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { BOARD_PIECE_SET_NUMBER, type PieceSetId } from '@/api/profile';
-import { STR } from '@/ui/strings';
-import { FUNNY_PIECES } from '@/features/board-prefs/components/piece-sets/funny';
-import { MINIMAL_PIECES } from '@/features/board-prefs/components/piece-sets/minimal';
-import { VOLUME_VARIANTS, volumePieces } from '@/features/board-prefs/components/piece-sets/volume';
+import { SVG_PIECES, SVG_SET_IDS } from '@/features/board-prefs/components/piece-sets/svg-files';
 import {
   PIECE_SET_ORDER,
   piecePreviewOf,
   pieceRenderersOf,
   type PieceRenderers,
 } from '@/features/board-prefs/utils/piece-sets';
+import { STR } from '@/ui/strings';
 
 
 
@@ -31,15 +31,12 @@ const PIECE_KEYS = [
 ] as const;
 
 
-const OWN_SETS: { id: PieceSetId; pieces: PieceRenderers }[] = [
-  { id: 'minimal', pieces: MINIMAL_PIECES },
-  { id: 'funny', pieces: FUNNY_PIECES },
-  
-  ...VOLUME_VARIANTS.map((variant) => ({
-    id: `volume-${variant}` as PieceSetId,
-    pieces: volumePieces(variant),
-  })),
-];
+const FILE_PIECES = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'] as const;
+
+
+function pieceFile(relative: string): string {
+  return resolve(process.cwd(), 'public/pieces', relative);
+}
 
 
 function renderSet(id: PieceSetId, pieces: PieceRenderers) {
@@ -55,15 +52,9 @@ function renderSet(id: PieceSetId, pieces: PieceRenderers) {
 }
 
 describe('Наборы фигур: состав', () => {
-  it('каждому набору есть либо графика, либо библиотечные фигуры', () => {
+  it('каждому набору есть графика на все 12 фигур', () => {
     for (const id of PIECE_SET_ORDER) {
-      const renderers = pieceRenderersOf(id);
-      if (id === 'classic') {
-        
-        expect(renderers).toBeUndefined();
-        continue;
-      }
-      expect(Object.keys(renderers ?? {}).sort()).toEqual([...PIECE_KEYS].sort());
+      expect(Object.keys(pieceRenderersOf(id)).sort(), id).toEqual([...PIECE_KEYS].sort());
     }
   });
 
@@ -75,91 +66,65 @@ describe('Наборы фигур: состав', () => {
     expect(Object.keys(STR.settings.pieces).sort()).toEqual(expected);
   });
 
-  it('у каждого своего набора — своя графика, а не копия соседнего', () => {
+  it('наборов ровно три, и это файловые наборы', () => {
     
-    expect(MINIMAL_PIECES.wK).not.toBe(FUNNY_PIECES.wK);
-    expect(new Set(OWN_SETS.map(({ id }) => id)).size).toBe(OWN_SETS.length);
+    
+    expect([...PIECE_SET_ORDER]).toEqual(['classic', 'flat', 'wood']);
+    expect([...SVG_SET_IDS]).toEqual(['classic', 'flat', 'wood']);
+    expect(Object.keys(SVG_PIECES).sort()).toEqual(['classic', 'flat', 'wood']);
   });
 
-  it('превью настроек есть у каждого набора: классике достаются библиотечные фигуры', () => {
+  it('превью настроек — те же фигуры, что и на доске', () => {
     for (const id of PIECE_SET_ORDER) {
-      
-      expect(piecePreviewOf(id).wN, id).toBeTypeOf('function');
-      expect(piecePreviewOf(id).bN, id).toBeTypeOf('function');
+      expect(piecePreviewOf(id), id).toBe(pieceRenderersOf(id));
     }
-    
-    expect(piecePreviewOf('classic')).not.toBe(MINIMAL_PIECES);
-    expect(piecePreviewOf('minimal')).toBe(MINIMAL_PIECES);
   });
 
-  it('наборы «Объёмные» рисуют картинку из папки своего варианта, вектор — запасной', () => {
+  it('у каждого набора на диске лежат свои 12 SVG-файлов', () => {
     
-    const classic = render(<>{volumePieces('classic').wK?.()}</>);
-    const neon = render(<>{volumePieces('neon').bP?.()}</>);
-
-    
-    expect(classic.container.querySelector('image')?.getAttribute('href')).toBe(
-      '/pieces/volume/classic/white-king.png',
-    );
-    expect(neon.container.querySelector('image')?.getAttribute('href')).toBe(
-      '/pieces/volume/neon/black-pawn.png',
-    );
-    
-    expect(
-      classic.container.querySelector('svg[data-piece-set="volume-classic"] g'),
-    ).not.toBeNull();
-    classic.unmount();
-    neon.unmount();
+    for (const id of PIECE_SET_ORDER) {
+      for (const color of ['white', 'black'] as const) {
+        for (const piece of FILE_PIECES) {
+          expect(
+            existsSync(pieceFile(`${id}/${color}-${piece}.svg`)),
+            `${id}/${color}-${piece}`,
+          ).toBe(true);
+        }
+      }
+    }
   });
 });
 
-describe('Наши наборы: отрисовка', () => {
-  it('каждая фигура — свой svg с меткой своего набора', () => {
-    for (const { id, pieces } of OWN_SETS) {
+describe('Наборы фигур: отрисовка', () => {
+  it('каждая фигура — свой svg с меткой набора, скрытый от скринридера', () => {
+    for (const id of PIECE_SET_ORDER) {
       
-      const view = renderSet(id, pieces);
+      const view = renderSet(id, pieceRenderersOf(id));
 
       
       
       for (const key of PIECE_KEYS) {
-        expect(
-          view.getByTestId(`${id}-${key}`).querySelector(`svg[data-piece-set="${id}"]`),
-          `${id}/${key}`,
-        ).not.toBeNull();
+        const svg = view.getByTestId(`${id}-${key}`).querySelector(`svg[data-piece-set="${id}"]`);
+        expect(svg, `${id}/${key}`).not.toBeNull();
+        expect(svg).toHaveAttribute('aria-hidden', 'true');
       }
       view.unmount();
     }
   });
 
-  it('фигуры скрыты от скринридера: доска не является AT-поверхностью', () => {
+  it('фигура — картинка из папки своего набора', () => {
     
-    const view = renderSet('minimal', MINIMAL_PIECES);
+    const classic = render(<>{pieceRenderersOf('classic').wK?.()}</>);
+    const wood = render(<>{pieceRenderersOf('wood').bP?.()}</>);
 
     
-    const svg = view.getByTestId('minimal-wK').querySelector('svg');
-    expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg).toHaveAttribute('focusable', 'false');
-  });
-
-  it('обводка контрастна заливке у обеих сторон: иначе фигура пропадает на палитре', () => {
-    for (const { id, pieces } of OWN_SETS) {
-      
-      const view = renderSet(id, pieces);
-
-      
-      
-      for (const key of PIECE_KEYS) {
-        const shape = view.getByTestId(`${id}-${key}`).querySelector('g');
-        const fill = shape?.getAttribute('fill') ?? null;
-        const stroke = shape?.getAttribute('stroke') ?? null;
-        expect(fill, `${id}/${key}`).toMatch(/^#[0-9a-f]{6}$/);
-        expect(stroke, `${id}/${key}`).toMatch(/^#[0-9a-f]{6}$/);
-        expect(stroke, `${id}/${key}`).not.toBe(fill);
-      }
-      const white = view.getByTestId(`${id}-wP`).querySelector('g')?.getAttribute('fill');
-      const black = view.getByTestId(`${id}-bP`).querySelector('g')?.getAttribute('fill');
-      expect(white).not.toBe(black);
-      view.unmount();
-    }
+    expect(classic.container.querySelector('image')?.getAttribute('href')).toBe(
+      '/pieces/classic/white-king.svg',
+    );
+    expect(wood.container.querySelector('image')?.getAttribute('href')).toBe(
+      '/pieces/wood/black-pawn.svg',
+    );
+    classic.unmount();
+    wood.unmount();
   });
 });

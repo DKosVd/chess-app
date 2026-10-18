@@ -1,4 +1,3 @@
-import { defaultPieces } from 'react-chessboard';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { PromotionPiece, Side } from '@/features/board/utils/chess-utils';
 import { cn } from '@/lib/cn';
@@ -9,7 +8,7 @@ import { STR } from '@/ui/strings';
 export interface PromotionPickerProps {
   color: Side;
   
-  pieces?: PieceRenderers;
+  pieces: PieceRenderers;
   onPick: (piece: PromotionPiece) => void;
   onCancel: () => void;
 }
@@ -39,7 +38,7 @@ export function PromotionPicker({ color, pieces, onPick, onCancel }: PromotionPi
           {PIECES.map(({ piece, label }) => {
             const key = `${color}${piece.toUpperCase()}`;
             
-            const render = pieces?.[key] ?? defaultPieces[key];
+            const render = pieces[key];
             return (
               <button
                 key={piece}

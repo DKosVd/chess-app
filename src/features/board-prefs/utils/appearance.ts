@@ -108,7 +108,7 @@ export interface BoardLook {
   
   size: number;
   
-  pieces?: PieceRenderers;
+  pieces: PieceRenderers;
 }
 
 
@@ -126,8 +126,7 @@ export function boardLookOf(
     dot: dotFillOf(appearance.dots),
     shadow: PIECE_SHADOWS[appearance.shadow],
     size: pieceScaleOf(appearance.size),
-    
-    ...(pieces ? { pieces } : {}),
+    pieces,
   };
 }
 

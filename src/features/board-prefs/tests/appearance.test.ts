@@ -174,15 +174,16 @@ describe('Внешний вид доски: значения для отрисо
     expect(sameAppearance(preset, tweaked)).toBe(false);
   });
 
-  it('набор фигур попадает в вид доски, а библиотечный — нет', () => {
+  it('набор фигур попадает в вид доски: свои SVG у каждого набора', () => {
     
-    const minimal = boardLookOf(DEFAULT_BOARD_APPEARANCE, 'minimal');
     const classic = boardLookOf(DEFAULT_BOARD_APPEARANCE);
+    const flat = boardLookOf(DEFAULT_BOARD_APPEARANCE, 'flat');
 
     
     
-    expect(Object.keys(minimal.pieces ?? {})).toHaveLength(12);
-    expect('pieces' in classic).toBe(false);
+    expect(Object.keys(classic.pieces)).toHaveLength(12);
+    expect(Object.keys(flat.pieces)).toHaveLength(12);
+    expect(classic.pieces.wK).not.toBe(flat.pieces.wK);
   });
 
   it('CSS-переменные покрывают всё, что читают слои доски', () => {

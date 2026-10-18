@@ -13,6 +13,7 @@ import { ARROW_SHAFT_WIDTH } from '@/features/board/utils/arrow-geometry';
 import { resetBoardSounds } from '@/features/board/utils/sound';
 import { DEFAULT_BOARD_APPEARANCE } from '@/api/profile';
 import { boardLookOf } from '@/features/board-prefs/utils/appearance';
+import { pieceRenderersOf } from '@/features/board-prefs/utils/piece-sets';
 import { STR } from '@/ui/strings';
 
 
@@ -72,6 +73,8 @@ describe('Доска: координаты клеток', () => {
       dot: 'rgba(15, 158, 106, 0.7)',
       shadow: 'none',
       size: 1,
+      
+      pieces: pieceRenderersOf('classic'),
     };
     render(<InteractiveBoard fen={START_FEN} look={grey} />);
 
@@ -85,11 +88,11 @@ describe('Доска: координаты клеток', () => {
   it('фигуры выбранного набора доходят до доски', () => {
     
     render(
-      <InteractiveBoard fen={START_FEN} look={boardLookOf(DEFAULT_BOARD_APPEARANCE, 'minimal')} />,
+      <InteractiveBoard fen={START_FEN} look={boardLookOf(DEFAULT_BOARD_APPEARANCE, 'flat')} />,
     );
 
     
-    expect(document.querySelectorAll('svg[data-piece-set="minimal"]').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('svg[data-piece-set="flat"]').length).toBeGreaterThan(0);
   });
 
   it('глиф меньше библиотечного и поднят над фигурой', () => {

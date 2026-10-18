@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { MINIMAL_PIECES } from '@/features/board-prefs/components/piece-sets/minimal';
+import { SVG_PIECES } from '@/features/board-prefs/components/piece-sets/svg-files';
 import { STR } from '@/ui/strings';
 import { PromotionPicker } from '@/features/board/components/promotion-picker';
 
@@ -11,27 +11,26 @@ import { PromotionPicker } from '@/features/board/components/promotion-picker';
 function picker(color: 'w' | 'b' = 'w') {
   const onPick = vi.fn();
   const onCancel = vi.fn();
-  render(<PromotionPicker color={color} onPick={onPick} onCancel={onCancel} />);
+  render(
+    <PromotionPicker
+      color={color}
+      pieces={SVG_PIECES.classic}
+      onPick={onPick}
+      onCancel={onCancel}
+    />,
+  );
   return { onPick, onCancel };
 }
 
 describe('Доска: панель превращения', () => {
-  it('рисует фигуры набора доски, а без него — библиотечные', () => {
+  it('рисует фигуры набора доски', () => {
     
-    const { unmount } = render(
-      <PromotionPicker color="w" pieces={MINIMAL_PIECES} onPick={vi.fn()} onCancel={vi.fn()} />,
+    render(
+      <PromotionPicker color="w" pieces={SVG_PIECES.wood} onPick={vi.fn()} onCancel={vi.fn()} />,
     );
 
     
-    expect(document.querySelectorAll('svg[data-piece-set="minimal"]')).toHaveLength(4);
-    unmount();
-
-    
-    render(<PromotionPicker color="w" onPick={vi.fn()} onCancel={vi.fn()} />);
-
-    
-    expect(document.querySelectorAll('svg[data-piece-set="minimal"]')).toHaveLength(0);
-    expect(screen.getByRole('button', { name: STR.board.promotionQueen })).toBeInTheDocument();
+    expect(document.querySelectorAll('svg[data-piece-set="wood"]')).toHaveLength(4);
   });
 
   it('предлагает все четыре фигуры и подписана для скринридера', () => {

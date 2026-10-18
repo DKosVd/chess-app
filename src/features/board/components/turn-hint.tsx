@@ -1,4 +1,3 @@
-import { defaultPieces } from 'react-chessboard';
 import type { ReactNode } from 'react';
 import type { Side } from '@/features/board/utils/chess-utils';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
@@ -46,7 +45,7 @@ export function TurnHintStrip({
 export function TurnHint({ turn, className }: { turn: Side; className?: string }) {
   const look = useBoardLook();
   const king = KING_OF[turn];
-  const render = look.pieces?.[king] ?? defaultPieces[king];
+  const render = look.pieces[king];
 
   return <TurnHintStrip turn={turn} piece={render ? render({}) : null} className={className} />;
 }
