@@ -334,6 +334,8 @@ export interface MoveListProps {
   
   header?: ReactNode;
   
+  footer?: ReactNode;
+  
   title?: string;
 }
 
@@ -347,6 +349,7 @@ export const MoveList = memo(function MoveList({
   menu,
   annotationOf,
   header,
+  footer,
   title = STR.gameHistory.title,
 }: MoveListProps) {
   const itemsRef = useRef(new Map<string, HTMLButtonElement>());
@@ -574,7 +577,9 @@ export const MoveList = memo(function MoveList({
 
   
   const box = (
-    <div className="flex min-h-[420px] max-h-[420px] flex-col overflow-hidden rounded-md border border-border bg-surface-2">
+    
+    
+    <div className="flex h-[420px] max-h-[420px] min-h-[420px] flex-col overflow-hidden rounded-md border border-border bg-surface-2">
       {header ? (
         
         
@@ -614,6 +619,18 @@ export const MoveList = memo(function MoveList({
       ) : (
         list
       )}
+
+      {footer ? (
+        
+        
+        
+        
+        
+        
+        <div className="mt-auto flex min-h-0 shrink-0 basis-2/5 flex-col overflow-hidden border-t border-border bg-surface p-1.5">
+          {footer}
+        </div>
+      ) : null}
     </div>
   );
 

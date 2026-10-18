@@ -8,6 +8,7 @@ export function HistoryPanel({
   list,
   nav,
   extra,
+  bottom,
 }: {
   
   list?: MoveListProps;
@@ -15,10 +16,12 @@ export function HistoryPanel({
   nav?: GameHistoryNavProps;
   
   extra?: ReactNode;
+  
+  bottom?: ReactNode;
 }) {
   return (
     <>
-      {list ? <MoveList {...list} /> : null}
+      {list ? <MoveList {...list} footer={bottom} /> : null}
       {nav ? <GameHistoryNav {...nav} /> : null}
       
       <BoardActionsRow listView={Boolean(list)} extra={extra} />

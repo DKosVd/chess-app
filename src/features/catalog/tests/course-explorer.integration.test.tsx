@@ -58,11 +58,24 @@ describe('Вариации курса: книга и доска', () => {
     await renderApp(courseExplorerHref(COURSE_ID));
 
     
+    
     const row = await findBookRow('e4');
     expect(row).toHaveTextContent('2 линии');
-    expect(within(row).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+    expect(within(row).queryByRole('progressbar')).toBeNull();
     
     expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
+  it('книга живёт внизу панели ходов и без подписи «Книга курса»', async () => {
+    
+    await renderApp(courseExplorerHref(COURSE_ID));
+    const book = await findBookRow('e4');
+
+    
+    const panel = document.querySelector('[data-move-list]');
+    expect(panel).toContainElement(book);
+    
+    expect(screen.queryByRole('heading', { name: STR.catalog.explorer.bookTitle })).toBeNull();
   });
 
   it('книжка в ряду действий доски показывает и прячет панель книги', async () => {
