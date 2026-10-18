@@ -39,6 +39,9 @@ export function useLineReps({
       void queryClient.invalidateQueries({
         queryKey: catalogKeys.courseReview(courseId, userId, 1),
       });
+      
+      
+      void queryClient.invalidateQueries({ queryKey: catalogKeys.chaptersOfCourse(courseId) });
     },
   });
 

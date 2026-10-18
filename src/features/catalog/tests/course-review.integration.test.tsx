@@ -197,8 +197,12 @@ describe('Каталог: повторение линий курса', () => {
 
     
     
-    await waitFor(() => expect(seriesBlock().getByText('2 / 2')).toBeInTheDocument());
-    expect(seriesBlock().getByText(STR.trainer.seriesDone)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(seriesBlock().getByText(STR.trainer.seriesDone)).toBeInTheDocument(),
+    );
+    
+    
+    expect(seriesBlock().queryByText(/^\d+ \/ \d+$/)).toBeNull();
   });
 
   it('вход в повторение виден и когда повторять нечего', async () => {

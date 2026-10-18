@@ -219,17 +219,19 @@ function MoveTrainerBody({
           {series ? (
             <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2 px-3 py-2">
               <p className="text-sm font-medium text-ink">{STR.trainer.seriesTitle}</p>
-              <p className="figure text-[13px] text-ink-2">
-                
-                {Math.min(series.done, series.target)} / {series.target}
-              </p>
               {series.solved ? (
                 <span className="flex items-center gap-1.5 text-[13px]">
                   <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
                   <span className="text-good-text">{STR.trainer.seriesDone}</span>
                 </span>
               ) : (
-                <p className="text-[13px] text-ink-3">{STR.trainer.seriesHint}</p>
+                <>
+                  <p className="figure text-[13px] text-ink-2">
+                    
+                    {Math.min(series.done, series.target)} / {series.target}
+                  </p>
+                  <p className="text-[13px] text-ink-3">{STR.trainer.seriesHint}</p>
+                </>
               )}
             </div>
           ) : null}

@@ -131,30 +131,50 @@ describe('Прогресс курса: сервер — единственный
     ).toEqual(REQUIRED_ATTEMPTS_RANGE.map(String));
   });
 
-  it('дерево главы помечает тренированную линию числом подходов с сервера', async () => {
+  it('дерево главы: освоенная линия — галочкой, обучаемая — числом подходов', async () => {
     
     await renderApp(courseChapterHref(course.id, trainedChapter.id));
-    await screen.findByRole('link', { name: new RegExp(trainedVariation.title) });
+    await waitFor(() => expect(lineLink(trained.variationId)).toBeInTheDocument());
 
     
-    expect(lineLink(trained.variationId)).toHaveTextContent(
-      `${STR.course.statusTrained}: ${trained.trainedCount}`,
+    
+    expect(lineLink(trained.variationId)).toHaveTextContent(STR.catalog.card.learned);
+    expect(lineLink(trained.variationId).querySelector('.figure')).toBeNull();
+
+    
+    const learning = progress.variations.find((item) => item.status === 'LEARNING');
+    if (!learning) throw new Error('В сиде прогресса нет линии в само-тестах');
+    expect(lineLink(learning.variationId)).toHaveTextContent(
+      `${STR.course.statusTrained}: ${learning.trainedCount}`,
     );
 
     
-    const untouched = variations.find((variation) => variation.id !== trained.variationId);
-    if (!untouched) throw new Error('В курсе только одна вариация — сравнить не с чем');
+    const untouched = variations.find(
+      (variation) => !progress.variations.some((item) => item.variationId === variation.id),
+    );
+    if (!untouched) throw new Error('В курсе нет линии без прогресса — сравнить не с чем');
     expect(lineLink(untouched.id)).not.toHaveTextContent(STR.course.statusTrained);
+    expect(lineLink(untouched.id).querySelector('.figure')).toBeNull();
   });
 
-  it('проход линии уходит на сервер репом: подходов становится больше', async () => {
+  it('проход линии уходит на сервер репом: линия выпускается из само-тестов', async () => {
     
-    await renderApp(courseLineHref(course.id, trainedChapter.id, trained.variationId));
-    await screen.findByRole('heading', { name: trainedVariation.title });
-    
+    const learning = progress.variations.find((item) => item.status === 'LEARNING');
+    if (!learning) throw new Error('В сиде прогресса нет линии в само-тестах');
+    const learningVariation = variations.find((item) => item.id === learning.variationId);
+    const learningChapter = course.chapters.find((chapter) =>
+      chapter.variations.some((item) => item.id === learning.variationId),
+    );
+    if (!learningVariation || !learningChapter) throw new Error('Линия само-тестов не найдена');
 
     
-    const keyMove = courseLine(trainedVariation, course.color)?.plies.find((ply) => ply.key);
+    await renderApp(courseLineHref(course.id, learningChapter.id, learning.variationId));
+    await screen.findByRole('heading', { name: splitLineTitle(learningVariation.title).title });
+    
+    expect(lineLink(learning.variationId)).not.toHaveTextContent(STR.catalog.card.learned);
+
+    
+    const keyMove = courseLine(learningVariation, course.color)?.plies.find((ply) => ply.key);
     if (!keyMove) throw new Error('В вариации нет ключевого хода');
     for (const square of [keyMove.uci.slice(0, 2), keyMove.uci.slice(2, 4)]) {
       const cell = document.querySelector(`[data-square="${square}"]`);
@@ -166,10 +186,9 @@ describe('Прогресс курса: сервер — единственный
     
     
     await waitFor(() =>
-      expect(lineLink(trained.variationId)).toHaveTextContent(
-        `${STR.course.statusTrained}: ${(trained.trainedCount ?? 0) + 1}`,
-      ),
+      expect(lineLink(learning.variationId)).toHaveTextContent(STR.catalog.card.learned),
     );
+    expect(lineLink(learning.variationId).querySelector('.figure')).toBeNull();
 
     
     fireEvent.click(menu().getByRole('link', { name: STR.course.backToCourse }));

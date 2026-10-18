@@ -327,6 +327,21 @@ describe('Страница курса: главы карточками', () => {
     );
   });
 
+  it('в дереве курса освоенная линия отмечена галочкой, а не числом проходов', async () => {
+    
+    const learned = firstChapter.variations[0];
+    if (!learned) throw new Error('У первой главы нет линий');
+
+    
+    await renderApp(courseChapterHref(multiChapterCourse.id, firstChapter.id));
+
+    
+    
+    const link = await waitFor(() => menu().getByRole('link', { name: new RegExp(learned.title) }));
+    expect(within(link).getByText(STR.catalog.card.learned)).toBeInTheDocument();
+    expect(link.querySelector('.figure')).toBeNull();
+  });
+
   it('интро курса стоит строкой: плеер не грузится, пока строку не раскрыли', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));

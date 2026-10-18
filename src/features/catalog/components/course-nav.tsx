@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
 import { LoadingArea } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
 import {
@@ -42,11 +42,14 @@ function CourseNavLine({
   title,
   href,
   progress,
+  learned,
   current,
 }: {
   title: string;
   href: string;
   progress: VariationProgress | undefined;
+  
+  learned: boolean;
   current: boolean;
 }) {
   const trained = (progress?.trainedCount ?? 0) > 0;
@@ -67,7 +70,13 @@ function CourseNavLine({
         )}
       >
         <span className="min-w-0 flex-1 truncate">{title}</span>
-        {trained && progress ? (
+        
+        {learned ? (
+          <span className="flex shrink-0 items-center text-good-text">
+            <Check aria-hidden="true" className="size-3.5" />
+            <span className="sr-only">{STR.catalog.card.learned}</span>
+          </span>
+        ) : trained && progress ? (
           <span className="figure shrink-0 text-[11px] text-ink-3">
             
             <span aria-hidden="true">{progress.trainedCount}</span>
@@ -126,6 +135,7 @@ function CourseNavLines({
             title={splitLineTitle(variation.title).title}
             href={courseLineHref(courseId, chapterId, variation.id)}
             progress={progress[variation.id]}
+            learned={variation.learned === true}
             current={
               variation.id === pickedLineId || (currentChapter && !pickedLineId && index === 0)
             }

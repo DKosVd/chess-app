@@ -23,6 +23,8 @@ export const catalogKeys = {
     userId: string | undefined,
     page: number,
   ) => ['catalog', 'chapter', courseId, chapterId, userId, page] as const,
+  
+  chaptersOfCourse: (courseId: string | undefined) => ['catalog', 'chapter', courseId] as const,
   ideas: (userId: string | undefined) => ['catalog', 'ideas', userId] as const,
   ideaOfToday: (date: string, userId: string | undefined) =>
     ['catalog', 'ideaOfToday', date, userId] as const,
