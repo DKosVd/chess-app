@@ -6,6 +6,8 @@ import type { BoardArrow } from '@/features/board/components/interactive-board';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
+import { turnOf } from '@/features/board/utils/chess-utils';
+import { useAnalysisEngine } from '@/features/analysis/hooks/use-analysis-engine';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { courseExplorerQueryOptions } from '@/features/catalog/api/queries';
@@ -48,6 +50,12 @@ export interface CourseExplorerView {
   clearHover: () => void;
   
   playBookMove: (move: CourseExplorerMove) => void;
+  
+  playUci: (uci: string) => void;
+  
+  engine: ReturnType<typeof useAnalysisEngine>;
+  
+  shownTurn: 'w' | 'b';
 }
 
 export function useCourseExplorer(courseId: string | undefined): CourseExplorerView {
@@ -101,6 +109,9 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
   const query = useQuery(courseExplorerQueryOptions(courseId, history.fen));
 
   
+  const engine = useAnalysisEngine(history.fen);
+
+  
   const arrows = useMemo<BoardArrow[]>(() => {
     if (!hoveredUci) return [];
     const arrow = arrowOfBookMove(hoveredUci);
@@ -113,6 +124,16 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
       setHoveredUci(null);
       branchFromShown();
       game.play(move.uci);
+    },
+    [game, branchFromShown],
+  );
+
+  
+  const playUci = useCallback(
+    (uci: string) => {
+      setHoveredUci(null);
+      branchFromShown();
+      game.play(uci);
     },
     [game, branchFromShown],
   );
@@ -148,5 +169,8 @@ export function useCourseExplorer(courseId: string | undefined): CourseExplorerV
     hoverMove,
     clearHover,
     playBookMove,
+    playUci,
+    engine,
+    shownTurn: turnOf(history.fen),
   };
 }

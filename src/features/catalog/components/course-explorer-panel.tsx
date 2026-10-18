@@ -1,4 +1,5 @@
 import { ArrowLeft, BookOpen } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -133,7 +134,10 @@ function BookView({
         <span className="text-right">{STR.catalog.explorer.bookColumns.lines}</span>
         <span className="text-right">{STR.catalog.explorer.bookColumns.games}</span>
       </div>
-      <ul className="flex flex-col" aria-label={STR.catalog.explorer.bookTitle}>
+      <ul
+        className="flex flex-col divide-y divide-border"
+        aria-label={STR.catalog.explorer.bookTitle}
+      >
         {moves.map((move) => (
           <BookMoveRow
             key={move.uci}
@@ -157,6 +161,7 @@ export function CourseExplorerPanel({
   onPlay,
   onHover,
   onHoverEnd,
+  engineHeader,
   courseHref,
 }: {
   bookOpen: boolean;
@@ -183,6 +188,8 @@ export function CourseExplorerPanel({
   onPlay: (move: CourseExplorerMove) => void;
   onHover: (move: CourseExplorerMove) => void;
   onHoverEnd: () => void;
+  
+  engineHeader?: ReactNode;
   courseHref: string;
 }) {
   return (
@@ -193,6 +200,9 @@ export function CourseExplorerPanel({
           currentId: history.currentId,
           onJump: history.onJump,
           title: STR.catalog.explorer.movesLabel,
+          
+          
+          header: engineHeader,
         }}
         nav={{
           canPrev: history.canPrev,

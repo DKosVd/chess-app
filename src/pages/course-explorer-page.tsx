@@ -1,5 +1,6 @@
 import { useRoute } from 'wouter';
 import { LoadingArea } from '@/components/ui/loader';
+import { EnginePanel } from '@/features/analysis/components/engine-panel';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { orientationForSide } from '@/features/board/utils/chess-utils';
@@ -81,6 +82,15 @@ function CourseExplorerBoard({
           onPlay={view.playBookMove}
           onHover={view.hoverMove}
           onHoverEnd={view.clearHover}
+          
+          engineHeader={
+            <EnginePanel
+              engine={view.engine}
+              fen={view.fen}
+              turn={view.shownTurn}
+              onPlayLine={view.playUci}
+            />
+          }
           courseHref={courseHref(courseId)}
         />
       }

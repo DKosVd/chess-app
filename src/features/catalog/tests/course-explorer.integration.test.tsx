@@ -81,6 +81,18 @@ describe('Вариации курса: книга и доска', () => {
     expect(panel).toContainElement(book);
     
     expect(screen.queryByRole('heading', { name: STR.catalog.explorer.bookTitle })).toBeNull();
+    
+    expect(bookList()).toHaveClass('divide-y');
+  });
+
+  it('движок стоит шапкой карточки ходов и считает показанную позицию', async () => {
+    
+    await renderApp(courseExplorerHref(COURSE_ID));
+    await findBookRow('e4');
+
+    
+    const toggle = screen.getByRole('switch', { name: STR.analysisEngine.title });
+    expect(document.querySelector('[data-move-list]')).toContainElement(toggle);
   });
 
   it('книжка в ряду действий доски показывает и прячет панель книги', async () => {
