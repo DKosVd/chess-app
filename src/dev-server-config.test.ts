@@ -29,6 +29,15 @@ describe('Конфиг dev-сервера', () => {
     expect(server?.proxy?.['/media-proxy']).toBeUndefined();
   });
 
+  it('отчёт покрытия не в наблюдении: он не исходник и дёргал перезагрузки', async () => {
+    
+    const { server } = await devConfig();
+
+    
+    
+    expect(server?.watch?.ignored).toContain('**/coverage/**');
+  });
+
   it('изоляция документа включена: без COOP/COEP движок теряет потоки', async () => {
     
     const { server } = await devConfig();

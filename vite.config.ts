@@ -80,6 +80,10 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
         },
       },
+      
+      watch: {
+        ignored: ['**/coverage/**'],
+      },
     },
     
     preview: {
