@@ -132,13 +132,18 @@ function DrillRunnerBody({
 
   const { items, runId } = query.data;
   if (items.length === 0) {
+    
+    
+    const conditions = drillFilterText(filter);
     return (
       <div className="flex flex-col gap-6">
         {header}
         <DrillNotice
-          text={filter.q ? `${STR.drills.emptyFiltered} «${filter.q}»` : STR.drills.empty}
+          text={conditions ? `${STR.drills.emptyFiltered} «${conditions}»` : STR.drills.empty}
           action={
-            filter.q ? { href: drillRunHref(kind, mode), label: STR.drills.filterWiden } : undefined
+            conditions
+              ? { href: drillRunHref(kind, mode), label: STR.drills.filterWiden }
+              : undefined
           }
         />
       </div>

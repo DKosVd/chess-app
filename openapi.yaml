@@ -136,7 +136,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProfileResponse' }
               example:
-                {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
+                {"tier": "LITE", "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "GUESS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "QUIET", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}, {"kind": "INTUITION", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
     put:
       tags: [Profile]
       summary: >-
@@ -169,7 +169,7 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/FreeOnboardingRequest' }
             example:
-              {"reportedRating": 1500, "ratingSource": "self", "chessComNick": "mashachess", "lichessNick": "masha", "timeBudget": "M30_45", "mainGoal": "rating", "targetRating": 1700}
+              {"reportedRating": 1500, "timeBudget": "M30_45"}
       responses:
         '204': { description: OK }
   /onboarding/lite:
@@ -300,7 +300,7 @@ paths:
                 {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
     get:
       tags: [Admin]
-      summary: Search editorial positions
+      summary: Search editorial positions — paginated, sortable, with advanced filters
       operationId: searchPositions
       security: [{ cookieAuth: [] }]
       parameters:
@@ -315,15 +315,60 @@ paths:
           schema: { type: string, format: uuid }
         - name: q
           in: query
+          description: Free text — matches questionTitle or topic.
           schema: { type: string }
+        - name: tag
+          in: query
+          description: One tag the position must carry.
+          schema: { type: string }
+        - name: subtopic
+          in: query
+          schema: { type: string }
+        - name: minRating
+          in: query
+          description: Inclusive lower bound on editorialRating.
+          schema: { type: integer }
+        - name: maxRating
+          in: query
+          description: Inclusive upper bound on editorialRating.
+          schema: { type: integer }
+        - name: minRatedGames
+          in: query
+          description: Inclusive lower bound on ratedGames.
+          schema: { type: integer }
+        - name: hasVideo
+          in: query
+          schema: { type: boolean }
+        - name: editorId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: createdFrom
+          in: query
+          description: Inclusive — positions created on or after this date.
+          schema: { type: string, format: date }
+        - name: createdTo
+          in: query
+          description: Inclusive — positions created on or before this date.
+          schema: { type: string, format: date }
+        - name: sort
+          in: query
+          description: "Default CREATED_AT."
+          schema: { type: string, enum: [CREATED_AT, UPDATED_AT, EDITORIAL_RATING, CALIBRATED_RATING, RATED_GAMES, TOPIC, QUESTION_TITLE, STATUS, SCHEDULED_AT] }
+        - name: ascending
+          in: query
+          schema: { type: boolean, default: false }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 100 }
       responses:
         '200':
-          description: List
+          description: Paginated page of positions
           content:
             application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/PositionResponse' } }
-              example:
-                [{"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}]
+              schema: { $ref: '#/components/schemas/PositionPage' }
   /admin/positions/{id}:
     put:
       tags: [Admin]
@@ -519,13 +564,6 @@ paths:
     post:
       tags: [Media]
       summary: Upload a video or image through the API (S3 key = UUID)
-      description: >
-        **Требование к обложке** (`kind: image`, она же `coverUrl`/`cover` карточек
-        и шапок): 4:3, 1200×900, JPEG или WebP, до 1 МБ — кадр карточки в каталоге
-        ровно такой, поэтому «своя» обложка занимает его целиком. Файл другой
-        пропорции принимается, но показывается вписанным в кадр 4:3 (целиком, с
-        полями вокруг картинки в её родной пропорции), а не обрезанным по кадру.
-        Видео — как обычно, 16:9: кадр плеера другой.
       operationId: uploadMedia
       security: [{ cookieAuth: [] }]
       requestBody:
@@ -721,7 +759,7 @@ paths:
       tags: [Attempts]
       operationId: recordAttempt
       summary: Submit one solved position. No session required.
-      description: Play locally against the position solution, then post the result. First independent SOLVED of a daily-plan position enters SCHEDULED (+7d). Errors go to SCHEDULED (+2d). Drills never enter SRS. A retry before nextReviewAt is allowed (200) and writes history, but does not move nextReviewAt/reviewStatus until it's READY again. Returns the updated daily plan.
+      description: Play locally against the position solution, then post the result. First independent SOLVED of a daily-plan position enters SCHEDULED (+7d). Errors go to SCHEDULED (+2d). Drills never enter SRS. A retry before nextReviewAt is allowed (200) and writes history, but does not move nextReviewAt/reviewStatus until it's READY again. Returns the updated daily plan, plus ratingChange (before/after, Lichess-puzzle-style) when this attempt actually moved a rating.
       security: [{ cookieAuth: [] }]
       parameters:
         - name: date
@@ -793,6 +831,8 @@ paths:
           description: >
             With filter=ALL. Drill theme, or session source
             (DAILY=DAILY_PLAN). Omit for the full log. Legacy STORM → INTUITION.
+            GUESS never appears in the feed — a whole-game replay isn't a review card;
+            its attempts only feed the drill stats on /profile.
         - name: page
           in: query
           schema: { type: integer, default: 1, minimum: 1 }
@@ -957,7 +997,7 @@ paths:
                     coverUrl: null
                     videoId: null
                     tags: [tactics, fork, pin]
-                    estimatedMinutes: 45
+                    estimatedMinutes: 0
                     premium: false
                     priceCents: null
                     chapterCount: 2
@@ -1001,7 +1041,7 @@ paths:
                 coverUrl: null
                 videoId: null
                 tags: [opening, italian, giuoco-piano]
-                estimatedMinutes: 90
+                estimatedMinutes: 0
                 premium: true
                 priceCents: 1990
                 chapterCount: 1
@@ -1118,6 +1158,45 @@ paths:
                     status: LEARNING
                     trainedCount: 1
                     lastTrainedAt: "2026-09-04T12:00:00Z"
+  /catalog/courses/{id}/explorer:
+    get:
+      tags: [Catalog]
+      operationId: exploreCourse
+      summary: Precomputed move-tree explorer for one course
+      description: >
+        Lists the moves that this course's lines play from a position, with how many course
+        lines reach the position and play each move. A background job fills the tree line by
+        line, so a course that has not been indexed yet simply returns an empty `moves` list.
+        Access rules are the same as GET /catalog/courses/{id}.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+          example: 44444444-4444-4444-8444-444444444444
+        - name: fen
+          in: query
+          description: Start position; defaults to the standard initial position.
+          schema: { type: string }
+        - name: play
+          in: query
+          description: Comma-separated UCI moves to walk from fen before listing the next moves.
+          schema: { type: string }
+          example: e2e4,e7e5
+      responses:
+        '200':
+          description: Aggregated next moves at the position
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CourseExplorerResponse' }
+              example:
+                courseId: 44444444-4444-4444-8444-444444444444
+                fen: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+                lineCount: 3
+                moves:
+                  - { uci: g1f3, san: Nf3, lines: 2, percent: 67 }
+                  - { uci: b1c3, san: Nc3, lines: 1, percent: 33 }
   /catalog/courses/{id}/review:
     get:
       tags: [Catalog]
@@ -1178,7 +1257,9 @@ paths:
     get:
       tags: [Catalog]
       operationId: getCourseSettings
-      summary: Self-service, per learner — how a course self-tests a line (requiredAttempts, quizTiming, quizDepthMoves).
+      summary: >
+        Self-service, per learner — how many consecutive correct self-tests graduate a line,
+        when the first quiz happens, and how many moves deep it tests.
       security: [{ cookieAuth: [] }]
       parameters:
         - name: id
@@ -1187,14 +1268,13 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '200':
-          description: Current settings — requiredAttempts defaults to 2, quizTiming to AFTER_LEARN, quizDepthMoves to null (the full line)
+          description: Current settings (defaults requiredAttempts=2, quizTiming=AFTER_LEARN, quizDepthMoves=null/full)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/UserCourseSettings' }
     put:
       tags: [Catalog]
       operationId: upsertCourseSettings
-      description: Replaces the whole settings object — send every field, not just the changed one (a partial body resets the rest to their defaults).
       security: [{ cookieAuth: [] }]
       parameters:
         - name: id
@@ -1864,20 +1944,21 @@ paths:
           required: false
           description: single (default) = one card. storm = bundle of up to 30. GUESS rejects storm.
           schema: { type: string, enum: [single, storm], default: single }
-        - name: q
+        - name: family
           in: query
           required: false
-          description: Fuzzy search. Tokens split on spaces (AND). Each token matches opening, eco prefix, white, or black (q=slav carlsen).
-          schema: { type: string }
-        - name: eco
-          in: query
-          required: false
-          description: Exact ECO family filter (e.g. B90), pick from GET /openings. Combines with q.
+          description: >-
+            The only opening filter: a family from GET /openings/families — exact
+            (case-insensitive) name, e.g. "Sicilian Defense". Matches every ECO code the family
+            covers, so its whole range (B20-B99) is one value instead of 80 separate codes.
+            Unknown name → 400.
           schema: { type: string }
         - name: opening
           in: query
           required: false
-          description: Substring match on the opening name, independent of q.
+          description: >-
+            Exact (case-insensitive) match on the opening name — pick one from GET /openings,
+            same search-then-exact-pick shape as player.
           schema: { type: string }
         - name: player
           in: query
@@ -1886,22 +1967,19 @@ paths:
             Exact (case-insensitive) match on white OR black — pick a name from
             GET /drills/players?q=, same search-then-exact-pick shape as opening/GET /openings.
           schema: { type: string }
-        - name: opponent
-          in: query
-          required: false
-          description: >-
-            Exact match on the side opposite `color` (or either side, if color is omitted) —
-            same GET /drills/players?q= catalog as player.
-          schema: { type: string }
         - name: color
           in: query
           required: false
-          description: "w or b — the side the card asks you to play (GUESS: by start_ply parity)."
+          description: >-
+            With player — that player's side ("Malakhov, black" = his black games). Without
+            player — the side the card asks you to play (GUESS: by start_ply parity).
           schema: { type: string, enum: [w, b] }
         - name: result
           in: query
           required: false
-          description: WIN/LOSS/DRAW of the side at start_ply, derived from the game's PGN result.
+          description: >-
+            With player — that player's result (WIN = he won). Without player — the played
+            side's result at start_ply, derived from the game's PGN result.
           schema: { type: string, enum: [WIN, LOSS, DRAW] }
         - name: fen
           in: query
@@ -2119,6 +2197,22 @@ paths:
               schema: { $ref: '#/components/schemas/PuzzleCompleteResponse' }
         '404': { description: Unknown puzzle }
   /admin/ingest:
+    get:
+      tags: [Admin]
+      summary: Ingest history — every run with how many cards it added and which dates those games cover.
+      operationId: listIngestRuns
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, default: 50, minimum: 1, maximum: 200 }
+      responses:
+        '200':
+          description: Newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/IngestRunResponse' } }
     post:
       tags: [Admin]
       summary: Start, resume, or rebuild an ingest job. One job streams games and fills all four drill kinds. API does not run Stockfish.
@@ -2516,20 +2610,18 @@ paths:
     get:
       tags: [Openings]
       operationId: listOpenings
-      description: ECO reference dictionary (lichess-org/chess-openings). Read-only, not admin-managed.
+      description: >
+        Openings merged by family (the part of the name before the first colon). Contiguous ECO
+        ranges collapse into one short code — Sicilian Defense is B20-B99, Slav Defense
+        D10-D19 — so a picker shows ~149 entries instead of 3300+ variants. Feed the family
+        name into GET /drills/{kind}/next?family=.
       security: [{ cookieAuth: [] }]
-      parameters:
-        - name: q
-          in: query
-          required: false
-          description: Fuzzy match on name, or exact ECO code
-          schema: { type: string }
       responses:
         '200':
-          description: Openings dictionary
+          description: Opening families with merged ECO ranges
           content:
             application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/OpeningResponse' } }
+              schema: { type: array, items: { $ref: '#/components/schemas/OpeningFamilyResponse' } }
   /tasks/next:
     get:
       tags: [Tasks]
@@ -2606,12 +2698,9 @@ components:
         {"id": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a", "email": "lite@chess.local", "displayName": "Лайт Игрок"}
     ProfileResponse:
       type: object
-      required: [tier, trainingRating, ratingDeviation, ratingVolatility, ratedPositionsCount, boardSettings, categories, themes, trackedThemeIds, drills, puzzles]
+      required: [tier, ratedPositionsCount, boardSettings, categories, themes, trackedThemeIds, drills, puzzles]
       properties:
         tier: { type: string }
-        trainingRating: { type: number }
-        ratingDeviation: { type: number }
-        ratingVolatility: { type: number }
         ratedPositionsCount: { type: integer }
         ratingGroupId: { type: string, format: uuid, nullable: true }
         groupCode: { type: string, nullable: true }
@@ -2633,7 +2722,7 @@ components:
         puzzles:
           $ref: '#/components/schemas/PuzzleRatings'
       example:
-        {"tier": "LITE", "trainingRating": 1500, "ratingDeviation": 350, "ratingVolatility": 0.06, "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "GUESS", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "QUIET", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "INTUITION", "attempted": 0, "correct": 0, "percentCorrect": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
+        {"tier": "LITE", "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "GUESS", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "QUIET", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "INTUITION", "attempted": 0, "correct": 0, "percentCorrect": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
     DrillKindStats:
       type: object
       required: [kind, attempted, correct, percentCorrect]
@@ -2672,17 +2761,12 @@ components:
           items: { type: string, format: uuid }
     FreeOnboardingRequest:
       type: object
-      required: [timeBudget, mainGoal]
+      required: [timeBudget]
       properties:
         reportedRating: { type: integer, nullable: true }
-        ratingSource: { type: string, nullable: true }
-        chessComNick: { type: string, nullable: true }
-        lichessNick: { type: string, nullable: true }
         timeBudget: { type: string }
-        mainGoal: { type: string }
-        targetRating: { type: integer, nullable: true }
       example:
-        {"reportedRating": 1500, "ratingSource": "self", "chessComNick": "mashachess", "lichessNick": "masha", "timeBudget": "M30_45", "mainGoal": "rating", "targetRating": 1700}
+        {"reportedRating": 1500, "timeBudget": "M30_45"}
     LiteOnboardingRequest:
       type: object
       required: [focusAreas]
@@ -2836,6 +2920,16 @@ components:
         version: { type: integer }
       example:
         {"id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "pgn": "1. e4", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "sideToMove": "w", "topic": "вилка", "editorialRating": 1400, "status": "PUBLISHED", "questionTitle": "Конская вилка"}
+    PositionPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/PositionResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
     BatchDeleteRequest:
       type: object
       required: [ids]
@@ -2900,17 +2994,37 @@ components:
           items: { type: string, format: uuid }
           description: All dealt tasks for the day (filled on first daily open).
         version: { type: integer }
-        source: { type: string, description: "ADMIN if the band has a published editorial plan today, otherwise BUDGET / ADMIN_THEMES / POOL" }
+        source: { type: string, description: "ADMIN if the band has a published editorial plan today, FOCUS on a weak-spot day, otherwise BUDGET / ADMIN_THEMES / POOL" }
         timeBudget: { type: string, nullable: true }
         focusThemeId: { type: string, nullable: true }
+        weakSpotDay:
+          type: boolean
+          nullable: true
+          description: Mon/Wed/Fri — today's pool was narrowed to the user's 3 weakest categories. False/absent when the user has no rated history yet.
+        weakSpotCategories:
+          type: array
+          items: { type: string }
+          description: Which categories (by code, e.g. ENDGAME) narrowed today's pool. Empty unless weakSpotDay.
         plannedCount: { type: integer, nullable: true }
         done: { type: integer, description: Positions completed today }
         progressPercent: { type: integer }
         completedPositionIds:
           type: array
           items: { type: string, format: uuid }
+        ratingChange:
+          allOf: [{ $ref: '#/components/schemas/RatingChange' }]
+          nullable: true
+          description: Set only on the POST /attempts response, and only when this attempt actually moved a rating (not on a retry of an already-rated position). Absent on GET /plans/daily.
       example:
         {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
+    RatingChange:
+      type: object
+      required: [category, ratingBefore, ratingAfter]
+      description: The category's Glicko rating just before/after this one attempt — Lichess-puzzle-style.
+      properties:
+        category: { type: string, description: "Which of the 5 categories moved (TACTICS …)" }
+        ratingBefore: { type: number, format: double }
+        ratingAfter: { type: number, format: double }
     TrialRequest:
       type: object
       required: [paymentMethodToken]
@@ -3000,25 +3114,11 @@ components:
     MediaUploadResponse:
       type: object
       required: [id, kind, title, url]
-      description: >
-        Обложка (`kind: image`) — канон 4:3, 1200×900 (кадр каталога ровно такой:
-        такая картинка занимает его целиком). Другая пропорция показывается
-        вписанной в этот кадр целиком — клиент не обрезает её и не подкладывает
-        фон (`src/features/catalog/FEATURE.md` → «Обложка»).
       properties:
         id: { type: string, format: uuid }
         kind: { type: string, enum: [video, image] }
         title: { type: string }
-        url:
-          type: string
-          description: >
-            Presigned S3 GET (frontend fetches this itself) — или, для
-            `provider: yandex_cloud_video`, ссылка на страницу плеера хостинга
-            (`HostedVideoResponse.playerUrl`): её фронт отдаёт в `iframe`.
-            Прямая ссылка на поток тоже подойдёт — из неё строится `<video>` с
-            нативными контролами (у потоков обычно есть CORS, а чужому кадру под
-            `COEP: require-corp` нужен ещё `Cross-Origin-Resource-Policy`;
-            `src/features/video/video.md`).
+        url: { type: string, description: Presigned S3 GET; frontend fetches this itself }
         expiresAtEpochSeconds: { type: integer, format: int64, nullable: true }
         originalFilename: { type: string, nullable: true }
         contentType: { type: string, nullable: true }
@@ -3193,6 +3293,7 @@ components:
         videoId: { type: string, format: uuid, nullable: true }
         video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         order: { type: integer, description: "Display order within its chapter. Auto-incremented on insert; swap two lines to reorder." }
+        learned: { type: boolean, nullable: true, description: "Past the K self-tests (in review or mastered) for the current viewer. null when there is no viewer (e.g. admin editing)." }
     CourseChapter:
       type: object
       required: [id, title]
@@ -3205,7 +3306,7 @@ components:
         cover: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved when coverUrl is /api/v1/media/{id}. Use cover.url in <img>." }
         video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         variationCount: { type: integer }
-        learnedCount: { type: integer, description: Lines of this chapter past the requiredAttempts self-tests (server-computed) — the chapter card shows it as learned / total }
+        learnedCount: { type: integer, description: "How many of this chapter's lines have graduated past the K self-tests (in review or mastered)." }
         variations:
           type: array
           items: { $ref: '#/components/schemas/CourseVariation' }
@@ -3229,13 +3330,12 @@ components:
         tags:
           type: array
           items: { type: string }
-        estimatedMinutes: { type: integer }
+        estimatedMinutes: { type: integer, description: "Computed — total minutes of uploaded video across the course, rounded up to the nearest 10. Not settable via the API." }
         premium: { type: boolean }
         priceCents: { type: integer, format: int64, nullable: true }
         chapterCount: { type: integer }
         variationCount: { type: integer }
         progressPercent: { type: integer }
-        learnedCount: { type: integer, description: Lines past the requiredAttempts self-tests (server-computed) — shown as learnedCount / variationCount next to the card status }
         status: { type: string }
         dueCount: { type: integer, description: Lines LEARNING or READY to repeat in this course right now }
     CourseCardPage:
@@ -3248,6 +3348,28 @@ components:
         page: { type: integer }
         pageSize: { type: integer }
         total: { type: integer }
+    CourseExplorerMove:
+      type: object
+      required: [uci, san, lines, percent]
+      properties:
+        uci: { type: string, example: e2e4 }
+        san: { type: string, example: e4 }
+        lines: { type: integer, description: Course lines that play this move from the position }
+        percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Share of the course lines reaching this position that play this move
+    CourseExplorerResponse:
+      type: object
+      required: [courseId, fen, lineCount, moves]
+      properties:
+        courseId: { type: string, format: uuid }
+        fen: { type: string, description: Position after walking `play` }
+        lineCount: { type: integer, description: Course lines passing through this position }
+        moves:
+          type: array
+          items: { $ref: '#/components/schemas/CourseExplorerMove' }
     CourseChapterPage:
       type: object
       required: [id, courseId, title, items, page, pageSize, total]
@@ -3261,6 +3383,7 @@ components:
         cover: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved when coverUrl is /api/v1/media/{id}." }
         video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId." }
         variationCount: { type: integer }
+        learnedCount: { type: integer, description: "How many of this chapter's lines have graduated past the K self-tests (in review or mastered)." }
         items:
           type: array
           items: { $ref: '#/components/schemas/CourseVariation' }
@@ -3339,15 +3462,13 @@ components:
         quizTiming:
           type: string
           enum: [IMMEDIATE, AFTER_LEARN]
-          default: AFTER_LEARN
-          description: When the first self-test of a line is asked — right after studying it, or only once you come back to it
+          description: When the first self-test quiz happens relative to the assisted learn pass. Default AFTER_LEARN.
         quizDepthMoves:
           type: integer
+          nullable: true
           minimum: 3
           maximum: 20
-          nullable: true
-          default: null
-          description: How deep the self-test goes — null (default) is the full line; shorter depth asks only the first moves
+          description: How many moves deep the quiz tests. null = the full line, regardless of its length.
     CourseReviewItem:
       type: object
       required: [variation, progress]
@@ -3384,7 +3505,7 @@ components:
         tags:
           type: array
           items: { type: string }
-        estimatedMinutes: { type: integer }
+        estimatedMinutes: { type: integer, description: "Computed — total minutes of uploaded video across the course, rounded up to the nearest 10. Not settable via the API." }
         premium: { type: boolean }
         priceCents: { type: integer, format: int64, nullable: true }
         chapterCount: { type: integer }
@@ -3416,7 +3537,6 @@ components:
         tags:
           type: array
           items: { type: string }
-        estimatedMinutes: { type: integer }
         premium: { type: boolean }
         priceCents: { type: integer, format: int64, nullable: true }
         chapters:
@@ -3499,9 +3619,10 @@ components:
         description: { type: string, nullable: true }
         elo: { type: integer }
         fen: { type: string }
-        side: { type: string, enum: [WHITE, BLACK], description: "Side the bot plays from fen; the opponent takes the other side." }
+        side: { type: string, enum: [WHITE, BLACK, ANY], description: "Side the bot plays from fen; the opponent takes the other side. ANY = either side." }
         coverUrl: { type: string, nullable: true, description: "Resolved from the id when coverUrl is /api/v1/media/{id}. Use cover.url in <img>." }
         cover: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved when coverUrl is /api/v1/media/{id}. Use cover.url in <img>." }
+        timeControl: { type: string, nullable: true, example: "5+10", description: "Clock in MM+SS — 5+10 = 5 minutes with a 10s increment. Null = no preset." }
     BotRequest:
       type: object
       required: [name, elo, side]
@@ -3511,8 +3632,9 @@ components:
         description: { type: string, nullable: true }
         elo: { type: integer }
         fen: { type: string, nullable: true, description: "Defaults to the standard starting position." }
-        side: { type: string, enum: [WHITE, BLACK] }
+        side: { type: string, enum: [WHITE, BLACK, ANY] }
         coverUrl: { type: string, nullable: true, description: "Set to /api/v1/media/{id} after uploading the avatar via POST /admin/media." }
+        timeControl: { type: string, nullable: true, example: "5+10", description: "Clock in MM+SS — 5+10 = 5 minutes with a 10s increment. Null = the client picks." }
     SubscriptionResponse:
       type: object
       required: [id, userId, tier, status]
@@ -3579,15 +3701,27 @@ components:
       properties:
         name: { type: string, description: "Exact stored name, e.g. \"Carlsen, Magnus\" — pass as player=/opponent= as-is" }
         games: { type: integer, description: GUESS games featuring this name (either side) }
-    OpeningResponse:
+    OpeningFamilyResponse:
       type: object
-      required: [id, eco, name]
+      required: [name, code, variants, items]
       properties:
-        id: { type: string, format: uuid }
-        eco: { type: string, description: "ECO classification code, e.g. B90" }
-        name: { type: string }
-        pgn: { type: string, nullable: true, description: "Reference line in SAN, e.g. 1. e4 c5 2. Nf3" }
-        sortOrder: { type: integer }
+        name: { type: string, description: "Family name — the part before the first colon, e.g. Sicilian Defense" }
+        code:
+          type: string
+          description: >
+            Merged ECO code: one contiguous range (B20-B99, D10-D19), or comma-joined ranges
+            when the family's codes are not contiguous (English Opening A10-A39, C20).
+        variants: { type: integer, description: Number of dictionary entries in this family }
+        items:
+          type: array
+          description: Every named variation under this family, in dictionary order.
+          items: { $ref: '#/components/schemas/OpeningVariantResponse' }
+    OpeningVariantResponse:
+      type: object
+      required: [eco, name]
+      properties:
+        eco: { type: string, description: "ECO code of this variation, e.g. B90" }
+        name: { type: string, description: "Full lichess name, e.g. Sicilian Defense: Najdorf Variation" }
     ThemeRequest:
       type: object
       required: [code, name]
@@ -3875,6 +4009,11 @@ components:
           additionalProperties: { type: string }
           nullable: true
         error: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+        cardsAdded: { type: integer, nullable: true, description: Cards this run left in drill_items (count by source_key prefix) }
+        periodFrom: { type: string, format: date, nullable: true, description: Earliest game date among the added cards }
+        periodTo: { type: string, format: date, nullable: true, description: Latest game date among the added cards }
     DrillNextResponse:
       type: object
       required: [items, mode]
@@ -4100,10 +4239,9 @@ components:
           description: Guess UI — ply window length (e.g. 50). All four Guess counts at 0 is treated as a skip.
     DrillAttemptResponse:
       type: object
-      required: [applied, trainingRating, itemRating, attempted, correct, percentCorrect]
+      required: [applied, itemRating, attempted, correct, percentCorrect]
       properties:
         applied: { type: boolean }
-        trainingRating: { type: number, format: double, description: Overall editorial Glicko (drills do not change it) }
         itemRating: { type: number, format: double, description: Difficulty of this drill card }
         attempted: { type: integer, minimum: 0, description: Scored attempts for this kind after the attempt (skip excluded) }
         correct: { type: integer, minimum: 0 }

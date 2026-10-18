@@ -3,12 +3,10 @@ import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import {
   DRILL_COLOR_PARAM,
-  DRILL_ECO_PARAM,
+  DRILL_FAMILY_PARAM,
   DRILL_PLAYER_MIN_QUERY,
   DRILL_OPENING_PARAM,
-  DRILL_OPPONENT_PARAM,
   DRILL_PLAYER_PARAM,
-  DRILL_QUERY_PARAM,
   DRILL_RESULT_PARAM,
   DRILL_FEN_PARAM,
   STORM_DRILL_KINDS,
@@ -18,6 +16,7 @@ import {
   type DrillKind,
   type DrillMode,
 } from '@/api/drills';
+import { OPENINGS } from '@/mocks/data/openings';
 import {
   drillById,
   drillStormLeaderboard,
@@ -29,6 +28,11 @@ import {
 import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 import { normalizeFen } from '@/features/board/utils/chess-utils';
+
+
+function sameName(left: string, right: string): boolean {
+  return left.toLowerCase() === right.toLowerCase();
+}
 
 
 
@@ -142,13 +146,24 @@ export const drillHandlers = [
     
     
     
+    const familyParam = filterValue(searchParams.get(DRILL_FAMILY_PARAM));
+    if (familyParam && !OPENINGS.some((family) => sameName(family.name, familyParam))) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'unknown opening family');
+    }
+    const openingParam = filterValue(searchParams.get(DRILL_OPENING_PARAM));
+    const knownOpening =
+      !openingParam ||
+      OPENINGS.some((family) => family.items.some((item) => sameName(item.name, openingParam)));
+    if (!knownOpening) return jsonError(HTTP_STATUS.BAD_REQUEST, 'unknown opening');
+
+    
+    
+    
     
     const filter = {
-      q: filterValue(searchParams.get(DRILL_QUERY_PARAM)),
-      eco: filterValue(searchParams.get(DRILL_ECO_PARAM))?.toUpperCase(),
-      opening: filterValue(searchParams.get(DRILL_OPENING_PARAM)),
+      family: familyParam,
+      opening: openingParam,
       player: filterValue(searchParams.get(DRILL_PLAYER_PARAM)),
-      opponent: filterValue(searchParams.get(DRILL_OPPONENT_PARAM)),
       result,
       fen,
       color,

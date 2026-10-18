@@ -5,16 +5,15 @@ import {
   IMPLEMENTED_DRILL_MODES,
   canStorm,
   hasDrillFilter,
-  normalizeDrillEco,
+  normalizeDrillFamily,
   normalizeDrillFen,
   normalizeDrillOpening,
-  normalizeDrillOpponent,
   normalizeDrillPlayer,
-  normalizeDrillQuery,
   parseDrillFilter,
   parseDrillMode,
   parseDrillPgn,
 } from '@/features/drills/constants';
+import type { OpeningSuggestion } from '@/features/drills/utils/opening-suggestions';
 import {
   customDrillItem,
   DEFAULT_CUSTOM_COLOR,
@@ -34,15 +33,13 @@ export function useDrillSetup(kind: DrillKind) {
   const [mode, setMode] = useState<DrillMode>(() => parseDrillMode(kind, search));
   
   const [initial] = useState(() => parseDrillFilter(search));
-  const [query, setQuery] = useState(initial.q ?? '');
-  const [eco, setEco] = useState(initial.eco ?? '');
-  const [opening, setOpening] = useState(initial.opening ?? '');
+  
+  const [openingDraft, setOpeningDraftState] = useState(initial.family ?? initial.opening ?? '');
+  const [family, setFamily] = useState<string | undefined>(initial.family);
+  const [opening, setOpening] = useState<string | undefined>(initial.opening);
   
   const [playerDraft, setPlayerDraft] = useState(initial.player ?? '');
   const [player, setPlayer] = useState(initial.player ?? '');
-  
-  const [opponentDraft, setOpponentDraft] = useState(initial.opponent ?? '');
-  const [opponent, setOpponent] = useState(initial.opponent ?? '');
   
   const [result, setResult] = useState<DrillResult | undefined>(initial.result);
   
@@ -61,6 +58,32 @@ export function useDrillSetup(kind: DrillKind) {
   const custom = pgn.trim() !== '';
   
   const side: DrillColor = color ?? DEFAULT_CUSTOM_COLOR;
+
+  
+  const setOpeningDraft = useCallback((value: string) => {
+    setOpeningDraftState(value);
+    setFamily(undefined);
+    setOpening(undefined);
+  }, []);
+
+  
+  const chooseOpening = useCallback((suggestion: OpeningSuggestion) => {
+    setOpeningDraftState(suggestion.name);
+    if (suggestion.kind === 'family') {
+      setFamily(suggestion.name);
+      setOpening(undefined);
+      return;
+    }
+    setOpening(suggestion.name);
+    setFamily(undefined);
+  }, []);
+
+  
+  const clearOpening = useCallback(() => {
+    setOpeningDraftState('');
+    setFamily(undefined);
+    setOpening(undefined);
+  }, []);
 
   
   const setPgn = useCallback((value: string) => {
@@ -93,11 +116,9 @@ export function useDrillSetup(kind: DrillKind) {
 
   
   const filter: DrillFilter = {
-    q: normalizeDrillQuery(query),
-    eco: normalizeDrillEco(eco),
+    family: normalizeDrillFamily(family),
     opening: normalizeDrillOpening(opening),
     player: normalizeDrillPlayer(player),
-    opponent: normalizeDrillOpponent(opponent),
     result,
     
     fen: normalizeDrillFen(fenDraft),
@@ -105,13 +126,11 @@ export function useDrillSetup(kind: DrillKind) {
   };
 
   const clearFilter = useCallback(() => {
-    setQuery('');
-    setEco('');
-    setOpening('');
+    setOpeningDraftState('');
+    setFamily(undefined);
+    setOpening(undefined);
     setPlayerDraft('');
     setPlayer('');
-    setOpponentDraft('');
-    setOpponent('');
     setResult(undefined);
     setFenDraft('');
     setFenError(false);
@@ -126,20 +145,16 @@ export function useDrillSetup(kind: DrillKind) {
     showModes,
     color,
     setColor,
-    query,
-    setQuery,
-    eco,
-    setEco,
+    openingDraft,
+    setOpeningDraft,
+    chooseOpening,
+    clearOpening,
+    
+    openingChosen: Boolean(family ?? opening),
     playerDraft,
     setPlayerDraft,
     player,
     setPlayer,
-    opening,
-    setOpening,
-    opponentDraft,
-    setOpponentDraft,
-    opponent,
-    setOpponent,
     result,
     setResult,
     fenDraft,

@@ -12,13 +12,12 @@ import {
   EDITORIAL_DRILL_KINDS,
   IMPLEMENTED_DRILL_MODES,
   drillRunHref,
-  ecoFamilyLabel,
   stormTimeLimitSeconds,
 } from '@/features/drills/constants';
 import type { DrillSettingId } from '@/features/drills/utils/drill-settings';
 import { CUSTOM_DRILL_KIND } from '@/features/drills/utils/custom-game';
 import { CustomGameField } from './custom-game-field';
-import { EcoFilter } from './eco-filter';
+import { OpeningFilter } from './opening-filter';
 import { PlayerFilter } from './player-filter';
 import { useDrillSetup } from '@/features/drills/hooks/use-drill-setup';
 
@@ -157,8 +156,11 @@ function DrillSetupBody({
     setMode,
     settings,
     showModes,
-    eco,
-    setEco,
+    openingDraft,
+    setOpeningDraft,
+    chooseOpening,
+    clearOpening,
+    openingChosen,
     playerDraft,
     setPlayerDraft,
     setPlayer,
@@ -244,7 +246,13 @@ function DrillSetupBody({
         
         {custom ? null : (
           <>
-            <EcoFilter value={eco} onChange={setEco} />
+            <OpeningFilter
+              value={openingDraft}
+              chosen={openingChosen}
+              onChange={setOpeningDraft}
+              onChoose={chooseOpening}
+              onClear={clearOpening}
+            />
 
             <PlayerFilter value={playerDraft} onChange={setPlayerDraft} onChoose={setPlayer} />
 
@@ -287,13 +295,9 @@ function DrillSetupBody({
         {hasFilter && !custom ? (
           <div className="flex flex-wrap items-center gap-2">
             {filter.color ? <FilterChip text={STR.drills.colorWords[filter.color]} /> : null}
-            {filter.q ? <FilterChip text={filter.q} /> : null}
-            {filter.eco ? <FilterChip text={ecoFamilyLabel(filter.eco)} /> : null}
+            {filter.family ? <FilterChip text={filter.family} /> : null}
             {filter.opening ? <FilterChip text={filter.opening} /> : null}
             {filter.player ? <FilterChip text={filter.player} /> : null}
-            {filter.opponent ? (
-              <FilterChip text={`${STR.drills.opponentWord}: ${filter.opponent}`} />
-            ) : null}
             {filter.result ? <FilterChip text={STR.drills.resultWords[filter.result]} /> : null}
             
             {filter.fen ? <FilterChip text={STR.drills.filterFenChip} /> : null}

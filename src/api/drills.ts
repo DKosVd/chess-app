@@ -15,15 +15,11 @@ export type DrillColor = 'w' | 'b';
 
 export interface DrillFilter {
   
-  q?: string;
-  
-  eco?: string;
-  
-  player?: string;
+  family?: string;
   
   opening?: string;
   
-  opponent?: string;
+  player?: string;
   
   result?: DrillResult;
   
@@ -36,11 +32,9 @@ export interface DrillFilter {
 export type DrillResult = 'WIN' | 'LOSS' | 'DRAW';
 
 
-export const DRILL_QUERY_PARAM = 'q';
-export const DRILL_ECO_PARAM = 'eco';
+export const DRILL_FAMILY_PARAM = 'family';
 export const DRILL_OPENING_PARAM = 'opening';
 export const DRILL_PLAYER_PARAM = 'player';
-export const DRILL_OPPONENT_PARAM = 'opponent';
 export const DRILL_RESULT_PARAM = 'result';
 export const DRILL_FEN_PARAM = 'fen';
 export const DRILL_COLOR_PARAM = 'color';
@@ -212,11 +206,9 @@ export const drillsApi = {
   ): Promise<DrillNextResponse> {
     
     const params = new URLSearchParams({ mode });
-    if (filter.q) params.set(DRILL_QUERY_PARAM, filter.q);
-    if (filter.eco) params.set(DRILL_ECO_PARAM, filter.eco);
+    if (filter.family) params.set(DRILL_FAMILY_PARAM, filter.family);
     if (filter.opening) params.set(DRILL_OPENING_PARAM, filter.opening);
     if (filter.player) params.set(DRILL_PLAYER_PARAM, filter.player);
-    if (filter.opponent) params.set(DRILL_OPPONENT_PARAM, filter.opponent);
     if (filter.result) params.set(DRILL_RESULT_PARAM, filter.result);
     if (filter.fen) params.set(DRILL_FEN_PARAM, filter.fen);
     if (filter.color) params.set(DRILL_COLOR_PARAM, filter.color);

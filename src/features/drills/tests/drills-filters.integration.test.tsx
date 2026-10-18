@@ -21,34 +21,32 @@ describe('Дриллы: условия пула из контракта', () => 
     setActiveMockUser(PERSONAS.lite.userId);
   });
 
-  it('название дебюта сужает пул подстрокой', async () => {
+  it('семья дебюта собирает все свои варианты одним условием', async () => {
     
-    const qgd = await pick({ opening: 'QGD' });
+    const family = await pick({ family: 'Ruy Lopez' });
 
     
-    expect(qgd).toHaveLength(1);
-    expect(qgd[0]?.game?.opening).toContain('QGD');
-    expect(qgd[0]?.game?.black).toBe(KARPOV);
+    expect(family.length).toBeGreaterThan(0);
+    expect(family.every((item) => item.game?.opening?.startsWith('Ruy Lopez'))).toBe(true);
+
+    
+    await expect(drillsApi.next('INTUITION', 'single', { family: 'Réti Opening' })).rejects.toThrow(
+      ApiError,
+    );
   });
 
-  it('соперник — сторона напротив выбранной', async () => {
+  it('вариант дебюта — точное имя из справочника', async () => {
     
-    const againstKarpov = await pick({ color: 'w', opponent: KARPOV });
+    const exact = await pick({ opening: 'QGD: вариация с 4.Nf3' });
 
     
-    expect(againstKarpov).toHaveLength(1);
-    expect(againstKarpov[0]?.game?.black).toBe(KARPOV);
+    expect(exact).toHaveLength(1);
+    expect(exact[0]?.game?.black).toBe(KARPOV);
 
     
-    const againstAlekhine = await pick({ color: 'b', opponent: ALEKHINE });
-
-    
-    expect(againstAlekhine[0]?.game?.white).toBe(ALEKHINE);
-
-    
-    await expect(
-      drillsApi.next('INTUITION', 'single', { color: 'w', opponent: ALEKHINE }),
-    ).rejects.toThrow(ApiError);
+    await expect(drillsApi.next('INTUITION', 'single', { opening: 'QGD' })).rejects.toThrow(
+      ApiError,
+    );
   });
 
   it('итог партии — для стороны, за которую играет карточка', async () => {
@@ -95,7 +93,7 @@ describe('Дриллы: условия пула из контракта', () => 
 
   it('условия складываются, а несовместимая пара даёт пустой пул', async () => {
     
-    const found = await pick({ color: 'w', opening: 'Ruy Lopez', opponent: CAPABLANCA });
+    const found = await pick({ color: 'w', family: 'Ruy Lopez', player: CAPABLANCA });
 
     
     expect(found[0]?.game?.white).toBe(ALEKHINE);
@@ -104,7 +102,7 @@ describe('Дриллы: условия пула из контракта', () => 
     
     
     await expect(
-      drillsApi.next('INTUITION', 'single', { opening: 'Ruy Lopez', opponent: 'Каспаров, Гарри' }),
+      drillsApi.next('INTUITION', 'single', { family: 'Ruy Lopez', player: 'Каспаров, Гарри' }),
     ).rejects.toThrow(ApiError);
   });
 });

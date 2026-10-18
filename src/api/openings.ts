@@ -2,29 +2,27 @@ import { request } from '@/lib/api';
 
 
 
-export interface OpeningEntry {
-  id: string;
-  
+
+export interface OpeningVariant {
   eco: string;
+  name: string;
+}
+
+
+export interface OpeningFamily {
   
   name: string;
   
-  pgn?: string | null;
-  sortOrder?: number;
+  code: string;
+  
+  variants: number;
+  
+  items: OpeningVariant[];
 }
 
 export const openingsApi = {
   
-  async search(q: string): Promise<OpeningEntry[]> {
-    const params = new URLSearchParams();
-    if (q) params.set(OPENINGS_QUERY_PARAM, q);
-    const query = params.toString();
-    return request<OpeningEntry[]>(`/openings${query ? `?${query}` : ''}`);
+  async list(): Promise<OpeningFamily[]> {
+    return request<OpeningFamily[]>('/openings');
   },
 };
-
-
-export const OPENINGS_QUERY_PARAM = 'q';
-
-
-export const OPENINGS_LIMIT = 20;

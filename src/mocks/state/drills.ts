@@ -174,12 +174,11 @@ export function drillById(id: string): DrillItem | null {
 
 function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
   if (filter.color && drillSide(item) !== filter.color) return false;
-  if (filter.eco && item.game?.eco?.toUpperCase() !== filter.eco) return false;
 
-  if (filter.opening) {
-    const opening = item.game?.opening?.toLowerCase() ?? '';
-    if (!opening.includes(filter.opening.toLowerCase())) return false;
-  }
+  const opening = item.game?.opening ?? '';
+  if (filter.family && openingFamily(opening) !== filter.family.toLowerCase()) return false;
+
+  if (filter.opening && opening.toLowerCase() !== filter.opening.toLowerCase()) return false;
 
   
   if (filter.player) {
@@ -188,31 +187,14 @@ function matchesFilter(item: DrillItem, filter: DrillFilter): boolean {
     if (!sides.some((side) => side?.toLowerCase() === wanted)) return false;
   }
 
-  if (filter.opponent) {
-    const wanted = filter.opponent.toLowerCase();
-    const side = drillSide(item);
-    
-    const names =
-      filter.color && side
-        ? [side === 'w' ? item.game?.black : item.game?.white]
-        : [item.game?.white, item.game?.black];
-    if (!names.some((name) => name?.toLowerCase() === wanted)) return false;
-  }
-
   if (filter.result && drillResult(item) !== filter.result) return false;
   if (filter.fen && !positionsOf(item).has(positionKeyOf(filter.fen))) return false;
+  return true;
+}
 
-  const words = filter.q?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
-  if (words.length === 0) return true;
-  const haystack = [
-    item.game?.opening ?? '',
-    item.game?.eco ?? '',
-    item.game?.white ?? '',
-    item.game?.black ?? '',
-  ]
-    .join(' ')
-    .toLowerCase();
-  return words.every((word) => haystack.includes(word));
+
+function openingFamily(opening: string): string {
+  return opening.split(':')[0].trim().toLowerCase();
 }
 
 

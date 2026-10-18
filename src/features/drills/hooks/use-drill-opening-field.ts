@@ -1,40 +1,45 @@
-import { useCallback, useState, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useState, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { normalizeDrillEco } from '@/features/drills/constants';
-import { ecoSuggestions, type EcoSuggestion } from '@/features/drills/utils/eco-suggestions';
+import {
+  openingSuggestions,
+  type OpeningSuggestion,
+} from '@/features/drills/utils/opening-suggestions';
 import { openingsQueryOptions } from '@/features/drills/api/queries';
 
 
 
-export interface EcoSuggestionList {
-  suggestions: EcoSuggestion[];
+export interface OpeningFieldList {
+  suggestions: OpeningSuggestion[];
   
-  isSearching: boolean;
-  
-  invalid: boolean;
+  isLoading: boolean;
   
   open: boolean;
   
   activeIndex: number;
   onFocus: () => void;
-  
   onBlur: () => void;
   
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   
-  choose: (eco: string) => void;
+  choose: (suggestion: OpeningSuggestion) => void;
   
   clear: () => void;
 }
 
-export function useDrillEcoField(
+export function useDrillOpeningField(
   value: string,
-  onChange: (next: string) => void,
-): EcoSuggestionList {
+  onChoose: (suggestion: OpeningSuggestion) => void,
+  onClear: () => void,
+): OpeningFieldList {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const query = useQuery(openingsQueryOptions(value));
-  const suggestions = ecoSuggestions(value, query.data ?? []);
+  const query = useQuery(openingsQueryOptions());
+  
+  
+  const suggestions = useMemo(
+    () => openingSuggestions(value, query.data ?? []),
+    [value, query.data],
+  );
 
   const onFocus = useCallback(() => setOpen(true), []);
   const onBlur = useCallback(() => {
@@ -42,14 +47,18 @@ export function useDrillEcoField(
     setActiveIndex(-1);
   }, []);
   const choose = useCallback(
-    (eco: string) => {
-      onChange(eco);
+    (suggestion: OpeningSuggestion) => {
+      onChoose(suggestion);
       setOpen(false);
       setActiveIndex(-1);
     },
-    [onChange],
+    [onChoose],
   );
-  const clear = useCallback(() => onChange(''), [onChange]);
+  const clear = useCallback(() => {
+    onClear();
+    setOpen(false);
+    setActiveIndex(-1);
+  }, [onClear]);
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
@@ -76,7 +85,7 @@ export function useDrillEcoField(
         const picked = suggestions[activeIndex];
         if (!picked) return;
         event.preventDefault();
-        choose(picked.eco);
+        choose(picked);
       }
     },
     [open, suggestions, activeIndex, choose],
@@ -84,8 +93,7 @@ export function useDrillEcoField(
 
   return {
     suggestions,
-    isSearching: query.isFetching,
-    invalid: Boolean(value.trim()) && !normalizeDrillEco(value) && suggestions.length === 0,
+    isLoading: query.isLoading,
     open,
     activeIndex,
     onFocus,

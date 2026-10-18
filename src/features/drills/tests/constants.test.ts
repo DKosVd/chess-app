@@ -7,10 +7,10 @@ import {
   drillSetupHref,
   drillRunHref,
   hasDrillFilter,
+  normalizeDrillFamily,
   normalizeDrillFen,
   normalizeDrillOpening,
-  normalizeDrillOpponent,
-  normalizeDrillQuery,
+  normalizeDrillPlayer,
   normalizeDrillResult,
   parseDrillFilter,
   parseDrillKind,
@@ -72,9 +72,9 @@ describe('Дриллы: фильтр пула в адресе', () => {
     expect(drillRunHref('INTUITION', 'single')).toBe('/drills/intuition/run?drillMode=single');
   });
 
-  it('фильтр уносится в ссылку и возвращается из неё', () => {
+  it('семья дебюта уезжает в ссылку как имя и возвращается из неё', () => {
     
-    const filter = { q: 'славянская карлсен' };
+    const filter = { family: 'Sicilian Defense' };
 
     
     const href = drillRunHref('GUESS', 'single', filter);
@@ -82,19 +82,19 @@ describe('Дриллы: фильтр пула в адресе', () => {
 
     
     expect(href.startsWith('/drills/guess/run?')).toBe(true);
+    expect(href).toContain('family=Sicilian+Defense');
     expect(parsed).toEqual(filter);
   });
 
-  it('пробелы и пустое значение — это «фильтра нет»', () => {
-    expect(parseDrillFilter('?q=%20%20')).toEqual({});
-    expect(parseDrillFilter('?q=+Карпов+')).toEqual({ q: 'Карпов' });
+  it('вариант дебюта — отдельное поле с точным именем', () => {
+    const href = drillRunHref('INTUITION', 'single', { opening: '  Italiano  ' });
+
     
-    expect(parseDrillFilter('?opening=итальянская')).toEqual({ opening: 'итальянская' });
+    expect(parseDrillFilter(href.slice(href.indexOf('?')))).toEqual({ opening: 'Italiano' });
+    expect(parseDrillFilter('?opening=%20%20')).toEqual({});
   });
 
   it('точный игрок едет отдельным полем и переживает круг «адрес → фильтр»', () => {
-    
-    
     
     const href = drillRunHref('INTUITION', 'single', { player: '  Карпов,  Анатолий ' });
 
@@ -107,28 +107,19 @@ describe('Дриллы: фильтр пула в адресе', () => {
     expect(parseDrillFilter('?player=%20%20')).toEqual({});
   });
 
-  it('семья ECO едет отдельным полем и нормализуется', () => {
+  it('поисковых q/eco и соперника контракт больше не знает — ссылка их не читает', () => {
     
-    const href = drillRunHref('INTUITION', 'single', { eco: ' b90 ' });
-    const parsed = parseDrillFilter(href.slice(href.indexOf('?')));
-
     
-    expect(href).toContain('eco=B90');
-    expect(parsed).toEqual({ eco: 'B90' });
+    expect(parseDrillFilter('?q=Карпов')).toEqual({});
+    expect(parseDrillFilter('?eco=B90')).toEqual({});
+    expect(parseDrillFilter('?opponent=Карпов')).toEqual({});
   });
 
-  it('не код и неполный код — это «семьи нет», а не пустой поиск', () => {
+  it('фильтр называется словами: дебют, игрок, сторона', () => {
     
-    
-    expect(parseDrillFilter('?eco=B9')).toEqual({});
-    expect(parseDrillFilter('?eco=испанская')).toEqual({});
-    expect(parseDrillFilter('?eco=B9X')).toEqual({});
-  });
-
-  it('фильтр называется словами: поиск и семья через точку', () => {
-    
-    expect(drillFilterText({ q: 'Карпов', eco: 'B90' })).toBe('Карпов · Сицилианская: Найдорф');
-    expect(drillFilterText({ eco: 'A00' })).toBe('A00');
+    expect(drillFilterText({ family: 'Sicilian Defense', player: 'Карлсен, Магнус' })).toBe(
+      'Sicilian Defense · Карлсен, Магнус',
+    );
     expect(drillFilterText({})).toBe('');
   });
 
@@ -148,7 +139,7 @@ describe('Дриллы: фильтр пула в адресе', () => {
 
     
     
-    expect(drillFilterText({ color: 'b', q: 'Карпов' })).toBe('за чёрных · Карпов');
+    expect(drillFilterText({ color: 'b', family: 'QGD' })).toBe('за чёрных · QGD');
     
     expect(parseDrillFilter('?color=')).toEqual({});
     expect(hasDrillFilter({})).toBe(false);
@@ -157,34 +148,34 @@ describe('Дриллы: фильтр пула в адресе', () => {
 
   it('строка нормализуется: края и двойные пробелы не создают разных ссылок', () => {
     
-    expect(normalizeDrillQuery('  QGD   Карпов ')).toBe('QGD Карпов');
-    expect(normalizeDrillQuery(' '.repeat(5))).toBeUndefined();
-    expect(drillRunHref('INTUITION', 'single', { q: '  QGD  ' })).toBe(
-      drillRunHref('INTUITION', 'single', { q: 'QGD' }),
+    expect(normalizeDrillFamily('  Sicilian   Defense ')).toBe('Sicilian Defense');
+    expect(normalizeDrillFamily(' '.repeat(5))).toBeUndefined();
+    expect(drillRunHref('INTUITION', 'single', { family: '  QGD  ' })).toBe(
+      drillRunHref('INTUITION', 'single', { family: 'QGD' }),
     );
   });
 
-  it('слишком длинный фильтр обрезается до предела', () => {
+  it('слишком длинное имя обрезается до предела', () => {
     
     const raw = 'а'.repeat(DRILL_FILTER_MAX_LENGTH + 20);
 
     
-    expect(normalizeDrillQuery(raw)).toHaveLength(DRILL_FILTER_MAX_LENGTH);
-    const href = drillRunHref('INTUITION', 'single', { q: raw });
-    expect(parseDrillFilter(href.slice(href.indexOf('?'))).q).toHaveLength(DRILL_FILTER_MAX_LENGTH);
+    expect(normalizeDrillPlayer(raw)).toHaveLength(DRILL_FILTER_MAX_LENGTH);
+    const href = drillRunHref('INTUITION', 'single', { player: raw });
+    expect(parseDrillFilter(href.slice(href.indexOf('?'))).player).toHaveLength(
+      DRILL_FILTER_MAX_LENGTH,
+    );
   });
 });
 
-describe('Дриллы: условия пула из контракта — дебют, соперник, итог, позиция', () => {
-  it('название дебюта — подстрока: края и пробелы схлопываются', () => {
-    expect(normalizeDrillOpening('  Найдорф  ')).toBe('Найдорф');
-    expect(normalizeDrillOpening('QGD:  вариация')).toBe('QGD: вариация');
+describe('Дриллы: условия пула из контракта — дебют, итог, позиция', () => {
+  it('семья и вариант нормализуются одинаково: это точные имена', () => {
+    expect(normalizeDrillFamily('  Sicilian  Defense ')).toBe('Sicilian Defense');
+    expect(normalizeDrillOpening('  Sicilian  Defense:  Najdorf ')).toBe(
+      'Sicilian Defense: Najdorf',
+    );
     expect(normalizeDrillOpening('   ')).toBeUndefined();
-  });
-
-  it('соперник нормализуется как игрок: имя уходит точным совпадением', () => {
-    expect(normalizeDrillOpponent('  Карпов,  Анатолий ')).toBe('Карпов, Анатолий');
-    expect(normalizeDrillOpponent('')).toBeUndefined();
+    expect(normalizeDrillFamily(null)).toBeUndefined();
   });
 
   it('итог принимается только контрактный: остальное — «не задан»', () => {
@@ -206,15 +197,13 @@ describe('Дриллы: условия пула из контракта — де
     expect(normalizeDrillFen('  ')).toBeUndefined();
   });
 
-  it('фильтр из адреса собирает все восемь условий и переживает круговой рейс', () => {
+  it('фильтр из адреса собирает все условия и переживает круговой рейс', () => {
     
     const filter = {
       color: 'b' as const,
-      q: 'славянская',
-      eco: 'B90',
-      opening: 'Найдорф',
+      family: 'Sicilian Defense',
+      opening: 'Sicilian Defense: Najdorf Variation',
       player: 'Карлсен, Магнус',
-      opponent: 'Карпов, Анатолий',
       result: 'WIN' as const,
       fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1',
     };
@@ -228,11 +217,16 @@ describe('Дриллы: условия пула из контракта — де
     expect(hasDrillFilter(parsed)).toBe(true);
   });
 
-  it('условия словами: соперник назван, позиция — без FEN в подписи', () => {
+  it('условия словами: дебют по имени, позиция — без FEN в подписи', () => {
     
-    expect(drillFilterText({ color: 'w', opponent: 'Карпов, Анатолий', result: 'WIN' })).toBe(
-      'за белых · соперник: Карпов, Анатолий · победа',
-    );
+    expect(
+      drillFilterText({
+        color: 'w',
+        family: 'Sicilian Defense',
+        opening: 'Sicilian Defense: Najdorf Variation',
+        result: 'WIN',
+      }),
+    ).toBe('за белых · Sicilian Defense · Sicilian Defense: Najdorf Variation · победа');
     expect(drillFilterText({ opening: 'Найдорф' })).toBe('Найдорф');
     expect(drillFilterText({ fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1' })).toBe(
       'позиция из партии',

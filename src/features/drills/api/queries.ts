@@ -6,7 +6,7 @@ import {
   type DrillKind,
   type DrillMode,
 } from '@/api/drills';
-import { OPENINGS_LIMIT, openingsApi } from '@/api/openings';
+import { openingsApi } from '@/api/openings';
 
 
 export const drillKeys = {
@@ -20,11 +20,9 @@ export const drillKeys = {
       kind,
       mode,
       filter.color ?? '',
-      filter.q ?? '',
-      filter.eco ?? '',
+      filter.family ?? '',
       filter.opening ?? '',
       filter.player ?? '',
-      filter.opponent ?? '',
       filter.result ?? '',
       filter.fen ?? '',
     ] as const,
@@ -86,16 +84,12 @@ export function drillStormLeaderboardQueryOptions(kind: DrillKind) {
 }
 
 
-export function openingsQueryOptions(query: string, enabled = true) {
+export function openingsQueryOptions() {
   return queryOptions({
-    queryKey: ['openings', 'search', query] as const,
-    queryFn: () => openingsApi.search(query),
-    
-    
-    enabled: enabled && query.trim().length > 0,
+    queryKey: ['openings'] as const,
+    queryFn: () => openingsApi.list(),
     staleTime: 30 * 60_000,
     retry: false,
     refetchOnWindowFocus: false,
-    select: (entries) => entries.slice(0, OPENINGS_LIMIT),
   });
 }
