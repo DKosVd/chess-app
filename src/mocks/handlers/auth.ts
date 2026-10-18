@@ -257,6 +257,24 @@ export const authHandlers = [
     });
   }),
 
+  http.post('/api/v1/account/delete', async ({ request }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
+    const body = (await request.json().catch(() => ({}))) as { confirm?: boolean };
+    
+    if (body.confirm !== true) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'Confirm is required');
+    }
+    
+    
+    setActiveSession(null);
+    defaultSessionMuted = true;
+    return new HttpResponse(null, {
+      status: 200,
+      headers: { 'Set-Cookie': clearSessionCookie() },
+    });
+  }),
+
   http.get('/api/v1/me', ({ request }) => {
     const userId = userIdFromBearer(request);
     const user = userId ? findById(userId) : undefined;

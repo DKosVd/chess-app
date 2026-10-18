@@ -10,6 +10,7 @@ import { LoadingArea } from '@/components/ui/loader';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useProfileScreen } from '@/features/profile/hooks/use-profile-screen';
+import { useDeleteAccount } from '@/features/profile/hooks/use-delete-account';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
@@ -139,9 +140,67 @@ function RatingCard({
 }
 
 
+function DeleteAccountCard({
+  asking,
+  isDeleting,
+  failed,
+  onAsk,
+  onCancel,
+  onConfirm,
+}: {
+  asking: boolean;
+  isDeleting: boolean;
+  failed: boolean;
+  onAsk: () => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Card className="border-dashed border-border-strong">
+      <CardHeader>
+        <CardTitle as="h2">{STR.profile.deleteTitle}</CardTitle>
+        <CardDescription>{STR.profile.deleteHint}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col items-start gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {asking ? (
+            <>
+              <Button type="button" variant="destructive" disabled={isDeleting} onClick={onConfirm}>
+                {STR.profile.deleteConfirm}
+              </Button>
+              <Button type="button" variant="ghost" disabled={isDeleting} onClick={onCancel}>
+                {STR.profile.deleteCancel}
+              </Button>
+            </>
+          ) : (
+            <Button type="button" variant="destructive" disabled={isDeleting} onClick={onAsk}>
+              {STR.profile.deleteCta}
+            </Button>
+          )}
+        </div>
+        {isDeleting ? (
+          <p role="status" className="text-[13px] text-ink-2">
+            {STR.profile.deleteSending}
+          </p>
+        ) : failed ? (
+          <p role="alert" className="text-[13px] text-miss-text">
+            {STR.profile.deleteError}
+          </p>
+        ) : asking ? (
+          <p role="status" className="text-[13px] font-medium text-ink-2">
+            {STR.profile.deleteAsk}
+          </p>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+
 function ProfileBody() {
   const { name, email, rating, ratedPositions, group, isLoading } = useProfileScreen();
   const { logout } = useAuth();
+  const deletion = useDeleteAccount();
   const access = useAccess();
   
   const tierLabel = access.plan.tier ? STR.billing.planNames[access.plan.tier] : null;
@@ -160,6 +219,14 @@ function ProfileBody() {
         isLoading={isLoading}
       />
       <TrackedThemesCard />
+      <DeleteAccountCard
+        asking={deletion.asking}
+        isDeleting={deletion.isDeleting}
+        failed={deletion.failed}
+        onAsk={deletion.ask}
+        onCancel={deletion.cancel}
+        onConfirm={deletion.confirm}
+      />
     </div>
   );
 }

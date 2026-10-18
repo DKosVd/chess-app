@@ -53,4 +53,9 @@ export const authApi = {
   async logout(): Promise<void> {
     await request<void>('/auth/logout', { method: 'POST' });
   },
+
+  
+  async deleteAccount(): Promise<void> {
+    await request<void>('/account/delete', { method: 'POST', body: { confirm: true } });
+  },
 };
