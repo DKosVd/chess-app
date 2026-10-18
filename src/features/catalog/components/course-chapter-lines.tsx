@@ -39,6 +39,12 @@ function CourseChapterLine({
         </span>
         <span className="flex shrink-0 items-center gap-3">
           
+          {variation.learned ? (
+            <Badge variant="success" size="sm">
+              {STR.catalog.card.learned}
+            </Badge>
+          ) : null}
+          
           {trained ? (
             <Badge variant="success" size="sm">
               {STR.course.statusTrained}

@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { CourseVariation } from '@/api/catalog';
 import { CourseChapterLines } from '@/features/catalog/components/course-chapter-lines';
+import { STR } from '@/ui/strings';
 
 
 
@@ -92,5 +93,27 @@ describe('Линии главы: название и подпись линии',
     );
     expect(within(row('Центральный размен')).getByText(/Тренирована/)).toBeInTheDocument();
     expect(within(row('Вилка на короля и ферзя')).queryByText(/Тренирована/)).toBeNull();
+  });
+
+  it('выученная линия помечена серверным признаком `learned`', () => {
+    
+    render(
+      <CourseChapterLines
+        courseId="course-1"
+        chapterId="chapter-1"
+        variations={[
+          { ...PIPED, learned: true },
+          { ...PLAIN, learned: false },
+        ]}
+        progress={{}}
+      />,
+    );
+
+    
+    
+    expect(
+      within(row('Вилка на короля и ферзя')).getByText(STR.catalog.card.learned),
+    ).toBeVisible();
+    expect(within(row('Центральный размен')).queryByText(STR.catalog.card.learned)).toBeNull();
   });
 });
