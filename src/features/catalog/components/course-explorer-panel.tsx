@@ -2,6 +2,7 @@ import { ArrowLeft, BookOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Loader } from '@/components/ui/loader';
 import { Tooltip } from '@/components/ui/tooltip';
 import type { CourseExplorerMove } from '@/api/catalog';
 import { HistoryPanel } from '@/features/board/components/history-panel';
@@ -77,6 +78,25 @@ function BookMoveRow({
 }
 
 
+function BookHead() {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        BOOK_GRID,
+        
+        
+        'sticky top-0 z-10 border-b border-border bg-surface pb-1.5 font-mono text-[11px] font-medium tracking-[0.06em] text-ink-3 uppercase',
+      )}
+    >
+      <span>{STR.catalog.explorer.bookColumns.move}</span>
+      <span className="text-right">{STR.catalog.explorer.bookColumns.lines}</span>
+      <span className="text-right">{STR.catalog.explorer.bookColumns.games}</span>
+    </div>
+  );
+}
+
+
 function BookView({
   moves,
   isLoading,
@@ -94,66 +114,50 @@ function BookView({
   onHoverEnd: () => void;
   onRetry: () => void;
 }) {
-  if (isError) {
-    return (
-      <div className="flex flex-col items-start gap-2">
-        <p role="alert" className="text-[13px] text-miss-text">
-          {STR.catalog.explorer.bookError}
-        </p>
-        <Button type="button" size="sm" variant="outline" onClick={onRetry}>
-          {STR.common.retry}
-        </Button>
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    
-    
-    
-    
-    
-    return (
-      <div role="status" aria-busy="true" className="min-h-16 flex-1 rounded-md bg-surface-2">
-        <span className="sr-only">{STR.catalog.explorer.bookLoading}</span>
-      </div>
-    );
-  }
-
-  if (moves.length === 0) {
-    return <p className="text-[13px] text-ink-2">{STR.catalog.explorer.bookEmpty}</p>;
-  }
-
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-1">
       
-      <div
-        aria-hidden
-        className={cn(
-          BOOK_GRID,
+      <BookHead />
+      <div className="relative min-h-16 flex-1">
+        {isLoading ? (
           
           
-          'sticky top-0 z-10 border-b border-border bg-surface pb-1.5 font-mono text-[11px] font-medium tracking-[0.06em] text-ink-3 uppercase',
+          
+          <div
+            role="status"
+            aria-busy="true"
+            className="absolute inset-0 flex items-center justify-center rounded-md bg-surface-2/60"
+          >
+            <Loader size="sm" label={STR.catalog.explorer.bookLoading} />
+          </div>
+        ) : isError ? (
+          <div className="flex flex-col items-start gap-2">
+            <p role="alert" className="text-[13px] text-miss-text">
+              {STR.catalog.explorer.bookError}
+            </p>
+            <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+              {STR.common.retry}
+            </Button>
+          </div>
+        ) : moves.length === 0 ? (
+          <p className="text-[13px] text-ink-2">{STR.catalog.explorer.bookEmpty}</p>
+        ) : (
+          <ul
+            className="flex flex-col divide-y divide-border"
+            aria-label={STR.catalog.explorer.bookTitle}
+          >
+            {moves.map((move) => (
+              <BookMoveRow
+                key={move.uci}
+                move={move}
+                onPlay={onPlay}
+                onHover={onHover}
+                onHoverEnd={onHoverEnd}
+              />
+            ))}
+          </ul>
         )}
-      >
-        <span>{STR.catalog.explorer.bookColumns.move}</span>
-        <span className="text-right">{STR.catalog.explorer.bookColumns.lines}</span>
-        <span className="text-right">{STR.catalog.explorer.bookColumns.games}</span>
       </div>
-      <ul
-        className="flex flex-col divide-y divide-border"
-        aria-label={STR.catalog.explorer.bookTitle}
-      >
-        {moves.map((move) => (
-          <BookMoveRow
-            key={move.uci}
-            move={move}
-            onPlay={onPlay}
-            onHover={onHover}
-            onHoverEnd={onHoverEnd}
-          />
-        ))}
-      </ul>
     </div>
   );
 }

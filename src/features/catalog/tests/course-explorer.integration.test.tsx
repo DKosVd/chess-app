@@ -87,7 +87,7 @@ describe('Вариации курса: книга и доска', () => {
     expect(bookList()).toHaveClass('divide-y');
   });
 
-  it('пока книга грузится — ровная бледная подложка без лоадера и текста', async () => {
+  it('пока книга грузится — шапка таблицы на месте, сверху подложка с лоадером', async () => {
     
     server.use(
       http.get('/api/v1/catalog/courses/:id/explorer', async () => {
@@ -100,14 +100,17 @@ describe('Вариации курса: книга и доска', () => {
     await renderApp(courseExplorerHref(COURSE_ID));
 
     
+    expect(await screen.findByText(STR.catalog.explorer.bookColumns.move)).toBeInTheDocument();
+    expect(screen.getByText(STR.catalog.explorer.bookColumns.lines)).toBeInTheDocument();
+    expect(screen.getByText(STR.catalog.explorer.bookColumns.games)).toBeInTheDocument();
     
     await waitFor(() => {
-      const placeholder = document.querySelector('[data-move-list] [role="status"]');
-      expect(placeholder).not.toBeNull();
-      expect(placeholder).toHaveTextContent(STR.catalog.explorer.bookLoading);
-      
-      expect(placeholder?.querySelector('svg')).toBeNull();
+      const overlay = document.querySelector('[data-move-list] [aria-busy="true"]');
+      expect(overlay).not.toBeNull();
+      expect(overlay?.querySelector('svg')).not.toBeNull();
+      expect(overlay).toHaveTextContent(STR.catalog.explorer.bookLoading);
     });
+    
     expect(screen.queryByText(STR.catalog.explorer.bookLoading, { selector: 'p' })).toBeNull();
   });
 
