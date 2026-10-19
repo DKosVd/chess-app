@@ -114,7 +114,7 @@ export interface BoardLook {
 
 export function boardLookOf(
   appearance: BoardAppearance,
-  pieceSet: PieceSetId = 'classic',
+  pieceSet: PieceSetId = 'default',
 ): BoardLook {
   const cells = CELL_PALETTES[appearance.themeId];
   const pieces = pieceRenderersOf(pieceSet);

@@ -127,32 +127,25 @@ describe('Настройки доски: контракт', () => {
 });
 
 describe('Набор фигур', () => {
-  it('выбор едет в профиль номером и возвращается набором', () => {
+  it('набор один и едет в профиль номером', () => {
     
-    const dto = boardPrefsToDto({ ...DEFAULT_BOARD_PREFS, pieceSet: 'flat' });
-    const back = boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 2 });
+    const dto = boardPrefsToDto(DEFAULT_BOARD_PREFS);
+    const back = boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 1 });
 
     
-    expect(dto.pieceSet).toBe(2);
-    expect(back.pieceSet).toBe('flat');
+    expect(dto.pieceSet).toBe(1);
+    expect(back.pieceSet).toBe('default');
   });
 
-  it('номера наборов уникальны, а чужой номер — это запасной набор', () => {
+  it('чужой номер сваливается в единственный набор, а не роняет доску', () => {
     
-    const numbers = Object.values(BOARD_PIECE_SET_NUMBER);
-
     
-    expect(new Set(numbers).size).toBe(numbers.length);
-    expect(BOARD_PIECE_SET_NUMBER).toEqual({
-      classic: 1,
-      flat: 2,
-      wood: 3,
-      base: 4,
-      gradient: 5,
-      transparent: 6,
-    });
+    expect(BOARD_PIECE_SET_NUMBER).toEqual({ default: 1 });
     expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 99 }).pieceSet).toBe(
-      'classic',
+      'default',
+    );
+    expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 3 }).pieceSet).toBe(
+      'default',
     );
   });
 });

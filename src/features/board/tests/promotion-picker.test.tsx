@@ -14,7 +14,7 @@ function picker(color: 'w' | 'b' = 'w') {
   render(
     <PromotionPicker
       color={color}
-      pieces={SVG_PIECES.classic}
+      pieces={SVG_PIECES.default}
       onPick={onPick}
       onCancel={onCancel}
     />,
@@ -26,11 +26,11 @@ describe('Доска: панель превращения', () => {
   it('рисует фигуры набора доски', () => {
     
     render(
-      <PromotionPicker color="w" pieces={SVG_PIECES.wood} onPick={vi.fn()} onCancel={vi.fn()} />,
+      <PromotionPicker color="w" pieces={SVG_PIECES.default} onPick={vi.fn()} onCancel={vi.fn()} />,
     );
 
     
-    expect(document.querySelectorAll('svg[data-piece-set="wood"]')).toHaveLength(4);
+    expect(document.querySelectorAll('svg[data-piece-set="default"]')).toHaveLength(4);
   });
 
   it('предлагает все четыре фигуры и подписана для скринридера', () => {

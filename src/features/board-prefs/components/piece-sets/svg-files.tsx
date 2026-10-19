@@ -4,7 +4,7 @@ import type { PieceSetId } from '@/api/profile';
 
 
 
-export const SVG_SET_IDS = ['base', 'classic', 'flat', 'gradient', 'transparent', 'wood'] as const;
+export const SVG_SET_IDS = ['default'] as const;
 
 
 export type SvgSetId = (typeof SVG_SET_IDS)[number];
@@ -19,13 +19,13 @@ type PieceKind = 'P' | 'R' | 'N' | 'B' | 'Q' | 'K';
 type PieceColor = 'white' | 'black';
 
 
-const FILE_NAME: Record<PieceKind, string> = {
-  P: 'pawn',
-  R: 'rook',
-  N: 'knight',
-  B: 'bishop',
-  Q: 'queen',
-  K: 'king',
+const FILE_CODE: Record<PieceKind, string> = {
+  P: 'p',
+  R: 'r',
+  N: 'n',
+  B: 'b',
+  Q: 'q',
+  K: 'k',
 };
 
 
@@ -72,7 +72,7 @@ function SvgPiece({
   return (
     <PieceSvg setId={setId}>
       <image
-        href={`${PIECES_BASE}/${setId}/${color}-${FILE_NAME[kind]}.svg`}
+        href={`${PIECES_BASE}/${setId}/${color[0]}${FILE_CODE[kind]}.svg`}
         x={0}
         y={0}
         width={45}
@@ -97,10 +97,5 @@ export function svgPieces(setId: SvgSetId): Record<string, () => JSX.Element> {
 
 
 export const SVG_PIECES: Record<SvgSetId, Record<string, () => JSX.Element>> = {
-  base: svgPieces('base'),
-  classic: svgPieces('classic'),
-  flat: svgPieces('flat'),
-  gradient: svgPieces('gradient'),
-  transparent: svgPieces('transparent'),
-  wood: svgPieces('wood'),
+  default: svgPieces('default'),
 };

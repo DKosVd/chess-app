@@ -157,7 +157,7 @@ const PALETTES: number[] = Object.values(BOARD_THEME_NUMBER);
 const PIECE_SETS: number[] = Object.values(BOARD_PIECE_SET_NUMBER);
 
 const DEFAULT_PALETTE = BOARD_THEME_NUMBER.slate;
-const DEFAULT_PIECE_SET = BOARD_PIECE_SET_NUMBER.classic;
+const DEFAULT_PIECE_SET = BOARD_PIECE_SET_NUMBER.default;
 
 
 function normalizeBoardSettings(body: Partial<BoardSettingsDto>): BoardSettingsDto {

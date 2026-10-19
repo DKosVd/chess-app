@@ -1,4 +1,4 @@
-import type { AccentId, PieceSetId, ShadowId } from '@/api/profile';
+import type { AccentId, ShadowId } from '@/api/profile';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -12,7 +12,7 @@ import {
   activeFillOf,
   dotFillOf,
 } from '@/features/board-prefs/utils/appearance';
-import { PIECE_SET_ORDER, piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
+import { piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
 
 
 
@@ -106,55 +106,6 @@ export function PieceSizeSlider({
       <output aria-hidden="true" className="text-[13px] tabular-nums text-ink-2">
         {value}%
       </output>
-    </div>
-  );
-}
-
-
-export function PieceSetPicker({
-  label,
-  cells,
-  active,
-  onPick,
-}: {
-  label: string;
-  cells: PreviewCells;
-  active: PieceSetId;
-  onPick: (setId: PieceSetId) => void;
-}) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-1.5"
-    >
-      {PIECE_SET_ORDER.map((setId) => {
-        const selected = setId === active;
-        const pieces = piecePreviewOf(setId);
-        return (
-          <button
-            key={setId}
-            type="button"
-            aria-pressed={selected}
-            aria-label={`${label}: ${STR.settings.pieces[setId]}`}
-            onClick={() => onPick(setId)}
-            className={optionClass(selected, 'flex flex-col items-center gap-1 px-2 py-2')}
-          >
-            
-            <span
-              aria-hidden="true"
-              className="flex h-14 w-full items-center justify-center gap-1 overflow-hidden rounded-[5px]"
-              style={{ backgroundColor: cells.dark }}
-            >
-              <span className="size-10">{pieces.wN?.({})}</span>
-              <span className="size-10">{pieces.bN?.({})}</span>
-            </span>
-            <span className={cn('text-center text-[13px]', selected ? 'text-ink' : 'text-ink-2')}>
-              {STR.settings.pieces[setId]}
-            </span>
-          </button>
-        );
-      })}
     </div>
   );
 }

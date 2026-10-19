@@ -10,7 +10,6 @@ import {
   pieceRenderersOf,
   type PieceRenderers,
 } from '@/features/board-prefs/utils/piece-sets';
-import { STR } from '@/ui/strings';
 
 
 
@@ -31,7 +30,7 @@ const PIECE_KEYS = [
 ] as const;
 
 
-const FILE_PIECES = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'] as const;
+const FILE_CODES = ['p', 'r', 'n', 'b', 'q', 'k'] as const;
 
 
 function pieceFile(relative: string): string {
@@ -58,21 +57,17 @@ describe('Наборы фигур: состав', () => {
     }
   });
 
-  it('состав списка интерфейса, номеров контракта и подписей совпадает', () => {
-    
+  it('состав списка интерфейса и номеров контракта совпадает', () => {
     
     const expected = Object.keys(BOARD_PIECE_SET_NUMBER).sort();
     expect([...PIECE_SET_ORDER].sort()).toEqual(expected);
-    expect(Object.keys(STR.settings.pieces).sort()).toEqual(expected);
   });
 
-  it('наборов ровно шесть, и это файловые наборы', () => {
+  it('набор один — `default` и он файловый', () => {
     
-    
-    const expected = ['base', 'classic', 'flat', 'gradient', 'transparent', 'wood'];
-    expect([...PIECE_SET_ORDER]).toEqual(expected);
-    expect([...SVG_SET_IDS]).toEqual(expected);
-    expect(Object.keys(SVG_PIECES).sort()).toEqual([...expected].sort());
+    expect([...PIECE_SET_ORDER]).toEqual(['default']);
+    expect([...SVG_SET_IDS]).toEqual(['default']);
+    expect(Object.keys(SVG_PIECES)).toEqual(['default']);
   });
 
   it('превью настроек — те же фигуры, что и на доске', () => {
@@ -81,14 +76,14 @@ describe('Наборы фигур: состав', () => {
     }
   });
 
-  it('у каждого набора на диске лежат свои 12 SVG-файлов', () => {
+  it('у набора на диске лежат свои 12 SVG-файлов', () => {
     
     for (const id of PIECE_SET_ORDER) {
       for (const color of ['white', 'black'] as const) {
-        for (const piece of FILE_PIECES) {
+        for (const code of FILE_CODES) {
           expect(
-            existsSync(pieceFile(`${id}/${color}-${piece}.svg`)),
-            `${id}/${color}-${piece}`,
+            existsSync(pieceFile(`${id}/${color[0]}${code}.svg`)),
+            `${id}/${color[0]}${code}`,
           ).toBe(true);
         }
       }
@@ -115,17 +110,17 @@ describe('Наборы фигур: отрисовка', () => {
 
   it('фигура — картинка из папки своего набора', () => {
     
-    const classic = render(<>{pieceRenderersOf('classic').wK?.()}</>);
-    const wood = render(<>{pieceRenderersOf('wood').bP?.()}</>);
+    const king = render(<>{pieceRenderersOf('default').wK?.()}</>);
+    const pawn = render(<>{pieceRenderersOf('default').bP?.()}</>);
 
     
-    expect(classic.container.querySelector('image')?.getAttribute('href')).toBe(
-      '/pieces/classic/white-king.svg',
+    expect(king.container.querySelector('image')?.getAttribute('href')).toBe(
+      '/pieces/default/wk.svg',
     );
-    expect(wood.container.querySelector('image')?.getAttribute('href')).toBe(
-      '/pieces/wood/black-pawn.svg',
+    expect(pawn.container.querySelector('image')?.getAttribute('href')).toBe(
+      '/pieces/default/bp.svg',
     );
-    classic.unmount();
-    wood.unmount();
+    king.unmount();
+    pawn.unmount();
   });
 });

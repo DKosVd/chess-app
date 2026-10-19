@@ -11,23 +11,11 @@ export type PieceRenderers = Record<
 >;
 
 
-export const PIECE_SET_ORDER: readonly PieceSetId[] = [
-  'base',
-  'classic',
-  'flat',
-  'gradient',
-  'transparent',
-  'wood',
-];
+export const PIECE_SET_ORDER: readonly PieceSetId[] = ['default'];
 
 
 const PIECE_RENDERERS: Record<PieceSetId, PieceRenderers> = {
-  base: SVG_PIECES.base,
-  classic: SVG_PIECES.classic,
-  flat: SVG_PIECES.flat,
-  gradient: SVG_PIECES.gradient,
-  transparent: SVG_PIECES.transparent,
-  wood: SVG_PIECES.wood,
+  default: SVG_PIECES.default,
 };
 
 

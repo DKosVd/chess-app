@@ -23,7 +23,7 @@ export type AccentId = 'blue' | 'green' | 'amber' | 'violet' | 'rose';
 export type ShadowId = 'none' | 'soft' | 'strong';
 
 
-export type PieceSetId = 'base' | 'classic' | 'flat' | 'gradient' | 'transparent' | 'wood';
+export type PieceSetId = 'default';
 
 
 export interface BoardAppearance {
@@ -144,7 +144,7 @@ export interface BoardPrefs {
 export const DEFAULT_BOARD_PREFS: BoardPrefs = {
   themeId: DEFAULT_BOARD_APPEARANCE.themeId,
   appearance: DEFAULT_BOARD_APPEARANCE,
-  pieceSet: 'classic',
+  pieceSet: 'default',
   showNotation: true,
   boardOrientation: 'white',
 };
@@ -184,14 +184,7 @@ export const BOARD_THEME_NUMBER: Readonly<Record<CellPaletteId, number>> =
 
 
 const PIECE_SET_NUMBER: Record<PieceSetId, number> = {
-  classic: 1,
-  flat: 2,
-  wood: 3,
-  
-  
-  base: 4,
-  gradient: 5,
-  transparent: 6,
+  default: 1,
 };
 
 

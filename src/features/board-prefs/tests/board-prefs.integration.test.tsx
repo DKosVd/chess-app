@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import {
+  BOARD_PIECE_SET_NUMBER,
   BOARD_PRESETS,
   BOARD_THEME_NUMBER,
   boardSettingsToPrefs,
@@ -19,7 +20,6 @@ import {
   BOARD_APPEARANCE_KEY,
   useBoardAppearanceStore,
 } from '@/features/board-prefs/hooks/appearance-store';
-import { PIECE_SET_ORDER } from '@/features/board-prefs/utils/piece-sets';
 
 
 
@@ -279,75 +279,14 @@ describe('Настройки доски: сохранение', () => {
     ]);
   });
 
-  it('набор фигур сохраняется в профиль, применяется на доске и не зависит от пресета', async () => {
-    
-    await openSettings();
-    expect(boardPieceSets('flat')).toHaveLength(0);
-    
-    expect(document.querySelectorAll('svg[data-piece-set="flat"]').length).toBeGreaterThan(0);
-
-    
-    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.flat));
-
-    
-    await waitFor(() => expect(boardPieceSets('flat').length).toBeGreaterThan(0));
-    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(2));
-
-    
-    fireEvent.click(
-      screen.getByRole('button', { name: STR.settings.presets[otherPreset.themeId] }),
-    );
-
-    
-    expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(2);
-    expect(boardPieceSets('flat').length).toBeGreaterThan(0);
-  });
-
-  it('смена набора заменяет фигуры доски, а не рисует два набора сразу', async () => {
-    
-    await openSettings();
-    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.flat));
-    await waitFor(() => expect(boardPieceSets('flat').length).toBeGreaterThan(0));
-
-    
-    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.wood));
-
-    
-    await waitFor(() => expect(boardPieceSets('wood').length).toBeGreaterThan(0));
-    expect(boardPieceSets('flat')).toHaveLength(0);
-    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(3));
-
-    
-    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.classic));
-
-    
-    await waitFor(() => expect(boardPieceSets('classic').length).toBeGreaterThan(0));
-    expect(boardPieceSets('wood')).toHaveLength(0);
-    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(1));
-  });
-
-  it('все наборы из списка видны в выборе, и выбранный ставит свой номер', async () => {
+  it('набор фигур один: на доске наши фигуры, а номер уходит в профиль', async () => {
     
     await openSettings();
 
     
+    await waitFor(() => expect(boardPieceSets('default').length).toBeGreaterThan(0));
     
-    for (const setId of PIECE_SET_ORDER) {
-      expect(
-        screen.getByRole('button', {
-          name: `${STR.settings.piecesTitle}: ${STR.settings.pieces[setId]}`,
-        }),
-        setId,
-      ).toBeInTheDocument();
-    }
-
-    
-    fireEvent.click(option(STR.settings.piecesTitle, STR.settings.pieces.wood));
-
-    
-    await waitFor(() => expect(boardPieceSets('wood').length).toBeGreaterThan(0));
-    expect(boardPieceSets('classic')).toHaveLength(0);
-    await waitFor(() => expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(3));
+    expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(BOARD_PIECE_SET_NUMBER.default);
   });
 
   it('тонкая настройка переживает перезагрузку и не трогает профиль', async () => {

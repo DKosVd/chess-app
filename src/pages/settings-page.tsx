@@ -10,7 +10,6 @@ import {
   Highlighter,
   LayoutGrid,
   Ruler,
-  Shapes,
   SquareStack,
   SunMoon,
   Table2,
@@ -31,7 +30,6 @@ import { useBoardSoundSetting } from '@/features/board/hooks/sound-store';
 import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/utils/appearance';
 import {
   AccentSwatches,
-  PieceSetPicker,
   PieceSizeSlider,
   ShadowPicker,
 } from '@/features/board-prefs/components/appearance-controls';
@@ -254,19 +252,6 @@ function SettingsBody() {
         </SettingRow>
 
         
-        <SettingRow
-          icon={<Shapes />}
-          title={STR.settings.piecesTitle}
-          hint={STR.settings.piecesHint}
-          layout="stacked"
-        >
-          <PieceSetPicker
-            label={STR.settings.piecesTitle}
-            cells={cells}
-            active={prefs.pieceSet}
-            onPick={(pieceSet) => setPrefs({ pieceSet })}
-          />
-        </SettingRow>
 
         <SettingRow
           icon={<Grid3x3 />}
