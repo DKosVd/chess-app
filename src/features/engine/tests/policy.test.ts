@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ENGINE_DEFAULT_THREADS } from '@/features/engine/constants';
 import {
   analysisPolicy,
   depthOf,
@@ -56,6 +57,14 @@ describe('Политика поиска: значения', () => {
     expect(depthOf(policy)).toBeNull();
     
     expect(policyKey(policy)).not.toBe(policyKey(VERDICT_POLICY));
+  });
+
+  it('без явных потоков берётся дефолт по устройству', () => {
+    
+    const policy = analysisPolicy({ movetimeMs: 1000, multiPv: 1, hashMb: 16 });
+
+    
+    expect(policy.threads).toBe(ENGINE_DEFAULT_THREADS);
   });
 
   it('суд считает одним потоком: потоки — настройка панели, а не суда', () => {

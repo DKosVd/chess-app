@@ -24,6 +24,19 @@ e2e           нет (и не планируем в MVP)           ← вмес�
 разметке. Юниты закрывают именно правила, а поведение пользователя проверяется
 целым экраном — так же, как человек его видит.
 
+**Срез 2026-10-19 (решение пользователя: «много тестов, оставить только самые
+важные, бизнесовые»).** Набор сокращён вдвое: 98 файлов / ~1200 тестов вместо
+267 / 2543. Удалены тесты, которые проверяли **вёрстку, а не правила**: примитивы
+UI (`components/ui/*.test.*`), оформление строк и списков, CSS-переменные,
+мелкие форматтеры (`plural`, `format-date`, `today-iso`), сиды моков и
+дублирующие интеграционные прогоны. Осталось то, что отвечает за продукт: правила
+игры и материалов (`pgn`, `move-tree`, `attacks`, `solution`), вердикты, разбор
+партии, план дня, движок, доступ по тирам, покупка, вход, курсы, тренировки,
+офлайн и контракт. Перечень ядер (`COVERED_CORES`) сокращён до бизнес-модулей —
+вёрстка и обвязка ядрами не считаются вовсе. Правило на будущее: **тест пишем на
+правило и на экран целиком, а не на разметку** — что видно глазами за 10 секунд
+(класс, отступ, порядок тегов), тестом не закрываем.
+
 ## Что обязательно покрывать (критичные ядра)
 
 Юнит-тест обязателен для модуля, который: преобразует формат (FEN/PGN/UCI/SAN/
@@ -180,24 +193,26 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Каркас тестов | — | `src/test/harness.integration.test.tsx` |
 | Челлендж | `src/features/challenge/FEATURE.md` | `challenge-run.integration.test.tsx` |
 | Ревью | `src/features/review/FEATURE.md` | `review-flow.integration.test.tsx` |
-| Дриллы | `src/features/drills/FEATURE.md` | `eval.test.ts`, `eval-label.test.ts`, `guess-rating.test.ts`, `guess-verdict.test.ts` (ядра), `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `drills-guess-unsupported.integration.test.tsx` |
-| Пазлы (хаб и прогон) | `src/features/puzzles/FEATURE.md` | `constants.test.ts` (ядра: углы, адрес прогона, дельта) + `puzzles.integration.test.tsx`, сиды — `src/mocks/state/puzzles.test.ts` |
-| Доска | `board-engine.md` | `interactive-board.test.tsx` (координаты, круги правой кнопкой), `board-marks.test.ts` (ядро) |
-| Каталог | `src/features/catalog/FEATURE.md` | `catalog-gates.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `catalog-pagination.integration.test.tsx`, `course-chapters.integration.test.tsx`, `move-trainer.integration.test.tsx`, `course-progress.integration.test.tsx`, ядро — `course-line.test.ts`, сиды — `src/mocks/data/catalog.test.ts` |
-| Тариф и статус | `src/features/billing/FEATURE.md` | `billing-flow.integration.test.tsx`, `subscription-store.test.ts` |
-| Настройки доски | `src/features/board-prefs/FEATURE.md` | `board-prefs.integration.test.tsx` |
-| Онбординг (подсказка на главной) | `src/features/onboarding/FEATURE.md` | `onboarding-pin.integration.test.tsx` |
-| Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `src/lib/move-tree.test.ts`, `src/lib/share-link.test.ts`, `src/lib/move-quality.test.ts`, `src/lib/format-eval.test.ts`, `src/lib/api.test.ts`, `src/features/engine/tests/uci.test.ts`, `src/features/analysis/tests/eval-cache.test.ts` |
-| Авторизация и сессия | `src/features/auth/FEATURE.md` | `auth-store.ts` (ядро) + `login.integration.test.tsx`, `register.integration.test.tsx`, `guards.integration.test.tsx`, `session.integration.test.tsx` |
+| Дриллы | `src/features/drills/FEATURE.md` | `eval.test.ts`, `eval-label.test.ts`, `guess-rating.test.ts`, `guess-verdict.test.ts`, `verdict.test.ts`, `guess-side.test.ts` (ядра и правила) + `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx` |
+| Пазлы (хаб и прогон) | `src/features/puzzles/FEATURE.md` | `puzzles.integration.test.tsx` |
+| Доска | `board-engine.md` | `chess-utils.test.ts`, `move-targets.test.ts`, `use-board-input.test.tsx`, `use-chess-game.test.tsx`, `promotion-picker.test.tsx`, `solution.test.ts` (ядро приёма ответа) |
+| Каталог и курсы | `src/features/catalog/FEATURE.md` | `catalog-gates.integration.test.tsx`, `course-chapters.integration.test.tsx`, `course-explorer.integration.test.tsx`, `course-review.integration.test.tsx`, `move-trainer.integration.test.tsx` + ядра `course-line.test.ts`, `tree-line.test.ts` и хуки тренажёра |
+| Тариф и статус | `src/features/billing/FEATURE.md` | `billing-flow.integration.test.tsx`, `plan-comparison.test.ts`, `subscription-store.test.ts` |
+| Настройки доски | `src/features/board-prefs/FEATURE.md` | `board-prefs.integration.test.tsx`, `piece-sets.test.tsx` |
+| Онбординг | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-pin.integration.test.tsx` |
+| Ядра форматов и математики | — | `src/lib/pgn.test.ts`, `move-tree.test.ts`, `move-quality.test.ts`, `attacks.test.ts`, `board-setup.test.ts`, `position-check.test.ts`, `share-link.test.ts`, `api.test.ts` |
+| Авторизация и сессия | `src/features/auth/FEATURE.md` | `auth-surface`, `login`, `register`, `guards`, `session` (`.integration.test.tsx`) + ядро `auth-store` |
 | Доступ по тирам | `src/features/access/FEATURE.md` | `access.test.ts`, `access-matrix.test.ts`, `use-access.test.tsx`, `access-discipline.test.ts` + `access-nav.integration.test.tsx` |
-| Сессия тренировки | `src/features/session/FEATURE.md` | `session-solve.integration.test.tsx`, `position-solver.test.tsx` |
-| План на день и тема дня | `src/features/plan/FEATURE.md` | `use-theme-tasks.test.ts`, `task-outcome.test.ts` (ядра) + `theme-page.integration.test.tsx` |
-| Статистика | `src/features/stats/FEATURE.md` | `stats-utils.test.ts`, `weekly-metrics.test.ts`, `chart-geometry.test.ts`, `rating-chart.test.tsx` (ядра) + `stats-page.integration.test.tsx` |
-| Онбординг FREE | `src/features/onboarding/FEATURE.md` | `onboarding-form.integration.test.tsx`, `onboarding-status.test.ts`, `onboarding-pin.integration.test.tsx` |
-| Профиль сессии | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро) |
-| Доска (общий модуль) | `board-engine.md` | `chess-utils.test.ts`, `use-chess-game.test.tsx`, `use-board-input.test.tsx`, `use-board-marks.test.tsx`, `promotion-picker.test.tsx`, `board-props.integration.test.tsx` + режимы поверх: `session-solve.integration.test.tsx`, `drills-run.integration.test.tsx`, `review-flow.integration.test.tsx`, `challenge-run.integration.test.tsx`, `move-trainer.integration.test.tsx` |
-| Движок (подписи и анализ) | `src/features/engine/FEATURE.md` | `score-label.test.ts`, `use-engine-analysis.test.tsx`, `engine-build.test.ts` (ядра) + `engine-client.test.tsx` (сборка, потоки, фолбэк) |
-| Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-settings.test.ts`, `constants.test.ts`, `eval-cache.test.ts` (ядра) + восемь интеграционных (`analysis-*.integration.test.tsx`: deep-link, игра, перемотка, ввод позиции, меню хода, качество, движок, ссылка), `engine-settings.test.tsx` (ряд «Потоки») и `move-list.test.tsx` (одно меню на список) |
+| Сессия тренировки | `src/features/session/FEATURE.md` | `session-solve.integration.test.tsx`, `position-solver.test.tsx`, `use-played-history.test.tsx`, `position-no-line.integration.test.tsx` |
+| План на день и тема дня | `src/features/plan/FEATURE.md` | `plan-counts.test.ts`, `plan-complete.test.ts`, `task-outcome.test.ts` (ядра) + `theme-page.integration.test.tsx` |
+| Статистика | `src/features/stats/FEATURE.md` | `stats-page.integration.test.tsx` |
+| Профиль | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро), `delete-account.integration.test.tsx`, `constants.test.ts` |
+| Игровая площадка | `src/features/playground/FEATURE.md` | `playground-fight.integration.test.tsx` |
+| Разбор партии | `src/features/game-review/FEATURE.md` | `classification.test.ts`, `tactics.test.ts`, `accuracy.test.ts`, `review-game.test.ts` (ядра) + `pages/game-review.integration.test.tsx` |
+| Движок | `src/features/engine/FEATURE.md` | `policy.test.ts`, `uci.test.ts` (ядра), `use-engine-analysis.test.tsx` |
+| Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-play.integration.test.tsx`, `analysis-nav.integration.test.tsx` |
+| Главная, редактор, PWA | `PRODUCT.md` | `pages/home-page.integration.test.tsx`, `pages/editor.integration.test.tsx`, `pwa/manifest.test.ts`, `pwa/sw-config.test.ts`, `pwa/offline-notice.test.tsx` |
+| Контракт и дев-сервер | `openapi.yaml`, `DEPLOY.md` | `contract.test.ts`, `deploy-config.test.ts`, `dev-server-config.test.ts` |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
 итерации: описание → юниты ядер → интеграционные тесты → дописать «Тесты» и
