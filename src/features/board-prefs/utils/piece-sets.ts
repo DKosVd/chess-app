@@ -11,10 +11,11 @@ export type PieceRenderers = Record<
 >;
 
 
-export const PIECE_SET_ORDER: readonly PieceSetId[] = ['classic', 'flat', 'wood'];
+export const PIECE_SET_ORDER: readonly PieceSetId[] = ['default', 'classic', 'flat', 'wood'];
 
 
 const PIECE_RENDERERS: Record<PieceSetId, PieceRenderers> = {
+  default: SVG_PIECES.default,
   classic: SVG_PIECES.classic,
   flat: SVG_PIECES.flat,
   wood: SVG_PIECES.wood,

@@ -4,7 +4,7 @@ import type { PieceSetId } from '@/api/profile';
 
 
 
-export const SVG_SET_IDS = ['classic', 'flat', 'wood'] as const;
+export const SVG_SET_IDS = ['default', 'classic', 'flat', 'wood'] as const;
 
 
 export type SvgSetId = (typeof SVG_SET_IDS)[number];
@@ -97,6 +97,7 @@ export function svgPieces(setId: SvgSetId): Record<string, () => JSX.Element> {
 
 
 export const SVG_PIECES: Record<SvgSetId, Record<string, () => JSX.Element>> = {
+  default: svgPieces('default'),
   classic: svgPieces('classic'),
   flat: svgPieces('flat'),
   wood: svgPieces('wood'),

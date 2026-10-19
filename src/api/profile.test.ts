@@ -147,6 +147,7 @@ describe('Набор фигур', () => {
       classic: 1,
       flat: 2,
       wood: 3,
+      default: 4,
     });
     expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 99 }).pieceSet).toBe(
       'classic',
