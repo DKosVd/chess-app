@@ -23,7 +23,7 @@ export type AccentId = 'blue' | 'green' | 'amber' | 'violet' | 'rose';
 export type ShadowId = 'none' | 'soft' | 'strong';
 
 
-export type PieceSetId = 'default' | 'classic' | 'flat' | 'wood';
+export type PieceSetId = 'base' | 'classic' | 'flat' | 'gradient' | 'transparent' | 'wood';
 
 
 export interface BoardAppearance {
@@ -188,7 +188,10 @@ const PIECE_SET_NUMBER: Record<PieceSetId, number> = {
   flat: 2,
   wood: 3,
   
-  default: 4,
+  
+  base: 4,
+  gradient: 5,
+  transparent: 6,
 };
 
 

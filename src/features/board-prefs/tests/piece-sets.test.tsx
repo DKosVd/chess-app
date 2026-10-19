@@ -66,12 +66,13 @@ describe('Наборы фигур: состав', () => {
     expect(Object.keys(STR.settings.pieces).sort()).toEqual(expected);
   });
 
-  it('наборов ровно четыре, и это файловые наборы', () => {
+  it('наборов ровно шесть, и это файловые наборы', () => {
     
     
-    expect([...PIECE_SET_ORDER]).toEqual(['default', 'classic', 'flat', 'wood']);
-    expect([...SVG_SET_IDS]).toEqual(['default', 'classic', 'flat', 'wood']);
-    expect(Object.keys(SVG_PIECES).sort()).toEqual(['classic', 'default', 'flat', 'wood']);
+    const expected = ['base', 'classic', 'flat', 'gradient', 'transparent', 'wood'];
+    expect([...PIECE_SET_ORDER]).toEqual(expected);
+    expect([...SVG_SET_IDS]).toEqual(expected);
+    expect(Object.keys(SVG_PIECES).sort()).toEqual([...expected].sort());
   });
 
   it('превью настроек — те же фигуры, что и на доске', () => {
