@@ -271,16 +271,43 @@ service worker (`vite-plugin-pwa` + Workbox) собирается в `dist/sw.js
 | `application/manifest+json` для `.webmanifest` | Chrome не примет манифест с другим MIME |
 | `Cache-Control: no-cache` на `/sw.js` и манифесте | иначе клиент не увидит обновление приложения |
 
-**Иконки.** Единый источник — `public/logo.svg`. Перегенерировать размеры
-(`pwa-64/192/512`, `apple-touch-icon-180`, `favicon.ico`):
+**Иконки.** Единый источник — `public/logo.svg`: **наша пешка** из набора фигур
+(`public/pieces/default/wp.svg`, те же два `path`) на акцентном фоне `#2563eb`.
+Логотип не рисуется отдельно — правка фигуры в наборе должна повторять её здесь,
+и это проверяет `src/pwa/manifest.test.ts` (пути в `logo.svg` обязаны быть путями
+`wp.svg`). Перегенерировать размеры (`pwa-64/192/512`, `apple-touch-icon-180`,
+`favicon.ico`):
 
 ```bash
-pnpm dlx @vite-pwa/assets-generator --preset minimal public/logo.svg
+# 1. логотип 512×512 (SVG → PNG; qlmanage есть в macOS, альтернатива —
+#    pnpm dlx @vite-pwa/assets-generator --preset minimal public/logo.svg)
+qlmanage -t -s 512 -o /tmp public/logo.svg
+cp /tmp/logo.svg.png public/pwa-512x512.png
+# 2. размеры — ресайзом из 512, чтобы все иконки были одной картинкой
+sips -z 192 192 public/pwa-512x512.png --out public/pwa-192x192.png
+sips -z 180 180 public/pwa-512x512.png --out public/apple-touch-icon-180x180.png
+sips -z 64 64 public/pwa-512x512.png --out public/pwa-64x64.png
+# 3. favicon.ico — 16/32/48 PNG внутри одного ICO (браузеры берут нужный размер)
+for s in 16 32 48; do sips -z $s $s public/pwa-512x512.png --out /tmp/fav-$s.png; done
+python3 - <<'PY'
+import struct
+sizes, chunks = (16, 32, 48), []
+for s in sizes:
+    chunks.append((s, open(f'/tmp/fav-{s}.png', 'rb').read()))
+head = struct.pack('<HHH', 0, 1, len(chunks))
+offset = 6 + 16 * len(chunks)
+dir = b''
+for s, data in chunks:
+    dir += struct.pack('<BBBBHHII', s, s, 0, 0, 1, 32, len(data), offset)
+    offset += len(data)
+open('public/favicon.ico', 'wb').write(head + dir + b''.join(d for _, d in chunks))
+PY
 ```
 
 Фон в источнике **полноформатный** (без скруглений): платформы накладывают свою маску
-сами, а прозрачные углы дают белый ореол на maskable-иконке. Один и тот же файл
-`pwa-512x512.png` служит и обычной, и maskable-иконкой — пешка лежит в safe zone.
+сами, а прозрачные углы дают белый ореол на maskable-иконке. Пешка занимает 66%
+высоты (вложенный `svg` с `viewBox` её рамки в холсте набора), поэтому лежит в safe
+zone — один и тот же `pwa-512x512.png` служит и обычной, и maskable-иконкой.
 
 **Правила кэша** — в `src/pwa/sw-config.ts` (проверяются `sw-config.test.ts`):
 ассеты и иконки в precache, документ — `NetworkFirst` (сеть сначала, кеш —

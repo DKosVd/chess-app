@@ -112,3 +112,48 @@ describe('PWA: index.html', () => {
     }
   });
 });
+
+
+describe('PWA: иконка приложения', () => {
+  const logo = readFileSync(
+    fileURLToPath(new URL('../../public/logo.svg', import.meta.url)),
+    'utf8',
+  );
+  const pawn = readFileSync(
+    fileURLToPath(new URL('../../public/pieces/default/wp.svg', import.meta.url)),
+    'utf8',
+  );
+
+  it('логотип собран из пешки набора фигур', () => {
+    
+    const paths = [...logo.matchAll(/<path\b[^>]*?\sd="([^"]+)"/g)].map((match) => match[1]);
+    expect(paths.length).toBeGreaterThan(0);
+    for (const path of paths) {
+      expect(pawn.includes(path as string), 'путь в logo.svg не из набора фигур').toBe(true);
+    }
+  });
+
+  it('фон полноформатный, а пешка внутри safe zone маски', () => {
+    
+    expect(logo).toContain('<rect width="512" height="512"');
+    const nested = logo.match(/<svg x="\d+" y="\d+" width="\d+" height="(\d+)"/);
+    expect(nested).not.toBeNull();
+    expect(Number(nested?.[1]) / 512).toBeLessThan(0.8);
+  });
+
+  it('размеры PWA-иконок, apple-touch и favicon на месте', () => {
+    
+    for (const file of [
+      'pwa-64x64.png',
+      'pwa-192x192.png',
+      'pwa-512x512.png',
+      'apple-touch-icon-180x180.png',
+      'favicon.ico',
+    ]) {
+      expect(
+        existsSync(fileURLToPath(new URL(`../../public/${file}`, import.meta.url))),
+        file,
+      ).toBe(true);
+    }
+  });
+});
