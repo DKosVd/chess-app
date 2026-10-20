@@ -27,9 +27,9 @@ export interface AnalysisPosition {
   isOpen: boolean;
   toggle: () => void;
   
-  loadFen: () => void;
+  loadFen: (text?: string) => void;
   
-  loadPgn: () => void;
+  loadPgn: (text?: string) => void;
   
   loadPgnFile: (file: File) => void;
   
@@ -118,23 +118,28 @@ export function useAnalysisPosition({
     [clearFeedback],
   );
 
-  const loadFen = useCallback(() => {
-    const value = fenText.trim();
-    if (!value) {
-      setError(STR.analysisBoard.emptyInput);
-      return;
-    }
-    const normalized = normalizeFen(value);
-    if (!normalized) {
-      setError(STR.analysisBoard.invalidFen);
-      return;
-    }
-    setError(null);
-    setNotices([]);
-    
-    setFenDraft(null);
-    onLoadFen(normalized);
-  }, [fenText, onLoadFen]);
+  
+  const loadFen = useCallback(
+    (text?: string) => {
+      if (text !== undefined) setFenDraft(text);
+      const value = (text ?? fenText).trim();
+      if (!value) {
+        setError(STR.analysisBoard.emptyInput);
+        return;
+      }
+      const normalized = normalizeFen(value);
+      if (!normalized) {
+        setError(STR.analysisBoard.invalidFen);
+        return;
+      }
+      setError(null);
+      setNotices([]);
+      
+      setFenDraft(null);
+      onLoadFen(normalized);
+    },
+    [fenText, onLoadFen],
+  );
 
   
   const applyPgn = useCallback(
@@ -160,15 +165,24 @@ export function useAnalysisPosition({
     [onLoadLine],
   );
 
-  const loadPgn = useCallback(() => {
-    applyPgn(pgnText);
-  }, [applyPgn, pgnText]);
+  const loadPgn = useCallback(
+    (text?: string) => {
+      
+      if (text !== undefined) setPgnDraft(text);
+      applyPgn(text ?? pgnText);
+    },
+    [applyPgn, pgnText],
+  );
 
   const loadPgnFile = useCallback(
     (file: File) => {
+      
+      
+      
       if (file.size > PGN_FILE_MAX_BYTES) {
         setError(STR.analysisBoard.pgnFileTooBig);
         setNotices([]);
+        setIsOpen(true);
         return;
       }
       void (async () => {
@@ -178,6 +192,7 @@ export function useAnalysisPosition({
         } catch {
           setError(STR.analysisBoard.pgnFileUnreadable);
           setNotices([]);
+          setIsOpen(true);
         }
       })();
     },

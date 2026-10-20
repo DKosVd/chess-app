@@ -133,13 +133,62 @@ describe('Анализ: оценка полухода', () => {
   });
 });
 
-describe('Анализ: импорт PGN из файла', () => {
-  it('читает выбранный файл и загружает партию', async () => {
-    
+describe('Анализ: вставка в поля позиции', () => {
+  
+  async function openPositionFields() {
     await renderApp('/analysis');
     await waitForAnalysisPanel();
     fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.positionTitle }));
+    return {
+      fen: screen.getByPlaceholderText(STR.analysisBoard.fenPlaceholder),
+      pgn: screen.getByPlaceholderText(STR.analysisBoard.pgnPlaceholder),
+    };
+  }
+
+  it('вставка FEN сразу ставит позицию — без кнопки «Загрузить»', async () => {
+    
+    const { fen } = await openPositionFields();
+    const line = '4k3/8/8/8/8/8/8/4K3 w - - 0 1';
+
+    
+    fireEvent.paste(fen, { clipboardData: { getData: () => line } });
+
+    
+    expect(await screen.findByText(new RegExp(`· ${line}`))).toBeTruthy();
+  });
+
+  it('вставка PGN сразу загружает партию', async () => {
+    
+    const { pgn } = await openPositionFields();
+
+    
+    fireEvent.paste(pgn, { clipboardData: { getData: () => '1. d4 d5 2. c4' } });
+
+    
+    await waitFor(() => expect(moveNames().slice(0, 3)).toEqual(['d4', 'd5', 'c4']));
+  });
+
+  it('нечитаемый FEN остаётся в поле и объясняется', async () => {
+    
+    const { fen } = await openPositionFields();
+
+    
+    fireEvent.paste(fen, { clipboardData: { getData: () => 'не fen' } });
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.analysisBoard.invalidFen);
+    expect(fen).toHaveValue('не fen');
+  });
+});
+
+describe('Анализ: импорт PGN из файла', () => {
+  it('читает выбранный файл и загружает партию', async () => {
+    
+    
+    await renderApp('/analysis');
+    await waitForAnalysisPanel();
     const input = screen.getByLabelText(STR.analysisBoard.importPgn) as HTMLInputElement;
+    expect(input.closest('[data-board-actions]')).not.toBeNull();
 
     
     const file = new File(['[Event "Test"]\n\n1. d4 d5 2. c4'], 'game.pgn', {
@@ -157,7 +206,6 @@ describe('Анализ: импорт PGN из файла', () => {
     
     await renderApp('/analysis');
     await waitForAnalysisPanel();
-    fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.positionTitle }));
     const input = screen.getByLabelText(STR.analysisBoard.importPgn) as HTMLInputElement;
     const big = new File(['x'], 'huge.pgn', { type: 'application/x-chess-pgn' });
     Object.defineProperty(big, 'size', { value: 3 * 1024 * 1024 });
