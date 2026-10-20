@@ -185,6 +185,14 @@ export function promoteLine(tree: MoveTree, nodeId: string): MoveTree | null {
 }
 
 
+export interface NodeEvaluationData {
+  
+  evaluation?: PgnEvaluation;
+  
+  evalCp?: PgnEvalScore;
+}
+
+
 export function setComment(tree: MoveTree, nodeId: string, text: string): MoveTree | null {
   const node = tree.nodes.get(nodeId);
   if (!node) return null;
@@ -197,6 +205,25 @@ export function setComment(tree: MoveTree, nodeId: string, text: string): MoveTr
     const { comment: _removed, ...rest } = node;
     nodes.set(nodeId, rest);
   }
+  return { ...tree, nodes };
+}
+
+
+export function setEvaluation(
+  tree: MoveTree,
+  nodeId: string,
+  data: NodeEvaluationData,
+): MoveTree | null {
+  const node = tree.nodes.get(nodeId);
+  if (!node) return null;
+  if (node.evaluation === data.evaluation && node.evalCp === data.evalCp) return null;
+  const nodes = new Map(tree.nodes);
+  const { evaluation: _dropEval, evalCp: _dropScore, ...rest } = node;
+  nodes.set(nodeId, {
+    ...rest,
+    ...(data.evaluation ? { evaluation: data.evaluation } : {}),
+    ...(data.evalCp !== undefined ? { evalCp: data.evalCp } : {}),
+  });
   return { ...tree, nodes };
 }
 

@@ -17,9 +17,11 @@ import {
   removeBranch,
   siblingVariationId,
   setComment,
+  setEvaluation,
   type MoveListToken,
   type MoveNode,
   type MoveTree,
+  type NodeEvaluationData,
 } from '@/lib/move-tree';
 
 
@@ -72,6 +74,8 @@ export interface AnalysisTreeState {
   removeAt: (nodeId: string) => void;
   
   setCommentAt: (nodeId: string, text: string) => void;
+  
+  setEvaluationAt: (nodeId: string, data: NodeEvaluationData) => void;
   
   focus: FocusRequest | null;
   loadPosition: (fen: string) => void;
@@ -192,6 +196,14 @@ export function useAnalysisTree(
     });
   }, []);
 
+  
+  const setEvaluationAt = useCallback((nodeId: string, data: NodeEvaluationData) => {
+    setState((prev) => {
+      const nextTree = setEvaluation(prev.tree, nodeId, data);
+      return nextTree ? { ...prev, tree: nextTree } : prev;
+    });
+  }, []);
+
   const playUci = useCallback(
     (uci: string): boolean => {
       
@@ -255,6 +267,7 @@ export function useAnalysisTree(
     promoteLineAt,
     removeAt,
     setCommentAt,
+    setEvaluationAt,
     focus: state.focus,
     loadPosition,
     loadTree,

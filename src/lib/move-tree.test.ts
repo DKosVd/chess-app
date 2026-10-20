@@ -19,6 +19,7 @@ import {
   promoteVariation,
   removeBranch,
   setComment,
+  setEvaluation,
   siblingVariationId,
   type MoveTree,
 } from './move-tree';
@@ -448,6 +449,46 @@ describe('Дерево ходов: комментарий к полуходу', 
     
     expect(setComment(tree, 'nope', 'x')).toBeNull();
     expect(withComment && setComment(withComment, id.e5, 'заметка')).toBeNull();
+  });
+});
+
+describe('Дерево ходов: оценка полухода', () => {
+  it('ставит число и знак вместе и по отдельности', () => {
+    
+    const { tree, id } = menuTree();
+
+    
+    const both = setEvaluation(tree, id.e5, { evaluation: '⩲', evalCp: 50 });
+    const onlyNumber = setEvaluation(tree, id.e5, { evalCp: -120 });
+
+    
+    expect(both?.nodes.get(id.e5)?.evaluation).toBe('⩲');
+    expect(both?.nodes.get(id.e5)?.evalCp).toBe(50);
+    expect(onlyNumber?.nodes.get(id.e5)?.evaluation).toBeUndefined();
+    expect(onlyNumber?.nodes.get(id.e5)?.evalCp).toBe(-120);
+  });
+
+  it('пустая оценка убирает поля, а не пишет ноль', () => {
+    
+    const { tree, id } = menuTree();
+    const withEval = setEvaluation(tree, id.e5, { evaluation: '±', evalCp: 90 });
+
+    
+    const cleared = withEval && setEvaluation(withEval, id.e5, {});
+
+    
+    expect(cleared?.nodes.get(id.e5)?.evaluation).toBeUndefined();
+    expect(cleared?.nodes.get(id.e5)?.evalCp).toBeUndefined();
+  });
+
+  it('чужой узел и та же оценка — без изменений', () => {
+    
+    const { tree, id } = menuTree();
+    const withEval = setEvaluation(tree, id.e5, { evalCp: 30 });
+
+    
+    expect(setEvaluation(tree, 'nope', { evalCp: 1 })).toBeNull();
+    expect(withEval && setEvaluation(withEval, id.e5, { evalCp: 30 })).toBeNull();
   });
 });
 

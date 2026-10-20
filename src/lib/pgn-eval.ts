@@ -6,6 +6,18 @@ import { MATE_SCORE_CP } from './format-eval.ts';
 export type PgnEvaluation = '=' | '∞' | '⩲' | '⩱' | '±' | '∓' | '+−' | '−+';
 
 
+export const EVALUATION_ORDER: readonly PgnEvaluation[] = [
+  '=',
+  '∞',
+  '⩲',
+  '⩱',
+  '±',
+  '∓',
+  '+−',
+  '−+',
+];
+
+
 export type PgnEvalScore = number;
 
 

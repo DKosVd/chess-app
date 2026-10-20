@@ -9,6 +9,7 @@ import type { MoveListMenu } from '@/features/board/components/move-list';
 import { PositionInput } from '@/features/analysis/components/position-input';
 import { useAnalysisScreen } from '@/features/analysis/hooks/use-analysis-screen';
 import { useMoveComment } from '@/features/analysis/hooks/use-move-comment';
+import { useMoveEval } from '@/features/analysis/hooks/use-move-eval';
 import { GameReviewLink } from '@/features/game-review/components/open-in-game-review';
 import { STR } from '@/ui/strings';
 
@@ -25,6 +26,8 @@ function AnalysisBody({ header }: { header: ReactNode }) {
 
   
   const comment = useMoveComment({ tree: game.tree, onSave: game.setCommentAt });
+  
+  const evaluation = useMoveEval({ tree: game.tree, onSave: game.setEvaluationAt });
 
   
   const menu: MoveListMenu = useMemo(
@@ -34,6 +37,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
       canPromoteLine: game.canPromoteLine,
       onPromoteLine: game.promoteLineAt,
       onComment: comment.onStart,
+      onEvaluate: evaluation.onStart,
       onRemove: game.removeAt,
     }),
     [
@@ -43,6 +47,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
       game.promoteLineAt,
       game.removeAt,
       comment.onStart,
+      evaluation.onStart,
     ],
   );
 
@@ -115,6 +120,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
                 onJump: game.jumpTo,
                 menu,
                 comment,
+                evaluation,
                 focus: game.focus,
                 title: STR.analysisBoard.movesTitle,
               }}

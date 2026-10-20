@@ -96,6 +96,43 @@ describe('Анализ: комментарий к полуходу', () => {
   });
 });
 
+describe('Анализ: оценка полухода', () => {
+  it('ставится числом и знаком через меню и видна рядом с ходом', async () => {
+    
+    await openLine('1. e4 e5');
+
+    
+    openMoveMenu('e5');
+    fireEvent.click(await screen.findByRole('menuitem', { name: STR.gameHistory.moveEvaluate }));
+    fireEvent.change(screen.getByLabelText(STR.gameHistory.evalLabel), {
+      target: { value: '-1.2' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: STR.evaluation.whiteModerate }));
+    fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.commentSave }));
+
+    
+    expect(await screen.findByText('-1.20')).toBeTruthy();
+    expect(screen.getByText('±')).toBeTruthy();
+    expect(screen.queryByLabelText(STR.gameHistory.evalLabel)).toBeNull();
+  });
+
+  it('нечитаемое число объясняется, редактор остаётся открытым', async () => {
+    
+    await openLine('1. e4');
+    openMoveMenu('e4');
+    fireEvent.click(await screen.findByRole('menuitem', { name: STR.gameHistory.moveEvaluate }));
+    const field = screen.getByLabelText(STR.gameHistory.evalLabel);
+
+    
+    fireEvent.change(field, { target: { value: 'лучше' } });
+    fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.commentSave }));
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.gameHistory.evalInvalid);
+    expect(screen.getByLabelText(STR.gameHistory.evalLabel)).toBe(field);
+  });
+});
+
 describe('Анализ: импорт PGN из файла', () => {
   it('читает выбранный файл и загружает партию', async () => {
     

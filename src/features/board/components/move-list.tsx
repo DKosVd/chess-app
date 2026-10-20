@@ -20,6 +20,7 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/cn';
 import { formatEvaluation } from '@/lib/format-eval';
@@ -32,6 +33,7 @@ import { moveNotationText, type MoveNotation } from '@/features/board/utils/move
 import type { MoveListView } from '@/features/board/utils/move-list-view';
 import type { MoveQualityBand } from '@/lib/move-quality';
 import type { PgnEvaluation } from '@/lib/pgn-eval';
+import { EVALUATION_ORDER } from '@/lib/pgn-eval';
 import type { MoveListToken } from '@/lib/move-tree';
 import { evaluationLabel } from '@/ui/evaluation-label';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
@@ -56,7 +58,26 @@ export interface MoveListMenu {
   onPromoteLine?: (nodeId: string) => void;
   
   onComment?: (nodeId: string) => void;
+  
+  onEvaluate?: (nodeId: string) => void;
   onRemove: (nodeId: string) => void;
+}
+
+
+export interface MoveListEvaluationEditor {
+  
+  editingId: string | null;
+  
+  text: string;
+  
+  glyph: PgnEvaluation | null;
+  
+  error: string | null;
+  onStart: (nodeId: string) => void;
+  onTextChange: (text: string) => void;
+  onGlyphChange: (glyph: PgnEvaluation | null) => void;
+  onCancel: () => void;
+  onSubmit: () => void;
 }
 
 
@@ -268,6 +289,12 @@ export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
     prev.token.san === next.token.san &&
     prev.token.ply === next.token.ply &&
     prev.token.depth === next.token.depth &&
+    
+    
+    
+    prev.token.glyph === next.token.glyph &&
+    prev.token.evaluation === next.token.evaluation &&
+    prev.token.evalCp === next.token.evalCp &&
     prev.annotation?.text === next.annotation?.text &&
     prev.annotation?.title === next.annotation?.title &&
     prev.annotation?.className === next.annotation?.className &&
@@ -357,6 +384,8 @@ export interface MoveListProps {
   title?: string;
   
   comment?: MoveListCommentEditor;
+  
+  evaluation?: MoveListEvaluationEditor;
 }
 
 
@@ -372,6 +401,7 @@ export const MoveList = memo(function MoveList({
   footer,
   title = STR.gameHistory.title,
   comment,
+  evaluation,
 }: MoveListProps) {
   const itemsRef = useRef(new Map<string, HTMLButtonElement>());
   const boxRef = useRef<HTMLDivElement>(null);
@@ -625,6 +655,76 @@ export const MoveList = memo(function MoveList({
               </li>
             ) : null}
             
+            {evaluation &&
+            evaluation.editingId !== null &&
+            steps.some((step) => step.nodeId === evaluation.editingId) ? (
+              <li
+                style={{ paddingInlineStart: row.depth * 16 }}
+                className="my-1 flex flex-col gap-1.5 rounded-md border border-border-strong bg-surface p-2"
+              >
+                <form
+                  className="flex flex-col gap-1.5"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    evaluation.onSubmit();
+                  }}
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Input
+                      value={evaluation.text}
+                      onChange={(event) => evaluation.onTextChange(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') evaluation.onCancel();
+                      }}
+                      autoFocus
+                      aria-label={STR.gameHistory.evalLabel}
+                      placeholder={STR.gameHistory.evalPlaceholder}
+                      spellCheck={false}
+                      className="h-8 w-28 font-mono text-xs"
+                    />
+                    <div
+                      role="group"
+                      aria-label={STR.gameHistory.evalGlyphLabel}
+                      className="flex flex-wrap items-center gap-1"
+                    >
+                      {EVALUATION_ORDER.map((glyph) => (
+                        <button
+                          key={glyph}
+                          type="button"
+                          aria-pressed={evaluation.glyph === glyph}
+                          aria-label={evaluationLabel(glyph)}
+                          onClick={() =>
+                            evaluation.onGlyphChange(evaluation.glyph === glyph ? null : glyph)
+                          }
+                          className={cn(
+                            'inline-flex h-8 min-w-8 items-center justify-center rounded-[5px] border px-1 font-mono text-[13px] transition-colors',
+                            evaluation.glyph === glyph
+                              ? 'border-accent text-ink'
+                              : 'border-border text-ink-2 hover:bg-surface-2',
+                          )}
+                        >
+                          {glyph}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button type="submit" size="sm">
+                      {STR.gameHistory.commentSave}
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={evaluation.onCancel}>
+                      {STR.gameHistory.commentCancel}
+                    </Button>
+                  </div>
+                  {evaluation.error === null ? null : (
+                    <p role="alert" className="text-xs text-miss-text">
+                      {evaluation.error}
+                    </p>
+                  )}
+                </form>
+              </li>
+            ) : null}
+            
             {row.notes
               .filter((note) => note.placement === 'after')
               .map((note) => (
@@ -680,6 +780,11 @@ export const MoveList = memo(function MoveList({
               {menu.onComment ? (
                 <ContextMenuItem onSelect={() => menu.onComment?.(target.nodeId)}>
                   {STR.gameHistory.moveComment}
+                </ContextMenuItem>
+              ) : null}
+              {menu.onEvaluate ? (
+                <ContextMenuItem onSelect={() => menu.onEvaluate?.(target.nodeId)}>
+                  {STR.gameHistory.moveEvaluate}
                 </ContextMenuItem>
               ) : null}
               <ContextMenuItem variant="destructive" onSelect={() => menu.onRemove(target.nodeId)}>
