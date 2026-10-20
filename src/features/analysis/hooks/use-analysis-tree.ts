@@ -16,6 +16,7 @@ import {
   promoteVariation,
   removeBranch,
   siblingVariationId,
+  setComment,
   type MoveListToken,
   type MoveNode,
   type MoveTree,
@@ -69,6 +70,8 @@ export interface AnalysisTreeState {
   promoteLineAt: (nodeId: string) => void;
   
   removeAt: (nodeId: string) => void;
+  
+  setCommentAt: (nodeId: string, text: string) => void;
   
   focus: FocusRequest | null;
   loadPosition: (fen: string) => void;
@@ -181,6 +184,14 @@ export function useAnalysisTree(
     });
   }, []);
 
+  
+  const setCommentAt = useCallback((nodeId: string, text: string) => {
+    setState((prev) => {
+      const nextTree = setComment(prev.tree, nodeId, text);
+      return nextTree ? { ...prev, tree: nextTree } : prev;
+    });
+  }, []);
+
   const playUci = useCallback(
     (uci: string): boolean => {
       
@@ -243,6 +254,7 @@ export function useAnalysisTree(
     canPromoteLine: canPromoteLineAt,
     promoteLineAt,
     removeAt,
+    setCommentAt,
     focus: state.focus,
     loadPosition,
     loadTree,

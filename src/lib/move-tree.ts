@@ -185,6 +185,22 @@ export function promoteLine(tree: MoveTree, nodeId: string): MoveTree | null {
 }
 
 
+export function setComment(tree: MoveTree, nodeId: string, text: string): MoveTree | null {
+  const node = tree.nodes.get(nodeId);
+  if (!node) return null;
+  const trimmed = text.trim();
+  if ((node.comment ?? '') === trimmed) return null;
+  const nodes = new Map(tree.nodes);
+  if (trimmed) {
+    nodes.set(nodeId, { ...node, comment: trimmed });
+  } else {
+    const { comment: _removed, ...rest } = node;
+    nodes.set(nodeId, rest);
+  }
+  return { ...tree, nodes };
+}
+
+
 export function branchIds(tree: MoveTree, nodeId: string): string[] {
   const ids: string[] = [];
   if (!tree.nodes.has(nodeId)) return ids;

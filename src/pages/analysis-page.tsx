@@ -8,6 +8,7 @@ import { HistoryPanel } from '@/features/board/components/history-panel';
 import type { MoveListMenu } from '@/features/board/components/move-list';
 import { PositionInput } from '@/features/analysis/components/position-input';
 import { useAnalysisScreen } from '@/features/analysis/hooks/use-analysis-screen';
+import { useMoveComment } from '@/features/analysis/hooks/use-move-comment';
 import { GameReviewLink } from '@/features/game-review/components/open-in-game-review';
 import { STR } from '@/ui/strings';
 
@@ -23,15 +24,26 @@ function AnalysisBody({ header }: { header: ReactNode }) {
   const { board, game, position, engine, quality, pgn, linkError } = useAnalysisScreen();
 
   
+  const comment = useMoveComment({ tree: game.tree, onSave: game.setCommentAt });
+
+  
   const menu: MoveListMenu = useMemo(
     () => ({
       canPromote: game.canPromote,
       onPromote: game.promoteAt,
       canPromoteLine: game.canPromoteLine,
       onPromoteLine: game.promoteLineAt,
+      onComment: comment.onStart,
       onRemove: game.removeAt,
     }),
-    [game.canPromote, game.promoteAt, game.canPromoteLine, game.promoteLineAt, game.removeAt],
+    [
+      game.canPromote,
+      game.promoteAt,
+      game.canPromoteLine,
+      game.promoteLineAt,
+      game.removeAt,
+      comment.onStart,
+    ],
   );
 
   return (
@@ -102,6 +114,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
                 currentId: game.currentId,
                 onJump: game.jumpTo,
                 menu,
+                comment,
                 focus: game.focus,
                 title: STR.analysisBoard.movesTitle,
               }}

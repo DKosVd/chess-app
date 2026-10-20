@@ -18,6 +18,7 @@ import {
   promoteLine,
   promoteVariation,
   removeBranch,
+  setComment,
   siblingVariationId,
   type MoveTree,
 } from './move-tree';
@@ -408,6 +409,45 @@ describe('Дерево ходов: повышение всей линии до �
     expect(promoted && childByUci(promoted, ROOT_NODE_ID, 'd2d4')).toBe(id.d4);
     expect(promoted?.nodes.get(id.e5)?.children).toEqual([id.Bc4, id.Nf3]);
     expect(promoted?.nodes.get(id.Nc6)?.after).toBe(tree.nodes.get(id.Nc6)?.after);
+  });
+});
+
+describe('Дерево ходов: комментарий к полуходу', () => {
+  it('ставит и заменяет текст, не трогая остальные узлы', () => {
+    
+    const { tree, id } = menuTree();
+
+    
+    const withComment = setComment(tree, id.e5, '  здесь важно  ');
+    const replaced = withComment && setComment(withComment, id.e5, 'другой текст');
+
+    
+    expect(withComment?.nodes.get(id.e5)?.comment).toBe('здесь важно');
+    expect(replaced?.nodes.get(id.e5)?.comment).toBe('другой текст');
+    expect(replaced?.nodes.size).toBe(tree.nodes.size);
+    expect(replaced?.nodes.get(id.e4)?.comment).toBeUndefined();
+  });
+
+  it('пустой текст убирает комментарий, а не оставляет пустую строку', () => {
+    
+    const { tree, id } = menuTree();
+    const withComment = setComment(tree, id.e5, 'заметка');
+
+    
+    const cleared = withComment && setComment(withComment, id.e5, '   ');
+
+    
+    expect(cleared?.nodes.get(id.e5)?.comment).toBeUndefined();
+  });
+
+  it('чужой узел и тот же текст — без изменений', () => {
+    
+    const { tree, id } = menuTree();
+    const withComment = setComment(tree, id.e5, 'заметка');
+
+    
+    expect(setComment(tree, 'nope', 'x')).toBeNull();
+    expect(withComment && setComment(withComment, id.e5, 'заметка')).toBeNull();
   });
 });
 

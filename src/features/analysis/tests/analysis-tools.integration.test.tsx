@@ -61,6 +61,41 @@ describe('Анализ: подъём линии до главной', () => {
   });
 });
 
+describe('Анализ: комментарий к полуходу', () => {
+  it('пишется через меню хода и появляется заметкой рядом с ним', async () => {
+    
+    await openLine('1. e4 e5');
+
+    
+    openMoveMenu('e5');
+    fireEvent.click(await screen.findByRole('menuitem', { name: STR.gameHistory.moveComment }));
+    const field = await screen.findByLabelText(STR.gameHistory.commentLabel);
+    fireEvent.change(field, { target: { value: 'тут соперник ошибся' } });
+    fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.commentSave }));
+
+    
+    expect(await screen.findByText('тут соперник ошибся')).toBeTruthy();
+    expect(screen.queryByLabelText(STR.gameHistory.commentLabel)).toBeNull();
+    expect(moveNames()).toEqual(['e4', 'e5']);
+  });
+
+  it('Escape закрывает редактор, ничего не сохраняя', async () => {
+    
+    await openLine('1. e4 e5');
+    openMoveMenu('e5');
+    fireEvent.click(await screen.findByRole('menuitem', { name: STR.gameHistory.moveComment }));
+    const field = await screen.findByLabelText(STR.gameHistory.commentLabel);
+
+    
+    fireEvent.change(field, { target: { value: 'не сохранять' } });
+    fireEvent.keyDown(field, { key: 'Escape' });
+
+    
+    expect(screen.queryByLabelText(STR.gameHistory.commentLabel)).toBeNull();
+    expect(screen.queryByText('не сохранять')).toBeNull();
+  });
+});
+
 describe('Анализ: импорт PGN из файла', () => {
   it('читает выбранный файл и загружает партию', async () => {
     

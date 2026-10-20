@@ -19,6 +19,8 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/cn';
 import { formatEvaluation } from '@/lib/format-eval';
 import {
@@ -52,7 +54,20 @@ export interface MoveListMenu {
   
   canPromoteLine?: (nodeId: string) => boolean;
   onPromoteLine?: (nodeId: string) => void;
+  
+  onComment?: (nodeId: string) => void;
   onRemove: (nodeId: string) => void;
+}
+
+
+export interface MoveListCommentEditor {
+  
+  editingId: string | null;
+  draft: string;
+  onStart: (nodeId: string) => void;
+  onChange: (text: string) => void;
+  onCancel: () => void;
+  onSubmit: () => void;
 }
 
 
@@ -340,6 +355,8 @@ export interface MoveListProps {
   footer?: ReactNode;
   
   title?: string;
+  
+  comment?: MoveListCommentEditor;
 }
 
 
@@ -354,6 +371,7 @@ export const MoveList = memo(function MoveList({
   header,
   footer,
   title = STR.gameHistory.title,
+  comment,
 }: MoveListProps) {
   const itemsRef = useRef(new Map<string, HTMLButtonElement>());
   const boxRef = useRef<HTMLDivElement>(null);
@@ -567,6 +585,46 @@ export const MoveList = memo(function MoveList({
               ))}
             </li>
             
+            {comment &&
+            comment.editingId !== null &&
+            steps.some((step) => step.nodeId === comment.editingId) ? (
+              <li
+                style={{ paddingInlineStart: row.depth * 16 }}
+                className="my-1 flex flex-col gap-1.5 rounded-md border border-border-strong bg-surface p-2"
+              >
+                <form
+                  className="flex flex-col gap-1.5"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    comment.onSubmit();
+                  }}
+                >
+                  <Textarea
+                    value={comment.draft}
+                    onChange={(event) => comment.onChange(event.target.value)}
+                    onKeyDown={(event) => {
+                      
+                      
+                      if (event.key === 'Escape') comment.onCancel();
+                    }}
+                    rows={2}
+                    autoFocus
+                    aria-label={STR.gameHistory.commentLabel}
+                    placeholder={STR.gameHistory.commentPlaceholder}
+                    className="text-xs"
+                  />
+                  <div className="flex items-center gap-2">
+                    <Button type="submit" size="sm">
+                      {STR.gameHistory.commentSave}
+                    </Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={comment.onCancel}>
+                      {STR.gameHistory.commentCancel}
+                    </Button>
+                  </div>
+                </form>
+              </li>
+            ) : null}
+            
             {row.notes
               .filter((note) => note.placement === 'after')
               .map((note) => (
@@ -617,6 +675,11 @@ export const MoveList = memo(function MoveList({
               {menu.canPromoteLine?.(target.nodeId) && menu.onPromoteLine ? (
                 <ContextMenuItem onSelect={() => menu.onPromoteLine?.(target.nodeId)}>
                   {STR.gameHistory.movePromoteLine}
+                </ContextMenuItem>
+              ) : null}
+              {menu.onComment ? (
+                <ContextMenuItem onSelect={() => menu.onComment?.(target.nodeId)}>
+                  {STR.gameHistory.moveComment}
                 </ContextMenuItem>
               ) : null}
               <ContextMenuItem variant="destructive" onSelect={() => menu.onRemove(target.nodeId)}>
