@@ -476,3 +476,29 @@ describe('Страница курса: карточка настроек', () =>
     expect(settings.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
+
+
+describe('Страница курса: заголовки настроек', () => {
+  it('у каждой настройки видна своя подпись', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+    const card = document.querySelector('[data-course-aside]') as HTMLElement;
+
+    
+    
+    for (const title of [
+      STR.courseReview.settingsTitle,
+      STR.courseReview.timingTitle,
+      STR.courseReview.depthTitle,
+    ]) {
+      expect(await within(card).findByText(title)).toBeInTheDocument();
+    }
+    expect(
+      within(card).getByRole('tablist', { name: STR.courseReview.settingsTitle }),
+    ).toBeInTheDocument();
+    expect(within(card).getByLabelText(STR.courseReview.depthTitle)).toBeInstanceOf(
+      HTMLSelectElement,
+    );
+  });
+});

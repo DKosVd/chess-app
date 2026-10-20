@@ -6,6 +6,7 @@ import {
   type CourseQuizTiming,
   type UserCourseSettings,
 } from '@/api/catalog';
+import type { ReactNode } from 'react';
 import { Segmented } from '@/components/ui/segmented';
 import { Select } from '@/components/ui/select';
 import { pluralForm } from '@/lib/plural';
@@ -21,6 +22,11 @@ function depthLabel(choice: number | null): string {
 }
 
 
+
+
+function SettingCaption({ children }: { children: ReactNode }) {
+  return <span className="text-[13px] text-ink-2">{children}</span>;
+}
 export function CourseReviewSettings({
   requiredAttempts,
   quizTiming,
@@ -52,32 +58,39 @@ export function CourseReviewSettings({
       </h2>
 
       
-      <Segmented
-        label={STR.courseReview.settingsTitle}
-        size="sm"
-        value={String(requiredAttempts)}
-        onChange={(value) => onSave({ requiredAttempts: Number(value) })}
-        options={REQUIRED_ATTEMPTS_RANGE.map((count) => ({
-          value: String(count),
-          label: String(count),
-        }))}
-      />
+      <div className="flex flex-col gap-1.5">
+        <SettingCaption>{STR.courseReview.settingsTitle}</SettingCaption>
+        <Segmented
+          label={STR.courseReview.settingsTitle}
+          size="sm"
+          value={String(requiredAttempts)}
+          onChange={(value) => onSave({ requiredAttempts: Number(value) })}
+          options={REQUIRED_ATTEMPTS_RANGE.map((count) => ({
+            value: String(count),
+            label: String(count),
+          }))}
+        />
+      </div>
 
       
-      <Segmented
-        label={STR.courseReview.timingTitle}
-        size="sm"
-        value={timing}
-        onChange={(value) => onSave({ quizTiming: value as CourseQuizTiming })}
-        options={COURSE_QUIZ_TIMINGS.map((value) => ({
-          value,
-          label: STR.courseReview.timingOptions[value],
-        }))}
-      />
+      <div className="flex flex-col gap-1.5">
+        <SettingCaption>{STR.courseReview.timingTitle}</SettingCaption>
+        <Segmented
+          label={STR.courseReview.timingTitle}
+          size="sm"
+          value={timing}
+          onChange={(value) => onSave({ quizTiming: value as CourseQuizTiming })}
+          options={COURSE_QUIZ_TIMINGS.map((value) => ({
+            value,
+            label: STR.courseReview.timingOptions[value],
+          }))}
+        />
+      </div>
 
       
       <Select
         label={STR.courseReview.depthTitle}
+        className="flex-col items-start gap-1 text-[13px]"
         value={quizDepthMoves === null ? DEPTH_FULL : String(quizDepthMoves)}
         onValueChange={(value) =>
           onSave({ quizDepthMoves: value === DEPTH_FULL ? null : Number(value) })
