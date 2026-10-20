@@ -19,7 +19,7 @@ export function BoardFlipButton({
       <Button
         variant="ghost"
         size="icon"
-        className="h-8 w-8 shrink-0 text-ink-2"
+        className="h-10 w-10 shrink-0 text-ink-2 [&_svg]:size-5"
         aria-label={STR.board.flipAction}
         aria-pressed={flipped}
         onClick={onFlip}

@@ -1,0 +1,100 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import {
+  currentMove,
+  moveButton,
+  moveNames,
+  variationCount,
+  waitForAnalysisPanel,
+  waitForMoves,
+} from '@/test/analysis';
+import { playMoveAndWait } from '@/test/board';
+import { renderApp } from '@/test/render-app';
+import { STR } from '@/ui/strings';
+import { pgnHref } from '@/features/analysis/constants';
+
+
+
+
+async function openLine(line: string) {
+  await renderApp(pgnHref(line));
+  await waitForMoves();
+}
+
+
+function openMoveMenu(san: string) {
+  fireEvent.contextMenu(moveButton(san));
+}
+
+describe('Анализ: подъём линии до главной', () => {
+  it('поднимает всю линию, а не только выбранный ход', async () => {
+    
+    
+    await openLine('1. e4 e5 2. Nf3 Nc6');
+    fireEvent.click(moveButton('e5'));
+    await playMoveAndWait('f1', 'c4');
+    await playMoveAndWait('g8', 'f6');
+    expect(moveNames().slice(0, 2)).toEqual(['e4', 'e5']);
+
+    
+    openMoveMenu('Nf6');
+    fireEvent.click(await screen.findByRole('menuitem', { name: STR.gameHistory.movePromoteLine }));
+
+    
+    await waitFor(() => expect(moveNames().slice(0, 3)).toEqual(['e4', 'e5', 'Bc4']));
+    expect(moveNames()).toContain('Nf6');
+    expect(variationCount()).toBeGreaterThan(0);
+    expect(currentMove()).toBe('Nf6');
+  });
+
+  it('у главной линии пункта нет — там поднимать нечего', async () => {
+    
+    await openLine('1. e4 e5 2. Nf3 Nc6');
+
+    
+    openMoveMenu('Nc6');
+
+    
+    expect(await screen.findByRole('menuitem', { name: STR.gameHistory.moveRemove })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: STR.gameHistory.movePromoteLine })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: STR.gameHistory.movePromote })).toBeNull();
+  });
+});
+
+describe('Анализ: импорт PGN из файла', () => {
+  it('читает выбранный файл и загружает партию', async () => {
+    
+    await renderApp('/analysis');
+    await waitForAnalysisPanel();
+    fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.positionTitle }));
+    const input = screen.getByLabelText(STR.analysisBoard.importPgn) as HTMLInputElement;
+
+    
+    const file = new File(['[Event "Test"]\n\n1. d4 d5 2. c4'], 'game.pgn', {
+      type: 'application/x-chess-pgn',
+    });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    
+    await waitFor(() => expect(moveNames().slice(0, 3)).toEqual(['d4', 'd5', 'c4']));
+    expect(currentMove()).toBe('c4');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('слишком большой файл не читается — говорит об этом', async () => {
+    
+    await renderApp('/analysis');
+    await waitForAnalysisPanel();
+    fireEvent.click(screen.getByRole('button', { name: STR.analysisBoard.positionTitle }));
+    const input = screen.getByLabelText(STR.analysisBoard.importPgn) as HTMLInputElement;
+    const big = new File(['x'], 'huge.pgn', { type: 'application/x-chess-pgn' });
+    Object.defineProperty(big, 'size', { value: 3 * 1024 * 1024 });
+
+    
+    fireEvent.change(input, { target: { files: [big] } });
+
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.analysisBoard.pgnFileTooBig);
+    expect(moveNames()).toEqual([]);
+  });
+});

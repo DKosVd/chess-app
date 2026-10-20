@@ -4,6 +4,7 @@ import { play as playOnFen, turnOf, type Side } from '@/features/board/utils/che
 import {
   ROOT_NODE_ID,
   appendMove,
+  canPromoteLine,
   canPromoteVariation,
   childByUci,
   childNodes,
@@ -11,6 +12,7 @@ import {
   mainlineEndId,
   moveListTokens,
   nodePath,
+  promoteLine,
   promoteVariation,
   removeBranch,
   siblingVariationId,
@@ -61,6 +63,10 @@ export interface AnalysisTreeState {
   canPromote: (nodeId: string) => boolean;
   
   promoteAt: (nodeId: string) => void;
+  
+  canPromoteLine: (nodeId: string) => boolean;
+  
+  promoteLineAt: (nodeId: string) => void;
   
   removeAt: (nodeId: string) => void;
   
@@ -148,6 +154,16 @@ export function useAnalysisTree(
     });
   }, []);
 
+  const canPromoteLineAt = useCallback((nodeId: string) => canPromoteLine(tree, nodeId), [tree]);
+
+  
+  const promoteLineAt = useCallback((nodeId: string) => {
+    setState((prev) => {
+      const nextTree = promoteLine(prev.tree, nodeId);
+      return nextTree ? { ...prev, tree: nextTree } : prev;
+    });
+  }, []);
+
   const removeAt = useCallback((nodeId: string) => {
     setState((prev) => {
       const removed = removeBranch(prev.tree, nodeId);
@@ -224,6 +240,8 @@ export function useAnalysisTree(
     toVariation,
     canPromote,
     promoteAt,
+    canPromoteLine: canPromoteLineAt,
+    promoteLineAt,
     removeAt,
     focus: state.focus,
     loadPosition,

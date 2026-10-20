@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
@@ -14,7 +15,7 @@ export function AnalyzeButton({
   
   label,
   
-  variant = 'ghost',
+  variant = 'outline',
   className,
 }: AnalysisTarget & {
   text?: string;
@@ -35,8 +36,13 @@ export function AnalyzeButton({
         
         
         aria-label={label}
-        className={cn(buttonVariants({ variant, size: 'sm' }), 'self-start text-xs', className)}
+        className={cn(
+          buttonVariants({ variant, size: 'sm' }),
+          'self-start gap-1.5 text-xs',
+          className,
+        )}
       >
+        <Search aria-hidden="true" className="size-3.5" />
         {text ?? STR.analysisBoard.openInAnalysis}
       </a>
     </Tooltip>

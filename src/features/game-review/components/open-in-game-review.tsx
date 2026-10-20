@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { ClipboardCheck } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
@@ -36,11 +37,12 @@ export function GameReviewLink({
         
         aria-label={label}
         className={cn(
-          buttonVariants({ variant: 'ghost', size: 'sm' }),
-          'self-start text-xs',
+          buttonVariants({ variant: 'outline', size: 'sm' }),
+          'self-start gap-1.5 text-xs',
           className,
         )}
       >
+        <ClipboardCheck aria-hidden="true" className="size-3.5" />
         {STR.gameReview.openInReview}
         <span className="sr-only"> — {STR.gameReview.openNewTab}</span>
       </a>

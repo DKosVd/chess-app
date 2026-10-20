@@ -162,6 +162,29 @@ export function promoteVariation(tree: MoveTree, nodeId: string): MoveTree | nul
 }
 
 
+export function canPromoteLine(tree: MoveTree, nodeId: string): boolean {
+  return nodePath(tree, nodeId).some(
+    (node) => node.parentId !== null && canPromoteVariation(tree, node.id),
+  );
+}
+
+
+export function promoteLine(tree: MoveTree, nodeId: string): MoveTree | null {
+  
+  let current = tree;
+  let changed = false;
+  for (const node of nodePath(tree, nodeId)) {
+    
+    
+    const promoted = promoteVariation(current, node.id);
+    if (!promoted) continue;
+    current = promoted;
+    changed = true;
+  }
+  return changed ? current : null;
+}
+
+
 export function branchIds(tree: MoveTree, nodeId: string): string[] {
   const ids: string[] = [];
   if (!tree.nodes.has(nodeId)) return ids;

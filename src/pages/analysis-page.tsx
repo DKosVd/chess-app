@@ -27,9 +27,11 @@ function AnalysisBody({ header }: { header: ReactNode }) {
     () => ({
       canPromote: game.canPromote,
       onPromote: game.promoteAt,
+      canPromoteLine: game.canPromoteLine,
+      onPromoteLine: game.promoteLineAt,
       onRemove: game.removeAt,
     }),
-    [game.canPromote, game.promoteAt, game.removeAt],
+    [game.canPromote, game.promoteAt, game.canPromoteLine, game.promoteLineAt, game.removeAt],
   );
 
   return (

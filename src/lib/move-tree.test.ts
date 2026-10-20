@@ -4,6 +4,7 @@ import {
   appendMove,
   appendMoveStrict,
   branchIds,
+  canPromoteLine,
   canPromoteVariation,
   childByUci,
   childNodes,
@@ -14,6 +15,7 @@ import {
   nodeById,
   nodePath,
   pathSans,
+  promoteLine,
   promoteVariation,
   removeBranch,
   siblingVariationId,
@@ -361,6 +363,51 @@ describe('Дерево ходов: повышение вариации до гл
     expect(promoted?.nodes.get(id.e5)?.children).toEqual([id.Bc4, id.Nf3]);
     expect(promoted?.nodes.get(ROOT_NODE_ID)?.children).toEqual([id.e4, id.d4]);
     expect(promoted && render(promoted)).toBe('1. e4 (1. d4) 1... e5 2. Bc4 (2. Nf3)');
+  });
+});
+
+describe('Дерево ходов: повышение всей линии до главной', () => {
+  it('линия поднимается на каждом полуходе, а не только на выбранном', () => {
+    
+    const { tree, id } = scene();
+
+    
+    const promoted = promoteLine(tree, id.Nc6);
+
+    
+    expect(promoted && mainlineSans(promoted).join(' ')).toBe('e4 e5 Bc4 Nc6');
+    expect(promoted?.nodes.get(id.e5)?.children[0]).toBe(id.Bc4);
+    expect(promoted && render(promoted)).toBe('1. e4 (1. d4) 1... e5 2. Bc4 (2. Nf3) 2... Nc6');
+  });
+
+  it('главная линия и уже поднятая ветка — поднимать нечего', () => {
+    
+    const { tree, id } = scene();
+
+    
+    expect(canPromoteLine(tree, id.Nf3)).toBe(false);
+    expect(promoteLine(tree, id.Nf3)).toBeNull();
+    expect(canPromoteLine(tree, ROOT_NODE_ID)).toBe(false);
+    expect(promoteLine(tree, 'nope')).toBeNull();
+
+    
+    expect(canPromoteLine(tree, id.Nc6)).toBe(true);
+    const once = promoteLine(tree, id.Nc6);
+    expect(once && canPromoteLine(once, id.Nc6)).toBe(false);
+  });
+
+  it('подъём линии не теряет вариации и не меняет позиции', () => {
+    
+    const { tree, id } = scene();
+
+    
+    const promoted = promoteLine(tree, id.Nc6);
+
+    
+    expect(promoted?.nodes.size).toBe(tree.nodes.size);
+    expect(promoted && childByUci(promoted, ROOT_NODE_ID, 'd2d4')).toBe(id.d4);
+    expect(promoted?.nodes.get(id.e5)?.children).toEqual([id.Bc4, id.Nf3]);
+    expect(promoted?.nodes.get(id.Nc6)?.after).toBe(tree.nodes.get(id.Nc6)?.after);
   });
 });
 

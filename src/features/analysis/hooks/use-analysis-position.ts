@@ -31,6 +31,8 @@ export interface AnalysisPosition {
   
   loadPgn: () => void;
   
+  loadPgnFile: (file: File) => void;
+  
   loadStart: () => void;
   copyFen: () => void;
   copyPgn: () => void;
@@ -39,6 +41,9 @@ export interface AnalysisPosition {
 
 
 const COPIED_FEEDBACK_MS = 2000;
+
+
+const PGN_FILE_MAX_BYTES = 2 * 1024 * 1024;
 
 
 const COPY_NOTICES: Record<PositionCopy, string> = {
@@ -131,25 +136,53 @@ export function useAnalysisPosition({
     onLoadFen(normalized);
   }, [fenText, onLoadFen]);
 
-  const loadPgn = useCallback(() => {
-    const parsed = parsePgn(pgnText.trim());
-    if (!parsed.ok) {
-      setError(PGN_ERRORS[parsed.error]);
-      setNotices([]);
-      return;
-    }
+  
+  const applyPgn = useCallback(
+    (text: string) => {
+      const parsed = parsePgn(text.trim());
+      if (!parsed.ok) {
+        setError(PGN_ERRORS[parsed.error]);
+        setNotices([]);
+        return;
+      }
 
-    const line = parsed.value;
-    setError(null);
-    
-    setNotices([
-      ...(line.droppedVariations > 0 ? [STR.analysisBoard.pgnVariationsDropped] : []),
-      ...(line.games > 1 ? [STR.analysisBoard.pgnMultipleGames] : []),
-    ]);
-    
-    setPgnDraft(null);
-    onLoadLine(line);
-  }, [pgnText, onLoadLine]);
+      const line = parsed.value;
+      setError(null);
+      
+      setNotices([
+        ...(line.droppedVariations > 0 ? [STR.analysisBoard.pgnVariationsDropped] : []),
+        ...(line.games > 1 ? [STR.analysisBoard.pgnMultipleGames] : []),
+      ]);
+      
+      setPgnDraft(null);
+      onLoadLine(line);
+    },
+    [onLoadLine],
+  );
+
+  const loadPgn = useCallback(() => {
+    applyPgn(pgnText);
+  }, [applyPgn, pgnText]);
+
+  const loadPgnFile = useCallback(
+    (file: File) => {
+      if (file.size > PGN_FILE_MAX_BYTES) {
+        setError(STR.analysisBoard.pgnFileTooBig);
+        setNotices([]);
+        return;
+      }
+      void (async () => {
+        try {
+          const text = await file.text();
+          applyPgn(text);
+        } catch {
+          setError(STR.analysisBoard.pgnFileUnreadable);
+          setNotices([]);
+        }
+      })();
+    },
+    [applyPgn],
+  );
 
   const loadStart = useCallback(() => {
     setError(null);
@@ -202,6 +235,7 @@ export function useAnalysisPosition({
     toggle,
     loadFen,
     loadPgn,
+    loadPgnFile,
     loadStart,
     copyFen,
     copyPgn,

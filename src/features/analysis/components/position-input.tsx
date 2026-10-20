@@ -89,20 +89,52 @@ export function PositionInput({
               id={PGN_FIELD_ID}
               value={pgnText}
               onChange={(event) => position.setPgnText(event.target.value)}
+              
+              
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                const file = event.dataTransfer.files[0];
+                if (file) position.loadPgnFile(file);
+              }}
               rows={4}
               placeholder={STR.analysisBoard.pgnPlaceholder}
               spellCheck={false}
               className="font-mono text-xs"
             />
-            <Button
-              size="sm"
-              variant="outline"
-              className="self-start"
-              aria-label={STR.analysisBoard.loadPgn}
-              onClick={position.loadPgn}
-            >
-              {STR.analysisBoard.loadPgn}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                className="self-start"
+                aria-label={STR.analysisBoard.loadPgn}
+                onClick={position.loadPgn}
+              >
+                {STR.analysisBoard.loadPgn}
+              </Button>
+              
+              <label
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'sm' }),
+                  'cursor-pointer self-start text-xs',
+                )}
+                title={STR.analysisBoard.importPgnHint}
+              >
+                {STR.analysisBoard.importPgn}
+                <input
+                  type="file"
+                  accept=".pgn,application/x-chess-pgn,text/plain"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    
+                    
+                    event.target.value = '';
+                    if (file) position.loadPgnFile(file);
+                  }}
+                />
+              </label>
+            </div>
           </div>
 
           {error ? (

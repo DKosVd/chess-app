@@ -49,6 +49,9 @@ export interface MoveListMenu {
   
   canPromote: (nodeId: string) => boolean;
   onPromote: (nodeId: string) => void;
+  
+  canPromoteLine?: (nodeId: string) => boolean;
+  onPromoteLine?: (nodeId: string) => void;
   onRemove: (nodeId: string) => void;
 }
 
@@ -608,6 +611,12 @@ export const MoveList = memo(function MoveList({
               {menu.canPromote(target.nodeId) ? (
                 <ContextMenuItem onSelect={() => menu.onPromote(target.nodeId)}>
                   {STR.gameHistory.movePromote}
+                </ContextMenuItem>
+              ) : null}
+              
+              {menu.canPromoteLine?.(target.nodeId) && menu.onPromoteLine ? (
+                <ContextMenuItem onSelect={() => menu.onPromoteLine?.(target.nodeId)}>
+                  {STR.gameHistory.movePromoteLine}
                 </ContextMenuItem>
               ) : null}
               <ContextMenuItem variant="destructive" onSelect={() => menu.onRemove(target.nodeId)}>
