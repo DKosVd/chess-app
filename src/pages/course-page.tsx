@@ -21,6 +21,7 @@ import {
   courseReviewHref,
 } from '@/features/catalog/constants';
 import { CourseReviewSettings } from '@/features/catalog/components/course-review-settings';
+import { CourseSettingsHelp } from '@/features/catalog/components/course-settings-help';
 import { useCourse } from '@/features/catalog/hooks/use-course';
 import { useCourseSettings } from '@/features/catalog/hooks/use-course-settings';
 import { VideoBlock } from '@/features/video/components/video-block';
@@ -197,16 +198,13 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
     <aside
       
       data-course-aside=""
-      className="flex flex-col gap-3 rounded-md border border-border bg-surface px-3 py-2.5"
+      
+      className="relative flex flex-col gap-3 rounded-md border border-border bg-surface px-3 py-2.5"
     >
       
-      <Link
-        href={courseExplorerHref(courseId)}
-        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'justify-center')}
-      >
-        <BookOpen aria-hidden="true" className="size-4" />
-        {STR.catalog.explorer.openLink}
-      </Link>
+      <div className="absolute top-1 right-1">
+        <CourseSettingsHelp />
+      </div>
       {settings.requiredAttempts === null ? null : (
         <CourseReviewSettings
           requiredAttempts={settings.requiredAttempts}
@@ -217,6 +215,14 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
           error={settings.settingsError}
         />
       )}
+      
+      <Link
+        href={courseExplorerHref(courseId)}
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'justify-center')}
+      >
+        <BookOpen aria-hidden="true" className="size-4" />
+        {STR.catalog.explorer.openLink}
+      </Link>
     </aside>
   );
 }

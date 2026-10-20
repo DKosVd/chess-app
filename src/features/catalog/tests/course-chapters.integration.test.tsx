@@ -409,3 +409,70 @@ describe('Страница курса: главы карточками', () => {
     expect(videoSrcs()).toEqual([]);
   });
 });
+
+
+describe('Страница курса: карточка настроек', () => {
+  
+  const aside = () => document.querySelector('[data-course-aside]') as HTMLElement;
+
+  it('подписей под настройками нет — они спрятаны в подсказке «?»', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+
+    
+    
+    expect(within(aside()).queryByText(STR.courseReview.settingsHint)).not.toBeInTheDocument();
+    expect(within(aside()).queryByText(STR.courseReview.timingHint)).not.toBeInTheDocument();
+    expect(within(aside()).queryByText(STR.courseReview.depthHint)).not.toBeInTheDocument();
+    expect(
+      within(aside()).getByRole('button', { name: STR.courseReview.settingsHelpTitle }),
+    ).toBeInTheDocument();
+  });
+
+  it('«?» раскрывает расшифровку каждого режима — наведением и нажатием', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+    const help = within(aside()).getByRole('button', {
+      name: STR.courseReview.settingsHelpTitle,
+    });
+
+    
+    
+    
+    fireEvent.click(help);
+
+    
+    const popover = await screen.findByRole('dialog', {
+      name: STR.courseReview.settingsHelpTitle,
+    });
+    for (const text of [
+      STR.courseReview.settingsTitle,
+      STR.courseReview.settingsHint,
+      STR.courseReview.timingTitle,
+      STR.courseReview.timingHint,
+      STR.courseReview.depthTitle,
+      STR.courseReview.depthHint,
+    ]) {
+      expect(within(popover).getByText(text)).toBeInTheDocument();
+    }
+  });
+
+  it('вход в книгу курса стоит внизу карточки, после настроек', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+
+    
+    
+    
+    const card = aside();
+    const settings = await within(card).findByRole('heading', {
+      name: STR.courseReview.settingsSection,
+      level: 2,
+    });
+    const link = within(card).getByRole('link', { name: STR.catalog.explorer.openLink });
+    expect(settings.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
