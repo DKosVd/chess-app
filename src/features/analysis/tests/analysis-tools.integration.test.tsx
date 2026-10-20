@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   currentMove,
   moveButton,
@@ -12,6 +12,7 @@ import { playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { pgnHref } from '@/features/analysis/constants';
+import { pgnFileName } from '@/features/analysis/utils/download-pgn';
 
 
 
@@ -181,40 +182,48 @@ describe('Анализ: вставка в поля позиции', () => {
   });
 });
 
-describe('Анализ: импорт PGN из файла', () => {
-  it('читает выбранный файл и загружает партию', async () => {
+describe('Анализ: экспорт PGN', () => {
+  it('иконка в ряду действий скачивает партию файлом .pgn', async () => {
     
     
-    await renderApp('/analysis');
-    await waitForAnalysisPanel();
-    const input = screen.getByLabelText(STR.analysisBoard.importPgn) as HTMLInputElement;
-    expect(input.closest('[data-board-actions]')).not.toBeNull();
+    await openLine('1. e4 e5');
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:pgn');
+    const revokeObjectURL = vi.fn((_url: string) => {});
+    Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, configurable: true });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const button = screen.getByRole('button', { name: STR.analysisBoard.exportPgn });
 
     
-    const file = new File(['[Event "Test"]\n\n1. d4 d5 2. c4'], 'game.pgn', {
-      type: 'application/x-chess-pgn',
-    });
-    fireEvent.change(input, { target: { files: [file] } });
+    expect(button.closest('[data-board-actions]')).not.toBeNull();
 
     
-    await waitFor(() => expect(moveNames().slice(0, 3)).toEqual(['d4', 'd5', 'c4']));
-    expect(currentMove()).toBe('c4');
-    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(button);
+
+    
+    
+    const blob = createObjectURL.mock.calls[0][0];
+    expect(blob.type).toBe('application/x-chess-pgn');
+    expect(await blob.text()).toContain('1. e4 e5');
+    const anchor = click.mock.instances[0] as HTMLAnchorElement;
+    expect(anchor.download).toBe(pgnFileName());
+    expect(anchor.download).toMatch(/^strong-moves-\d{4}-\d{2}-\d{2}\.pgn$/);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:pgn');
+    click.mockRestore();
   });
 
-  it('слишком большой файл не читается — говорит об этом', async () => {
+  it('имя файла — дата выгрузки', () => {
+    
+    
+    expect(pgnFileName('2026-10-20')).toBe('strong-moves-2026-10-20.pgn');
+  });
+
+  it('без ходов кнопки нет — пустой файл отдавать нечего', async () => {
     
     await renderApp('/analysis');
     await waitForAnalysisPanel();
-    const input = screen.getByLabelText(STR.analysisBoard.importPgn) as HTMLInputElement;
-    const big = new File(['x'], 'huge.pgn', { type: 'application/x-chess-pgn' });
-    Object.defineProperty(big, 'size', { value: 3 * 1024 * 1024 });
 
     
-    fireEvent.change(input, { target: { files: [big] } });
-
-    
-    expect(await screen.findByRole('alert')).toHaveTextContent(STR.analysisBoard.pgnFileTooBig);
-    expect(moveNames()).toEqual([]);
+    expect(screen.queryByRole('button', { name: STR.analysisBoard.exportPgn })).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import { EvalBarVertical } from '@/features/analysis/components/eval-bar';
 import { HistoryPanel } from '@/features/board/components/history-panel';
 import type { MoveListMenu } from '@/features/board/components/move-list';
 import { PositionInput } from '@/features/analysis/components/position-input';
-import { ImportPgnButton } from '@/features/analysis/components/import-pgn-button';
+import { ExportPgnButton } from '@/features/analysis/components/export-pgn-button';
 import { useAnalysisScreen } from '@/features/analysis/hooks/use-analysis-screen';
 import { useMoveComment } from '@/features/analysis/hooks/use-move-comment';
 import { useMoveEval } from '@/features/analysis/hooks/use-move-eval';
@@ -137,7 +137,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
                 ply: game.ply,
               }}
               
-              extra={<ImportPgnButton onFile={position.loadPgnFile} />}
+              extra={<ExportPgnButton pgn={pgn} />}
             />
             
             <p className="min-h-5 text-xs text-hint-text">
