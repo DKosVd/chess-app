@@ -52,6 +52,11 @@ describe('Оценка игры: список разборов', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveAttribute('href', reviewAnalysisHref({ id: second.id }));
     expect(rows[1]).toHaveAttribute('href', reviewAnalysisHref({ id: first.id }));
+
+    
+    
+    const list = rows[0].closest('ul');
+    expect(list?.parentElement?.className ?? '').not.toContain('bg-surface');
   });
 
   it('под списком назван предел истории тира', async () => {

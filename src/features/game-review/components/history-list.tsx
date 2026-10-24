@@ -1,8 +1,8 @@
 import { Link } from 'wouter';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { INNER_ROW } from '@/components/ui/list-row';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { LIST_ROW } from '@/components/ui/list-row';
 import { LoadingArea } from '@/components/ui/loader';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { historyLimitOf } from '@/features/game-review/constants';
@@ -58,24 +58,20 @@ export function GameReviewHistoryBody() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Card>
-        <CardContent className="p-3">
-          <ul className="flex flex-col gap-1.5">
-            {history.items.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={item.href}
-                  aria-label={`${STR.gameReview.historyOpen}: ${item.label}`}
-                  className={cn(INNER_ROW, 'text-sm hover:bg-surface-3')}
-                >
-                  <span className="figure min-w-0 truncate">{item.label}</span>
-                  <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
+      <ul className="flex flex-col gap-2">
+        {history.items.map((item) => (
+          <li key={item.id}>
+            <Link
+              href={item.href}
+              aria-label={`${STR.gameReview.historyOpen}: ${item.label}`}
+              className={cn(LIST_ROW, 'text-sm transition-colors hover:bg-surface-2')}
+            >
+              <span className="figure min-w-0 truncate">{item.label}</span>
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+            </Link>
+          </li>
+        ))}
+      </ul>
       <p className="text-[13px] text-ink-3">
         {fill(STR.gameReview.historyLimit, { limit: String(limit) })}
       </p>
