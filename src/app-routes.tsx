@@ -81,6 +81,11 @@ const AnalysisPage = lazy(() =>
 const GameReviewPage = lazy(() =>
   import('@/pages/game-review-page').then((m) => ({ default: m.GameReviewPage })),
 );
+const GameReviewAnalysisPage = lazy(() =>
+  import('@/pages/game-review-analysis-page').then((m) => ({
+    default: m.GameReviewAnalysisPage,
+  })),
+);
 const EditorPage = lazy(() =>
   import('@/pages/editor-page').then((m) => ({ default: m.EditorPage })),
 );
@@ -270,8 +275,16 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: GameReviewPage,
     layout: 'auth',
     feature: 'gameReview',
-    chrome: 'board',
     nav: { id: 'gameReview', label: STR.nav.gameReview, icon: ClipboardCheck },
+  },
+  
+  {
+    path: ROUTES.gameReviewAnalysis,
+    Component: GameReviewAnalysisPage,
+    layout: 'auth',
+    feature: 'gameReview',
+    chrome: 'board',
+    title: STR.gameReview.title,
   },
   
   {

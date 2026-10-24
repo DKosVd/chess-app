@@ -3,6 +3,7 @@ import { useSearch } from 'wouter';
 import { readPgnParam } from '@/features/analysis/constants';
 import type { PgnErrorId } from '@/lib/pgn';
 import { STR } from '@/ui/strings';
+import { readAnalysisIdParam } from '@/features/game-review/constants';
 import {
   importReviewGame,
   importReviewParam,
@@ -45,6 +46,8 @@ function gameNotices(game: ReviewGame): string[] {
 export interface GameReviewImport {
   
   pgnText: string;
+  
+  savedId: string | null;
   setPgnText: (value: string) => void;
   
   load: (value?: string) => void;
@@ -78,6 +81,8 @@ export function useGameReviewImport(): GameReviewImport {
   
   
   const [initial] = useState(() => importReviewParam(readPgnParam(search)));
+  
+  const savedId = readAnalysisIdParam(search);
   const [pgnText, setPgnText] = useState(initial?.text ?? '');
   
   const [loadedText, setLoadedText] = useState(initial?.text ?? '');
@@ -86,7 +91,7 @@ export function useGameReviewImport(): GameReviewImport {
     initial?.error ? PGN_ERRORS[initial.error] : null,
   );
   
-  const [setupOpen, setSetupOpen] = useState(() => initial?.game == null);
+  const [setupOpen, setSetupOpen] = useState(() => initial?.game == null && savedId === null);
   const [startDepth, setStartDepth] = useState<AnalysisDepth | null>(null);
   const [loadCount, setLoadCount] = useState(0);
 
@@ -136,6 +141,7 @@ export function useGameReviewImport(): GameReviewImport {
 
   return {
     pgnText,
+    savedId,
     setPgnText,
     load,
     analyze,

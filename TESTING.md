@@ -208,7 +208,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Статистика | `src/features/stats/FEATURE.md` | `stats-page.integration.test.tsx` |
 | Профиль | `src/features/profile/FEATURE.md` | `profile-store.test.ts` (ядро), `delete-account.integration.test.tsx`, `constants.test.ts` |
 | Игровая площадка | `src/features/playground/FEATURE.md` | `playground-fight.integration.test.tsx` |
-| Разбор партии | `src/features/game-review/FEATURE.md` | `classification.test.ts`, `tactics.test.ts`, `accuracy.test.ts`, `review-game.test.ts` (ядра) + `pages/game-review.integration.test.tsx` |
+| Разбор партии | `src/features/game-review/FEATURE.md` | `classification.test.ts`, `tactics.test.ts`, `accuracy.test.ts`, `review-game.test.ts` (ядра) + `pages/game-review-analysis.integration.test.tsx` |
 | Движок | `src/features/engine/FEATURE.md` | `policy.test.ts`, `uci.test.ts` (ядра), `use-engine-analysis.test.tsx` |
 | Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-play.integration.test.tsx`, `analysis-nav.integration.test.tsx` |
 | Главная, редактор, PWA | `PRODUCT.md` | `pages/home-page.integration.test.tsx`, `pages/editor.integration.test.tsx`, `pwa/manifest.test.ts`, `pwa/sw-config.test.ts`, `pwa/offline-notice.test.tsx` |

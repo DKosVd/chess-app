@@ -9,7 +9,14 @@ import { LabelBadge } from '@/features/game-review/components/label-badge';
 import { MoveHint } from '@/features/game-review/components/move-hint';
 import { classificationLabel } from '@/features/game-review/utils/classification-label';
 import { PartyRow } from '@/features/game-review/components/party-row';
+import { SavedAnalysisNote } from '@/features/game-review/components/saved-analysis-note';
 import { ReviewRunBlock } from '@/features/game-review/components/review-run-block';
+import { SaveNote } from '@/features/game-review/components/save-note';
+import { useGameAnalysisSave } from '@/features/game-review/hooks/use-game-analysis-save';
+import {
+  useSavedAnalysis,
+  type SavedAnalysis,
+} from '@/features/game-review/hooks/use-saved-analysis';
 import { EMPTY_REVIEW_GAME, type ReviewGame } from '@/features/game-review/utils/review-game';
 import type { AnalysisDepth } from '@/features/game-review/utils/depth';
 import {
@@ -34,13 +41,17 @@ function GameReviewSession({
   game,
   imp,
   autoStartDepth,
+  saved,
 }: {
   game: ReviewGame;
   imp: GameReviewImport;
   
   autoStartDepth: AnalysisDepth | null;
+  
+  saved: SavedAnalysis;
 }) {
   const screen = useGameReviewScreen(game, autoStartDepth);
+  const save = useGameAnalysisSave(game, screen.run);
   const { view, run } = screen;
   const open = imp.game !== null;
 
@@ -101,6 +112,9 @@ function GameReviewSession({
             
             <PartyRow loaded={open} meta={imp.meta} onOpen={imp.openSetup} />
 
+            
+            <SavedAnalysisNote saved={saved} />
+
             {open ? (
               <>
                 
@@ -116,6 +130,8 @@ function GameReviewSession({
 
                 
                 <ReviewRunBlock run={run} onAnalyze={screen.openModal} onRetry={run.retry} />
+                
+                <SaveNote status={save.status} onRetry={save.retry} />
                 
                 <MoveHint hint={screen.hint} score={screen.scoreText} label={screen.label} />
                 <GameSummary
@@ -165,8 +181,11 @@ function GameReviewSession({
 }
 
 
-export function GameReviewPage() {
+export function GameReviewAnalysisPage() {
   const imp = useGameReviewImport();
+  
+  
+  const saved = useSavedAnalysis(imp.savedId, imp.load);
   const game = imp.game ?? EMPTY_REVIEW_GAME;
 
   return (
@@ -177,6 +196,7 @@ export function GameReviewPage() {
           game={game}
           imp={imp}
           autoStartDepth={imp.startDepth}
+          saved={saved}
         />
       </div>
       

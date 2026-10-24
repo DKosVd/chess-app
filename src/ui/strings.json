@@ -1538,7 +1538,44 @@
       "best": "Точнее сыграть нельзя.",
       "excellent": "Почти как у движка.",
       "good": "Почти без потерь."
-    }
+    },
+    "historyTitle": "Разборы партий",
+    "historyLead": "Все партии, которые ты оценивал. Открой любую и посмотри отчёт.",
+    "historyEmptyTitle": "Разборов пока нет",
+    "historyEmptyText": "Оцени партию — она появится здесь вместе с отчётом.",
+    "historyStart": "Оценить партию",
+    "historyOpen": "Открыть разбор",
+    "historyMoves": {
+      "one": "{count} полуход",
+      "few": "{count} полухода",
+      "many": "{count} полуходов"
+    },
+    "historyRow": "{date} · {moves}",
+    "historyLimit": "Храним последние {limit} разборов — старые уходят сами.",
+    "historyFailed": "Не получилось загрузить историю разборов.",
+    "historyLoading": "Загружаю историю разборов…",
+    "saveSaving": "Сохраняю разбор в историю…",
+    "saveSaved": "Разбор сохранён в истории.",
+    "saveLink": "Все разборы",
+    "saveFailed": "Разбор не сохранился.",
+    "reportBlockTitle": "Отчёт разбора",
+    "reportNone": "Разбор не сохранён — отчёта нет.",
+    "report": {
+      "title": "Анализ партии: {players}",
+      "unknownPlayer": "без имени",
+      "depth": "Глубина разбора: {depth}",
+      "accuracy": "Точность: белые {white} %, чёрные {black} %",
+      "accuracyStopped": "Точность: белые {white} %, чёрные {black} % — разбор остановлен, посчитаны не все ходы",
+      "accuracyNone": "—",
+      "marks": "Метки ходов: {list}",
+      "mark": "{label} — {count}",
+      "mistakes": "Что исправить:",
+      "mistake": "{move} — {label}, потеря {loss}",
+      "noMistakes": "Грубых ошибок нет.",
+      "noMoves": "В партии нет ходов — оценивать нечего."
+    },
+    "historyDate": "{date}, {time}",
+    "savedFailed": "Сохранённый разбор не открылся — попробуй ещё раз."
   },
   "editor": {
     "title": "Редактор доски",

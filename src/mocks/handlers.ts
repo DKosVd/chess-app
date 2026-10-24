@@ -12,6 +12,7 @@ import { drillHandlers } from './handlers/drills';
 import { openingsHandlers } from './handlers/openings';
 import { puzzleHandlers } from './handlers/puzzles';
 import { ratingHandlers } from './handlers/rating';
+import { analysisGamesHandlers } from './handlers/analysis-games';
 
 
 export const handlers: HttpHandler[] = [
@@ -28,4 +29,5 @@ export const handlers: HttpHandler[] = [
   ...openingsHandlers,
   ...puzzleHandlers,
   ...ratingHandlers,
+  ...analysisGamesHandlers,
 ];

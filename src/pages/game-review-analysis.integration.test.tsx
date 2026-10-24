@@ -1,11 +1,18 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineEval } from '@/features/engine/utils/engine-client';
-import { gameReviewHref } from '@/features/game-review/constants';
+import {
+  gameReviewHref,
+  HISTORY_LIMIT_PAID,
+  reviewAnalysisHref,
+} from '@/features/game-review/constants';
 import { DEFAULT_DEPTH, DEPTH_VALUES, positionBudgetMs } from '@/features/game-review/utils/depth';
 import { fill } from '@/lib/fill';
 import { moveNames, waitForMoves } from '@/test/analysis';
 import { hasPiece } from '@/test/board';
+import { analysisGameOf, listAnalysisGames, saveAnalysisGame } from '@/mocks/state/analysis-games';
+import { ROUTES } from '@/routes';
+import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
@@ -111,7 +118,7 @@ beforeEach(() => {
 describe('Оценка игры: импорт партии', () => {
   it('вход — слой: под ним доска, в нём поле PGN и выбор глубины', async () => {
     
-    await renderApp('/game-review');
+    await renderApp(ROUTES.gameReviewAnalysis);
 
     
     
@@ -134,7 +141,7 @@ describe('Оценка игры: импорт партии', () => {
   it('подтверждение слоя грузит партию и сразу запускает разбор выбранной глубиной', async () => {
     
     scriptScores([0, 0, 0, 0, 0]);
-    await renderApp('/game-review');
+    await renderApp(ROUTES.gameReviewAnalysis);
 
     
     await pasteGame(GAME);
@@ -185,7 +192,7 @@ describe('Оценка игры: импорт партии', () => {
 
   it('не разобрался текст — ошибка в слое, слой открыт, доска на месте', async () => {
     
-    await renderApp('/game-review');
+    await renderApp(ROUTES.gameReviewAnalysis);
 
     
     await pasteGame('1. e4 e5 2. e4');
@@ -202,7 +209,7 @@ describe('Оценка игры: импорт партии', () => {
 
   it('слой можно закрыть: остаётся строка с кнопкой «Вставить партию»', async () => {
     
-    await renderApp('/game-review');
+    await renderApp(ROUTES.gameReviewAnalysis);
     await screen.findByRole('dialog');
 
     
@@ -217,7 +224,7 @@ describe('Оценка игры: импорт партии', () => {
 
   it('промах по затемнению слой не закрывает: вставленный PGN не теряется', async () => {
     
-    await renderApp('/game-review');
+    await renderApp(ROUTES.gameReviewAnalysis);
     await screen.findByRole('dialog');
     await pasteGame(GAME);
     const overlay = document.querySelector('.bg-overlay');
@@ -546,7 +553,7 @@ describe('Оценка игры: прогон движка', () => {
     engine.isEngineSupported.mockReturnValue(false);
 
     
-    await renderApp('/game-review');
+    await renderApp(ROUTES.gameReviewAnalysis);
 
     
     
@@ -573,7 +580,7 @@ describe('Оценка игры: прогон движка', () => {
 describe('Оценка игры: выбор глубины', () => {
   it('отмечает рекомендуемую глубину и повторяет выбор в подписи запуска', async () => {
     
-    await renderApp('/game-review');
+    await renderApp(ROUTES.gameReviewAnalysis);
 
     
     const recommended = screen.getByRole('radio', {
@@ -600,5 +607,53 @@ describe('Оценка игры: выбор глубины', () => {
     
     expect(await screen.findByRole('radio', { name: /Рекомендуемый/u })).toBeChecked();
     expect(screen.getAllByRole('radio')).toHaveLength(DEPTH_VALUES.length);
+  });
+});
+
+
+describe('Оценка игры: сохранение разбора в историю', () => {
+  it('готовый разбор сохраняется сам: аннотированный PGN и отчёт', async () => {
+    
+    scriptScores([20, 20, 20, 20, 20]);
+    await openGame(GAME);
+
+    
+    await startRun();
+
+    
+    expect(await screen.findByText(STR.gameReview.saveSaved)).toBeInTheDocument();
+
+    
+    const saved = listAnalysisGames(PERSONAS.lite.userId);
+    expect(saved).toHaveLength(1);
+    const full = analysisGameOf(PERSONAS.lite.userId, saved[0].id);
+    expect(full.pgn).toContain('[%eval');
+    expect(full.analysis).toContain(STR.gameReview.report.mistakes);
+  });
+
+  it('сохранённый разбор открывается по id: ходы, отчёт и без слоя вставки PGN', async () => {
+    
+    const stored = saveAnalysisGame(
+      PERSONAS.lite.userId,
+      { pgn: GAME, analysis: 'Анализ партии: из истории' },
+      HISTORY_LIMIT_PAID,
+    );
+
+    
+    await renderApp(reviewAnalysisHref({ id: stored.id }));
+    await waitForMoves(STR.gameReview.movesTitle);
+
+    
+    expect(await screen.findByText('Анализ партии: из истории')).toBeInTheDocument();
+    expect(screen.queryByLabelText(STR.gameReview.pgnLabel)).toBeNull();
+  });
+
+  it('несуществующий разбор — ошибка с повтором, а не пустая доска без слов', async () => {
+    
+    await renderApp(reviewAnalysisHref({ id: '00000000-0000-4000-8000-000000000000' }));
+
+    
+    expect(await screen.findByText(STR.gameReview.savedFailed)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
   });
 });

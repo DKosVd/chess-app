@@ -23,6 +23,8 @@ export const ROUTES = {
   
   gameReview: '/game-review',
   
+  gameReviewAnalysis: '/game-review/analysis',
+  
   editor: '/editor',
   drillRun: '/drills/:kind/run',
   review: '/review',

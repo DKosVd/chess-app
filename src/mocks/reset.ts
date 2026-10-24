@@ -1,4 +1,5 @@
 import { resetAuthState } from './handlers/auth';
+import { resetAnalysisGamesState } from './state/analysis-games';
 import { resetBillingState } from './state/billing';
 import { resetChallengeState } from './state/challenge';
 import { resetCourseReviewState } from './state/course-review';
@@ -15,6 +16,7 @@ import { resetTrackedThemeState } from './state/tracked-themes';
 
 export function resetMockState(): void {
   resetAuthState();
+  resetAnalysisGamesState();
   resetBillingState();
   resetChallengeState();
   resetCourseReviewState();

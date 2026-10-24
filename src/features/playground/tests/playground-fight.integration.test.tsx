@@ -237,7 +237,7 @@ describe('Площадка: бой с боссом', () => {
     
     expect(
       screen.getByRole('link', { name: new RegExp(STR.gameReview.openInReview, 'u') }),
-    ).toHaveAttribute('href', expect.stringContaining(`${ROUTES.gameReview}?pgn=`));
+    ).toHaveAttribute('href', expect.stringContaining(`${ROUTES.gameReviewAnalysis}?pgn=`));
     expect(screen.getByRole('link', { name: STR.playground.nextBossCta })).toHaveAttribute(
       'href',
       bossHref(BOT_1_ID),
