@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { CourseChapter, CoursePage, CourseVariation, VariationProgress } from '@/api/catalog';
@@ -343,16 +344,24 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
   });
 
-  it('знакомство: линия целиком видна сбоку, а ходы всё равно повторяют', async () => {
+  it('знакомство: линию целиком открывает глазик, а ходы всё равно повторяют', async () => {
     
     mockQuizTiming('AFTER_LEARN');
     mockLineProgress(0);
+    const user = userEvent.setup();
     await startTrainer();
+
+    
+    
+    expect(await screen.findByText(STR.trainer.firstPassNote)).toBeInTheDocument();
+    expect(screen.queryByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeNull();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.trainer.lineTitle }));
 
     
     expect(await screen.findByText(STR.trainer.lineTitle)).toBeInTheDocument();
     expect(screen.getByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeInTheDocument();
-    expect(screen.getByText(STR.trainer.firstPassNote)).toBeInTheDocument();
   });
 
   it('«сразу»: на первом проходе ходов не показываем и подсказки нет', async () => {

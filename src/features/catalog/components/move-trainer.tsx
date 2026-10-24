@@ -17,6 +17,7 @@ import type { CourseLine } from '@/features/catalog/utils/course-line';
 import { lineText } from '@/features/catalog/utils/course-line';
 import { useCourseLine } from '@/features/catalog/hooks/use-course-line';
 import { useLineView } from '@/features/catalog/hooks/use-line-view';
+import { useLineText } from '@/features/catalog/hooks/use-line-text';
 import { splitLineTitle } from '@/features/catalog/utils/line-title';
 import { useMoveTrainer, type TrainerResult } from '@/features/catalog/hooks/use-move-trainer';
 import { STR } from '@/ui/strings';
@@ -86,6 +87,29 @@ function LineModeToggle({
 }
 
 
+function LineTextToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
+  return (
+    <Tooltip label={shown ? STR.trainer.hideLine : STR.trainer.showLine}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="size-7 text-ink-2"
+        aria-label={STR.trainer.lineTitle}
+        aria-pressed={shown}
+        onClick={onToggle}
+      >
+        {shown ? (
+          <EyeOff aria-hidden="true" className="size-4" />
+        ) : (
+          <Eye aria-hidden="true" className="size-4" />
+        )}
+      </Button>
+    </Tooltip>
+  );
+}
+
+
 function MoveTrainerBody({
   variation,
   line,
@@ -136,6 +160,8 @@ function MoveTrainerBody({
   const video = videoSourceOf(variation);
   
   const lineTextNote = firstPass && showLine ? lineText(variation.pgn ?? '') : null;
+  
+  const lineNote = useLineText(lineTextNote);
 
   return (
     <BoardLayout
@@ -176,10 +202,10 @@ function MoveTrainerBody({
           ) : null}
 
           
-          {lineTextNote ? (
+          {lineNote.text ? (
             <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
               <p className="text-sm font-medium text-ink">{STR.trainer.lineTitle}</p>
-              <p className="font-mono text-[13px] break-words text-ink-2">{lineTextNote}</p>
+              <p className="font-mono text-[13px] break-words text-ink-2">{lineNote.text}</p>
             </div>
           ) : null}
 
@@ -187,7 +213,12 @@ function MoveTrainerBody({
           <HistoryPanel
             list={{
               header: (
-                <LineModeToggle reading={view.reading} done={!running} onToggle={view.toggle} />
+                <div className="flex items-center justify-between gap-1">
+                  <LineModeToggle reading={view.reading} done={!running} onToggle={view.toggle} />
+                  {lineNote.available ? (
+                    <LineTextToggle shown={lineNote.shown} onToggle={lineNote.toggle} />
+                  ) : null}
+                </div>
               ),
               tokens: view.tokens,
               currentId: view.currentId,
