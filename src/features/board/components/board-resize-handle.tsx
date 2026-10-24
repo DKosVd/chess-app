@@ -30,9 +30,13 @@ export function BoardResizeHandle({
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
         onDoubleClick={onDoubleClick}
-        className="hit-target absolute -right-2 -bottom-2 z-10 flex size-6 cursor-nwse-resize touch-none items-center justify-center rounded-sm text-ink-3/70 transition-colors hover:text-ink-2 max-lg:[--hit-min:100%] lg:size-7"
+        
+        className="hit-target absolute -right-3.5 -bottom-3.5 z-10 flex size-6 cursor-nwse-resize touch-none items-end justify-end text-ink-2 transition-colors hover:text-ink max-lg:[--hit-min:100%] lg:-right-4 lg:-bottom-4 lg:size-7"
       >
-        <MoveDiagonal2 aria-hidden="true" className="size-3.5" />
+        
+        <span className="flex size-3.5 items-center justify-center rounded-[3px] border border-border-strong bg-surface shadow-[var(--shadow-1)]">
+          <MoveDiagonal2 aria-hidden="true" className="size-2.5" />
+        </span>
       </div>
     </Tooltip>
   );

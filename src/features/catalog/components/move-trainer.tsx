@@ -244,10 +244,9 @@ function MoveTrainerBody({
 
           
           {lineNote.text ? (
-            <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
-              <p className="text-sm font-medium text-ink">{STR.trainer.lineTitle}</p>
-              <p className="font-mono text-[13px] break-words text-ink-2">{lineNote.text}</p>
-            </div>
+            <p className="font-mono text-[13px] leading-relaxed break-words text-ink-2">
+              {lineNote.text}
+            </p>
           ) : null}
 
           

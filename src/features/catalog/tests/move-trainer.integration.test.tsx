@@ -455,7 +455,8 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     
-    expect(screen.queryByText(STR.trainer.lineTitle)).toBeNull();
+    
+    expect(screen.queryByRole('button', { name: STR.trainer.lineTitle })).toBeNull();
     expect(screen.queryByText(STR.trainer.firstPassNote)).toBeNull();
     expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
     await expectEmptyMoveList();

@@ -1,11 +1,11 @@
 import { Link } from 'wouter';
 import { ChevronRight } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { INNER_ROW } from '@/components/ui/list-row';
 import { LoadingArea } from '@/components/ui/loader';
 import { useAccess } from '@/features/access/hooks/use-access';
-import { historyLimitOf, reviewAnalysisHref } from '@/features/game-review/constants';
+import { historyLimitOf } from '@/features/game-review/constants';
 import { useGameReviewHistory } from '@/features/game-review/hooks/use-game-review-history';
 import { cn } from '@/lib/cn';
 import { fill } from '@/lib/fill';
@@ -21,14 +21,6 @@ function HistoryEmpty() {
         <CardTitle as="h2">{STR.gameReview.historyEmptyTitle}</CardTitle>
         <CardDescription>{STR.gameReview.historyEmptyText}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <Link
-          href={reviewAnalysisHref()}
-          className={cn(buttonVariants({ size: 'sm' }), 'self-start')}
-        >
-          {STR.gameReview.historyStart}
-        </Link>
-      </CardContent>
     </Card>
   );
 }

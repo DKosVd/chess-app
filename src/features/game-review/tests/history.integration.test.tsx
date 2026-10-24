@@ -29,11 +29,12 @@ describe('Оценка игры: список разборов', () => {
     await renderApp(ROUTES.gameReview);
 
     
+    
+    
     expect(await screen.findByText(STR.gameReview.historyEmptyTitle)).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: STR.gameReview.historyStart })[0]).toHaveAttribute(
-      'href',
-      reviewAnalysisHref(),
-    );
+    const start = screen.getAllByRole('link', { name: STR.gameReview.historyStart });
+    expect(start).toHaveLength(1);
+    expect(start[0]).toHaveAttribute('href', reviewAnalysisHref());
   });
 
   it('строка истории ведёт в свой разбор по id, свежие сверху', async () => {
@@ -91,7 +92,7 @@ describe('Оценка игры: список разборов', () => {
 
     
     const actions = within(header.closest('header') as HTMLElement);
-    expect(actions.getAllByRole('link', { name: STR.gameReview.historyStart })[0]).toHaveAttribute(
+    expect(actions.getByRole('link', { name: STR.gameReview.historyStart })).toHaveAttribute(
       'href',
       reviewAnalysisHref(),
     );
