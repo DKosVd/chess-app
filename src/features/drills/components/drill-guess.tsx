@@ -117,6 +117,8 @@ function DrillGuessBody({
         
         meta={item.game ? <GameMeta game={item.game} /> : null}
         turn={finished ? null : turnOf(history.fen)}
+        
+        turnSpace
         flip={flip}
         board={
           <InteractiveBoard

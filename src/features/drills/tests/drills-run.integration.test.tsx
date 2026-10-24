@@ -584,6 +584,22 @@ describe('Дриллы: слой настройки', () => {
       'aria-pressed',
       'true',
     );
+    
+    expect(
+      screen.getByRole('button', { name: STR.drills.colors.any }).querySelectorAll('image'),
+    ).toHaveLength(2);
+    expect(
+      screen
+        .getByRole('button', { name: STR.drills.colors.w })
+        .querySelector('image')
+        ?.getAttribute('href'),
+    ).toContain('wk.svg');
+    expect(
+      screen
+        .getByRole('button', { name: STR.drills.colors.b })
+        .querySelector('image')
+        ?.getAttribute('href'),
+    ).toContain('bk.svg');
     expect(window.location.search).not.toContain(DRILL_COLOR_PARAM);
 
     

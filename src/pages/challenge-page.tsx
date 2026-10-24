@@ -64,7 +64,6 @@ function ChallengeHeader({ date, compact = false }: { date?: string; compact?: b
   return (
     <PageHeader
       title={STR.challenge.title}
-      description={STR.challenge.lead}
       meta={date ? longDate(date, STR.date.months) : undefined}
       compact={compact}
     />
@@ -256,7 +255,8 @@ function ChallengeIntroDialog({
       <DialogContent
         layer="viewport"
         overlay="attention"
-        className="relative max-h-[85dvh] w-full max-w-xl items-stretch gap-0 overflow-y-auto p-5 sm:p-6"
+        mobile="fullscreen"
+        className="relative w-full max-w-xl items-stretch gap-0 overflow-y-auto p-5 sm:max-h-[85dvh] sm:p-6"
       >
         
         <DialogClose>
@@ -505,6 +505,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
       
       back={<TaskBack exit={exit} />}
       turn={phase === 'solving' ? turnOf(fen) : null}
+      
+      turnSpace
       flip={flip}
       board={
         <InteractiveBoard

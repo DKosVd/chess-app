@@ -6,6 +6,7 @@ export function PageHeader({
   title,
   description,
   meta,
+  metaClassName,
   badge,
   actions,
   compact = false,
@@ -15,6 +16,8 @@ export function PageHeader({
   description?: string;
   
   meta?: string;
+  
+  metaClassName?: string;
   
   badge?: ReactNode;
   
@@ -47,7 +50,7 @@ export function PageHeader({
             {description}
           </p>
         ) : null}
-        {meta ? <p className="figure text-[15px] text-ink-2">{meta}</p> : null}
+        {meta ? <p className={cn('figure text-[15px] text-ink-2', metaClassName)}>{meta}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
     </header>

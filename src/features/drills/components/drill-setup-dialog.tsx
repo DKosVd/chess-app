@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { DrillColor, DrillFilter, DrillKind, DrillMode, DrillResult } from '@/api/drills';
 import { Input } from '@/components/ui/input';
+import { PieceGlyph, SplitPieceGlyph } from '@/features/board-prefs/components/piece-glyph';
 import { DRILL_FILTER_MAX_LENGTH, GUESS_DRILL_KIND } from '@/features/drills/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -85,6 +86,12 @@ function FilterChip({ text }: { text: string }) {
       {text}
     </span>
   );
+}
+
+
+function SideGlyph({ side }: { side: DrillColor | undefined }) {
+  if (side === undefined) return <SplitPieceGlyph left="wK" right="bK" />;
+  return <PieceGlyph code={side === 'w' ? 'wK' : 'bK'} />;
 }
 
 
@@ -231,7 +238,12 @@ function DrillSetupBody({
                   pressed={(custom ? side : color) === value}
                   onClick={() => setColor(value)}
                 >
-                  {value ? STR.drills.colors[value] : STR.drills.colors.any}
+                  <span className="flex items-center gap-2">
+                    <SideGlyph side={value} />
+                    <span className="sr-only">
+                      {value ? STR.drills.colors[value] : STR.drills.colors.any}
+                    </span>
+                  </span>
                 </ChoiceButton>
               ),
             )}
@@ -399,7 +411,8 @@ export function DrillSetupDialog({
         layer="viewport"
         overlay="attention"
         outsideClick="keep"
-        className="relative w-full max-w-xl items-stretch gap-0 p-5 sm:p-6 max-sm:h-[calc(100dvh-1rem)] max-sm:max-h-[calc(100dvh-1rem)] max-sm:max-w-none max-sm:rounded-none max-sm:p-4"
+        mobile="fullscreen"
+        className="relative w-full max-w-xl items-stretch gap-0 p-5 sm:p-6"
       >
         
         <DialogClose>

@@ -187,7 +187,8 @@ describe('Каталог: повторение линий курса', () => {
     
     expect(await screen.findByText(STR.trainer.seriesTitle)).toBeInTheDocument();
     expect(seriesBlock().getByText('1 / 2')).toBeInTheDocument();
-    expect(seriesBlock().getByText(STR.trainer.seriesHint)).toBeInTheDocument();
+    
+    expect(seriesBlock().queryByText(STR.trainer.seriesHint)).toBeNull();
     
     
     expect(seriesBlock().queryByText(STR.trainer.seriesDone)).toBeNull();

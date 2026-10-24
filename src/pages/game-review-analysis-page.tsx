@@ -1,4 +1,3 @@
-import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { HistoryPanel } from '@/features/board/components/history-panel';
@@ -18,7 +17,9 @@ import {
   type SavedAnalysis,
 } from '@/features/game-review/hooks/use-saved-analysis';
 import { EMPTY_REVIEW_GAME, type ReviewGame } from '@/features/game-review/utils/review-game';
-import type { AnalysisDepth } from '@/features/game-review/utils/depth';
+import { analysisFromAnnotatedPgn } from '@/features/game-review/utils/analysis-from-pgn';
+import { DEPTH_VALUES, type AnalysisDepth } from '@/features/game-review/utils/depth';
+import type { ReviewAnalysis } from '@/features/game-review/utils/classify-game';
 import {
   useGameReviewImport,
   type GameReviewImport,
@@ -30,10 +31,14 @@ import { STR } from '@/ui/strings';
 
 
 
-function GameReviewHeader({ compact = false }: { compact?: boolean }) {
-  return (
-    <PageHeader compact={compact} title={STR.gameReview.title} description={STR.gameReview.lead} />
-  );
+function restoredAnalysis(
+  game: ReviewGame,
+): { analysis: ReviewAnalysis; depth: AnalysisDepth | null } | null {
+  const analysis = analysisFromAnnotatedPgn(game);
+  if (!analysis) return null;
+  const raw = game.headers.Depth?.trim();
+  const depth = DEPTH_VALUES.find((value) => String(value) === raw) ?? null;
+  return { analysis, depth };
 }
 
 
@@ -50,7 +55,13 @@ function GameReviewSession({
   
   saved: SavedAnalysis;
 }) {
-  const screen = useGameReviewScreen(game, autoStartDepth);
+  const screen = useGameReviewScreen(
+    game,
+    autoStartDepth,
+    
+    
+    saved.status === 'ready' ? restoredAnalysis(game) : null,
+  );
   const save = useGameAnalysisSave(game, screen.run);
   const { view, run } = screen;
   const open = imp.game !== null;
@@ -58,10 +69,11 @@ function GameReviewSession({
   return (
     <>
       <BoardLayout
-        header={<GameReviewHeader compact />}
+        
+        header={<h1 className="sr-only">{STR.gameReview.title}</h1>}
         
         
-        turn={open ? view.turn : null}
+        turn={null}
         flip={view.flip}
         board={
           
@@ -139,6 +151,8 @@ function GameReviewSession({
                   depth={run.depth}
                   partial={screen.partial}
                   counts={run.analysis?.counts ?? null}
+                  restored={run.restored}
+                  depthKnown={run.depthKnown}
                 />
 
                 <HistoryPanel

@@ -19,6 +19,8 @@ export function GameSummary({
   depth,
   partial,
   counts,
+  restored = false,
+  depthKnown = true,
 }: {
   accuracy: ReviewAccuracy | null;
   
@@ -26,13 +28,21 @@ export function GameSummary({
   
   partial: boolean;
   counts: LabelCounts | null;
+  
+  restored?: boolean;
+  
+  depthKnown?: boolean;
 }) {
   if (!accuracy || !counts) return null;
 
   const percent = (value: number | null): string => (value === null ? '—' : `${value}%`);
-  const note = fill(partial ? STR.gameReview.accuracyPartial : STR.gameReview.accuracyDepth, {
-    depth: String(depth),
-  });
+  const note = restored
+    ? depthKnown
+      ? fill(STR.gameReview.accuracySavedDepth, { depth: String(depth) })
+      : STR.gameReview.accuracySaved
+    : fill(partial ? STR.gameReview.accuracyPartial : STR.gameReview.accuracyDepth, {
+        depth: String(depth),
+      });
 
   return (
     <section

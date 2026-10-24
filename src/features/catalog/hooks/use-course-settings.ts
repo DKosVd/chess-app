@@ -22,7 +22,25 @@ export function useCourseSettings(courseId: string | undefined, allowed: boolean
           ...patch,
         } as UserCourseSettings,
       ),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: catalogKeys.all }),
+    onMutate: async (patch) => {
+      const key = catalogKeys.courseSettings(courseId, userId);
+      
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<UserCourseSettings>(key);
+      if (previous) queryClient.setQueryData<UserCourseSettings>(key, { ...previous, ...patch });
+      return { previous };
+    },
+    onError: (_error, _patch, context) => {
+      
+      if (context?.previous) {
+        queryClient.setQueryData(catalogKeys.courseSettings(courseId, userId), context.previous);
+      }
+    },
+    onSuccess: (data) => {
+      
+      queryClient.setQueryData(catalogKeys.courseSettings(courseId, userId), data);
+      void queryClient.invalidateQueries({ queryKey: catalogKeys.all });
+    },
   });
 
   return {
@@ -35,6 +53,8 @@ export function useCourseSettings(courseId: string | undefined, allowed: boolean
     
     autoNextRepetition: query.data?.autoNextRepetition ?? false,
     saveSettings: save.mutate,
+    
+    settingsSaving: save.isPending,
     settingsSaved: save.isSuccess,
     settingsError: save.isError,
   };

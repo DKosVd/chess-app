@@ -48,6 +48,8 @@ export interface PgnMove {
   
   evalCp?: PgnEvalScore;
   
+  evalTag?: string;
+  
   glyph?: string;
 }
 
@@ -237,6 +239,8 @@ type PgnToken =
       evaluation?: PgnEvaluation;
       
       evalCp?: PgnEvalScore;
+      
+      evalTag?: string;
     }
   | { kind: 'comment'; text: string; markup?: PgnMarkup }
   | { kind: 'open' }
@@ -264,6 +268,15 @@ function evalCpOfComment(text: string): PgnEvalScore | undefined {
     const value = /\[%eval\s+([^\]]*)\]/.exec(annotation)?.[1];
     const evalCp = value === undefined ? undefined : parsePgnEval(value);
     if (evalCp !== undefined) return evalCp;
+  }
+  return undefined;
+}
+
+
+function evalTagOfComment(text: string): string | undefined {
+  for (const annotation of text.match(PERCENT_ANNOTATION_RE) ?? []) {
+    const value = /\[%eval\s+([^\]]*)\]/.exec(annotation)?.[1];
+    if (value !== undefined && parsePgnEval(value) !== undefined) return value.trim();
   }
   return undefined;
 }
@@ -297,6 +310,13 @@ function attachEvalCp(tokens: PgnToken[], evalCp: PgnEvalScore | undefined): voi
   if (evalCp === undefined) return;
   const last = lastMoveToken(tokens);
   if (last && last.evalCp === undefined) last.evalCp = evalCp;
+}
+
+
+function attachEvalTag(tokens: PgnToken[], evalTag: string | undefined): void {
+  if (evalTag === undefined) return;
+  const last = lastMoveToken(tokens);
+  if (last && last.evalTag === undefined) last.evalTag = evalTag;
 }
 
 
@@ -365,7 +385,9 @@ function tokenizeMovetext(movetext: string): PgnToken[] {
     const markup = parsePgnMarkup(raw);
     
     
+    
     attachEvalCp(tokens, evalCpOfComment(raw));
+    attachEvalTag(tokens, evalTagOfComment(raw));
     const text = cleanPgnComment(raw);
     
     
@@ -500,6 +522,7 @@ function parseSequence(
       ...(token.glyph ? { glyph: token.glyph } : {}),
       ...(token.evaluation ? { evaluation: token.evaluation } : {}),
       ...(token.evalCp !== undefined ? { evalCp: token.evalCp } : {}),
+      ...(token.evalTag !== undefined ? { evalTag: token.evalTag } : {}),
     });
     pendingBefore = '';
     pendingMarkup = undefined;

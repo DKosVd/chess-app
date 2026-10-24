@@ -29,6 +29,8 @@ export interface DialogContentProps {
   layer?: 'in-surface' | 'viewport';
   
   outsideClick?: 'close' | 'keep';
+  
+  mobile?: 'panel' | 'fullscreen';
   className?: string;
   children: React.ReactNode;
 }
@@ -65,6 +67,7 @@ function DialogLayer({
   overlay = 'full',
   layer = 'in-surface',
   outsideClick = 'close',
+  mobile = 'panel',
 }: DialogContentProps) {
   
   
@@ -99,7 +102,7 @@ function DialogLayer({
           layer === 'viewport'
             ? 'fixed inset-0 z-50 overflow-y-auto overscroll-contain'
             : 'absolute inset-0 z-10',
-          'p-2',
+          mobile === 'fullscreen' ? 'max-sm:p-0' : 'p-2',
         )}
       >
         <DialogPrimitive.Content
@@ -119,6 +122,9 @@ function DialogLayer({
           className={cn(
             'pointer-events-auto flex max-w-full flex-col items-center gap-3',
             'rounded-xl border border-border-strong bg-surface p-3 shadow-[var(--shadow-2)] sm:p-4',
+            mobile === 'fullscreen'
+              ? 'max-sm:h-dvh max-sm:max-h-dvh max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:p-4 max-sm:shadow-none'
+              : null,
             className,
           )}
         >

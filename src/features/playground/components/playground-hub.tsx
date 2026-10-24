@@ -72,26 +72,19 @@ function BossCard({ entry }: { entry: BossEntry }) {
 
 function BossList({ tiers }: { tiers: BossTierView[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle as="h2">{STR.playground.ladderTitle}</CardTitle>
-        <CardDescription>{STR.playground.footnote}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="flex flex-col gap-5">
-          {tiers.map((tier) => (
-            <section key={tier.key} className="flex flex-col gap-3" data-tier={tier.key}>
-              <h3 className="text-[13px] leading-tight font-semibold text-ink-2">{tier.title}</h3>
-              <ul className="flex flex-col gap-3">
-                {tier.entries.map((entry) => (
-                  <BossCard key={entry.boss.id} entry={entry} />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-5">
+      {tiers.map((tier) => (
+        <section key={tier.key} className="flex flex-col gap-3" data-tier={tier.key}>
+          <h2 className="text-[13px] leading-tight font-semibold text-ink-2">{tier.title}</h2>
+          <ul className="flex flex-col gap-3">
+            {tier.entries.map((entry) => (
+              <BossCard key={entry.boss.id} entry={entry} />
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p className="text-[13px] text-ink-3">{STR.playground.footnote}</p>
+    </div>
   );
 }
 

@@ -435,6 +435,8 @@ export function SolutionBoardBody({
       
       
       turn={pending || revealed ? null : turnOf(history.fen)}
+      
+      turnSpace
       verdict={
         afterVerdict ? (
           <div className="flex flex-col gap-2">

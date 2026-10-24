@@ -1,4 +1,5 @@
 import { Link } from 'wouter';
+import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
@@ -73,9 +74,12 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
 export function CourseChapters({
   courseId,
   chapters,
+  action,
 }: {
   courseId: string;
   chapters: readonly CourseChapter[];
+  
+  action?: ReactNode;
 }) {
   if (chapters.length === 0) {
     return <p className="text-sm text-ink-2">{STR.course.emptyChapters}</p>;
@@ -83,7 +87,7 @@ export function CourseChapters({
 
   return (
     <section className="flex flex-col gap-3">
-      <SectionHead title={STR.course.chaptersLabel} />
+      <SectionHead title={STR.course.chaptersLabel} action={action} />
       <ul className={CARD_GRID}>
         {chapters.map((chapter) => (
           <CourseChapterCard key={chapter.id} courseId={courseId} chapter={chapter} />

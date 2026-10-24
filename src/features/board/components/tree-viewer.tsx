@@ -62,6 +62,8 @@ function TreeViewerBody({
     <BoardLayout
       header={header}
       turn={turnOf(state.fen)}
+      
+      turnSpace
       flip={flip}
       
       videoPanel={video != null}

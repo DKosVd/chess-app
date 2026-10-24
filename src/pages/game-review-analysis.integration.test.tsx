@@ -159,7 +159,8 @@ describe('Оценка игры: импорт партии', () => {
     
     expect(await screen.findByText(/глубина 18/iu)).toBeInTheDocument();
     
-    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
+    
+    expect(screen.queryByText(STR.board.turnWhite)).toBeNull();
   });
 
   it('перематывает партию: клик по ходу ставит позицию на доску', async () => {

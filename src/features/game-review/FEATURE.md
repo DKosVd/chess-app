@@ -247,6 +247,15 @@
     контракта — `HISTORY_LIMIT_*` в `constants.ts`): сервер вытесняет старые
     разборы сам, и молчать об этом значило бы «мой разбор пропал». Ошибка списка
     — отдельное состояние с повтором, а не «разборов нет».
+16. **История показывает тот же вид, что и после прогона** (правка пользователя
+    2026-10-24: «просмотр партий должен быть в таком же виде, как и после
+    анализа, с таблицей оценок, подсветкой и прочим»). Разбор **не пересчитывается**:
+    `analysis-from-pgn.ts` собирает `ReviewAnalysis` обратно из аннотированного
+    PGN — метка из комментария, оценка из `[%eval …]`, точность и счётчики из
+    меток. Заголовок `[Depth "N"]` сохраняет глубину, поэтому итоги говорят
+    «Разбор из истории · глубина N», а не выдуманное число. Ходов без аннотации
+    не судим; запись без меток разбором не считается (`null`). Повторный прогон
+    («Оценить заново») снова сохраняется в историю.
 
 ## Данные
 
@@ -262,6 +271,7 @@
 | Ссылка на оценку игры | `constants.ts` (`gameReviewHref`, `gameReviewLink`, `reviewAnalysisHref`, `readAnalysisIdParam`) |
 | История разборов (`POST /analysis/games`, `GET /analysis/games`, `GET /analysis/games/{id}`) | `api/analysis-games.ts` + `api/queries.ts` (`analysisGamesQueryOptions`, `analysisGameQueryOptions`) |
 | Сохранение после прогона | `use-game-analysis-save.ts`; тексты — `annotated-pgn.ts`, `analysis-report.ts` |
+| Восстановление разбора из истории | `analysis-from-pgn.ts` (метки, `[%eval]`, точность, счётчики, глубина из `[Depth]`) |
 | Список истории | `use-game-review-history.ts`, `components/history-list.tsx`, `utils/history-row.ts` |
 | Предел истории по тиру | `constants.ts` (`HISTORY_LIMIT_FREE`, `HISTORY_LIMIT_PAID`, `historyLimitOf`) |
 
@@ -302,6 +312,8 @@
 | Список разборов: пустое состояние с входом в разбор, строки по id свежими сверху, предел истории назван, ошибка запроса с повтором (а не «пусто»), главное действие в шапке | integration | `history.integration.test.tsx` |
 | Сохранение разбора: готовый прогон уходит на сервер (PGN с `[%eval]` и отчёт в истории) | integration | `game-review-analysis.integration.test.tsx` |
 | Открытие сохранённого разбора по `?id=`: ходы и отчёт на месте, слой вставки PGN не открывается; несуществующий id — ошибка с повтором | integration | `game-review-analysis.integration.test.tsx` |
+| История показывает таблицу меток, точность и глубину из PGN — без повторного прогона; «грубая ошибка» не читается как «ошибка», мат остаётся матом | unit | `analysis-from-pgn.test.ts` |
+| Запись без меток разбором не считается | unit | `analysis-from-pgn.test.ts` |
 
 ## Что не входит
 

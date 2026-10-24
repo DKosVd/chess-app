@@ -80,6 +80,8 @@ export function DrillCard({
       flip={flip}
       
       turn={solver.isMoveKind && !answer && !solver.verdictPending ? sideToMove : null}
+      
+      turnSpace
       board={
         <InteractiveBoard
           fen={solver.fen}

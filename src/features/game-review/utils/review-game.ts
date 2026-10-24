@@ -13,6 +13,12 @@ export interface ReviewPly {
   before: string;
   
   after: string;
+  
+  comment?: string;
+  
+  evalCp?: number;
+  
+  evalTag?: string;
 }
 
 
@@ -86,6 +92,11 @@ export function importReviewGame(pgn: string): ReviewImport {
     uci: node.uci,
     before: node.before,
     after: node.after,
+    
+    
+    ...(node.comment ? { comment: node.comment } : {}),
+    ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
+    ...(node.evalTag !== undefined ? { evalTag: node.evalTag } : {}),
   }));
   if (plies.length === 0) return { game: null, text, error: 'empty' };
 

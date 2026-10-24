@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-import { PageHeader } from '@/components/ui/page-header';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
@@ -13,19 +11,14 @@ import { STR } from '@/ui/strings';
 
 
 
-function EditorHeader() {
-  return <PageHeader compact title={STR.editor.title} description={STR.editor.lead} />;
-}
-
-
-function EditorBody({ header }: { header: ReactNode }) {
+function EditorBody() {
   const screen = useEditorScreen();
   const { board, setup, flip, topSide, bottomSide } = screen;
 
   return (
     <BoardLayout
       
-      header={header}
+      header={<h1 className="sr-only">{STR.editor.title}</h1>}
       
       turn={null}
       
@@ -110,5 +103,5 @@ function EditorBody({ header }: { header: ReactNode }) {
 }
 
 export function EditorPage() {
-  return <EditorBody header={<EditorHeader />} />;
+  return <EditorBody />;
 }

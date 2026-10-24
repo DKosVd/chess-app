@@ -442,6 +442,7 @@ export function HomePage() {
       <PageHeader
         title={STR.home.title}
         meta={date}
+        metaClassName="text-[17px] font-semibold text-ink"
         badge={progress.data ? <StreakChip days={progress.data.streak} /> : null}
       />
 

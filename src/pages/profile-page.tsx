@@ -20,7 +20,7 @@ import { STR } from '@/ui/strings';
 
 
 function ProfileHeader() {
-  return <PageHeader title={STR.profile.title} description={STR.profile.lead} />;
+  return <PageHeader title={STR.profile.title} />;
 }
 
 

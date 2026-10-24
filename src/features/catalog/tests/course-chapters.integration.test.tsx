@@ -38,6 +38,38 @@ function menu(): ReturnType<typeof within> {
   return within(node as HTMLElement);
 }
 describe('Страница курса: главы карточками', () => {
+  it('мета курса — шестью строками, цвет — фигурой короля', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+
+    
+    const kindLabel =
+      STR.catalog.kindLabels[multiChapterCourse.kind as keyof typeof STR.catalog.kindLabels];
+    expect(await screen.findByText(kindLabel)).toBeInTheDocument();
+    expect(
+      screen.getByText(`${STR.course.metaAuthor} — ${multiChapterCourse.authorName}`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`${multiChapterCourse.estimatedMinutes} ${STR.course.metaMinutes}`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        new RegExp(
+          `^${multiChapterCourse.variationCount} .* · ${multiChapterCourse.chapterCount} `,
+        ),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        `${STR.course.metaLevel} — ${multiChapterCourse.ratingMin}–${multiChapterCourse.ratingMax}`,
+      ),
+    ).toBeInTheDocument();
+
+    
+    const color = screen.getByText(STR.catalog.colorLabels.BOTH).closest('li');
+    expect(color?.querySelectorAll('image')).toHaveLength(2);
+  });
+
   it('карточки глав горизонтальные, а на узком экране — колонкой; обложка 1:1', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
@@ -527,7 +559,6 @@ describe('Страница курса: карточка настроек', () =>
   });
 
   it('вход в книгу курса стоит под карточкой настроек, а не в ней', async () => {
-    
     await renderApp(courseHref(multiChapterCourse.id));
     await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
 
@@ -535,17 +566,88 @@ describe('Страница курса: карточка настроек', () =>
     
     
     const card = aside();
+    const side = document.querySelector('[data-course-side]') as HTMLElement;
     const settings = await within(card).findByRole('heading', {
       name: STR.courseReview.settingsSection,
       level: 2,
     });
-    const link = screen.getByRole('link', { name: STR.catalog.explorer.openLink });
+    const link = within(side).getByRole('link', { name: STR.catalog.explorer.openLink });
     expect(within(card).queryByRole('link', { name: STR.catalog.explorer.openLink })).toBeNull();
     expect(settings.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 
 
+describe('Страница курса: настройки на узком экране', () => {
+  it('шестерёнка открывает настройки, дерево стоит рядом, слой закрывается', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+
+    
+    const gear = screen.getByRole('button', { name: STR.courseReview.settingsSection });
+    expect(screen.getAllByRole('link', { name: STR.catalog.explorer.openLink }).length).toBe(2);
+
+    
+    fireEvent.click(gear);
+
+    
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByRole('tablist', { name: STR.courseReview.settingsTitle }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByLabelText(STR.courseReview.depthTitle)).toBeInstanceOf(
+      HTMLSelectElement,
+    );
+
+    
+    fireEvent.click(within(dialog).getByRole('button', { name: STR.common.close }));
+
+    
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('настройка применяется сразу и говорит, что запрос ушёл', async () => {
+    
+    let stored: Record<string, unknown> = {
+      requiredAttempts: 2,
+      quizTiming: 'AFTER_LEARN',
+      quizDepthMoves: null,
+    };
+    server.use(
+      http.get('/api/v1/catalog/courses/:id/settings', () => HttpResponse.json(stored)),
+      http.put('/api/v1/catalog/courses/:id/settings', async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        stored = body;
+        return HttpResponse.json(stored);
+      }),
+    );
+
+    await renderApp(courseHref(multiChapterCourse.id), { as: 'lite' });
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.courseReview.settingsSection }));
+    const dialog = await screen.findByRole('dialog');
+    const attempts = within(dialog).getByRole('tablist', {
+      name: STR.courseReview.settingsTitle,
+    });
+    fireEvent.click(within(attempts).getByRole('tab', { name: '3' }));
+
+    
+    await waitFor(() =>
+      expect(within(attempts).getByRole('tab', { name: '3' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    );
+    expect(within(dialog).getByText(STR.courseReview.settingsSaving)).toBeInTheDocument();
+
+    
+    expect(await within(dialog).findByText(STR.courseReview.settingsSaved)).toBeInTheDocument();
+  });
+});
 describe('Страница курса: заголовки настроек', () => {
   it('у каждой настройки видна своя подпись', async () => {
     

@@ -10,6 +10,7 @@ import {
 } from '@/features/game-review/utils/classification-label';
 import { DEFAULT_DEPTH, type AnalysisDepth } from '@/features/game-review/utils/depth';
 import type { MoveLabel } from '@/features/game-review/utils/classification';
+import type { ReviewAnalysis } from '@/features/game-review/utils/classify-game';
 import type { ReviewGame } from '@/features/game-review/utils/review-game';
 import { useGameReviewRun, type GameReviewRun } from './use-game-review-run';
 import { useGameReviewViewer, type GameReviewViewer } from './use-game-review-viewer';
@@ -42,9 +43,11 @@ export interface GameReviewScreen {
 export function useGameReviewScreen(
   game: ReviewGame,
   autoStartDepth: AnalysisDepth | null = null,
+  
+  restored: { analysis: ReviewAnalysis; depth: AnalysisDepth | null } | null = null,
 ): GameReviewScreen {
   const view = useGameReviewViewer(game);
-  const run = useGameReviewRun(game);
+  const run = useGameReviewRun(game, restored);
   const [depth, setDepth] = useState<AnalysisDepth>(DEFAULT_DEPTH);
   
   

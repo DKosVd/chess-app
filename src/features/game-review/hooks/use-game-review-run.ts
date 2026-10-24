@@ -27,6 +27,10 @@ export interface GameReviewRun {
   
   depth: AnalysisDepth;
   
+  restored: boolean;
+  
+  depthKnown: boolean;
+  
   dropped: number;
   
   budgetMs: number;
@@ -45,18 +49,25 @@ interface RunState {
   depth: AnalysisDepth;
   dropped: number;
   budgetMs: number;
+  
+  restored: boolean;
 }
 
-export function useGameReviewRun(game: ReviewGame): GameReviewRun {
+export function useGameReviewRun(
+  game: ReviewGame,
+  
+  initial: { analysis: ReviewAnalysis; depth: AnalysisDepth | null } | null = null,
+): GameReviewRun {
   const [state, setState] = useState<RunState>(() => ({
-    status: 'idle',
-    done: 0,
+    status: initial ? 'ready' : 'idle',
+    done: initial ? game.plies.length + 1 : 0,
     total: game.plies.length + 1,
     stopped: false,
-    analysis: null,
-    depth: DEFAULT_DEPTH,
+    analysis: initial?.analysis ?? null,
+    depth: initial?.depth ?? DEFAULT_DEPTH,
     dropped: 0,
-    budgetMs: positionBudgetMs(DEFAULT_DEPTH),
+    budgetMs: positionBudgetMs(initial?.depth ?? DEFAULT_DEPTH),
+    restored: initial !== null,
   }));
   const abortRef = useRef<AbortController | null>(null);
   
@@ -85,6 +96,8 @@ export function useGameReviewRun(game: ReviewGame): GameReviewRun {
         depth,
         dropped: 0,
         budgetMs: positionBudgetMs(depth),
+        
+        restored: false,
       });
 
       const policy = depthPolicy(depth);
@@ -130,5 +143,12 @@ export function useGameReviewRun(game: ReviewGame): GameReviewRun {
   
   const retry = useCallback(() => start(state.depth), [start, state.depth]);
 
-  return { ...state, supported: isEngineSupported(), start, retry, stop };
+  return {
+    ...state,
+    supported: isEngineSupported(),
+    depthKnown: !state.restored || initial?.depth != null,
+    start,
+    retry,
+    stop,
+  };
 }

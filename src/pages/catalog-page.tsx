@@ -44,7 +44,7 @@ import { STR } from '@/ui/strings';
 
 
 function CatalogHeader() {
-  return <PageHeader title={STR.catalog.title} description={STR.catalog.lead} />;
+  return <PageHeader title={STR.catalog.title} />;
 }
 
 

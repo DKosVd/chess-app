@@ -44,6 +44,8 @@ function CourseExplorerBoard({
     <BoardLayout
       header={<CourseExplorerHeader courseTitle={courseTitle} />}
       turn={view.turn}
+      
+      turnSpace
       flip={view.flip}
       board={
         <InteractiveBoard

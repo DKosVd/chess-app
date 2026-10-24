@@ -1,6 +1,7 @@
 import type { EngineScore } from '@/features/engine/utils/engine-client';
 import type { ReviewAnalysis } from './classify-game';
 import { classificationLabel } from './classification-label';
+import type { AnalysisDepth } from './depth';
 import type { ReviewGame } from './review-game';
 
 
@@ -30,10 +31,17 @@ function headerLine(game: ReviewGame, tag: string, fallback: string): string {
   return `[${tag} "${value && value.length > 0 ? value : fallback}"]`;
 }
 
-export function annotatedPgn(game: ReviewGame, analysis: ReviewAnalysis): string {
+export function annotatedPgn(
+  game: ReviewGame,
+  analysis: ReviewAnalysis,
+  
+  depth: AnalysisDepth,
+): string {
   const headers = ['Event', 'Site', 'Date', 'Round', 'White', 'Black', 'Result'].map((tag) =>
     headerLine(game, tag, tag === 'Result' ? '*' : '?'),
   );
+  
+  headers.push(`[Depth "${depth}"]`);
   const start = clockOf(game.startFen);
   let turn = start.turn;
   let number = start.number;

@@ -175,6 +175,7 @@ function ReviewPanelBody({ panel }: { panel: ReviewPanelState }) {
         <div>
           <Select
             label={STR.review.kindLabel}
+            labelHidden
             value={panel.kind ?? ''}
             onValueChange={(value) => panel.setKind((value || null) as ReviewKind | null)}
             options={[

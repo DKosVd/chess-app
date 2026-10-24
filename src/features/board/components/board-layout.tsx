@@ -83,6 +83,8 @@ function columnsFor(back: boolean, meta: boolean, tool: boolean, video: boolean)
 export function BoardLayout({
   header,
   turn,
+  turnAction,
+  turnSpace = false,
   verdict,
   board,
   panel,
@@ -98,6 +100,10 @@ export function BoardLayout({
   header?: ReactNode;
   
   turn: Side | null;
+  
+  turnAction?: ReactNode;
+  
+  turnSpace?: boolean;
   
   verdict?: ReactNode;
   
@@ -158,7 +164,18 @@ export function BoardLayout({
           <div data-play-meta="" className={cells.side}>
             
             <div className="min-w-0">{header}</div>
-            {verdict ? verdict : turn ? <TurnHint turn={turn} /> : null}
+            {turnSpace || verdict || turn ? (
+              <div
+                className={
+                  turnSpace ? 'flex min-h-15.5 items-center gap-2' : 'flex items-center gap-2'
+                }
+              >
+                <div className="min-w-0 flex-1">
+                  {verdict ?? (turn ? <TurnHint turn={turn} /> : null)}
+                </div>
+                {turnAction ? <div className="shrink-0">{turnAction}</div> : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
         <div data-play-board="" className={cn(cells.board, !below && STICKY_BOARD)}>

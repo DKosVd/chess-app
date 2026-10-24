@@ -3,7 +3,6 @@ import { STR } from '@/ui/strings';
 import {
   PUZZLE_GAME_FORMS,
   PUZZLE_RECOMMENDATIONS_TITLE_ID,
-  PUZZLE_SECTION_ICONS,
   formatRatingDelta,
   puzzleRunHref,
   themeIcon,
@@ -20,7 +19,6 @@ function PuzzleRecommendationsHeader() {
   return (
     <PuzzleSectionHeader
       id={PUZZLE_RECOMMENDATIONS_TITLE_ID}
-      icon={PUZZLE_SECTION_ICONS.recommend}
       title={STR.puzzles.recommendTitle}
       lead={STR.puzzles.recommendLead}
     />

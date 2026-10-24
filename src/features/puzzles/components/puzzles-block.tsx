@@ -40,19 +40,13 @@ function PuzzleMetrics({ rating, games }: { rating: number | null; games: number
 }
 
 
-function PuzzleEntryPicker({
-  rating,
-  tags,
-}: {
-  rating: number | null;
-  tags: readonly PuzzleTagRating[] | undefined;
-}) {
+function PuzzleEntryPicker({ tags }: { tags: readonly PuzzleTagRating[] | undefined }) {
   const [, navigate] = useLocation();
   const mix = usePuzzleMixChoice();
 
   
   function ratingOf(entry: PuzzleHubEntry): string | null {
-    if (entry.angle === 'mix') return rating != null ? String(rating) : null;
+    if (entry.angle === 'mix') return null;
     const row = categoryRatingOf(tags, 'theme', entry.angle);
     return row?.rating != null ? String(row.rating) : null;
   }
@@ -108,7 +102,7 @@ function PuzzlesBody() {
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4">
         <PuzzleMetrics rating={rating} games={games} />
-        <PuzzleEntryPicker rating={rating} tags={tags} />
+        <PuzzleEntryPicker tags={tags} />
       </div>
 
       

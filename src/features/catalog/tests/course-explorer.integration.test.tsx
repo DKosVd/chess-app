@@ -40,9 +40,11 @@ function queryBookRow(san: string): HTMLElement | null {
 describe('Вариации курса: книга и доска', () => {
   it('страница курса ведёт сюда ссылкой в правой колонке', async () => {
     
+    
     const user = userEvent.setup();
     await renderApp(ROUTES.course.replace(':id', COURSE_ID));
-    await user.click(await screen.findByRole('link', { name: STR.catalog.explorer.openLink }));
+    const links = await screen.findAllByRole('link', { name: STR.catalog.explorer.openLink });
+    await user.click(links[0]);
 
     
     expect(window.location.pathname).toBe(courseExplorerHref(COURSE_ID));

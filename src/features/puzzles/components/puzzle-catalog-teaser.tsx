@@ -7,7 +7,6 @@ import { STR } from '@/ui/strings';
 import {
   PUZZLES_CATALOG_HREF,
   PUZZLE_FREQUENT_TITLE_ID,
-  PUZZLE_SECTION_ICONS,
   PUZZLE_TASK_FORMS,
   puzzleRunHref,
   themeIcon,
@@ -26,7 +25,6 @@ function PuzzleCatalogTeaserHeader() {
   return (
     <PuzzleSectionHeader
       id={PUZZLE_FREQUENT_TITLE_ID}
-      icon={PUZZLE_SECTION_ICONS.frequent}
       title={STR.puzzles.frequentTitle}
       lead={STR.puzzles.frequentLead}
     />

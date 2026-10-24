@@ -321,6 +321,8 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
       back={<TaskBack exit={exit} />}
       
       turn={fight.phase === 'fight' ? turnOf(fight.fen) : null}
+      
+      turnSpace
       flip={fight.flip}
       board={
         <InteractiveBoard

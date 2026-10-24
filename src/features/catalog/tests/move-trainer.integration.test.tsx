@@ -428,7 +428,9 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     await expectEmptyMoveList();
 
     
-    expect(screen.getByText(STR.trainer.firstPassNote)).toBeInTheDocument();
+    
+    
+    expect(screen.queryByText(STR.trainer.firstPassNote)).toBeNull();
 
     
     toggleReading();
@@ -538,7 +540,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     expect(await screen.findByText('0 / 1')).toBeInTheDocument();
-    expect(screen.getByText(STR.trainer.seriesHint)).toBeInTheDocument();
+    expect(screen.queryByText(STR.trainer.seriesHint)).toBeNull();
 
     
     

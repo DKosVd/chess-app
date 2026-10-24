@@ -109,7 +109,8 @@ describe('Доступ по тирам: навигация', () => {
 
     
     await waitFor(() => expect(window.location.pathname).toBe(ROUTES.challenge));
-    expect(await screen.findByText(STR.challenge.lead)).toBeInTheDocument();
+    
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 
   it('«Тарифы» не в меню: путь к подписке — из профиля', async () => {

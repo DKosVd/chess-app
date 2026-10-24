@@ -118,7 +118,8 @@ describe('Пазлы: хаб тренинг-рума', () => {
     );
 
     
-    expect(angleLink(MIX)).toHaveAccessibleName(new RegExp(`Мой рейтинг: ${START_RATING}`));
+    
+    expect(angleLink(MIX)).not.toHaveAccessibleName(/Мой рейтинг/);
     expect(angleLink(ENDGAME)).toHaveAccessibleName(/Мой рейтинг: 2311/);
     
     expect(angleLink(MIX)).toHaveAccessibleName(

@@ -190,6 +190,15 @@ function MoveTrainerBody({
       header={<MoveTrainerHeader variation={variation} />}
       
       turn={view.reading || running ? turnOf(view.fen) : null}
+      turnSpace
+      
+      turnAction={
+        firstPass && trainer.hasKeys && running && !view.reading ? (
+          <Button variant="outline" size="sm" type="button" onClick={trainer.revealMove}>
+            {STR.trainer.showMove}
+          </Button>
+        ) : undefined
+      }
       videoPanel={video != null}
       flip={flip}
       board={
@@ -257,20 +266,11 @@ function MoveTrainerBody({
           
           {running && !view.reading ? (
             <>
-              
-              {firstPass && trainer.hasKeys ? (
-                <p className="text-[13px] text-ink-3">{STR.trainer.firstPassNote}</p>
-              ) : null}
               {trainer.feedback === 'wrong' && (
                 <p role="alert" className="text-sm text-miss-text">
                   {STR.trainer.wrongText}
                 </p>
               )}
-              {firstPass && trainer.hasKeys ? (
-                <Button variant="outline" size="sm" type="button" onClick={trainer.revealMove}>
-                  {STR.trainer.showMove}
-                </Button>
-              ) : null}
             </>
           ) : null}
 
@@ -289,7 +289,6 @@ function MoveTrainerBody({
                     
                     {Math.min(series.done, series.target)} / {series.target}
                   </p>
-                  <p className="text-[13px] text-ink-3">{STR.trainer.seriesHint}</p>
                 </>
               )}
             </div>

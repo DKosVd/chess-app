@@ -11,6 +11,8 @@ export interface SelectOption {
 export interface SelectProps {
   
   label: string;
+  
+  labelHidden?: boolean;
   value: string;
   onValueChange: (value: string) => void;
   options: SelectOption[];
@@ -20,6 +22,7 @@ export interface SelectProps {
 
 export function Select({
   label,
+  labelHidden = false,
   value,
   onValueChange,
   options,
@@ -35,7 +38,7 @@ export function Select({
         className,
       )}
     >
-      {label}
+      {labelHidden ? <span className="sr-only">{label}</span> : label}
       <span className="relative max-w-full">
         <select
           value={value}

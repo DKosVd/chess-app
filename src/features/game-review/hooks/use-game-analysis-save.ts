@@ -43,11 +43,13 @@ export function useGameAnalysisSave(game: ReviewGame, run: GameReviewRun): GameA
   const analysis = run.analysis;
   const key = `${game.key}#${run.depth}`;
   useEffect(() => {
+    
+    if (run.restored) return;
     if (run.status !== 'ready' || analysis === null) return;
     if (savedRef.current.has(key)) return;
     savedRef.current.add(key);
     const payload: GameAnalysisInput = {
-      pgn: annotatedPgn(game, analysis),
+      pgn: annotatedPgn(game, analysis, run.depth),
       analysis: analysisReport({
         game,
         analysis,

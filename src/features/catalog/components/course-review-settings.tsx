@@ -34,6 +34,7 @@ export function CourseReviewSettings({
   quizDepthMoves,
   autoNextRepetition,
   onSave,
+  saving,
   saved,
   error,
 }: {
@@ -47,6 +48,8 @@ export function CourseReviewSettings({
   autoNextRepetition: boolean;
   
   onSave: (patch: Partial<UserCourseSettings>) => void;
+  
+  saving: boolean;
   
   saved: boolean;
   
@@ -123,6 +126,10 @@ export function CourseReviewSettings({
       {error ? (
         <p role="alert" className="text-[13px] text-miss-text">
           {STR.courseReview.settingsError}
+        </p>
+      ) : saving ? (
+        <p role="status" className="text-[13px] text-ink-2">
+          {STR.courseReview.settingsSaving}
         </p>
       ) : saved ? (
         <p role="status" className="text-[13px] text-good-text">

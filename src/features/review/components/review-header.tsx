@@ -3,5 +3,5 @@ import { STR } from '@/ui/strings';
 
 
 export function ReviewHeader({ compact = false }: { compact?: boolean }) {
-  return <PageHeader compact={compact} title={STR.review.title} description={STR.review.lead} />;
+  return <PageHeader compact={compact} title={STR.review.title} />;
 }

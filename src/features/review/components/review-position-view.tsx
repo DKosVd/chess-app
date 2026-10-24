@@ -29,6 +29,8 @@ export function ReviewPositionView({
     <BoardLayout
       header={header}
       turn={turn}
+      
+      turnSpace
       flip={flip}
       board={
         <InteractiveBoard

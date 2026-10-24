@@ -57,6 +57,7 @@ describe('Аннотированный PGN: теги и ходы', () => {
         [score('cp', 20), score('cp', 30), score('cp', 10), score('cp', 5)],
         ['best', 'good', 'inaccuracy'],
       ),
+      14,
     );
 
     
@@ -80,6 +81,7 @@ describe('Аннотированный PGN: теги и ходы', () => {
         [score('cp', 20), score('cp', -30), score('cp', 10), score('cp', 5)],
         ['best', 'best', 'best'],
       ),
+      14,
     );
 
     
@@ -98,6 +100,7 @@ describe('Аннотированный PGN: теги и ходы', () => {
         [score('cp', 20), score('cp', -30), score('mate', 3), score('cp', 5)],
         ['best', 'brilliant', 'good'],
       ),
+      14,
     );
 
     
@@ -116,6 +119,7 @@ describe('Аннотированный PGN: теги и ходы', () => {
         [score('cp', 20), score('cp', -30), score('cp', 10), null],
         ['best', 'best', 'good'],
       ),
+      14,
     );
 
     
@@ -127,7 +131,7 @@ describe('Аннотированный PGN: теги и ходы', () => {
     
 
     
-    const text = annotatedPgn(EMPTY_REVIEW_GAME, analysis([score('cp', 0)], []));
+    const text = annotatedPgn(EMPTY_REVIEW_GAME, analysis([score('cp', 0)], []), 14);
 
     
     expect(text.trimEnd().endsWith('*')).toBe(true);

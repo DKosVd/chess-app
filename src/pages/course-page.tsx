@@ -1,10 +1,11 @@
 import { Link, useRoute } from 'wouter';
 import { ListTree } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Meter } from '@/components/ui/meter';
 import { LoadingArea } from '@/components/ui/loader';
 import type { CoursePage } from '@/api/catalog';
+import { PieceGlyph } from '@/features/board-prefs/components/piece-glyph';
 import { CoverImage } from '@/features/catalog/components/cover-image';
 import { CourseChapters } from '@/features/catalog/components/course-chapters';
 import { COURSE_DESCRIPTION_BOX, descriptionNeedsToggle } from '@/features/catalog/constants';
@@ -22,6 +23,7 @@ import {
 } from '@/features/catalog/constants';
 import { CourseReviewSettings } from '@/features/catalog/components/course-review-settings';
 import { CourseSettingsHelp } from '@/features/catalog/components/course-settings-help';
+import { CourseSettingsTools } from '@/features/catalog/components/course-settings-sheet';
 import { useCourse } from '@/features/catalog/hooks/use-course';
 import { useCourseSettings } from '@/features/catalog/hooks/use-course-settings';
 import { VideoBlock } from '@/features/video/components/video-block';
@@ -46,30 +48,29 @@ function CourseBackLink() {
 }
 
 
-function courseMetaParts(course: CoursePage): string[] {
-  const level =
-    course.ratingMin != null && course.ratingMax != null
-      ? `${course.ratingMin}–${course.ratingMax}`
-      : null;
-  return [
-    courseColorLabel(course.color),
-    `${course.authorName} — ${STR.course.metaAuthor}`,
-    `${course.estimatedMinutes} ${STR.course.metaMinutes}`,
-    `${course.variationCount} ${pluralForm(course.variationCount, STR.course.metaVariationsForms)} · ${course.chapterCount} ${pluralForm(course.chapterCount, STR.course.metaChaptersForms)}`,
-    ...(level ? [`${STR.course.metaLevel}: ${level}`] : []),
-  ];
+function CourseColorGlyph({ color }: { color: string }) {
+  if (color === 'WHITE') return <PieceGlyph code="wK" className="size-5" />;
+  if (color === 'BLACK') return <PieceGlyph code="bK" className="size-5" />;
+  return (
+    <span className="flex shrink-0 gap-0.5">
+      <PieceGlyph code="wK" className="size-5" />
+      <PieceGlyph code="bK" className="size-5" />
+    </span>
+  );
 }
 
 
 function CourseMeta({ course }: { course: CoursePage }) {
-  const kindLabel = courseKindLabel(course.kind);
-  const parts = courseMetaParts(course);
+  const level =
+    course.ratingMin != null && course.ratingMax != null
+      ? `${course.ratingMin}–${course.ratingMax}`
+      : null;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-ink-2">
+    <div className="flex flex-col gap-2">
       <span className="flex flex-wrap items-center gap-2">
         <Badge variant="accent" size="sm">
-          {kindLabel}
+          {courseKindLabel(course.kind)}
         </Badge>
         {course.premium ? (
           <Badge variant="premium" size="sm">
@@ -77,12 +78,28 @@ function CourseMeta({ course }: { course: CoursePage }) {
           </Badge>
         ) : null}
       </span>
-      {parts.map((part) => (
-        <span key={part} className="flex items-center gap-3">
-          <span aria-hidden>·</span>
-          <span>{part}</span>
-        </span>
-      ))}
+      <ul className="flex flex-col gap-1 text-[13px] text-ink-2">
+        <li className="flex items-center gap-1.5">
+          {courseColorLabel(course.color)}
+          <CourseColorGlyph color={course.color} />
+        </li>
+        <li>
+          {STR.course.metaAuthor} — {course.authorName}
+        </li>
+        <li>
+          {course.estimatedMinutes} {STR.course.metaMinutes}
+        </li>
+        <li>
+          {course.variationCount}{' '}
+          {pluralForm(course.variationCount, STR.course.metaVariationsForms)} ·{' '}
+          {course.chapterCount} {pluralForm(course.chapterCount, STR.course.metaChaptersForms)}
+        </li>
+        {level ? (
+          <li>
+            {STR.course.metaLevel} — {level}
+          </li>
+        ) : null}
+      </ul>
     </div>
   );
 }
@@ -118,16 +135,15 @@ function CourseDescription({ text }: { text: string }) {
       </p>
       
       {long ? (
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
           aria-expanded={expanded}
           aria-controls={DESCRIPTION_ID}
           onClick={toggle}
+          className="text-[13px] font-medium text-accent-text transition-colors hover:underline"
         >
           {expanded ? STR.course.descriptionCollapse : STR.course.descriptionReadMore}
-        </Button>
+        </button>
       ) : null}
     </div>
   );
@@ -141,7 +157,7 @@ function CourseHero({ course }: { course: CoursePage }) {
   return (
     <div className="flex max-w-4xl flex-col gap-3">
       
-      <CoverImage owner={course} priority className="max-w-2xl" />
+      <CoverImage owner={course} priority className="max-w-sm" />
       <div className="flex flex-col gap-1">
         <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {course.title}
@@ -199,7 +215,7 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
       
       data-course-aside=""
       
-      className="relative flex flex-col gap-3 rounded-md border border-border bg-surface px-3 py-2.5"
+      className="relative hidden flex-col gap-3 rounded-md border border-border bg-surface px-3 py-2.5 lg:flex"
     >
       
       <div className="absolute top-1 right-1">
@@ -212,6 +228,7 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
           quizDepthMoves={settings.quizDepthMoves}
           autoNextRepetition={settings.autoNextRepetition}
           onSave={settings.saveSettings}
+          saving={settings.settingsSaving}
           saved={settings.settingsSaved}
           error={settings.settingsError}
         />
@@ -252,13 +269,20 @@ function CourseBody() {
       />
       
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <CourseChapters courseId={course.id} chapters={course.chapters} />
+        <CourseChapters
+          courseId={course.id}
+          chapters={course.chapters}
+          action={<CourseSettingsTools courseId={course.id} />}
+        />
         
         <div data-course-side className="flex flex-col gap-3">
           <CourseSettingsAside courseId={course.id} allowed />
           <Link
             href={courseExplorerHref(course.id)}
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'justify-center')}
+            className={cn(
+              buttonVariants({ variant: 'outline', size: 'sm' }),
+              'justify-center max-lg:hidden',
+            )}
           >
             <ListTree aria-hidden="true" className="size-4" />
             {STR.catalog.explorer.openLink}

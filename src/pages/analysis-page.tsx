@@ -1,5 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
-import { PageHeader } from '@/components/ui/page-header';
+import { useMemo } from 'react';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { EnginePanel } from '@/features/analysis/components/engine-panel';
@@ -17,12 +16,7 @@ import { STR } from '@/ui/strings';
 
 
 
-function AnalysisHeader() {
-  return <PageHeader compact title={STR.analysisBoard.title} />;
-}
-
-
-function AnalysisBody({ header }: { header: ReactNode }) {
+function AnalysisBody() {
   const { board, game, position, engine, quality, pgn, linkError } = useAnalysisScreen();
 
   
@@ -55,7 +49,7 @@ function AnalysisBody({ header }: { header: ReactNode }) {
   return (
     <BoardLayout
       
-      header={header}
+      header={<h1 className="sr-only">{STR.analysisBoard.title}</h1>}
       
       turn={null}
       
@@ -160,5 +154,5 @@ function AnalysisBody({ header }: { header: ReactNode }) {
 }
 
 export function AnalysisPage() {
-  return <AnalysisBody header={<AnalysisHeader />} />;
+  return <AnalysisBody />;
 }
