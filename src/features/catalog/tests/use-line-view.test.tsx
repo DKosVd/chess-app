@@ -257,3 +257,57 @@ describe('Линия курса: чтение', () => {
     expect(result.current.nav?.ply).toBe(LINE.plies.length);
   });
 });
+
+
+describe('Линия курса: знакомство открывается чтением', () => {
+  it('чтение открыто с первого кадра, доска стоит на ходе тренировки', () => {
+    
+    const { result } = renderHook(() =>
+      useLineView(
+        LINE,
+        { fen: START, currentId: null, ply: 0, finished: false },
+        { openLine: true },
+      ),
+    );
+
+    
+    expect(result.current.reading).toBe(true);
+    expect(result.current.tokens.length).toBeGreaterThan(0);
+    expect(result.current.nav).not.toBeNull();
+    expect(result.current.interactive).toBe(false);
+    expect(result.current.fen).toBe(START);
+  });
+
+  it('без опции первый проход открывается тренировкой', () => {
+    
+    const { result } = renderHook(() =>
+      useLineView(LINE, { fen: START, currentId: null, ply: 0, finished: false }),
+    );
+
+    
+    expect(result.current.reading).toBe(false);
+    expect(result.current.tokens).toHaveLength(0);
+  });
+
+  it('сброс тренажёра закрывает чтение, даже если оно открыто знакомством', () => {
+    
+    const { result, rerender } = renderHook(
+      ({ ply }: { ply: number }) =>
+        useLineView(
+          LINE,
+          { fen: fenAfter(ply), currentId: null, ply, finished: false },
+          { openLine: true },
+        ),
+      { initialProps: { ply: 0 } },
+    );
+    expect(result.current.reading).toBe(true);
+
+    
+    act(() => result.current.toggle());
+    expect(result.current.reading).toBe(false);
+    rerender({ ply: 1 });
+
+    
+    expect(result.current.reading).toBe(false);
+  });
+});

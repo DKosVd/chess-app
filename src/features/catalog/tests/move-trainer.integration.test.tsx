@@ -11,12 +11,7 @@ import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
 import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
-import {
-  courseLine,
-  lineText,
-  type CourseLine,
-  type CoursePly,
-} from '@/features/catalog/utils/course-line';
+import { courseLine, type CourseLine, type CoursePly } from '@/features/catalog/utils/course-line';
 import { courseChapterHref, courseLineHref } from '@/features/catalog/constants';
 
 
@@ -220,6 +215,17 @@ async function startTrainer() {
 }
 
 
+async function startSolving() {
+  await startTrainer();
+  if (
+    screen.getByRole('button', { name: STR.trainer.showMoves }).getAttribute('aria-pressed') ===
+    'true'
+  ) {
+    toggleReading();
+  }
+}
+
+
 function mockQuizTiming(timing: 'IMMEDIATE' | 'AFTER_LEARN', autoNextRepetition = false) {
   server.use(
     http.get(`/api/v1/catalog/courses/${FIXTURE.page.id}/settings`, () =>
@@ -236,7 +242,7 @@ function mockQuizTiming(timing: 'IMMEDIATE' | 'AFTER_LEARN', autoNextRepetition 
 describe('Каталог: MoveTrainer спрашивает своё и доигрывает чужое', () => {
   it('спрашивает ключевой ход, а чужой ход показывает сам', async () => {
     
-    await startTrainer();
+    await startSolving();
 
     
     expect(screen.getByText(/^Ход (белых|чёрных)$/)).toBeInTheDocument();
@@ -290,7 +296,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     const decoy = legalDecoy(before?.fen ?? '', FIXTURE.keyMove.uci);
 
     
-    await startTrainer();
+    await startSolving();
 
     
     expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
@@ -325,7 +331,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     mockLineProgress(1, 'SCHEDULED');
     mockRepGraduates();
     mockQuizTiming('IMMEDIATE', true);
-    await startTrainer();
+    await startSolving();
 
     
     playUci(FIXTURE.keyMove.uci);
@@ -342,7 +348,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     mockLineProgress(2, 'SCHEDULED');
     mockRepGraduates();
     const user = userEvent.setup();
-    await startTrainer();
+    await startSolving();
 
     
     playUci(FIXTURE.keyMove.uci);
@@ -361,7 +367,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     const decoy = legalDecoy(before?.fen ?? '', FIXTURE.keyMove.uci);
 
     
-    await startTrainer();
+    await startSolving();
 
     
     playUci(decoy);
@@ -379,7 +385,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
   it('«Показать ход» показывает ход и откатывает его — свой ход делаешь сам', async () => {
     
     mockLineProgress(0);
-    await startTrainer();
+    await startSolving();
     const startSignature = boardSignature();
 
     
@@ -399,29 +405,36 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
   });
 
-  it('знакомство: линия целиком видна сразу, а глазик её прячет и возвращает', async () => {
+  it('знакомство: ходы линии открыты сразу, глазик их прячет и возвращает', async () => {
     
     mockQuizTiming('AFTER_LEARN');
     mockLineProgress(0);
-    const user = userEvent.setup();
     await startTrainer();
 
     
     
-    expect(await screen.findByText(STR.trainer.firstPassNote)).toBeInTheDocument();
-    expect(screen.getByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeInTheDocument();
+    
+    expect(
+      await screen.findByRole('heading', { name: FIXTURE.variation.title }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: STR.trainer.showMoves })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
 
     
-    await user.click(screen.getByRole('button', { name: STR.trainer.lineTitle }));
+    toggleReading();
+    await expectEmptyMoveList();
 
     
-    expect(screen.queryByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeNull();
+    expect(screen.getByText(STR.trainer.firstPassNote)).toBeInTheDocument();
 
     
-    await user.click(screen.getByRole('button', { name: STR.trainer.lineTitle }));
+    toggleReading();
 
     
-    expect(screen.getByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeInTheDocument();
+    expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
   });
 
   it('теоретическую линию не спрашивают: открывается чтение и пояснение', async () => {
@@ -451,12 +464,14 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     mockQuizTiming('IMMEDIATE');
     mockLineProgress(0);
-    await startTrainer();
+    await startSolving();
 
     
     
-    
-    expect(screen.queryByRole('button', { name: STR.trainer.lineTitle })).toBeNull();
+    expect(screen.getByRole('button', { name: STR.trainer.showMoves })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     expect(screen.queryByText(STR.trainer.firstPassNote)).toBeNull();
     expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
     await expectEmptyMoveList();
@@ -464,7 +479,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
   it('после линии перечитывает прогресс, а не всю страницу курса', async () => {
     
-    await startTrainer();
+    await startSolving();
 
     
     const requests = watchRequests([`/catalog/courses/${FIXTURE.page.id}`]);
@@ -488,7 +503,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     const bodies = watchAttempts();
 
     
-    await startTrainer();
+    await startSolving();
     playUci(FIXTURE.keyMove.uci);
     await screen.findByText(STR.trainer.doneTitle);
 
@@ -505,7 +520,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     mockRepIgnored();
 
     
-    await startTrainer();
+    await startSolving();
     playUci(FIXTURE.keyMove.uci);
     await screen.findByText(STR.trainer.doneTitle);
 
@@ -519,7 +534,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     mockRequiredAttempts(1);
 
     
-    await startTrainer();
+    await startSolving();
 
     
     expect(await screen.findByText('0 / 1')).toBeInTheDocument();
@@ -543,7 +558,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
   it('выход из линии ведёт к линиям главы и стоит в меню и до, и после прохода', async () => {
     
-    await startTrainer();
+    await startSolving();
     expect(menu().getByRole('link', { name: STR.course.backToLines })).toBeInTheDocument();
 
     
@@ -569,7 +584,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 describe('Каталог: чтение линии курса', () => {
   it('глаз открывает линию, клик по ходу ставит его позицию, выключение возвращает к тренировке', async () => {
     
-    await startTrainer();
+    await startSolving();
     playUci(FIXTURE.keyMove.uci);
     await screen.findByText(STR.trainer.doneTitle);
     const trained = await waitFor(() => boardSignature());
@@ -592,7 +607,7 @@ describe('Каталог: чтение линии курса', () => {
 
   it('в чтении линия листается кнопками и клавишами, а тренировка — нет', async () => {
     
-    await startTrainer();
+    await startSolving();
     const line = trainerLine();
 
     
@@ -622,7 +637,7 @@ describe('Каталог: чтение линии курса', () => {
 
   it('в чтении доска ходов не принимает: линия не двигается', async () => {
     
-    await startTrainer();
+    await startSolving();
     const line = trainerLine();
     toggleReading();
     fireEvent.keyDown(window, { key: 'Home' });

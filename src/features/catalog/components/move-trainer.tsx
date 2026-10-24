@@ -14,11 +14,9 @@ import { PositionNotice } from '@/features/session/components/position-player';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
-import { lineText } from '@/features/catalog/utils/course-line';
 import { continueTarget } from '@/features/catalog/utils/continue-target';
 import { useCourseLine } from '@/features/catalog/hooks/use-course-line';
 import { useLineView } from '@/features/catalog/hooks/use-line-view';
-import { useLineText } from '@/features/catalog/hooks/use-line-text';
 import { splitLineTitle } from '@/features/catalog/utils/line-title';
 import { useMoveTrainer, type TrainerResult } from '@/features/catalog/hooks/use-move-trainer';
 import { STR } from '@/ui/strings';
@@ -88,29 +86,6 @@ function LineModeToggle({
 }
 
 
-function LineTextToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
-  return (
-    <Tooltip label={shown ? STR.trainer.hideLine : STR.trainer.showLine}>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="size-7 text-ink-2"
-        aria-label={STR.trainer.lineTitle}
-        aria-pressed={shown}
-        onClick={onToggle}
-      >
-        {shown ? (
-          <EyeOff aria-hidden="true" className="size-4" />
-        ) : (
-          <Eye aria-hidden="true" className="size-4" />
-        )}
-      </Button>
-    </Tooltip>
-  );
-}
-
-
 function MoveTrainerBody({
   variation,
   line,
@@ -156,12 +131,16 @@ function MoveTrainerBody({
 }) {
   const trainer = useMoveTrainer(line, onComplete, { firstPass, depthMoves, theory });
   
-  const view = useLineView(line, {
-    fen: trainer.fen,
-    currentId: trainer.currentId,
-    ply: trainer.shownPly,
-    finished: trainer.phase === 'done',
-  });
+  const view = useLineView(
+    line,
+    {
+      fen: trainer.fen,
+      currentId: trainer.currentId,
+      ply: trainer.shownPly,
+      finished: trainer.phase === 'done',
+    },
+    { openLine: firstPass && showLine },
+  );
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   
@@ -198,11 +177,6 @@ function MoveTrainerBody({
   }, [autoAdvance, autoResult, doneAtFinish, lineLearned, onContinue, resetTrainer, seriesDone]);
   
   const video = videoSourceOf(variation);
-  
-  const lineTextNote = firstPass && showLine ? lineText(variation.pgn ?? '') : null;
-  
-  
-  const lineNote = useLineText(lineTextNote, firstPass);
 
   return (
     <BoardLayout
@@ -243,22 +217,10 @@ function MoveTrainerBody({
           ) : null}
 
           
-          {lineNote.text ? (
-            <p className="font-mono text-[13px] leading-relaxed break-words text-ink-2">
-              {lineNote.text}
-            </p>
-          ) : null}
-
-          
           <HistoryPanel
             list={{
               header: (
-                <div className="flex items-center justify-between gap-1">
-                  <LineModeToggle reading={view.reading} done={!running} onToggle={view.toggle} />
-                  {lineNote.available ? (
-                    <LineTextToggle shown={lineNote.shown} onToggle={lineNote.toggle} />
-                  ) : null}
-                </div>
+                <LineModeToggle reading={view.reading} done={!running} onToggle={view.toggle} />
               ),
               tokens: view.tokens,
               currentId: view.currentId,

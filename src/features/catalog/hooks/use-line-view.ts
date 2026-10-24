@@ -67,7 +67,12 @@ const NO_TOKENS: MoveListToken[] = [];
 const NO_ARROWS: BoardArrow[] = [];
 const NO_STYLES: Record<string, CSSProperties> = {};
 
-export function useLineView(line: CourseLine, training: LineTrainingView): LineView {
+export function useLineView(
+  line: CourseLine,
+  training: LineTrainingView,
+  
+  options: { openLine?: boolean } = {},
+): LineView {
   const finished = training.finished;
   
   const tokens = useMemo(
@@ -88,7 +93,11 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
   );
 
   
-  const [readPly, setReadPly] = useState<number | null>(null);
+  const [readPly, setReadPly] = useState<number | null>(() =>
+    
+    
+    options.openLine === true ? training.ply : null,
+  );
 
   
   
@@ -104,9 +113,15 @@ export function useLineView(line: CourseLine, training: LineTrainingView): LineV
 
   
   const [autoOpened, setAutoOpened] = useState(false);
+  
+  const keepInitialReading = useRef(options.openLine === true);
   useEffect(() => {
     if (!finished) {
       setAutoOpened(false);
+      if (keepInitialReading.current) {
+        keepInitialReading.current = false;
+        return;
+      }
       setReadPly(null);
       return;
     }
