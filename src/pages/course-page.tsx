@@ -216,14 +216,6 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
           error={settings.settingsError}
         />
       )}
-      
-      <Link
-        href={courseExplorerHref(courseId)}
-        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'justify-center')}
-      >
-        <ListTree aria-hidden="true" className="size-4" />
-        {STR.catalog.explorer.openLink}
-      </Link>
     </aside>
   );
 }
@@ -262,7 +254,16 @@ function CourseBody() {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <CourseChapters courseId={course.id} chapters={course.chapters} />
         
-        <CourseSettingsAside courseId={course.id} allowed />
+        <div data-course-side className="flex flex-col gap-3">
+          <CourseSettingsAside courseId={course.id} allowed />
+          <Link
+            href={courseExplorerHref(course.id)}
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'justify-center')}
+          >
+            <ListTree aria-hidden="true" className="size-4" />
+            {STR.catalog.explorer.openLink}
+          </Link>
+        </div>
       </div>
     </article>
   );

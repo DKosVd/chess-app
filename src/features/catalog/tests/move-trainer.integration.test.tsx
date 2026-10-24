@@ -171,10 +171,13 @@ function mockRepIgnored() {
 }
 
 
-function lineProgress(trainedCount: number): VariationProgress {
+function lineProgress(
+  trainedCount: number,
+  status: VariationProgress['status'] = 'LEARNING',
+): VariationProgress {
   return {
     variationId: FIXTURE.variation.id,
-    status: 'LEARNING',
+    status,
     trainedCount,
     independentSolves: trainedCount,
     failures: 0,
@@ -185,7 +188,7 @@ function lineProgress(trainedCount: number): VariationProgress {
 const LINE_TRAINED = 1;
 
 
-function mockLineProgress(trainedCount: number) {
+function mockLineProgress(trainedCount: number, status: VariationProgress['status'] = 'LEARNING') {
   server.use(
     http.get(`/api/v1/catalog/courses/${FIXTURE.page.id}/progress`, () =>
       HttpResponse.json({
@@ -194,8 +197,18 @@ function mockLineProgress(trainedCount: number) {
         total: FIXTURE.page.chapters.flatMap((chapter) => chapter.variations).length,
         due: 1,
         percent: 50,
-        variations: [lineProgress(trainedCount)],
+        variations: [lineProgress(trainedCount, status)],
       }),
+    ),
+  );
+}
+
+
+function mockRepGraduates() {
+  server.use(
+    http.post(
+      `/api/v1/catalog/courses/${FIXTURE.page.id}/variations/${FIXTURE.variation.id}/attempts`,
+      () => HttpResponse.json(lineProgress(2, 'SCHEDULED')),
     ),
   );
 }
@@ -309,7 +322,8 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     const index = FIXTURE.chapter.variations.findIndex((v) => v.id === FIXTURE.variation.id);
     const next = FIXTURE.chapter.variations[index + 1];
     expect(next).toBeDefined();
-    mockLineProgress(1);
+    mockLineProgress(1, 'SCHEDULED');
+    mockRepGraduates();
     mockQuizTiming('IMMEDIATE', true);
     await startTrainer();
 
@@ -317,7 +331,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     playUci(FIXTURE.keyMove.uci);
 
     
-    await waitFor(() => expect(window.location.search).toContain(`line=${next?.id}`));
+    expect(await screen.findByRole('heading', { name: next?.title })).toBeInTheDocument();
   });
 
   it('после прохода «Продолжить» ведёт на следующую линию главы', async () => {
@@ -325,7 +339,8 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     const index = FIXTURE.chapter.variations.findIndex((v) => v.id === FIXTURE.variation.id);
     const next = FIXTURE.chapter.variations[index + 1];
     expect(next).toBeDefined();
-    mockLineProgress(1);
+    mockLineProgress(2, 'SCHEDULED');
+    mockRepGraduates();
     const user = userEvent.setup();
     await startTrainer();
 
@@ -491,35 +506,6 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     expect(await screen.findByText(STR.courseReview.resultNotCounted)).toBeInTheDocument();
     expect(screen.queryByText(STR.courseReview.resultSent)).toBeNull();
-  });
-
-  it('«Повторить линию» начинает её заново: доска снова в тренировке', async () => {
-    
-    const bodies = watchAttempts();
-    await startTrainer();
-    const startSignature = boardSignature();
-    playUci(FIXTURE.keyMove.uci);
-    await screen.findByText(STR.trainer.doneTitle);
-
-    
-    fireEvent.click(screen.getByRole('button', { name: STR.trainer.repeat }));
-
-    
-    
-    
-    await expectEmptyMoveList();
-    expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
-    
-    expect(boardSignature()).toBe(startSignature);
-    
-    expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
-
-    
-    playUci(FIXTURE.keyMove.uci);
-    await screen.findByText(STR.trainer.doneTitle);
-
-    
-    await waitFor(() => expect(bodies).toEqual([{ correct: true }, { correct: true }]));
   });
 
   it('в панели линии видны проходы, а настроек курса в ней нет', async () => {

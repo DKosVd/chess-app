@@ -72,17 +72,22 @@ describe('Страница курса: главы карточками', () => {
     
     
     const aside = document.querySelector('[data-course-aside]');
+    
+    
+    const side = document.querySelector('[data-course-side]');
     const row = chapters.closest('section')?.parentElement;
     expect(aside).not.toBeNull();
+    expect(side).not.toBeNull();
+    expect(side).toContainElement(aside as HTMLElement);
     expect(row).not.toBeNull();
-    expect(row).toContainElement(aside as HTMLElement);
+    expect(row).toContainElement(side as HTMLElement);
     expect(row?.className).toContain('lg:grid-cols-[minmax(0,1fr)_20rem]');
 
     
     
     const sections = [...(row?.children ?? [])];
     expect(sections.indexOf(chapters.closest('section') as Element)).toBeLessThan(
-      sections.indexOf(aside as Element),
+      sections.indexOf(side as Element),
     );
   });
 
@@ -459,7 +464,7 @@ describe('Страница курса: карточка настроек', () =>
     }
   });
 
-  it('вход в книгу курса стоит внизу карточки, после настроек', async () => {
+  it('вход в книгу курса стоит под карточкой настроек, а не в ней', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
     await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
@@ -472,7 +477,8 @@ describe('Страница курса: карточка настроек', () =>
       name: STR.courseReview.settingsSection,
       level: 2,
     });
-    const link = within(card).getByRole('link', { name: STR.catalog.explorer.openLink });
+    const link = screen.getByRole('link', { name: STR.catalog.explorer.openLink });
+    expect(within(card).queryByRole('link', { name: STR.catalog.explorer.openLink })).toBeNull();
     expect(settings.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

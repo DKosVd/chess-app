@@ -210,3 +210,24 @@ describe('Каталог: премиум-курс по прямой ссылке
     ).toBeInTheDocument();
   });
 });
+
+
+describe('Каталог: карточка курса — ссылка целиком', () => {
+  it('клик по карточке ведёт на курс, отдельной кнопки «Открыть курс» нет', async () => {
+    
+    const course = publishedCourses[0];
+    if (!course) throw new Error('В сидах каталога нет курсов');
+
+    
+    await renderApp('/catalog');
+    const heading = await screen.findByRole('heading', { name: course.title });
+
+    
+    const card = screen.getByRole('link', { name: `${STR.catalog.card.open}: ${course.title}` });
+    expect(card).toHaveAttribute('href', courseHref(course.id));
+    expect(card).toContainElement(heading);
+
+    
+    expect(screen.queryByRole('button', { name: STR.catalog.card.open })).toBeNull();
+  });
+});

@@ -175,12 +175,14 @@
      Итог линии («Линия пройдена», «Продолжить») виден в обоих режимах; в
      чтении скрыты только действия решения (подсказка, вердикт об ошибке).
    В конце — «Линия пройдена» («Без ошибок» или «с ошибками», с числом ошибок).
-   **Главное действие после прохода — «Продолжить»** (синяя кнопка, правка
-   пользователя 2026-10-24: «Повторить линию замени на продолжить»): оно ведёт на
-   **следующую линию главы**, а повтор линии становится вторым, тихим путём.
-   Следующую линию считает страница главы (`useCourseChapter` → `nextLine`), а не
-   тренажёр: порядок линий знает глава. У последней линии главы «Продолжить» нет
-   — тогда остаётся повтор. Видео линии — первым блоком панели, над ходами: у линии курса
+   **Главное действие после прохода — одно «Продолжить»** (синяя кнопка, правка
+   пользователя 2026-10-24): пока проходы линии не кончились, оно начинает
+   **новый проход той же линии**; когда линия выучена (сервер говорит `solved`) —
+   ведёт на **следующую линию главы**. Правило — чистая функция
+   `utils/continue-target.ts` (`continueTarget` → `'repeat' | 'next'`, нет данных
+   — повтор). Следующую линию считает страница главы (`useCourseChapter` →
+   `nextLine`), а не тренажёр: порядок линий знает глава. У последней линии главы
+   «Продолжить» остаётся повтором — идти дальше некуда. Видео линии — первым блоком панели, над ходами: у линии курса
    доска есть, поэтому видео ведёт себя как на остальных поверхностях с доской
    (колонка шире, плеер на месте). У курса и главы **без линии** доски нет — там
    блок остаётся компактной строкой. Выход из линии —
@@ -506,9 +508,10 @@
    (`use-course-settings-help.ts`: поповер по клику + наведение там, где есть
    `hover: hover`; закрытие по уходу курсора отложено на 150 мс, чтобы можно было
    дочитать). Тексты — те же `settingsHint`/`timingHint`/`depthHint`.
-   **«Дерево вариантов» — внизу карточки** (правка того же дня): это уход на
-   другую поверхность, а не настройка, и первой строкой он читался как ещё одна
-   настройка.
+   **«Дерево вариантов» — под карточкой настроек** (правка пользователя
+   2026-10-24: «пусть дерево вариантов будет ниже настроек»): это уход на другую
+   поверхность, а не настройка, и внутри карточки он читался ещё одной строкой
+   формы.
    Правка уходит **полным телом**: `PUT` заменяет объект, и отправка одного поля
    сбросила бы остальные (сменить глубину и потерять серию — не то, что ждут),
    поэтому текущие значения сливаются с правкой в `useCourseSettings`, а мок так же
@@ -565,10 +568,13 @@
 - **`autoNextRepetition` — без нажатия «Продолжить».** После прогона линии
   следующая открывается сама: у главы — следующая линия (`useCourseChapter` →
   `nextLine`), у очереди повторения — следующий её элемент (`useCourseReviewScreen`
-  → `nextItem`). Настройка — тумблер в панели настроек курса.
+  → `nextItem`). Настройка — тумблер в панели настроек курса. Переход **ждёт
+  подтверждения сервера**: прогон уходит репом, и линия считается пройденной
+  только когда `series.done` вырос — иначе автопереход обгонял бы сохранение и
+  новый проход перебивал бы предыдущий.
 
 | Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3, `quizTiming` `IMMEDIATE|AFTER_LEARN`, `quizDepthMoves` `3..20|null`, `autoNextRepetition`), `CourseVariation.theoretical` (теория — нулевой прогон), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due`, `CourseChapterPage.learnedCount`, `CourseVariation.learned` |
-| Книга курса (вариации) | `GET /catalog/courses/{id}/explorer?fen=` → `CourseExplorerResponse` (`courseExplorerQueryOptions`); страница — `pages/course-explorer-page.tsx` + `features/catalog/hooks/use-course-explorer.ts` + `components/course-explorer-panel.tsx`; вход — «Дерево вариантов» в правой колонке страницы курса (`courseExplorerHref`) |
+| Книга курса (вариации) | `GET /catalog/courses/{id}/explorer?fen=` → `CourseExplorerResponse` (`courseExplorerQueryOptions`); страница — `pages/course-explorer-page.tsx` + `features/catalog/hooks/use-course-explorer.ts` + `components/course-explorer-panel.tsx`; вход — «Дерево вариантов» под карточкой настроек в правой колонке страницы курса (`courseExplorerHref`) |
 | Настройки повторения курса | Блок `course-review-settings.tsx` — в **боковой панели страницы курса** (`course-page.tsx`): четыре настройки (`requiredAttempts`, `quizTiming`, `quizDepthMoves`, тумблер `autoNextRepetition`) на весь курс; в линиях и очереди их нет |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/utils/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
@@ -589,6 +595,7 @@
 | Завершённый курс — галочка и слово «Изучено», незаконченный — «Пройдено» и шкала | integration + unit | `course-learned.integration.test.tsx`, `constants.test.ts` |
 | Граница завершения: 99 % не даёт галочки, 99,6 % не округляется до сотни | integration + unit | `course-learned.integration.test.tsx`, `constants.test.ts` |
 | Ссылка курса называет курс: одинаковые «Открыть курс» не различить | integration | `course-learned.integration.test.tsx` |
+| Карточка курса — сама ссылка на курс (заголовок внутри неё), отдельной кнопки «Открыть курс» нет | integration | `catalog-gates.integration.test.tsx` |
 | Платное в списке помечено плашкой LITE | integration | `course-learned.integration.test.tsx` |
 | Прямой заход в просмотр: идея/партия за лимитом → замок без доски, у LITE — просмотр | integration | `catalog-gates.integration.test.tsx` |
 | Чужой адрес просмотра — «материал не найден» с выходом к списку | integration | `catalog-gates.integration.test.tsx` |
@@ -603,13 +610,14 @@
 | Повторение курса: очередь (само-тесты вперёд созревших), настроек в ней нет, строка открывает тренажёр, верный реп выпускает линию, реп с ошибкой её оставляет | integration | `course-review.integration.test.tsx` |
 | Счётчик проходов виден в линии (`trainedCount` с сервера), а освоение — по `status`: после прохода линия уходит из само-тестов и блок говорит это словом с галочкой | integration | `course-review.integration.test.tsx` |
 | Проходы видны в панели линии на странице главы, а настроек курса в линии нет; проход линии закрывает норму | integration | `move-trainer.integration.test.tsx` |
+| «Продолжить»: пока норма проходов не закрыта — новый проход той же линии, у выученной линии — следующая | unit | `continue-target.test.ts` |
 | Повтор линии возвращает доску в тренировку и второй проход снова уходит на сервер | integration | `move-trainer.integration.test.tsx` |
 | Проход линии без ошибок уходит на сервер как `{correct: true}`; ответ без изменений читается как «не зачтён» | integration | `move-trainer.integration.test.tsx` |
 | Изменение прогресса после прохода (зачтён / no-op) — чистая логика | unit | `line-reps.test.ts` |
 | Проход линии на странице главы — реп: подходов в дереве становится больше | integration | `course-progress.integration.test.tsx` |
 | Настройка повторения — в боковой панели страницы курса: меняется, сохраняется и предлагает ровно диапазон 1..3 | integration | `course-progress.integration.test.tsx` |
 | Три настройки повторения в панели курса называются каждая своим именем (серия, момент, глубина) | integration | `course-chapters.integration.test.tsx` |
-| Подписей-абзацев под настройками нет, заголовки видны: расшифровка режимов — в подсказке «?» (наведение и нажатие), «Дерево вариантов» — внизу карточки | integration | `course-chapters.integration.test.tsx` |
+| Подписей-абзацев под настройками нет, заголовки видны: расшифровка режимов — в подсказке «?» (наведение и нажатие), «Дерево вариантов» — под карточкой настроек | integration | `course-chapters.integration.test.tsx` |
 | Глубина самотеста — выпадающий список «вся линия» + 3…20, выбранное число уходит на сервер | integration | `course-chapters.integration.test.tsx` |
 | `AFTER_LEARN`: на первом проходе линию целиком открывает глазик (по умолчанию скрыта); `IMMEDIATE`: ни PGN, ни подсказки, ни строки знакомства | integration | `move-trainer.integration.test.tsx` |
 | Правка одной настройки не стирает остальные: в теле `PUT` все три поля, «вся линия» — это `null` | integration | `course-chapters.integration.test.tsx` |

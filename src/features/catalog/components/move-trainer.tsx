@@ -1,5 +1,5 @@
 import { Check, Eye, EyeOff } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -15,6 +15,7 @@ import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
 import { lineText } from '@/features/catalog/utils/course-line';
+import { continueTarget } from '@/features/catalog/utils/continue-target';
 import { useCourseLine } from '@/features/catalog/hooks/use-course-line';
 import { useLineView } from '@/features/catalog/hooks/use-line-view';
 import { useLineText } from '@/features/catalog/hooks/use-line-text';
@@ -124,6 +125,7 @@ function MoveTrainerBody({
   onContinue,
   depthMoves = null,
   theory = false,
+  autoAdvance = false,
 }: {
   variation: CourseVariation;
   
@@ -149,6 +151,8 @@ function MoveTrainerBody({
   depthMoves?: number | null;
   
   theory?: boolean;
+  
+  autoAdvance?: boolean;
 }) {
   const trainer = useMoveTrainer(line, onComplete, { firstPass, depthMoves, theory });
   
@@ -165,6 +169,33 @@ function MoveTrainerBody({
 
   const running = trainer.phase === 'running';
   const result = trainer.result ?? NO_MISTAKES;
+  
+  const lineLearned = continueTarget(series) === 'next';
+  
+  const autoResult = trainer.result;
+  const resetTrainer = trainer.reset;
+  
+  const doneAtFinish = useRef<number | null>(null);
+  const seriesDone = series?.done ?? null;
+  useEffect(() => {
+    if (autoResult === null) {
+      doneAtFinish.current = null;
+      return;
+    }
+    if (doneAtFinish.current === null) doneAtFinish.current = seriesDone;
+  }, [autoResult, seriesDone]);
+
+  useEffect(() => {
+    if (!autoAdvance || autoResult === null) return;
+    const before = doneAtFinish.current;
+    
+    if (before !== null && seriesDone !== null && seriesDone <= before) return;
+    if (lineLearned) {
+      onContinue?.();
+      return;
+    }
+    resetTrainer();
+  }, [autoAdvance, autoResult, doneAtFinish, lineLearned, onContinue, resetTrainer, seriesDone]);
   
   const video = videoSourceOf(variation);
   
@@ -324,23 +355,15 @@ function MoveTrainerBody({
                     </p>
                   </div>
                   
-                  {trainer.hasKeys ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      {onContinue ? (
-                        <>
-                          <Button size="sm" type="button" onClick={onContinue}>
-                            {STR.trainer.continue}
-                          </Button>
-                          <Button variant="ghost" size="sm" type="button" onClick={trainer.reset}>
-                            {STR.trainer.repeat}
-                          </Button>
-                        </>
-                      ) : (
-                        <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
-                          {STR.trainer.repeat}
-                        </Button>
-                      )}
-                    </div>
+                  {trainer.hasKeys || onContinue ? (
+                    <Button
+                      size="sm"
+                      type="button"
+                      className="self-start"
+                      onClick={lineLearned ? (onContinue ?? trainer.reset) : trainer.reset}
+                    >
+                      {STR.trainer.continue}
+                    </Button>
                   ) : null}
                 </>
               )}
@@ -374,6 +397,7 @@ export function MoveTrainer({
   onContinue,
   depthMoves,
   theory,
+  autoAdvance,
 }: {
   variation: CourseVariation;
   
@@ -399,6 +423,8 @@ export function MoveTrainer({
   depthMoves?: number | null;
   
   theory?: boolean;
+  
+  autoAdvance?: boolean;
 }) {
   const line = useCourseLine(variation, courseColor);
 
@@ -417,6 +443,7 @@ export function MoveTrainer({
       onContinue={onContinue}
       depthMoves={depthMoves}
       theory={theory}
+      autoAdvance={autoAdvance}
     />
   ) : (
     

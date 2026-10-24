@@ -86,73 +86,79 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
   const learnedLines = learnedLinesOf({ ...course, progressPercent: percent });
 
   return (
-    <Card className="flex h-full flex-row overflow-hidden">
-      
-      <CoverImage owner={course} reserve className={CARD_COVER_BOX} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <CardHeader className="px-3 pt-3 pb-2">
+    
+    <Link
+      href={courseHref(course.id)}
+      aria-label={`${STR.catalog.card.open}: ${course.title}`}
+      className="group flex h-full rounded-lg"
+    >
+      <Card
+        className={cn(
+          'flex h-full w-full flex-row overflow-hidden',
           
-          <div className="flex items-center gap-2">
+          
+          'transition-colors group-hover:border-border-strong group-focus-visible:border-accent-edge group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
+        )}
+      >
+        
+        <CoverImage owner={course} reserve className={CARD_COVER_BOX} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <CardHeader className="px-3 pt-3 pb-2">
             
-            <Badge variant="accent" className="min-w-0 truncate" title={kindLabel}>
-              {kindLabel}
-            </Badge>
-            <span className="min-w-0 truncate text-[13px] text-ink-3" title={colorLabel}>
-              {colorLabel}
-            </span>
-            
-            {course.premium ? (
-              <Badge variant="premium" size="sm" className="shrink-0">
-                {STR.catalog.card.premium}
+            <div className="flex items-center gap-2">
+              
+              <Badge variant="accent" className="min-w-0 truncate" title={kindLabel}>
+                {kindLabel}
               </Badge>
-            ) : null}
-          </div>
-          
-          <CardTitle as="h3" className={cn('mt-1.5', COURSE_CARD_TITLE_BOX)}>
-            {course.title}
-          </CardTitle>
-          <CardDescription className={COURSE_CARD_TEXT_BOX}>{course.description}</CardDescription>
-        </CardHeader>
-        <CardContent className="mt-auto flex flex-col gap-2 px-3 py-2.5">
-          <p className="text-[13px] text-ink-3">
-            {course.authorName} · {course.estimatedMinutes} {STR.catalog.card.minutes} ·{' '}
-            {course.variationCount}{' '}
-            {pluralForm(course.variationCount, STR.catalog.card.variationsForms)}
-          </p>
+              <span className="min-w-0 truncate text-[13px] text-ink-3" title={colorLabel}>
+                {colorLabel}
+              </span>
+              
+              {course.premium ? (
+                <Badge variant="premium" size="sm" className="shrink-0">
+                  {STR.catalog.card.premium}
+                </Badge>
+              ) : null}
+            </div>
+            
+            <CardTitle as="h3" className={cn('mt-1.5', COURSE_CARD_TITLE_BOX)}>
+              {course.title}
+            </CardTitle>
+            <CardDescription className={COURSE_CARD_TEXT_BOX}>{course.description}</CardDescription>
+          </CardHeader>
+          <CardContent className="mt-auto flex flex-col gap-2 px-3 py-2.5">
+            <p className="text-[13px] text-ink-3">
+              {course.authorName} · {course.estimatedMinutes} {STR.catalog.card.minutes} ·{' '}
+              {course.variationCount}{' '}
+              {pluralForm(course.variationCount, STR.catalog.card.variationsForms)}
+            </p>
 
-          
-          <div className="flex flex-col gap-1.5">
-            <span className="flex items-center justify-between gap-2 text-[13px] text-ink-2">
-              <span className="flex items-center gap-1.5">
-                {learned ? (
-                  <>
-                    <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
-                    <span className="text-good-text">{STR.catalog.card.learned}</span>
-                  </>
-                ) : (
-                  STR.catalog.card.trained
+            
+            <div className="flex flex-col gap-1.5">
+              <span className="flex items-center justify-between gap-2 text-[13px] text-ink-2">
+                <span className="flex items-center gap-1.5">
+                  {learned ? (
+                    <>
+                      <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
+                      <span className="text-good-text">{STR.catalog.card.learned}</span>
+                    </>
+                  ) : (
+                    STR.catalog.card.trained
+                  )}
+                </span>
+                {learnedLines == null || learnedLines === 0 ? null : (
+                  <span className="figure shrink-0 text-ink-3">
+                    <span className="sr-only">{STR.catalog.card.learnedLines}: </span>
+                    {learnedLines} / {course.variationCount}
+                  </span>
                 )}
               </span>
-              {learnedLines == null || learnedLines === 0 ? null : (
-                <span className="figure shrink-0 text-ink-3">
-                  <span className="sr-only">{STR.catalog.card.learnedLines}: </span>
-                  {learnedLines} / {course.variationCount}
-                </span>
-              )}
-            </span>
-            {learned ? null : <Meter percent={percent} label={STR.catalog.card.progressAria} />}
-          </div>
-
-          <Link
-            href={courseHref(course.id)}
-            aria-label={`${STR.catalog.card.open}: ${course.title}`}
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
-          >
-            {STR.catalog.card.open}
-          </Link>
-        </CardContent>
-      </div>
-    </Card>
+              {learned ? null : <Meter percent={percent} label={STR.catalog.card.progressAria} />}
+            </div>
+          </CardContent>
+        </div>
+      </Card>
+    </Link>
   );
 });
 
