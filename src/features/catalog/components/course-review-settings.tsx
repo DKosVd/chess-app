@@ -8,6 +8,7 @@ import {
 } from '@/api/catalog';
 import type { ReactNode } from 'react';
 import { Segmented } from '@/components/ui/segmented';
+import { Switch } from '@/components/ui/switch';
 import { Select } from '@/components/ui/select';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
@@ -31,6 +32,7 @@ export function CourseReviewSettings({
   requiredAttempts,
   quizTiming,
   quizDepthMoves,
+  autoNextRepetition,
   onSave,
   saved,
   error,
@@ -41,6 +43,8 @@ export function CourseReviewSettings({
   quizTiming: CourseQuizTiming | null;
   
   quizDepthMoves: number | null;
+  
+  autoNextRepetition: boolean;
   
   onSave: (patch: Partial<UserCourseSettings>) => void;
   
@@ -100,6 +104,21 @@ export function CourseReviewSettings({
           label: depthLabel(choice),
         }))}
       />
+
+      
+      <div className="flex flex-col gap-1.5">
+        <SettingCaption>{STR.courseReview.autoNextTitle}</SettingCaption>
+        <label className="flex items-center gap-2">
+          <Switch
+            checked={autoNextRepetition}
+            onCheckedChange={(checked) => onSave({ autoNextRepetition: checked })}
+            aria-label={STR.courseReview.autoNextTitle}
+          />
+          <span className="text-[13px] text-ink-2">
+            {autoNextRepetition ? STR.courseReview.settingsOn : STR.courseReview.settingsOff}
+          </span>
+        </label>
+      </div>
 
       {error ? (
         <p role="alert" className="text-[13px] text-miss-text">

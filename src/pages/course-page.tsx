@@ -210,6 +210,7 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
           requiredAttempts={settings.requiredAttempts}
           quizTiming={settings.quizTiming}
           quizDepthMoves={settings.quizDepthMoves}
+          autoNextRepetition={settings.autoNextRepetition}
           onSave={settings.saveSettings}
           saved={settings.settingsSaved}
           error={settings.settingsError}

@@ -207,10 +207,15 @@ async function startTrainer() {
 }
 
 
-function mockQuizTiming(timing: 'IMMEDIATE' | 'AFTER_LEARN') {
+function mockQuizTiming(timing: 'IMMEDIATE' | 'AFTER_LEARN', autoNextRepetition = false) {
   server.use(
     http.get(`/api/v1/catalog/courses/${FIXTURE.page.id}/settings`, () =>
-      HttpResponse.json({ requiredAttempts: 2, quizTiming: timing, quizDepthMoves: null }),
+      HttpResponse.json({
+        requiredAttempts: 2,
+        quizTiming: timing,
+        quizDepthMoves: null,
+        autoNextRepetition,
+      }),
     ),
   );
 }
@@ -299,6 +304,22 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByText(STR.trainer.donePerfect)).toBeNull();
   });
 
+  it('с автопереходом следующая линия открывается сама, без «Продолжить»', async () => {
+    
+    const index = FIXTURE.chapter.variations.findIndex((v) => v.id === FIXTURE.variation.id);
+    const next = FIXTURE.chapter.variations[index + 1];
+    expect(next).toBeDefined();
+    mockLineProgress(1);
+    mockQuizTiming('IMMEDIATE', true);
+    await startTrainer();
+
+    
+    playUci(FIXTURE.keyMove.uci);
+
+    
+    await waitFor(() => expect(window.location.search).toContain(`line=${next?.id}`));
+  });
+
   it('после прохода «Продолжить» ведёт на следующую линию главы', async () => {
     
     const index = FIXTURE.chapter.variations.findIndex((v) => v.id === FIXTURE.variation.id);
@@ -381,6 +402,29 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     expect(await screen.findByText(STR.trainer.lineTitle)).toBeInTheDocument();
     expect(screen.getByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeInTheDocument();
+  });
+
+  it('теоретическую линию не спрашивают: открывается чтение и пояснение', async () => {
+    
+    const theory = COURSE_PAGES.flatMap((page) =>
+      page.chapters.flatMap((chapter) =>
+        chapter.variations
+          .filter((variation) => variation.theoretical)
+          .map((variation) => ({ page, chapter, variation })),
+      ),
+    )[0];
+    expect(theory).toBeDefined();
+
+    
+    await renderApp(courseLineHref(theory!.page.id, theory!.chapter.id, theory!.variation.id));
+
+    
+    
+    expect(await screen.findByText(STR.trainer.theoryNote)).toBeInTheDocument();
+    expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
+    
+    expect(screen.getByText(/прикован к ферзю/u)).toBeInTheDocument();
   });
 
   it('«сразу»: на первом проходе ходов не показываем и подсказки нет', async () => {

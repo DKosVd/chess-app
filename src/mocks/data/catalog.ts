@@ -14,6 +14,8 @@ function courseVariation(
   text: string,
   fen?: string,
   video: MediaRef | null = null,
+  
+  theoretical = false,
 ): CourseVariation {
   return {
     id,
@@ -23,6 +25,7 @@ function courseVariation(
     sideToMove: null,
     text,
     video,
+    theoretical,
   };
 }
 
@@ -102,6 +105,9 @@ const COURSE_1111: CoursePage = {
           '[FEN "r2qk3/5p2/5n2/8/8/8/8/2B1K3 w - - 0 1"]\n\n1. Bg5 {Конь f6 прикован к ферзю — чёрным непросто защитить узел.}',
           'Слон выходит на g5 и связывает коня f6 с ферзём d8.',
           'r2qk3/5p2/5n2/8/8/8/8/2B1K3 w - - 0 1',
+          
+          null,
+          true,
         ),
       ],
     },

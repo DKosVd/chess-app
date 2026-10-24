@@ -27,6 +27,8 @@ tags:
   - name: Progress
   - name: Drills
   - name: Puzzles
+  - name: Analysis
+  - name: Bands
 paths:
   /auth/register:
     post:
@@ -352,8 +354,10 @@ paths:
           schema: { type: string, format: date }
         - name: sort
           in: query
-          description: "Default CREATED_AT."
-          schema: { type: string, enum: [CREATED_AT, UPDATED_AT, EDITORIAL_RATING, CALIBRATED_RATING, RATED_GAMES, TOPIC, QUESTION_TITLE, STATUS, SCHEDULED_AT] }
+          description: >-
+            Default CREATED_AT. EFFECTIVE_RATING is the actual rating shown in the admin list:
+            calibratedRating when the position has been rated, otherwise editorialRating.
+          schema: { type: string, enum: [CREATED_AT, UPDATED_AT, EDITORIAL_RATING, CALIBRATED_RATING, EFFECTIVE_RATING, RATED_GAMES, TOPIC, QUESTION_TITLE, STATUS, SCHEDULED_AT] }
         - name: ascending
           in: query
           schema: { type: boolean, default: false }
@@ -564,6 +568,10 @@ paths:
     post:
       tags: [Media]
       summary: Upload a video or image through the API (S3 key = UUID)
+      description: |
+        Photos (jpeg/png/webp) are re-encoded server-side as WebP: the longest side is capped at
+        1920 px and EXIF orientation is applied, so a 2 MB camera photo is stored as a few hundred KB.
+        GIFs are stored untouched to keep their animation. Videos are stored as-is.
       operationId: uploadMedia
       security: [{ cookieAuth: [] }]
       requestBody:
@@ -588,7 +596,7 @@ paths:
                 video:
                   value: {"id":"11111111-1111-4111-8111-111111111111","kind":"video","title":"Разбор вилки","url":"/api/v1/media/11111111-1111-4111-8111-111111111111","originalFilename":"intro.mp4","contentType":"video/mp4","sizeBytes":420000,"durationSeconds":420}
                 image:
-                  value: {"id":"22222222-2222-4222-8222-222222222222","kind":"image","title":"cover","url":"/api/v1/media/22222222-2222-4222-8222-222222222222","originalFilename":"cover.jpg","contentType":"image/jpeg","sizeBytes":12000}
+                  value: {"id":"22222222-2222-4222-8222-222222222222","kind":"image","title":"cover","url":"/api/v1/media/22222222-2222-4222-8222-222222222222","originalFilename":"cover.jpg","contentType":"image/webp","sizeBytes":180000}
   /admin/media/batch-delete:
     post:
       tags: [Media]
@@ -736,9 +744,11 @@ paths:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '200':
-          description: File bytes
+          description: File bytes (image/jpeg only for legacy images uploaded before WebP conversion)
           content:
             video/mp4: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+            image/gif: { schema: { type: string, format: binary } }
             image/jpeg: { schema: { type: string, format: binary } }
   /media/{id}/meta:
     get:
@@ -1948,24 +1958,20 @@ paths:
           in: query
           required: false
           description: >-
-            The only opening filter: a family from GET /openings/families — exact
-            (case-insensitive) name, e.g. "Sicilian Defense". Matches every ECO code the family
-            covers, so its whole range (B20-B99) is one value instead of 80 separate codes.
-            Unknown name → 400.
-          schema: { type: string }
-        - name: opening
-          in: query
-          required: false
-          description: >-
-            Exact (case-insensitive) match on the opening name — pick one from GET /openings,
-            same search-then-exact-pick shape as player.
+            The opening filter: a family from GET /openings — exact (case-insensitive) name.
+            Matching is by the card's opening name, never by ECO. Non-A00 families are curated
+            ECO groups (e.g. "Sicilian Defense: Najdorf Variation" = B90-B99) and match cards
+            whose opening name is one of the family's variants. A00 families keep the old split
+            by the name before the colon and match that name across every code it spans (e.g.
+            "Van Geet Opening" = A00 + B00-B01 + C31). Unknown name → 400. This is the only
+            opening filter; there is no opening= parameter.
           schema: { type: string }
         - name: player
           in: query
           required: false
           description: >-
             Exact (case-insensitive) match on white OR black — pick a name from
-            GET /drills/players?q=, same search-then-exact-pick shape as opening/GET /openings.
+            GET /drills/players?q=, same search-then-exact-pick shape as family/GET /openings.
           schema: { type: string }
         - name: color
           in: query
@@ -2611,10 +2617,14 @@ paths:
       tags: [Openings]
       operationId: listOpenings
       description: >
-        Openings merged by family (the part of the name before the first colon). Contiguous ECO
-        ranges collapse into one short code — Sicilian Defense is B20-B99, Slav Defense
-        D10-D19 — so a picker shows ~149 entries instead of 3300+ variants. Feed the family
-        name into GET /drills/{kind}/next?family=.
+        Openings grouped into families. A00 is a miscellaneous bucket of unrelated openings and
+        keeps the old split by the name before the colon (21 families, cross-code variants
+        included: Van Geet Opening = A00, B00-B01, C31). Every other entry goes to the curated
+        ECO table (Sicilian split by variation, Ruy Lopez by system, Italian Game C50+C53-C54
+        with Evans Gambit C51-C52 separate, ...), for 123 families instead of 3300+ variants.
+        Contiguous ECO ranges collapse into one short code (B90-B99); non-contiguous ones are
+        comma-joined (A00, B00-B01, C31). Feed the family name into
+        GET /drills/{kind}/next?family=.
       security: [{ cookieAuth: [] }]
       responses:
         '200':
@@ -2654,6 +2664,149 @@ paths:
             filled. Extra / grind tasks are not dealt.
         '404':
           description: Theme missing/inactive, or no unseen published tasks left in quota.
+  /analysis/games:
+    post:
+      tags: [Analysis]
+      summary: Store a client-analyzed game for the current user
+      description: >
+        The frontend sends the game PGN with its own analysis comments/evals and a separate
+        textual analysis result. The backend validates the PGN and stores both as-is. History is capped
+        automatically: the newest 10 games for a free user, the newest 100 with an active
+        subscription; older rows are evicted, there is no manual delete.
+      operationId: saveGameAnalysis
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GameAnalysisRequest' }
+      responses:
+        '200':
+          description: Stored analysis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameAnalysisResponse' }
+        '400':
+          description: Empty, oversized or invalid PGN
+    get:
+      tags: [Analysis]
+      summary: Most recent saved analyses of the current user
+      description: >
+        Newest first. History is capped at 10 games for a free user and 100 with an active
+        subscription; older games are deleted automatically.
+      operationId: listGameAnalyses
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: pgn
+          in: query
+          required: false
+          description: >
+            Exact PGN search: pass the full PGN (URL-encoded) and get the saved copies of that
+            game. Outer whitespace is ignored; a keyword is not a PGN and matches nothing.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Recent analyses without the full PGN
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/GameAnalysisSummary' }
+  /analysis/games/{id}:
+    get:
+      tags: [Analysis]
+      summary: One saved analysis of the current user
+      operationId: getGameAnalysis
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Stored analysis with the full PGN
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameAnalysisResponse' }
+        '404':
+          description: Not found or belongs to another user
+
+  /admin/bands/coverage:
+    get:
+      tags: [Bands]
+      summary: Content coverage per rating band
+      description: >
+        For every rating band: total PUBLISHED tasks whose editorial rating maps to the band
+        (below the first band clamps to the first, above the last clamps to the last — the same
+        rule daily-plan task picking uses), how many of them were never solved by any non-staff
+        user, and the band's top solver. `needsMoreTasks` is true when the top solver has at
+        most `minRemaining` unsolved tasks left. Staff accounts (`admin_roles` non-empty) are
+        excluded from solver statistics.
+      operationId: getBandCoverage
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: minRemaining
+          in: query
+          required: false
+          description: Mark a band as needing more tasks when its top solver has this many or fewer unsolved tasks.
+          schema: { type: integer, default: 20, minimum: 0 }
+        - name: themeId
+          in: query
+          required: false
+          description: Narrow all task counts to one theme.
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Coverage for every rating band, easiest first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BandCoverageResponse' }
+  /admin/bands/{code}/users:
+    get:
+      tags: [Bands]
+      summary: Users of a band with their solve progress in that band
+      operationId: listBandUsers
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: code, in: path, required: true, description: "Band code (A, B, C, D).", schema: { type: string } }
+        - { name: themeId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Band users, most solved first
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BandUsersResponse' }
+        '404': { description: Unknown band }
+  /admin/bands/{code}/users/{userId}/positions:
+    get:
+      tags: [Bands]
+      summary: A band user's per-position progress
+      description: >
+        Every PUBLISHED position of the band with this user's status: SOLVED,
+        ATTEMPTED_NOT_SOLVED or NOT_ATTEMPTED. `UNSOLVED` as a filter means both unsolved
+        statuses. Staff accounts are not exposed.
+      operationId: listBandUserPositions
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [SOLVED, ATTEMPTED_NOT_SOLVED, NOT_ATTEMPTED, UNSOLVED] }
+        - { name: themeId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Band totals plus the filtered position page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BandUserPositionsResponse' }
+        '404': { description: Unknown band or user not in that band }
 
 components:
   securitySchemes:
@@ -3120,9 +3273,9 @@ components:
         title: { type: string }
         url: { type: string, description: Presigned S3 GET; frontend fetches this itself }
         expiresAtEpochSeconds: { type: integer, format: int64, nullable: true }
-        originalFilename: { type: string, nullable: true }
-        contentType: { type: string, nullable: true }
-        sizeBytes: { type: integer, format: int64, nullable: true }
+        originalFilename: { type: string, nullable: true, description: Name of the uploaded file; stored images are WebP regardless of this extension }
+        contentType: { type: string, nullable: true, description: "image/webp for uploaded photos, image/gif for GIFs stored as-is" }
+        sizeBytes: { type: integer, format: int64, nullable: true, description: Size of the stored object (after WebP compression for photos) }
         durationSeconds: { type: integer, nullable: true }
         createdAt: { type: string, format: date-time, nullable: true }
         createdBy: { type: string, format: uuid, nullable: true }
@@ -3292,6 +3445,7 @@ components:
         text: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
         video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
+        theoretical: { type: boolean, description: "Marks a reference line shown as theory rather than drilled as a normal task." }
         order: { type: integer, description: "Display order within its chapter. Auto-incremented on insert; swap two lines to reorder." }
         learned: { type: boolean, nullable: true, description: "Past the K self-tests (in review or mastered) for the current viewer. null when there is no viewer (e.g. admin editing)." }
     CourseChapter:
@@ -3418,6 +3572,7 @@ components:
         pgn: { type: string }
         text: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true, description: "null clears the video" }
+        theoretical: { type: boolean, description: "Marks a reference line shown as theory rather than drilled as a normal task." }
     SwapCourseLinesRequest:
       type: object
       required: [withLineId]
@@ -3469,6 +3624,9 @@ components:
           minimum: 3
           maximum: 20
           description: How many moves deep the quiz tests. null = the full line, regardless of its length.
+        autoNextRepetition:
+          type: boolean
+          description: After a repetition, go straight to the next one instead of waiting for the Next button. Default false.
     CourseReviewItem:
       type: object
       required: [variation, progress]
@@ -3684,6 +3842,105 @@ components:
         name: { type: string }
         userId: { type: string, format: uuid, nullable: true }
         occurredAt: { type: string, format: date-time }
+    BandCoverageResponse:
+      type: object
+      required: [bands]
+      properties:
+        bands:
+          type: array
+          items: { $ref: '#/components/schemas/BandCoverage' }
+    BandCoverage:
+      type: object
+      required: [code, name, minRating, maxRating, totalTasks, neverSolved, needsMoreTasks]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        minRating: { type: integer }
+        maxRating: { type: integer }
+        totalTasks: { type: integer }
+        neverSolved: { type: integer }
+        topSolver:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/BandTopSolver'
+        needsMoreTasks: { type: boolean }
+    BandTopSolver:
+      type: object
+      required: [userId, displayName, solved, remaining, percent]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string }
+        solved: { type: integer }
+        remaining: { type: integer }
+        percent: { type: integer, minimum: 0, maximum: 100 }
+    BandSummary:
+      type: object
+      required: [code, name, minRating, maxRating, totalTasks]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        minRating: { type: integer }
+        maxRating: { type: integer }
+        totalTasks: { type: integer }
+    BandUsersResponse:
+      type: object
+      required: [band, items, page, pageSize, total]
+      properties:
+        band: { $ref: '#/components/schemas/BandSummary' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/BandUserProgress' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+    BandUserProgress:
+      type: object
+      required: [userId, displayName, solved, remaining, percent]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string }
+        solved: { type: integer }
+        remaining: { type: integer }
+        percent: { type: integer, minimum: 0, maximum: 100 }
+        lastSolvedAt: { type: string, format: date-time, nullable: true }
+    BandUserRef:
+      type: object
+      required: [userId, displayName]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string }
+    BandPositionProgress:
+      type: object
+      required: [positionId, questionTitle, editorialRating, status, attempts]
+      properties:
+        positionId: { type: string, format: uuid }
+        questionTitle: { type: string }
+        topic: { type: string, nullable: true }
+        editorialRating: { type: integer }
+        status: { type: string, enum: [SOLVED, ATTEMPTED_NOT_SOLVED, NOT_ATTEMPTED] }
+        solvedAt: { type: string, format: date-time, nullable: true }
+        firstSeen: { type: string, format: date-time, nullable: true }
+        attempts: { type: integer }
+        failures: { type: integer, nullable: true }
+        hintsUsed: { type: integer, nullable: true }
+    BandUserPositionsResponse:
+      type: object
+      required: [band, user, totalTasks, solved, attemptedNotSolved, notAttempted, remaining, percent, items, page, pageSize, total]
+      properties:
+        band: { $ref: '#/components/schemas/BandSummary' }
+        user: { $ref: '#/components/schemas/BandUserRef' }
+        totalTasks: { type: integer }
+        solved: { type: integer }
+        attemptedNotSolved: { type: integer }
+        notAttempted: { type: integer }
+        remaining: { type: integer }
+        percent: { type: integer, minimum: 0, maximum: 100 }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/BandPositionProgress' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
     ThemeResponse:
       type: object
       required: [id, code, name]
@@ -3705,16 +3962,16 @@ components:
       type: object
       required: [name, code, variants, items]
       properties:
-        name: { type: string, description: "Family name — the part before the first colon, e.g. Sicilian Defense" }
+        name: { type: string, description: "Family name: the A00 prefix, or the curated ECO group name, e.g. Sicilian Defense: Najdorf Variation" }
         code:
           type: string
           description: >
-            Merged ECO code: one contiguous range (B20-B99, D10-D19), or comma-joined ranges
-            when the family's codes are not contiguous (English Opening A10-A39, C20).
+            Merged ECO codes: one contiguous range (B90-B99), or comma-joined runs when the
+            family's codes are not contiguous (A00, B00-B01, C31; Italian Game C50, C53-C54).
         variants: { type: integer, description: Number of dictionary entries in this family }
         items:
           type: array
-          description: Every named variation under this family, in dictionary order.
+          description: Every named variation in this family, in dictionary order. The family name feeds the drill family= filter; these names are what it matches.
           items: { $ref: '#/components/schemas/OpeningVariantResponse' }
     OpeningVariantResponse:
       type: object
@@ -4254,3 +4511,35 @@ components:
         playerGoodMoves: { type: integer, nullable: true }
         sameMoves: { type: integer, nullable: true }
         movesPlayed: { type: integer, nullable: true }
+    GameAnalysisRequest:
+      type: object
+      required: [pgn, analysis]
+      properties:
+        pgn:
+          type: string
+          maxLength: 2000000
+          description: >
+            Full game PGN, including the client-side analysis comments/evals. Validated
+            with chesslib; the text is stored unchanged.
+        analysis:
+          type: string
+          maxLength: 1000000
+          description: >
+            Textual analysis result produced by the frontend. Stored next to the PGN and
+            returned by GET /analysis/games/{id}.
+    GameAnalysisSummary:
+      type: object
+      required: [id, plies, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        plies: { type: integer, minimum: 0, description: Half-moves in the stored game }
+        createdAt: { type: string, format: date-time }
+    GameAnalysisResponse:
+      type: object
+      required: [id, pgn, analysis, plies, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        pgn: { type: string, description: The annotated PGN exactly as submitted }
+        analysis: { type: string, description: Textual analysis result produced by the frontend }
+        plies: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }

@@ -204,6 +204,24 @@ function Badge({ badge }: { badge: BossLook['badge'] }) {
 
 
 export function BossPortrait({ boss, className }: { boss: BossProfile; className?: string }) {
+  
+  if (boss.coverUrl) {
+    return (
+      <img
+        src={boss.coverUrl}
+        alt=""
+        
+        
+        crossOrigin="anonymous"
+        loading="lazy"
+        decoding="async"
+        data-portrait={boss.id}
+        data-portrait-kind="image"
+        className={cn('size-20 shrink-0 rounded-full object-cover', className)}
+      />
+    );
+  }
+
   const { Shape, scale } = BODY[boss.look.piece];
   return (
     <svg

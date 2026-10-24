@@ -93,8 +93,9 @@ describe('Контракт: поля, которые читает клиент',
     const section = spec.slice(start, spec.indexOf('/drills/players:', start));
 
     
+    
     expect(section).toMatch(/name: family/);
-    expect(section).toMatch(/name: opening/);
+    expect(section).not.toMatch(/name: opening\b/);
     expect(section).not.toMatch(/name: eco\b/);
     expect(section).not.toMatch(/name: opponent\b/);
   });

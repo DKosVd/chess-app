@@ -149,7 +149,14 @@ function CourseReviewBody() {
         exitLabel={STR.courseReview.backToQueue}
         onRefresh={() => void view.refetch()}
         
-        onComplete={(result) => view.recordRep(result.perfect)}
+        onComplete={(result) => {
+          view.recordRep(result.perfect);
+          
+          
+          if (view.autoNextRepetition && view.nextItem) {
+            view.openLine(view.nextItem.variation.id);
+          }
+        }}
         onExit={view.closeLine}
         
         series={view.series}

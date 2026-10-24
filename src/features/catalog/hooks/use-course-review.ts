@@ -34,6 +34,15 @@ export function useCourseReviewScreen(courseId: string | undefined) {
   }, [fromQueue]);
 
   
+  const nextItem = ((): CourseReviewItem | null => {
+    const index = selected
+      ? items.findIndex((item) => item.variation.id === selected.variation.id)
+      : -1;
+    if (items.length === 0) return null;
+    return index >= 0 ? (items[index + 1] ?? null) : (items[0] ?? null);
+  })();
+
+  
   const settings = useCourseSettings(courseId, allowed);
   const reps = useLineReps({
     courseId,
@@ -63,6 +72,10 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     firstPass: reps.firstPass,
     
     depthMoves: settings.quizDepthMoves,
+    
+    autoNextRepetition: settings.autoNextRepetition,
+    
+    nextItem,
     openLine: (variationId: string) => navigate(courseReviewHref(courseId as string, variationId)),
     closeLine: () => navigate(courseReviewHref(courseId as string)),
 

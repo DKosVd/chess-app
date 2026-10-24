@@ -123,6 +123,7 @@ function MoveTrainerBody({
   showLine = false,
   onContinue,
   depthMoves = null,
+  theory = false,
 }: {
   variation: CourseVariation;
   
@@ -146,8 +147,10 @@ function MoveTrainerBody({
   onContinue?: (() => void) | undefined;
   
   depthMoves?: number | null;
+  
+  theory?: boolean;
 }) {
-  const trainer = useMoveTrainer(line, onComplete, { firstPass, depthMoves });
+  const trainer = useMoveTrainer(line, onComplete, { firstPass, depthMoves, theory });
   
   const view = useLineView(line, {
     fen: trainer.fen,
@@ -267,7 +270,7 @@ function MoveTrainerBody({
           ) : null}
 
           
-          {series ? (
+          {series && !theory ? (
             <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2 px-3 py-2">
               <p className="text-sm font-medium text-ink">{STR.trainer.seriesTitle}</p>
               {series.solved ? (
@@ -293,38 +296,54 @@ function MoveTrainerBody({
           
           {running ? null : (
             <>
-              <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
-                <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>
-                <p className="text-sm">
-                  {result.perfect ? (
-                    <span className="text-good-text">{STR.trainer.donePerfect}</span>
-                  ) : (
-                    <span className="text-ink">
-                      {STR.trainer.doneMistakes}
-                      {result.mistakes > 0 ? `: ${result.mistakes}` : ''}
-                    </span>
-                  )}
-                </p>
-              </div>
-              
-              {trainer.hasKeys ? (
-                <div className="flex flex-wrap items-center gap-2">
+              {theory ? (
+                
+                <>
+                  <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-ink-2">
+                    {STR.trainer.theoryNote}
+                  </p>
                   {onContinue ? (
-                    <>
-                      <Button size="sm" type="button" onClick={onContinue}>
-                        {STR.trainer.continue}
-                      </Button>
-                      <Button variant="ghost" size="sm" type="button" onClick={trainer.reset}>
-                        {STR.trainer.repeat}
-                      </Button>
-                    </>
-                  ) : (
-                    <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
-                      {STR.trainer.repeat}
+                    <Button size="sm" type="button" className="self-start" onClick={onContinue}>
+                      {STR.trainer.continue}
                     </Button>
-                  )}
-                </div>
-              ) : null}
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
+                    <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>
+                    <p className="text-sm">
+                      {result.perfect ? (
+                        <span className="text-good-text">{STR.trainer.donePerfect}</span>
+                      ) : (
+                        <span className="text-ink">
+                          {STR.trainer.doneMistakes}
+                          {result.mistakes > 0 ? `: ${result.mistakes}` : ''}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  
+                  {trainer.hasKeys ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {onContinue ? (
+                        <>
+                          <Button size="sm" type="button" onClick={onContinue}>
+                            {STR.trainer.continue}
+                          </Button>
+                          <Button variant="ghost" size="sm" type="button" onClick={trainer.reset}>
+                            {STR.trainer.repeat}
+                          </Button>
+                        </>
+                      ) : (
+                        <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
+                          {STR.trainer.repeat}
+                        </Button>
+                      )}
+                    </div>
+                  ) : null}
+                </>
+              )}
             </>
           )}
 
@@ -354,6 +373,7 @@ export function MoveTrainer({
   showLine,
   onContinue,
   depthMoves,
+  theory,
 }: {
   variation: CourseVariation;
   
@@ -377,6 +397,8 @@ export function MoveTrainer({
   showLine?: boolean;
   
   depthMoves?: number | null;
+  
+  theory?: boolean;
 }) {
   const line = useCourseLine(variation, courseColor);
 
@@ -394,6 +416,7 @@ export function MoveTrainer({
       showLine={showLine}
       onContinue={onContinue}
       depthMoves={depthMoves}
+      theory={theory}
     />
   ) : (
     

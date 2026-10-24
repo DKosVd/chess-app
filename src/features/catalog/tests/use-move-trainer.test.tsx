@@ -291,3 +291,29 @@ describe('Тренажёр: глубина самотеста', () => {
     expect(result.current.phase).toBe('running');
   });
 });
+
+describe('Тренажёр: теоретическая линия', () => {
+  it('прогона нет: линия сразу «пройдена», реп не уходит', () => {
+    
+    const line = lineOf('1. e4 e5 2. Nf3', 'WHITE');
+    const onComplete = vi.fn();
+
+    
+    const { result } = renderHook(() => useMoveTrainer(line, onComplete, { theory: true }));
+
+    
+    expect(result.current.phase).toBe('done');
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it('без флага та же линия спрашивает ключевой ход', () => {
+    
+    const line = lineOf('1. e4 e5 2. Nf3', 'WHITE');
+
+    
+    const { result } = renderHook(() => useMoveTrainer(line, () => undefined));
+
+    
+    expect(result.current.phase).toBe('running');
+  });
+});

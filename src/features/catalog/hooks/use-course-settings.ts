@@ -32,6 +32,8 @@ export function useCourseSettings(courseId: string | undefined, allowed: boolean
     quizTiming: query.data?.quizTiming ?? null,
     
     quizDepthMoves: query.data?.quizDepthMoves ?? null,
+    
+    autoNextRepetition: query.data?.autoNextRepetition ?? false,
     saveSettings: save.mutate,
     settingsSaved: save.isSuccess,
     settingsError: save.isError,

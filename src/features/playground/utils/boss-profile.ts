@@ -76,6 +76,8 @@ export interface BossProfile {
   threads: number | 'max';
   
   undoAllowed: boolean;
+  
+  coverUrl: string | null;
   look: BossLook;
 }
 
@@ -146,6 +148,7 @@ export function bossOfBot(bot: Bot, order = 0): BossProfile {
     
     
     undoAllowed: bot.elo < MEGA_MIN_ELO,
+    coverUrl: bot.cover?.url ?? bot.coverUrl ?? null,
     look: lookOf(bot.id),
   };
 }

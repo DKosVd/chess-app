@@ -19,6 +19,8 @@ export interface CourseVariation {
   order?: number | null;
   
   learned?: boolean | null;
+  
+  theoretical?: boolean | null;
 }
 
 
@@ -166,6 +168,8 @@ export interface UserCourseSettings {
   requiredAttempts: number;
   quizTiming?: CourseQuizTiming;
   quizDepthMoves?: number | null;
+  
+  autoNextRepetition?: boolean;
 }
 
 

@@ -88,6 +88,11 @@ function CourseChapterBody() {
         onComplete={(result) => {
           view.recordRep(result.perfect);
           void view.refetchProgress();
+          
+          
+          if (view.autoNextRepetition && next && courseId && chapterId) {
+            go(courseLineHref(courseId, chapterId, next.id));
+          }
         }}
         
         series={view.series}
@@ -98,6 +103,8 @@ function CourseChapterBody() {
         showLine={view.showLine}
         
         depthMoves={view.depthMoves}
+        
+        theory={Boolean(view.selected.theoretical)}
         
         note={repNote(view)}
       />

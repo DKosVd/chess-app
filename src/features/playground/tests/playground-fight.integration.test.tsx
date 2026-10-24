@@ -9,6 +9,8 @@ import { playMoveAndWait } from '@/test/board';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 import { bossHref, FIGHT_KEY } from '@/features/playground/constants';
+import { HttpResponse, http } from 'msw';
+import { server } from '@/test/setup-tests';
 import { useFightStore } from '@/features/playground/hooks/fight-store';
 import { DEMO_BOTS } from '@/mocks/state/bots';
 
@@ -90,6 +92,31 @@ describe('Площадка: бой с боссом', () => {
     engine.isEngineSupported.mockReturnValue(true);
     useFightStore.setState({ fight: null });
     localStorage.clear();
+  });
+
+  it('портрет — картинка бота из каталога, а не нарисованное лицо', async () => {
+    
+    const avatar = 'https://media.example/bot-avatar.webp';
+    
+    
+    const withAvatar = { ...BOTS[0]!, coverUrl: avatar, cover: null };
+    server.use(
+      http.get('/api/v1/catalog/bots', () => HttpResponse.json([withAvatar, ...BOTS.slice(1)])),
+      http.get('/api/v1/catalog/bots/:id', () => HttpResponse.json(withAvatar)),
+    );
+
+    
+    await renderApp(bossHref(BOT_0_ID), { as: 'lite' });
+
+    
+    const portrait = await waitFor(() => {
+      const image = document.querySelector(`[data-portrait="${BOT_0_ID}"]`);
+      if (!image) throw new Error('Портрет не отрисован');
+      return image;
+    });
+    expect(portrait.tagName).toBe('IMG');
+    expect(portrait.getAttribute('src')).toBe(avatar);
+    expect(portrait.getAttribute('data-portrait-kind')).toBe('image');
   });
 
   it('начинается со вступления: сторону задаёт бот, а движок до старта не дёргается', async () => {

@@ -25,7 +25,8 @@ export function useMoveTrainer(
     firstPass = false,
     
     depthMoves = null,
-  }: { firstPass?: boolean; depthMoves?: number | null } = {},
+    theory = false,
+  }: { firstPass?: boolean; depthMoves?: number | null; theory?: boolean } = {},
 ) {
   const allMoves = line.plies;
   
@@ -61,7 +62,8 @@ export function useMoveTrainer(
     return fen;
   }, [line.fen, prelude]);
 
-  const hasKeys = keyIndices.length > 0;
+  
+  const hasKeys = !theory && keyIndices.length > 0;
   const userColor: Side = turnOf(afterPreludeFen);
 
   const game = useChessGame(line.fen);

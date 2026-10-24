@@ -50,6 +50,8 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
     showLine: (settings.quizTiming ?? DEFAULT_QUIZ_TIMING) === 'AFTER_LEARN',
     
     depthMoves: settings.quizDepthMoves,
+    
+    autoNextRepetition: settings.autoNextRepetition,
     recordRep: reps.recordRep,
     repSent: reps.repSent,
     repError: reps.repError,
