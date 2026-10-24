@@ -9,12 +9,15 @@ export function CoverImage({
   priority = false,
   reserve = false,
   square = false,
+  flush = false,
 }: {
   owner: CoverFields;
   
   className?: string;
   
   square?: boolean;
+  
+  flush?: boolean;
   
   priority?: boolean;
   
@@ -58,13 +61,21 @@ export function CoverImage({
           onError={cover.onError}
           
           
-          className="block h-auto max-h-full w-auto max-w-full rounded-md border border-border object-contain"
+          
+          className={cn(
+            'block h-auto max-h-full w-auto max-w-full object-contain',
+            flush ? 'h-full w-full' : 'rounded-md border border-border',
+          )}
         />
       ) : (
         
+        
         <span
           aria-hidden="true"
-          className="h-full w-full rounded-md border border-border bg-surface-2"
+          className={cn(
+            'h-full w-full bg-surface-2',
+            flush ? '' : 'rounded-md border border-border',
+          )}
         />
       )}
     </div>

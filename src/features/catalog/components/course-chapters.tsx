@@ -38,12 +38,12 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
       <Link
         href={courseChapterHref(courseId, chapter.id)}
         aria-label={`${STR.course.openChapter}: ${chapter.title}`}
-        className="block h-full rounded-lg"
+        className="block h-full rounded-md"
       >
-        <Card className="flex h-full flex-row overflow-hidden transition-colors hover:border-border-strong">
-          <CoverImage owner={chapter} reserve square className={CHAPTER_COVER_BOX} />
+        <Card className="flex h-full flex-col overflow-hidden rounded-md transition-colors hover:border-border-strong">
+          <CoverImage owner={chapter} reserve square flush className={CHAPTER_COVER_BOX} />
           
-          <div className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3">
+          <div className="flex min-w-0 flex-1 items-start gap-3 px-3 py-2.5">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               
               <CardTitle as="h3" className={COURSE_CARD_TITLE_BOX}>

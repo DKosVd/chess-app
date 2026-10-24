@@ -37,7 +37,7 @@ function menu(): ReturnType<typeof within> {
   return within(node as HTMLElement);
 }
 describe('Страница курса: главы карточками', () => {
-  it('карточки глав горизонтальные: обложка слева, текст справа, по две в ряд', async () => {
+  it('карточки глав — колонки: обложка сверху во всю ширину, текст под ней, по две в ряд', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
     await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
@@ -50,16 +50,22 @@ describe('Страница курса: главы карточками', () => {
     expect(grid?.className).toContain('gap-4');
 
     
+    
+    
     const card = chapterLink(firstChapter.title).querySelector<HTMLElement>(
-      'div[class*="flex-row"]',
+      'div[class*="flex-col"]',
     );
     expect(card).not.toBeNull();
     const cover = card?.querySelector<HTMLElement>('[data-cover]');
     expect(cover?.className).toContain(CHAPTER_COVER_BOX);
-    expect(cover?.className).toContain('shrink-0');
-    
     
     expect(cover?.className).toContain('aspect-square');
+    
+    
+    expect(cover?.querySelector('img')?.className).toContain('h-full');
+    expect(cover?.querySelector('img')?.className).not.toContain('rounded-md');
+    
+    expect(card?.firstElementChild).toBe(cover);
   });
 
   it('«Учить» стоит справа у каждой карточки, а не в подвале текста', async () => {
@@ -76,7 +82,7 @@ describe('Страница курса: главы карточками', () => {
       const row = action.parentElement as HTMLElement;
 
       
-      expect(row.className).toContain('items-center');
+      expect(row.className).toContain('items-start');
       expect(row.lastElementChild).toBe(action);
       
       expect(within(row).getByRole('heading', { name: chapter.title })).toBeInTheDocument();
