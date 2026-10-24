@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { DrillItem, DrillTopMove } from '@/api/drills';
 import { sanToUci, turnOf, uciToSan } from '@/features/board/utils/chess-utils';
 import { formatEvaluation } from '@/lib/format-eval';
@@ -64,6 +65,7 @@ export function DrillSolution({
   playedLossCp = null,
   engineAssessment = null,
   candidates = null,
+  verdict = null,
 }: {
   item: DrillItem;
   answer: DrillAnswer;
@@ -73,6 +75,8 @@ export function DrillSolution({
   engineAssessment?: { bestUci: string | null; scoreCp: number | null } | null;
   
   candidates?: readonly DrillTopMove[] | null;
+  
+  verdict?: { text: string; className: string; note: ReactNode } | null;
 }) {
   if (item.kind === 'INTUITION') {
     if (!item.topMove) return null;
@@ -84,10 +88,21 @@ export function DrillSolution({
       engineAssessment?.bestUci && engineAssessment.bestUci !== answer.playedUci
         ? uciToSan(fen, engineAssessment.bestUci)
         : null;
+    
+    const verdictBadge = verdict ? (
+      <span
+        role="alert"
+        className={cn('rounded-md border px-2 py-0.5 text-xs font-medium', verdict.className)}
+      >
+        {verdict.text}
+        {verdict.note}
+      </span>
+    ) : null;
     return (
       <div className="flex flex-col gap-1.5">
         {playedSan ? (
           <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+            {verdictBadge}
             {STR.drills.solutionYourMove}:<span className="font-mono text-ink">{playedSan}</span>
             {band ? (
               <span

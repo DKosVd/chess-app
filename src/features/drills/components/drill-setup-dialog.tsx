@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -399,25 +399,38 @@ export function DrillSetupDialog({
         layer="viewport"
         overlay="attention"
         outsideClick="keep"
-        className="relative w-full max-w-xl items-stretch gap-0 p-5 sm:p-6"
+        className="relative w-full max-w-xl items-stretch gap-0 p-5 sm:p-6 max-sm:h-[calc(100dvh-1rem)] max-sm:max-h-[calc(100dvh-1rem)] max-sm:max-w-none max-sm:rounded-none max-sm:p-4"
       >
         
         <DialogClose>
           <Button
             variant="ghost"
             size="icon"
+            aria-label={STR.common.back}
+            className="absolute top-2 left-2 sm:hidden"
+          >
+            <ArrowLeft aria-hidden="true" />
+          </Button>
+        </DialogClose>
+        <DialogClose>
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label={STR.common.close}
-            className="absolute top-2 right-2"
+            className="absolute top-2 right-2 max-sm:hidden"
           >
             <X aria-hidden="true" />
           </Button>
         </DialogClose>
 
-        <div className="flex flex-col gap-5">
-          <div className="pr-12">
+        <div className="flex min-h-0 flex-col gap-5 max-sm:h-full">
+          <div className="pr-12 max-sm:pl-10">
             <DrillKindHeader kind={kind} />
           </div>
-          <DrillSetupBody kind={kind} onStart={onStart} hrefFor={buildHref} />
+          
+          <div className="min-h-0 max-sm:flex-1 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:pb-2">
+            <DrillSetupBody kind={kind} onStart={onStart} hrefFor={buildHref} />
+          </div>
         </div>
       </DialogContent>
     </Dialog>

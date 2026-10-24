@@ -55,6 +55,21 @@ export function DrillCard({
   const verdict = drillVerdict(score, answer?.verdictSource);
   
   const sourceLabel = verdictSourceLabel(item.kind, answer?.verdictSource);
+  
+  const verdictNote: ReactNode = (
+    <>
+      {answer?.score !== undefined && score !== 1 ? (
+        <span className="figure ml-2 text-xs">
+          {STR.drills.scoreLabel}: {score.toFixed(1)}
+        </span>
+      ) : null}
+      {sourceLabel !== null ? (
+        <span className="ml-2 text-xs font-normal text-ink-2">{sourceLabel}</span>
+      ) : null}
+    </>
+  );
+  
+  const inlineVerdict = item.kind === 'INTUITION' && Boolean(item.topMove);
 
   return (
     <BoardLayout
@@ -102,20 +117,19 @@ export function DrillCard({
 
           {answer ? (
             <>
-              <p
-                role="alert"
-                className={cn('rounded-md border px-3 py-2 text-sm font-medium', verdict.className)}
-              >
-                {verdict.text}
-                {answer.score !== undefined && score !== 1 ? (
-                  <span className="figure ml-2 text-xs">
-                    {STR.drills.scoreLabel}: {score.toFixed(1)}
-                  </span>
-                ) : null}
-                {sourceLabel !== null ? (
-                  <span className="ml-2 text-xs font-normal text-ink-2">{sourceLabel}</span>
-                ) : null}
-              </p>
+              
+              {inlineVerdict ? null : (
+                <p
+                  role="alert"
+                  className={cn(
+                    'rounded-md border px-3 py-2 text-sm font-medium',
+                    verdict.className,
+                  )}
+                >
+                  {verdict.text}
+                  {verdictNote}
+                </p>
+              )}
               {answer.revalidate ? (
                 <p className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-xs text-hint-text">
                   <span className="font-medium">{STR.drills.revalidateTitle}. </span>
@@ -128,6 +142,11 @@ export function DrillCard({
                 playedLossCp={solver.playedLossCp}
                 engineAssessment={solver.engineAssessment}
                 candidates={solver.candidates}
+                verdict={
+                  inlineVerdict
+                    ? { text: verdict.text, className: verdict.className, note: verdictNote }
+                    : null
+                }
               />
               
               {item.fen ? <AnalyzeButton fen={item.fen} /> : null}

@@ -79,7 +79,12 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     playMove('a1', 'a8');
 
     
-    expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.correct);
+    const verdict = await screen.findByRole('alert');
+    expect(verdict).toHaveTextContent(STR.drills.correct);
+    
+    
+    
+    expect(verdict.closest('p')).toHaveTextContent(STR.drills.solutionYourMove);
     expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
   });
 
@@ -429,6 +434,25 @@ describe('Дриллы: слой настройки', () => {
     
     expect(screen.getByRole('button', { name: STR.drills.setupClose })).toBeInTheDocument();
     expect(screen.queryByText(STR.drills.kindRules.INTUITION.verdict)).not.toBeInTheDocument();
+  });
+
+  it('выход на мобилке — «Назад» слева, и он закрывает слой', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(drillSetupHref('INTUITION'));
+
+    
+    
+    
+    
+    const back = await screen.findByRole('button', { name: STR.common.back });
+    expect(back.className).toContain('sm:hidden');
+
+    
+    await user.click(back);
+
+    
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('подпись идёт за выбранным режимом: у «Спринта» есть пояснение, у одной карточки его нет', async () => {
