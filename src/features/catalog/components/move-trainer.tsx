@@ -201,7 +201,8 @@ function MoveTrainerBody({
   
   const lineTextNote = firstPass && showLine ? lineText(variation.pgn ?? '') : null;
   
-  const lineNote = useLineText(lineTextNote);
+  
+  const lineNote = useLineText(lineTextNote, firstPass);
 
   return (
     <BoardLayout

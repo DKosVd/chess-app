@@ -1,8 +1,12 @@
 import { useState } from 'react';
 
 
-export function useLineText(text: string | null) {
-  const [shown, setShown] = useState(false);
+export function useLineText(
+  text: string | null,
+  
+  shownByDefault = false,
+) {
+  const [shown, setShown] = useState(shownByDefault);
   const available = text !== null && text.length > 0;
   return {
     

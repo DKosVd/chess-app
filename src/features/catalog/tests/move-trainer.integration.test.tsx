@@ -399,7 +399,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
   });
 
-  it('знакомство: линию целиком открывает глазик, а ходы всё равно повторяют', async () => {
+  it('знакомство: линия целиком видна сразу, а глазик её прячет и возвращает', async () => {
     
     mockQuizTiming('AFTER_LEARN');
     mockLineProgress(0);
@@ -409,13 +409,18 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     
     expect(await screen.findByText(STR.trainer.firstPassNote)).toBeInTheDocument();
+    expect(screen.getByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeInTheDocument();
+
+    
+    await user.click(screen.getByRole('button', { name: STR.trainer.lineTitle }));
+
+    
     expect(screen.queryByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeNull();
 
     
     await user.click(screen.getByRole('button', { name: STR.trainer.lineTitle }));
 
     
-    expect(await screen.findByText(STR.trainer.lineTitle)).toBeInTheDocument();
     expect(screen.getByText(lineText(FIXTURE.variation.pgn ?? ''))).toBeInTheDocument();
   });
 
