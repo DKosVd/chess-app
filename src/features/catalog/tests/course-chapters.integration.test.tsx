@@ -37,7 +37,7 @@ function menu(): ReturnType<typeof within> {
   return within(node as HTMLElement);
 }
 describe('Страница курса: главы карточками', () => {
-  it('карточки глав — колонки: обложка сверху во всю ширину, текст под ней, по две в ряд', async () => {
+  it('карточки глав горизонтальные, а на узком экране — колонкой; обложка 1:1', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
     await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
@@ -56,10 +56,13 @@ describe('Страница курса: главы карточками', () => {
       'div[class*="flex-col"]',
     );
     expect(card).not.toBeNull();
+    expect(card?.className).toContain('sm:flex-row');
     const cover = card?.querySelector<HTMLElement>('[data-cover]');
     expect(cover?.className).toContain(CHAPTER_COVER_BOX);
     
     expect(cover?.className).toContain('aspect-square');
+    
+    expect(cover?.className).toContain('sm:w-1/2');
     
     
     expect(cover?.querySelector('img')?.className).toContain('h-full');

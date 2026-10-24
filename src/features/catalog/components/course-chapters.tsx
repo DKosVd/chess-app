@@ -40,7 +40,9 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
         aria-label={`${STR.course.openChapter}: ${chapter.title}`}
         className="block h-full rounded-md"
       >
-        <Card className="flex h-full flex-col overflow-hidden rounded-md transition-colors hover:border-border-strong">
+        /* На узком экране — колонка, с `sm` — прежняя горизонтальная карточка: пропорция 1:1
+        держится всегда, а место под неё ищется раскладкой */
+        <Card className="flex h-full flex-col overflow-hidden rounded-md transition-colors hover:border-border-strong sm:flex-row">
           <CoverImage owner={chapter} reserve square flush className={CHAPTER_COVER_BOX} />
           
           <div className="flex min-w-0 flex-1 items-start gap-3 px-3 py-2.5">
