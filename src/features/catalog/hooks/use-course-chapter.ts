@@ -1,4 +1,5 @@
 import { useSearch } from 'wouter';
+import type { CourseVariation } from '@/api/catalog';
 import { chapterOfCourse, lineFromSearch } from '@/features/catalog/constants';
 import { DEFAULT_QUIZ_TIMING } from '@/api/catalog';
 import { useCourse } from './use-course';
@@ -15,6 +16,12 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
 
   const pickedLineId = lineFromSearch(useSearch());
   const selected = lines.variations.find((item) => item.id === pickedLineId) ?? null;
+  
+  const nextLine = ((): CourseVariation | null => {
+    if (!selected) return null;
+    const index = lines.variations.findIndex((item) => item.id === selected.id);
+    return index >= 0 ? (lines.variations[index + 1] ?? null) : null;
+  })();
 
   const allowed = Boolean(course.course) && !course.gated;
   const settings = useCourseSettings(course.course?.id, allowed);
@@ -32,6 +39,8 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
     chapterMissing: Boolean(course.course) && !chapter && !course.gated,
     lines,
     selected,
+    
+    nextLine,
 
     
     series: reps.series,
@@ -39,6 +48,8 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
     firstPass: reps.firstPass && (settings.quizTiming ?? DEFAULT_QUIZ_TIMING) === 'AFTER_LEARN',
     
     showLine: (settings.quizTiming ?? DEFAULT_QUIZ_TIMING) === 'AFTER_LEARN',
+    
+    depthMoves: settings.quizDepthMoves,
     recordRep: reps.recordRep,
     repSent: reps.repSent,
     repError: reps.repError,

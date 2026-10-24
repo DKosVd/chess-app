@@ -61,6 +61,8 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     series: reps.series,
     
     firstPass: reps.firstPass,
+    
+    depthMoves: settings.quizDepthMoves,
     openLine: (variationId: string) => navigate(courseReviewHref(courseId as string, variationId)),
     closeLine: () => navigate(courseReviewHref(courseId as string)),
 

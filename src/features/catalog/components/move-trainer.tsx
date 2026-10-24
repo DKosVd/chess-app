@@ -121,6 +121,8 @@ function MoveTrainerBody({
   note,
   firstPass = false,
   showLine = false,
+  onContinue,
+  depthMoves = null,
 }: {
   variation: CourseVariation;
   
@@ -140,8 +142,12 @@ function MoveTrainerBody({
   firstPass?: boolean;
   
   showLine?: boolean;
+  
+  onContinue?: (() => void) | undefined;
+  
+  depthMoves?: number | null;
 }) {
-  const trainer = useMoveTrainer(line, onComplete, { firstPass });
+  const trainer = useMoveTrainer(line, onComplete, { firstPass, depthMoves });
   
   const view = useLineView(line, {
     fen: trainer.fen,
@@ -302,9 +308,22 @@ function MoveTrainerBody({
               </div>
               
               {trainer.hasKeys ? (
-                <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
-                  {STR.trainer.repeat}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {onContinue ? (
+                    <>
+                      <Button size="sm" type="button" onClick={onContinue}>
+                        {STR.trainer.continue}
+                      </Button>
+                      <Button variant="ghost" size="sm" type="button" onClick={trainer.reset}>
+                        {STR.trainer.repeat}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button variant="outline" size="sm" type="button" onClick={trainer.reset}>
+                      {STR.trainer.repeat}
+                    </Button>
+                  )}
+                </div>
               ) : null}
             </>
           )}
@@ -333,6 +352,8 @@ export function MoveTrainer({
   note,
   firstPass,
   showLine,
+  onContinue,
+  depthMoves,
 }: {
   variation: CourseVariation;
   
@@ -351,7 +372,11 @@ export function MoveTrainer({
   
   firstPass?: boolean;
   
+  onContinue?: (() => void) | undefined;
+  
   showLine?: boolean;
+  
+  depthMoves?: number | null;
 }) {
   const line = useCourseLine(variation, courseColor);
 
@@ -367,6 +392,8 @@ export function MoveTrainer({
       note={note}
       firstPass={firstPass}
       showLine={showLine}
+      onContinue={onContinue}
+      depthMoves={depthMoves}
     />
   ) : (
     

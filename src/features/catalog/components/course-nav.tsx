@@ -14,7 +14,7 @@ import type { CourseChapter, VariationProgress } from '@/api/catalog';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { courseHref, courseLineHref } from '@/features/catalog/constants';
+import { courseChapterHref, courseHref, courseLineHref } from '@/features/catalog/constants';
 import { splitLineTitle } from '@/features/catalog/utils/line-title';
 import { useCourseChapters } from '@/features/catalog/hooks/use-course-chapters';
 import { useCourseNav } from '@/features/catalog/hooks/use-course-nav';
@@ -232,9 +232,18 @@ function CourseNavBody() {
   const chapters = course && !nav.gated ? course.chapters : [];
   
   
+  
+  
+  
+  
   const exit =
     course && !nav.gated
-      ? { href: courseHref(course.id), label: STR.course.backToCourse }
+      ? nav.chapter
+        ? {
+            href: courseChapterHref(course.id, nav.chapter.id),
+            label: STR.course.backToLines,
+          }
+        : { href: courseHref(course.id), label: STR.course.backToCourse }
       : { href: ROUTES.catalog, label: STR.catalog.backToCatalog };
 
   return (

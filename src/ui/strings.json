@@ -1053,7 +1053,8 @@
     "errorLoad": "Не удалось загрузить курс. Попробуйте позже.",
     "emptyLines": "В этой главе пока нет линий — загляни позже.",
     "descriptionReadMore": "Читать полностью",
-    "descriptionCollapse": "Свернуть описание"
+    "descriptionCollapse": "Свернуть описание",
+    "backToLines": "К линиям главы"
   },
   "puzzles": {
     "title": "Пазлы",
@@ -1245,7 +1246,8 @@
     "errorsCount": "ошибок",
     "loadError": "Не удалось подготовить тренажёр.",
     "showLine": "Показать линию",
-    "hideLine": "Скрыть линию"
+    "hideLine": "Скрыть линию",
+    "continue": "Продолжить"
   },
   "treeViewer": {
     "toList": "К списку",

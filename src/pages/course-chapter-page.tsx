@@ -1,4 +1,4 @@
-import { useRoute } from 'wouter';
+import { useLocation, useRoute } from 'wouter';
 import { LoadingArea } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
 import { CourseChapterLines } from '@/features/catalog/components/course-chapter-lines';
@@ -9,6 +9,7 @@ import {
   CoursePremiumGate,
 } from '@/features/catalog/components/course-gates';
 import { MoveTrainer } from '@/features/catalog/components/move-trainer';
+import { courseLineHref } from '@/features/catalog/constants';
 import { useCourseChapter } from '@/features/catalog/hooks/use-course-chapter';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
@@ -46,6 +47,7 @@ function CourseChapterBody() {
   const [match, params] = useRoute(ROUTES.courseChapter);
   const courseId = match ? params?.id : undefined;
   const chapterId = match ? params?.chapterId : undefined;
+  const [, go] = useLocation();
 
   const view = useCourseChapter(courseId, chapterId);
 
@@ -65,12 +67,22 @@ function CourseChapterBody() {
 
   
   if (view.selected) {
+    
+    const next = view.nextLine;
     return (
       <MoveTrainer
         key={view.selected.id}
         variation={view.selected}
         courseColor={view.course.color}
         onRefresh={() => void view.refetch()}
+        
+        
+        
+        onContinue={
+          next && courseId && chapterId
+            ? () => go(courseLineHref(courseId, chapterId, next.id))
+            : undefined
+        }
         
         
         onComplete={(result) => {
@@ -84,6 +96,8 @@ function CourseChapterBody() {
         
         firstPass={view.firstPass}
         showLine={view.showLine}
+        
+        depthMoves={view.depthMoves}
         
         note={repNote(view)}
       />

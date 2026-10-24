@@ -23,9 +23,21 @@ export function useMoveTrainer(
   {
     
     firstPass = false,
-  }: { firstPass?: boolean } = {},
+    
+    depthMoves = null,
+  }: { firstPass?: boolean; depthMoves?: number | null } = {},
 ) {
-  const moves = line.plies;
+  const allMoves = line.plies;
+  
+  const moves = useMemo(() => {
+    if (!depthMoves || depthMoves <= 0) return allMoves;
+    const keyed = allMoves
+      .map((move, index) => (move.key ? index : -1))
+      .filter((index) => index >= 0);
+    if (keyed.length <= depthMoves) return allMoves;
+    const lastAsked = keyed[depthMoves - 1];
+    return lastAsked === undefined ? allMoves : allMoves.slice(0, lastAsked + 1);
+  }, [allMoves, depthMoves]);
   const keyIndices = useMemo(
     () => moves.map((m, i) => (m.key ? i : -1)).filter((i) => i >= 0),
     [moves],

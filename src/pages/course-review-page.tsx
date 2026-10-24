@@ -155,6 +155,8 @@ function CourseReviewBody() {
         series={view.series}
         
         firstPass={view.firstPass}
+        
+        depthMoves={view.depthMoves}
       />
     );
   }

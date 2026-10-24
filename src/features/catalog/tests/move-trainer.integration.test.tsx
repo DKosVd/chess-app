@@ -17,7 +17,7 @@ import {
   type CourseLine,
   type CoursePly,
 } from '@/features/catalog/utils/course-line';
-import { courseHref, courseLineHref } from '@/features/catalog/constants';
+import { courseChapterHref, courseLineHref } from '@/features/catalog/constants';
 
 
 
@@ -299,6 +299,25 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByText(STR.trainer.donePerfect)).toBeNull();
   });
 
+  it('после прохода «Продолжить» ведёт на следующую линию главы', async () => {
+    
+    const index = FIXTURE.chapter.variations.findIndex((v) => v.id === FIXTURE.variation.id);
+    const next = FIXTURE.chapter.variations[index + 1];
+    expect(next).toBeDefined();
+    mockLineProgress(1);
+    const user = userEvent.setup();
+    await startTrainer();
+
+    
+    playUci(FIXTURE.keyMove.uci);
+    expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
+
+    
+    
+    await user.click(screen.getByRole('button', { name: STR.trainer.continue }));
+    await waitFor(() => expect(window.location.search).toContain(`line=${next?.id}`));
+  });
+
   it('в первом проходе ошибки не считаются: это знакомство с линией', async () => {
     
     mockLineProgress(0);
@@ -486,24 +505,27 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     await waitFor(() => expect(screen.getByText('1 / 1')).toBeInTheDocument());
   });
 
-  it('выход к курсу стоит в меню и до линии, и после неё', async () => {
+  it('выход из линии ведёт к линиям главы и стоит в меню и до, и после прохода', async () => {
     
     await startTrainer();
-    expect(menu().getByRole('link', { name: STR.course.backToCourse })).toBeInTheDocument();
+    expect(menu().getByRole('link', { name: STR.course.backToLines })).toBeInTheDocument();
 
     
     playUci(FIXTURE.keyMove.uci);
     await screen.findByText(STR.trainer.doneTitle);
 
     
-    expect(menu().getByRole('link', { name: STR.course.backToCourse })).toBeInTheDocument();
+    expect(menu().getByRole('link', { name: STR.course.backToLines })).toBeInTheDocument();
 
     
-    fireEvent.click(menu().getByRole('link', { name: STR.course.backToCourse }));
+    
+    fireEvent.click(menu().getByRole('link', { name: STR.course.backToLines }));
 
     
-    expect(window.location.pathname).toBe(courseHref(FIXTURE.page.id));
-    await screen.findByRole('heading', { name: FIXTURE.page.title, level: 1 });
+    await waitFor(() =>
+      expect(window.location.pathname).toBe(courseChapterHref(FIXTURE.page.id, FIXTURE.chapter.id)),
+    );
+    await screen.findByRole('heading', { name: FIXTURE.chapter.title, level: 1 });
     expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
   });
 });

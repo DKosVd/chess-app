@@ -247,3 +247,47 @@ describe('Тренажёр: первый проход показывает хо�
     expect(onComplete).toHaveBeenCalledWith({ perfect: true, mistakes: 0 });
   });
 });
+
+describe('Тренажёр: глубина самотеста', () => {
+  
+  const LONG_LINE = '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5';
+
+  it('глубина обрезает прогон: линия кончается на N-м спрошенном ходе', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf(LONG_LINE, 'WHITE');
+    const onComplete = vi.fn();
+    const { result } = renderHook(() => useMoveTrainer(line, onComplete, { depthMoves: 1 }));
+
+    
+    act(() => {
+      result.current.makeDrop('e2', 'e4', 'wp');
+    });
+    act(() => {
+      vi.advanceTimersByTime(LINE_STEP_MS * 4);
+    });
+
+    
+    expect(onComplete).toHaveBeenCalledWith({ perfect: true, mistakes: 0 });
+  });
+
+  it('без глубины та же линия идёт дальше первого хода', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf(LONG_LINE, 'WHITE');
+    const onComplete = vi.fn();
+    const { result } = renderHook(() => useMoveTrainer(line, onComplete));
+
+    
+    act(() => {
+      result.current.makeDrop('e2', 'e4', 'wp');
+    });
+    act(() => {
+      vi.advanceTimersByTime(LINE_STEP_MS * 4);
+    });
+
+    
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(result.current.phase).toBe('running');
+  });
+});
