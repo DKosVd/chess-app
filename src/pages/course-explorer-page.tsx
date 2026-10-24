@@ -51,7 +51,10 @@ function CourseExplorerBoard({
         <InteractiveBoard
           fen={view.fen}
           lastMove={view.lastMove}
-          orientation={orientationForSide(view.turn, view.flip.flipped)}
+          
+          
+          
+          orientation={orientationForSide('w', view.flip.flipped)}
           squareStyles={view.input.squareStyles}
           
           arrows={view.arrows}

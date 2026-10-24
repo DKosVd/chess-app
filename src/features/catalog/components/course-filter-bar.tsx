@@ -1,5 +1,4 @@
 import { COURSE_KINDS, type CourseFilters, type CourseKind } from '@/api/catalog';
-import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { Select } from '@/components/ui/select';
 import { courseKindLabel } from '@/features/catalog/constants';
@@ -28,11 +27,9 @@ function progressKey(inProgress: boolean | undefined): ProgressKey {
 export function CourseFilterBar({
   filters,
   onChange,
-  onReset,
 }: {
   filters: CourseFilters;
   onChange: (next: CourseFilters) => void;
-  onReset: () => void;
 }) {
   return (
     <div
@@ -54,6 +51,8 @@ export function CourseFilterBar({
 
       <Select
         label={STR.catalog.filterKind}
+        
+        labelHidden
         value={filters.kind ?? ''}
         onValueChange={(value) =>
           onChange({ ...filters, kind: (value || undefined) as CourseKind | undefined })
@@ -77,12 +76,6 @@ export function CourseFilterBar({
           { value: 'fresh', label: STR.catalog.filterProgressFresh },
         ]}
       />
-
-      {filters.premium !== undefined || filters.kind || filters.inProgress !== undefined ? (
-        <Button variant="ghost" size="sm" onClick={onReset}>
-          {STR.catalog.filtersReset}
-        </Button>
-      ) : null}
     </div>
   );
 }

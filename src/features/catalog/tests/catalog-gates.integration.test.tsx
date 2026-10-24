@@ -230,4 +230,38 @@ describe('Каталог: карточка курса — ссылка цели�
     
     expect(screen.queryByRole('button', { name: STR.catalog.card.open })).toBeNull();
   });
+
+  it('на узком экране карточка — колонкой: обложка сверху во всю ширину', async () => {
+    
+    const course = publishedCourses[0];
+    if (!course) throw new Error('В сидах каталога нет курсов');
+
+    
+    await renderApp('/catalog');
+    const link = await screen.findByRole('link', {
+      name: `${STR.catalog.card.open}: ${course.title}`,
+    });
+
+    
+    
+    const card = link.firstElementChild as HTMLElement;
+    expect(card.className).toContain('flex-col');
+    expect(card.className).toContain('sm:flex-row');
+    const cover = card.querySelector<HTMLElement>('[data-cover]');
+    expect(cover?.className).toContain('max-sm:w-full');
+  });
+
+  it('в фильтрах нет видимой подписи «Тип» и кнопки сброса', async () => {
+    
+    const course = publishedCourses[0];
+    if (!course) throw new Error('В сидах каталога нет курсов');
+
+    
+    await renderApp('/catalog');
+    await screen.findByRole('link', { name: `${STR.catalog.card.open}: ${course.title}` });
+
+    
+    expect(screen.getByText(STR.catalog.filterKind)).toHaveClass('sr-only');
+    expect(screen.queryByRole('button', { name: STR.catalog.filtersReset })).toBeNull();
+  });
 });

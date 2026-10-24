@@ -57,6 +57,21 @@ describe('Вариации курса: книга и доска', () => {
     expect(await findBookRow('e4')).toBeInTheDocument();
   });
 
+  it('доска открывается белыми снизу и не переворачивается за ходом книги', async () => {
+    
+    await renderApp(courseExplorerHref(COURSE_ID));
+    await findBookRow('e4');
+
+    
+    
+    
+    const squares = Array.from(document.querySelectorAll('[data-square]')).map((square) =>
+      square.getAttribute('data-square'),
+    );
+    expect(squares[0]).toBe('a8');
+    expect(squares.at(-1)).toBe('h1');
+  });
+
   it('книга — таблица «ход · линии · игры» из стартовой позиции', async () => {
     
     await renderApp(courseExplorerHref(COURSE_ID));

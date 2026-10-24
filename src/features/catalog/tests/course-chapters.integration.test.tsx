@@ -66,8 +66,10 @@ describe('Страница курса: главы карточками', () => {
     ).toBeInTheDocument();
 
     
+    
     const color = screen.getByText(STR.catalog.colorLabels.BOTH).closest('li');
     expect(color?.querySelectorAll('image')).toHaveLength(2);
+    expect(screen.getByText(STR.catalog.colorLabels.BOTH)).toHaveClass('sr-only');
   });
 
   it('карточки глав горизонтальные, а на узком экране — колонкой; обложка 1:1', async () => {
@@ -384,6 +386,7 @@ describe('Страница курса: главы карточками', () => {
 
     
     const text = screen.getByText(long);
+    expect(COURSE_DESCRIPTION_BOX).toBe('line-clamp-2');
     expect(text.className).toContain(COURSE_DESCRIPTION_BOX);
     expect(more).toHaveAttribute('aria-expanded', 'false');
     expect(more).toHaveAttribute('aria-controls', text.id);
@@ -392,7 +395,7 @@ describe('Страница курса: главы карточками', () => {
     await fireEvent.click(more);
 
     
-    expect(screen.getByText(long).className).not.toContain('line-clamp-4');
+    expect(screen.getByText(long).className).not.toContain(COURSE_DESCRIPTION_BOX);
     expect(screen.getByRole('button', { name: STR.course.descriptionCollapse })).toHaveAttribute(
       'aria-expanded',
       'true',

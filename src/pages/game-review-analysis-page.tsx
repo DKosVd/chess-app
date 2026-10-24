@@ -122,7 +122,9 @@ function GameReviewSession({
         panel={
           <>
             
-            <PartyRow loaded={open} meta={imp.meta} onOpen={imp.openSetup} />
+            {imp.savedId === null ? (
+              <PartyRow loaded={open} meta={imp.meta} onOpen={imp.openSetup} />
+            ) : null}
 
             
             <SavedAnalysisNote saved={saved} />

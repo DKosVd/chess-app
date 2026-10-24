@@ -79,9 +79,11 @@ export function DrillCard({
       meta={item.game ? <GameMeta game={item.game} /> : null}
       flip={flip}
       
-      turn={solver.isMoveKind && !answer && !solver.verdictPending ? sideToMove : null}
       
-      turnSpace
+      
+      turn={solver.isMoveKind ? sideToMove : null}
+      
+      turnSpace={solver.isMoveKind}
       board={
         <InteractiveBoard
           fen={solver.fen}

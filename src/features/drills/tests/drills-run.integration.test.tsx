@@ -86,6 +86,9 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     
     expect(verdict.closest('p')).toHaveTextContent(STR.drills.solutionYourMove);
     expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
+    
+    
+    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
   });
 
   it('не подсказывает очевидное: строки «Сделай ход на доске» на карточке нет', async () => {

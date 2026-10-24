@@ -647,6 +647,8 @@ describe('Оценка игры: сохранение разбора в исто
     
     expect(await screen.findByText('Анализ партии: из истории')).toBeInTheDocument();
     expect(screen.queryByLabelText(STR.gameReview.pgnLabel)).toBeNull();
+    
+    expect(screen.queryByRole('button', { name: STR.gameReview.partyOther })).toBeNull();
   });
 
   it('несуществующий разбор — ошибка с повтором, а не пустая доска без слов', async () => {

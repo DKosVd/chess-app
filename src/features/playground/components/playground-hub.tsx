@@ -83,7 +83,6 @@ function BossList({ tiers }: { tiers: BossTierView[] }) {
           </ul>
         </section>
       ))}
-      <p className="text-[13px] text-ink-3">{STR.playground.footnote}</p>
     </div>
   );
 }

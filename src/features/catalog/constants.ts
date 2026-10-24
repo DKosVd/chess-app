@@ -137,10 +137,10 @@ export const CARD_COVER_BOX = 'w-1/2 max-w-80 shrink-0 self-center';
 export const CARD_GRID = 'grid gap-4 lg:grid-cols-2';
 
 
-export const COURSE_DESCRIPTION_BOX = 'line-clamp-4';
+export const COURSE_DESCRIPTION_BOX = 'line-clamp-2';
 
 
-export const COURSE_DESCRIPTION_TOGGLE_CHARS = 280;
+export const COURSE_DESCRIPTION_TOGGLE_CHARS = 150;
 
 
 export function descriptionNeedsToggle(text: string): boolean {

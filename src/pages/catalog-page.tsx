@@ -94,14 +94,21 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
     >
       <Card
         className={cn(
-          'flex h-full w-full flex-row overflow-hidden',
+          
+          
+          
+          'flex h-full w-full flex-col overflow-hidden sm:flex-row',
           
           
           'transition-colors group-hover:border-border-strong group-focus-visible:border-accent-edge group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
         )}
       >
         
-        <CoverImage owner={course} reserve className={CARD_COVER_BOX} />
+        <CoverImage
+          owner={course}
+          reserve
+          className={cn(CARD_COVER_BOX, 'max-sm:w-full max-sm:max-w-none')}
+        />
         <div className="flex min-w-0 flex-1 flex-col">
           <CardHeader className="px-3 pt-3 pb-2">
             
@@ -166,7 +173,7 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
 function CoursesSection() {
   
   
-  const { filters, setFilters, reset, hasFilters } = useCourseFilters();
+  const { filters, setFilters, hasFilters } = useCourseFilters();
   const { courses, page, setPage, totalPages, total, isLoading, isError, isFetching, refetch } =
     useCatalogCourses(filters);
   
@@ -180,7 +187,7 @@ function CoursesSection() {
         </h2>
       </div>
 
-      <CourseFilterBar filters={filters} onChange={setFilters} onReset={reset} />
+      <CourseFilterBar filters={filters} onChange={setFilters} />
 
       {firstLoad ? (
         <LoadingArea />

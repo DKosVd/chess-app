@@ -79,9 +79,10 @@ function CourseMeta({ course }: { course: CoursePage }) {
         ) : null}
       </span>
       <ul className="flex flex-col gap-1 text-[13px] text-ink-2">
-        <li className="flex items-center gap-1.5">
-          {courseColorLabel(course.color)}
+        
+        <li>
           <CourseColorGlyph color={course.color} />
+          <span className="sr-only">{courseColorLabel(course.color)}</span>
         </li>
         <li>
           {STR.course.metaAuthor} — {course.authorName}
