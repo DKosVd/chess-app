@@ -361,7 +361,9 @@ describe('Страница курса: главы карточками', () => {
     );
 
     
-    expect(menu().getByRole('link', { name: STR.course.backToLines })).toBeInTheDocument();
+    
+    
+    expect(menu().getByRole('link', { name: STR.course.backToChapters })).toBeInTheDocument();
     await waitFor(() =>
       expect(menu().getByRole('link', { name: new RegExp(line.title) })).toHaveAttribute(
         'href',

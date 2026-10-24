@@ -462,13 +462,13 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
   it('«сразу»: на первом проходе ходов не показываем и подсказки нет', async () => {
     
+    
     mockQuizTiming('IMMEDIATE');
     mockLineProgress(0);
-    await startSolving();
+    await startTrainer();
 
     
-    
-    expect(screen.getByRole('button', { name: STR.trainer.showMoves })).toHaveAttribute(
+    expect(await screen.findByRole('button', { name: STR.trainer.showMoves })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
@@ -607,6 +607,8 @@ describe('Каталог: чтение линии курса', () => {
 
   it('в чтении линия листается кнопками и клавишами, а тренировка — нет', async () => {
     
+    
+    mockLineProgress(1);
     await startSolving();
     const line = trainerLine();
 
@@ -637,6 +639,8 @@ describe('Каталог: чтение линии курса', () => {
 
   it('в чтении доска ходов не принимает: линия не двигается', async () => {
     
+    
+    mockLineProgress(1);
     await startSolving();
     const line = trainerLine();
     toggleReading();

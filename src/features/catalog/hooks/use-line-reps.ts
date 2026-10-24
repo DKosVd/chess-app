@@ -50,13 +50,17 @@ export function useLineReps({
   const current = fresh ?? progress;
 
   
-  const firstPass = (current?.trainedCount ?? 0) === 0;
+  
+  
+  
+  const trainedCount = Number(current?.trainedCount ?? 0);
+  const firstPass = trainedCount === 0;
 
   
   const series: TrainerSeries | undefined =
     lineId && requiredAttempts !== null
       ? {
-          done: current?.trainedCount ?? 0,
+          done: trainedCount,
           target: requiredAttempts,
           solved: current?.status !== undefined && current.status !== 'LEARNING',
         }

@@ -40,6 +40,8 @@ export interface LineView {
   
   reading: boolean;
   
+  listVisible: boolean;
+  
   toggle: () => void;
   
   fen: string;
@@ -71,7 +73,7 @@ export function useLineView(
   line: CourseLine,
   training: LineTrainingView,
   
-  options: { openLine?: boolean } = {},
+  options: { showList?: boolean } = {},
 ): LineView {
   const finished = training.finished;
   
@@ -93,11 +95,7 @@ export function useLineView(
   );
 
   
-  const [readPly, setReadPly] = useState<number | null>(() =>
-    
-    
-    options.openLine === true ? training.ply : null,
-  );
+  const [readPly, setReadPly] = useState<number | null>(null);
 
   
   
@@ -107,21 +105,15 @@ export function useLineView(
   const trainingPlyRef = useRef(training.ply);
   trainingPlyRef.current = training.ply;
 
-  const toggle = useCallback(() => {
-    setReadPly((prev) => (prev === null ? trainingPlyRef.current : null));
-  }, []);
+  
+  const showListByDefault = options.showList === true;
+  const [listHidden, setListHidden] = useState(false);
 
   
   const [autoOpened, setAutoOpened] = useState(false);
-  
-  const keepInitialReading = useRef(options.openLine === true);
   useEffect(() => {
     if (!finished) {
       setAutoOpened(false);
-      if (keepInitialReading.current) {
-        keepInitialReading.current = false;
-        return;
-      }
       setReadPly(null);
       return;
     }
@@ -129,6 +121,25 @@ export function useLineView(
     setAutoOpened(true);
     setReadPly(trainingPlyRef.current);
   }, [finished, autoOpened]);
+
+  
+  const readPlyRef = useRef(readPly);
+  readPlyRef.current = readPly;
+
+  const toggle = useCallback(() => {
+    
+    if (readPlyRef.current !== null) {
+      setReadPly(null);
+      return;
+    }
+    
+    if (showListByDefault) {
+      setListHidden((prev) => !prev);
+      return;
+    }
+    
+    setReadPly(trainingPlyRef.current);
+  }, [showListByDefault]);
 
   
   const show = useCallback((ply: number) => {
@@ -174,14 +185,18 @@ export function useLineView(
   const arrows = useMemo(() => (markup ? markupArrows(markup) : NO_ARROWS), [markup]);
   const squareStyles = useMemo(() => (markup ? markupSquareStyles(markup) : NO_STYLES), [markup]);
 
+  
+  const listVisible = readPly !== null || (showListByDefault && !listHidden);
+
   if (readPly === null || readFen === null) {
     return {
       reading: false,
+      listVisible,
       toggle,
       fen: training.fen,
       lastMove: null,
       currentId: training.currentId,
-      tokens: NO_TOKENS,
+      tokens: listVisible ? tokens : NO_TOKENS,
       onJump: undefined,
       nav: null,
       interactive: true,
@@ -192,6 +207,7 @@ export function useLineView(
 
   return {
     reading: true,
+    listVisible,
     toggle,
     fen: readFen,
     

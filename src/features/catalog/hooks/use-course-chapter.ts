@@ -1,7 +1,6 @@
 import { useSearch } from 'wouter';
 import type { CourseVariation } from '@/api/catalog';
-import { chapterOfCourse, lineFromSearch } from '@/features/catalog/constants';
-import { DEFAULT_QUIZ_TIMING } from '@/api/catalog';
+import { chapterOfCourse, isAfterLearn, lineFromSearch } from '@/features/catalog/constants';
 import { useCourse } from './use-course';
 import { useCourseChapters } from './use-course-chapters';
 import { useCourseSettings } from './use-course-settings';
@@ -45,9 +44,9 @@ export function useCourseChapter(courseId: string | undefined, chapterId: string
     
     series: reps.series,
     
-    firstPass: reps.firstPass && (settings.quizTiming ?? DEFAULT_QUIZ_TIMING) === 'AFTER_LEARN',
+    firstPass: reps.firstPass && isAfterLearn(settings.quizTiming),
     
-    showLine: (settings.quizTiming ?? DEFAULT_QUIZ_TIMING) === 'AFTER_LEARN',
+    showLine: isAfterLearn(settings.quizTiming),
     
     depthMoves: settings.quizDepthMoves,
     

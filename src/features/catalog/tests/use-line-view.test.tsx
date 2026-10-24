@@ -259,55 +259,89 @@ describe('Линия курса: чтение', () => {
 });
 
 
-describe('Линия курса: знакомство открывается чтением', () => {
-  it('чтение открыто с первого кадра, доска стоит на ходе тренировки', () => {
+
+describe('Линия курса: знакомство показывает список, доска живая', () => {
+  it('список ходов виден, а доска принимает ходы', () => {
     
-    const { result } = renderHook(() =>
-      useLineView(
-        LINE,
-        { fen: START, currentId: null, ply: 0, finished: false },
-        { openLine: true },
-      ),
-    );
+    const { result } = renderHook(() => useLineView(LINE, TRAINING, { showList: true }));
 
     
-    expect(result.current.reading).toBe(true);
+    expect(result.current.listVisible).toBe(true);
     expect(result.current.tokens.length).toBeGreaterThan(0);
-    expect(result.current.nav).not.toBeNull();
-    expect(result.current.interactive).toBe(false);
-    expect(result.current.fen).toBe(START);
-  });
-
-  it('без опции первый проход открывается тренировкой', () => {
-    
-    const { result } = renderHook(() =>
-      useLineView(LINE, { fen: START, currentId: null, ply: 0, finished: false }),
-    );
-
-    
     expect(result.current.reading).toBe(false);
-    expect(result.current.tokens).toHaveLength(0);
+    expect(result.current.interactive).toBe(true);
+    
+    expect(result.current.nav).toBeNull();
+    expect(result.current.onJump).toBeUndefined();
+    
+    expect(result.current.fen).toBe(TRAINING.fen);
   });
 
-  it('сброс тренажёра закрывает чтение, даже если оно открыто знакомством', () => {
+  it('без опции список скрыт — ходы спрашивают, а не показывают', () => {
     
-    const { result, rerender } = renderHook(
-      ({ ply }: { ply: number }) =>
-        useLineView(
-          LINE,
-          { fen: fenAfter(ply), currentId: null, ply, finished: false },
-          { openLine: true },
-        ),
-      { initialProps: { ply: 0 } },
-    );
-    expect(result.current.reading).toBe(true);
+    const { result } = renderHook(() => useLineView(LINE, TRAINING));
+
+    
+    expect(result.current.listVisible).toBe(false);
+    expect(result.current.tokens).toHaveLength(0);
+    expect(result.current.interactive).toBe(true);
+  });
+
+  it('глаз на знакомстве прячет и возвращает только список', () => {
+    
+    const { result } = renderHook(() => useLineView(LINE, TRAINING, { showList: true }));
 
     
     act(() => result.current.toggle());
+
+    
+    expect(result.current.listVisible).toBe(false);
     expect(result.current.reading).toBe(false);
-    rerender({ ply: 1 });
+    expect(result.current.interactive).toBe(true);
+
+    
+    act(() => result.current.toggle());
+
+    
+    expect(result.current.listVisible).toBe(true);
+    expect(result.current.reading).toBe(false);
+  });
+
+  it('после прохода список закрыт, а глаз открывает уже чтение', () => {
+    
+    const { result, rerender } = renderHook(
+      ({ showList }: { showList: boolean }) => useLineView(LINE, TRAINING, { showList }),
+      { initialProps: { showList: true } },
+    );
+    expect(result.current.listVisible).toBe(true);
+
+    
+    rerender({ showList: false });
+
+    
+    expect(result.current.listVisible).toBe(false);
+
+    
+    act(() => result.current.toggle());
+
+    
+    expect(result.current.reading).toBe(true);
+    expect(result.current.interactive).toBe(false);
+  });
+
+  it('сброс тренажёра закрывает чтение', () => {
+    
+    const { result, rerender } = renderHook(
+      ({ finished }: { finished: boolean }) => useLineView(LINE, { ...PASSED, finished }),
+      { initialProps: { finished: true } },
+    );
+    expect(result.current.reading).toBe(true);
+
+    
+    rerender({ finished: false });
 
     
     expect(result.current.reading).toBe(false);
+    expect(result.current.interactive).toBe(true);
   });
 });

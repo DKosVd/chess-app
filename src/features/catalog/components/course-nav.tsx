@@ -234,15 +234,15 @@ function CourseNavBody() {
   
   
   
-  
-  
   const exit =
     course && !nav.gated
       ? nav.chapter
-        ? {
-            href: courseChapterHref(course.id, nav.chapter.id),
-            label: STR.course.backToLines,
-          }
+        ? nav.pickedLineId
+          ? {
+              href: courseChapterHref(course.id, nav.chapter.id),
+              label: STR.course.backToLines,
+            }
+          : { href: courseHref(course.id), label: STR.course.backToChapters }
         : { href: courseHref(course.id), label: STR.course.backToCourse }
       : { href: ROUTES.catalog, label: STR.catalog.backToCatalog };
 

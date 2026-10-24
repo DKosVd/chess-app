@@ -50,19 +50,26 @@ const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
 
 
 function LineModeToggle({
+  visible,
   reading,
   done,
   onToggle,
 }: {
+  
+  visible: boolean;
+  
   reading: boolean;
   
   done: boolean;
   onToggle: () => void;
 }) {
-  const hint = reading
-    ? done
-      ? STR.trainer.hideMoves
-      : STR.trainer.backToTraining
+  
+  
+  
+  const hint = visible
+    ? reading && !done
+      ? STR.trainer.backToTraining
+      : STR.trainer.hideMoves
     : STR.trainer.showMoves;
   return (
     <Tooltip label={hint}>
@@ -72,10 +79,10 @@ function LineModeToggle({
         size="icon"
         className="size-7 text-ink-2"
         aria-label={STR.trainer.showMoves}
-        aria-pressed={reading}
+        aria-pressed={visible}
         onClick={onToggle}
       >
-        {reading ? (
+        {visible ? (
           <EyeOff aria-hidden="true" className="size-4" />
         ) : (
           <Eye aria-hidden="true" className="size-4" />
@@ -139,7 +146,7 @@ function MoveTrainerBody({
       ply: trainer.shownPly,
       finished: trainer.phase === 'done',
     },
-    { openLine: firstPass && showLine },
+    { showList: firstPass && showLine },
   );
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
@@ -220,7 +227,12 @@ function MoveTrainerBody({
           <HistoryPanel
             list={{
               header: (
-                <LineModeToggle reading={view.reading} done={!running} onToggle={view.toggle} />
+                <LineModeToggle
+                  visible={view.listVisible}
+                  reading={view.reading}
+                  done={!running}
+                  onToggle={view.toggle}
+                />
               ),
               tokens: view.tokens,
               currentId: view.currentId,

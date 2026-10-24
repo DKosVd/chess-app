@@ -1058,7 +1058,8 @@
     "emptyLines": "В этой главе пока нет линий — загляни позже.",
     "descriptionReadMore": "Читать полностью",
     "descriptionCollapse": "Свернуть описание",
-    "backToLines": "К линиям главы"
+    "backToLines": "К линиям главы",
+    "backToChapters": "К главам"
   },
   "puzzles": {
     "title": "Пазлы",

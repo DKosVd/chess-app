@@ -1,6 +1,7 @@
 import {
   COURSE_FILTER_PARAM,
   COURSE_KINDS,
+  DEFAULT_QUIZ_TIMING,
   courseFilterParams,
   type CourseChapter,
   type CourseFilters,
@@ -18,6 +19,12 @@ import { STR } from '@/ui/strings';
 
 
 export const COURSE_PAGE_SIZE = 12;
+
+
+export function isAfterLearn(timing: string | null | undefined): boolean {
+  const normalized = (timing ?? DEFAULT_QUIZ_TIMING).replace(/[^a-z]/gi, '').toUpperCase();
+  return normalized === 'AFTERLEARN';
+}
 
 
 export const COURSE_REVIEW_PAGE_SIZE = 20;
