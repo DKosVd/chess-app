@@ -504,7 +504,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
       header={header}
       
       back={<TaskBack exit={exit} />}
-      turn={phase === 'solving' ? turnOf(fen) : null}
+      
+      turn={turnOf(fen)}
       
       turnSpace
       flip={flip}

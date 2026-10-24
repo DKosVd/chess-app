@@ -246,7 +246,7 @@
 | Итог — карточка ритуала: заголовок `h2` с золотым знаком, кнопки остаются синими (один акцент) | integration | `challenge-run.integration.test.tsx` |
 | Верный и неверный ход, показ верного хода, рост счёта | integration | `challenge-run.integration.test.tsx` |
 | Лента прогресса: пункт на каждый пазл сета, ✓ за верный, ✗ за ошибку (в т.ч. пропуск), текущий и будущие | integration | `challenge-run.integration.test.tsx` |
-| Чей ход: полоса над доской видна, пока пазл решается | integration + unit | `challenge-run.integration.test.tsx`, `turn-hint.test.tsx` |
+| Чей ход: полоса над доской видна всё время прогона, в том числе после ответа | integration + unit | `challenge-run.integration.test.tsx`, `turn-hint.test.tsx` |
 | Мета прогона (номер в сете, счёт, таймер) — в раскладке доски, а не полосой над ней; кода и рейтинга пазла в ней нет | integration | `challenge-run.integration.test.tsx` |
 | Заголовок страницы и пояснение стоят в столбце рядом с доской (и он один) | integration | `board-layout.integration.test.tsx` |
 | Правила режима (повтор, порог ошибок из константы) видны до старта | integration | `challenge-run.integration.test.tsx` |

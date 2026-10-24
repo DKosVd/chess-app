@@ -40,7 +40,7 @@ function SoundAction() {
       <Button
         variant="ghost"
         size="icon"
-        className="h-10 w-10 shrink-0 text-ink-2 [&_svg]:size-5"
+        className="h-11 w-11 shrink-0 text-ink-2 [&_svg]:size-6"
         aria-label={STR.board.sound}
         aria-pressed={enabled}
         onClick={() => setEnabled(!useBoardSoundStore.getState().enabled)}
@@ -61,7 +61,7 @@ function ListViewAction() {
       <Button
         variant="ghost"
         size="icon"
-        className="h-10 w-10 shrink-0 text-ink-2 [&_svg]:size-5"
+        className="h-11 w-11 shrink-0 text-ink-2 [&_svg]:size-6"
         aria-label={STR.gameHistory.viewLabel}
         aria-pressed={inline}
         onClick={() => useBoardExtrasStore.getState().setListView(toggledMoveListView(view))}

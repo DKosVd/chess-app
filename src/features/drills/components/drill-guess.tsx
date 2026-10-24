@@ -203,11 +203,6 @@ function DrillGuessBody({
             </Button>
 
             
-            {!finished && run.counters.movesPlayed === 0 ? (
-              <p className="text-[13px] text-ink-2">{STR.drills.guessSkipPrice}</p>
-            ) : null}
-
-            
             {finished && !skipped ? (
               custom ? (
                 <p className="text-sm text-ink-2">{STR.drills.guessCustomNote}</p>

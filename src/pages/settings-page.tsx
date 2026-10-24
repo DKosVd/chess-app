@@ -175,9 +175,6 @@ function SettingsBody() {
   const panel: ReactNode = (
     <>
       
-      <p className="px-1 text-xs text-ink-2">{STR.settings.previewHint}</p>
-
-      
       <SettingsSaveStatus state={saveState} />
 
       
@@ -342,8 +339,6 @@ function SettingsBody() {
           />
         </SettingRow>
       </SettingSection>
-
-      <p className="px-1 text-xs text-ink-2">{STR.settings.savedNote}</p>
     </>
   );
 

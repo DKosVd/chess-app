@@ -419,7 +419,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
     
-    expect(screen.getByText(STR.drills.guessSkipPrice)).toBeInTheDocument();
+    expect(screen.queryByText(STR.drills.guessSkipPrice)).toBeNull();
 
     
     fireEvent.click(screen.getByRole('button', { name: STR.drills.guessFinish }));
