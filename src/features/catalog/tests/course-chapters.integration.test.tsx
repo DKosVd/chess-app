@@ -7,7 +7,7 @@ import { renderApp } from '@/test/render-app';
 import { videoSrcs } from '@/test/video';
 import { STR } from '@/ui/strings';
 import {
-  CARD_COVER_BOX,
+  CHAPTER_COVER_BOX,
   COURSE_DESCRIPTION_BOX,
   courseChapterHref,
   courseHref,
@@ -55,9 +55,34 @@ describe('Страница курса: главы карточками', () => {
     );
     expect(card).not.toBeNull();
     const cover = card?.querySelector<HTMLElement>('[data-cover]');
-    expect(cover?.className).toContain(CARD_COVER_BOX);
+    expect(cover?.className).toContain(CHAPTER_COVER_BOX);
     expect(cover?.className).toContain('shrink-0');
-    expect(cover?.className).toContain('aspect-[4/3]');
+    
+    
+    expect(cover?.className).toContain('aspect-square');
+  });
+
+  it('«Учить» стоит справа у каждой карточки, а не в подвале текста', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+
+    
+    
+    
+    for (const chapter of [firstChapter, secondChapter]) {
+      const link = chapterLink(chapter.title);
+      const action = within(link).getByText(STR.course.openChapter);
+      const row = action.parentElement as HTMLElement;
+
+      
+      expect(row.className).toContain('items-center');
+      expect(row.lastElementChild).toBe(action);
+      
+      expect(within(row).getByRole('heading', { name: chapter.title })).toBeInTheDocument();
+      
+      expect(link.querySelector('[class*="mt-auto"]')).toBeNull();
+    }
   });
 
   it('настройки повторения стоят на уровне карточек глав, а не шапки курса', async () => {

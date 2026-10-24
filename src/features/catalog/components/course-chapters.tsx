@@ -1,13 +1,13 @@
 import { Link } from 'wouter';
 import { ChevronRight } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import { SectionHead } from '@/components/ui/section-head';
 import type { CourseChapter } from '@/api/catalog';
 import { CoverImage } from './cover-image';
 import {
-  CARD_COVER_BOX,
   CARD_GRID,
+  CHAPTER_COVER_BOX,
   chapterLearnedPercent,
   chapterProgressLabel,
   COURSE_CARD_TEXT_BOX,
@@ -41,9 +41,10 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
         className="block h-full rounded-lg"
       >
         <Card className="flex h-full flex-row overflow-hidden transition-colors hover:border-border-strong">
-          <CoverImage owner={chapter} reserve className={CARD_COVER_BOX} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <CardHeader className="px-3 pt-3 pb-2">
+          <CoverImage owner={chapter} reserve square className={CHAPTER_COVER_BOX} />
+          
+          <div className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               
               <CardTitle as="h3" className={COURSE_CARD_TITLE_BOX}>
                 {chapter.title}
@@ -55,14 +56,12 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
               ) : null}
               
               <ChapterLearned chapter={chapter} />
-            </CardHeader>
-            <CardContent className="mt-auto flex items-center justify-end px-3 py-2.5">
-              
-              <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text">
-                {STR.course.openChapter}
-                <ChevronRight aria-hidden="true" className="size-4" />
-              </span>
-            </CardContent>
+            </div>
+            
+            <span className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-accent-text">
+              {STR.course.openChapter}
+              <ChevronRight aria-hidden="true" className="size-4" />
+            </span>
           </div>
         </Card>
       </Link>

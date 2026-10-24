@@ -8,10 +8,13 @@ export function CoverImage({
   className,
   priority = false,
   reserve = false,
+  square = false,
 }: {
   owner: CoverFields;
   
   className?: string;
+  
+  square?: boolean;
   
   priority?: boolean;
   
@@ -28,7 +31,9 @@ export function CoverImage({
       className={cn(
         
         
-        'flex aspect-[4/3] w-full items-center justify-center',
+        
+        'flex w-full items-center justify-center',
+        square ? 'aspect-square' : 'aspect-[4/3]',
         className,
       )}
     >
