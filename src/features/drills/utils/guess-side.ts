@@ -1,4 +1,5 @@
 import type { DrillColor, DrillGame } from '@/api/drills';
+import { turnOf } from '@/features/board/utils/chess-utils';
 
 
 
@@ -25,8 +26,15 @@ export function guessSide(
     startPly?: number | null;
     game?: DrillGame | null;
   },
-  filter: { player?: string | null; color?: DrillColor | null } = {},
+  filter: { player?: string | null; color?: DrillColor | null; fen?: string | null } = {},
 ): DrillColor {
+  
+  
+  
+  if (filter.fen) {
+    const turn = turnOf(filter.fen);
+    if (turn === 'w' || turn === 'b') return turn;
+  }
   const player = filter.player?.trim();
   if (player) {
     const named = sideOfPlayer(item.game, player);

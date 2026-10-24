@@ -33,6 +33,7 @@ const TURN_OPTIONS: readonly { value: SetupSide; label: string }[] = [
 
 export function EditorPanel({
   analysis,
+  orientation,
   setup,
   enPassantChoices,
   fenField,
@@ -45,6 +46,8 @@ export function EditorPanel({
 }: {
   
   analysis: EditorAnalysis;
+  
+  orientation: 'white' | 'black';
   
   setup: BoardSetup;
   
@@ -64,7 +67,12 @@ export function EditorPanel({
     
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-2">
-        <AnalyzeAction fen={setup.fen} allowed={analysis.ok} describedBy={REASON_ID} />
+        <AnalyzeAction
+          fen={setup.fen}
+          allowed={analysis.ok}
+          orientation={orientation}
+          describedBy={REASON_ID}
+        />
         {analysis.ok ? null : (
           
           <p id={REASON_ID} className="text-xs text-ink-2">

@@ -6,6 +6,7 @@ import { MOVE_QUALITY_TONE_CLASS } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
 import {
   guessMatchLabel,
+  whitePovCp,
   guessMoveTone,
   guessMoveVerdict,
   guessSharedMistake,
@@ -67,9 +68,13 @@ function lossLabel(record: GuessMoveRecord): string | null {
 function evalPair(record: GuessMoveRecord): string | null {
   if (record.rootCp === null && record.userCp === null) return null;
   const before =
-    record.rootCp === null ? STR.drills.guessVerdictNoEval : formatEvaluation(record.rootCp);
+    record.rootCp === null
+      ? STR.drills.guessVerdictNoEval
+      : formatEvaluation(whitePovCp(record.rootCp, record.beforeFen));
   const after =
-    record.userCp === null ? STR.drills.guessVerdictNoEval : formatEvaluation(record.userCp);
+    record.userCp === null
+      ? STR.drills.guessVerdictNoEval
+      : formatEvaluation(whitePovCp(record.userCp, record.beforeFen));
   return `${STR.drills.guessEvalBefore} ${before} → ${STR.drills.guessEvalAfter} ${after}`;
 }
 
@@ -112,7 +117,9 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
         <span className="figure text-xs text-ink-3">
           {STR.drills.guessMovesEngine}: {record.bestSan}
           
-          {record.rootCp !== null ? ` ${formatEvaluation(record.rootCp)}` : ''}
+          {record.rootCp !== null
+            ? ` ${formatEvaluation(whitePovCp(record.rootCp, record.beforeFen))}`
+            : ''}
         </span>
       ) : null}
       {evals !== null ? <span className="figure ml-auto text-xs text-ink-3">{evals}</span> : null}

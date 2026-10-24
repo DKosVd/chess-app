@@ -25,6 +25,7 @@ import {
   nextCounters,
   prefixOf,
   startFenOf,
+  startPlyOfFen,
   userPlyIndexes,
   type GuessCounters,
   type GuessMoveRecord,
@@ -96,10 +97,20 @@ export function useGuessRun(
   item: DrillItem,
   onFinish: (counters: GuessCounters) => void,
   
-  filter: { player?: string | null; color?: DrillColor | null } = {},
+  filter: { player?: string | null; color?: DrillColor | null; fen?: string | null } = {},
 ): GuessRun {
   const plies = useMemo(() => buildGuessLine(item.pgn ?? ''), [item.pgn]);
-  const startPly = normalizeStartPly(item.startPly);
+  
+  const playerColor: 'w' | 'b' = useMemo(
+    () => guessSide(item, filter),
+    
+    [item, filter.player, filter.color],
+  );
+  
+  const startPly = useMemo(() => {
+    const fromFen = filter.fen ? startPlyOfFen(plies, filter.fen) : null;
+    return fromFen ?? normalizeStartPly(item.startPly);
+  }, [plies, filter.fen, item.startPly]);
   
   const prefix = useMemo(() => prefixOf(plies, startPly), [plies, startPly]);
   
@@ -107,15 +118,11 @@ export function useGuessRun(
     const line = solutionFromPgn(item.pgn ?? '');
     return line ? lineNotes(line) : undefined;
   }, [item.pgn]);
-  const userPlies = useMemo(() => userPlyIndexes(plies, startPly), [plies, startPly]);
-  const totalMoves = userPlies.length;
-  
-  const playerColor: 'w' | 'b' = useMemo(
-    () => guessSide(item, filter),
-    
-    [item, filter.player, filter.color],
+  const userPlies = useMemo(
+    () => userPlyIndexes(plies, startPly, playerColor),
+    [plies, startPly, playerColor],
   );
-
+  const totalMoves = userPlies.length;
   const game = useChessGame(startFenOf(plies, startPly));
   const [moveIndex, setMoveIndex] = useState(0);
   const [counters, setCounters] = useState<GuessCounters>(EMPTY_GUESS_COUNTERS);

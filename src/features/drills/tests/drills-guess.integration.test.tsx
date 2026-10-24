@@ -10,6 +10,7 @@ import { renderApp } from '@/test/render-app';
 import { watchRequests } from '@/test/requests';
 import { STR } from '@/ui/strings';
 import { DRILL_PGN_PARAM } from '@/api/drills';
+import { buildGuessLine } from '@/features/drills/utils/guess-moves';
 import { GUESS_BEAT_MS, DRILL_MODE_QUERY_PARAM, drillRunHref } from '@/features/drills/constants';
 
 
@@ -129,6 +130,26 @@ const OTHER_WHITE_MOVES: SquareMove[] = [
 ];
 
 describe('Дриллы: GUESS — ходы мастера', () => {
+  it('позиция из FEN — активная в панели ходов, и прогон начинается с неё', async () => {
+    
+    const plies = buildGuessLine(guessPgn());
+    const startIndex = 15;
+    const startFen = plies[startIndex]?.fen as string;
+    const beforeSan = plies[startIndex - 1]?.san as string;
+
+    
+    await renderApp(drillRunHref('GUESS', 'single', { fen: startFen }));
+    await guessReady();
+
+    
+    
+    const current = document.querySelector('[aria-current="step"]');
+    expect(current?.textContent).toContain(beforeSan);
+    
+    const first = document.querySelector('[data-square]');
+    expect(first?.getAttribute('data-square')).toBe('h1');
+  });
+
   it('доска стоит стороной игрока из фильтра: угадываем Капабланку — он снизу', async () => {
     
     

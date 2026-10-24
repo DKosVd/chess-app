@@ -11,6 +11,7 @@ import {
   guessToneClass,
   isDecidedPosition,
   moveLoss,
+  whitePovCp,
 } from '@/features/drills/utils/guess-verdict';
 
 
@@ -138,5 +139,21 @@ describe('GUESS: решённая позиция', () => {
     expect(isDecidedPosition(-GUESS_DECIDED_CP)).toBe(true);
     expect(isDecidedPosition(GUESS_DECIDED_CP - 1)).toBe(false);
     expect(isDecidedPosition(null)).toBe(false);
+  });
+});
+
+describe('Оценка в отчёте — глазами белых', () => {
+  
+  const WHITE_TO_MOVE = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const BLACK_TO_MOVE = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+
+  it('у хода белых знак остаётся: +1.20 — перевес белых', () => {
+    expect(whitePovCp(120, WHITE_TO_MOVE)).toBe(120);
+  });
+
+  it('у хода чёрных знак меняется: их +1.20 читается как перевес белых −1.20', () => {
+    
+    
+    expect(whitePovCp(120, BLACK_TO_MOVE)).toBe(-120);
   });
 });

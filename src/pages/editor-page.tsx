@@ -90,6 +90,8 @@ function EditorBody({ header }: { header: ReactNode }) {
           )}
           <EditorPanel
             analysis={screen.analysis}
+            
+            orientation={screen.board.orientation}
             setup={screen.setup}
             enPassantChoices={screen.enPassantChoices}
             fenField={screen.fenField}

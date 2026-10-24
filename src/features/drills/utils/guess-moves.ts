@@ -91,9 +91,41 @@ export function buildGuessLine(pgn: string): GuessPly[] {
 }
 
 
-export function userPlyIndexes(plies: GuessPly[], startPly: number): number[] {
+function boardKeyOf(fen: string): string {
+  return fen.replace(/\s+/g, ' ').trim().split(' ').slice(0, 4).join(' ');
+}
+
+
+export function startPlyOfFen(plies: readonly GuessPly[], fen: string): number | null {
+  const key = boardKeyOf(fen);
+  const index = plies.findIndex((ply) => boardKeyOf(ply.fen) === key);
+  if (index >= 0) return index;
+  
+  const last = plies[plies.length - 1];
+  if (!last) return null;
+  const after = new Chess(last.fen);
+  try {
+    after.move({
+      from: last.uci.slice(0, 2),
+      to: last.uci.slice(2, 4),
+      promotion: last.uci.slice(4, 5) || undefined,
+    });
+  } catch {
+    return null;
+  }
+  return boardKeyOf(after.fen()) === key ? plies.length : null;
+}
+
+
+export function userPlyIndexes(plies: GuessPly[], startPly: number, color?: 'w' | 'b'): number[] {
+  const from = Math.max(0, startPly);
+  let start = from;
+  if (color) {
+    const first = plies.findIndex((ply, index) => index >= from && turnOf(ply.fen) === color);
+    start = first < 0 ? plies.length : first;
+  }
   const indexes: number[] = [];
-  for (let index = Math.max(0, startPly); index < plies.length; index += 2) indexes.push(index);
+  for (let index = start; index < plies.length; index += 2) indexes.push(index);
   return indexes;
 }
 

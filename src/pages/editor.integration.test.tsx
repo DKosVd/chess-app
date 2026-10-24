@@ -352,6 +352,27 @@ describe('Редактор доски: панель', () => {
     expect(link).toHaveAttribute('target', '_blank');
   });
 
+  it('разбор открывается той же стороной доски, что в редакторе', async () => {
+    
+    const user = userEvent.setup();
+    await openEditor(`?fen=${encodeURIComponent('4k3/8/8/8/8/8/8/4K3 w - - 0 1')}`);
+    expect(screen.getByRole('link', { name: STR.editor.analyze })).toHaveAttribute(
+      'href',
+      expect.stringContaining('orientation=white'),
+    );
+
+    
+    await flipBoard(user);
+
+    
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: STR.editor.analyze })).toHaveAttribute(
+        'href',
+        expect.stringContaining('orientation=black'),
+      ),
+    );
+  });
+
   it('сторона хода, рокировки и взятие на проходе меняют расстановку', async () => {
     
     const user = userEvent.setup();

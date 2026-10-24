@@ -1,5 +1,5 @@
 import { buttonVariants } from '@/components/ui/button';
-import { fenHref } from '@/features/analysis/constants';
+import { analysisTargetHref } from '@/features/analysis/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -7,12 +7,15 @@ import { STR } from '@/ui/strings';
 export function AnalyzeAction({
   fen,
   allowed,
+  orientation,
   describedBy,
   className,
 }: {
   fen: string;
   
   allowed: boolean;
+  
+  orientation: 'white' | 'black';
   
   describedBy?: string;
   className?: string;
@@ -32,7 +35,7 @@ export function AnalyzeAction({
 
   return (
     <a
-      href={fenHref(fen)}
+      href={analysisTargetHref({ fen, orientation })}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(buttonVariants({ size: 'sm' }), 'self-start', className)}

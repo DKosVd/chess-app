@@ -23,6 +23,7 @@ import { GuessSummary } from './guess-summary';
 import type { GuessCounters } from '@/features/drills/utils/guess-moves';
 import { useDrillAttempt } from '@/features/drills/hooks/use-drill-attempt';
 import { useGuessRun } from '@/features/drills/hooks/use-guess-run';
+import { useReportAutoscroll } from '@/features/drills/hooks/use-report-autoscroll';
 
 
 function DrillGuessBody({
@@ -97,6 +98,8 @@ function DrillGuessBody({
   const frozen = busy || history.viewing;
   
   const skipped = finished && run.counters.movesPlayed === 0;
+  
+  const reportRef = useReportAutoscroll(finished && !skipped);
 
   useEffect(() => {
     
@@ -230,7 +233,8 @@ function DrillGuessBody({
         
         below={
           finished && !skipped ? (
-            <>
+            
+            <div ref={reportRef} className="flex flex-col gap-2">
               <p
                 role="alert"
                 className={cn(
@@ -246,7 +250,7 @@ function DrillGuessBody({
                 estimate={run.estimate}
                 completed={run.completed}
               />
-            </>
+            </div>
           ) : null
         }
       />

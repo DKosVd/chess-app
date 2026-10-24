@@ -1,3 +1,4 @@
+import { turnOf } from '@/features/board/utils/chess-utils';
 import { moveQualityOf, type MoveQualityTone } from '@/lib/move-quality';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityText } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
@@ -44,4 +45,9 @@ export function guessSharedMistake(record: GuessMoveRecord): string | null {
 
 export function isDecidedPosition(rootCp: number | null): boolean {
   return rootCp !== null && Math.abs(rootCp) >= GUESS_DECIDED_CP;
+}
+
+
+export function whitePovCp(cp: number, beforeFen: string): number {
+  return turnOf(beforeFen) === 'w' ? cp : -cp;
 }
