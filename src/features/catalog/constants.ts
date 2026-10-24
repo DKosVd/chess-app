@@ -125,7 +125,10 @@ export const COURSE_CARD_TEXT_LINE = 'text-[13px] leading-snug';
 
 
 
-export const CHAPTER_COVER_BOX = 'w-full shrink-0 sm:w-1/2 sm:max-w-64 sm:self-center';
+export const CHAPTER_COVER_BOX = 'w-full shrink-0 sm:w-1/2 sm:max-w-[10.5rem] sm:self-center';
+
+
+export const CHAPTER_PROGRESS_BOX = 'w-24';
 
 
 export const CARD_COVER_BOX = 'w-1/2 max-w-80 shrink-0 self-center';

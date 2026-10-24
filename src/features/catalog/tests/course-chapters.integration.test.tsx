@@ -8,6 +8,7 @@ import { videoSrcs } from '@/test/video';
 import { STR } from '@/ui/strings';
 import {
   CHAPTER_COVER_BOX,
+  CHAPTER_PROGRESS_BOX,
   COURSE_DESCRIPTION_BOX,
   courseChapterHref,
   courseHref,
@@ -76,27 +77,47 @@ describe('Страница курса: главы карточками', () => {
     expect(chapterLink(firstChapter.title).textContent).not.toContain('/*');
   });
 
-  it('«Учить» стоит справа у каждой карточки, а не в подвале текста', async () => {
+  it('всё содержимое главы — один столбик: название, выучено, открыть главу', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
     await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
 
     
     
-    
     for (const chapter of [firstChapter, secondChapter]) {
       const link = chapterLink(chapter.title);
       const action = within(link).getByText(STR.course.openChapter);
-      const row = action.parentElement as HTMLElement;
+      const column = action.parentElement as HTMLElement;
+
+      expect(column.className).toContain('flex-col');
+      
+      const order = [...column.children].map((child) => child.textContent ?? '');
+      const titleAt = order.findIndex((text) => text === chapter.title);
+      const learnedAt = order.findIndex((text) => text.startsWith('Выучено'));
+      const actionAt = order.findIndex((text) => text.startsWith(STR.course.openChapter));
+      expect(titleAt).toBeGreaterThanOrEqual(0);
+      expect(learnedAt).toBeGreaterThan(titleAt);
+      expect(actionAt).toBeGreaterThan(learnedAt);
+      
+      expect(column.lastElementChild).toBe(action);
 
       
-      expect(row.className).toContain('items-start');
-      expect(row.lastElementChild).toBe(action);
-      
-      expect(within(row).getByRole('heading', { name: chapter.title })).toBeInTheDocument();
+      expect(column.parentElement?.lastElementChild).toBe(column);
+
       
       expect(link.querySelector('[class*="mt-auto"]')).toBeNull();
     }
+  });
+
+  it('шкала выученного в карточке главы стоит в колонке, поэтому ширина у неё своя', async () => {
+    
+    await renderApp(courseHref(multiChapterCourse.id));
+    await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
+
+    
+    
+    const progress = within(chapterLink(firstChapter.title)).getByRole('progressbar');
+    expect(progress.parentElement?.className).toContain(CHAPTER_PROGRESS_BOX);
   });
 
   it('настройки повторения стоят на уровне карточек глав, а не шапки курса', async () => {
