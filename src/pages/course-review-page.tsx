@@ -159,6 +159,9 @@ function CourseReviewBody() {
         
         firstPass={view.firstPass}
         
+        
+        showLine={view.showLine}
+        
         depthMoves={view.depthMoves}
       />
     );

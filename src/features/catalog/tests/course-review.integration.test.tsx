@@ -90,6 +90,14 @@ function queueOrder(): string[] {
 }
 
 
+function firstSan(variationId: string): string {
+  const line = courseLine(lineById(variationId), COURSE.color);
+  const first = line?.plies[0];
+  if (!first) throw new Error(`У линии ${variationId} нет ходов`);
+  return first.san;
+}
+
+
 function mockRequiredAttempts(count: number) {
   server.use(
     http.get(`/api/v1/catalog/courses/${COURSE.id}/settings`, () =>
@@ -203,6 +211,49 @@ describe('Каталог: повторение линий курса', () => {
     
     
     expect(seriesBlock().queryByText(/^\d+ \/ \d+$/)).toBeNull();
+  });
+
+  it('на первом проходе (0 из n) ходы линии открыты сразу, глаз их прячет', async () => {
+    
+    
+    server.use(
+      http.get(`/api/v1/catalog/courses/${COURSE.id}/review`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              variation: lineById(LEARNING_LINE_ID),
+              progress: {
+                variationId: LEARNING_LINE_ID,
+                status: 'LEARNING',
+                trainedCount: 0,
+              },
+            },
+          ],
+          page: 1,
+          pageSize: 20,
+          total: 1,
+        }),
+      ),
+    );
+
+    
+    await renderApp(courseReviewHref(COURSE.id, LEARNING_LINE_ID), { as: 'lite' });
+
+    
+    
+    expect(await screen.findByText(STR.trainer.seriesTitle)).toBeInTheDocument();
+    expect(seriesBlock().getByText('0 / 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.trainer.showMoves })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText(firstSan(LEARNING_LINE_ID))).toBeInTheDocument();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: STR.trainer.showMoves }));
+
+    
+    await expectEmptyMoveList();
   });
 
   it('вход в повторение виден и когда повторять нечего', async () => {

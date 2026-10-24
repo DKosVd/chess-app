@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useSearch } from 'wouter';
-import type { CourseReviewItem } from '@/api/catalog';
+import { DEFAULT_QUIZ_TIMING, type CourseReviewItem } from '@/api/catalog';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { courseReviewHref, courseReviewLineFromSearch } from '@/features/catalog/constants';
 import { courseReviewQueryOptions } from '@/features/catalog/api/queries';
@@ -70,6 +70,8 @@ export function useCourseReviewScreen(courseId: string | undefined) {
     series: reps.series,
     
     firstPass: reps.firstPass,
+    
+    showLine: (settings.quizTiming ?? DEFAULT_QUIZ_TIMING) === 'AFTER_LEARN',
     
     depthMoves: settings.quizDepthMoves,
     
