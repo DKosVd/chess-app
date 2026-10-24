@@ -474,7 +474,9 @@ describe('Оценка игры: прогон движка', () => {
 
     
     await startRun();
-    expect(await screen.findByText(/Посчитано 2 из 3/u)).toBeInTheDocument();
+    
+    
+    expect(await screen.findByText(/Ходов посчитано: 1 из 1/u)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: STR.gameReview.runStop }));
 
     

@@ -457,7 +457,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         
         
         
-        'relative w-full overflow-hidden rounded-lg ring-1 ring-border-strong shadow-[var(--shadow-1)] [contain:paint]',
+        'relative w-full overflow-hidden rounded-sm ring-1 ring-border-strong shadow-[var(--shadow-1)] [contain:paint]',
         className,
       )}
     >

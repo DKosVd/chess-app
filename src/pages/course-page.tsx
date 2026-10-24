@@ -1,5 +1,5 @@
 import { Link, useRoute } from 'wouter';
-import { BookOpen } from 'lucide-react';
+import { ListTree } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Meter } from '@/components/ui/meter';
@@ -220,7 +220,7 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
         href={courseExplorerHref(courseId)}
         className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'justify-center')}
       >
-        <BookOpen aria-hidden="true" className="size-4" />
+        <ListTree aria-hidden="true" className="size-4" />
         {STR.catalog.explorer.openLink}
       </Link>
     </aside>

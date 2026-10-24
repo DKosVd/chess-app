@@ -49,6 +49,8 @@ export interface ClassifyInput {
   
   isSacrifice: boolean;
   
+  isPromotion: boolean;
+  
   isBestMove: boolean;
 }
 
@@ -84,7 +86,7 @@ export function classifyMove(input: ClassifyInput): MoveVerdict | null {
   
   
   
-  if (input.isSacrifice && loss <= 0 && after >= BRILLIANT_MIN_ADVANTAGE_CP) {
+  if (!input.isPromotion && input.isSacrifice && loss <= 0 && after >= BRILLIANT_MIN_ADVANTAGE_CP) {
     return { label: 'brilliant', lossCp: keptLoss };
   }
 

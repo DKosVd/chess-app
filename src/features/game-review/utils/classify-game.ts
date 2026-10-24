@@ -70,6 +70,7 @@ export function reviewPositions(game: ReviewGame): string[] {
     scoreBefore: before.score,
     scoreAfter: after.score,
     isSacrifice: sacrifice,
+    isPromotion: Boolean(move?.promotion),
     isBestMove: bestUci !== null && sameUciMove(ply.uci, bestUci),
   });
   if (!verdict) return { label: null, lossCp: 0, hint: '' };

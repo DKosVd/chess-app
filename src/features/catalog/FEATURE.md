@@ -279,7 +279,7 @@
     сходиться со счётчиком курса (сторож в `mocks/state/course-review.test.ts`).
 5д. **Вариации курса — отдельная поверхность с доской** (`/catalog/courses/:id/explorer`,
     контракт 18.10.2026, правка пользователя 2026-10-18): на странице курса справа
-    есть «Посмотреть вариации», а страница открывает доску свободной игры и **книгу
+    есть «Дерево вариантов», а страница открывает доску свободной игры и **книгу
     курса** — какие ходы его линий идут из текущей позиции (`GET
     /catalog/courses/{id}/explorer?fen=`), сколько линий так играют. Ход из книги
     играется на доске, и книга пересчитывается на новую позицию.
@@ -494,7 +494,7 @@
    (`use-course-settings-help.ts`: поповер по клику + наведение там, где есть
    `hover: hover`; закрытие по уходу курсора отложено на 150 мс, чтобы можно было
    дочитать). Тексты — те же `settingsHint`/`timingHint`/`depthHint`.
-   **«Посмотреть вариации» — внизу карточки** (правка того же дня): это уход на
+   **«Дерево вариантов» — внизу карточки** (правка того же дня): это уход на
    другую поверхность, а не настройка, и первой строкой он читался как ещё одна
    настройка.
    Правка уходит **полным телом**: `PUT` заменяет объект, и отправка одного поля
@@ -537,7 +537,7 @@
 | Тренировка курса | локальный MoveTrainer по `pgn`; проход линии уходит на сервер репом (`POST .../variations/{variationId}/attempts`, `useLineReps`) — и со страницы главы, и из повторения курса. `POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт |
 | Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent` (**счётчик «выучено N из M» выводится из него** — `learnedLinesOf`, контракт 18.10.2026 убрал `CourseCard.learnedCount`); читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
 | Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3, `quizTiming` `IMMEDIATE|AFTER_LEARN`, `quizDepthMoves` `3..20|null`), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due`, `CourseChapterPage.learnedCount`, `CourseVariation.learned` |
-| Книга курса (вариации) | `GET /catalog/courses/{id}/explorer?fen=` → `CourseExplorerResponse` (`courseExplorerQueryOptions`); страница — `pages/course-explorer-page.tsx` + `features/catalog/hooks/use-course-explorer.ts` + `components/course-explorer-panel.tsx`; вход — «Посмотреть вариации» в правой колонке страницы курса (`courseExplorerHref`) |
+| Книга курса (вариации) | `GET /catalog/courses/{id}/explorer?fen=` → `CourseExplorerResponse` (`courseExplorerQueryOptions`); страница — `pages/course-explorer-page.tsx` + `features/catalog/hooks/use-course-explorer.ts` + `components/course-explorer-panel.tsx`; вход — «Дерево вариантов» в правой колонке страницы курса (`courseExplorerHref`) |
 | Настройки повторения курса | Блок `course-review-settings.tsx` — в **боковой панели страницы курса** (`course-page.tsx`): три настройки (`requiredAttempts`, `quizTiming`, `quizDepthMoves`) на весь курс; в линиях и очереди их нет |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/utils/tree-line.ts` |
 | Мастер-партии | `GET /catalog/master-games`, `GET /catalog/master-games/{id}` — так же `pgn` + `fen` |
@@ -578,7 +578,7 @@
 | Проход линии на странице главы — реп: подходов в дереве становится больше | integration | `course-progress.integration.test.tsx` |
 | Настройка повторения — в боковой панели страницы курса: меняется, сохраняется и предлагает ровно диапазон 1..3 | integration | `course-progress.integration.test.tsx` |
 | Три настройки повторения в панели курса называются каждая своим именем (серия, момент, глубина) | integration | `course-chapters.integration.test.tsx` |
-| Подписей-абзацев под настройками нет, заголовки видны: расшифровка режимов — в подсказке «?» (наведение и нажатие), «Посмотреть вариации» — внизу карточки | integration | `course-chapters.integration.test.tsx` |
+| Подписей-абзацев под настройками нет, заголовки видны: расшифровка режимов — в подсказке «?» (наведение и нажатие), «Дерево вариантов» — внизу карточки | integration | `course-chapters.integration.test.tsx` |
 | Глубина самотеста — выпадающий список «вся линия» + 3…20, выбранное число уходит на сервер | integration | `course-chapters.integration.test.tsx` |
 | `AFTER_LEARN`: на первом проходе линия целиком видна сбоку; `IMMEDIATE`: ни PGN, ни подсказки, ни строки знакомства | integration | `move-trainer.integration.test.tsx` |
 | Правка одной настройки не стирает остальные: в теле `PUT` все три поля, «вся линия» — это `null` | integration | `course-chapters.integration.test.tsx` |

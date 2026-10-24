@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Figure } from '@/components/ui/figure';
-import { TrackedThemesCard } from '@/features/profile/components/tracked-themes-card';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
 import { useAccess } from '@/features/access/hooks/use-access';
@@ -218,7 +217,6 @@ function ProfileBody() {
         group={group}
         isLoading={isLoading}
       />
-      <TrackedThemesCard />
       <DeleteAccountCard
         asking={deletion.asking}
         isDeleting={deletion.isDeleting}

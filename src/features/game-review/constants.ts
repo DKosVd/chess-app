@@ -9,7 +9,10 @@ import { ROUTES } from '@/routes';
 export const REVIEW_QUALITY_BANDS: readonly MoveQualityBand[] = [
   { id: 'best', maxLossCp: 0, tone: 'success' },
   { id: 'excellent', maxLossCp: 9, tone: 'success' },
-  { id: 'good', maxLossCp: 24, tone: 'success' },
+  
+  
+  
+  { id: 'good', maxLossCp: 44, tone: 'success' },
   { id: 'inaccuracy', maxLossCp: 99, tone: 'warning' },
   { id: 'mistake', maxLossCp: 299, tone: 'danger' },
   { id: 'blunder', maxLossCp: Number.POSITIVE_INFINITY, tone: 'danger' },

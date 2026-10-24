@@ -74,11 +74,13 @@
 14. **Число и слово согласуются**: «1 рейтинговая позиция», «12 рейтинговых
     позиций» — `lib/plural.ts`, а не склейка строки с числом. Выход живёт в карточке
     аккаунта, а не рядом с настройками доски: человек ищет его там, где видит имя.
-15. **Темы под контролем — только через сервер**: выбор осей отправляется
-    `PUT /profile/tracked-themes`, а ответ (весь `ProfileResponse`) заменяет
-    снимок: оптимистично отметка не ставится — иначе после ошибки на экране
-    остался бы выбор, которого сервер не знает. Предел (12) проверяется до
-    запроса (`profile/constants.ts`): лишний клик не теряется молча, а объясняется.
+15. **Темы под контролем — только через сервер, а карточки в профиле нет**
+    (решение пользователя 2026-10-20: «Темы под контролем удаляем»). Контракт и
+    стор остались: выбор осей отправляется `PUT /profile/tracked-themes`, а ответ
+    (весь `ProfileResponse`) заменяет снимок: оптимистично отметка не ставится —
+    иначе после ошибки на экране остался бы выбор, которого сервер не знает.
+    Предел (12) проверяется до запроса (`profile/constants.ts`): лишний клик не
+    теряется молча, а объясняется.
 16. **Мотивы пазлов и темы продукта — разные вещи**: `puzzles.tags[]` (мотивы из
     дампа Lichess) клиент не путает с редакционными `themes`/`trackedThemeIds` —
     первые нельзя выбирать, вторые нельзя навязать сервером.
@@ -98,7 +100,7 @@
 | Подъём снимка | `features/auth/hooks/auth-store.ts` (`establishSession`) |
 | Чтение в компонентах | `features/profile/hooks/use-profile.ts` (`useProfile`; сравнение тира — только в `features/access`) |
 | Типы | `src/api/profile.ts` (`ProfileResponse`, `PuzzleRatings`, `BoardSettingsDto`) |
-| Темы под контролем | `GET /profile` → `themes`/`trackedThemeIds`; `PUT /profile/tracked-themes` (ответ — весь профиль), предел и переключение — `profile/constants.ts`, хук — `use-tracked-themes.ts`, карточка — `tracked-themes-card.tsx` |
+| Модель тем | `GET /profile` → `themes`/`trackedThemeIds`; `PUT /profile/tracked-themes` (ответ — весь профиль), предел и переключение — `profile/constants.ts`; карточки в UI нет (удалена 2026-10-20) |
 | Страница профиля | `src/pages/profile-page.tsx` (значения — `use-profile-screen.ts`, подпись аккаунта — `account-label.ts`, форма слова — `lib/plural.ts`) |
 | Удаление аккаунта | `POST /account/delete` (`api/auth.ts`) → `hooks/use-delete-account.ts` → карточка `DeleteAccountCard` внизу профиля |
 | Кто использует | `access` (тир через `useAccess`), `board-prefs` (настройки), `stats` (оси и пазлы), `shell` (блок аккаунта в меню) |

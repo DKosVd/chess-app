@@ -12,13 +12,14 @@ const mate = (value: number): EngineScore => ({ kind: 'mate', value });
 function verdict(
   scoreBefore: EngineScore | null,
   scoreAfter: EngineScore | null,
-  extra: Partial<Pick<ClassifyInput, 'isSacrifice' | 'isBestMove'>> = {},
+  extra: Partial<Pick<ClassifyInput, 'isSacrifice' | 'isBestMove' | 'isPromotion'>> = {},
 ) {
   return classifyMove({
     scoreBefore,
     scoreAfter,
     isSacrifice: extra.isSacrifice ?? false,
     isBestMove: extra.isBestMove ?? false,
+    isPromotion: extra.isPromotion ?? false,
   });
 }
 
@@ -30,8 +31,8 @@ describe('Классификация: базовая лестница', () => {
     [1, 'excellent'],
     [9, 'excellent'],
     [10, 'good'],
-    [24, 'good'],
-    [25, 'inaccuracy'],
+    [44, 'good'],
+    [45, 'inaccuracy'],
     [99, 'inaccuracy'],
     [100, 'mistake'],
     [299, 'mistake'],
@@ -43,7 +44,7 @@ describe('Классификация: базовая лестница', () => {
   it('пользуется своей шкалой, а не общей лестницей', () => {
     
     
-    const result = verdict(cp(0), cp(35));
+    const result = verdict(cp(0), cp(80));
 
     
     expect(result?.label).toBe('inaccuracy');
@@ -99,6 +100,18 @@ describe('Классификация: надстройки над лестниц
     
     expect(exact?.label).toBe('brilliant');
     expect(below?.label).toBe('great');
+  });
+
+  it('превращение пешки блестящим не бывает', () => {
+    
+    
+    const promotion = verdict(cp(100), cp(-200), {
+      isSacrifice: true,
+      isPromotion: true,
+    });
+
+    
+    expect(promotion?.label).toBe('great');
   });
 
   it('жертва без перевеса двух пешек — сильный ход', () => {

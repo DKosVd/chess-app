@@ -2,10 +2,24 @@ import { Button } from '@/components/ui/button';
 import { STR } from '@/ui/strings';
 import { fill } from '@/lib/fill';
 import type { GameReviewRun } from '@/features/game-review/hooks/use-game-review-run';
+import { positionsToMoves } from '@/features/game-review/utils/position-count';
 
 
 
 const BLOCK = 'flex flex-col gap-3 rounded-lg border border-border bg-surface p-4';
+
+
+function ProgressBar({ done, total }: { done: number; total: number }) {
+  const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+  return (
+    <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+      <div
+        className="h-full rounded-full bg-live-text transition-[width] duration-300"
+        style={{ width: `${percent}%` }}
+      />
+    </div>
+  );
+}
 
 export function ReviewRunBlock({
   run,
@@ -30,13 +44,14 @@ export function ReviewRunBlock({
     return (
       <section className={BLOCK}>
         
-        <p role="status" className="figure text-[13px] text-live-text">
+        <p role="status" className="figure text-[15px] font-semibold tabular-nums text-live-text">
           {fill(STR.gameReview.runProgress, {
-            done: String(run.done),
-            total: String(run.total),
+            done: String(positionsToMoves(run.done)),
+            total: String(positionsToMoves(run.total)),
             depth: String(run.depth),
           })}
         </p>
+        <ProgressBar done={run.done} total={run.total} />
         
         <p className="text-xs text-ink-3">{STR.gameReview.runProgressNote}</p>
         <Button variant="outline" size="sm" className="self-start" onClick={run.stop}>
@@ -57,7 +72,10 @@ export function ReviewRunBlock({
       ) : null}
       {run.stopped ? (
         <p role="status" className="text-[13px] text-hint-text">
-          {fill(STR.gameReview.runStopped, { done: String(run.done), total: String(run.total) })}
+          {fill(STR.gameReview.runStopped, {
+            done: String(positionsToMoves(run.done)),
+            total: String(positionsToMoves(run.total)),
+          })}
         </p>
       ) : null}
       
