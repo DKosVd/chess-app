@@ -26,9 +26,9 @@ function CourseChapterLine({
 
   return (
     <li>
+      
       <Link
         href={courseLineHref(courseId, chapterId, variation.id)}
-        
         className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5 transition-colors hover:border-border-strong"
       >
         <span className="flex min-w-0 flex-col gap-0.5">

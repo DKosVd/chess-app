@@ -69,6 +69,11 @@ describe('Страница курса: главы карточками', () => {
     expect(cover?.querySelector('img')?.className).not.toContain('rounded-md');
     
     expect(card?.firstElementChild).toBe(cover);
+
+    
+    
+    
+    expect(chapterLink(firstChapter.title).textContent).not.toContain('/*');
   });
 
   it('«Учить» стоит справа у каждой карточки, а не в подвале текста', async () => {
