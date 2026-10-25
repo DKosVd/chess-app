@@ -25,7 +25,7 @@ describe('Каркас: меню вместо шапки', () => {
   it('держит разделы, активный пункт и переход в профиль', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.title);
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
     expect(within(menu()).getByRole('link', { name: STR.nav.home })).toHaveAttribute(
@@ -47,7 +47,7 @@ describe('Каркас: меню вместо шапки', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.title);
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
     await user.click(within(menu()).getByRole('button', { name: STR.theme.short.dark }));
@@ -129,7 +129,7 @@ describe('Каркас: раскрытость меню', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.title);
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
     await user.click(menuTrigger());
     expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
 
@@ -144,7 +144,7 @@ describe('Каркас: раскрытость меню', () => {
   it('на обычной странице меню раскрыто по умолчанию', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.title);
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
     expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
@@ -154,7 +154,7 @@ describe('Каркас: раскрытость меню', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.title);
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
     await user.keyboard('{Control>}b{/Control}');
@@ -168,7 +168,7 @@ describe('Каркас: раскрытость меню', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.title);
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
     
@@ -197,7 +197,7 @@ describe('Каркас: раскрытость меню', () => {
   it('страница держит колонку 1440px и отступы 16/20/24', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.title);
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
     const main = screen.getByRole('main');

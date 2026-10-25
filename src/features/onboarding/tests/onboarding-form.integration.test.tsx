@@ -127,7 +127,7 @@ describe('Онбординг: отправка калибровки', () => {
     expect(captured.current).toEqual({ reportedRating: 1500, timeBudget: 'M45_60' });
 
     
-    expect(await screen.findByText(STR.home.title)).toBeInTheDocument();
+    expect(await screen.findByText(new RegExp(STR.home.title, 'i'))).toBeInTheDocument();
     expect(screen.queryByText(STR.home.onboardingPinTitle)).not.toBeInTheDocument();
   });
 

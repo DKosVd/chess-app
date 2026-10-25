@@ -11,7 +11,9 @@ describe('Тестовый каркас', () => {
     await renderApp(ROUTES.home);
 
     
-    expect(await screen.findByRole('heading', { name: STR.home.title })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: new RegExp(STR.home.title, 'i') }),
+    ).toBeInTheDocument();
   });
 
   it('уводит гостя с приватного маршрута на страницу входа', async () => {

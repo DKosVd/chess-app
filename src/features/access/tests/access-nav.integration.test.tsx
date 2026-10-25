@@ -27,7 +27,7 @@ function menuLinkCount(name: string): number {
 
 async function openHome(as: 'free' | 'lite' | 'pro') {
   await renderApp(ROUTES.home, { as });
-  await screen.findByText(STR.home.title);
+  await screen.findByText(new RegExp(STR.home.title, 'i'));
 }
 
 describe('Доступ по тирам: навигация', () => {
@@ -259,7 +259,9 @@ describe('Доступ по тирам: профиль не ответил', () 
     await userEvent.click(screen.getByRole('button', { name: STR.access.errorCta }));
 
     
-    await waitFor(() => expect(screen.getByText(STR.home.title)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(new RegExp(STR.home.title, 'i'))).toBeInTheDocument(),
+    );
     expect(linkCount(STR.nav.review)).toBeGreaterThan(0);
   });
 });

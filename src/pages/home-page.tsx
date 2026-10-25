@@ -34,6 +34,7 @@ import { RadarChart } from '@/features/stats/components/radar-chart';
 import { StreakChip } from '@/features/stats/components/streak-chip';
 import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
+import { homeHeading } from '@/lib/home-heading';
 import { longDate } from '@/lib/format-date';
 import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
@@ -440,7 +441,7 @@ export function HomePage() {
       
       
       <PageHeader
-        title={STR.home.title}
+        title={homeHeading(user?.displayName)}
         meta={date}
         metaClassName="text-[17px] font-semibold text-ink"
         badge={progress.data ? <StreakChip days={progress.data.streak} /> : null}

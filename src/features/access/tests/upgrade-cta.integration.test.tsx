@@ -9,7 +9,7 @@ describe('Доступ по тирам: путь к подписке', () => {
   it('LITE видит CTA в меню и на главной — коротким текстом и заметной кнопкой', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.home.title);
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
     const menu = screen.getByRole('complementary');
@@ -31,7 +31,7 @@ describe('Доступ по тирам: путь к подписке', () => {
   it('PRO CTA не видит: улучшать нечего', async () => {
     
     await renderApp(ROUTES.home, { as: 'pro' });
-    await screen.findByText(STR.home.title);
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
     

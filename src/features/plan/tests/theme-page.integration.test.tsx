@@ -93,7 +93,9 @@ describe('План дня: оглавление на главной', () => {
 
     
     
-    expect(screen.getByRole('heading', { name: STR.home.title })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: new RegExp(STR.home.title, 'i') }),
+    ).toBeInTheDocument();
     expect(
       await screen.findByText(longDate(todayIso(), STR.date.months), { exact: false }),
     ).toBeInTheDocument();

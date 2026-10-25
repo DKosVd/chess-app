@@ -15,7 +15,7 @@ import { STR } from '@/ui/strings';
 async function logout() {
   const user = userEvent.setup();
   await renderApp(ROUTES.home);
-  await screen.findByText(STR.home.title);
+  await screen.findByText(new RegExp(STR.home.title, 'i'));
   await user.click(screen.getByRole('button', { name: STR.nav.logout }));
 }
 

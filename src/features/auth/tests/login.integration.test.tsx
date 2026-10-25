@@ -108,7 +108,9 @@ describe('Авторизация: вход', () => {
     await submitLogin(user, `  ${PERSONAS.lite.email}  `, PERSONAS.lite.password);
 
     
-    expect(await screen.findByRole('heading', { name: STR.home.title })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: new RegExp(STR.home.title, 'i') }),
+    ).toBeInTheDocument();
     expect(sentEmail).toBe(PERSONAS.lite.email);
     expect(screen.getByRole('button', { name: STR.nav.logout })).toBeInTheDocument();
     expect(

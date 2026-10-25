@@ -8,6 +8,7 @@ import { PLAN_PANEL, themeHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { getProgressSnapshot } from '@/mocks/state/progress';
 import { longDate } from '@/lib/format-date';
+import { homeHeading } from '@/lib/home-heading';
 import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
 import { PERSONAS } from '@/test/personas';
@@ -492,11 +493,28 @@ describe('Главная: кнопка статистики и место фиг
     
     
     
-    const title = await screen.findByRole('heading', { level: 1, name: STR.home.title });
+    const title = await screen.findByRole('heading', {
+      level: 1,
+      name: new RegExp(STR.home.title, 'i'),
+    });
     const phrase = await screen.findByText(pluralForm(streak, STR.home.streakForms));
     expect(title.parentElement).toContainElement(phrase);
     
     expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
+  });
+
+  it('заголовок обращается к человеку по имени из профиля', async () => {
+    
+    
+    const name = PERSONAS.lite.displayName;
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    
+    const title = await screen.findByRole('heading', { level: 1, name: homeHeading(name) });
+    expect(title).toHaveTextContent(homeHeading(name));
   });
 });
 
