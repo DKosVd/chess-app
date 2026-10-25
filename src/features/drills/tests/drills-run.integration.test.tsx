@@ -384,7 +384,7 @@ describe('Дриллы: хаб', () => {
     
     
     for (const kind of HUB_DRILL_KINDS) {
-      const card = screen.getAllByRole('link', { name: STR.drills.kinds[kind] })[0];
+      const card = within(grid as HTMLElement).getByRole('link', { name: STR.drills.kinds[kind] });
       expect(card).toHaveAttribute('href', drillSetupHref(kind));
       expect(card).toHaveTextContent(STR.drills.kindHints[kind]);
     }

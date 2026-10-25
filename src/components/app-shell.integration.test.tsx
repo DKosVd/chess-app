@@ -97,68 +97,43 @@ describe('Каркас: меню вместо шапки', () => {
 });
 
 describe('Каркас: раскрытость меню', () => {
-  it('на игровой странице меню свёрнуто: доска и панель забирают ширину', async () => {
-    
+  it('на игровой странице меню раскрыто: место доски даёт ширина меню, а не полоса', async () => {
     
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
-    expect(menu()).toHaveClass('w-[4.25rem]');
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+    expect(menu()).toHaveClass('w-[12.5rem]');
+    expect(within(menu()).getByRole('link', { name: STR.nav.home })).toBeInTheDocument();
   });
 
-  it('умолчание поверхности — не выбор: в хранилище оно не пишется', async () => {
-    
-    await renderApp(ROUTES.analysis, { as: 'lite' });
-    await screen.findByRole('heading', { name: STR.analysisBoard.title });
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
-
-    
-    
-    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull();
-  });
-
-  it('раскрытое на доске меню — выбор на время: в хранилище он не уходит', async () => {
+  it('раскрытость на доске — та же настройка устройства: выбор уходит в хранилище', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
 
     
     await user.click(menuTrigger());
 
     
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
-    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull();
-
-    
-    await user.click(within(menu()).getByRole('link', { name: STR.nav.home }));
-    await screen.findByText(STR.home.title);
-
-    
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_CLOSED_VALUE);
   });
 
-  it('на доске меню свёрнуто при каждом входе на поверхность', async () => {
+  it('раскрытость не меняется от перехода между поверхностями', async () => {
     
     const user = userEvent.setup();
-    await renderApp(ROUTES.analysis, { as: 'lite' });
-    await screen.findByRole('heading', { name: STR.analysisBoard.title });
-    await user.click(menuTrigger());
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
-
-    
-    
-    await user.click(within(menu()).getByRole('link', { name: STR.nav.analysis }));
-    await screen.findByRole('heading', { name: STR.analysisBoard.title });
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
-
-    
-    await user.click(within(menu()).getByRole('link', { name: STR.nav.home }));
+    await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(STR.home.title);
+    await user.click(menuTrigger());
+    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+
+    
     await user.click(within(menu()).getByRole('link', { name: STR.nav.analysis }));
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
 
@@ -189,14 +164,15 @@ describe('Каркас: раскрытость меню', () => {
     expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_CLOSED_VALUE);
   });
 
-  it('меню держит ширину ТЗ: 224px раскрытым, 68px полосой', async () => {
+  it('меню стало уже: 200px раскрытым, 68px полосой', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(STR.home.title);
 
     
-    expect(menu()).toHaveClass('w-[14rem]');
+    
+    expect(menu()).toHaveClass('w-[12.5rem]');
 
     
     await user.click(menuTrigger());
@@ -207,8 +183,10 @@ describe('Каркас: раскрытость меню', () => {
 
   it('в свёрнутой полосе цель пункта — 44px, а не иконка', async () => {
     
+    const user = userEvent.setup();
     await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
+    await user.click(menuTrigger());
 
     
     expect(within(menu()).getByRole('link', { name: STR.nav.home })).toHaveClass('size-11');

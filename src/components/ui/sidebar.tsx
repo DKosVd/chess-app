@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 
 
 
-const WIDTH_EXPANDED = 'w-[14rem]';
+const WIDTH_EXPANDED = 'w-[12.5rem]';
 
 const WIDTH_COLLAPSED = 'w-[4.25rem]';
 

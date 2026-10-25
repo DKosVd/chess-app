@@ -6,11 +6,7 @@ type SidebarState = {
   
   open: boolean;
   
-  surfaceOpen: boolean | null;
-  
   setOpen: (open: boolean) => void;
-  
-  setSurfaceOpen: (open: boolean | null) => void;
   toggle: () => void;
 };
 
@@ -27,7 +23,6 @@ function initialOpen(): boolean {
 
 export const useSidebarStore = create<SidebarState>((set, get) => ({
   open: initialOpen(),
-  surfaceOpen: null,
 
   setOpen: (open) => {
     try {
@@ -37,8 +32,6 @@ export const useSidebarStore = create<SidebarState>((set, get) => ({
     }
     set({ open });
   },
-
-  setSurfaceOpen: (surfaceOpen) => set({ surfaceOpen }),
 
   toggle: () => get().setOpen(!get().open),
 }));

@@ -2,7 +2,6 @@ import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId } from '@/features/access/constants';
 import type { NavChildEntry } from '@/features/access/utils/access';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
-import type { MenuKind } from '@/features/shell/utils/sidebar-default';
 import type { SidebarNavKind } from '@/features/shell/utils/sidebar-nav';
 import { ROUTES } from '@/routes';
 import {
@@ -36,8 +35,6 @@ export interface AppRouteEntry {
   chrome?: ChromeKind;
   
   sidebarNav?: SidebarNavKind;
-  
-  menu?: MenuKind;
   
   title?: string;
   
@@ -410,8 +407,6 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     chrome: 'board',
     
     sidebarNav: 'course',
-    
-    menu: 'keep',
     title: STR.courseReview.title,
   },
   {
@@ -423,7 +418,6 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     chrome: 'board',
     
     sidebarNav: 'course',
-    menu: 'keep',
     title: STR.catalog.explorer.title,
   },
   {
@@ -435,8 +429,6 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     chrome: 'board',
     
     sidebarNav: 'course',
-    
-    menu: 'keep',
     title: STR.catalog.tabTitles.course,
   },
   {
@@ -454,8 +446,6 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'catalog',
     
     chrome: 'board',
-    
-    menu: 'keep',
     title: STR.catalog.tabTitles.idea,
   },
   {
@@ -464,7 +454,6 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'catalog',
     chrome: 'board',
-    menu: 'keep',
     title: STR.catalog.tabTitles.game,
   },
   {

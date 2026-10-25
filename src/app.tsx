@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Route, Switch } from 'wouter';
-import { useAppChrome, useAppMenuDefault, useAppSidebarNav } from '@/app-chrome';
+import { useAppChrome, useAppSidebarNav } from '@/app-chrome';
 import { APP_ROUTES, type AppRouteEntry } from '@/app-routes';
 import { AppShell } from '@/components/app-shell';
 import { AreaLoader } from '@/components/ui/loader';
@@ -19,13 +19,9 @@ export function App() {
   const chrome = useAppChrome();
   
   const sidebarNav = useAppSidebarNav();
-  
-  const menuDefault = useAppMenuDefault();
-
   return (
     <AppShell
       chrome={chrome}
-      menuDefault={menuDefault}
       sidebarSection={sidebarNav === 'course' ? <CourseNavSection /> : null}
     >
       <Suspense fallback={<AreaLoader />}>

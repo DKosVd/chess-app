@@ -1,38 +1,15 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { useSidebarStore } from './sidebar-store';
 
 
-export function useSidebarOpen(surfaceDefault: boolean | null): {
+export function useSidebarOpen(): {
   
   open: boolean;
   
   setOpen: (open: boolean) => void;
 } {
-  const userOpen = useSidebarStore((state) => state.open);
-  const surfaceOpen = useSidebarStore((state) => state.surfaceOpen);
-  const setUserOpen = useSidebarStore((state) => state.setOpen);
-  const setSurfaceOpen = useSidebarStore((state) => state.setSurfaceOpen);
+  const open = useSidebarStore((state) => state.open);
+  const setOpen = useSidebarStore((state) => state.setOpen);
 
-  useEffect(() => {
-    
-    
-    
-    
-    setSurfaceOpen(surfaceDefault);
-  }, [surfaceDefault, setSurfaceOpen]);
-
-  const setOpen = useCallback(
-    (next: boolean) => {
-      
-      
-      if (surfaceDefault !== null) {
-        setSurfaceOpen(next);
-        return;
-      }
-      setUserOpen(next);
-    },
-    [surfaceDefault, setSurfaceOpen, setUserOpen],
-  );
-
-  return { open: surfaceOpen ?? userOpen, setOpen };
+  return { open, setOpen: useCallback((next: boolean) => setOpen(next), [setOpen]) };
 }

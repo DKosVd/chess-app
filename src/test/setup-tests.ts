@@ -122,7 +122,7 @@ afterEach(() => {
   
   
   
-  useSidebarStore.setState({ open: SIDEBAR_DEFAULT_OPEN, surfaceOpen: null });
+  useSidebarStore.setState({ open: SIDEBAR_DEFAULT_OPEN });
 });
 
 afterAll(() => {
