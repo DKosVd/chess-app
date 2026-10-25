@@ -1,6 +1,6 @@
+import { type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import type { Tier } from '@/api/auth';
 import type { BillingStatus, SubscriptionInfo } from '@/api/billing';
-import type { LucideIcon } from 'lucide-react';
 import {
   ACCESS,
   LIMITS,
@@ -86,7 +86,7 @@ export interface NavEntry {
   nav?: {
     id: AppNavId;
     label: string;
-    icon: LucideIcon;
+    icon: PhosphorIcon;
     
     children?: readonly NavChildEntry[];
   };
@@ -97,7 +97,7 @@ export interface NavChildEntry {
   id: AppNavId;
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   feature?: AccessFeature;
 }
 

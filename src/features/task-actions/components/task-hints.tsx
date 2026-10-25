@@ -1,4 +1,4 @@
-import { Lightbulb, MoveUpRight, Type } from 'lucide-react';
+import { Lightbulb, ArrowUpRight, TextT } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { STR } from '@/ui/strings';
 
@@ -26,13 +26,13 @@ export function TaskHints({ onHighlight, onWords, onMove }: TaskHintsProps) {
       ) : null}
       {onWords ? (
         <Button type="button" variant="outline" size="sm" onClick={onWords}>
-          <Type aria-hidden="true" />
+          <TextT aria-hidden="true" />
           {STR.session.hintWords}
         </Button>
       ) : null}
       {onMove ? (
         <Button type="button" variant="outline" size="sm" onClick={onMove}>
-          <MoveUpRight aria-hidden="true" />
+          <ArrowUpRight aria-hidden="true" />
           {STR.session.hintMove}
         </Button>
       ) : null}

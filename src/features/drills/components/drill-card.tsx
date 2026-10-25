@@ -1,5 +1,5 @@
+import { CircleNotch } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
-import { LoaderCircle } from 'lucide-react';
 import type { DrillItem } from '@/api/drills';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { BoardLayout } from '@/features/board/components/board-layout';
@@ -120,7 +120,7 @@ export function DrillCard({
               aria-busy="true"
               className="flex items-center gap-2 text-sm text-live-text"
             >
-              <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+              <CircleNotch aria-hidden="true" className="size-4 motion-safe:animate-spin" />
               {STR.drills.evaluating}
             </p>
           ) : null}

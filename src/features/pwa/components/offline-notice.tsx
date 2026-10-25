@@ -1,4 +1,4 @@
-import { WifiOff } from 'lucide-react';
+import { WifiSlash } from '@phosphor-icons/react';
 import { STR } from '@/ui/strings';
 import { useOnline } from '@/features/pwa/hooks/use-online';
 
@@ -12,7 +12,7 @@ export function OfflineNotice() {
       role="status"
       className="flex items-center justify-center gap-2 border-b border-border bg-surface-2 px-4 py-2 text-[13px] text-ink-2"
     >
-      <WifiOff aria-hidden="true" className="size-4 shrink-0" />
+      <WifiSlash aria-hidden="true" className="size-4 shrink-0" />
       <span className="truncate">{STR.pwa.offline}</span>
     </div>
   );

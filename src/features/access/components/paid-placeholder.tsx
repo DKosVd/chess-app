@@ -1,4 +1,4 @@
-import { Check, Lock } from 'lucide-react';
+import { Check, Lock } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';

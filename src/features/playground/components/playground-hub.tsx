@@ -1,5 +1,5 @@
+import { Play, Sword } from '@phosphor-icons/react';
 import { Link } from 'wouter';
-import { Play, Swords } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingArea } from '@/components/ui/loader';
@@ -112,7 +112,7 @@ function ResumeFight({
       <CardContent>
         <div className="flex flex-wrap items-center gap-3">
           <Link href={href} className={cn(buttonVariants({ size: 'sm' }))}>
-            <Swords aria-hidden="true" />
+            <Sword aria-hidden="true" />
             {STR.playground.resumeCta}
           </Link>
           <Button type="button" variant="ghost" size="sm" onClick={onDrop}>

@@ -1,5 +1,5 @@
+import { type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import type { Tier } from '@/api/auth';
-import type { LucideIcon } from 'lucide-react';
 
 
 const ALL_TIERS: ReadonlySet<Tier> = new Set<Tier>(['FREE', 'LITE', 'PRO']);
@@ -69,7 +69,7 @@ export interface NavChild {
   id: AppNavId;
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
 }
 
 
@@ -78,7 +78,7 @@ export interface NavItem {
   href: string;
   label: string;
   
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   
   children?: readonly NavChild[];
 }

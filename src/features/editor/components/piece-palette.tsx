@@ -1,4 +1,4 @@
-import { Hand, Trash2 } from 'lucide-react';
+import { Hand, Trash } from '@phosphor-icons/react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { defaultPieces } from 'react-chessboard';
 import type { BoardLook } from '@/features/board-prefs/utils/appearance';
@@ -78,7 +78,7 @@ export function PiecePalette({
         active={sameTool(tool, TRASH_TOOL)}
         onPick={() => onPick(TRASH_TOOL)}
       >
-        <Trash2 className="size-5" aria-hidden="true" />
+        <Trash className="size-5" aria-hidden="true" />
       </ToolButton>
     </div>
   );

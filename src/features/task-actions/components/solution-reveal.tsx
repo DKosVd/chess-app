@@ -1,5 +1,5 @@
+import { ArrowRight } from '@phosphor-icons/react';
 import { type ReactNode } from 'react';
-import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HistoryPanel } from '@/features/board/components/history-panel';
 import type { TreeViewerState } from '@/features/board/hooks/use-tree-viewer';

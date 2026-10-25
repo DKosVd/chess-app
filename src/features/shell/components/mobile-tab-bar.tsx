@@ -1,5 +1,5 @@
+import { House, List as ListIcon, UserCircle } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
-import { Home, Menu, UserRound } from 'lucide-react';
 import { Link } from 'wouter';
 import type { NavMetrics } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/hooks/use-auth';
@@ -82,12 +82,12 @@ function MobileTabBarBody({ metrics }: { metrics?: NavMetrics }) {
           
           <UserAvatar name={account.name} className="size-5" />
         ) : (
-          <UserRound aria-hidden="true" className="size-5" />
+          <UserCircle aria-hidden="true" className="size-5" />
         )}
       </TabLink>
 
       <TabLink href={ROUTES.home} label={STR.nav.home} active={active === 'home'}>
-        <Home aria-hidden="true" className="size-5" />
+        <House aria-hidden="true" className="size-5" />
       </TabLink>
 
       <li className="flex min-w-0 flex-1">
@@ -102,7 +102,7 @@ function MobileTabBarBody({ metrics }: { metrics?: NavMetrics }) {
           className={tabClass(active === 'menu')}
         >
           <TabIcon pending={pending}>
-            <Menu aria-hidden="true" className="size-5" />
+            <ListIcon aria-hidden="true" className="size-5" />
           </TabIcon>
           <span className="max-w-full truncate">{STR.shell.menu}</span>
         </button>

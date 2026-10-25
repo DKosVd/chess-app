@@ -1,26 +1,26 @@
+import {
+  Pulse,
+  ClipboardText,
+  Crown,
+  Barbell,
+  GridNine,
+  House,
+  Books,
+  PuzzlePiece,
+  ArrowCounterClockwise,
+  MagnifyingGlass,
+  Gear,
+  Sword,
+  Target,
+  Trophy,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId } from '@/features/access/constants';
 import type { NavChildEntry } from '@/features/access/utils/access';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import type { SidebarNavKind } from '@/features/shell/utils/sidebar-nav';
 import { ROUTES } from '@/routes';
-import {
-  Activity,
-  ClipboardCheck,
-  Crown,
-  Dumbbell,
-  Grid3x3,
-  Home,
-  Library,
-  Puzzle,
-  RotateCcw,
-  Search,
-  Settings,
-  Swords,
-  Target,
-  Trophy,
-  type LucideIcon,
-} from 'lucide-react';
 import { STR } from '@/ui/strings';
 
 
@@ -41,7 +41,7 @@ export interface AppRouteEntry {
   nav?: {
     id: AppNavId;
     label: string;
-    icon: LucideIcon;
+    icon: PhosphorIcon;
     
     children?: readonly NavChildEntry[];
   };
@@ -169,7 +169,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     path: ROUTES.home,
     Component: HomePage,
     layout: 'auth',
-    nav: { id: 'home', label: STR.nav.home, icon: Home },
+    nav: { id: 'home', label: STR.nav.home, icon: House },
   },
   {
     path: ROUTES.onboardingFree,
@@ -192,7 +192,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
           id: 'trainDrills',
           href: ROUTES.trainDrills,
           label: STR.nav.trainDrills,
-          icon: Dumbbell,
+          icon: Barbell,
           feature: 'drills',
         },
         {
@@ -206,7 +206,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
           id: 'trainPuzzles',
           href: ROUTES.trainPuzzles,
           label: STR.nav.trainPuzzles,
-          icon: Puzzle,
+          icon: PuzzlePiece,
           feature: 'puzzles',
         },
         {
@@ -264,7 +264,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'analysis',
     chrome: 'board',
-    nav: { id: 'analysis', label: STR.nav.analysis, icon: Search },
+    nav: { id: 'analysis', label: STR.nav.analysis, icon: MagnifyingGlass },
   },
   
   {
@@ -272,7 +272,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: GameReviewPage,
     layout: 'auth',
     feature: 'gameReview',
-    nav: { id: 'gameReview', label: STR.nav.gameReview, icon: ClipboardCheck },
+    nav: { id: 'gameReview', label: STR.nav.gameReview, icon: ClipboardText },
   },
   
   {
@@ -290,14 +290,14 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'editor',
     chrome: 'board',
-    nav: { id: 'editor', label: STR.nav.editor, icon: Grid3x3 },
+    nav: { id: 'editor', label: STR.nav.editor, icon: GridNine },
   },
   {
     path: ROUTES.playground,
     Component: PlaygroundPage,
     layout: 'auth',
     feature: 'playground',
-    nav: { id: 'playground', label: STR.nav.playground, icon: Swords },
+    nav: { id: 'playground', label: STR.nav.playground, icon: Sword },
   },
   
   {
@@ -313,14 +313,14 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: CatalogPage,
     layout: 'auth',
     feature: 'catalog',
-    nav: { id: 'catalog', label: STR.nav.catalog, icon: Library },
+    nav: { id: 'catalog', label: STR.nav.catalog, icon: Books },
   },
   {
     path: ROUTES.review,
     Component: ReviewPage,
     layout: 'auth',
     feature: 'review',
-    nav: { id: 'review', label: STR.nav.review, icon: RotateCcw },
+    nav: { id: 'review', label: STR.nav.review, icon: ArrowCounterClockwise },
   },
   {
     path: ROUTES.challenge,
@@ -351,7 +351,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: StatsPage,
     layout: 'auth',
     feature: 'stats',
-    nav: { id: 'stats', label: STR.nav.stats, icon: Activity },
+    nav: { id: 'stats', label: STR.nav.stats, icon: Pulse },
   },
   
   
@@ -369,7 +369,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'settings',
     
     chrome: 'board',
-    nav: { id: 'settings', label: STR.nav.settings, icon: Settings },
+    nav: { id: 'settings', label: STR.nav.settings, icon: Gear },
   },
   {
     

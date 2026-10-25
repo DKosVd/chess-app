@@ -1,4 +1,4 @@
-import { ClipboardPaste, X } from 'lucide-react';
+import { ClipboardText, X } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -66,7 +66,7 @@ export function GameReviewSetupDialog({
               aria-hidden="true"
               className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text"
             >
-              <ClipboardPaste className="size-6" />
+              <ClipboardText className="size-6" />
             </span>
             <div className="flex min-w-0 flex-col gap-1">
               <DialogTitle className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">

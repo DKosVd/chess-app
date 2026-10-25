@@ -1,5 +1,5 @@
+import { ArrowRight } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight } from 'lucide-react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { AreaLoader } from '@/components/ui/loader';

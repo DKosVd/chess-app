@@ -1,4 +1,4 @@
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { CaretRight, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import type { MouseEvent } from 'react';
 import { Link } from 'wouter';
 import { STR } from '@/ui/strings';
@@ -20,7 +20,7 @@ export function PuzzleLeadRow({
   hint?: string;
   
   rating?: string | null;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   
   marker?: string;
   
@@ -71,7 +71,7 @@ export function PuzzleLeadRow({
             </span>
           ) : null}
         </span>
-        <ChevronRight
+        <CaretRight
           aria-hidden="true"
           className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
         />

@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkle } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,7 +21,7 @@ export function UpgradeCta({ layout }: { layout: 'row' | 'card' }) {
         
         className="flex min-h-11 items-center gap-2 rounded-md px-1.5 py-1.5 text-[13px] text-ink-2 transition-colors group-data-[state=collapsed]/sidebar:hidden hover:bg-surface-2 hover:text-ink"
       >
-        <Sparkles aria-hidden="true" className="size-4 shrink-0 text-accent-text" />
+        <Sparkle aria-hidden="true" className="size-4 shrink-0 text-accent-text" />
         <span className="min-w-0 flex-1 truncate">{STR.access.upgradeCta}</span>
         <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
       </Link>
@@ -34,7 +34,7 @@ export function UpgradeCta({ layout }: { layout: 'row' | 'card' }) {
       <CardContent className="flex flex-col gap-3 pt-5">
         <div className="flex min-w-0 flex-col gap-1">
           <p className="flex items-center gap-2 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-            <Sparkles aria-hidden="true" className="size-4 shrink-0 text-gold-text" />
+            <Sparkle aria-hidden="true" className="size-4 shrink-0 text-gold-text" />
             {STR.access.plansTitle}
           </p>
           <p className="text-[13px] text-ink-2">{STR.access.plansText}</p>

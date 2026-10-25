@@ -141,13 +141,18 @@ describe('Пазлы: хаб тренинг-рума', () => {
 
     
     
+    
+    
     const frequent = await screen.findByRole('region', { name: STR.puzzles.frequentTitle });
     const mateRow = within(frequent).getByRole('link', { name: /^Мат по последней горизонтали,/ });
-    expect(mateRow.querySelector('svg')?.classList.contains('lucide-crown')).toBe(true);
+    const mateIcon = mateRow.querySelector('svg');
+    expect(mateIcon).not.toBeNull();
 
     const advice = await screen.findByRole('region', { name: STR.puzzles.recommendTitle });
     const forkRow = within(advice).getByRole('link', { name: /^Вилка,/ });
-    expect(forkRow.querySelector('svg')?.classList.contains('lucide-swords')).toBe(true);
+    const forkIcon = forkRow.querySelector('svg');
+    expect(forkIcon).not.toBeNull();
+    expect(mateIcon?.innerHTML).not.toBe(forkIcon?.innerHTML);
   });
 
   it('уровни страницы различаются плотностью: вход выше, строки списка ниже', async () => {

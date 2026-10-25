@@ -1,6 +1,6 @@
+import { CircleNotch } from '@phosphor-icons/react';
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const buttonVariants = cva(
@@ -92,7 +92,7 @@ function Button({
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     >
-      {loading ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+      {loading ? <CircleNotch aria-hidden="true" className="motion-safe:animate-spin" /> : null}
       {children}
     </button>
   );

@@ -1,5 +1,5 @@
+import { SignOut } from '@phosphor-icons/react';
 import { Link } from 'wouter';
-import { LogOut } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,7 +46,7 @@ function AccountCard({
           {email ? <span className="truncate text-[13px] text-ink-2">{email}</span> : null}
         </div>
         <Button variant="ghost" size="sm" onClick={onLogout}>
-          <LogOut aria-hidden="true" />
+          <SignOut aria-hidden="true" />
           {STR.nav.logout}
         </Button>
       </CardContent>

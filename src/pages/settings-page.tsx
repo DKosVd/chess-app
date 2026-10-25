@@ -1,20 +1,20 @@
-import type { ReactNode } from 'react';
 import {
-  AlignLeft,
-  BadgeCheck,
-  CaseSensitive,
+  TextAlignLeft,
+  SealCheck,
+  TextAa,
   Check,
   CircleDashed,
-  CircleDot,
-  Grid3x3,
+  Record as RecordIcon,
+  GridNine,
   Highlighter,
-  LayoutGrid,
+  SquaresFour,
   Ruler,
-  SquareStack,
-  SunMoon,
-  Table2,
-  Volume2,
-} from 'lucide-react';
+  Stack,
+  CircleHalfTilt,
+  Table,
+  SpeakerHigh,
+} from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
 import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/profile';
 import { PageHeader } from '@/components/ui/page-header';
 import { Segmented } from '@/components/ui/segmented';
@@ -181,7 +181,7 @@ function SettingsBody() {
       <SettingSection title={STR.settings.sections.board}>
         
         <SettingRow
-          icon={<LayoutGrid />}
+          icon={<SquaresFour />}
           title={STR.settings.themeTitle}
           hint={STR.settings.themeHint}
           layout="stacked"
@@ -193,7 +193,7 @@ function SettingsBody() {
         </SettingRow>
 
         <SettingRow
-          icon={<CircleDot />}
+          icon={<RecordIcon />}
           title={STR.settings.activeTitle}
           hint={STR.settings.activeHint}
           layout="stacked"
@@ -223,7 +223,7 @@ function SettingsBody() {
         </SettingRow>
 
         <SettingRow
-          icon={<SquareStack />}
+          icon={<Stack />}
           title={STR.settings.shadowTitle}
           hint={STR.settings.shadowHint}
           layout="stacked"
@@ -251,7 +251,7 @@ function SettingsBody() {
         
 
         <SettingRow
-          icon={<Grid3x3 />}
+          icon={<GridNine />}
           title={STR.settings.notationTitle}
           hint={STR.settings.notationText}
         >
@@ -266,7 +266,7 @@ function SettingsBody() {
       
       <SettingSection title={STR.settings.sections.moves}>
         <SettingRow
-          icon={<BadgeCheck />}
+          icon={<SealCheck />}
           title={STR.settings.annotationsTitle}
           hint={STR.settings.annotationsText}
         >
@@ -279,7 +279,7 @@ function SettingsBody() {
 
         
         <SettingRow
-          icon={<Table2 />}
+          icon={<Table />}
           title={STR.settings.listViewTitle}
           hint={STR.settings.listViewText}
           layout="stacked"
@@ -294,7 +294,7 @@ function SettingsBody() {
 
         
         <SettingRow
-          icon={<CaseSensitive />}
+          icon={<TextAa />}
           title={STR.settings.moveNotationTitle}
           hint={STR.settings.moveNotationText}
           layout="stacked"
@@ -306,7 +306,7 @@ function SettingsBody() {
       
       <SettingSection title={STR.settings.sections.device}>
         <SettingRow
-          icon={<SunMoon />}
+          icon={<CircleHalfTilt />}
           title={STR.settings.appThemeTitle}
           hint={STR.settings.appThemeHint}
           marker="app-theme"
@@ -315,7 +315,7 @@ function SettingsBody() {
         </SettingRow>
 
         <SettingRow
-          icon={<Volume2 />}
+          icon={<SpeakerHigh />}
           title={STR.settings.soundTitle}
           hint={STR.settings.soundText}
         >
@@ -373,7 +373,7 @@ function SettingsBody() {
 const MOVE_LIST_VIEW_OPTIONS = MOVE_LIST_VIEWS.map((value) => ({
   value,
   label: value === 'table' ? STR.gameHistory.viewTable : STR.gameHistory.viewInline,
-  icon: value === 'table' ? <Table2 /> : <AlignLeft />,
+  icon: value === 'table' ? <Table /> : <TextAlignLeft />,
 })) satisfies readonly { value: MoveListView; label: string; icon: ReactNode }[];
 
 

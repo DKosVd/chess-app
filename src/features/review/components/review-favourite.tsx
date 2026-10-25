@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react';
+import { Heart } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 

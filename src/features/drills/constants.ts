@@ -1,3 +1,4 @@
+import { Crown, Eye, Feather, Gauge, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import {
   DRILL_COLOR_PARAM,
   DRILL_FAMILY_PARAM,
@@ -18,7 +19,6 @@ import { normalizeFen } from '@/features/board/utils/chess-utils';
 import { MOVE_QUALITY_GOOD_MAX_CP, type MoveQualityId } from '@/lib/move-quality';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-import { Crown, Eye, Feather, Gauge, type LucideIcon } from 'lucide-react';
 
 
 
@@ -29,7 +29,7 @@ export const IMPLEMENTED_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL
 export const HUB_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET', 'EVAL'];
 
 
-export const DRILL_KIND_ICONS: Record<DrillKind, LucideIcon> = {
+export const DRILL_KIND_ICONS: Record<DrillKind, PhosphorIcon> = {
   INTUITION: Eye,
   QUIET: Feather,
   EVAL: Gauge,

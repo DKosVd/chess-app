@@ -1,4 +1,4 @@
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowsDownUp } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
@@ -25,7 +25,7 @@ export function BoardFlipButton({
         aria-pressed={flipped}
         onClick={onFlip}
       >
-        <ArrowUpDown
+        <ArrowsDownUp
           aria-hidden="true"
           className={cn('transition-transform duration-300', flipped && 'rotate-180')}
         />

@@ -1,6 +1,6 @@
+import { CaretDown, SignOut } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { ChevronDown, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sidebar,
@@ -111,7 +111,7 @@ function AppSidebarNavBody({
                   </span>
                 ) : null}
                 {hasChildren ? (
-                  <ChevronDown
+                  <CaretDown
                     aria-hidden="true"
                     className={cn(
                       'size-4 shrink-0 text-ink-3 transition-transform',
@@ -265,7 +265,7 @@ function AppSidebarFooterBody() {
             aria-label={STR.nav.logout}
             className={cn('size-11', !collapsed && 'ml-auto')}
           >
-            <LogOut aria-hidden="true" />
+            <SignOut aria-hidden="true" />
           </Button>
         ) : null}
       </div>

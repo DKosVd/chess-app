@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { DownloadSimple } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { STR } from '@/ui/strings';
@@ -18,7 +18,7 @@ export function ExportPgnButton({ pgn }: { pgn: string }) {
         onClick={() => downloadPgn(pgn, pgnFileName())}
         className="h-10 w-10 shrink-0 text-ink-2 hover:text-ink"
       >
-        <Download aria-hidden="true" className="size-5" />
+        <DownloadSimple aria-hidden="true" className="size-5" />
       </Button>
     </Tooltip>
   );

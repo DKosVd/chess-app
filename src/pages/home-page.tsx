@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Library, TrendingUp } from 'lucide-react';
+import { Check, CaretRight, Books, TrendUp } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
@@ -103,7 +103,7 @@ function BlockRow({ block, complete }: { block: DailyPlanBlock; complete: boolea
       {clickable ? (
         <Link href={themeHref(block.themeId)} className={row}>
           <BlockRowContent block={block} complete={complete} />
-          <ChevronRight
+          <CaretRight
             aria-hidden="true"
             className="size-4 shrink-0 text-accent-ink-2 transition-colors group-hover:text-accent-ink"
           />
@@ -312,7 +312,7 @@ function TrainingRoomStrip() {
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex min-w-0 items-center gap-1.5 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
                   {link.label}
-                  <ChevronRight
+                  <CaretRight
                     aria-hidden="true"
                     className="size-4 shrink-0 text-accent-text transition-transform group-hover:translate-x-0.5"
                   />
@@ -337,7 +337,7 @@ function TrainingRoomStrip() {
           aria-hidden="true"
           className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
         >
-          <Library className="size-6" />
+          <Books className="size-6" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
@@ -345,7 +345,7 @@ function TrainingRoomStrip() {
           </span>
           <span className="text-[13px] text-ink-3">{STR.home.catalogText}</span>
         </span>
-        <ChevronRight
+        <CaretRight
           aria-hidden="true"
           className="size-5 shrink-0 text-accent-text transition-transform group-hover:translate-x-0.5"
         />
@@ -394,7 +394,7 @@ function StatsCta() {
       href={ROUTES.stats}
       className={cn(buttonVariants({ variant: 'soft', size: 'lg' }), 'w-full justify-center gap-2')}
     >
-      <TrendingUp aria-hidden="true" className="size-4" />
+      <TrendUp aria-hidden="true" className="size-4" />
       {STR.home.statsCta}
     </Link>
   );

@@ -1,6 +1,6 @@
+import { Check } from '@phosphor-icons/react';
 import { memo } from 'react';
 import { Link } from 'wouter';
-import { Check } from 'lucide-react';
 import { Segmented } from '@/components/ui/segmented';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';

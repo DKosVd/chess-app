@@ -1,4 +1,4 @@
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { CaretRight, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { cn } from '@/lib/cn';
 
@@ -21,7 +21,7 @@ export function PuzzleListRow({
   
   tone?: 'neutral' | 'miss';
   
-  icon?: LucideIcon;
+  icon?: PhosphorIcon;
 }) {
   return (
     <li className="min-w-0">
@@ -41,7 +41,7 @@ export function PuzzleListRow({
             </span>
           ) : null}
         </span>
-        <ChevronRight
+        <CaretRight
           aria-hidden="true"
           className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
         />

@@ -1,12 +1,12 @@
-import { memo, type ReactNode } from 'react';
 import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  ChevronsLeft,
-  ChevronsRight,
-} from 'lucide-react';
+  CaretDown,
+  CaretLeft,
+  CaretRight,
+  CaretUp,
+  CaretDoubleLeft,
+  CaretDoubleRight,
+} from '@phosphor-icons/react';
+import { memo, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
@@ -98,7 +98,7 @@ export const GameHistoryNav = memo(function GameHistoryNav({
           disabled={!canPrev}
           onClick={onStart}
         >
-          <ChevronsLeft aria-hidden />
+          <CaretDoubleLeft aria-hidden />
         </NavButton>
       ) : null}
       {onPrev ? (
@@ -108,7 +108,7 @@ export const GameHistoryNav = memo(function GameHistoryNav({
           disabled={!canPrev}
           onClick={onPrev}
         >
-          <ChevronLeft aria-hidden />
+          <CaretLeft aria-hidden />
         </NavButton>
       ) : null}
       {onNext ? (
@@ -118,7 +118,7 @@ export const GameHistoryNav = memo(function GameHistoryNav({
           disabled={!canNext}
           onClick={onNext}
         >
-          <ChevronRight aria-hidden />
+          <CaretRight aria-hidden />
         </NavButton>
       ) : null}
       {onEnd ? (
@@ -128,7 +128,7 @@ export const GameHistoryNav = memo(function GameHistoryNav({
           disabled={!canNext}
           onClick={onEnd}
         >
-          <ChevronsRight aria-hidden />
+          <CaretDoubleRight aria-hidden />
         </NavButton>
       ) : null}
       {onVariation ? (
@@ -140,7 +140,7 @@ export const GameHistoryNav = memo(function GameHistoryNav({
             disabled={!canVariation}
             onClick={() => onVariation(-1)}
           >
-            <ChevronUp aria-hidden />
+            <CaretUp aria-hidden />
           </NavButton>
           <NavButton
             label={STR.gameHistory.variationNext}
@@ -148,7 +148,7 @@ export const GameHistoryNav = memo(function GameHistoryNav({
             disabled={!canVariation}
             onClick={() => onVariation(1)}
           >
-            <ChevronDown aria-hidden />
+            <CaretDown aria-hidden />
           </NavButton>
         </div>
       ) : null}

@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { CaretRight } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
@@ -105,7 +105,7 @@ function TaskCard({
             />
           ) : (
             
-            <ChevronRight
+            <CaretRight
               aria-hidden="true"
               className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
             />

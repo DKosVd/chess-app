@@ -1,4 +1,4 @@
-import { Eye, SkipForward } from 'lucide-react';
+import { Eye, SkipForward } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { TASK_ACTIONS } from '@/features/task-actions/constants';
 

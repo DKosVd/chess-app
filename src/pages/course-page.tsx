@@ -1,5 +1,5 @@
+import { TreeStructure } from '@phosphor-icons/react';
 import { Link, useRoute } from 'wouter';
-import { ListTree } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Meter } from '@/components/ui/meter';
@@ -285,7 +285,7 @@ function CourseBody() {
               'justify-center max-lg:hidden',
             )}
           >
-            <ListTree aria-hidden="true" className="size-4" />
+            <TreeStructure aria-hidden="true" className="size-4" />
             {STR.catalog.explorer.openLink}
           </Link>
         </div>

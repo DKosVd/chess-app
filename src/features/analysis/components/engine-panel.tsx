@@ -1,4 +1,10 @@
-import { CircleStop, Cpu, RotateCcw, Settings2, type LucideIcon } from 'lucide-react';
+import {
+  StopCircle,
+  Cpu,
+  ArrowCounterClockwise,
+  Faders,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
@@ -26,7 +32,7 @@ function ActionButton({
   onClick,
 }: {
   label: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   onClick: () => void;
 }) {
   return (
@@ -48,15 +54,25 @@ function SearchAction({
   onAgain: () => void;
 }) {
   if (status === 'searching') {
-    return <ActionButton label={STR.analysisEngine.stop} icon={CircleStop} onClick={onStop} />;
+    return <ActionButton label={STR.analysisEngine.stop} icon={StopCircle} onClick={onStop} />;
   }
   if (status === 'stopped') {
     return (
-      <ActionButton label={STR.analysisEngine.searchAgain} icon={RotateCcw} onClick={onAgain} />
+      <ActionButton
+        label={STR.analysisEngine.searchAgain}
+        icon={ArrowCounterClockwise}
+        onClick={onAgain}
+      />
     );
   }
   if (status === 'error') {
-    return <ActionButton label={STR.analysisEngine.retry} icon={RotateCcw} onClick={onAgain} />;
+    return (
+      <ActionButton
+        label={STR.analysisEngine.retry}
+        icon={ArrowCounterClockwise}
+        onClick={onAgain}
+      />
+    );
   }
   return null;
 }
@@ -111,7 +127,7 @@ export function EnginePanel({
                   className="size-7"
                   aria-label={STR.analysisEngine.settings}
                 >
-                  <Settings2 aria-hidden className="size-3.5" />
+                  <Faders aria-hidden className="size-3.5" />
                 </Button>
               </PopoverTrigger>
               

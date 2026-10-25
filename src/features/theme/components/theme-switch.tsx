@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
+import { Monitor, Moon, Sun, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useThemeStore } from '@/features/theme/hooks/theme-store';
 import { THEME_CHOICES, type ThemeChoice } from '@/features/theme/utils/theme-mode';
@@ -19,7 +19,7 @@ const FULL: Record<ThemeChoice, string> = {
 };
 
 
-const ICONS: Record<ThemeChoice, LucideIcon> = {
+const ICONS: Record<ThemeChoice, PhosphorIcon> = {
   system: Monitor,
   light: Sun,
   dark: Moon,

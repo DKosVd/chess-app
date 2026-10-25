@@ -1,8 +1,8 @@
+import { type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import type { NavEntry } from '@/features/access/utils/access';
 import { navItemsOf } from '@/features/access/utils/access';
 import type { AppNavId } from '@/features/access/constants';
-import type { LucideIcon } from 'lucide-react';
 
 
 
@@ -14,7 +14,7 @@ export interface TrainingRoomLink {
   id: AppNavId;
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
 }
 
 

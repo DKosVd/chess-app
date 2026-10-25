@@ -1,4 +1,4 @@
-import { LoaderCircle } from 'lucide-react';
+import { CircleNotch } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -30,7 +30,7 @@ export function Loader({
 }: LoaderProps) {
   return (
     <span role="status" aria-live="polite" aria-busy="true" className={className}>
-      <LoaderCircle
+      <CircleNotch
         aria-hidden="true"
         className={cn(
           'motion-safe:animate-spin',

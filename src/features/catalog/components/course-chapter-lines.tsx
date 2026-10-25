@@ -1,5 +1,5 @@
+import { CaretRight } from '@phosphor-icons/react';
 import { Link } from 'wouter';
-import { ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { CourseVariation, VariationProgress } from '@/api/catalog';
 import { courseLineHref } from '@/features/catalog/constants';
@@ -61,7 +61,7 @@ function CourseChapterLine({
           
           <span className="flex items-center gap-1 text-[13px] font-medium text-accent-text">
             {STR.course.learn}
-            <ChevronRight aria-hidden="true" className="size-4" />
+            <CaretRight aria-hidden="true" className="size-4" />
           </span>
         </span>
       </Link>

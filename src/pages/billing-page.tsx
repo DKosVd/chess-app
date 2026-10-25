@@ -1,6 +1,6 @@
+import { Check, Minus } from '@phosphor-icons/react';
 import { memo } from 'react';
 import type { Tier } from '@/api/auth';
-import { Check, Minus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

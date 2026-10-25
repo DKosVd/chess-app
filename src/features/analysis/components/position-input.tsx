@@ -1,4 +1,4 @@
-import { ChevronDown, Copy } from 'lucide-react';
+import { CaretDown, Copy } from '@phosphor-icons/react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -57,7 +57,7 @@ export function PositionInput({
           className="flex min-h-8 w-full items-center justify-between gap-2 text-left"
         >
           {STR.analysisBoard.positionTitle}
-          <ChevronDown
+          <CaretDown
             aria-hidden
             className={cn(
               'size-4 shrink-0 text-ink-2 transition-transform',

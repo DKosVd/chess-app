@@ -1,6 +1,6 @@
+import { CaretRight } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import type { ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import { SectionHead } from '@/components/ui/section-head';
@@ -61,7 +61,7 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
             
             <span className="mt-0.5 flex items-center gap-1 text-[13px] font-medium text-accent-text">
               {STR.course.openChapter}
-              <ChevronRight aria-hidden="true" className="size-4" />
+              <CaretRight aria-hidden="true" className="size-4" />
             </span>
           </div>
         </Card>

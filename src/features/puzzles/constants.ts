@@ -1,18 +1,18 @@
-import type { PuzzleAngle } from '@/api/puzzles';
-import type { PuzzleMixStrategy } from '@/api/profile';
-import { ROUTES } from '@/routes';
-import { STR } from '@/ui/strings';
 import {
   BookOpen,
   Crown,
   Flag,
   Flame,
   Shuffle,
-  Swords,
+  Sword,
   Target,
-  TrendingUp,
-  type LucideIcon,
-} from 'lucide-react';
+  TrendUp,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
+import type { PuzzleAngle } from '@/api/puzzles';
+import type { PuzzleMixStrategy } from '@/api/profile';
+import { ROUTES } from '@/routes';
+import { STR } from '@/ui/strings';
 
 
 const THEME_NAMES = new Map<string, string>(Object.entries(STR.puzzles.themeNames));
@@ -38,7 +38,7 @@ export interface PuzzleHubEntry {
   href: string;
   label: string;
   hint: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   
   angle: PuzzleAngle;
   
@@ -49,13 +49,13 @@ export interface PuzzleHubEntry {
 export const AUTO_NEXT_MS = 900;
 
 
-export const PUZZLE_ANGLE_ICONS: Record<PuzzleAngle, LucideIcon> = {
+export const PUZZLE_ANGLE_ICONS: Record<PuzzleAngle, PhosphorIcon> = {
   mix: Shuffle,
   endgame: Flag,
 };
 
 
-export const PUZZLE_GROUP_ICONS: Record<'theme' | 'opening', LucideIcon> = {
+export const PUZZLE_GROUP_ICONS: Record<'theme' | 'opening', PhosphorIcon> = {
   theme: Target,
   opening: BookOpen,
 };
@@ -91,8 +91,8 @@ export const PUZZLE_HUB_ENTRIES: readonly PuzzleHubEntry[] = [
 ];
 
 
-export const PUZZLE_SECTION_ICONS: Record<'recommend' | 'frequent', LucideIcon> = {
-  recommend: TrendingUp,
+export const PUZZLE_SECTION_ICONS: Record<'recommend' | 'frequent', PhosphorIcon> = {
+  recommend: TrendUp,
   frequent: Flame,
 };
 
@@ -134,10 +134,10 @@ const TACTIC_THEMES = new Set([
 ]);
 
 
-export function themeIcon(token: string): LucideIcon {
+export function themeIcon(token: string): PhosphorIcon {
   if (MATE_THEMES.test(token)) return Crown;
   if (ENDGAME_THEMES.test(token)) return Flag;
-  if (TACTIC_THEMES.has(token)) return Swords;
+  if (TACTIC_THEMES.has(token)) return Sword;
   return Target;
 }
 

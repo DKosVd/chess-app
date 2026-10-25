@@ -1,5 +1,5 @@
+import { CaretRight } from '@phosphor-icons/react';
 import { Link } from 'wouter';
-import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LIST_ROW } from '@/components/ui/list-row';
@@ -67,7 +67,7 @@ export function GameReviewHistoryBody() {
               className={cn(LIST_ROW, 'text-sm transition-colors hover:bg-surface-2')}
             >
               <span className="figure min-w-0 truncate">{item.label}</span>
-              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
+              <CaretRight aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
             </Link>
           </li>
         ))}

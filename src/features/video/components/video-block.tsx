@@ -1,5 +1,5 @@
+import { CaretDown, Play } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { ChevronDown, Play } from 'lucide-react';
 import { STR } from '@/ui/strings';
 import type { VideoSource } from '@/features/video/utils/video-source';
 import { VideoPlayer } from './video-player';
@@ -11,7 +11,7 @@ function VideoBlockHeader({ title }: { title: string }) {
   return (
     <>
       
-      <ChevronDown
+      <CaretDown
         aria-hidden="true"
         className="size-4 shrink-0 transition-transform group-open:rotate-180"
       />

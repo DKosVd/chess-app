@@ -1,4 +1,4 @@
-import { ListTree, Settings, X } from 'lucide-react';
+import { TreeStructure, Gear, X } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -27,14 +27,14 @@ export function CourseSettingsTools({ courseId }: { courseId: string }) {
           aria-expanded={sheet.isOpen}
           onClick={sheet.openSheet}
         >
-          <Settings aria-hidden="true" className="size-4" />
+          <Gear aria-hidden="true" className="size-4" />
         </Button>
         <Link
           href={courseExplorerHref(courseId)}
           aria-label={STR.catalog.explorer.openLink}
           className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}
         >
-          <ListTree aria-hidden="true" className="size-4" />
+          <TreeStructure aria-hidden="true" className="size-4" />
         </Link>
       </div>
 

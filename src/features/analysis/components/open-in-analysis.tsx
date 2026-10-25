@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { MagnifyingGlass } from '@phosphor-icons/react';
 import { buttonVariants } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
@@ -42,7 +42,7 @@ export function AnalyzeButton({
           className,
         )}
       >
-        <Search aria-hidden="true" className="size-3.5" />
+        <MagnifyingGlass aria-hidden="true" className="size-3.5" />
         {text ?? STR.analysisBoard.openInAnalysis}
       </a>
     </Tooltip>

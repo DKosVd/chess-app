@@ -1,8 +1,10 @@
 import { Suspense } from 'react';
+import { IconContext } from '@phosphor-icons/react';
 import { Route, Switch } from 'wouter';
 import { useAppChrome, useAppSidebarNav } from '@/app-chrome';
 import { APP_ROUTES, type AppRouteEntry } from '@/app-routes';
 import { AppShell } from '@/components/app-shell';
+import { ICON_WEIGHT } from '@/constants';
 import { AreaLoader } from '@/components/ui/loader';
 import { ProfileError } from '@/features/access/components/profile-error';
 import { useAccess } from '@/features/access/hooks/use-access';
@@ -20,23 +22,28 @@ export function App() {
   
   const sidebarNav = useAppSidebarNav();
   return (
-    <AppShell
-      chrome={chrome}
-      sidebarSection={sidebarNav === 'course' ? <CourseNavSection /> : null}
-    >
-      <Suspense fallback={<AreaLoader />}>
-        <Switch>
-          {APP_ROUTES.map((entry) => (
-            <Route key={entry.path} path={entry.path}>
-              {() => <RouteAccess entry={entry} />}
-            </Route>
-          ))}
-          
-          <Route path={ROUTES.forbidden}>{() => <ForbiddenPage />}</Route>
-          <Route component={NotFoundPage} />
-        </Switch>
-      </Suspense>
-    </AppShell>
+    
+    
+    
+    <IconContext.Provider value={{ weight: ICON_WEIGHT }}>
+      <AppShell
+        chrome={chrome}
+        sidebarSection={sidebarNav === 'course' ? <CourseNavSection /> : null}
+      >
+        <Suspense fallback={<AreaLoader />}>
+          <Switch>
+            {APP_ROUTES.map((entry) => (
+              <Route key={entry.path} path={entry.path}>
+                {() => <RouteAccess entry={entry} />}
+              </Route>
+            ))}
+            
+            <Route path={ROUTES.forbidden}>{() => <ForbiddenPage />}</Route>
+            <Route component={NotFoundPage} />
+          </Switch>
+        </Suspense>
+      </AppShell>
+    </IconContext.Provider>
   );
 }
 

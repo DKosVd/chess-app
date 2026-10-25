@@ -1,5 +1,5 @@
+import { ArrowsOutSimple } from '@phosphor-icons/react';
 import type { KeyboardEvent, PointerEvent } from 'react';
-import { MoveDiagonal2 } from 'lucide-react';
 import { Tooltip } from '@/components/ui/tooltip';
 import { STR } from '@/ui/strings';
 import { BOARD_SIZE_MAX_PX, BOARD_SIZE_MIN_PX } from '@/features/board/utils/board-size';
@@ -35,7 +35,7 @@ export function BoardResizeHandle({
       >
         
         <span className="flex size-3.5 items-center justify-center rounded-[3px] border border-border-strong bg-surface shadow-[var(--shadow-1)]">
-          <MoveDiagonal2 aria-hidden="true" className="size-2.5" />
+          <ArrowsOutSimple aria-hidden="true" className="size-2.5" />
         </span>
       </div>
     </Tooltip>

@@ -1,3 +1,4 @@
+import type { IconWeight } from '@phosphor-icons/react';
 
 
 
@@ -27,3 +28,6 @@ export const IS_MOCKS = import.meta.env.VITE_USE_MOCKS === '1';
 
 
 export const BILLING_TRIAL_DAYS = 7;
+
+
+export const ICON_WEIGHT: IconWeight = 'bold';

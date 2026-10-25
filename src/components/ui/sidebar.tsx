@@ -1,10 +1,10 @@
+import { SidebarSimple } from '@phosphor-icons/react';
 import * as React from 'react';
 import * as SeparatorPrimitive from '@radix-ui/react-separator';
 import { Slot } from '@radix-ui/react-slot';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tooltip } from '@/components/ui/tooltip';
-import { PanelLeft } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 
@@ -191,7 +191,7 @@ export function SidebarTrigger({ label, className }: { label: string; className?
       onClick={toggle}
       className={cn('size-11 shrink-0', className)}
     >
-      <PanelLeft aria-hidden="true" />
+      <SidebarSimple aria-hidden="true" />
     </Button>
   );
 }

@@ -1,4 +1,4 @@
-import { Check, Eye, EyeOff } from 'lucide-react';
+import { Check, Eye, EyeSlash } from '@phosphor-icons/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
@@ -83,7 +83,7 @@ function LineModeToggle({
         onClick={onToggle}
       >
         {visible ? (
-          <EyeOff aria-hidden="true" className="size-4" />
+          <EyeSlash aria-hidden="true" className="size-4" />
         ) : (
           <Eye aria-hidden="true" className="size-4" />
         )}

@@ -1,5 +1,5 @@
+import { CircleNotch } from '@phosphor-icons/react';
 import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
-import { LoaderCircle } from 'lucide-react';
 import type { DrillColor, DrillItem } from '@/api/drills';
 import { Button } from '@/components/ui/button';
 import { BoardLayout } from '@/features/board/components/board-layout';
@@ -148,7 +148,7 @@ function DrillGuessBody({
                 aria-busy="true"
                 className="flex items-center gap-2 text-sm text-live-text"
               >
-                <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+                <CircleNotch aria-hidden="true" className="size-4 motion-safe:animate-spin" />
                 {phase === 'showing' ? STR.drills.guessShowing : STR.drills.guessAnalyzing}
               </p>
             ) : null}

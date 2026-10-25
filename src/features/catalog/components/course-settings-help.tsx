@@ -1,4 +1,4 @@
-import { HelpCircle } from 'lucide-react';
+import { Question } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { STR } from '@/ui/strings';
@@ -18,7 +18,7 @@ export function CourseSettingsHelp() {
           className="size-7 text-ink-3 hover:text-ink"
           {...help.triggerProps}
         >
-          <HelpCircle aria-hidden="true" className="size-4" />
+          <Question aria-hidden="true" className="size-4" />
         </Button>
       </PopoverTrigger>
       <PopoverContent

@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { CaretRight } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -45,7 +45,7 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
           ) : (
             <span className="text-[12px] text-ink-3">{STR.drills.noAttempts}</span>
           )}
-          <ChevronRight
+          <CaretRight
             aria-hidden="true"
             className="size-4 shrink-0 text-ink-3 transition-colors group-hover:text-ink-2"
           />

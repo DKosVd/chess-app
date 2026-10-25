@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import type { TaskExit } from '@/features/task-actions/constants';
 

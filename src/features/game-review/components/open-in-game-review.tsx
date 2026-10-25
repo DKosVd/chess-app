@@ -1,5 +1,5 @@
+import { ClipboardText } from '@phosphor-icons/react';
 import { useMemo } from 'react';
-import { ClipboardCheck } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
@@ -42,7 +42,7 @@ export function GameReviewLink({
           className,
         )}
       >
-        <ClipboardCheck aria-hidden="true" className="size-3.5" />
+        <ClipboardText aria-hidden="true" className="size-3.5" />
         {STR.gameReview.openInReview}
         <span className="sr-only"> — {STR.gameReview.openNewTab}</span>
       </a>

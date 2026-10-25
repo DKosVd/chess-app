@@ -1,5 +1,5 @@
+import { Flag, Play, ArrowCounterClockwise, ArrowUUpLeft } from '@phosphor-icons/react';
 import { Link, useLocation } from 'wouter';
-import { Flag, Play, RotateCcw, Undo2 } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { GameReviewLink } from '@/features/game-review/components/open-in-game-review';
@@ -207,7 +207,7 @@ function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () =
       <p className="text-[13px] text-ink-2">{line}</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="secondary" size="sm" onClick={onRestart}>
-          <RotateCcw aria-hidden="true" />
+          <ArrowCounterClockwise aria-hidden="true" />
           {STR.playground.againCta}
         </Button>
         {fight.outcome.kind === 'win' ? <NextBossLink boss={fight.boss} /> : null}
@@ -238,7 +238,7 @@ function FightActions({ fight }: { fight: PlaygroundFight }) {
           disabled={fight.undoLeft === 0}
           onClick={fight.undo}
         >
-          <Undo2 aria-hidden="true" />
+          <ArrowUUpLeft aria-hidden="true" />
           {STR.playground.undoCta}
         </Button>
         {fight.surrenderAsking ? (

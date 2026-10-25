@@ -1,4 +1,4 @@
-import { Redo2, Undo2 } from 'lucide-react';
+import { ArrowUUpRight, ArrowUUpLeft } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -199,7 +199,7 @@ export function EditorPanel({
             disabled={!setup.canUndo}
             onClick={setup.undo}
           >
-            <Undo2 className="size-4" aria-hidden="true" />
+            <ArrowUUpLeft className="size-4" aria-hidden="true" />
             {STR.editor.undo}
           </Button>
         </Tooltip>
@@ -212,7 +212,7 @@ export function EditorPanel({
             disabled={!setup.canRedo}
             onClick={setup.redo}
           >
-            <Redo2 className="size-4" aria-hidden="true" />
+            <ArrowUUpRight className="size-4" aria-hidden="true" />
             {STR.editor.redo}
           </Button>
         </Tooltip>

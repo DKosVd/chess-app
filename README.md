@@ -26,7 +26,8 @@ UI — русский; тёмная тема «в духе Aimchess» на CSS-�
 React 19 + Vite 6 (ESM, TypeScript strict) · `wouter` (роутер) · `@tanstack/react-query` v5
 (серверное состояние, `queryOptions`-фабрики по фичам) · `zustand` (локальное состояние,
 только auth) · `react-chessboard` + `chess.js` · stockfish wasm · нативный `<video>` (видео) ·
-`react-hook-form` · shadcn/ui + Tailwind CSS v4 · MSW (dev-моки) · качество: **oxc** —
+`react-hook-form` · shadcn/ui + Tailwind CSS v4 · `@phosphor-icons/react` (иконки, один
+вес на всё приложение) · MSW (dev-моки) · качество: **oxc** —
 `oxlint` + `oxfmt`.
 
 ## Быстрый старт

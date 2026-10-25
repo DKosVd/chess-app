@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { DownloadSimple } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -17,7 +17,7 @@ export function InstallButton({ collapsed = false }: { collapsed?: boolean }) {
       aria-label={STR.pwa.install}
       className={cn(collapsed ? 'size-11' : 'w-full justify-start')}
     >
-      <Download aria-hidden="true" />
+      <DownloadSimple aria-hidden="true" />
       {collapsed ? null : <span className="truncate">{STR.pwa.install}</span>}
     </Button>
   );

@@ -1,6 +1,6 @@
+import { ArrowLeft, Check, CaretDown } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Link } from 'wouter';
-import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
 import { LoadingArea } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
 import {
@@ -198,7 +198,7 @@ function CourseNavChapter({
             <span aria-hidden="true" className="figure shrink-0 text-[11px] text-ink-3">
               {chapter.variationCount ?? chapter.variations.length}
             </span>
-            <ChevronDown
+            <CaretDown
               aria-hidden="true"
               className={cn('size-4 shrink-0 transition-transform', open && 'rotate-180')}
             />

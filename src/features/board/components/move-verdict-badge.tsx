@@ -1,4 +1,4 @@
-import { Check, Minus, X } from 'lucide-react';
+import { Check, Minus, X } from '@phosphor-icons/react';
 import type { PieceBadge } from './interactive-board';
 import { STR } from '@/ui/strings';
 
@@ -35,6 +35,7 @@ export function moveVerdictBadge(verdict: MoveVerdict, square: string): PieceBad
     
     
     
-    marker: <Icon aria-hidden="true" className="size-5 stroke-[3]" />,
+    
+    marker: <Icon aria-hidden="true" className="size-5" />,
   };
 }

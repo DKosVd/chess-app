@@ -1,5 +1,5 @@
+import { TextAlignLeft, Table, SpeakerHigh, SpeakerSlash } from '@phosphor-icons/react';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { AlignLeft, Table2, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { STR } from '@/ui/strings';
@@ -33,7 +33,7 @@ export function BoardActionsProvider({
 
 function SoundAction() {
   const { enabled, setEnabled } = useBoardSoundSetting();
-  const Icon = enabled ? Volume2 : VolumeX;
+  const Icon = enabled ? SpeakerHigh : SpeakerSlash;
 
   return (
     <Tooltip label={STR.board.soundHint} side="top">
@@ -66,7 +66,7 @@ function ListViewAction() {
         aria-pressed={inline}
         onClick={() => useBoardExtrasStore.getState().setListView(toggledMoveListView(view))}
       >
-        {inline ? <AlignLeft aria-hidden="true" /> : <Table2 aria-hidden="true" />}
+        {inline ? <TextAlignLeft aria-hidden="true" /> : <Table aria-hidden="true" />}
       </Button>
     </Tooltip>
   );

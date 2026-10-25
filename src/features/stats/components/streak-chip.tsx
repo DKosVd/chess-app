@@ -1,4 +1,4 @@
-import { Flame } from 'lucide-react';
+import { Flame } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
