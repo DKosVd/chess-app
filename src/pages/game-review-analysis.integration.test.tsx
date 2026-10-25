@@ -344,6 +344,10 @@ describe('Оценка игры: прогон движка', () => {
       .map((cell) => cell.textContent);
     expect(greatCells[0]).toBe('0');
     expect(greatCells[2]).toBe('0');
+    
+    
+    
+    expect(greatCells[1]).toContain(STR.classification.great);
 
     
     

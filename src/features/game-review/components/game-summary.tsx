@@ -59,42 +59,45 @@ export function GameSummary({
       </div>
 
       
-      <table className="w-full text-[15px] leading-snug">
-        <thead className="sr-only">
-          <tr>
-            <th scope="col">{STR.gameReview.accuracyWhite}</th>
-            <th scope="col">{STR.gameReview.summaryKind}</th>
-            <th scope="col">{STR.gameReview.accuracyBlack}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {MOVE_LABEL_ORDER.map((label) => {
-            const empty = counts[label].white + counts[label].black === 0;
-            return (
-              <tr key={label} className="first:[&>td]:pt-2">
-                <td className="w-9 pr-2 pb-1 text-right align-middle">
-                  <span className={cn('figure', empty ? 'text-ink-3' : 'text-ink')}>
-                    {counts[label].white}
-                  </span>
-                </td>
-                <td className="pb-1 align-middle">
-                  <span className="flex items-center gap-2.5">
-                    <LabelBadge label={label} />
-                    <span className={empty ? 'text-ink-3' : 'text-ink'}>
-                      {classificationLabel(label)}
+      <div className="px-4">
+        <table className="w-full text-[15px] leading-snug">
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">{STR.gameReview.accuracyWhite}</th>
+              <th scope="col">{STR.gameReview.summaryKind}</th>
+              <th scope="col">{STR.gameReview.accuracyBlack}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MOVE_LABEL_ORDER.map((label) => {
+              const empty = counts[label].white + counts[label].black === 0;
+              return (
+                <tr key={label} className="first:[&>td]:pt-2">
+                  <td className="w-9 pr-2 pb-1 text-right align-middle">
+                    <span className={cn('figure', empty ? 'text-ink-3' : 'text-ink')}>
+                      {counts[label].white}
                     </span>
-                  </span>
-                </td>
-                <td className="w-9 pl-2 pb-1 text-right align-middle">
-                  <span className={cn('figure', empty ? 'text-ink-3' : 'text-ink')}>
-                    {counts[label].black}
-                  </span>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                  </td>
+                  <td className="pb-1 align-middle">
+                    
+                    <span className="mx-auto flex w-40 items-center gap-2.5">
+                      <LabelBadge label={label} />
+                      <span className={empty ? 'text-ink-3' : 'text-ink'}>
+                        {classificationLabel(label)}
+                      </span>
+                    </span>
+                  </td>
+                  <td className="w-9 pl-2 pb-1 text-right align-middle">
+                    <span className={cn('figure', empty ? 'text-ink-3' : 'text-ink')}>
+                      {counts[label].black}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
       
       <p className="px-4 pt-1.5 pb-2.5 text-xs text-ink-3">{note}</p>
