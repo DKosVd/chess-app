@@ -76,7 +76,8 @@ describe('Наборы фигур: состав', () => {
     }
   });
 
-  it('у набора на диске лежат свои 12 SVG-файлов', () => {
+  it('исходники фигур остаются в public как эталон', () => {
+    
     
     for (const id of PIECE_SET_ORDER) {
       for (const color of ['white', 'black'] as const) {
@@ -108,19 +109,40 @@ describe('Наборы фигур: отрисовка', () => {
     }
   });
 
-  it('фигура — картинка из папки своего набора', () => {
+  it('фигура — контур компонента, а не картинка из файла', () => {
     
     const king = render(<>{pieceRenderersOf('default').wK?.()}</>);
-    const pawn = render(<>{pieceRenderersOf('default').bP?.()}</>);
 
     
-    expect(king.container.querySelector('image')?.getAttribute('href')).toBe(
-      '/pieces/default/wk.svg',
-    );
-    expect(pawn.container.querySelector('image')?.getAttribute('href')).toBe(
-      '/pieces/default/bp.svg',
-    );
+    
+    expect(king.container.querySelector('image')).toBeNull();
+    expect(king.container.querySelectorAll('path').length).toBeGreaterThan(0);
+    
+    
+    expect(king.container.querySelector('svg[data-figure="wK"]')).not.toBeNull();
+    expect(king.container.querySelector('[data-piece]')).toBeNull();
     king.unmount();
-    pawn.unmount();
+  });
+
+  it('масштаб фигур выставлен компонентами: пешка и ферзь меньше, слон шире', () => {
+    
+    const scaleOf = (key: string) => {
+      const view = render(<>{pieceRenderersOf('default')[key]?.()}</>);
+      const group = view.container.querySelector('g[transform]');
+      const transform = group?.getAttribute('transform') ?? '';
+      view.unmount();
+      const match = /scale\(([\d.]+)(?:,([\d.]+))?\)/.exec(transform);
+      return { sx: match ? Number(match[1]) : 1, sy: Number(match?.[2] ?? match?.[1] ?? 1) };
+    };
+
+    
+    
+    expect(scaleOf('wP')).toEqual({ sx: 0.85, sy: 0.85 });
+    expect(scaleOf('bP')).toEqual({ sx: 0.85, sy: 0.85 });
+    expect(scaleOf('wQ')).toEqual({ sx: 0.93, sy: 0.93 });
+    expect(scaleOf('bQ')).toEqual({ sx: 0.93, sy: 0.93 });
+    expect(scaleOf('wB')).toEqual({ sx: 1.14, sy: 1 });
+    expect(scaleOf('bB')).toEqual({ sx: 1.14, sy: 1 });
+    expect(scaleOf('wK')).toEqual({ sx: 1, sy: 1 });
   });
 });

@@ -605,20 +605,16 @@ describe('Дриллы: слой настройки', () => {
     );
     
     expect(
-      screen.getByRole('button', { name: STR.drills.colors.any }).querySelectorAll('image'),
+      screen
+        .getByRole('button', { name: STR.drills.colors.any })
+        .querySelectorAll('svg[data-figure]'),
     ).toHaveLength(2);
     expect(
-      screen
-        .getByRole('button', { name: STR.drills.colors.w })
-        .querySelector('image')
-        ?.getAttribute('href'),
-    ).toContain('wk.svg');
+      screen.getByRole('button', { name: STR.drills.colors.w }).querySelector('[data-figure="wK"]'),
+    ).not.toBeNull();
     expect(
-      screen
-        .getByRole('button', { name: STR.drills.colors.b })
-        .querySelector('image')
-        ?.getAttribute('href'),
-    ).toContain('bk.svg');
+      screen.getByRole('button', { name: STR.drills.colors.b }).querySelector('[data-figure="bK"]'),
+    ).not.toBeNull();
     expect(window.location.search).not.toContain(DRILL_COLOR_PARAM);
 
     

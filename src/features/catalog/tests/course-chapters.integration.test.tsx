@@ -68,7 +68,9 @@ describe('Страница курса: главы карточками', () => {
     
     
     const color = screen.getByText(STR.catalog.colorLabels.BOTH).closest('li');
-    expect(color?.querySelectorAll('image')).toHaveLength(2);
+    expect(color?.querySelector('[data-figure="wK"]')).not.toBeNull();
+    expect(color?.querySelector('[data-figure="bK"]')).not.toBeNull();
+    expect(color?.querySelectorAll('svg[data-figure]')).toHaveLength(2);
     expect(screen.getByText(STR.catalog.colorLabels.BOTH)).toHaveClass('sr-only');
   });
 
