@@ -87,6 +87,14 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     expect(verdict.closest('p')).toHaveTextContent(STR.drills.solutionYourMove);
     expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
     
+    const badge = await waitFor(() => {
+      const element = document.querySelector('[data-piece-badge]');
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
+    expect(badge.getAttribute('title')).toBe(STR.board.moveCorrect);
+    expect(badge.className).toContain('bg-good');
+    
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
   });
@@ -198,6 +206,14 @@ describe('Дриллы: QUIET — любой кандидат верен', () =>
 
     
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.wrongUnchecked);
+    
+    const badge = await waitFor(() => {
+      const element = document.querySelector('[data-piece-badge]');
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
+    expect(badge.getAttribute('title')).toBe(STR.board.moveWrong);
+    expect(badge.className).toContain('bg-miss-solid');
   });
 });
 

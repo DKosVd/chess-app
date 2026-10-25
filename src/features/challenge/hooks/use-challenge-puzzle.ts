@@ -11,6 +11,9 @@ export type PuzzlePhase = 'solving' | 'solved' | 'failed';
 export type PuzzleResult = 'correct' | 'wrong';
 
 
+export type PuzzleMoveMark = { square: string; verdict: 'correct' | 'wrong' };
+
+
 function phaseOfResult(result: PuzzleResult): PuzzlePhase {
   return result === 'correct' ? 'solved' : 'failed';
 }
@@ -28,6 +31,8 @@ export function useChallengePuzzle(
   const game = useChessGame(line.fen);
   const [phase, setPhase] = useState<PuzzlePhase>('solving');
   const [expectedSan, setExpectedSan] = useState<string | null>(null);
+  
+  const [lastMoveMark, setLastMoveMark] = useState<PuzzleMoveMark | null>(null);
 
   const doneRef = useRef(false);
   const childrenRef = useRef<SolutionNode[]>(line.tree.rootChildren);
@@ -55,6 +60,7 @@ export function useChallengePuzzle(
       if (isMateMove(fenBefore, uci)) {
         const mate = game.play(uci);
         if (!mate) return false;
+        setLastMoveMark({ square: to, verdict: 'correct' });
         finish('correct', {
           sans: game.currentSans(),
           playedSan: null,
@@ -70,6 +76,7 @@ export function useChallengePuzzle(
         if (!played) return false;
         const expected = childrenRef.current[0]?.uciMove;
         const expectedSan = expected ? uciToSan(fenBefore, expected) : null;
+        setLastMoveMark({ square: to, verdict: 'wrong' });
         
         finish('wrong', {
           sans: game.currentSans(),
@@ -83,6 +90,7 @@ export function useChallengePuzzle(
       
       const played = game.play(uci);
       if (!played) return false;
+      setLastMoveMark({ square: to, verdict: 'correct' });
 
       const children = node.children ?? [];
       const replyUci = node.replyUci ?? null;
@@ -132,6 +140,7 @@ export function useChallengePuzzle(
     })),
     phase,
     expectedSan,
+    lastMoveMark,
     skip,
     squareStyles: input.squareStyles,
     makeDrop: input.makeDrop,

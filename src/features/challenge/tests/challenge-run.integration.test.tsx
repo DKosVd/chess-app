@@ -112,6 +112,12 @@ describe('Челлендж: прохождение', () => {
     expectScore(1, 0);
 
     
+    const badge = document.querySelector('[data-piece-badge]');
+    expect(badge).not.toBeNull();
+    expect(badge?.getAttribute('title')).toBe(STR.board.moveCorrect);
+    expect(badge?.className).toContain('bg-good');
+
+    
     
     const turnHints = [STR.board.turnWhite, STR.board.turnBlack].filter(
       (text) => screen.queryByText(text) !== null,

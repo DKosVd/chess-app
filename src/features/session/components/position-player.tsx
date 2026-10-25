@@ -32,6 +32,7 @@ import { TaskActions } from '@/features/task-actions/components/task-actions';
 import { TaskHints } from '@/features/task-actions/components/task-hints';
 import { TaskBack } from '@/features/task-actions/components/task-back';
 import { SolutionRevealPanel } from '@/features/task-actions/components/solution-reveal';
+import { moveVerdictBadge } from '@/features/board/components/move-verdict-badge';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -292,6 +293,7 @@ export function SolutionBoardBody({
   const {
     fen,
     feedback,
+    lastMoveMark,
     pending,
     revealed,
     
@@ -451,6 +453,12 @@ export function SolutionBoardBody({
       board={
         <InteractiveBoard
           fen={revealed ? viewer.fen : history.fen}
+          
+          pieceBadge={
+            frozen || lastMoveMark === null
+              ? null
+              : moveVerdictBadge(lastMoveMark.verdict, lastMoveMark.square)
+          }
           
           
           arrows={[...engineArrows, ...markupArrowsOfBoard] as BoardArrow[]}

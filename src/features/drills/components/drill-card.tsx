@@ -8,6 +8,7 @@ import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { lastMoveOfUci } from '@/features/board/utils/move-targets';
+import { moveVerdictBadge, type MoveVerdict } from '@/features/board/components/move-verdict-badge';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { cn } from '@/lib/cn';
@@ -54,6 +55,10 @@ export function DrillCard({
   const score = answer ? answerScore(answer) : 0;
   const verdict = drillVerdict(score, answer?.verdictSource);
   
+  const mark = answer ? lastMoveOfUci(solver.playedUci) : null;
+  const markVerdict: MoveVerdict =
+    verdict.tone === 'success' ? 'correct' : verdict.tone === 'warning' ? 'neutral' : 'wrong';
+  
   const sourceLabel = verdictSourceLabel(item.kind, answer?.verdictSource);
   
   const verdictNote: ReactNode = (
@@ -89,6 +94,8 @@ export function DrillCard({
           fen={solver.fen}
           
           lastMove={lastMoveOfUci(solver.playedUci)}
+          
+          pieceBadge={mark ? moveVerdictBadge(markVerdict, mark.to) : null}
           
           orientation={orientationForSide(solver.sideToMove, flip.flipped)}
           squareStyles={solver.squareStyles}

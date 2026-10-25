@@ -12,6 +12,7 @@ import { BoardLayout } from '@/features/board/components/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
+import { moveVerdictBadge } from '@/features/board/components/move-verdict-badge';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useAuth } from '@/features/auth/hooks/use-auth';
@@ -477,6 +478,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
     moves,
     phase,
     expectedSan,
+    lastMoveMark,
     skip,
     squareStyles,
     makeDrop,
@@ -513,6 +515,10 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
         <InteractiveBoard
           fen={history.fen}
           lastMove={history.lastMove}
+          
+          pieceBadge={
+            lastMoveMark ? moveVerdictBadge(lastMoveMark.verdict, lastMoveMark.square) : null
+          }
           orientation={orientation}
           squareStyles={squareStyles}
           look={look}

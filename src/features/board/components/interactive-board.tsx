@@ -101,6 +101,8 @@ export interface PieceBadge {
   marker: React.ReactNode;
   
   title?: string;
+  
+  className?: string;
 }
 
 
@@ -130,7 +132,10 @@ const PieceBadgeLayer = memo(function PieceBadgeLayer({
       title={badge.title}
       aria-hidden
       style={style}
-      className="pointer-events-none absolute z-20 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border border-border-strong bg-surface px-1 py-0.5 shadow-[var(--shadow-1)]"
+      className={cn(
+        'pointer-events-none absolute z-20 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border border-border-strong bg-surface px-1 py-0.5 shadow-[var(--shadow-1)]',
+        badge.className,
+      )}
     >
       {badge.marker}
     </span>

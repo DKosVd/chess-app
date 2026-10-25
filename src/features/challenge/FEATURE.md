@@ -245,6 +245,7 @@
 | Дата дня — словами («30 сентября»), а не ISO-строкой: у челленджа видно, какой день играешь | integration | `challenge-run.integration.test.tsx` |
 | Итог — карточка ритуала: заголовок `h2` с золотым знаком, кнопки остаются синими (один акцент) | integration | `challenge-run.integration.test.tsx` |
 | Верный и неверный ход, показ верного хода, рост счёта | integration | `challenge-run.integration.test.tsx` |
+| Значок вердикта у фигуры: зелёная галочка после верного хода | integration + unit | `challenge-run.integration.test.tsx`, `move-verdict-badge.test.ts` |
 | Лента прогресса: пункт на каждый пазл сета, ✓ за верный, ✗ за ошибку (в т.ч. пропуск), текущий и будущие | integration | `challenge-run.integration.test.tsx` |
 | Чей ход: полоса над доской видна всё время прогона, в том числе после ответа | integration + unit | `challenge-run.integration.test.tsx`, `turn-hint.test.tsx` |
 | Мета прогона (номер в сете, счёт, таймер) — в раскладке доски, а не полосой над ней; кода и рейтинга пазла в ней нет | integration | `challenge-run.integration.test.tsx` |

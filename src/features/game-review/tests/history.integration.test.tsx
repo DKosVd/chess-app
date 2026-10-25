@@ -67,7 +67,9 @@ describe('Оценка игры: список разборов', () => {
     await renderApp(ROUTES.gameReview, { as: 'free' });
 
     
-    expect(await screen.findByText(new RegExp(String(HISTORY_LIMIT_FREE)))).toBeInTheDocument();
+    expect(
+      await screen.findByText(new RegExp(`Храним последние ${HISTORY_LIMIT_FREE}`)),
+    ).toBeInTheDocument();
   });
 
   it('сломанный запрос истории — честная ошибка с повтором, а не «пусто»', async () => {

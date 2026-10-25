@@ -13,6 +13,9 @@ import {
 export type SolveFeedback = 'idle' | 'wrong' | 'alternative';
 
 
+export type LastMoveMark = { square: string; verdict: 'correct' | 'wrong' | 'neutral' };
+
+
 export interface SolvedAttempt {
   result: PositionResult;
   hadError: boolean;
@@ -65,6 +68,8 @@ export function usePositionSolver(
   const { mateWins = false, warnAlternatives = false } = policy;
   const game = useChessGame(line.fen);
   const [feedback, setFeedback] = useState<SolveFeedback>('idle');
+  
+  const [lastMoveMark, setLastMoveMark] = useState<LastMoveMark | null>(null);
   const [pieceHint, setPieceHint] = useState<readonly string[]>(NO_HINT_SQUARES);
   const [moveHint, setMoveHint] = useState<string | null>(null);
   
@@ -179,6 +184,7 @@ export function usePositionSolver(
       
       if (!node && mateWins && isMateMove(fenBefore, uci)) {
         if (game.play(uci) === null) return false;
+        setLastMoveMark({ square: target, verdict: 'correct' });
         finish(solvedResult());
         return true;
       }
@@ -189,17 +195,20 @@ export function usePositionSolver(
         
         if (warnAlternatives && alternative) {
           setFeedback('alternative');
+          setLastMoveMark({ square: target, verdict: 'neutral' });
           return playAndRevert(uci);
         }
         errorRef.current = true;
         wrongRef.current = [...wrongRef.current, uci];
         setFeedback('wrong');
+        setLastMoveMark({ square: target, verdict: 'wrong' });
         return playAndRevert(uci);
       }
 
       
       const played = game.play(uci);
       if (!played) return false;
+      setLastMoveMark({ square: target, verdict: 'correct' });
       pathRef.current = [...pathRef.current, node.id];
       
       
@@ -302,6 +311,7 @@ export function usePositionSolver(
   return {
     fen: game.fen,
     feedback,
+    lastMoveMark,
     pieceHint,
     moveHint,
     
