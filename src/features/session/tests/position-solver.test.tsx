@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { DEFAULT_POSITION } from 'chess.js';
 import { describe, expect, it, vi } from 'vitest';
 import { solutionFromUci, type SolutionLine } from '@/features/board/utils/solution';
-import { BOARD_ANIMATION_MS, HINT } from '@/features/board/constants';
+import { BOARD_ANIMATION_MS, HINT, MOVE_MARK_MS } from '@/features/board/constants';
 import { usePositionSolver, type SolverPolicy } from '@/features/session/utils/position-solver';
 
 
@@ -27,6 +27,12 @@ const TWO_STEP: SolutionLine = {
 };
 
 
+const NEXT_LINE: SolutionLine = {
+  fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+  tree: { rootChildren: [] },
+};
+
+
 function solverOf(line: SolutionLine = TWO_STEP, policy?: SolverPolicy) {
   const onFinish = vi.fn();
   const view = renderHook(() => usePositionSolver(line, onFinish, policy));
@@ -48,6 +54,8 @@ describe('Сессия: решение по дереву', () => {
     expect(result.current.feedback).toBe('wrong');
     expect(result.current.fen).not.toBe(START_FEN);
     expect(result.current.moveHistory.map((move) => move.san)).toEqual(['e3']);
+    
+    expect(result.current.lastMoveMark).toEqual({ square: 'e3', verdict: 'wrong' });
 
     
     act(() => {
@@ -58,6 +66,9 @@ describe('Сессия: решение по дереву', () => {
     expect(result.current.fen).toBe(START_FEN);
     expect(result.current.moveHistory).toHaveLength(0);
     expect(result.current.feedback).toBe('idle');
+    
+    
+    expect(result.current.lastMoveMark).toBeNull();
     vi.useRealTimers();
   });
 
@@ -708,6 +719,52 @@ describe('Задачи дня: предел решения', () => {
     act(() => {
       vi.advanceTimersByTime(1000);
     });
+    vi.useRealTimers();
+  });
+
+  it('новая линия сбрасывает значок вердикта прошлой задачи', () => {
+    
+    const onFinish = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ line }: { line: SolutionLine }) => usePositionSolver(line, onFinish),
+      { initialProps: { line: TWO_STEP } },
+    );
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+    expect(result.current.lastMoveMark).toEqual({ square: 'e4', verdict: 'correct' });
+
+    
+    rerender({ line: NEXT_LINE });
+
+    
+    
+    expect(result.current.lastMoveMark).toBeNull();
+    expect(result.current.feedback).toBe('idle');
+    expect(result.current.hintUsed).toBe(false);
+    expect(result.current.fen).toBe(NEXT_LINE.fen);
+  });
+
+  it('значок вердикта гаснет сам, когда своё дело сделал', () => {
+    
+    vi.useFakeTimers();
+    const { result } = solverOf();
+
+    
+    act(() => {
+      result.current.makeMove('e2', 'e4');
+    });
+
+    
+    expect(result.current.lastMoveMark).toEqual({ square: 'e4', verdict: 'correct' });
+
+    
+    act(() => {
+      vi.advanceTimersByTime(MOVE_MARK_MS);
+    });
+
+    
+    expect(result.current.lastMoveMark).toBeNull();
     vi.useRealTimers();
   });
 });

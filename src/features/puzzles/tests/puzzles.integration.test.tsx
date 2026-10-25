@@ -472,6 +472,9 @@ describe('Пазлы: страница прогона', () => {
     await waitFor(() => expect(completes.current).toEqual([{ puzzleId: 'ciPYw', win: true }]));
     expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
     
+    const mark = document.querySelector('[data-piece-badge]');
+    expect(mark?.getAttribute('title')).toBe(STR.board.moveCorrect);
+    
     
     await screen.findByText(STR.puzzles.winText);
     expect(outcomeLine('Мат в 1')).toBe('Мат в 1: было 1470 → стало 1482 +12');
@@ -488,6 +491,8 @@ describe('Пазлы: страница прогона', () => {
     
     expect(await puzzleOnBoard('YYGP3')).toBeInTheDocument();
     expect(screen.queryByText(STR.puzzles.winText)).not.toBeInTheDocument();
+    
+    expect(document.querySelector('[data-piece-badge]')).toBeNull();
 
     
     

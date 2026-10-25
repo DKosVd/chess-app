@@ -1,7 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SolutionLine, SolutionNode } from '@/features/board/utils/solution';
 import { isMateMove, uciToSan } from '@/features/board/utils/chess-utils';
-import { BOARD_ANIMATION_MS } from '@/features/board/constants';
+import { BOARD_ANIMATION_MS, MOVE_MARK_MS } from '@/features/board/constants';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import type { ChallengePuzzleDetail } from '@/features/challenge/constants';
@@ -116,6 +116,26 @@ export function useChallengePuzzle(
     fen: game.fen,
     onMove: makeMove,
   });
+
+  
+  const lineFenRef = useRef(line.fen);
+  useEffect(() => {
+    if (lineFenRef.current === line.fen) return;
+    lineFenRef.current = line.fen;
+    input.clearSelection();
+    setPhase('solving');
+    setExpectedSan(null);
+    setLastMoveMark(null);
+    doneRef.current = false;
+    childrenRef.current = line.tree.rootChildren;
+  }, [input.clearSelection, line.fen, line.tree.rootChildren]);
+
+  
+  useEffect(() => {
+    if (lastMoveMark === null) return;
+    const timer = window.setTimeout(() => setLastMoveMark(null), MOVE_MARK_MS);
+    return () => window.clearTimeout(timer);
+  }, [lastMoveMark]);
 
   
   const skip = useCallback(() => {

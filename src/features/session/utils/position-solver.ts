@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { PositionResult } from '@/api/session';
 import { isMateMove, parseUci } from '@/features/board/utils/chess-utils';
-import { BOARD_ANIMATION_MS, HINT } from '@/features/board/constants';
+import { BOARD_ANIMATION_MS, HINT, MOVE_MARK_MS } from '@/features/board/constants';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import {
@@ -160,6 +160,11 @@ export function usePositionSolver(
         revertRef.current = null;
         if (played) game.truncateTo(pliesBefore);
         setFeedback('idle');
+        
+        
+        
+        
+        setLastMoveMark(null);
       }, WRONG_REVERT_MS);
       return played !== null;
     },
@@ -246,6 +251,38 @@ export function usePositionSolver(
     fen: game.fen,
     onMove: makeMove,
   });
+
+  
+  const lineFenRef = useRef(line.fen);
+  useEffect(() => {
+    if (lineFenRef.current === line.fen) return;
+    lineFenRef.current = line.fen;
+    clearRevert();
+    input.clearSelection();
+    setFeedback('idle');
+    setLastMoveMark(null);
+    setPieceHint(NO_HINT_SQUARES);
+    setMoveHint(null);
+    setHintUsed(false);
+    setWordsShown(false);
+    childrenRef.current = line.tree.rootChildren;
+    pathRef.current = [];
+    wrongRef.current = [];
+    errorRef.current = false;
+    pieceHintRef.current = false;
+    moveHintRef.current = false;
+    attemptsRef.current = 0;
+    startedAtRef.current = Date.now();
+    reportedRef.current = false;
+    closedRef.current = false;
+  }, [clearRevert, input.clearSelection, line.fen, line.tree.rootChildren]);
+
+  
+  useEffect(() => {
+    if (lastMoveMark === null) return;
+    const timer = window.setTimeout(() => setLastMoveMark(null), MOVE_MARK_MS);
+    return () => window.clearTimeout(timer);
+  }, [lastMoveMark]);
 
   
   const hintPiece = useCallback(() => {

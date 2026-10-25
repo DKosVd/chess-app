@@ -7,17 +7,17 @@ export type MoveVerdict = 'correct' | 'wrong' | 'neutral';
 
 const TONE: Record<MoveVerdict, { className: string; icon: typeof Check; title: string }> = {
   correct: {
-    className: 'border-good bg-good text-on-good',
+    className: 'border-good bg-good p-1 text-on-good',
     icon: Check,
     title: STR.board.moveCorrect,
   },
   wrong: {
-    className: 'border-miss-solid bg-miss-solid text-on-miss-solid',
+    className: 'border-miss-solid bg-miss-solid p-1 text-on-miss-solid',
     icon: X,
     title: STR.board.moveWrong,
   },
   neutral: {
-    className: 'border-caution bg-caution text-on-caution',
+    className: 'border-caution bg-caution p-1 text-on-caution',
     icon: Minus,
     title: STR.board.moveNeutral,
   },
@@ -32,6 +32,9 @@ export function moveVerdictBadge(verdict: MoveVerdict, square: string): PieceBad
     square,
     title: tone.title,
     className: tone.className,
-    marker: <Icon aria-hidden="true" className="size-3" />,
+    
+    
+    
+    marker: <Icon aria-hidden="true" className="size-5 stroke-[3]" />,
   };
 }
