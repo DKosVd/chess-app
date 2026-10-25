@@ -140,12 +140,14 @@ describe('Наборы фигур: отрисовка', () => {
     
     expect(scaleOf('wP')).toEqual({ sx: 0.85, sy: 0.85 });
     expect(scaleOf('bP')).toEqual({ sx: 0.85, sy: 0.85 });
-    expect(scaleOf('wQ')).toEqual({ sx: 0.9, sy: 1 });
-    expect(scaleOf('bQ')).toEqual({ sx: 0.9, sy: 1 });
-    expect(scaleOf('wB')).toEqual({ sx: 1.14, sy: 1 });
-    expect(scaleOf('bB')).toEqual({ sx: 1.14, sy: 1 });
-    expect(scaleOf('wR')).toEqual({ sx: 0.96, sy: 0.96 });
-    expect(scaleOf('bR')).toEqual({ sx: 0.96, sy: 0.96 });
+    expect(scaleOf('wQ')).toEqual({ sx: 0.9, sy: 1.04 });
+    expect(scaleOf('bQ')).toEqual({ sx: 0.9, sy: 1.04 });
+    expect(scaleOf('wB')).toEqual({ sx: 1.14, sy: 0.94 });
+    expect(scaleOf('bB')).toEqual({ sx: 1.14, sy: 0.94 });
+    expect(scaleOf('wR')).toEqual({ sx: 0.94, sy: 0.94 });
+    expect(scaleOf('bR')).toEqual({ sx: 0.94, sy: 0.94 });
+    expect(scaleOf('wN')).toEqual({ sx: 0.94, sy: 0.94 });
+    expect(scaleOf('bN')).toEqual({ sx: 0.94, sy: 0.94 });
     expect(scaleOf('wK')).toEqual({ sx: 1, sy: 1 });
   });
 });
