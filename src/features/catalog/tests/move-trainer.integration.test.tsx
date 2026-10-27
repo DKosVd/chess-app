@@ -226,6 +226,30 @@ async function startSolving() {
 }
 
 
+function mockExerciseLine() {
+  const variation: CourseVariation = { ...FIXTURE.variation, type: 'exercise' };
+  server.use(
+    http.get(`/api/v1/catalog/courses/${FIXTURE.page.id}/chapters/${FIXTURE.chapter.id}`, () =>
+      HttpResponse.json({
+        id: FIXTURE.chapter.id,
+        courseId: FIXTURE.page.id,
+        title: FIXTURE.chapter.title,
+        description: FIXTURE.chapter.description ?? null,
+        videoId: FIXTURE.chapter.videoId ?? null,
+        video: FIXTURE.chapter.video ?? null,
+        coverUrl: FIXTURE.chapter.coverUrl ?? null,
+        variationCount: 1,
+        learnedCount: 0,
+        items: [{ ...variation, learned: null }],
+        page: 1,
+        pageSize: 20,
+        total: 1,
+      }),
+    ),
+  );
+}
+
+
 function mockQuizTiming(timing: 'IMMEDIATE' | 'AFTER_LEARN', autoNextRepetition = false) {
   server.use(
     http.get(`/api/v1/catalog/courses/${FIXTURE.page.id}/settings`, () =>
@@ -460,6 +484,29 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
     
     expect(screen.getByText(/Испанская партия/u)).toBeInTheDocument();
+  });
+
+  it('задачу решают без прогонов: счётчика нет, решение можно посмотреть', async () => {
+    
+    
+    
+    mockExerciseLine();
+    mockLineProgress(0);
+    await startTrainer();
+
+    
+    expect(screen.queryByText(STR.trainer.seriesTitle)).toBeNull();
+    expect(screen.getByRole('button', { name: STR.trainer.showMove })).toBeInTheDocument();
+    const reveal = screen.getByRole('button', { name: STR.trainer.showSolution });
+
+    
+    await userEvent.setup().click(reveal);
+
+    
+    expect(await screen.findByText(STR.trainer.taskUnsolved)).toBeInTheDocument();
+    expect(screen.getByText(STR.trainer.solutionShown)).toBeInTheDocument();
+    
+    expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
   });
 
   it('«сразу»: на первом проходе ходов не показываем и подсказки нет', async () => {

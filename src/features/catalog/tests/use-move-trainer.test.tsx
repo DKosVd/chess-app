@@ -417,4 +417,55 @@ describe('Тренажёр: линия-задача', () => {
     expect(result.current.feedback).toBe('wrong');
     expect(result.current.mistakes).toBe(1);
   });
+
+  it('«Показать решение» доигрывает линию и закрывает задачу как нерешённую', () => {
+    
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4 e5 2. Nf3', 'WHITE');
+    const onComplete = vi.fn();
+    const { result } = renderHook(() => useMoveTrainer(line, onComplete, { kind: 'exercise' }));
+
+    
+    act(() => {
+      result.current.revealSolution();
+    });
+    act(() => {
+      vi.advanceTimersByTime(LINE_STEP_MS * 10);
+    });
+
+    
+    expect(result.current.revealed).toBe(true);
+    expect(result.current.phase).toBe('done');
+    expect(onComplete).toHaveBeenCalledWith({ perfect: false, mistakes: 0 });
+
+    
+    act(() => {
+      result.current.reset();
+      vi.advanceTimersByTime(LINE_STEP_MS * 2);
+    });
+
+    
+    expect(result.current.revealed).toBe(false);
+    expect(result.current.phase).toBe('running');
+  });
+
+  it('у повторения «Показать решение» ничего не делает: там проверка', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4 e5', 'WHITE');
+    const onComplete = vi.fn();
+    const { result } = renderHook(() => useMoveTrainer(line, onComplete));
+
+    
+    act(() => {
+      result.current.revealSolution();
+      vi.advanceTimersByTime(LINE_STEP_MS * 5);
+    });
+
+    
+    expect(result.current.revealed).toBe(false);
+    expect(result.current.phase).toBe('running');
+    expect(onComplete).not.toHaveBeenCalled();
+  });
 });

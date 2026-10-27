@@ -80,6 +80,8 @@ export function useMoveTrainer(
   const [result, setResult] = useState<TrainerResult | null>(null);
   const [expectedIdx, setExpectedIdx] = useState(firstKeyIdx);
   const [feedback, setFeedback] = useState<'idle' | 'wrong' | 'alternative'>('idle');
+  
+  const [revealed, setRevealed] = useState(false);
   const [mistakes, setMistakes] = useState(0);
 
   const phaseRef = useRef<TrainerPhase>(phase);
@@ -292,6 +294,18 @@ export function useMoveTrainer(
   }, [showExpected]);
 
   
+  const revealSolution = useCallback(() => {
+    if (phaseRef.current !== 'running' || !exerciseRef.current) return;
+    abortDemo();
+    const tail = moves.slice(expectedIdxRef.current).map((move) => move.uci);
+    setRevealed(true);
+    setFeedback('idle');
+    game.playSequence(tail, LINE_STEP_MS, () => {
+      finish({ perfect: false, mistakes: mistakesRef.current });
+    });
+  }, [abortDemo, moves, game, finish]);
+
+  
   const reset = useCallback(() => {
     abortDemo();
     doneRef.current = false;
@@ -299,6 +313,7 @@ export function useMoveTrainer(
     setResult(null);
     setMistakes(0);
     setFeedback('idle');
+    setRevealed(false);
     game.setPosition(line.fen);
     expectedIdxRef.current = firstKeyIdx;
     setExpectedIdx(firstKeyIdx);
@@ -345,6 +360,8 @@ export function useMoveTrainer(
     feedback,
     mistakes,
     
+    revealed,
+    
     firstPass ,
     canHint: hasKeys && (firstPass || exercise),
     currentId: historyStepId(phase === 'done' ? moves.length : expectedIdx + 1),
@@ -360,6 +377,7 @@ export function useMoveTrainer(
     pickPromotion: input.promote,
     cancelPromotion: input.cancelPromotion,
     revealMove,
+    revealSolution,
     reset,
   };
 }

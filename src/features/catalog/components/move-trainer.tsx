@@ -156,7 +156,7 @@ function MoveTrainerBody({
   const running = trainer.phase === 'running';
   const result = trainer.result ?? NO_MISTAKES;
   
-  const lineLearned = continueTarget(series) === 'next';
+  const lineLearned = kind === 'exercise' || continueTarget(series) === 'next';
   
   const autoResult = trainer.result;
   const resetTrainer = trainer.reset;
@@ -277,11 +277,23 @@ function MoveTrainerBody({
                   {STR.trainer.almostText}
                 </p>
               )}
+              
+              {kind === 'exercise' ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  className="self-start"
+                  onClick={trainer.revealSolution}
+                >
+                  {STR.trainer.showSolution}
+                </Button>
+              ) : null}
             </>
           ) : null}
 
           
-          {series && kind !== 'theoretic' ? (
+          {kind === 'repeat' && series ? (
             <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2 px-3 py-2">
               <p className="text-sm font-medium text-ink">{STR.trainer.seriesTitle}</p>
               {series.solved ? (
@@ -321,9 +333,18 @@ function MoveTrainerBody({
               ) : (
                 <>
                   <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
-                    <p className="text-sm font-medium text-ink">{STR.trainer.doneTitle}</p>
+                    
+                    <p className="text-sm font-medium text-ink">
+                      {kind === 'exercise'
+                        ? trainer.revealed
+                          ? STR.trainer.taskUnsolved
+                          : STR.trainer.taskSolved
+                        : STR.trainer.doneTitle}
+                    </p>
                     <p className="text-sm">
-                      {result.perfect ? (
+                      {kind === 'exercise' && trainer.revealed ? (
+                        <span className="text-ink-2">{STR.trainer.solutionShown}</span>
+                      ) : result.perfect ? (
                         <span className="text-good-text">{STR.trainer.donePerfect}</span>
                       ) : (
                         <span className="text-ink">
