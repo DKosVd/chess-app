@@ -19,6 +19,7 @@ interface Manifest {
   description?: string;
   start_url?: string;
   scope?: string;
+  handle_links?: string;
   display?: string;
   lang?: string;
   theme_color?: string;
@@ -43,6 +44,11 @@ describe('PWA: манифест', () => {
     expect(manifest.short_name).toBeTruthy();
     expect(manifest.start_url).toBe('/');
     expect(manifest.scope).toBe('/');
+    
+    
+    
+    
+    expect(manifest.handle_links).toBe('browser');
     expect(manifest.display).toBe('standalone');
     expect(manifest.lang).toBe('ru');
     expect(manifest.theme_color).toMatch(/^#/);
