@@ -5,6 +5,12 @@ import { STR } from '@/ui/strings';
 
 export type MoveVerdict = 'correct' | 'wrong' | 'neutral';
 
+
+export interface LastMoveMark {
+  square: string;
+  verdict: MoveVerdict;
+}
+
 const TONE: Record<MoveVerdict, { className: string; icon: typeof Check; title: string }> = {
   correct: {
     className: 'border-good bg-good p-1 text-on-good',

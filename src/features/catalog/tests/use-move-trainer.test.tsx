@@ -4,6 +4,7 @@ import { play } from '@/features/board/utils/chess-utils';
 import { courseLine, type CourseLine } from '@/features/catalog/utils/course-line';
 import { useMoveTrainer } from '@/features/catalog/hooks/use-move-trainer';
 import { DEMO_GAP_MS, HINT_SHOW_MS, LINE_STEP_MS } from '@/features/catalog/constants';
+import { WRONG_REVERT_MS } from '@/features/board/constants';
 
 
 
@@ -214,8 +215,16 @@ describe('Тренажёр: первый проход показывает хо�
     
     expect(accepted).toBe(true);
     expect(result.current.feedback).toBe('wrong');
-    expect(result.current.fen).toBe(line.fen);
+    expect(result.current.fen).toBe(fenAfter(line.fen, 'g1f3'));
     expect(result.current.mistakes).toBe(0);
+
+    
+    act(() => {
+      vi.advanceTimersByTime(WRONG_REVERT_MS);
+    });
+
+    
+    expect(result.current.fen).toBe(line.fen);
   });
 
   it('повтор показанного хода зачитывает линию: клик по клетке показа считается по настоящей', () => {
@@ -383,7 +392,7 @@ describe('Тренажёр: линия-задача', () => {
     expect(result.current.phase).toBe('running');
   });
 
-  it('неверный ход в задаче — ошибка с первого прохода', () => {
+  it('неверный ход в задаче играется и откатывается: ошибка на фигуре', () => {
     
     vi.useFakeTimers();
     const line = lineOf('1. e4 e5', 'WHITE');
@@ -399,7 +408,18 @@ describe('Тренажёр: линия-задача', () => {
     
     expect(result.current.feedback).toBe('wrong');
     expect(result.current.mistakes).toBe(1);
+    expect(result.current.lastMoveMark).toEqual({ square: 'f3', verdict: 'wrong' });
+    expect(result.current.fen).toBe(fenAfter(line.fen, 'g1f3'));
+
+    
+    act(() => {
+      vi.advanceTimersByTime(WRONG_REVERT_MS);
+    });
+
+    
     expect(result.current.fen).toBe(line.fen);
+    expect(result.current.lastMoveMark).toBeNull();
+    expect(result.current.phase).toBe('running');
   });
 
   it('в повторении альтернатива не принимается: там проверка, а не задача', () => {
@@ -416,9 +436,34 @@ describe('Тренажёр: линия-задача', () => {
     
     expect(result.current.feedback).toBe('wrong');
     expect(result.current.mistakes).toBe(1);
+    expect(result.current.lastMoveMark).toEqual({ square: 'd4', verdict: 'wrong' });
   });
 
-  it('«Показать решение» доигрывает линию и закрывает задачу как нерешённую', () => {
+  it('подсказка снимает зачёт: проход без ошибок, но не «без ошибок»', () => {
+    
+    
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4', 'WHITE');
+    const onComplete = vi.fn();
+    const { result } = renderHook(() => useMoveTrainer(line, onComplete, { kind: 'exercise' }));
+
+    
+    act(() => {
+      result.current.revealMove();
+      vi.advanceTimersByTime(HINT_SHOW_MS);
+    });
+    expect(result.current.hinted).toBe(true);
+    act(() => {
+      result.current.makeDrop('e2', 'e4', 'wp');
+      vi.advanceTimersByTime(LINE_STEP_MS * 4);
+    });
+
+    
+    expect(onComplete).toHaveBeenCalledWith({ perfect: false, mistakes: 0 });
+  });
+
+  it('«Показать решение» сразу закрывает задачу как нерешённую', () => {
     
     
     vi.useFakeTimers();
@@ -430,10 +475,8 @@ describe('Тренажёр: линия-задача', () => {
     act(() => {
       result.current.revealSolution();
     });
-    act(() => {
-      vi.advanceTimersByTime(LINE_STEP_MS * 10);
-    });
 
+    
     
     expect(result.current.revealed).toBe(true);
     expect(result.current.phase).toBe('done');

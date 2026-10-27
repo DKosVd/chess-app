@@ -60,6 +60,9 @@ export const BOARD_ANIMATION_MS = 220;
 export const MOVE_MARK_MS = 3000;
 
 
+export const WRONG_REVERT_MS = 900;
+
+
 export const CAPTURE_FADE_OPACITY = 0.28;
 
 

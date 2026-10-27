@@ -3,6 +3,9 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import type { CourseLineType, CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
+import { moveVerdictBadge } from '@/features/board/components/move-verdict-badge';
+import { VERDICT_REGION_CLASS } from '@/ui/tone';
+import { cn } from '@/lib/cn';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { HistoryPanel } from '@/features/board/components/history-panel';
@@ -215,6 +218,12 @@ function MoveTrainerBody({
           look={look}
           showNotation={prefs.showNotation}
           
+          pieceBadge={
+            view.interactive && trainer.lastMoveMark
+              ? moveVerdictBadge(trainer.lastMoveMark.verdict, trainer.lastMoveMark.square)
+              : null
+          }
+          
           onPieceDrop={view.interactive ? trainer.makeDrop : undefined}
           onSquareClick={view.interactive ? trainer.selectSquare : undefined}
           
@@ -266,15 +275,25 @@ function MoveTrainerBody({
           
           {running && !view.reading ? (
             <>
+              
               {trainer.feedback === 'wrong' && (
-                <p role="alert" className="text-sm text-miss-text">
-                  {STR.trainer.wrongText}
+                <p
+                  role="alert"
+                  className={cn(
+                    'rounded-md border px-3 py-2 text-sm font-medium',
+                    VERDICT_REGION_CLASS.danger,
+                  )}
+                >
+                  {STR.session.wrongText}
                 </p>
               )}
               
               {trainer.feedback === 'alternative' && (
-                <p role="status" className="text-sm text-ink-2">
-                  {STR.trainer.almostText}
+                <p
+                  role="status"
+                  className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-sm font-medium text-hint-text"
+                >
+                  {STR.session.alternativeText}
                 </p>
               )}
               
@@ -346,11 +365,13 @@ function MoveTrainerBody({
                         <span className="text-ink-2">{STR.trainer.solutionShown}</span>
                       ) : result.perfect ? (
                         <span className="text-good-text">{STR.trainer.donePerfect}</span>
-                      ) : (
+                      ) : result.mistakes > 0 ? (
                         <span className="text-ink">
-                          {STR.trainer.doneMistakes}
-                          {result.mistakes > 0 ? `: ${result.mistakes}` : ''}
+                          {STR.trainer.doneMistakes}: {result.mistakes}
                         </span>
+                      ) : (
+                        
+                        <span className="text-ink-2">{STR.trainer.doneHinted}</span>
                       )}
                     </p>
                   </div>

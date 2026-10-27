@@ -326,12 +326,18 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
 
     
+    const trained = boardSignature();
     playUci(decoy);
 
     
     
-    expect(await screen.findByRole('alert')).toHaveTextContent(STR.trainer.wrongText);
-    const trained = boardSignature();
+    
+    
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.session.wrongText);
+    
+    expect(await screen.findByTitle(STR.board.moveWrong)).toBeInTheDocument();
+    await waitFor(() => expect(boardSignature()).not.toBe(trained));
+    await waitFor(() => expect(boardSignature()).toBe(trained));
     toggleReading();
     expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
     expect(screen.getByText(FIXTURE.replyMove.san)).toBeInTheDocument();
@@ -395,7 +401,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     playUci(decoy);
-    expect(await screen.findByRole('alert')).toHaveTextContent(STR.trainer.wrongText);
+    expect(await screen.findByRole('alert')).toHaveTextContent(STR.session.wrongText);
 
     
     playUci(FIXTURE.keyMove.uci);
@@ -425,8 +431,10 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     playUci(FIXTURE.keyMove.uci);
 
     
+    
     expect(await screen.findByText(STR.trainer.doneTitle)).toBeInTheDocument();
-    expect(screen.getByText(STR.trainer.donePerfect)).toBeInTheDocument();
+    expect(screen.getByText(STR.trainer.doneHinted)).toBeInTheDocument();
+    expect(screen.queryByText(STR.trainer.donePerfect)).toBeNull();
   });
 
   it('знакомство: ходы линии открыты сразу, глазик их прячет и возвращает', async () => {

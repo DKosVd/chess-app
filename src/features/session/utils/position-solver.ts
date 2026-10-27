@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { PositionResult } from '@/api/session';
 import { isMateMove, parseUci } from '@/features/board/utils/chess-utils';
-import { BOARD_ANIMATION_MS, HINT, MOVE_MARK_MS } from '@/features/board/constants';
+import {
+  BOARD_ANIMATION_MS,
+  HINT,
+  MOVE_MARK_MS,
+  WRONG_REVERT_MS,
+} from '@/features/board/constants';
+import type { LastMoveMark } from '@/features/board/components/move-verdict-badge';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import {
@@ -11,9 +17,6 @@ import {
 } from '@/features/board/utils/solution';
 
 export type SolveFeedback = 'idle' | 'wrong' | 'alternative';
-
-
-export type LastMoveMark = { square: string; verdict: 'correct' | 'wrong' | 'neutral' };
 
 
 export interface SolvedAttempt {
@@ -34,9 +37,6 @@ export interface MoveRecord {
   
   uci: string;
 }
-
-
-const WRONG_REVERT_MS = 900;
 
 
 const NO_HINT_SQUARES: readonly string[] = [];
