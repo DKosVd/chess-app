@@ -3,6 +3,7 @@ import { Link } from 'wouter';
 import { Badge } from '@/components/ui/badge';
 import type { CourseVariation, VariationProgress } from '@/api/catalog';
 import { courseLineHref } from '@/features/catalog/constants';
+import { lineKindOf } from '@/features/catalog/utils/line-kind';
 import { lineText } from '@/features/catalog/utils/course-line';
 import { splitLineTitle } from '@/features/catalog/utils/line-title';
 import { STR } from '@/ui/strings';
@@ -23,6 +24,7 @@ function CourseChapterLine({
 }) {
   const trained = (progress?.trainedCount ?? 0) > 0;
   const { title, subtitle } = splitLineTitle(variation.title);
+  const kind = lineKindOf(variation);
 
   return (
     <li>
@@ -41,9 +43,13 @@ function CourseChapterLine({
         <span className="flex shrink-0 items-center gap-3">
           
           
-          {variation.theoretical ? (
+          {kind === 'theoretic' ? (
             <Badge variant="neutral" size="sm">
               {STR.trainer.theoryBadge}
+            </Badge>
+          ) : kind === 'exercise' ? (
+            <Badge variant="info" size="sm">
+              {STR.trainer.exerciseBadge}
             </Badge>
           ) : null}
           {variation.learned ? (

@@ -20,6 +20,8 @@ export interface CoursePly {
   evalCp?: PgnEvalScore;
   
   markup?: PgnMarkup;
+  
+  alternatives?: string[];
 }
 
 export interface CourseLine {
@@ -69,20 +71,27 @@ export function courseLine(
 
   const { startFen, nodes } = parsed.value;
   const side = traineeSide(courseColor, startFen);
-  const plies: CoursePly[] = nodes.map((node) => ({
-    san: node.san,
-    uci: node.uci,
+  const plies: CoursePly[] = nodes.map((node) => {
     
-    key: turnOf(node.before) === side,
-    
-    
-    ...(node.comment ? { comment: node.comment } : {}),
-    ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
-    ...(node.glyph ? { glyph: node.glyph } : {}),
-    ...(node.evaluation ? { evaluation: node.evaluation } : {}),
-    ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
-    ...(node.markup ? { markup: node.markup } : {}),
-  }));
+    const alternatives = node.variations
+      .flatMap((variation) => variation.slice(0, 1).map((move) => move.uci))
+      .filter((uci) => uci !== node.uci);
+    return {
+      san: node.san,
+      uci: node.uci,
+      
+      key: turnOf(node.before) === side,
+      
+      
+      ...(node.comment ? { comment: node.comment } : {}),
+      ...(node.beforeComment ? { beforeComment: node.beforeComment } : {}),
+      ...(node.glyph ? { glyph: node.glyph } : {}),
+      ...(node.evaluation ? { evaluation: node.evaluation } : {}),
+      ...(node.evalCp !== undefined ? { evalCp: node.evalCp } : {}),
+      ...(node.markup ? { markup: node.markup } : {}),
+      ...(alternatives.length > 0 ? { alternatives } : {}),
+    };
+  });
 
   return plies.length > 0 ? { fen: startFen, side, plies } : null;
 }

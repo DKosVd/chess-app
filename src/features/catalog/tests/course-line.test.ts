@@ -133,6 +133,16 @@ describe('Курс: линия из pgn', () => {
     
     expect(line?.plies.map((p) => p.san)).toEqual(['e4', 'e5', 'Nf3']);
   });
+
+  it('саб-линия едет в ход как альтернатива — для режима «задача»', () => {
+    
+    
+    const line = courseLine({ pgn: '1. e4 (1. d4 d5) e5' }, 'WHITE');
+
+    
+    expect(line?.plies[0]?.alternatives).toEqual(['d2d4']);
+    expect(line?.plies[1]?.alternatives).toBeUndefined();
+  });
 });
 
 describe('Курс: читаемый текст линии', () => {

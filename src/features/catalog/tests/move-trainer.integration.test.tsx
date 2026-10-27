@@ -444,7 +444,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     const theory = COURSE_PAGES.flatMap((page) =>
       page.chapters.flatMap((chapter) =>
         chapter.variations
-          .filter((variation) => variation.theoretical)
+          .filter((variation) => variation.type === 'theoretic')
           .map((variation) => ({ page, chapter, variation })),
       ),
     )[0];
@@ -459,7 +459,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByText(STR.trainer.doneTitle)).toBeNull();
     expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
     
-    expect(screen.getByText(/прикован к ферзю/u)).toBeInTheDocument();
+    expect(screen.getByText(/Испанская партия/u)).toBeInTheDocument();
   });
 
   it('«сразу»: на первом проходе ходов не показываем и подсказки нет', async () => {

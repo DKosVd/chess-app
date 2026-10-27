@@ -299,14 +299,14 @@ describe('Тренажёр: теоретическая линия', () => {
     const onComplete = vi.fn();
 
     
-    const { result } = renderHook(() => useMoveTrainer(line, onComplete, { theory: true }));
+    const { result } = renderHook(() => useMoveTrainer(line, onComplete, { kind: 'theoretic' }));
 
     
     expect(result.current.phase).toBe('done');
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  it('без флага та же линия спрашивает ключевой ход', () => {
+  it('без типа та же линия спрашивает ключевой ход', () => {
     
     const line = lineOf('1. e4 e5 2. Nf3', 'WHITE');
 
@@ -315,5 +315,106 @@ describe('Тренажёр: теоретическая линия', () => {
 
     
     expect(result.current.phase).toBe('running');
+  });
+});
+
+describe('Тренажёр: линия-задача', () => {
+  it('задачу не показывают: автопоказа нет, но подсказка доступна', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4 e5', 'WHITE');
+    const { result } = renderHook(() =>
+      useMoveTrainer(line, () => undefined, { kind: 'exercise' }),
+    );
+
+    
+    act(() => {
+      vi.advanceTimersByTime(DEMO_GAP_MS * 2);
+    });
+
+    
+    expect(result.current.fen).toBe(line.fen);
+    
+    expect(result.current.canHint).toBe(true);
+
+    
+    act(() => {
+      result.current.revealMove();
+      vi.advanceTimersByTime(0);
+    });
+
+    
+    expect(result.current.fen).toBe(fenAfter(line.fen, 'e2e4'));
+    act(() => {
+      vi.advanceTimersByTime(HINT_SHOW_MS);
+    });
+    expect(result.current.fen).toBe(line.fen);
+    expect(result.current.result).toBeNull();
+  });
+
+  it('саб-линия — «почти правильное» решение: ход откатывается, ошибки нет', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4 (1. d4) e5', 'WHITE');
+    const { result } = renderHook(() =>
+      useMoveTrainer(line, () => undefined, { kind: 'exercise' }),
+    );
+
+    
+    let accepted = false;
+    act(() => {
+      accepted = result.current.makeDrop('d2', 'd4', 'wp');
+    });
+
+    
+    expect(accepted).toBe(true);
+    expect(result.current.feedback).toBe('alternative');
+    expect(result.current.mistakes).toBe(0);
+    
+    expect(result.current.fen).toBe(fenAfter(line.fen, 'd2d4'));
+
+    
+    act(() => {
+      vi.advanceTimersByTime(HINT_SHOW_MS);
+    });
+
+    
+    expect(result.current.fen).toBe(line.fen);
+    expect(result.current.phase).toBe('running');
+  });
+
+  it('неверный ход в задаче — ошибка с первого прохода', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4 e5', 'WHITE');
+    const { result } = renderHook(() =>
+      useMoveTrainer(line, () => undefined, { kind: 'exercise' }),
+    );
+
+    
+    act(() => {
+      result.current.makeDrop('g1', 'f3', 'wn');
+    });
+
+    
+    expect(result.current.feedback).toBe('wrong');
+    expect(result.current.mistakes).toBe(1);
+    expect(result.current.fen).toBe(line.fen);
+  });
+
+  it('в повторении альтернатива не принимается: там проверка, а не задача', () => {
+    
+    vi.useFakeTimers();
+    const line = lineOf('1. e4 (1. d4) e5', 'WHITE');
+    const { result } = renderHook(() => useMoveTrainer(line, () => undefined));
+
+    
+    act(() => {
+      result.current.makeDrop('d2', 'd4', 'wp');
+    });
+
+    
+    expect(result.current.feedback).toBe('wrong');
+    expect(result.current.mistakes).toBe(1);
   });
 });

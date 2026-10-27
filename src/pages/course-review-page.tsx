@@ -11,6 +11,7 @@ import {
 import { courseHref, courseReviewHref } from '@/features/catalog/constants';
 import { splitLineTitle } from '@/features/catalog/utils/line-title';
 import { MoveTrainer } from '@/features/catalog/components/move-trainer';
+import { lineKindOf } from '@/features/catalog/utils/line-kind';
 import { useCourseReviewScreen } from '@/features/catalog/hooks/use-course-review';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -141,10 +142,15 @@ function CourseReviewBody() {
 
   
   if (view.selected) {
+    
+    const kind = lineKindOf(view.selected.variation);
+    
+    const firstPass = view.firstPass && kind !== 'exercise';
     return (
       <MoveTrainer
         key={view.selected.variation.id}
         variation={view.selected.variation}
+        kind={kind}
         courseColor={view.course.color}
         exitLabel={STR.courseReview.backToQueue}
         onRefresh={() => void view.refetch()}
@@ -157,10 +163,11 @@ function CourseReviewBody() {
         
         series={view.series}
         
-        firstPass={view.firstPass}
+        firstPass={firstPass}
         
         
-        showLine={view.showLine}
+        
+        showLine={view.showLine && kind !== 'exercise'}
         
         depthMoves={view.depthMoves}
       />

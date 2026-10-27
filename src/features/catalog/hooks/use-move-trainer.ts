@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { CourseLineType } from '@/api/catalog';
 import type { CourseLine } from '@/features/catalog/utils/course-line';
 import { play, turnOf, type Side } from '@/features/board/utils/chess-utils';
 import { DEMO_GAP_MS, HINT_SHOW_MS, LINE_STEP_MS } from '@/features/catalog/constants';
@@ -25,8 +26,13 @@ export function useMoveTrainer(
     firstPass = false,
     
     depthMoves = null,
-    theory = false,
-  }: { firstPass?: boolean; depthMoves?: number | null; theory?: boolean } = {},
+    
+    kind = 'repeat',
+  }: {
+    firstPass?: boolean;
+    depthMoves?: number | null;
+    kind?: CourseLineType;
+  } = {},
 ) {
   const allMoves = line.plies;
   
@@ -63,7 +69,9 @@ export function useMoveTrainer(
   }, [line.fen, prelude]);
 
   
-  const hasKeys = !theory && keyIndices.length > 0;
+  const hasKeys = kind !== 'theoretic' && keyIndices.length > 0;
+  
+  const exercise = kind === 'exercise';
   const userColor: Side = turnOf(afterPreludeFen);
 
   const game = useChessGame(line.fen);
@@ -71,7 +79,7 @@ export function useMoveTrainer(
   const [phase, setPhase] = useState<TrainerPhase>(hasKeys ? 'running' : 'done');
   const [result, setResult] = useState<TrainerResult | null>(null);
   const [expectedIdx, setExpectedIdx] = useState(firstKeyIdx);
-  const [feedback, setFeedback] = useState<'idle' | 'wrong'>('idle');
+  const [feedback, setFeedback] = useState<'idle' | 'wrong' | 'alternative'>('idle');
   const [mistakes, setMistakes] = useState(0);
 
   const phaseRef = useRef<TrainerPhase>(phase);
@@ -83,6 +91,9 @@ export function useMoveTrainer(
   
   const firstPassRef = useRef(firstPass);
   firstPassRef.current = firstPass;
+  
+  const exerciseRef = useRef(exercise);
+  exerciseRef.current = exercise;
   
   const hintTimerRef = useRef<number | null>(null);
   
@@ -112,8 +123,10 @@ export function useMoveTrainer(
 
   
   const showExpected = useCallback(
-    (gapMs: number) => {
-      if (!firstPassRef.current || phaseRef.current !== 'running') return;
+    (gapMs: number, auto: boolean) => {
+      if (!firstPassRef.current && !exerciseRef.current) return;
+      if (auto && exerciseRef.current) return;
+      if (phaseRef.current !== 'running') return;
       const move = moves[expectedIdxRef.current];
       if (!move) return;
       cancelHint();
@@ -157,7 +170,7 @@ export function useMoveTrainer(
   const playPrelude = useCallback(() => {
     
     
-    playSequence(prelude, LINE_STEP_MS, () => showExpected(DEMO_GAP_MS));
+    playSequence(prelude, LINE_STEP_MS, () => showExpected(DEMO_GAP_MS, true));
   }, [playSequence, prelude, showExpected]);
 
   useEffect(playPrelude, [playPrelude]);
@@ -194,7 +207,7 @@ export function useMoveTrainer(
           setExpectedIdx(nextIdx);
           setFeedback('idle');
           
-          showExpected(DEMO_GAP_MS);
+          showExpected(DEMO_GAP_MS, true);
         }
       });
     },
@@ -208,6 +221,23 @@ export function useMoveTrainer(
       advanceAfter(idx);
     },
     [moves, game, advanceAfter],
+  );
+
+  
+  const showAlternative = useCallback(
+    (uci: string) => {
+      cancelHint();
+      playMove(uci);
+      demoOnBoardRef.current = true;
+      demoSquaresRef.current = { from: uci.slice(0, 2), to: uci.slice(2, 4) };
+      hintTimerRef.current = window.setTimeout(() => {
+        hintTimerRef.current = null;
+        demoOnBoardRef.current = false;
+        demoSquaresRef.current = null;
+        revertMove();
+      }, HINT_SHOW_MS);
+    },
+    [cancelHint, playMove, revertMove],
   );
 
   
@@ -235,21 +265,30 @@ export function useMoveTrainer(
 
       
       
+      if (exerciseRef.current && expected.alternatives?.includes(uci)) {
+        setFeedback('alternative');
+        showAlternative(uci);
+        return true;
+      }
+
+      
+      
       setFeedback('wrong');
       if (firstPassRef.current) return true;
       mistakesRef.current += 1;
       setMistakes(mistakesRef.current);
       return true;
     },
-    [abortDemo, game, moves, realSquare, userColor, applyCorrect],
+    [abortDemo, game, moves, realSquare, userColor, applyCorrect, showAlternative],
   );
 
   
   const revealMove = useCallback(() => {
-    if (phaseRef.current !== 'running' || !firstPassRef.current) return;
+    if (phaseRef.current !== 'running') return;
+    if (!firstPassRef.current && !exerciseRef.current) return;
     
     
-    showExpected(0);
+    showExpected(0, false);
   }, [showExpected]);
 
   
@@ -306,7 +345,8 @@ export function useMoveTrainer(
     feedback,
     mistakes,
     
-    firstPass,
+    firstPass ,
+    canHint: hasKeys && (firstPass || exercise),
     currentId: historyStepId(phase === 'done' ? moves.length : expectedIdx + 1),
     
     shownPly: phase === 'done' ? moves.length : expectedIdx,

@@ -2672,7 +2672,7 @@ paths:
         The frontend sends the game PGN with its own analysis comments/evals and a separate
         textual analysis result. The backend validates the PGN and stores both as-is. History is capped
         automatically: the newest 10 games for a free user, the newest 100 with an active
-        subscription; older rows are evicted, there is no manual delete.
+        subscription; older rows are evicted. The owner can also delete a saved entry explicitly.
       operationId: saveGameAnalysis
       security: [{ cookieAuth: [] }]
       requestBody:
@@ -2729,6 +2729,21 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/GameAnalysisResponse' }
+        '404':
+          description: Not found or belongs to another user
+    delete:
+      tags: [Analysis]
+      summary: Delete one saved analysis of the current user
+      operationId: deleteGameAnalysis
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
         '404':
           description: Not found or belongs to another user
 
@@ -3053,6 +3068,7 @@ components:
         pgn: { type: string }
         fen: { type: string }
         sideToMove: { type: string }
+        boardSvg: { type: string, nullable: true, description: "240px SVG of the position, generated on create/update." }
         themeId: { type: string, format: uuid, nullable: true }
         topic: { type: string }
         subtopic: { type: string, nullable: true }
@@ -3433,6 +3449,10 @@ components:
         errors: { type: integer }
         timeSpentSeconds: { type: integer }
         rank: { type: integer }
+    CourseLineType:
+      type: string
+      description: "Line kind: theoretic = theory, exercise = normal task, repeat = repetition."
+      enum: [theoretic, exercise, repeat]
     CourseVariation:
       type: object
       required: [id, title, pgn]
@@ -3445,7 +3465,7 @@ components:
         text: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true }
         video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
-        theoretical: { type: boolean, description: "Marks a reference line shown as theory rather than drilled as a normal task." }
+        type: { $ref: '#/components/schemas/CourseLineType' }
         order: { type: integer, description: "Display order within its chapter. Auto-incremented on insert; swap two lines to reorder." }
         learned: { type: boolean, nullable: true, description: "Past the K self-tests (in review or mastered) for the current viewer. null when there is no viewer (e.g. admin editing)." }
     CourseChapter:
@@ -3572,7 +3592,7 @@ components:
         pgn: { type: string }
         text: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true, description: "null clears the video" }
-        theoretical: { type: boolean, description: "Marks a reference line shown as theory rather than drilled as a normal task." }
+        type: { $ref: '#/components/schemas/CourseLineType' }
     SwapCourseLinesRequest:
       type: object
       required: [withLineId]
@@ -4527,19 +4547,29 @@ components:
           description: >
             Textual analysis result produced by the frontend. Stored next to the PGN and
             returned by GET /analysis/games/{id}.
+        fen:
+          type: string
+          maxLength: 200
+          description: >
+            Optional starting FEN for a PGN without a FEN tag. The saved position and
+            boardSvg are always the position after the last move of the PGN.
     GameAnalysisSummary:
       type: object
-      required: [id, plies, createdAt]
+      required: [id, fen, boardSvg, plies, createdAt]
       properties:
         id: { type: string, format: uuid }
+        fen: { type: string, description: FEN of the position shown next to the analysis }
+        boardSvg: { type: string, description: 240px SVG of that position, generated when saved }
         plies: { type: integer, minimum: 0, description: Half-moves in the stored game }
         createdAt: { type: string, format: date-time }
     GameAnalysisResponse:
       type: object
-      required: [id, pgn, analysis, plies, createdAt]
+      required: [id, pgn, analysis, fen, boardSvg, plies, createdAt]
       properties:
         id: { type: string, format: uuid }
         pgn: { type: string, description: The annotated PGN exactly as submitted }
         analysis: { type: string, description: Textual analysis result produced by the frontend }
+        fen: { type: string, description: FEN of the position shown next to the analysis }
+        boardSvg: { type: string, description: 240px SVG of that position, generated when saved }
         plies: { type: integer, minimum: 0 }
         createdAt: { type: string, format: date-time }

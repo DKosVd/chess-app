@@ -11,6 +11,7 @@ import {
 import { MoveTrainer } from '@/features/catalog/components/move-trainer';
 import { courseLineHref } from '@/features/catalog/constants';
 import { useCourseChapter } from '@/features/catalog/hooks/use-course-chapter';
+import { lineKindOf } from '@/features/catalog/utils/line-kind';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import { cn } from '@/lib/cn';
@@ -69,10 +70,16 @@ function CourseChapterBody() {
   if (view.selected) {
     
     const next = view.nextLine;
+    
+    const kind = lineKindOf(view.selected);
+    
+    
+    const firstPass = view.firstPass && kind !== 'exercise';
     return (
       <MoveTrainer
         key={view.selected.id}
         variation={view.selected}
+        kind={kind}
         courseColor={view.course.color}
         onRefresh={() => void view.refetch()}
         
@@ -98,12 +105,11 @@ function CourseChapterBody() {
         
         
         
-        firstPass={view.firstPass}
-        showLine={view.showLine}
+        
+        firstPass={firstPass}
+        showLine={view.showLine && kind !== 'exercise'}
         
         depthMoves={view.depthMoves}
-        
-        theory={Boolean(view.selected.theoretical)}
         
         note={repNote(view)}
       />

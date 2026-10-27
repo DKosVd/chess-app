@@ -615,13 +615,27 @@
 | Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/utils/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn`; проход линии уходит на сервер репом (`POST .../variations/{variationId}/attempts`, `useLineReps`) — и со страницы главы, и из повторения курса. `POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт |
 | Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent` (**счётчик «выучено N из M» выводится из него** — `learnedLinesOf`, контракт 18.10.2026 убрал `CourseCard.learnedCount`); читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
-Теория и автопереход (контракт 24.10.2026):
+Тип линии (контракт 27.10.2026; заменил флаг `CourseVariation.theoretical`) и автопереход:
 
-- **`CourseVariation.theoretical` — нулевой прогон.** Линию не спрашивают: тренажёр
-  открывается **чтением** (весь PGN с комментариями), «Линия пройдена» и подсказки
-  не показываются, реп не уходит; в панели — пояснение и «Продолжить». В списке
-  линий у неё плашка «Теория». Решение пользователя 2026-10-20, флаг появился в
-  контракте 24.10.2026.
+- **`CourseVariation.type` — что это за линия** (`CourseLineType`: `theoretic`,
+  `exercise`, `repeat`). Нормализует одно правило — `utils/line-kind.ts`
+  (`lineKindOf`): неизвестный/пустой `type` — `repeat`, а старый ответ с
+  `theoretical: true` читается как `theoretic` (клиент переживает оба контракта).
+- **`theoretic` — нулевой прогон.** Линию не спрашивают: тренажёр открывается
+  **чтением** (весь PGN с комментариями), «Линия пройдена» и подсказки не
+  показываются, реп не уходит; в панели — пояснение и «Продолжить». В списке
+  линий у неё плашка «Теория» (решение пользователя 2026-10-20, с 2026-10-27 —
+  через `type`).
+- **`exercise` — задача, как задача дня.** Знакомства нет (`firstPass`/`showLine`
+  поверхность не включает), автопоказа хода нет, «Показать ход» доступен на
+  любом проходе (подсказка — часть решения), неверный ход считается ошибкой с
+  первого прохода, а **саб-линии PGN** — «почти правильные» решения: ход
+  играется и откатывается, ошибкой не считается (`feedback = 'alternative'`,
+  строка «Почти правильное решение — но основной ход точнее»). Альтернативы
+  едут в `CoursePly.alternatives` из разбора PGN; в древо линии по-прежнему
+  берётся только главная.
+- **`repeat` — повторение как было**: проходы по норме курса, подсказка только
+  на знакомстве, неверный ход повторяется.
 - **`autoNextRepetition` — без нажатия «Продолжить».** После прогона линии
   следующая открывается сама: у главы — следующая линия (`useCourseChapter` →
   `nextLine`), у очереди повторения — следующий её элемент (`useCourseReviewScreen`
@@ -630,7 +644,7 @@
   только когда `series.done` вырос — иначе автопереход обгонял бы сохранение и
   новый проход перебивал бы предыдущий.
 
-| Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3, `quizTiming` `IMMEDIATE|AFTER_LEARN`, `quizDepthMoves` `3..20|null`, `autoNextRepetition`), `CourseVariation.theoretical` (теория — нулевой прогон), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due`, `CourseChapterPage.learnedCount`, `CourseVariation.learned` |
+| Повторение линий курса | `GET /catalog/courses/{id}/review` (очередь: `LEARNING` затем `READY`), `GET|PUT /catalog/courses/{id}/settings` (`requiredAttempts` 1..3, `quizTiming` `IMMEDIATE|AFTER_LEARN`, `quizDepthMoves` `3..20|null`, `autoNextRepetition`), `CourseVariation.type` (`CourseLineType`: теория — нулевой прогон, задача — решение с альтернативами, повторение — само-тест), `POST /catalog/courses/{id}/variations/{variationId}/attempts` `{correct}`; `CourseCard.dueCount`, `CourseProgress.due`, `CourseChapterPage.learnedCount`, `CourseVariation.learned` |
 | Книга курса (вариации) | `GET /catalog/courses/{id}/explorer?fen=` → `CourseExplorerResponse` (`courseExplorerQueryOptions`); страница — `pages/course-explorer-page.tsx` + `features/catalog/hooks/use-course-explorer.ts` + `components/course-explorer-panel.tsx`; вход — «Дерево вариантов» под карточкой настроек в правой колонке страницы курса (`courseExplorerHref`) |
 | Настройки повторения курса | Блок `course-review-settings.tsx` — в **боковой панели страницы курса** (`course-page.tsx`): четыре настройки (`requiredAttempts`, `quizTiming`, `quizDepthMoves`, тумблер `autoNextRepetition`) на весь курс; в линиях и очереди их нет |
 | Идея дня и архив | `GET /catalog/ideas/today?date=`, `GET /catalog/ideas` — линия в `pgn`, дерево собирает `features/catalog/utils/tree-line.ts` |
@@ -749,7 +763,9 @@
 | Карточка главы той же плотности: сетка объявляет 3/4 колонки и сжатые отступы | integration | `course-chapters.integration.test.tsx` |
 | MoveTrainer: выход «К линиям главы» стоит в меню и до линии, и после неё и ведёт в список линий главы; после прохода «Продолжить» ведёт на следующую линию главы | integration | `move-trainer.integration.test.tsx` |
 | Глубина самотеста обрезает прогон, без неё линия идёт дальше | unit | `use-move-trainer.test.tsx` |
-| Теория: прогона нет (фаза «пройдена», реп не уходит); поверхность открывается чтением с пояснением | unit + integration | `use-move-trainer.test.tsx`, `move-trainer.integration.test.tsx` |
+| Теория (`type = theoretic`): прогона нет (фаза «пройдена», реп не уходит); поверхность открывается чтением с пояснением | unit + integration | `use-move-trainer.test.tsx`, `move-trainer.integration.test.tsx` |
+| Тип линии: `type` из контракта (и старый `theoretical: true`) → теория/задача/повторение, неизвестный и пустой — повторение | unit | `line-kind.test.ts` |
+| Задача (`type = exercise`): автопоказа нет, подсказка доступна на любом проходе, саб-линия — «почти правильное» без ошибки, неверный ход — ошибка с первого прохода | unit | `use-move-trainer.test.tsx` |
 | С автопереходом следующая линия главы открывается сама, без «Продолжить» | integration | `move-trainer.integration.test.tsx` |
 | Чей ход: полоса над доской в тренажёре и в просмотре дерева (пока линия/просмотр активны) | integration + unit | `move-trainer.integration.test.tsx`, `catalog-ideas.integration.test.tsx`, `turn-hint.test.tsx` |
 | Прогресс курса приходит с сервера и одинаков на карточке хаба, странице курса и в дереве | integration | `course-progress.integration.test.tsx` |

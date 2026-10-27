@@ -1,4 +1,10 @@
-import type { CourseCard, CourseChapter, CoursePage, CourseVariation } from '@/api/catalog';
+import type {
+  CourseCard,
+  CourseChapter,
+  CourseLineType,
+  CoursePage,
+  CourseVariation,
+} from '@/api/catalog';
 import type { MediaRef } from '@/api/media';
 import { demoCover, DEMO_COVER_ODD_URL, demoVideo } from './videos';
 
@@ -15,7 +21,7 @@ function courseVariation(
   fen?: string,
   video: MediaRef | null = null,
   
-  theoretical = false,
+  type: CourseLineType = 'repeat',
 ): CourseVariation {
   return {
     id,
@@ -25,7 +31,7 @@ function courseVariation(
     sideToMove: null,
     text,
     video,
-    theoretical,
+    type,
   };
 }
 
@@ -90,6 +96,10 @@ const COURSE_1111: CoursePage = {
           'Испанская: слон b5',
           '1. e4 e5 2. Nf3 Nc6 3. Bb5 {Испанская партия: давление на коня c6.}',
           'Слон на b5 связывает коня c6 с королём не напрямую — давит на центр.',
+          undefined,
+          
+          null,
+          'theoretic',
         ),
       ],
     },
@@ -105,9 +115,6 @@ const COURSE_1111: CoursePage = {
           '[FEN "r2qk3/5p2/5n2/8/8/8/8/2B1K3 w - - 0 1"]\n\n1. Bg5 {Конь f6 прикован к ферзю — чёрным непросто защитить узел.}',
           'Слон выходит на g5 и связывает коня f6 с ферзём d8.',
           'r2qk3/5p2/5n2/8/8/8/8/2B1K3 w - - 0 1',
-          
-          null,
-          true,
         ),
       ],
     },

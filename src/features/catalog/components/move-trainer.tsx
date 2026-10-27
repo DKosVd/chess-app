@@ -1,6 +1,6 @@
 import { Check, Eye, EyeSlash } from '@phosphor-icons/react';
 import { useEffect, useRef, type ReactNode } from 'react';
-import type { CourseVariation } from '@/api/catalog';
+import type { CourseLineType, CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { BoardLayout } from '@/features/board/components/board-layout';
@@ -106,7 +106,7 @@ function MoveTrainerBody({
   showLine = false,
   onContinue,
   depthMoves = null,
-  theory = false,
+  kind = 'repeat',
   autoAdvance = false,
 }: {
   variation: CourseVariation;
@@ -132,11 +132,11 @@ function MoveTrainerBody({
   
   depthMoves?: number | null;
   
-  theory?: boolean;
+  kind?: CourseLineType;
   
   autoAdvance?: boolean;
 }) {
-  const trainer = useMoveTrainer(line, onComplete, { firstPass, depthMoves, theory });
+  const trainer = useMoveTrainer(line, onComplete, { firstPass, depthMoves, kind });
   
   const view = useLineView(
     line,
@@ -193,7 +193,7 @@ function MoveTrainerBody({
       turnSpace
       
       turnAction={
-        firstPass && trainer.hasKeys && running && !view.reading ? (
+        trainer.canHint && running && !view.reading ? (
           <Button variant="outline" size="sm" type="button" onClick={trainer.revealMove}>
             {STR.trainer.showMove}
           </Button>
@@ -271,11 +271,17 @@ function MoveTrainerBody({
                   {STR.trainer.wrongText}
                 </p>
               )}
+              
+              {trainer.feedback === 'alternative' && (
+                <p role="status" className="text-sm text-ink-2">
+                  {STR.trainer.almostText}
+                </p>
+              )}
             </>
           ) : null}
 
           
-          {series && !theory ? (
+          {series && kind !== 'theoretic' ? (
             <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2 px-3 py-2">
               <p className="text-sm font-medium text-ink">{STR.trainer.seriesTitle}</p>
               {series.solved ? (
@@ -300,7 +306,7 @@ function MoveTrainerBody({
           
           {running ? null : (
             <>
-              {theory ? (
+              {kind === 'theoretic' ? (
                 
                 <>
                   <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-ink-2">
@@ -369,7 +375,7 @@ export function MoveTrainer({
   showLine,
   onContinue,
   depthMoves,
-  theory,
+  kind,
   autoAdvance,
 }: {
   variation: CourseVariation;
@@ -395,7 +401,7 @@ export function MoveTrainer({
   
   depthMoves?: number | null;
   
-  theory?: boolean;
+  kind?: CourseLineType;
   
   autoAdvance?: boolean;
 }) {
@@ -415,7 +421,7 @@ export function MoveTrainer({
       showLine={showLine}
       onContinue={onContinue}
       depthMoves={depthMoves}
-      theory={theory}
+      kind={kind}
       autoAdvance={autoAdvance}
     />
   ) : (

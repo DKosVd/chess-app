@@ -4,6 +4,10 @@ import type { MediaRef } from '@/api/media';
 
 
 
+
+
+export type CourseLineType = 'theoretic' | 'exercise' | 'repeat';
+
 export interface CourseVariation {
   id: string;
   title: string;
@@ -20,7 +24,7 @@ export interface CourseVariation {
   
   learned?: boolean | null;
   
-  theoretical?: boolean | null;
+  type?: CourseLineType | null;
 }
 
 
