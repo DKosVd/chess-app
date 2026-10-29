@@ -1,6 +1,6 @@
 {
   "name": "strong-moves",
-  "version": "0.111.0",
+  "version": "0.111.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,9 +17,9 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "check:fast": "pnpm run lint && pnpm run format:check && pnpm run typecheck",
-    "check": "pnpm run check:fast && pnpm run test:coverage && pnpm run build && pnpm audit --audit-level=high",
+    "check": "pnpm run check:fast && pnpm run test:coverage && pnpm run build && pnpm audit",
     "prepare": "husky",
-    "audit": "pnpm audit --audit-level=high"
+    "audit": "pnpm audit"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
