@@ -183,16 +183,6 @@ function CourseReviewBody() {
         <p role="alert" className="text-sm text-miss-text">
           {STR.courseReview.resultError}
         </p>
-      ) : view.repSent ? (
-        
-        
-        
-        <p
-          role="status"
-          className={cn('text-sm', view.repCounted ? 'text-good-text' : 'text-ink-2')}
-        >
-          {view.repCounted ? STR.courseReview.resultSent : STR.courseReview.resultNotCounted}
-        </p>
       ) : null}
 
       <CourseReviewQueue courseId={view.course.id} items={view.items} />

@@ -14,7 +14,6 @@ import { useCourseChapter } from '@/features/catalog/hooks/use-course-chapter';
 import { lineKindOf } from '@/features/catalog/utils/line-kind';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
-import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
@@ -25,20 +24,10 @@ type ChapterView = ReturnType<typeof useCourseChapter>;
 
 
 function repNote(view: ChapterView) {
-  if (view.repError) {
-    return (
-      <p role="alert" className="text-[13px] text-miss-text">
-        {STR.courseReview.resultError}
-      </p>
-    );
-  }
-  if (!view.repSent) return null;
+  if (!view.repError) return null;
   return (
-    <p
-      role="status"
-      className={cn('text-[13px]', view.repCounted ? 'text-good-text' : 'text-ink-2')}
-    >
-      {view.repCounted ? STR.courseReview.resultSent : STR.courseReview.resultNotCounted}
+    <p role="alert" className="text-[13px] text-miss-text">
+      {STR.courseReview.resultError}
     </p>
   );
 }

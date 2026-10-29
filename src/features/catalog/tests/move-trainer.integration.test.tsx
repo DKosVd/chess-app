@@ -156,16 +156,6 @@ function watchAttempts() {
 }
 
 
-function mockRepIgnored() {
-  server.use(
-    http.post(
-      `/api/v1/catalog/courses/${FIXTURE.page.id}/variations/${FIXTURE.variation.id}/attempts`,
-      () => HttpResponse.json(lineProgress(LINE_TRAINED)),
-    ),
-  );
-}
-
-
 function lineProgress(
   trainedCount: number,
   status: VariationProgress['status'] = 'LEARNING',
@@ -178,9 +168,6 @@ function lineProgress(
     failures: 0,
   };
 }
-
-
-const LINE_TRAINED = 1;
 
 
 function mockLineProgress(trainedCount: number, status: VariationProgress['status'] = 'LEARNING') {
@@ -567,23 +554,8 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     await waitFor(() => expect(bodies).toEqual([{ correct: true }]));
     
-    expect(await screen.findByText(STR.courseReview.resultSent)).toBeInTheDocument();
-  });
-
-  it('если сервер проход не зачёл, об этом говорят словами', async () => {
     
-    
-    mockLineProgress(LINE_TRAINED);
-    mockRepIgnored();
-
-    
-    await startSolving();
-    playUci(FIXTURE.keyMove.uci);
-    await screen.findByText(STR.trainer.doneTitle);
-
-    
-    expect(await screen.findByText(STR.courseReview.resultNotCounted)).toBeInTheDocument();
-    expect(screen.queryByText(STR.courseReview.resultSent)).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('в панели линии видны проходы, а настроек курса в ней нет', async () => {
@@ -609,7 +581,6 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     await screen.findByText(STR.trainer.doneTitle);
 
     
-    expect(await screen.findByText(STR.courseReview.resultSent)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('1 / 1')).toBeInTheDocument());
   });
 

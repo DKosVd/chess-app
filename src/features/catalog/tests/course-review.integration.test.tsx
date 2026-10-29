@@ -175,7 +175,7 @@ describe('Каталог: повторение линий курса', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.courseReview.backToQueue }));
 
     
-    expect(await screen.findByText(STR.courseReview.resultSent)).toBeInTheDocument();
+    
     await waitFor(() => expect(queueOrder()).toHaveLength(1));
   });
 
@@ -294,7 +294,6 @@ describe('Каталог: повторение линий курса', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.courseReview.backToQueue }));
 
     
-    expect(await screen.findByText(STR.courseReview.resultSent)).toBeInTheDocument();
     await waitFor(() => expect(queueOrder()).toHaveLength(2));
   });
 });

@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { catalogApi, type VariationProgress } from '@/api/catalog';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
-import { progressChanged } from '@/features/catalog/utils/line-reps';
 import { catalogKeys } from '@/features/catalog/api/queries';
 import type { TrainerSeries } from '@/features/catalog/components/move-trainer';
 
@@ -24,12 +23,7 @@ export function useLineReps({
   const userId = useAuthStore((s) => s.user?.id);
 
   const rep = useMutation({
-    mutationFn: (attempt: {
-      variationId: string;
-      correct: boolean;
-      
-      before: VariationProgress | null;
-    }) =>
+    mutationFn: (attempt: { variationId: string; correct: boolean }) =>
       catalogApi.postVariationAttempt(courseId as string, attempt.variationId, {
         correct: attempt.correct,
       }),
@@ -73,11 +67,8 @@ export function useLineReps({
     
     recordRep: (correct: boolean) => {
       if (!lineId) return;
-      rep.mutate({ variationId: lineId, correct, before: progress ?? null });
+      rep.mutate({ variationId: lineId, correct });
     },
-    repSent: rep.isSuccess,
     repError: rep.isError,
-    
-    repCounted: rep.data && rep.variables ? progressChanged(rep.data, rep.variables.before) : null,
   };
 }
