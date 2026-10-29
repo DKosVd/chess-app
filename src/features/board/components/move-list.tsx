@@ -327,11 +327,15 @@ function MoveNote({ note, depth, view }: { note: MoveRowNote; depth: number; vie
         className={cn(
           
           
-          'mx-1 inline font-sans break-words',
-          depth > 0 ? 'text-ink-2' : 'text-ink',
+          'mx-1 inline font-sans italic break-words',
+          
+          
+          depth > 0 ? 'text-ink-3' : 'text-ink-2',
         )}
       >
+        <span aria-hidden="true">{'{'}</span>
         {note.text}
+        <span aria-hidden="true">{'}'}</span>
       </li>
     );
   }
