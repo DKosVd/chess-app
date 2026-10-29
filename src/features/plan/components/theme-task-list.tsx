@@ -3,9 +3,8 @@ import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
-import { fenToBoardSvg } from '@/lib/fen-svg';
+import { boardPreviewUrl } from '@/lib/board-preview';
 import { cn } from '@/lib/cn';
-import { svgDataUrl } from '@/lib/svg';
 import type { ThemeTask } from '@/features/plan/hooks/use-theme-tasks';
 import type { ThemeTaskOutcome } from '@/features/plan/hooks/use-theme-run';
 import { ROUTES } from '@/routes';
@@ -18,8 +17,8 @@ import { VERDICT_TONE_CLASS } from '@/ui/tone';
 const TASK_PREVIEW_PX = 240;
 
 
-function TaskPreview({ fen }: { fen: string }) {
-  const src = svgDataUrl(fenToBoardSvg(fen, TASK_PREVIEW_PX));
+function TaskPreview({ svg, fen }: { svg?: string | null; fen: string }) {
+  const src = boardPreviewUrl(svg, fen, TASK_PREVIEW_PX);
   if (!src) return null;
   return (
     <img
@@ -88,7 +87,7 @@ function TaskCard({
       )}
     >
       <div className="relative">
-        <TaskPreview fen={position.fen} />
+        <TaskPreview svg={position.boardSvg} fen={position.fen} />
         
         <span className="figure absolute top-2 left-2 rounded-md border border-accent-edge bg-accent-soft px-1.5 py-0.5 text-[12px] font-medium text-accent-text">
           {number}

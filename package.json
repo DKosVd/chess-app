@@ -1,6 +1,6 @@
 {
   "name": "strong-moves",
-  "version": "0.110.5",
+  "version": "0.111.0",
   "private": true,
   "type": "module",
   "scripts": {

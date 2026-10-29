@@ -20,6 +20,8 @@ export interface Position {
   
   pgn: string;
   fen: string;
+  
+  boardSvg?: string | null;
   sideToMove: string;
   themeId?: string | null;
   topic: string;

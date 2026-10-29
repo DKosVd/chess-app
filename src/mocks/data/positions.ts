@@ -1,4 +1,5 @@
 import { pgnFromSans } from '@/lib/pgn';
+import { fenToBoardSvg } from '@/lib/fen-svg';
 import type { Position } from '@/api/session';
 import type { SolutionTree } from '@/features/board/utils/solution';
 import { demoVideo } from './videos';
@@ -182,12 +183,18 @@ export const DEMO_POSITION_VARIATIONS: Record<string, string> = {
 
 export const DEMO_POSITION_MARKUP = ' [%cal Gf7g7] [%csl Gg7]';
 
+
+const POSITION_PREVIEW_PX = 240;
+
 export const DEMO_POSITIONS: Position[] = DEMO.map(({ solution, ...position }, index) => {
   const pgn = pgnFromSans(position.fen, seedLine(solution));
   
   const variation = DEMO_POSITION_VARIATIONS[position.id] ?? '';
   return {
     ...position,
+    
+    
+    boardSvg: fenToBoardSvg(position.fen, POSITION_PREVIEW_PX) ?? null,
     pgn:
       index === 0
         ? `${pgn} {${DEMO_POSITION_COMMENT}${DEMO_POSITION_MARKUP}}${variation}`

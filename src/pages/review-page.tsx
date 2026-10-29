@@ -23,10 +23,9 @@ import {
 import { CHIP_CLASS, ReviewStatusChips } from '@/features/review/components/review-badge-chip';
 import { reviewChips } from '@/features/review/utils/review-badge';
 import { useReviewPanel, type ReviewPanelState } from '@/features/review/hooks/use-review';
+import { boardPreviewUrl } from '@/lib/board-preview';
 import { cn } from '@/lib/cn';
-import { fenToBoardSvg } from '@/lib/fen-svg';
 import { longDate } from '@/lib/format-date';
-import { svgDataUrl } from '@/lib/svg';
 import { STR } from '@/ui/strings';
 
 
@@ -47,7 +46,7 @@ function reviewDateLabel(row: ReviewItem): string | null {
 
 
 function ReviewBoardThumb({ svg, fen }: { svg?: string; fen: string }) {
-  const src = svgDataUrl(svg) ?? svgDataUrl(fenToBoardSvg(fen, REVIEW_PREVIEW_PX));
+  const src = boardPreviewUrl(svg, fen, REVIEW_PREVIEW_PX);
   if (!src) return null;
   return (
     <img
