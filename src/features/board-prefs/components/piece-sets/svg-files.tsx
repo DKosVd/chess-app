@@ -31,7 +31,7 @@ import { WhiteRookSketch } from './sketch/white-rook';
 export const SVG_SET_IDS = ['default', 'sketch'] as const;
 
 
-export const SKETCH_PIECE_SCALE = 0.9;
+export const SKETCH_PIECE_SCALE = 0.8;
 
 
 const SET_SCALE: Record<PieceSetId, number> = { default: 1, sketch: SKETCH_PIECE_SCALE };

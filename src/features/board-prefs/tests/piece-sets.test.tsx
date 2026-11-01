@@ -3,7 +3,11 @@ import { resolve } from 'node:path';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { BOARD_PIECE_SET_NUMBER, type PieceSetId } from '@/api/profile';
-import { SVG_PIECES, SVG_SET_IDS } from '@/features/board-prefs/components/piece-sets/svg-files';
+import {
+  SKETCH_PIECE_SCALE,
+  SVG_PIECES,
+  SVG_SET_IDS,
+} from '@/features/board-prefs/components/piece-sets/svg-files';
 import {
   PIECE_SET_ORDER,
   piecePreviewOf,
@@ -140,7 +144,7 @@ describe('Наборы фигур: отрисовка', () => {
     view.unmount();
   });
 
-  it('нарисованный набор ужат на 10 % целиком', () => {
+  it('нарисованный набор ужат целиком, классика без обёртки', () => {
     
     
     const outerOf = (id: PieceSetId, key: string) => {
@@ -151,13 +155,14 @@ describe('Наборы фигур: отрисовка', () => {
       view.unmount();
       return transform ?? '';
     };
+    const expected = `translate(500 1000) scale(${SKETCH_PIECE_SCALE}) translate(-500 -1000)`;
 
     
     
+    
+    expect(SKETCH_PIECE_SCALE).toBeLessThan(1);
     for (const key of PIECE_KEYS) {
-      expect(outerOf('sketch', key), key).toBe(
-        'translate(500 1000) scale(0.9) translate(-500 -1000)',
-      );
+      expect(outerOf('sketch', key), key).toBe(expected);
       expect(outerOf('default', key), key).not.toContain('translate(500 1000)');
     }
   });
