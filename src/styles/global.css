@@ -253,4 +253,41 @@
     transform-origin: center;
     filter: var(--board-piece-shadow, none);
   }
+
+  
+  [data-board] [data-square] > div {
+    border-radius: inherit;
+  }
+
+  [data-board][data-orientation='white'] [data-square='a8'] {
+    border-top-left-radius: var(--radius-sm);
+  }
+
+  [data-board][data-orientation='white'] [data-square='h8'] {
+    border-top-right-radius: var(--radius-sm);
+  }
+
+  [data-board][data-orientation='white'] [data-square='a1'] {
+    border-bottom-left-radius: var(--radius-sm);
+  }
+
+  [data-board][data-orientation='white'] [data-square='h1'] {
+    border-bottom-right-radius: var(--radius-sm);
+  }
+
+  [data-board][data-orientation='black'] [data-square='h1'] {
+    border-top-left-radius: var(--radius-sm);
+  }
+
+  [data-board][data-orientation='black'] [data-square='a1'] {
+    border-top-right-radius: var(--radius-sm);
+  }
+
+  [data-board][data-orientation='black'] [data-square='h8'] {
+    border-bottom-left-radius: var(--radius-sm);
+  }
+
+  [data-board][data-orientation='black'] [data-square='a8'] {
+    border-bottom-right-radius: var(--radius-sm);
+  }
 }

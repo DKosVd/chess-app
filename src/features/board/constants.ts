@@ -57,6 +57,9 @@ export const DRAGGING_PIECE_STYLE: CSSProperties = { transform: 'none' };
 export const BOARD_ANIMATION_MS = 220;
 
 
+export const BOARD_STYLE: CSSProperties = { overflow: 'visible' };
+
+
 export const MOVE_MARK_MS = 3000;
 
 

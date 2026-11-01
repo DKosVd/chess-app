@@ -16,6 +16,7 @@ import {
 import {
   ARROW_COLORS,
   BOARD_ANIMATION_MS,
+  BOARD_STYLE,
   DRAGGING_PIECE_STYLE,
   DROP_SQUARE_STYLE,
   NOTATION,
@@ -348,6 +349,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       },
       squareStyles: mergedSquareStyles,
       
+      boardStyle: BOARD_STYLE,
+      
       
       pieces: look.pieces,
       
@@ -450,6 +453,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       ref={rootRef}
       data-board=""
       
+      data-orientation={orientation}
+      
       role="group"
       aria-label={STR.board.boardAria}
       aria-describedby={describeId}
@@ -462,7 +467,11 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         
         
         
-        'relative w-full overflow-hidden rounded-sm ring-1 ring-border-strong shadow-[var(--shadow-1)] [contain:paint]',
+        
+        
+        
+        
+        'relative w-full rounded-sm ring-1 ring-border-strong shadow-[var(--shadow-1)]',
         className,
       )}
     >
