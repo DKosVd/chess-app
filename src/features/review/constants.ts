@@ -18,7 +18,12 @@ export const REVIEW_FILTERS: ReviewFilter[] = ['ALL', 'READY', 'FAVORITES'];
 export const REVIEW_DEFAULT_FILTER: ReviewFilter = 'ALL';
 
 
-export const REVIEW_KIND_OPTIONS: ReviewKind[] = [...REVIEW_KINDS];
+export const REVIEW_HIDDEN_KINDS: readonly ReviewKind[] = ['GUESS', 'CHALLENGE', 'TRAINING_ROOM'];
+
+
+export const REVIEW_KIND_OPTIONS: ReviewKind[] = REVIEW_KINDS.filter(
+  (kind) => !REVIEW_HIDDEN_KINDS.includes(kind),
+);
 
 
 export { supportsReviewKind };
