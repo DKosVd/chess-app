@@ -31,6 +31,12 @@ import { WhiteRookSketch } from './sketch/white-rook';
 export const SVG_SET_IDS = ['default', 'sketch'] as const;
 
 
+export const SKETCH_PIECE_SCALE = 0.9;
+
+
+const SET_SCALE: Record<PieceSetId, number> = { default: 1, sketch: SKETCH_PIECE_SCALE };
+
+
 export type SvgSetId = (typeof SVG_SET_IDS)[number];
 
 
@@ -104,11 +110,19 @@ const PIECE_FIGURES: Record<PieceSetId, Record<`${PieceColor}${PieceKind}`, () =
 
 export function svgPieces(setId: SvgSetId): Record<string, () => JSX.Element> {
   const figures = PIECE_FIGURES[setId];
+  const shrink = SET_SCALE[setId];
   const pieces: Record<string, () => JSX.Element> = {};
   for (const [key, Figure] of Object.entries(figures)) {
     pieces[key] = () => (
       <PieceSvg setId={setId} piece={key}>
-        <Figure />
+        
+        {shrink === 1 ? (
+          <Figure />
+        ) : (
+          <g transform={`translate(500 1000) scale(${shrink}) translate(-500 -1000)`}>
+            <Figure />
+          </g>
+        )}
       </PieceSvg>
     );
   }

@@ -140,6 +140,28 @@ describe('Наборы фигур: отрисовка', () => {
     view.unmount();
   });
 
+  it('нарисованный набор ужат на 10 % целиком', () => {
+    
+    
+    const outerOf = (id: PieceSetId, key: string) => {
+      const view = render(<>{pieceRenderersOf(id)[key]?.()}</>);
+      const transform = view.container
+        .querySelector('svg > g[transform]')
+        ?.getAttribute('transform');
+      view.unmount();
+      return transform ?? '';
+    };
+
+    
+    
+    for (const key of PIECE_KEYS) {
+      expect(outerOf('sketch', key), key).toBe(
+        'translate(500 1000) scale(0.9) translate(-500 -1000)',
+      );
+      expect(outerOf('default', key), key).not.toContain('translate(500 1000)');
+    }
+  });
+
   it('масштаб фигур выставлен компонентами: пешка и ферзь меньше, слон шире', () => {
     
     const scaleOf = (key: string) => {
