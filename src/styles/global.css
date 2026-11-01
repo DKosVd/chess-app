@@ -291,3 +291,12 @@
     border-bottom-right-radius: var(--radius-sm);
   }
 }
+
+
+@media (max-width: 640px) {
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
