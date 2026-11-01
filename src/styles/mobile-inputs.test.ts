@@ -13,7 +13,9 @@ describe('поля на телефоне', () => {
     expect(rule).toContain('input');
     expect(rule).toContain('select');
     expect(rule).toContain('textarea');
-    expect(rule).toContain('font-size: 16px');
+    
+    expect(rule).toContain('font-size: 1rem');
+    expect(CSS).not.toMatch(/html\s*\{[^}]*font-size/);
   });
 
   it('масштабирование пальцами не запрещено', () => {
