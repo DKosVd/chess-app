@@ -125,6 +125,21 @@ describe('Наборы фигур: отрисовка', () => {
     king.unmount();
   });
 
+  it('крест на митре чёрного слона светлый, а не телесного цвета', () => {
+    
+    
+    
+    
+    const view = render(<>{pieceRenderersOf('sketch').bB?.()}</>);
+    const cross = view.container.querySelector('path[stroke-width]');
+
+    
+    expect(cross).not.toBeNull();
+    expect(cross?.getAttribute('stroke')).toBe('#D4D4D4');
+    expect(cross?.getAttribute('stroke')).not.toBe('#252222');
+    view.unmount();
+  });
+
   it('масштаб фигур выставлен компонентами: пешка и ферзь меньше, слон шире', () => {
     
     const scaleOf = (key: string) => {
