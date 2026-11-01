@@ -228,6 +228,36 @@ export function setEvaluation(
 }
 
 
+export function setMarkup(
+  tree: MoveTree,
+  nodeId: string,
+  markup: PgnMarkup | undefined,
+): MoveTree | null {
+  const node = tree.nodes.get(nodeId);
+  if (!node) return null;
+  const empty = !markup || (markup.arrows.length === 0 && markup.squares.length === 0);
+  const same =
+    !empty &&
+    node.markup !== undefined &&
+    node.markup.arrows.length === markup.arrows.length &&
+    node.markup.squares.length === markup.squares.length &&
+    node.markup.arrows.every((arrow, index) => {
+      const next = markup.arrows[index];
+      return next?.from === arrow.from && next.to === arrow.to && next.color === arrow.color;
+    }) &&
+    node.markup.squares.every((square, index) => {
+      const next = markup.squares[index];
+      return next?.square === square.square && next.color === square.color;
+    });
+  if (empty ? node.markup === undefined : same) return null;
+
+  const nodes = new Map(tree.nodes);
+  const { markup: _dropMarkup, ...rest } = node;
+  nodes.set(nodeId, empty ? rest : { ...rest, markup });
+  return { ...tree, nodes };
+}
+
+
 export function branchIds(tree: MoveTree, nodeId: string): string[] {
   const ids: string[] = [];
   if (!tree.nodes.has(nodeId)) return ids;

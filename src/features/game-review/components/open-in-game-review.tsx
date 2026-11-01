@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
+import { newTabTarget } from '@/lib/display-mode';
 import { STR } from '@/ui/strings';
 import { gameReviewLink } from '@/features/game-review/constants';
 
@@ -25,6 +26,8 @@ export function GameReviewLink({
 }) {
   const href = useGameReviewLink(pgn);
   if (!href) return null;
+  
+  const newTab = newTabTarget();
 
   return (
     <Tooltip label={STR.gameReview.openHint}>
@@ -32,8 +35,8 @@ export function GameReviewLink({
         href={href}
         
         
-        target="_blank"
-        rel="noopener noreferrer"
+        target={newTab}
+        rel={newTab ? 'noopener noreferrer' : undefined}
         
         aria-label={label}
         className={cn(

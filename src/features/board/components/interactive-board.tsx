@@ -23,6 +23,8 @@ import {
   notationStylesOf,
 } from '@/features/board/constants';
 import { checkSquareStyle, mergeSquareStyles } from '@/features/board/utils/board-marks';
+import type { BoardMarks } from '@/features/board/utils/board-marks';
+import type { DrawnArrow } from '@/features/board/utils/board-arrows';
 import {
   ARROW_OPACITY,
   ARROW_SHAFT_WIDTH,
@@ -91,7 +93,19 @@ export interface InteractiveBoardProps {
   
   onPromotionCancel?: () => void;
   
+  surfaceMarkup?: BoardSurfaceMarkup;
+  
   className?: string;
+}
+
+
+export interface BoardSurfaceMarkup {
+  arrows: readonly DrawnArrow[];
+  squares: BoardMarks;
+  
+  key: string;
+  onChangeArrows: (next: readonly DrawnArrow[]) => void;
+  onChangeSquares: (next: BoardMarks) => void;
 }
 
 
@@ -198,6 +212,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   allowDrawing,
   arrows,
   pieceBadge,
+  surfaceMarkup,
   onPieceDrop,
   onPieceDropOutside,
   onInputStart,
@@ -213,10 +228,29 @@ export const InteractiveBoard = memo(function InteractiveBoard({
   
   
   const canDraw = allowDrawing ?? drawing;
-  const marks = useBoardMarks(fen, canDraw);
+  const marksSurface = useMemo(
+    () =>
+      surfaceMarkup && {
+        marks: surfaceMarkup.squares,
+        key: surfaceMarkup.key,
+        onChange: surfaceMarkup.onChangeSquares,
+      },
+    [surfaceMarkup],
+  );
+  const arrowsSurface = useMemo(
+    () =>
+      surfaceMarkup && {
+        arrows: surfaceMarkup.arrows,
+        key: surfaceMarkup.key,
+        onChange: surfaceMarkup.onChangeArrows,
+      },
+    [surfaceMarkup],
+  );
+  const marks = useBoardMarks(fen, canDraw, marksSurface);
   
   
-  const drawn = useBoardArrows(fen, canDraw);
+  
+  const drawn = useBoardArrows(fen, canDraw, arrowsSurface);
   
   const boardArrows = useMemo(() => {
     const policy = new Set(
@@ -392,8 +426,13 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       onSquareClick: ({ square, piece }) => {
         
         
-        marks.clearMarks();
-        drawn.clear();
+        
+        
+        
+        if (!surfaceMarkup) {
+          marks.clearMarks();
+          drawn.clear();
+        }
         onSquareClick?.(square, piece?.pieceType ?? null);
       },
       
@@ -445,6 +484,7 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       animation.viaDrag,
       marks.clearMarks,
       marks.rememberModifiers,
+      surfaceMarkup,
     ],
   );
 

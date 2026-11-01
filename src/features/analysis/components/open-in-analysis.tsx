@@ -2,6 +2,7 @@ import { MagnifyingGlass } from '@phosphor-icons/react';
 import { buttonVariants } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
+import { newTabTarget } from '@/lib/display-mode';
 import { STR } from '@/ui/strings';
 import { analysisTargetHref, type AnalysisTarget } from '@/features/analysis/constants';
 
@@ -23,6 +24,10 @@ export function AnalyzeButton({
   variant?: 'ghost' | 'outline';
   className?: string;
 }) {
+  
+  
+  const newTab = newTabTarget();
+
   return (
     <Tooltip label={STR.analysisBoard.openHint}>
       <a
@@ -31,8 +36,9 @@ export function AnalyzeButton({
         href={analysisTargetHref({ fen, pgn, orientation })}
         
         
-        target="_blank"
-        rel="noopener noreferrer"
+        
+        target={newTab}
+        rel={newTab ? 'noopener noreferrer' : undefined}
         
         
         aria-label={label}

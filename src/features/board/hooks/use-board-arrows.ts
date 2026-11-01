@@ -5,6 +5,14 @@ import { withArrow, type DrawnArrow } from '@/features/board/utils/board-arrows'
 
 const NO_ARROWS: readonly DrawnArrow[] = [];
 
+
+export interface BoardArrowsSurface {
+  arrows: readonly DrawnArrow[];
+  
+  key: string;
+  onChange: (next: readonly DrawnArrow[]) => void;
+}
+
 export interface BoardArrowsState {
   
   drawn: readonly DrawnArrow[];
@@ -21,18 +29,30 @@ export interface BoardArrowsState {
 }
 
 
-export function useBoardArrows(fen: string, enabled = true): BoardArrowsState {
-  const [state, setState] = useState<{ fen: string; arrows: readonly DrawnArrow[] }>({
-    fen,
-    arrows: NO_ARROWS,
-  });
+export function useBoardArrows(
+  fen: string,
+  enabled = true,
+  surface?: BoardArrowsSurface,
+): BoardArrowsState {
+  const [state, setState] = useState<{
+    fen: string;
+    key: string | null;
+    arrows: readonly DrawnArrow[];
+  }>(() => ({ fen, key: surface?.key ?? null, arrows: surface?.arrows ?? NO_ARROWS }));
   const [dragging, setDragging] = useState<DrawnArrow | null>(null);
   
   const dragRef = useRef<DrawnArrow | null>(null);
 
   
   
-  const drawn = enabled && state.fen === fen ? state.arrows : NO_ARROWS;
+  if (state.fen !== fen || state.key !== (surface?.key ?? null)) {
+    setState({ fen, key: surface?.key ?? null, arrows: surface?.arrows ?? NO_ARROWS });
+  }
+
+  
+  
+  
+  const drawn = (enabled || surface) && state.fen === fen ? state.arrows : NO_ARROWS;
 
   const begin = useCallback(
     (square: string, modifiers: MarkModifiers) => {
@@ -60,20 +80,25 @@ export function useBoardArrows(fen: string, enabled = true): BoardArrowsState {
       
       if (!current || !enabled || current.from === square) return false;
       const role = markRoleOf(modifiers);
-      setState((prev) => ({
-        fen,
-        arrows: withArrow(prev.fen === fen ? prev.arrows : NO_ARROWS, current.from, square, role),
-      }));
+      const next = withArrow(
+        state.fen === fen ? state.arrows : NO_ARROWS,
+        current.from,
+        square,
+        role,
+      );
+      setState({ fen, key: surface?.key ?? null, arrows: next });
+      surface?.onChange(next);
       return true;
     },
-    [enabled, fen],
+    [enabled, fen, state.arrows, state.fen, surface],
   );
 
   const clear = useCallback(() => {
     dragRef.current = null;
     setDragging(null);
-    setState({ fen, arrows: NO_ARROWS });
-  }, [fen]);
+    setState({ fen, key: surface?.key ?? null, arrows: NO_ARROWS });
+    surface?.onChange(NO_ARROWS);
+  }, [fen, surface]);
 
   
   

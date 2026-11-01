@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import type { PgnMarkup } from '@/lib/pgn-markup';
 import { lastMoveOfUci, type LastMove } from '@/features/board/utils/move-targets';
 import { play as playOnFen, turnOf, type Side } from '@/features/board/utils/chess-utils';
 import {
@@ -18,6 +19,7 @@ import {
   siblingVariationId,
   setComment,
   setEvaluation,
+  setMarkup,
   type MoveListToken,
   type MoveNode,
   type MoveTree,
@@ -76,6 +78,8 @@ export interface AnalysisTreeState {
   setCommentAt: (nodeId: string, text: string) => void;
   
   setEvaluationAt: (nodeId: string, data: NodeEvaluationData) => void;
+  
+  setMarkupAt: (nodeId: string, markup: PgnMarkup | undefined) => void;
   
   focus: FocusRequest | null;
   loadPosition: (fen: string) => void;
@@ -204,6 +208,14 @@ export function useAnalysisTree(
     });
   }, []);
 
+  
+  const setMarkupAt = useCallback((nodeId: string, markup: PgnMarkup | undefined) => {
+    setState((prev) => {
+      const nextTree = setMarkup(prev.tree, nodeId, markup);
+      return nextTree ? { ...prev, tree: nextTree } : prev;
+    });
+  }, []);
+
   const playUci = useCallback(
     (uci: string): boolean => {
       
@@ -268,6 +280,7 @@ export function useAnalysisTree(
     removeAt,
     setCommentAt,
     setEvaluationAt,
+    setMarkupAt,
     focus: state.focus,
     loadPosition,
     loadTree,

@@ -79,6 +79,9 @@ function AnalysisBody() {
               arrows={board.arrows}
               
               
+              surfaceMarkup={board.surfaceMarkup}
+              
+              
               squareStyles={board.squareStyles}
               onPieceDrop={game.input.makeDrop}
               onSquareClick={game.input.selectSquare}

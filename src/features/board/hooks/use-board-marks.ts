@@ -12,6 +12,14 @@ import {
 
 const NO_MARKS: BoardMarks = {};
 
+
+export interface BoardMarksSurface {
+  marks: BoardMarks;
+  
+  key: string;
+  onChange: (next: BoardMarks) => void;
+}
+
 export interface BoardMarksState {
   
   styles: Record<string, CSSProperties>;
@@ -24,11 +32,18 @@ export interface BoardMarksState {
 }
 
 
-export function useBoardMarks(fen: string, enabled = true): BoardMarksState {
-  const [state, setState] = useState<{ fen: string; marks: BoardMarks }>({
-    fen,
-    marks: NO_MARKS,
-  });
+export function useBoardMarks(
+  fen: string,
+  enabled = true,
+  surface?: BoardMarksSurface,
+): BoardMarksState {
+  const [state, setState] = useState<{ fen: string; key: string | null; marks: BoardMarks }>(
+    () => ({
+      fen,
+      key: surface?.key ?? null,
+      marks: surface?.marks ?? NO_MARKS,
+    }),
+  );
   
   
   
@@ -37,8 +52,13 @@ export function useBoardMarks(fen: string, enabled = true): BoardMarksState {
   const roleRef = useRef<BoardMarkRole>('success');
 
   
+  if (state.fen !== fen || state.key !== (surface?.key ?? null)) {
+    setState({ fen, key: surface?.key ?? null, marks: surface?.marks ?? NO_MARKS });
+  }
+
   
-  const marks = enabled && state.fen === fen ? state.marks : NO_MARKS;
+  
+  const marks = (enabled || surface) && state.fen === fen ? state.marks : NO_MARKS;
 
   
   const styles = useMemo(
@@ -52,20 +72,23 @@ export function useBoardMarks(fen: string, enabled = true): BoardMarksState {
 
   const toggleMark = useCallback(
     (square: string) => {
-      setState((previous) => {
-        const base = previous.fen === fen ? previous.marks : NO_MARKS;
-        return { fen, marks: withMark(base, square, roleRef.current) };
-      });
+      const base = state.fen === fen ? state.marks : NO_MARKS;
+      const next = withMark(base, square, roleRef.current);
+      setState({ fen, key: surface?.key ?? null, marks: next });
+      surface?.onChange(next);
     },
-    [fen],
+    [fen, state.fen, state.marks, surface],
   );
 
   
   const clearMarks = useCallback(() => {
     setState((previous) =>
-      previous.fen === fen && previous.marks === NO_MARKS ? previous : { fen, marks: NO_MARKS },
+      previous.fen === fen && previous.marks === NO_MARKS
+        ? previous
+        : { fen, key: surface?.key ?? null, marks: NO_MARKS },
     );
-  }, [fen]);
+    surface?.onChange(NO_MARKS);
+  }, [fen, surface]);
 
   return {
     styles,

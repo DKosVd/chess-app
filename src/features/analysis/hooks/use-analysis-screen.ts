@@ -18,7 +18,12 @@ import {
   readOrientationParam,
   type AnalysisInitial,
 } from '@/features/analysis/constants';
-import { markupArrows, markupSquareStyles } from '@/features/board/utils/markup-styles';
+import {
+  markupDrawnArrows,
+  markupMarks,
+  markupOfDrawn,
+} from '@/features/board/utils/markup-styles';
+import type { BoardSurfaceMarkup } from '@/features/board/components/interactive-board';
 import type { CSSProperties } from 'react';
 import { useAnalysisArrows } from './use-analysis-arrows';
 import { useAnalysisEngine, type AnalysisEngine } from './use-analysis-engine';
@@ -39,6 +44,8 @@ export interface AnalysisBoardView {
   arrows: BoardArrow[];
   
   squareStyles: Record<string, CSSProperties>;
+  
+  surfaceMarkup: BoardSurfaceMarkup;
   
   arrowsOn: boolean;
   
@@ -131,15 +138,27 @@ export function useAnalysisScreen(): AnalysisScreen {
   
   const arrows = engine.settings.showArrows ? lineArrows : NO_ARROWS;
   
-  const markup = tree.nodes.get(game.currentId)?.markup;
+  const markup = game.tree.nodes.get(game.currentId)?.markup;
+  const boardArrows = arrows;
   
   
-  const boardArrows = useMemo(() => [...arrows, ...markupArrows(markup)], [arrows, markup]);
-  
-  
-  const boardSquareStyles = useMemo(
-    () => ({ ...game.input.squareStyles, ...markupSquareStyles(markup) }),
-    [game.input.squareStyles, markup],
+  const boardSquareStyles = game.input.squareStyles;
+  const surfaceMarkup = useMemo<BoardSurfaceMarkup>(
+    () => ({
+      arrows: markupDrawnArrows(markup),
+      squares: markupMarks(markup),
+      
+      key: game.currentId,
+      onChangeArrows: (next) => {
+        const current = game.tree.nodes.get(game.currentId)?.markup;
+        game.setMarkupAt(game.currentId, markupOfDrawn(next, markupMarks(current)));
+      },
+      onChangeSquares: (next) => {
+        const current = game.tree.nodes.get(game.currentId)?.markup;
+        game.setMarkupAt(game.currentId, markupOfDrawn(markupDrawnArrows(current), next));
+      },
+    }),
+    [game, markup],
   );
   const quality = useAnalysisMoveQuality(nodes, engine.policy);
   useHistoryKeyboard(game);
@@ -153,6 +172,7 @@ export function useAnalysisScreen(): AnalysisScreen {
       showNotation: prefs.showNotation,
       arrows: boardArrows,
       squareStyles: boardSquareStyles,
+      surfaceMarkup,
       arrowsOn: engine.settings.showArrows,
       flip,
     },

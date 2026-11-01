@@ -20,9 +20,11 @@ import {
   removeBranch,
   setComment,
   setEvaluation,
+  setMarkup,
   siblingVariationId,
   type MoveTree,
 } from './move-tree';
+import { treeToPgn } from './pgn';
 
 
 
@@ -750,5 +752,53 @@ describe('Дерево ходов: битая карта узлов', () => {
       tokens.some((token) => token.kind === 'move' && token.san === '' && token.ply === 1),
     ).toBe(true);
     expect(render(orphan)).toBe('1.  e5 2. Nf3 (2. Bc4 Nc6)');
+  });
+});
+
+describe('Дерево ходов: разметка позиции', () => {
+  it('нарисованное на доске уезжает в PGN, а пустая разметка убирает поле', () => {
+    
+    const { tree, e5Id } = linearTree();
+    const markup = {
+      arrows: [{ from: 'd1', to: 'd4', color: 'green' as const }],
+      squares: [{ square: 'f3', color: 'red' as const }],
+    };
+
+    
+    const withMarkup = setMarkup(tree, e5Id, markup);
+
+    
+    expect(withMarkup).not.toBeNull();
+    expect(withMarkup?.nodes.get(e5Id)?.markup).toEqual(markup);
+    expect(treeToPgn(withMarkup as MoveTree)).toContain('{ [%cal Gd1d4] [%csl Rf3] }');
+
+    
+    expect(setMarkup(withMarkup as MoveTree, e5Id, markup)).toBeNull();
+
+    
+    const recolored = setMarkup(withMarkup as MoveTree, e5Id, {
+      arrows: [{ from: 'd1', to: 'd4', color: 'blue' }],
+      squares: [{ square: 'f3', color: 'green' }],
+    });
+    expect(recolored?.nodes.get(e5Id)?.markup).toEqual({
+      arrows: [{ from: 'd1', to: 'd4', color: 'blue' }],
+      squares: [{ square: 'f3', color: 'green' }],
+    });
+
+    
+    expect(setMarkup(tree, 'нет-такого', markup)).toBeNull();
+
+    
+    expect(
+      setMarkup(tree, e5Id, { arrows: [], squares: [{ square: 'd4', color: 'green' }] }),
+    ).not.toBeNull();
+    expect(
+      setMarkup(tree, e5Id, { arrows: [{ from: 'a1', to: 'a2', color: 'green' }], squares: [] }),
+    ).not.toBeNull();
+
+    
+    const cleared = setMarkup(withMarkup as MoveTree, e5Id, undefined);
+    expect(cleared?.nodes.get(e5Id)?.markup).toBeUndefined();
+    expect(treeToPgn(cleared as MoveTree)).not.toContain('%cal');
   });
 });
