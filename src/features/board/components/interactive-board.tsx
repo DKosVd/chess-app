@@ -37,7 +37,7 @@ import { useBoardA11y } from '@/features/board/hooks/use-board-a11y';
 import { useBoardAnimation } from '@/features/board/hooks/use-board-animation';
 import { useBoardDrawing } from '@/features/board/hooks/board-extras-store';
 import { useBoardArrows } from '@/features/board/hooks/use-board-arrows';
-import { squareCornerStyle } from '@/features/board/utils/square-corner';
+import { squareBadgeStyle } from '@/features/board/utils/square-corner';
 import { useBoardMarks } from '@/features/board/hooks/use-board-marks';
 import { useBoardSound } from '@/features/board/hooks/use-board-sound';
 import { useReducedMotion } from '@/features/board/hooks/use-reduced-motion';
@@ -123,7 +123,7 @@ const PieceBadgeLayer = memo(function PieceBadgeLayer({
   badge?: PieceBadge | null;
   orientation: ArrowOrientation;
 }) {
-  const style = badge ? squareCornerStyle(badge.square, orientation) : null;
+  const style = badge ? squareBadgeStyle(badge.square, orientation) : null;
   if (!badge || !style) return null;
 
   return (
@@ -133,7 +133,7 @@ const PieceBadgeLayer = memo(function PieceBadgeLayer({
       aria-hidden
       style={style}
       className={cn(
-        'pointer-events-none absolute z-20 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border border-border-strong bg-surface px-1 py-0.5 shadow-[var(--shadow-1)]',
+        'pointer-events-none absolute z-20 flex items-center gap-1 rounded-full border border-border-strong bg-surface px-1 py-0.5 shadow-[var(--shadow-1)]',
         badge.className,
       )}
     >

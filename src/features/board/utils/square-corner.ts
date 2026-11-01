@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react';
 
 
-export function squareCornerStyle(
+function cellOf(
   square: string,
   orientation: 'white' | 'black',
-): CSSProperties | null {
+): { column: number; row: number } | null {
   
   
   if (square.length !== 2) return null;
@@ -17,8 +17,34 @@ export function squareCornerStyle(
   const column = orientation === 'white' ? file : 7 - file;
   
   const row = orientation === 'white' ? 8 - rank : rank - 1;
+  return { column, row };
+}
+
+
+export function squareCornerStyle(
+  square: string,
+  orientation: 'white' | 'black',
+): CSSProperties | null {
+  const cell = cellOf(square, orientation);
+  if (!cell) return null;
   return {
-    left: `${((column + 1) / 8) * 100}%`,
-    top: `${(row / 8) * 100}%`,
+    left: `${((cell.column + 1) / 8) * 100}%`,
+    top: `${(cell.row / 8) * 100}%`,
+  };
+}
+
+
+export function squareBadgeStyle(
+  square: string,
+  orientation: 'white' | 'black',
+): CSSProperties | null {
+  const cell = cellOf(square, orientation);
+  if (!cell) return null;
+  const x = cell.column === 7 ? '-100%' : '-50%';
+  const y = cell.row === 0 ? '0%' : '-50%';
+  return {
+    left: `${((cell.column + 1) / 8) * 100}%`,
+    top: `${(cell.row / 8) * 100}%`,
+    transform: `translate(${x}, ${y})`,
   };
 }
