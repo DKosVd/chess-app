@@ -279,14 +279,20 @@ describe('Настройки доски: сохранение', () => {
     ]);
   });
 
-  it('набор фигур один: на доске наши фигуры, а номер уходит в профиль', async () => {
+  it('наборов два: выбор меняет графику доски, а номер уходит в профиль', async () => {
     
     await openSettings();
 
     
     await waitFor(() => expect(boardPieceSets('default').length).toBeGreaterThan(0));
+
     
-    expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(BOARD_PIECE_SET_NUMBER.default);
+    fireEvent.click(option(STR.settings.pieceSetTitle, STR.settings.pieceSets.sketch));
+
+    
+    await waitFor(() => expect(boardPieceSets('sketch').length).toBeGreaterThan(0));
+    expect(boardPieceSets('default')).toHaveLength(0);
+    expect(boardSettingsOf(PERSONAS.lite.userId).pieceSet).toBe(BOARD_PIECE_SET_NUMBER.sketch);
   });
 
   it('тонкая настройка переживает перезагрузку и не трогает профиль', async () => {

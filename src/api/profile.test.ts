@@ -137,15 +137,19 @@ describe('Набор фигур', () => {
     expect(back.pieceSet).toBe('default');
   });
 
-  it('чужой номер сваливается в единственный набор, а не роняет доску', () => {
+  it('чужой номер сваливается в запасной набор, а не роняет доску', () => {
     
     
-    expect(BOARD_PIECE_SET_NUMBER).toEqual({ default: 1 });
+    expect(BOARD_PIECE_SET_NUMBER).toEqual({ default: 1, sketch: 7 });
     expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 99 }).pieceSet).toBe(
       'default',
     );
     expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 3 }).pieceSet).toBe(
       'default',
+    );
+    
+    expect(boardSettingsToPrefs({ ...DEFAULT_BOARD_SETTINGS, pieceSet: 7 }).pieceSet).toBe(
+      'sketch',
     );
   });
 });

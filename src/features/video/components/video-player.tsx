@@ -47,46 +47,64 @@ function VideoPlayerBody({
 
   if (failed) return <VideoPlayerFallback url={source.url} />;
 
+  
+  
+  
+  
+  
+  
+  
+  if (source.frame === 'iframe') {
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3">
+          <iframe
+            className="h-full w-full"
+            src={source.url}
+            title={title}
+            
+            
+            
+            allow="autoplay; fullscreen; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+        <a
+          className="text-xs text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+          href={source.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {STR.video.openExternal}
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3">
-      {source.frame === 'iframe' ? (
-        
-        <iframe
-          className="h-full w-full"
-          src={source.url}
-          title={title}
-          
-          
-          
-          allow="autoplay; fullscreen; picture-in-picture"
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
-      ) : (
-        <>
-          
-          {!ready && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Loader />
-            </div>
-          )}
-          <video
-            
-            
-            aria-label={title}
-            className="relative h-full w-full"
-            src={source.url}
-            controls
-            playsInline
-            preload="metadata"
-            onLoadedMetadata={() => setReady(true)}
-            onError={handleError}
-            crossOrigin="anonymous"
-          >
-            
-            {STR.video.unsupported}
-          </video>
-        </>
+      
+      {!ready && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Loader />
+        </div>
       )}
+      <video
+        
+        
+        aria-label={title}
+        className="relative h-full w-full"
+        src={source.url}
+        controls
+        playsInline
+        preload="metadata"
+        onLoadedMetadata={() => setReady(true)}
+        onError={handleError}
+        crossOrigin="anonymous"
+      >
+        
+        {STR.video.unsupported}
+      </video>
     </div>
   );
 }

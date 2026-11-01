@@ -63,11 +63,12 @@ describe('Наборы фигур: состав', () => {
     expect([...PIECE_SET_ORDER].sort()).toEqual(expected);
   });
 
-  it('набор один — `default` и он файловый', () => {
+  it('наборов два — `default` и `sketch`, оба файловые', () => {
     
-    expect([...PIECE_SET_ORDER]).toEqual(['default']);
-    expect([...SVG_SET_IDS]).toEqual(['default']);
-    expect(Object.keys(SVG_PIECES)).toEqual(['default']);
+    
+    expect([...PIECE_SET_ORDER]).toEqual(['default', 'sketch']);
+    expect([...SVG_SET_IDS]).toEqual(['default', 'sketch']);
+    expect(Object.keys(SVG_PIECES)).toEqual(['default', 'sketch']);
   });
 
   it('превью настроек — те же фигуры, что и на доске', () => {

@@ -13,6 +13,7 @@ import {
   CircleHalfTilt,
   Table,
   SpeakerHigh,
+  Shapes,
 } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/profile';
@@ -30,6 +31,7 @@ import { useBoardSoundSetting } from '@/features/board/hooks/sound-store';
 import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/utils/appearance';
 import {
   AccentSwatches,
+  PieceSetPicker,
   PieceSizeSlider,
   ShadowPicker,
 } from '@/features/board-prefs/components/appearance-controls';
@@ -249,6 +251,18 @@ function SettingsBody() {
         </SettingRow>
 
         
+        <SettingRow
+          icon={<Shapes />}
+          title={STR.settings.pieceSetTitle}
+          hint={STR.settings.pieceSetHint}
+          layout="stacked"
+        >
+          <PieceSetPicker
+            label={STR.settings.pieceSetTitle}
+            active={prefs.pieceSet}
+            onPick={(pieceSet) => setPrefs({ pieceSet })}
+          />
+        </SettingRow>
 
         <SettingRow
           icon={<GridNine />}

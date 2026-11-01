@@ -1,4 +1,4 @@
-import type { AccentId, ShadowId } from '@/api/profile';
+import type { AccentId, PieceSetId, ShadowId } from '@/api/profile';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -12,7 +12,7 @@ import {
   activeFillOf,
   dotFillOf,
 } from '@/features/board-prefs/utils/appearance';
-import { piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
+import { PIECE_SET_ORDER, piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
 
 
 
@@ -106,6 +106,43 @@ export function PieceSizeSlider({
       <output aria-hidden="true" className="text-[13px] tabular-nums text-ink-2">
         {value}%
       </output>
+    </div>
+  );
+}
+
+
+export function PieceSetPicker({
+  label,
+  active,
+  onPick,
+}: {
+  label: string;
+  active: PieceSetId;
+  onPick: (set: PieceSetId) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+      {PIECE_SET_ORDER.map((setId) => {
+        const selected = setId === active;
+        const pieces = piecePreviewOf(setId);
+        return (
+          <button
+            key={setId}
+            type="button"
+            aria-pressed={selected}
+            aria-label={`${label}: ${STR.settings.pieceSets[setId]}`}
+            onClick={() => onPick(setId)}
+            className={optionClass(selected, 'flex items-center gap-2 px-2 py-1.5')}
+          >
+            <span aria-hidden="true" className="size-7 shrink-0">
+              {pieces.wN?.({})}
+            </span>
+            <span className={cn('text-[13px]', selected ? 'text-ink' : 'text-ink-2')}>
+              {STR.settings.pieceSets[setId]}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

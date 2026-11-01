@@ -43,13 +43,26 @@ export function videoSourceOf(owner: VideoFields): VideoSource | null {
 }
 
 
+const DIRECT_MEDIA_RE = /\.(mp4|m4v|webm|ogv|ogg|mov)$/i;
+
+
+export function isDirectMediaUrl(url: string): boolean {
+  const path = url.split(/[?#]/, 1)[0] ?? '';
+  return DIRECT_MEDIA_RE.test(path);
+}
+
+
 function mediaSource(media: MediaRef): VideoSource | null {
-  const frame: VideoFrame = media.provider === CLOUD_VIDEO_PROVIDER ? 'iframe' : 'video';
   
   
   const raw = (media.url ?? '').trim();
   const url = playableMediaUrl(raw);
   if (!url) return null;
+
+  
+  
+  const frame: VideoFrame =
+    media.provider === CLOUD_VIDEO_PROVIDER && !isDirectMediaUrl(url) ? 'iframe' : 'video';
 
   return {
     

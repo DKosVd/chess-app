@@ -12,11 +12,23 @@ import { WhiteKnight } from './figures/white-knight';
 import { WhitePawn } from './figures/white-pawn';
 import { WhiteQueen } from './figures/white-queen';
 import { WhiteRook } from './figures/white-rook';
+import { BlackBishopSketch } from './sketch/black-bishop';
+import { BlackKingSketch } from './sketch/black-king';
+import { BlackKnightSketch } from './sketch/black-knight';
+import { BlackPawnSketch } from './sketch/black-pawn';
+import { BlackQueenSketch } from './sketch/black-queen';
+import { BlackRookSketch } from './sketch/black-rook';
+import { WhiteBishopSketch } from './sketch/white-bishop';
+import { WhiteKingSketch } from './sketch/white-king';
+import { WhiteKnightSketch } from './sketch/white-knight';
+import { WhitePawnSketch } from './sketch/white-pawn';
+import { WhiteQueenSketch } from './sketch/white-queen';
+import { WhiteRookSketch } from './sketch/white-rook';
 
 
 
 
-export const SVG_SET_IDS = ['default'] as const;
+export const SVG_SET_IDS = ['default', 'sketch'] as const;
 
 
 export type SvgSetId = (typeof SVG_SET_IDS)[number];
@@ -73,6 +85,20 @@ const PIECE_FIGURES: Record<PieceSetId, Record<`${PieceColor}${PieceKind}`, () =
     bQ: BlackQueen,
     bK: BlackKing,
   },
+  sketch: {
+    wP: WhitePawnSketch,
+    wR: WhiteRookSketch,
+    wN: WhiteKnightSketch,
+    wB: WhiteBishopSketch,
+    wQ: WhiteQueenSketch,
+    wK: WhiteKingSketch,
+    bP: BlackPawnSketch,
+    bR: BlackRookSketch,
+    bN: BlackKnightSketch,
+    bB: BlackBishopSketch,
+    bQ: BlackQueenSketch,
+    bK: BlackKingSketch,
+  },
 };
 
 
@@ -92,4 +118,5 @@ export function svgPieces(setId: SvgSetId): Record<string, () => JSX.Element> {
 
 export const SVG_PIECES: Record<SvgSetId, Record<string, () => JSX.Element>> = {
   default: svgPieces('default'),
+  sketch: svgPieces('sketch'),
 };
