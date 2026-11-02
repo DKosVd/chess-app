@@ -120,7 +120,7 @@ function CourseChapterBody() {
       <VideoBlock
         source={videoSourceOf(view.chapter)}
         title={STR.video.titles.chapter}
-        defaultOpen={false}
+        alwaysPlaying
         onRefresh={() => void view.refetch()}
       />
 

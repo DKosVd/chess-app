@@ -422,6 +422,22 @@ describe('Страница курса: главы карточками', () => {
     expect(document.querySelector('[data-play-board]')).toBeNull();
   });
 
+  it('видео главы стоит сразу — не сворачивается и не прячется за превью', async () => {
+    
+    expect(firstChapter.video).toBeTruthy();
+
+    
+    await renderApp(courseChapterHref(multiChapterCourse.id, firstChapter.id));
+
+    
+    await waitFor(() => expect(videoSrcs().length).toBeGreaterThan(0));
+    expect(screen.queryByText(STR.video.watch)).toBeNull();
+    
+    
+    const subtitle = await screen.findByText(STR.video.titles.chapter);
+    expect(subtitle.closest('details')).toBeNull();
+  });
+
   it('карточка главы ведёт в главу: список линий, а не доска', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));

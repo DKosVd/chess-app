@@ -34,4 +34,17 @@ describe('Блок видео', () => {
     const { container } = render(<VideoBlock source={null} title="Видео разбора" />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('видео главы играет сразу: ни сворачивания, ни превью', () => {
+    
+    render(<VideoBlock source={SOURCE} title="Видео главы" alwaysPlaying />);
+
+    
+    expect(screen.getByLabelText('Видео главы')).toBeInTheDocument();
+    expect(screen.queryByText(STR.video.watch)).toBeNull();
+    
+    expect(screen.queryByRole('group')).toBeNull();
+    expect(document.querySelector('details')).toBeNull();
+    expect(screen.getByText('Видео главы')).toBeInTheDocument();
+  });
 });

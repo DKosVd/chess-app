@@ -15,9 +15,14 @@ function VideoBlockHeader({ title }: { title: string }) {
         aria-hidden="true"
         className="size-4 shrink-0 transition-transform group-open:rotate-180"
       />
-      <span className="text-[13px] font-medium text-ink-2">{title}</span>
+      <VideoBlockLabel title={title} />
     </>
   );
+}
+
+
+function VideoBlockLabel({ title }: { title: string }) {
+  return <span className="text-[13px] font-medium text-ink-2">{title}</span>;
 }
 
 
@@ -58,15 +63,28 @@ export function VideoBlock({
   source,
   title,
   defaultOpen = true,
+  alwaysPlaying = false,
   onRefresh,
 }: {
   source: VideoSource | null | undefined;
   title: string;
   
   defaultOpen?: boolean;
+  
+  alwaysPlaying?: boolean;
   onRefresh?: (() => void) | undefined;
 }) {
+  
   if (!source) return null;
+
+  if (alwaysPlaying) {
+    return (
+      <section className="flex flex-col gap-2 rounded-md border border-border bg-surface-2 p-2">
+        <VideoBlockLabel title={title} />
+        <VideoPlayer source={source} title={title} onRefresh={onRefresh} />
+      </section>
+    );
+  }
 
   return (
     <details
