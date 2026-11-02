@@ -728,7 +728,6 @@ describe('Пазлы: решение уходит само, автоперехо
     expect(panel).not.toBeNull();
     
     expect(within(panel as HTMLElement).getByRole('switch')).not.toBeChecked();
-    expect(screen.getByText(STR.puzzles.autoNextHint)).toBeInTheDocument();
 
     
     await user.click(toggle);

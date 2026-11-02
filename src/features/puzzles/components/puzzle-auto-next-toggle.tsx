@@ -4,19 +4,13 @@ import { usePuzzleAutoNextToggle } from '@/features/puzzles/hooks/puzzle-auto-ne
 
 
 function AutoNextLabel() {
-  return (
-    <span className="flex flex-col">
-      <span className="text-[13px] font-medium text-ink-2">{STR.puzzles.autoNextLabel}</span>
-      <span className="text-xs text-ink-3">{STR.puzzles.autoNextHint}</span>
-    </span>
-  );
+  return <span className="text-[13px] font-medium text-ink-2">{STR.puzzles.autoNextLabel}</span>;
 }
 
 
 function AutoNextSwitch() {
   const { autoNext, setAutoNext } = usePuzzleAutoNextToggle();
 
-  
   
   
   return (
