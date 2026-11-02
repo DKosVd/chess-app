@@ -122,7 +122,12 @@ describe('Доступ по тирам: навигация', () => {
     expect(menuLinkCount(STR.nav.billing)).toBe(0);
 
     
-    await user.click(screen.getByRole('link', { name: STR.shell.profile }));
+    
+    await user.click(
+      within(screen.getByRole('banner', { name: STR.shell.topBar })).getByRole('link', {
+        name: STR.shell.profile,
+      }),
+    );
 
     
     expect(await screen.findByRole('link', { name: STR.profile.planCta })).toHaveAttribute(

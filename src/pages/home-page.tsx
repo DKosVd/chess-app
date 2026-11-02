@@ -31,7 +31,6 @@ import { weakSpotText } from '@/features/plan/utils/weak-spot';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
 import { RadarChart } from '@/features/stats/components/radar-chart';
-import { StreakChip } from '@/features/stats/components/streak-chip';
 import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
 import { homeHeading } from '@/lib/home-heading';
@@ -428,7 +427,7 @@ export function HomePage() {
   
   const onboardingDone = useOnboardingDone(user?.id ?? '');
   const showOnboardingPin = !access.canAccess('plan') && !onboardingDone;
-  const { plan, progress } = useDayIndex(user?.id);
+  const { plan } = useDayIndex(user?.id);
 
   
   
@@ -444,7 +443,6 @@ export function HomePage() {
         title={homeHeading(user?.displayName)}
         meta={date}
         metaClassName="text-[17px] font-semibold text-ink"
-        badge={progress.data ? <StreakChip days={progress.data.streak} /> : null}
       />
 
       {showOnboardingPin ? <OnboardingPin /> : null}

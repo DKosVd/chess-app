@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { SIDEBAR_STORAGE_KEY } from '@/features/shell/constants';
 import { SIDEBAR_CLOSED_VALUE } from '@/features/shell/utils/sidebar-mode';
 import { THEME_ATTR } from '@/features/theme/utils/theme-mode';
+import { pluralForm } from '@/lib/plural';
+import { getProgressSnapshot } from '@/mocks/state/progress';
 import { ROUTES } from '@/routes';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
@@ -19,6 +21,11 @@ function menuTrigger(): HTMLElement {
 
 function menu(): HTMLElement {
   return screen.getByRole('complementary');
+}
+
+
+function topBar(): HTMLElement {
+  return screen.getByRole('banner', { name: STR.shell.topBar });
 }
 
 describe('Каркас: меню вместо шапки', () => {
@@ -38,9 +45,9 @@ describe('Каркас: меню вместо шапки', () => {
     );
 
     
-    const account = within(menu()).getByRole('link', { name: STR.shell.profile });
+    
+    const account = within(topBar()).getByRole('link', { name: STR.shell.profile });
     expect(account).toHaveAttribute('href', ROUTES.profile);
-    expect(within(account).getByText(PERSONAS.lite.displayName)).toBeInTheDocument();
   });
 
   it('переключает тему прямо из меню', async () => {
@@ -209,6 +216,50 @@ describe('Каркас: раскрытость меню', () => {
 });
 
 
+
+describe('Каркас: верхняя полоса', () => {
+  it('держит серию дней, тариф, профиль и выход — по разным краям', async () => {
+    
+    const streak = getProgressSnapshot(PERSONAS.lite.userId).streak;
+    expect(streak).toBeGreaterThan(0);
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
+
+    
+    const bar = topBar();
+    const phrase = await screen.findByText(pluralForm(streak, STR.home.streakForms));
+    expect(bar).toContainElement(phrase);
+    expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
+
+    
+    expect(within(bar).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
+      'href',
+      ROUTES.billing,
+    );
+    expect(within(bar).getByRole('link', { name: STR.shell.profile })).toHaveAttribute(
+      'href',
+      ROUTES.profile,
+    );
+    expect(within(bar).getByRole('button', { name: STR.nav.logout })).toBeInTheDocument();
+
+    
+    expect(within(bar).getAllByRole('button', { name: STR.nav.logout })).toHaveLength(1);
+    expect(within(menu()).queryByRole('button', { name: STR.nav.logout })).toBeNull();
+    expect(screen.getAllByRole('button', { name: STR.nav.logout })).toHaveLength(1);
+  });
+
+  it('у гостя полосы нет: вход — самодостаточный экран', async () => {
+    
+    await renderApp(ROUTES.login, { as: null });
+    await screen.findByText(STR.auth.loginTitle);
+
+    
+    expect(screen.queryByRole('banner', { name: STR.shell.topBar })).toBeNull();
+  });
+});
+
 describe('Каркас: надпись «Инструменты» в меню', () => {
   it('стоит внизу панели: одна надпись, под ней все инструменты', async () => {
     
@@ -223,10 +274,16 @@ describe('Каркас: надпись «Инструменты» в меню', 
     
     
     
-    const settings = within(menu()).getByRole('link', { name: new RegExp(STR.nav.settings) });
-    expect(settings.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(label.closest('ul')).toBe(settings.closest('ul'));
+    const last = within(menu()).getByRole('link', { name: new RegExp(STR.nav.stats) });
+    expect(last.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(label.closest('ul')).toBe(last.closest('ul'));
     expect((label.closest('ul') as HTMLElement).className).not.toContain('mt-auto');
+
+    
+    
+    const settings = within(menu()).getByRole('link', { name: STR.nav.settings });
+    expect(settings.closest('ul')).toBeNull();
+    expect(label.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('не превращает пункты в подменю: у «Анализа» нет родительской группы', async () => {

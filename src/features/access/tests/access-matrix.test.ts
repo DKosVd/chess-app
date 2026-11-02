@@ -23,7 +23,6 @@ describe('Доступ: матрица тир × раздел', () => {
       'catalog',
       'review',
       'stats',
-      'settings',
     ]);
     for (const item of items) expect(item).not.toHaveProperty('locked');
   });

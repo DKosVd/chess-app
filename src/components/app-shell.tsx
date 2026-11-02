@@ -9,8 +9,10 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import { useNavMetrics } from '@/features/access/hooks/use-nav-metrics';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { AppSidebar } from '@/features/shell/components/app-sidebar';
+import { TopBar } from '@/features/shell/components/top-bar';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import { MobileTabBar } from '@/features/shell/components/mobile-tab-bar';
+import { useNarrowChrome } from '@/features/shell/hooks/use-narrow-chrome';
 import { useSidebarOpen } from '@/features/shell/hooks/use-sidebar-open';
 import { useDocumentTitle } from '@/features/shell/hooks/use-document-title';
 import { OfflineNotice } from '@/features/pwa/components/offline-notice';
@@ -39,6 +41,8 @@ export function AppShell({
 
   
   const { open, setOpen } = useSidebarOpen();
+  
+  const narrow = useNarrowChrome();
 
   const isAuthed = status === 'authed' && user !== null;
   
@@ -68,8 +72,10 @@ export function AppShell({
           
           <OfflineNotice />
           
-          {showMenu ? (
-            <div className="sticky top-0 z-40 flex h-[var(--top-bar-h)] items-center border-b border-border bg-bg/80 px-3 backdrop-blur-md lg:hidden">
+          {showMenu && !narrow ? <TopBar /> : null}
+          
+          {showMenu && narrow ? (
+            <div className="sticky top-0 z-40 flex h-[var(--top-bar-h)] items-center border-b border-border bg-bg/80 px-3 backdrop-blur-md">
               <Link
                 href={ROUTES.home}
                 className="rounded-md text-sm font-semibold text-ink transition-colors hover:text-ink-2"

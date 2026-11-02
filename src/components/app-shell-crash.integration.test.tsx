@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/routes';
@@ -49,6 +49,10 @@ describe('Каркас: падение страницы', () => {
     expect(
       screen.getByRole('button', { name: new RegExp(STR.nav.trainingRoom) }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.shell.profile })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('banner', { name: STR.shell.topBar })).getByRole('link', {
+        name: STR.shell.profile,
+      }),
+    ).toBeInTheDocument();
   });
 });

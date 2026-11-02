@@ -8,11 +8,24 @@ import { STR } from '@/ui/strings';
 import { useAccess } from '@/features/access/hooks/use-access';
 
 
-export function UpgradeCta({ layout }: { layout: 'row' | 'card' }) {
+export function UpgradeCta({ layout }: { layout: 'row' | 'card' | 'pill' }) {
   const access = useAccess();
 
   
   if (!access.plan.tier || access.plan.isPro) return null;
+
+  if (layout === 'pill') {
+    
+    return (
+      <Link
+        href={ROUTES.billing}
+        className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0 gap-1.5')}
+      >
+        <Sparkle aria-hidden="true" className="size-4 shrink-0 text-gold-text" />
+        {STR.access.upgradeCta}
+      </Link>
+    );
+  }
 
   if (layout === 'row') {
     return (

@@ -9,7 +9,6 @@ import {
   PuzzlePiece,
   ArrowCounterClockwise,
   MagnifyingGlass,
-  Gear,
   Sword,
   Target,
   Trophy,
@@ -377,7 +376,8 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'settings',
     
     chrome: 'board',
-    nav: { id: 'settings', label: STR.nav.settings, icon: Gear },
+    
+    
   },
   {
     

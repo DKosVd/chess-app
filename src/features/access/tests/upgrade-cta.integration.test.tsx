@@ -6,14 +6,14 @@ import { STR } from '@/ui/strings';
 
 
 describe('Доступ по тирам: путь к подписке', () => {
-  it('LITE видит CTA в меню и на главной — коротким текстом и заметной кнопкой', async () => {
+  it('LITE видит CTA в верхней полосе и на главной — коротким текстом и заметной кнопкой', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
-    const menu = screen.getByRole('complementary');
-    expect(within(menu).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
+    const bar = screen.getByRole('banner', { name: STR.shell.topBar });
+    expect(within(bar).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
       'href',
       ROUTES.billing,
     );
@@ -45,8 +45,8 @@ describe('Доступ по тирам: путь к подписке', () => {
     await screen.findByText(STR.profile.title);
 
     
-    const menu = screen.getByRole('complementary');
-    expect(within(menu).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
+    const bar = screen.getByRole('banner', { name: STR.shell.topBar });
+    expect(within(bar).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
       'href',
       ROUTES.billing,
     );

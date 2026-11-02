@@ -484,7 +484,7 @@ describe('Главная: кнопка статистики и место фиг
     expect(radar.closest('[data-home-day]')).toBeNull();
   });
 
-  it('стрик — метка в строке заголовка, а не число в карточке', async () => {
+  it('стрик — не на главной: метка переехала в верхнюю полосу каркаса', async () => {
     
     const streak = getProgressSnapshot(PERSONAS.lite.userId).streak;
     expect(streak).toBeGreaterThan(0);
@@ -500,7 +500,8 @@ describe('Главная: кнопка статистики и место фиг
       name: new RegExp(STR.home.title, 'i'),
     });
     const phrase = await screen.findByText(pluralForm(streak, STR.home.streakForms));
-    expect(title.parentElement).toContainElement(phrase);
+    expect(title.parentElement).not.toContainElement(phrase);
+    expect(screen.getByRole('banner', { name: STR.shell.topBar })).toContainElement(phrase);
     
     expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
   });

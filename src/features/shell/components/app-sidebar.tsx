@@ -1,4 +1,4 @@
-import { CaretDown, SignOut, type Icon as PhosphorIcon } from '@phosphor-icons/react';
+import { CaretDown, Gear, SignOut, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ import { useAuth } from '@/features/auth/hooks/use-auth';
 import { accountLabel } from '@/features/profile/utils/account-label';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { InstallButton } from '@/features/pwa/components/install-button';
+import { useNarrowChrome } from '@/features/shell/hooks/use-narrow-chrome';
 import { navIconClass } from '@/features/shell/utils/nav-icon-tone';
 import {
   isGroupOpen,
@@ -289,33 +290,63 @@ function AppSidebarFooterBody() {
   const { state } = useSidebar();
   const isAuthed = status === 'authed' && user !== null;
   const collapsed = state === 'collapsed';
+  
+  const narrow = useNarrowChrome();
   const account = accountLabel(user);
 
   return (
     <>
+      
+      
       {isAuthed ? (
         <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />
       ) : null}
       
-      {isAuthed ? <UpgradeCta layout="row" /> : null}
+      {isAuthed && narrow ? <UpgradeCta layout="row" /> : null}
       
       <InstallButton collapsed={collapsed} />
       <SidebarSeparator />
       <div className={cn('flex gap-2', collapsed ? 'flex-col items-center' : 'items-center')}>
         <ThemeSwitch vertical={collapsed} />
-        {isAuthed ? (
+        {isAuthed && narrow ? (
           <Button
             variant="ghost"
             size="icon"
             onClick={logout}
             aria-label={STR.nav.logout}
+            
             className={cn('size-11', !collapsed && 'ml-auto')}
           >
             <SignOut aria-hidden="true" />
           </Button>
         ) : null}
       </div>
+      <SidebarSettingsLink collapsed={collapsed} />
     </>
+  );
+}
+
+
+function SidebarSettingsLink({ collapsed }: { collapsed: boolean }) {
+  const [location] = useLocation();
+  const active = location.startsWith(ROUTES.settings);
+
+  return (
+    <Link
+      href={ROUTES.settings}
+      aria-current={active ? 'page' : undefined}
+      aria-label={collapsed ? STR.nav.settings : undefined}
+      className={cn(
+        'flex min-h-11 items-center gap-2.5 rounded-md px-1.5 py-1.5 text-[13px] transition-colors',
+        active
+          ? 'bg-surface-2 font-medium text-ink'
+          : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+        collapsed && 'justify-center',
+      )}
+    >
+      <Gear aria-hidden="true" className="size-4 shrink-0" />
+      {collapsed ? null : <span className="min-w-0 flex-1 truncate">{STR.nav.settings}</span>}
+    </Link>
   );
 }
 
