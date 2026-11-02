@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { MediaRef } from '@/api/media';
-import { CLOUD_VIDEO_PROVIDER, isDirectMediaUrl, videoSourceOf } from '../utils/video-source';
+import {
+  CLOUD_VIDEO_PROVIDER,
+  hostedPlayerPath,
+  isDirectMediaUrl,
+  videoSourceOf,
+} from '../utils/video-source';
 
 
 
@@ -25,7 +30,7 @@ describe('видео: какой кадр', () => {
     expect(source?.frame).toBe('video');
   });
 
-  it('страница плеера хостинга — рамка', () => {
+  it('страница плеера хостинга — рамка, и играется нашим путём `/video`', () => {
     const source = videoSourceOf({
       video: media({
         provider: CLOUD_VIDEO_PROVIDER,
@@ -33,6 +38,8 @@ describe('видео: какой кадр', () => {
       }),
     });
     expect(source?.frame).toBe('iframe');
+    
+    expect(source?.url).toBe('/video/player/video/abc');
   });
 
   it('незнакомый провайдер — всегда файл: вставлять чужой адрес в рамку вслепую нельзя', () => {
@@ -76,5 +83,53 @@ describe('видео: какой кадр', () => {
   it('пусто и мусор — источника нет', () => {
     expect(videoSourceOf({})).toBeNull();
     expect(videoSourceOf({ video: media({ url: '//evil.example.com/a.mp4' }) })).toBeNull();
+  });
+});
+
+describe('видео: путь прокси для страницы плеера', () => {
+  it('свой хост → наш `/video`, путь и подпись переносятся байт в байт', () => {
+    
+    expect(hostedPlayerPath('https://runtime.video.cloud.yandex.net/player/video/abc')).toBe(
+      '/video/player/video/abc',
+    );
+    expect(
+      hostedPlayerPath(
+        'https://runtime.video.cloud.yandex.net/player/video/abc?signature=a%2Bb%3D&expires=1',
+      ),
+    ).toBe('/video/player/video/abc?signature=a%2Bb%3D&expires=1');
+  });
+
+  it('чужой хост, другая схема и похожий домен не переписываются', () => {
+    
+    for (const url of [
+      'https://example.com/player/video/abc',
+      'http://runtime.video.cloud.yandex.net/player/video/abc',
+      'https://runtime.video.cloud.yandex.net.evil.example/player/video/abc',
+      'https://runtime.video.cloud.yandex.net:443/player/video/abc',
+      '/demo/clip.mp4',
+    ]) {
+      expect(hostedPlayerPath(url)).toBeNull();
+    }
+  });
+
+  it('`..` в пути не протаскиваем через прокси', () => {
+    expect(hostedPlayerPath('https://runtime.video.cloud.yandex.net/player/../secret')).toBeNull();
+    
+    expect(hostedPlayerPath('https://runtime.video.cloud.yandex.net/player/a..b')).toBe(
+      '/video/player/a..b',
+    );
+  });
+
+  it('файл на том же хосте играем как есть — байты через свой сервер не гоняем', () => {
+    const source = videoSourceOf({
+      video: media({
+        provider: CLOUD_VIDEO_PROVIDER,
+        url: 'https://runtime.video.cloud.yandex.net/player/clip.mp4?t=1',
+      }),
+    });
+    expect(source).toMatchObject({
+      frame: 'video',
+      url: 'https://runtime.video.cloud.yandex.net/player/clip.mp4?t=1',
+    });
   });
 });

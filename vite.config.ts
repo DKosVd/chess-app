@@ -79,6 +79,18 @@ export default defineConfig(({ mode }) => {
           target: env.VITE_API_PROXY_TARGET || 'http://localhost:8080',
           changeOrigin: true,
         },
+        '/video': {
+          target: 'https://runtime.video.cloud.yandex.net',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/video/, ''),
+          
+          configure: (proxy) => {
+            proxy.on('proxyReq', (request) => {
+              request.removeHeader('cookie');
+              request.removeHeader('authorization');
+            });
+          },
+        },
       },
       
       watch: {

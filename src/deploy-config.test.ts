@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { HOSTED_PLAYER_HOST, HOSTED_PLAYER_PATH } from './features/video/utils/video-source';
 
 
 
@@ -9,8 +10,9 @@ const CONFIG = readFileSync(
   'utf8',
 );
 
-
-function locationBlock(uri: string): string {
+ function locationBlock(
+  uri: string,
+): string {
   const start = CONFIG.indexOf(`location = ${uri} {`);
   expect(start, `в конфиге нет \`location = ${uri}\``).toBeGreaterThan(-1);
   const end = CONFIG.indexOf('\n    }', start);
@@ -20,7 +22,12 @@ function locationBlock(uri: string): string {
 
 describe('Конфиг хостинга: нет открытого прокси и SSRF', () => {
   
-  const targets = [...CONFIG.matchAll(/proxy_pass\s+([^;]+);/g)].map((m) => m[1]!.trim());
+  const CODE = CONFIG.split('\n')
+    .filter((line) => !line.trim().startsWith('#'))
+    .join('\n');
+
+  
+  const targets = [...CODE.matchAll(/proxy_pass\s+([^;]+);/g)].map((m) => m[1]!.trim());
 
   it('цели `proxy_pass` — литеральные адреса, без переменных из запроса', () => {
     
@@ -30,7 +37,14 @@ describe('Конфиг хостинга: нет открытого прокси 
   });
 
   it('в конфиге нет `$arg_*`: адрес апстрима не берётся из query', () => {
-    expect(CONFIG).not.toMatch(/\$arg_/);
+    expect(CODE).not.toMatch(/\$arg_/);
+  });
+
+  it('`resolver` нет: все апстримы фиксированные', () => {
+    
+    
+    
+    expect(CODE).not.toMatch(/\bresolver\s+[\d.]/);
   });
 
   it('API проксируется на свой бэкенд, а не на произвольный хост', () => {
@@ -42,6 +56,47 @@ describe('Конфиг хостинга: нет открытого прокси 
   it('обходного пути `/media-proxy` нет (он был открытым прокси)', () => {
     
     expect(CONFIG).not.toMatch(/location\s+\/media-proxy/);
+  });
+});
+
+describe('Конфиг хостинга: прокси видео-страницы хостинга', () => {
+  
+  function prefixBlock(header: string): string {
+    const start = CONFIG.indexOf(`location ${header} {`);
+    expect(start, `в конфиге нет \`location ${header}\``).toBeGreaterThan(-1);
+    return CONFIG.slice(start, CONFIG.indexOf('\n    }', start));
+  }
+
+  const block = prefixBlock(`^~ ${HOSTED_PLAYER_PATH}/`);
+
+  it('апстрим — литеральный адрес того же хоста, что знает клиент', () => {
+    
+    
+    
+    expect(block).toContain(`proxy_pass https://${HOSTED_PLAYER_HOST}/;`);
+    
+    expect(block).toContain('proxy_ssl_server_name on;');
+  });
+
+  it('куки и токены наружу не уходят', () => {
+    
+    
+    expect(block).toContain('proxy_set_header Cookie "";');
+    expect(block).toContain('proxy_set_header Authorization "";');
+  });
+
+  it('только чтение: блок не стал «универсальным» шлюзом', () => {
+    expect(block).toMatch(/limit_except GET HEAD OPTIONS \{\s*deny all;/);
+  });
+
+  it('кадру снимаются запреты на вставку, а свой `COEP` — `unsafe-none`', () => {
+    
+    
+    expect(block).toContain('proxy_hide_header X-Frame-Options;');
+    expect(block).toContain('proxy_hide_header Content-Security-Policy;');
+    expect(block).toContain('add_header Cross-Origin-Embedder-Policy "unsafe-none" always;');
+    
+    expect(block).toContain('access_log off;');
   });
 });
 
