@@ -449,11 +449,13 @@ describe('Главная: кнопка статистики и место фиг
     expect(screen.queryByText(STR.stats.weekLabels.days)).toBeNull();
   });
 
-  it('правый столбец читается как тариф → фигура → кнопка статистики', async () => {
+  it('правый столбец читается как кнопка статистики → фигура', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     const radar = await radarCard();
 
+    
+    
     
     
     
@@ -465,10 +467,9 @@ describe('Главная: кнопка статистики и место фиг
     expect(pageGrid?.className).toContain('lg:grid-cols-[minmax(0,1fr)_22rem]');
     expect(pageGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_26rem]');
     
-    expect(column.children).toHaveLength(3);
-    expect(column.children[1]).toBe(cta);
-    expect(column.children[2]).toBe(radar);
-    expect(before(column.children[0]!, cta)).toBe(true);
+    expect(column.children).toHaveLength(2);
+    expect(column.children[0]).toBe(cta);
+    expect(column.children[1]).toBe(radar);
     
     expect(cta.className).toContain('bg-accent-soft');
     expect(cta.className).toContain('border-accent-edge');

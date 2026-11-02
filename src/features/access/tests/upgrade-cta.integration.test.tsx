@@ -6,26 +6,22 @@ import { STR } from '@/ui/strings';
 
 
 describe('Доступ по тирам: путь к подписке', () => {
-  it('LITE видит CTA в верхней полосе и на главной — коротким текстом и заметной кнопкой', async () => {
+  it('LITE видит акцентную кнопку в полосе — и ничего продающего на главной', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
     const bar = screen.getByRole('banner', { name: STR.shell.topBar });
-    expect(within(bar).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
-      'href',
-      ROUTES.billing,
-    );
+    const action = within(bar).getByRole('link', { name: STR.access.upgradeCta });
+    expect(action).toHaveAttribute('href', ROUTES.billing);
+    expect(action).toHaveClass('bg-accent');
 
     
-    const main = screen.getByRole('main');
-    const card = within(main).getByText(STR.access.plansTitle).parentElement;
-    expect(card).toHaveTextContent(STR.access.plansText);
-    const action = within(main).getByRole('link', { name: STR.access.upgradeCta });
-    expect(action).toHaveAttribute('href', ROUTES.billing);
-    
-    expect(action).toHaveClass('bg-accent');
+    expect(
+      within(screen.getByRole('main')).queryByRole('link', { name: STR.access.upgradeCta }),
+    ).toBeNull();
+    expect(screen.getAllByRole('link', { name: STR.access.upgradeCta })).toHaveLength(1);
   });
 
   it('PRO CTA не видит: улучшать нечего', async () => {
@@ -34,9 +30,7 @@ describe('Доступ по тирам: путь к подписке', () => {
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
-    
-    expect(screen.queryByText(STR.access.upgradeCta)).not.toBeInTheDocument();
-    expect(screen.queryByText(STR.access.plansTitle)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: STR.access.upgradeCta })).toBeNull();
   });
 
   it('FREE видит тот же путь, а профиль держит свою дверь к тарифам', async () => {

@@ -40,7 +40,7 @@ function TopBarActions() {
 
   return (
     <div className="ml-auto flex items-center gap-2">
-      <UpgradeCta layout="pill" />
+      <UpgradeCta />
       <TopBarStreak />
       <Link
         href={ROUTES.profile}
