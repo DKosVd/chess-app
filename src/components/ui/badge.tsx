@@ -23,7 +23,10 @@ const badgeVariants = cva(
     defaultVariants: {
       
       
-      variant: 'quiet',
+      
+      
+      
+      variant: 'accent',
       size: 'md',
     },
   },
