@@ -251,7 +251,7 @@
 | Оси по типам задач: порядок контракта, рейтинг есть и без партий, без числа ось не рисуется | unit | `radar-geometry.test.ts` |
 | Подписи осей: место у конца своей спицы с просветом, выравнивание и сдвиг по стороне оси, по одной на каждую ось | unit | `radar-geometry.test.ts` |
 | На главной фигура стоит своей карточкой выше цифр, имена осей видны на канве и остаются в легенде | integration | `pages/home-page.integration.test.tsx` |
-| Стрик — метка (`StreakChip`) рядом с заголовком главной, с фразой для скринридера через `pluralForm` | integration | `pages/home-page.integration.test.tsx` |
+| Стрик — огненная метка (`StreakChip`) в верхней полосе каркаса, с фразой для скринридера через `pluralForm` | integration | `components/app-shell.integration.test.tsx`, `pages/home-page.integration.test.tsx` |
 | Многогранник на главной: форма по рейтингам типов с числами в легенде и подписью о центре, а с двумя строками — слова вместо обрубка (подписи нет) | integration | `pages/home-page.integration.test.tsx` |
 ## Что не входит
 

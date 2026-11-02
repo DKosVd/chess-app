@@ -113,9 +113,12 @@ describe('Авторизация: вход', () => {
     ).toBeInTheDocument();
     expect(sentEmail).toBe(PERSONAS.lite.email);
     expect(screen.getByRole('button', { name: STR.nav.logout })).toBeInTheDocument();
-    expect(
-      await screen.findByRole('link', { name: `${STR.auth.tierAria}: ${PERSONAS.lite.tier}` }),
-    ).toBeInTheDocument();
+    
+    
+    expect(screen.getByRole('link', { name: STR.shell.profile })).toHaveAttribute(
+      'href',
+      ROUTES.profile,
+    );
     
     expect(appStorageKeys()).toEqual([]);
   });

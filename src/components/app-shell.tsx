@@ -74,17 +74,7 @@ export function AppShell({
           
           {showMenu && !narrow ? <TopBar /> : null}
           
-          {showMenu && narrow ? (
-            <div className="sticky top-0 z-40 flex h-[var(--top-bar-h)] items-center border-b border-border bg-bg/80 px-3 backdrop-blur-md">
-              <Link
-                href={ROUTES.home}
-                className="rounded-md text-sm font-semibold text-ink transition-colors hover:text-ink-2"
-              >
-                {STR.appNameShort}
-              </Link>
-            </div>
-          ) : (
-            
+          {showMenu ? null : (
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-6">
               <Link
                 href={ROUTES.home}

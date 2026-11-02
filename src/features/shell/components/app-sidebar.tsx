@@ -10,7 +10,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarSeparator,
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
@@ -21,12 +20,7 @@ import type {
   NavMetrics,
   NavSection,
 } from '@/features/access/constants';
-import { useAccess } from '@/features/access/hooks/use-access';
-import { UpgradeCta } from '@/features/access/components/upgrade-cta';
 import { useAuth } from '@/features/auth/hooks/use-auth';
-import { accountLabel } from '@/features/profile/utils/account-label';
-import { UserAvatar } from '@/features/profile/components/user-avatar';
-import { InstallButton } from '@/features/pwa/components/install-button';
 import { useNarrowChrome } from '@/features/shell/hooks/use-narrow-chrome';
 import { navIconClass } from '@/features/shell/utils/nav-icon-tone';
 import {
@@ -244,68 +238,22 @@ function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChil
 }
 
 
-function SidebarAccount({
-  name,
-  email,
-  tier,
-}: {
-  name: string;
-  
-  email: string;
-  tier: string | null;
-}) {
-  return (
-    <div className="flex items-center gap-1">
-      
-      <Link
-        href={ROUTES.profile}
-        aria-label={STR.shell.profile}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-md px-1.5 py-1.5 transition-colors hover:bg-surface-2"
-      >
-        <UserAvatar name={name} />
-        <span className="flex min-w-0 flex-col group-data-[state=collapsed]/sidebar:hidden">
-          <span className="truncate text-sm font-medium text-ink">{name}</span>
-          {email ? <span className="truncate text-[13px] text-ink-2">{email}</span> : null}
-        </span>
-      </Link>
-      
-      {tier ? (
-        <Link
-          href={ROUTES.billing}
-          aria-label={`${STR.auth.tierAria}: ${tier}`}
-          
-          className="hit-target rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-ink-2 uppercase transition-colors hover:border-border-strong hover:text-ink group-data-[state=collapsed]/sidebar:hidden"
-        >
-          {tier}
-        </Link>
-      ) : null}
-    </div>
-  );
-}
-
-
 function AppSidebarFooterBody() {
   const { status, user, logout } = useAuth();
-  const access = useAccess();
+  
   const { state } = useSidebar();
   const isAuthed = status === 'authed' && user !== null;
   const collapsed = state === 'collapsed';
   
   const narrow = useNarrowChrome();
-  const account = accountLabel(user);
+  
 
   return (
     <>
       
       
-      {isAuthed ? (
-        <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />
-      ) : null}
       
-      {isAuthed && narrow ? <UpgradeCta layout="row" /> : null}
-      
-      <InstallButton collapsed={collapsed} />
-      <SidebarSeparator />
+      <SidebarSettingsLink collapsed={collapsed} />
       <div className={cn('flex gap-2', collapsed ? 'flex-col items-center' : 'items-center')}>
         <ThemeSwitch vertical={collapsed} />
         {isAuthed && narrow ? (
@@ -321,7 +269,6 @@ function AppSidebarFooterBody() {
           </Button>
         ) : null}
       </div>
-      <SidebarSettingsLink collapsed={collapsed} />
     </>
   );
 }
@@ -401,7 +348,6 @@ function AppSidebarBody({
         {section ??
           (items.length > 0 ? <AppSidebarNavBody items={items} metrics={metrics} /> : null)}
       </SidebarContent>
-
       <SidebarFooter>
         <AppSidebarFooterBody />
       </SidebarFooter>

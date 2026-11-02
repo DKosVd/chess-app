@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '@/routes';
@@ -72,14 +72,13 @@ describe('Авторизация: регистрация', () => {
 
     
     expect(await screen.findByText(STR.onboarding.title)).toBeInTheDocument();
-    expect(
-      await screen.findByRole('link', { name: `${STR.auth.tierAria}: FREE` }),
-    ).toBeInTheDocument();
     
-    const account = within(screen.getByRole('complementary')).getByRole('link', {
-      name: STR.shell.profile,
-    });
-    expect(within(account).getByText(NEW_EMAIL)).toBeInTheDocument();
+    
+    await user.click(screen.getByRole('link', { name: STR.shell.profile }));
+    expect(await screen.findByRole('heading', { name: STR.profile.title })).toBeInTheDocument();
+    expect(await screen.findByText(STR.billing.planNames.FREE)).toBeInTheDocument();
+    
+    expect(await screen.findByText(NEW_EMAIL)).toBeInTheDocument();
   });
 
   it('авторизованного регистрация уже не интересует', async () => {

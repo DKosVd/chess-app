@@ -32,6 +32,11 @@
   --color-gold-soft: var(--gold-soft);
   --color-gold-edge: var(--gold-edge);
 
+  --color-flame: var(--flame);
+  --color-flame-text: var(--flame-text);
+  --color-flame-soft: var(--flame-soft);
+  --color-flame-edge: var(--flame-edge);
+
   --color-live: var(--live);
   --color-live-text: var(--live-text);
   --color-live-soft: var(--live-soft);

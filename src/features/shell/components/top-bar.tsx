@@ -15,9 +15,8 @@ export function TopBar() {
   return (
     <header
       aria-label={STR.shell.topBar}
-      className="sticky top-0 z-40 flex h-[var(--top-bar-h)] items-center gap-3 border-b border-border bg-bg/80 px-4 backdrop-blur-md"
+      className="sticky top-0 z-40 flex items-center gap-3 border-b border-border bg-bg/80 px-2 py-2 backdrop-blur-md"
     >
-      <TopBarStreak />
       <TopBarActions />
     </header>
   );
@@ -42,6 +41,7 @@ function TopBarActions() {
   return (
     <div className="ml-auto flex items-center gap-2">
       <UpgradeCta layout="pill" />
+      <TopBarStreak />
       <Link
         href={ROUTES.profile}
         aria-label={STR.shell.profile}

@@ -41,6 +41,12 @@
   --gold-edge: rgba(212, 175, 127, 0.38);
 
   
+  --flame: #f97316; 
+  --flame-text: #fdba74; 
+  --flame-soft: rgba(249, 115, 22, 0.16);
+  --flame-edge: rgba(249, 115, 22, 0.42);
+
+  
   --good: #4ade80;
   --good-text: #86efac;
   --good-soft: rgba(74, 222, 128, 0.14);
@@ -174,6 +180,12 @@
   --gold-text: #7a5a2b;
   --gold-soft: rgba(184, 145, 90, 0.08);
   --gold-edge: rgba(184, 145, 90, 0.32);
+
+  
+  --flame: #ea580c;
+  --flame-text: #b23c0a;
+  --flame-soft: rgba(234, 88, 12, 0.1);
+  --flame-edge: rgba(234, 88, 12, 0.3);
 
   
   --live: #475569;
