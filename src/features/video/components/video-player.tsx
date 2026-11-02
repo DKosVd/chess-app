@@ -34,31 +34,29 @@ function VideoPlayerBody({
 }) {
   const [failed, setFailed] = useState(false);
   
-  const [url, setUrl] = useState(source.url);
-  
   const [ready, setReady] = useState(false);
 
   
   const handleError = useCallback(() => {
-    const fallback = source.fallbackUrl;
-    if (fallback && url !== fallback) {
-      setReady(false);
-      setUrl(fallback);
-      return;
-    }
     if (!ask()) setFailed(true);
-  }, [ask, source.fallbackUrl, url]);
+  }, [ask]);
 
   
   const retry = useCallback(() => {
     setFailed(false);
     setReady(false);
-    setUrl(source.url);
     ask();
-  }, [ask, source.url]);
+  }, [ask]);
 
   if (failed) return <VideoPlayerFallback onRetry={retry} />;
 
+  
+  
+  
+  
+  
+  
+  
   
   
   
@@ -79,6 +77,9 @@ function VideoPlayerBody({
             
             allow="autoplay; fullscreen; picture-in-picture"
             referrerPolicy="strict-origin-when-cross-origin"
+            
+            
+            {...{ credentialless: '' }}
           />
         </div>
       </div>
@@ -98,7 +99,7 @@ function VideoPlayerBody({
         
         aria-label={title}
         className="relative h-full w-full"
-        src={url}
+        src={source.url}
         controls
         playsInline
         preload="metadata"

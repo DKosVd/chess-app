@@ -8,9 +8,8 @@ import type { VideoSource } from '@/features/video/utils/video-source';
 
 const SOURCE: VideoSource = {
   id: 'media-1',
-  url: '/api/v1/media/media-1/file',
+  url: 'https://s3.example/clip.mp4?sig=1',
   frame: 'video',
-  fallbackUrl: 'https://s3.example/clip.mp4?sig=1',
   expiresAtEpochSeconds: null,
 };
 

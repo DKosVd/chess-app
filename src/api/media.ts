@@ -1,4 +1,4 @@
-import { API_BASE, request } from '@/lib/api';
+import { request } from '@/lib/api';
 
 
 export interface MediaRef {
@@ -21,8 +21,3 @@ export const mediaApi = {
     return request<MediaRef>(`/media/${encodeURIComponent(id)}`);
   },
 };
-
-
-export function mediaFileUrl(id: string): string {
-  return `${API_BASE}/media/${encodeURIComponent(id)}/file`;
-}

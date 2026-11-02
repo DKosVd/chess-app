@@ -45,7 +45,7 @@ describe('видео: какой кадр', () => {
   it('объект важнее старой строки, а негодный адрес объекта строку не закрывает', () => {
     expect(
       videoSourceOf({ video: media({ provider: 's3' }), videoId: '/demo/other.mp4' })?.url,
-    ).toBe('/api/v1/media/media-1/file');
+    ).toBe('/demo/clip.mp4');
     
     expect(
       videoSourceOf({
@@ -55,19 +55,16 @@ describe('видео: какой кадр', () => {
     ).toBe('/demo/other.mp4');
   });
 
-  it('файл играем потоком со своего origin, а хранилище — запасной адрес', () => {
+  it('файл играем прямой ссылкой хранилища — без ретрансляции через наш бэкенд', () => {
     
     const source = videoSourceOf({
       video: media({ provider: 's3', url: 'https://s3.example/videos/clip.mp4?sig=1' }),
     });
 
     
-    
     expect(source).toMatchObject({
       frame: 'video',
-      url: '/api/v1/media/media-1/file',
-      fallbackUrl: 'https://s3.example/videos/clip.mp4?sig=1',
-      expiresAtEpochSeconds: null,
+      url: 'https://s3.example/videos/clip.mp4?sig=1',
     });
   });
 
@@ -78,16 +75,6 @@ describe('видео: какой кадр', () => {
 
   it('пусто и мусор — источника нет', () => {
     expect(videoSourceOf({})).toBeNull();
-    
-    expect(videoSourceOf({ video: media({ id: '', url: '//evil.example.com/a.mp4' }) })).toBeNull();
-  });
-
-  it('негодный адрес объекта с id играем потоком со своего origin — это безопасно', () => {
-    
-    
-    const source = videoSourceOf({ video: media({ url: '//evil.example.com/a.mp4' }) });
-
-    
-    expect(source).toMatchObject({ frame: 'video', url: '/api/v1/media/media-1/file' });
+    expect(videoSourceOf({ video: media({ url: '//evil.example.com/a.mp4' }) })).toBeNull();
   });
 });

@@ -1,5 +1,4 @@
 import type { MediaRef } from '@/api/media';
-import { mediaFileUrl } from '@/api/media';
 import { playableMediaUrl } from '@/lib/media-url';
 
 
@@ -16,8 +15,6 @@ export interface VideoSource {
   id: string | null;
   url: string;
   frame: VideoFrame;
-  
-  fallbackUrl?: string | null;
   
   expiresAtEpochSeconds: number | null;
 }
@@ -64,18 +61,6 @@ function mediaSource(media: MediaRef): VideoSource | null {
   
   const frame: VideoFrame =
     media.provider === CLOUD_VIDEO_PROVIDER && !isDirectMediaUrl(raw) ? 'iframe' : 'video';
-
-  if (frame === 'video' && id) {
-    
-    return {
-      id,
-      url: mediaFileUrl(id),
-      frame,
-      fallbackUrl: page,
-      
-      expiresAtEpochSeconds: null,
-    };
-  }
 
   if (!page) return null;
   return {

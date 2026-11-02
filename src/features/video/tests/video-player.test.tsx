@@ -9,9 +9,8 @@ import type { VideoSource } from '@/features/video/utils/video-source';
 
 const SOURCE: VideoSource = {
   id: 'media-1',
-  url: '/api/v1/media/media-1/file',
+  url: 'https://s3.example/clip.mp4?sig=1',
   frame: 'video',
-  fallbackUrl: 'https://s3.example/clip.mp4?sig=1',
   expiresAtEpochSeconds: null,
 };
 
@@ -20,31 +19,28 @@ function videoFrame() {
   return screen.getByLabelText('Видео разбора');
 }
 
-describe('Плеер: файл играет у нас, без ссылки наружу', () => {
-  it('открывается на потоке своего origin, а при отказе берёт запасной адрес', () => {
+describe('Плеер: файл играет в нашей рамке, без ссылок наружу', () => {
+  it('играет прямую ссылку хранилища как есть', () => {
     
     render(<VideoPlayer source={SOURCE} title="Видео разбора" />);
 
     
     expect(videoFrame()).toHaveAttribute('src', SOURCE.url);
-
-    
-    fireEvent.error(videoFrame());
-
-    
-    expect(videoFrame()).toHaveAttribute('src', SOURCE.fallbackUrl);
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
   });
 
-  it('оба адреса не сыграли — ошибка и «Повторить», внешних ссылок нет', async () => {
+  it('отказ — просит свежую ссылку, а когда просить нечего, показывает «Повторить»', async () => {
     
     const onRefresh = vi.fn();
     render(<VideoPlayer source={SOURCE} title="Видео разбора" onRefresh={onRefresh} />);
 
     
     fireEvent.error(videoFrame());
-    fireEvent.error(videoFrame());
     expect(onRefresh).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(videoFrame()).toHaveAttribute('src', SOURCE.url);
+
+    
     fireEvent.error(videoFrame());
 
     
@@ -74,7 +70,11 @@ describe('Плеер: страница хостинга', () => {
     render(<VideoPlayer source={hosted} title="Видео разбора" />);
 
     
-    expect(screen.getByTitle('Видео разбора')).toHaveAttribute('src', hosted.url);
+    const frame = screen.getByTitle('Видео разбора');
+    expect(frame).toHaveAttribute('src', hosted.url);
+    
+    
+    expect(frame).toHaveAttribute('credentialless');
     expect(screen.queryAllByRole('link')).toHaveLength(0);
   });
 });

@@ -2,10 +2,10 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { mediaFileUrl } from '@/api/media';
 import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
-import { demoVideo } from '@/mocks/data/videos';
+import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
+import { playableMediaUrl } from '@/lib/media-url';
 
 import { completeSession, createSession } from '@/mocks/state/sessions';
 import { recordPlanAttempt } from '@/mocks/state/plan';
@@ -21,7 +21,7 @@ import { expectNoMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 
 
-const VIDEO_SRC = mediaFileUrl(demoVideo().id);
+const VIDEO_SRC = playableMediaUrl(DEMO_VIDEO_URL) ?? DEMO_VIDEO_URL;
 
 
 
