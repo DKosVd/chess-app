@@ -12,6 +12,7 @@ import {
   COURSE_DESCRIPTION_BOX,
   courseChapterHref,
   courseHref,
+  courseLineHref,
 } from '@/features/catalog/constants';
 
 
@@ -30,6 +31,12 @@ if (!courseWithoutVideo) throw new Error('В сидах все курсы с в�
 const chapterLink = (title: string) =>
   screen.getByRole('link', { name: `${STR.course.openChapter}: ${title}` });
 
+
+function menu(): ReturnType<typeof within> {
+  const node = document.querySelector('[data-course-nav]');
+  if (!node) throw new Error('Дерево курса в меню не найдено');
+  return within(node as HTMLElement);
+}
 describe('Страница курса: главы карточками', () => {
   it('мета курса — шестью строками, цвет — фигурой короля', async () => {
     
@@ -465,11 +472,39 @@ describe('Страница курса: главы карточками', () => {
     
     
     
-    expect(screen.queryByRole('complementary')).toBeNull();
-    expect(screen.queryByRole('button', { name: STR.shell.toggle })).toBeNull();
-    expect(
-      within(page).getByRole('link', { name: new RegExp(STR.course.backToCourse) }),
-    ).toHaveAttribute('href', courseHref(multiChapterCourse.id));
+    
+    
+    expect(screen.getByRole('button', { name: STR.shell.toggle })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(screen.queryByRole('banner', { name: STR.shell.topBar })).toBeNull();
+
+    
+    
+    
+    expect(menu().getByRole('link', { name: STR.course.backToChapters })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(menu().getByRole('link', { name: new RegExp(line.title) })).toHaveAttribute(
+        'href',
+        courseLineHref(multiChapterCourse.id, secondChapter.id, line.id),
+      ),
+    );
+  });
+
+  it('в дереве курса освоенная линия отмечена галочкой, а не числом проходов', async () => {
+    
+    const learned = firstChapter.variations[0];
+    if (!learned) throw new Error('У первой главы нет линий');
+
+    
+    await renderApp(courseChapterHref(multiChapterCourse.id, firstChapter.id));
+
+    
+    
+    const link = await waitFor(() => menu().getByRole('link', { name: new RegExp(learned.title) }));
+    expect(within(link).getByText(STR.catalog.card.learned)).toBeInTheDocument();
+    expect(link.querySelector('.figure')).toBeNull();
   });
 
   it('интро курса стоит строкой: плеер не грузится, пока строку не раскрыли', async () => {

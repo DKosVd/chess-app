@@ -58,6 +58,8 @@ export function AppShell({
   
   const showShell = showMenu && !immersive;
   
+  const showTopBar = showMenu && chrome === 'default' && !narrow;
+  
   
   const navMetrics = useNavMetrics(showShell && showNav && !sidebarSection ? user?.id : undefined);
 
@@ -76,7 +78,7 @@ export function AppShell({
           
           <OfflineNotice />
           
-          {showShell && !narrow ? <TopBar /> : null}
+          {showTopBar ? <TopBar /> : null}
           
           {showMenu ? null : (
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-6">

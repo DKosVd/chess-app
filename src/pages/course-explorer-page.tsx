@@ -1,10 +1,9 @@
-import { useLocation, useRoute } from 'wouter';
+import { useRoute } from 'wouter';
 import { LoadingArea } from '@/components/ui/loader';
 import { EnginePanel } from '@/features/analysis/components/engine-panel';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { orientationForSide } from '@/features/board/utils/chess-utils';
-import { TaskBack } from '@/features/task-actions/components/task-back';
 import {
   CourseLoadError,
   CourseNotFound,
@@ -40,19 +39,9 @@ function CourseExplorerBoard({
   courseTitle: string | null;
 }) {
   const view = useCourseExplorer(courseId);
-  const [, navigate] = useLocation();
 
   return (
     <BoardLayout
-      
-      back={
-        <TaskBack
-          exit={{
-            label: STR.course.backToCourse,
-            onExit: () => navigate(ROUTES.course.replace(':id', courseId)),
-          }}
-        />
-      }
       header={<CourseExplorerHeader courseTitle={courseTitle} />}
       turn={view.turn}
       

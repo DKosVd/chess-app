@@ -412,7 +412,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'catalog',
     
     
-    chrome: 'board',
+    chrome: 'board-nav',
     
     sidebarNav: 'course',
     title: STR.courseReview.title,
@@ -423,7 +423,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'catalog',
     
-    chrome: 'board',
+    chrome: 'board-nav',
     
     sidebarNav: 'course',
     title: STR.catalog.explorer.title,
@@ -434,7 +434,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'catalog',
     
-    chrome: 'board',
+    chrome: 'board-nav',
     
     sidebarNav: 'course',
     title: STR.catalog.tabTitles.course,
