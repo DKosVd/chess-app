@@ -4,6 +4,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { BOARD_PIECE_SET_NUMBER, type PieceSetId } from '@/api/profile';
 import {
+  SKETCH_PIECE_LIFT,
   SKETCH_PIECE_SCALE,
   SVG_PIECES,
   SVG_SET_IDS,
@@ -139,7 +140,7 @@ describe('Наборы фигур: отрисовка', () => {
 
     
     expect(cross).not.toBeNull();
-    expect(cross?.getAttribute('stroke')).toBe('#D4D4D4');
+    expect(cross?.getAttribute('stroke')).toBe('#FFFFFF');
     expect(cross?.getAttribute('stroke')).not.toBe('#252222');
     view.unmount();
   });
@@ -155,7 +156,7 @@ describe('Наборы фигур: отрисовка', () => {
       view.unmount();
       return transform ?? '';
     };
-    const expected = `translate(500 1000) scale(${SKETCH_PIECE_SCALE}) translate(-500 -1000)`;
+    const expected = `translate(500 ${1000 - SKETCH_PIECE_LIFT}) scale(${SKETCH_PIECE_SCALE}) translate(-500 -1000)`;
 
     
     
