@@ -478,7 +478,6 @@ describe('Страница курса: главы карточками', () => {
       'aria-expanded',
       'true',
     );
-    expect(screen.queryByRole('banner', { name: STR.shell.topBar })).toBeNull();
 
     
     

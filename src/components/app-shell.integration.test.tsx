@@ -23,11 +23,6 @@ function menu(): HTMLElement {
   return screen.getByRole('complementary');
 }
 
-
-function topBar(): HTMLElement {
-  return screen.getByRole('banner', { name: STR.shell.topBar });
-}
-
 describe('Каркас: меню вместо шапки', () => {
   it('держит разделы, активный пункт и переход в профиль', async () => {
     
@@ -46,7 +41,7 @@ describe('Каркас: меню вместо шапки', () => {
 
     
     
-    const account = within(topBar()).getByRole('link', { name: STR.shell.profile });
+    const account = within(menu()).getByRole('link', { name: STR.shell.profile });
     expect(account).toHaveAttribute('href', ROUTES.profile);
   });
 
@@ -113,7 +108,6 @@ describe('Каркас: раскрытость меню', () => {
 
     
     expect(screen.queryByRole('complementary')).toBeNull();
-    expect(screen.queryByRole('banner', { name: STR.shell.topBar })).toBeNull();
     expect(screen.queryByRole('button', { name: STR.shell.toggle })).toBeNull();
 
     
@@ -207,8 +201,8 @@ describe('Каркас: раскрытость меню', () => {
 
 
 
-describe('Каркас: верхняя полоса', () => {
-  it('держит серию дней, тариф, профиль и выход — по разным краям', async () => {
+describe('Каркас: подвал меню', () => {
+  it('держит серию дней, тариф, профиль и выход', async () => {
     
     const streak = getProgressSnapshot(PERSONAS.lite.userId).streak;
     expect(streak).toBeGreaterThan(0);
@@ -218,35 +212,25 @@ describe('Каркас: верхняя полоса', () => {
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
-    const bar = topBar();
+    const panel = menu();
     const phrase = await screen.findByText(pluralForm(streak, STR.home.streakForms));
-    expect(bar).toContainElement(phrase);
+    expect(panel).toContainElement(phrase);
     expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
 
     
-    expect(within(bar).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
-      'href',
-      ROUTES.billing,
-    );
-    expect(within(bar).getByRole('link', { name: STR.shell.profile })).toHaveAttribute(
+    expect(within(panel).getByRole('link', { name: STR.shell.profile })).toHaveAttribute(
       'href',
       ROUTES.profile,
     );
-    expect(within(bar).getByRole('button', { name: STR.nav.logout })).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
+      'href',
+      ROUTES.billing,
+    );
+    expect(within(panel).getByRole('button', { name: STR.nav.logout })).toBeInTheDocument();
 
     
-    expect(within(bar).getAllByRole('button', { name: STR.nav.logout })).toHaveLength(1);
-    expect(within(menu()).queryByRole('button', { name: STR.nav.logout })).toBeNull();
     expect(screen.getAllByRole('button', { name: STR.nav.logout })).toHaveLength(1);
-  });
-
-  it('у гостя полосы нет: вход — самодостаточный экран', async () => {
-    
-    await renderApp(ROUTES.login, { as: null });
-    await screen.findByText(STR.auth.loginTitle);
-
-    
-    expect(screen.queryByRole('banner', { name: STR.shell.topBar })).toBeNull();
+    expect(screen.getAllByRole('link', { name: STR.shell.profile })).toHaveLength(1);
   });
 });
 

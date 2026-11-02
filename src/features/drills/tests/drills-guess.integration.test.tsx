@@ -139,7 +139,6 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     
     expect(screen.queryByRole('complementary')).toBeNull();
-    expect(screen.queryByRole('banner', { name: STR.shell.topBar })).toBeNull();
     expect(screen.queryByRole('button', { name: STR.shell.menu })).toBeNull();
 
     

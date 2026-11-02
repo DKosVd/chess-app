@@ -46,7 +46,6 @@ describe('Каркас: падение страницы', () => {
     
     
     expect(screen.queryByRole('complementary')).toBeNull();
-    expect(screen.queryByRole('banner', { name: STR.shell.topBar })).toBeNull();
     expect(screen.getByRole('link', { name: STR.common.backHome })).toHaveAttribute(
       'href',
       ROUTES.home,

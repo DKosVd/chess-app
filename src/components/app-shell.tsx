@@ -9,10 +9,8 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import { useNavMetrics } from '@/features/access/hooks/use-nav-metrics';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { AppSidebar } from '@/features/shell/components/app-sidebar';
-import { TopBar } from '@/features/shell/components/top-bar';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import { MobileTabBar } from '@/features/shell/components/mobile-tab-bar';
-import { useNarrowChrome } from '@/features/shell/hooks/use-narrow-chrome';
 import { useSidebarOpen } from '@/features/shell/hooks/use-sidebar-open';
 import { useDocumentTitle } from '@/features/shell/hooks/use-document-title';
 import { OfflineNotice } from '@/features/pwa/components/offline-notice';
@@ -41,9 +39,6 @@ export function AppShell({
 
   
   const { open, setOpen } = useSidebarOpen();
-  
-  const narrow = useNarrowChrome();
-
   const isAuthed = status === 'authed' && user !== null;
   
   const showMenu = status !== 'guest';
@@ -57,8 +52,6 @@ export function AppShell({
   const immersive = chrome === 'board';
   
   const showShell = showMenu && !immersive;
-  
-  const showTopBar = showMenu && chrome === 'default' && !narrow;
   
   
   const navMetrics = useNavMetrics(showShell && showNav && !sidebarSection ? user?.id : undefined);
@@ -78,7 +71,6 @@ export function AppShell({
           
           <OfflineNotice />
           
-          {showTopBar ? <TopBar /> : null}
           
           {showMenu ? null : (
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-6">

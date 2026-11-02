@@ -501,7 +501,7 @@ describe('Главная: кнопка статистики и место фиг
     });
     const phrase = await screen.findByText(pluralForm(streak, STR.home.streakForms));
     expect(title.parentElement).not.toContainElement(phrase);
-    expect(screen.getByRole('banner', { name: STR.shell.topBar })).toContainElement(phrase);
+    expect(screen.getByRole('complementary')).toContainElement(phrase);
     
     expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
   });

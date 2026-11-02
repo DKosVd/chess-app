@@ -124,7 +124,7 @@ describe('Доступ по тирам: навигация', () => {
     
     
     await user.click(
-      within(screen.getByRole('banner', { name: STR.shell.topBar })).getByRole('link', {
+      within(screen.getByRole('complementary')).getByRole('link', {
         name: STR.shell.profile,
       }),
     );
