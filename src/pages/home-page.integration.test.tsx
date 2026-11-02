@@ -329,7 +329,9 @@ describe('Главная: план дня', () => {
     const panel = container.querySelector<HTMLElement>('[class*="bg-accent-deep"]');
     expect(panel).not.toBeNull();
     expect(panel?.className).toContain('text-accent-ink');
-    expect(container.querySelector('.text-good-text')).toBeNull();
+    
+    
+    expect(panel?.querySelector('.text-good-text')).toBeNull();
   });
 
   it('пока день грузится, панель уже залита: ожидание живёт на чернилах области', async () => {

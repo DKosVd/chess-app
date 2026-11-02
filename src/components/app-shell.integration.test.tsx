@@ -239,3 +239,20 @@ describe('Каркас: надпись «Инструменты» в меню', 
     expect(analysis.closest('ul')?.parentElement?.closest('ul')).toBeNull();
   });
 });
+
+
+describe('Каркас: цветные знаки пунктов', () => {
+  it('у пунктов разные роли палитры, а не один серый', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
+
+    
+    const analysis = within(menu()).getByRole('link', { name: new RegExp(STR.nav.analysis) });
+    expect(analysis.querySelector('[class*="bg-accent-soft"]')).not.toBeNull();
+
+    
+    expect(menu().querySelector('[class*="bg-good-soft"]')).not.toBeNull();
+    expect(menu().querySelector('[class*="bg-gold-soft"]')).not.toBeNull();
+  });
+});

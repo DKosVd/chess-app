@@ -1,4 +1,4 @@
-import { CaretDown, SignOut } from '@phosphor-icons/react';
+import { CaretDown, SignOut, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
@@ -14,13 +14,20 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import type { NavChild, NavItem, NavMetrics, NavSection } from '@/features/access/constants';
+import type {
+  AppNavId,
+  NavChild,
+  NavItem,
+  NavMetrics,
+  NavSection,
+} from '@/features/access/constants';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { UpgradeCta } from '@/features/access/components/upgrade-cta';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { accountLabel } from '@/features/profile/utils/account-label';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { InstallButton } from '@/features/pwa/components/install-button';
+import { navIconClass } from '@/features/shell/utils/nav-icon-tone';
 import {
   isGroupOpen,
   nextOpenGroup,
@@ -65,6 +72,20 @@ function SidebarSectionLabel({ section }: { section: NavSection }) {
   );
 }
 
+
+function SidebarNavIcon({ icon: Icon, id }: { icon: PhosphorIcon; id: AppNavId }) {
+  return (
+    <span
+      className={cn(
+        'grid size-7 shrink-0 place-items-center rounded-md transition-colors',
+        navIconClass(id),
+      )}
+    >
+      <Icon aria-hidden="true" className="size-4" />
+    </span>
+  );
+}
+
 function AppSidebarNavBody({
   items,
   metrics,
@@ -103,7 +124,7 @@ function AppSidebarNavBody({
 
         const content = (
           <>
-            <Icon aria-hidden="true" className="size-4 shrink-0" />
+            <SidebarNavIcon icon={Icon} id={item.id} />
             {collapsed ? (
               metric ? (
                 <span
