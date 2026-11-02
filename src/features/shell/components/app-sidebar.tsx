@@ -25,8 +25,6 @@ import { UpgradeCta } from '@/features/access/components/upgrade-cta';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { accountLabel } from '@/features/profile/utils/account-label';
-import { useProgress } from '@/features/progress/hooks/use-progress';
-import { StreakChip } from '@/features/stats/components/streak-chip';
 import { navIconClass } from '@/features/shell/utils/nav-icon-tone';
 import {
   isGroupOpen,
@@ -254,13 +252,13 @@ function AppSidebarFooterBody() {
   return (
     <>
       
-      {isAuthed && !collapsed ? <SidebarStreak /> : null}
+      {isAuthed ? <UpgradeCta /> : null}
+      
+      <SidebarSeparator />
       
       {isAuthed ? (
         <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />
       ) : null}
-      
-      {isAuthed ? <UpgradeCta /> : null}
       
       <SidebarSettingsLink collapsed={collapsed} />
       <div className={cn('flex gap-2', collapsed ? 'flex-col items-center' : 'items-center')}>
@@ -283,16 +281,8 @@ function AppSidebarFooterBody() {
 }
 
 
-function SidebarStreak() {
-  const { user } = useAuth();
-  const { data } = useProgress(user?.id);
-
-  if (!data) return null;
-  return (
-    <div className="px-1.5 py-1">
-      <StreakChip days={data.streak} />
-    </div>
-  );
+function SidebarSeparator() {
+  return <hr className="my-1 w-full border-0 border-t border-border" />;
 }
 
 

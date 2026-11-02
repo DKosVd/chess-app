@@ -4,10 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { SIDEBAR_STORAGE_KEY } from '@/features/shell/constants';
 import { SIDEBAR_CLOSED_VALUE } from '@/features/shell/utils/sidebar-mode';
 import { THEME_ATTR } from '@/features/theme/utils/theme-mode';
-import { pluralForm } from '@/lib/plural';
-import { getProgressSnapshot } from '@/mocks/state/progress';
 import { ROUTES } from '@/routes';
-import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
 
@@ -202,31 +199,32 @@ describe('Каркас: раскрытость меню', () => {
 
 
 describe('Каркас: подвал меню', () => {
-  it('держит серию дней, тариф, профиль и выход', async () => {
-    
-    const streak = getProgressSnapshot(PERSONAS.lite.userId).streak;
-    expect(streak).toBeGreaterThan(0);
-
+  it('«Улучшить» — над разделителем, ниже только про себя', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
-    
     const panel = menu();
-    const phrase = await screen.findByText(pluralForm(streak, STR.home.streakForms));
-    expect(panel).toContainElement(phrase);
-    expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
+    const upgrade = within(panel).getByRole('link', { name: STR.access.upgradeCta });
+    const separator = within(panel).getByRole('separator');
+    const account = within(panel).getByRole('link', { name: STR.shell.profile });
+    const settings = within(panel).getByRole('link', { name: STR.nav.settings });
+    const logout = within(panel).getByRole('button', { name: STR.nav.logout });
 
     
-    expect(within(panel).getByRole('link', { name: STR.shell.profile })).toHaveAttribute(
-      'href',
-      ROUTES.profile,
-    );
-    expect(within(panel).getByRole('link', { name: STR.access.upgradeCta })).toHaveAttribute(
-      'href',
-      ROUTES.billing,
-    );
-    expect(within(panel).getByRole('button', { name: STR.nav.logout })).toBeInTheDocument();
+    expect(upgrade).toHaveAttribute('href', ROUTES.billing);
+    expect(upgrade).toHaveClass('bg-accent');
+    expect(
+      upgrade.compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    
+    for (const below of [account, settings, logout]) {
+      expect(
+        separator.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    expect(within(panel).getByRole('group', { name: STR.theme.label })).toBeInTheDocument();
 
     
     expect(screen.getAllByRole('button', { name: STR.nav.logout })).toHaveLength(1);
