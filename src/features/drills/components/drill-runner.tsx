@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api';
 import type { DrillFilter, DrillKind, DrillMode } from '@/api/drills';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import type { TaskExit } from '@/features/task-actions/constants';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import {
   GUESS_DRILL_KIND,
@@ -94,13 +95,11 @@ function DrillRunnerBody({
 
   
   const exit = useMemo<TaskExit>(
-    () => ({
-      
-      
-      label: hub.label,
-      onExit: () => navigate(hub.href),
-    }),
-    [hub.href, hub.label, navigate],
+    () =>
+      kind === GUESS_DRILL_KIND
+        ? { label: STR.drills.back, onExit: () => navigate(ROUTES.trainingRoom) }
+        : { label: hub.label, onExit: () => navigate(hub.href) },
+    [hub.href, hub.label, kind, navigate],
   );
 
   if (query.isPending) return <AreaLoader />;

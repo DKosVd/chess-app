@@ -16,6 +16,7 @@ import {
   Shapes,
 } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
+import { useLocation } from 'wouter';
 import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/profile';
 import { PageHeader } from '@/components/ui/page-header';
 import { Segmented } from '@/components/ui/segmented';
@@ -23,6 +24,8 @@ import { BoardLayout } from '@/features/board/components/board-layout';
 import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
+import { TaskBack } from '@/features/task-actions/components/task-back';
+import { ROUTES } from '@/routes';
 import { useBoardInput } from '@/features/board/hooks/use-board-input';
 import { useBoardExtras } from '@/features/board/hooks/board-extras-store';
 import { MOVE_NOTATIONS, type MoveNotation } from '@/features/board/utils/move-notation';
@@ -159,6 +162,7 @@ function SettingsSaveStatus({ state }: { state: ProfileSaveState }) {
 }
 
 function SettingsBody() {
+  const [, navigate] = useLocation();
   const { prefs, setPrefs, saveState } = useBoardPrefs();
   const sound = useBoardSoundSetting();
   const extras = useBoardExtras();
@@ -358,6 +362,8 @@ function SettingsBody() {
 
   return (
     <BoardLayout
+      
+      back={<TaskBack exit={{ label: STR.common.backHome, onExit: () => navigate(ROUTES.home) }} />}
       header={<SettingsHeader />}
       turn={null}
       flip={flip}

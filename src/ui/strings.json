@@ -1461,6 +1461,7 @@
   },
   "gameReview": {
     "title": "Оценка игры",
+    "backToList": "К оценке игры",
     "lead": "Вставь партию — движок оценит ходы и объяснит ошибки.",
     "pgnLabel": "PGN партии",
     "pgnPlaceholder": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 …",

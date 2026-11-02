@@ -1,3 +1,4 @@
+import { useLocation } from 'wouter';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { HistoryPanel } from '@/features/board/components/history-panel';
@@ -12,6 +13,8 @@ import { SavedAnalysisNote } from '@/features/game-review/components/saved-analy
 import { ReviewRunBlock } from '@/features/game-review/components/review-run-block';
 import { SaveNote } from '@/features/game-review/components/save-note';
 import { useGameAnalysisSave } from '@/features/game-review/hooks/use-game-analysis-save';
+import { TaskBack } from '@/features/task-actions/components/task-back';
+import { ROUTES } from '@/routes';
 import {
   useSavedAnalysis,
   type SavedAnalysis,
@@ -64,11 +67,18 @@ function GameReviewSession({
   );
   const save = useGameAnalysisSave(game, screen.run);
   const { view, run } = screen;
+  const [, navigate] = useLocation();
   const open = imp.game !== null;
 
   return (
     <>
       <BoardLayout
+        
+        back={
+          <TaskBack
+            exit={{ label: STR.gameReview.backToList, onExit: () => navigate(ROUTES.gameReview) }}
+          />
+        }
         
         header={<h1 className="sr-only">{STR.gameReview.title}</h1>}
         

@@ -104,32 +104,21 @@ describe('Каркас: меню вместо шапки', () => {
 });
 
 describe('Каркас: раскрытость меню', () => {
-  it('на игровой странице меню раскрыто: место доски даёт ширина меню, а не полоса', async () => {
+  it('на поверхности с доской каркаса нет: ни меню, ни полосы, но есть возврат', async () => {
+    
     
     
     await renderApp(ROUTES.analysis, { as: 'lite' });
     await screen.findByRole('heading', { name: STR.analysisBoard.title });
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
-    expect(menu()).toHaveClass('w-[12.5rem]');
-    expect(within(menu()).getByRole('link', { name: STR.nav.home })).toBeInTheDocument();
-  });
-
-  it('раскрытость на доске — та же настройка устройства: выбор уходит в хранилище', async () => {
-    
-    const user = userEvent.setup();
-    await renderApp(ROUTES.analysis, { as: 'lite' });
-    await screen.findByRole('heading', { name: STR.analysisBoard.title });
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
-
-    
-    await user.click(menuTrigger());
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(screen.queryByRole('banner', { name: STR.shell.topBar })).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.shell.toggle })).toBeNull();
 
     
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
-    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_CLOSED_VALUE);
+    expect(screen.getByRole('button', { name: STR.common.backHome })).toBeInTheDocument();
   });
 
   it('раскрытость не меняется от перехода между поверхностями', async () => {
@@ -141,8 +130,9 @@ describe('Каркас: раскрытость меню', () => {
     expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
 
     
-    await user.click(within(menu()).getByRole('link', { name: STR.nav.analysis }));
-    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+    
+    await user.click(within(menu()).getByRole('link', { name: STR.nav.stats }));
+    await screen.findByRole('heading', { name: STR.stats.title });
 
     
     expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
@@ -191,8 +181,8 @@ describe('Каркас: раскрытость меню', () => {
   it('в свёрнутой полосе цель пункта — 44px, а не иконка', async () => {
     
     const user = userEvent.setup();
-    await renderApp(ROUTES.analysis, { as: 'lite' });
-    await screen.findByRole('heading', { name: STR.analysisBoard.title });
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
     await user.click(menuTrigger());
 
     

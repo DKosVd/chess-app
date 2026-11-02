@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import type { DrillColor, DrillFilter } from '@/api/drills';
 import type { TaskExit } from '@/features/task-actions/constants';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { drillHub } from '@/features/drills/constants';
 import { useDrillRound } from '@/features/drills/hooks/use-drill-round';
@@ -31,9 +32,10 @@ export function CustomGuessRun({
   
   const custom = useMemo(() => customDrillItem(pgn, side), [pgn, side]);
 
+  
   const exit: TaskExit = useMemo(
-    () => ({ label: hub.label, onExit: () => navigate(hub.href) }),
-    [hub.href, hub.label, navigate],
+    () => ({ label: STR.drills.back, onExit: () => navigate(ROUTES.trainingRoom) }),
+    [navigate],
   );
 
   if (!custom.ok) {

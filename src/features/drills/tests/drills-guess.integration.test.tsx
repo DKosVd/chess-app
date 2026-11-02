@@ -555,7 +555,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     
     expect(screen.queryByRole('button', { name: STR.drills.setupTitle })).toBeNull();
-    expect(screen.getByRole('button', { name: STR.drills.backToMasterMoves })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.drills.back })).toBeInTheDocument();
   });
 
   it('после доигранной партии кнопка ведёт к следующей, а не запирает в итоге', async () => {
@@ -580,17 +580,20 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(screen.queryByText(STR.drills.guessFinished)).not.toBeInTheDocument();
   });
 
-  it('выход из прогона ведёт в свой раздел, а не в витрину без этого вида', async () => {
+  it('выход из прогона выпускает из игры, а не открывает слой настройки снова', async () => {
     
     await renderApp(`${ROUTES.trainMasterMoves}?${DRILL_MODE_QUERY_PARAM}=single`);
     await guessReady();
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.drills.backToMasterMoves }));
+    fireEvent.click(screen.getByRole('button', { name: STR.drills.back }));
 
     
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    expect(window.location.pathname).toBe(ROUTES.trainMasterMoves);
+    
+    
+    expect(await screen.findByRole('complementary')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(window.location.pathname).not.toBe(ROUTES.trainMasterMoves);
   });
 
   it('выход из обычного прогона по-прежнему ведёт в витрину «Практики»', async () => {

@@ -118,13 +118,6 @@ function boardSignature(): string {
 }
 
 
-function menu(): ReturnType<typeof within> {
-  const node = document.querySelector('[data-course-nav]');
-  if (!node) throw new Error('Дерево курса в меню не найдено');
-  return within(node as HTMLElement);
-}
-
-
 function mockRequiredAttempts(count: number) {
   server.use(
     http.get(`/api/v1/catalog/courses/${FIXTURE.page.id}/settings`, () =>
@@ -584,21 +577,22 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     await waitFor(() => expect(screen.getByText('1 / 1')).toBeInTheDocument());
   });
 
-  it('выход из линии ведёт к линиям главы и стоит в меню и до, и после прохода', async () => {
+  it('выход из линии ведёт к линиям главы и стоит в панели и до, и после прохода', async () => {
+    
     
     await startSolving();
-    expect(menu().getByRole('link', { name: STR.course.backToLines })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.course.backToLines })).toBeInTheDocument();
 
     
     playUci(FIXTURE.keyMove.uci);
     await screen.findByText(STR.trainer.doneTitle);
 
     
-    expect(menu().getByRole('link', { name: STR.course.backToLines })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.course.backToLines })).toBeInTheDocument();
 
     
     
-    fireEvent.click(menu().getByRole('link', { name: STR.course.backToLines }));
+    fireEvent.click(screen.getByRole('button', { name: STR.course.backToLines }));
 
     
     await waitFor(() =>

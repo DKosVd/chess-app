@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useLocation } from 'wouter';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { EnginePanel } from '@/features/analysis/components/engine-panel';
@@ -11,6 +12,8 @@ import { useAnalysisScreen } from '@/features/analysis/hooks/use-analysis-screen
 import { useMoveComment } from '@/features/analysis/hooks/use-move-comment';
 import { useMoveEval } from '@/features/analysis/hooks/use-move-eval';
 import { GameReviewLink } from '@/features/game-review/components/open-in-game-review';
+import { TaskBack } from '@/features/task-actions/components/task-back';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
@@ -18,6 +21,7 @@ import { STR } from '@/ui/strings';
 
 function AnalysisBody() {
   const { board, game, position, engine, quality, pgn, linkError } = useAnalysisScreen();
+  const [, navigate] = useLocation();
 
   
   const comment = useMoveComment({ tree: game.tree, onSave: game.setCommentAt });
@@ -48,6 +52,8 @@ function AnalysisBody() {
 
   return (
     <BoardLayout
+      
+      back={<TaskBack exit={{ label: STR.common.backHome, onExit: () => navigate(ROUTES.home) }} />}
       
       header={<h1 className="sr-only">{STR.analysisBoard.title}</h1>}
       

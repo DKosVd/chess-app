@@ -1,4 +1,5 @@
-import { useLocation, useRoute } from 'wouter';
+import { Link, useLocation, useRoute } from 'wouter';
+import { buttonVariants } from '@/components/ui/button';
 import { LoadingArea } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
 import { CourseChapterLines } from '@/features/catalog/components/course-chapter-lines';
@@ -14,6 +15,7 @@ import { useCourseChapter } from '@/features/catalog/hooks/use-course-chapter';
 import { lineKindOf } from '@/features/catalog/utils/line-kind';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
+import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
@@ -101,12 +103,27 @@ function CourseChapterBody() {
         depthMoves={view.depthMoves}
         
         note={repNote(view)}
+        
+        exitLabel={STR.course.backToLines}
+        onExit={
+          courseId && chapterId
+            ? () =>
+                go(ROUTES.courseChapter.replace(':id', courseId).replace(':chapterId', chapterId))
+            : undefined
+        }
       />
     );
   }
 
   return (
     <article className="flex max-w-4xl flex-col gap-5">
+      
+      <Link
+        href={ROUTES.course.replace(':id', view.course.id)}
+        className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
+      >
+        ← {STR.course.backToCourse}
+      </Link>
       <div className="flex flex-col gap-1">
         <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {view.chapter.title}

@@ -1,3 +1,4 @@
+import { useLocation } from 'wouter';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
@@ -6,6 +7,8 @@ import { KEYBOARD_HINT_ID } from '@/features/editor/constants';
 import { DragGhost } from '@/features/editor/components/drag-ghost';
 import { PiecePalette } from '@/features/editor/components/piece-palette';
 import { useEditorScreen } from '@/features/editor/hooks/use-editor-screen';
+import { TaskBack } from '@/features/task-actions/components/task-back';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
@@ -14,9 +17,12 @@ import { STR } from '@/ui/strings';
 function EditorBody() {
   const screen = useEditorScreen();
   const { board, setup, flip, topSide, bottomSide } = screen;
+  const [, navigate] = useLocation();
 
   return (
     <BoardLayout
+      
+      back={<TaskBack exit={{ label: STR.common.backHome, onExit: () => navigate(ROUTES.home) }} />}
       
       header={<h1 className="sr-only">{STR.editor.title}</h1>}
       

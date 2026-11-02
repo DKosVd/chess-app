@@ -54,7 +54,7 @@ export function AppShell({
   
   const showNav = isAuthed && access.status === 'ready';
   
-  const immersive = chrome === 'game';
+  const immersive = chrome === 'board';
   
   const showShell = showMenu && !immersive;
   
