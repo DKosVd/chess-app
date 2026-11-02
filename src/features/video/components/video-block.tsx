@@ -79,10 +79,11 @@ export function VideoBlock({
 
   if (alwaysPlaying) {
     return (
-      <section className="flex flex-col gap-2 rounded-md border border-border bg-surface-2 p-2">
-        <VideoBlockLabel title={title} />
+      <div className="flex flex-col gap-2">
+        
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
         <VideoPlayer source={source} title={title} onRefresh={onRefresh} />
-      </section>
+      </div>
     );
   }
 

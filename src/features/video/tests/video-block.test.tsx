@@ -35,7 +35,7 @@ describe('Блок видео', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('видео главы играет сразу: ни сворачивания, ни превью', () => {
+  it('видео главы играет сразу: ни сворачивания, ни превью, ни карточки', () => {
     
     render(<VideoBlock source={SOURCE} title="Видео главы" alwaysPlaying />);
 
@@ -45,6 +45,10 @@ describe('Блок видео', () => {
     
     expect(screen.queryByRole('group')).toBeNull();
     expect(document.querySelector('details')).toBeNull();
-    expect(screen.getByText('Видео главы')).toBeInTheDocument();
+    
+    
+    expect(screen.getByRole('heading', { name: 'Видео главы', level: 2 })).toBeInTheDocument();
+    
+    expect(document.querySelector('.bg-surface-2')).toBeNull();
   });
 });
