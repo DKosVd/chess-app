@@ -2,24 +2,26 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { mediaFileUrl } from '@/api/media';
 import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_IDS } from '@/mocks/data/positions';
-import { DEMO_VIDEO_URL } from '@/mocks/data/videos';
-import { playableMediaUrl } from '@/lib/media-url';
+import { demoVideo } from '@/mocks/data/videos';
 
-
-const VIDEO_SRC = playableMediaUrl(DEMO_VIDEO_URL) ?? DEMO_VIDEO_URL;
 import { completeSession, createSession } from '@/mocks/state/sessions';
 import { recordPlanAttempt } from '@/mocks/state/plan';
 import { submitReviewAttempt } from '@/mocks/state/review';
 import { ROUTES } from '@/routes';
 import { clickSquare, hasPiece, playMoveAndWait } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
+
 import { renderApp } from '@/test/render-app';
 import { server } from '@/test/setup-tests';
 import { videoSrcs } from '@/test/video';
 import { expectNoMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
+
+
+const VIDEO_SRC = mediaFileUrl(demoVideo().id);
 
 
 

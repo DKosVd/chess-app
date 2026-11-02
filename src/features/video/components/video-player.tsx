@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { useMediaRefresh } from '@/features/video/hooks/use-media-refresh';
 import type { VideoSource } from '@/features/video/utils/video-source';
@@ -7,20 +8,15 @@ import { STR } from '@/ui/strings';
 
 
 
-function VideoPlayerFallback({ url }: { url: string }) {
+function VideoPlayerFallback({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex flex-col items-start gap-2 rounded-md border border-dashed border-border-strong bg-surface-2 px-3 py-3">
       <p role="alert" className="text-sm text-ink-2">
         {STR.video.error}
       </p>
-      <a
-        className="text-sm text-accent-text underline-offset-4 hover:underline"
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {STR.video.openExternal}
-      </a>
+      <Button variant="outline" size="sm" type="button" onClick={onRetry}>
+        {STR.video.retry}
+      </Button>
     </div>
   );
 }
@@ -38,14 +34,30 @@ function VideoPlayerBody({
 }) {
   const [failed, setFailed] = useState(false);
   
+  const [url, setUrl] = useState(source.url);
+  
   const [ready, setReady] = useState(false);
 
   
   const handleError = useCallback(() => {
+    const fallback = source.fallbackUrl;
+    if (fallback && url !== fallback) {
+      setReady(false);
+      setUrl(fallback);
+      return;
+    }
     if (!ask()) setFailed(true);
-  }, [ask]);
+  }, [ask, source.fallbackUrl, url]);
 
-  if (failed) return <VideoPlayerFallback url={source.url} />;
+  
+  const retry = useCallback(() => {
+    setFailed(false);
+    setReady(false);
+    setUrl(source.url);
+    ask();
+  }, [ask, source.url]);
+
+  if (failed) return <VideoPlayerFallback onRetry={retry} />;
 
   
   
@@ -69,14 +81,6 @@ function VideoPlayerBody({
             referrerPolicy="strict-origin-when-cross-origin"
           />
         </div>
-        <a
-          className="text-xs text-ink-2 underline-offset-4 hover:text-ink hover:underline"
-          href={source.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {STR.video.openExternal}
-        </a>
       </div>
     );
   }
@@ -94,7 +98,7 @@ function VideoPlayerBody({
         
         aria-label={title}
         className="relative h-full w-full"
-        src={source.url}
+        src={url}
         controls
         playsInline
         preload="metadata"
