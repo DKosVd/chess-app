@@ -75,7 +75,13 @@ function VideoPlayerBody({
             
             
             
-            allow="autoplay; fullscreen; picture-in-picture"
+            
+            
+            
+            
+            
+            
+            allow="autoplay; fullscreen; picture-in-picture; screen-wake-lock"
             referrerPolicy="strict-origin-when-cross-origin"
             
             
