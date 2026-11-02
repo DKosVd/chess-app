@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HistoryPanel } from '@/features/board/components/history-panel';
@@ -34,7 +34,14 @@ function renderMobilePanel({ onJump = vi.fn(), onPrev = vi.fn(), onNext = vi.fn(
   stubMobileViewport();
   render(
     <HistoryPanel
-      list={{ tokens: TOKENS, currentId: 'ply:2', onJump, title: STR.gameHistory.title }}
+      list={{
+        tokens: TOKENS,
+        currentId: 'ply:2',
+        onJump,
+        title: STR.gameHistory.title,
+        
+        header: <button type="button">Движок</button>,
+      }}
       nav={{ canPrev: true, canNext: false, onPrev, onNext }}
     />,
   );
@@ -63,6 +70,17 @@ describe('Панель ходов на телефоне: одна строка',
     expect(onPrev).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: STR.gameHistory.nextMove })).toBeDisabled();
     expect(onNext).not.toHaveBeenCalled();
+  });
+
+  it('шапка списка (панель движка) стоит под строкой, а не в ней', () => {
+    
+    renderMobilePanel();
+
+    
+    
+    const strip = screen.getByRole('group', { name: STR.gameHistory.title });
+    expect(within(strip).queryByRole('button', { name: 'Движок' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Движок' })).toBeInTheDocument();
   });
 
   it('клик по ходу ставит его позицию', async () => {

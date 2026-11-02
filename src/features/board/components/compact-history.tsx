@@ -20,8 +20,6 @@ export interface CompactHistoryProps {
   canNext?: boolean;
   
   title?: string;
-  
-  header?: ReactNode;
 }
 
 interface StripStep {
@@ -91,7 +89,6 @@ export function CompactHistoryRow({
   canPrev = false,
   canNext = false,
   title = STR.gameHistory.title,
-  header,
 }: CompactHistoryProps) {
   const steps = useMemo(() => compactSteps(tokens), [tokens]);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -187,8 +184,6 @@ export function CompactHistoryRow({
           <CaretRight aria-hidden />
         </StripNavButton>
       ) : null}
-
-      {header}
     </div>
   );
 }

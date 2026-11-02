@@ -36,9 +36,10 @@ export function HistoryPanel({
           canPrev={nav?.canPrev}
           canNext={nav?.canNext}
           title={list.title}
-          header={list.header}
         />
       ) : null}
+      
+      {list && mobile && list.header ? <div className="min-w-0">{list.header}</div> : null}
       
       {list && mobile && bottom ? (
         <div className="flex max-h-[45dvh] min-h-0 flex-col overflow-y-auto rounded-lg border border-border bg-surface-2">
