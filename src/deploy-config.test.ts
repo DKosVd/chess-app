@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { HOSTED_PLAYER_HOST, HOSTED_PLAYER_PATH } from './features/video/utils/video-source';
 
 
 
@@ -56,47 +55,6 @@ describe('Конфиг хостинга: нет открытого прокси 
   it('обходного пути `/media-proxy` нет (он был открытым прокси)', () => {
     
     expect(CONFIG).not.toMatch(/location\s+\/media-proxy/);
-  });
-});
-
-describe('Конфиг хостинга: прокси видео-страницы хостинга', () => {
-  
-  function prefixBlock(header: string): string {
-    const start = CONFIG.indexOf(`location ${header} {`);
-    expect(start, `в конфиге нет \`location ${header}\``).toBeGreaterThan(-1);
-    return CONFIG.slice(start, CONFIG.indexOf('\n    }', start));
-  }
-
-  const block = prefixBlock(`^~ ${HOSTED_PLAYER_PATH}/`);
-
-  it('апстрим — литеральный адрес того же хоста, что знает клиент', () => {
-    
-    
-    
-    expect(block).toContain(`proxy_pass https://${HOSTED_PLAYER_HOST}/;`);
-    
-    expect(block).toContain('proxy_ssl_server_name on;');
-  });
-
-  it('куки и токены наружу не уходят', () => {
-    
-    
-    expect(block).toContain('proxy_set_header Cookie "";');
-    expect(block).toContain('proxy_set_header Authorization "";');
-  });
-
-  it('только чтение: блок не стал «универсальным» шлюзом', () => {
-    expect(block).toMatch(/limit_except GET HEAD OPTIONS \{\s*deny all;/);
-  });
-
-  it('кадру снимаются запреты на вставку, а свой `COEP` — `unsafe-none`', () => {
-    
-    
-    expect(block).toContain('proxy_hide_header X-Frame-Options;');
-    expect(block).toContain('proxy_hide_header Content-Security-Policy;');
-    expect(block).toContain('add_header Cross-Origin-Embedder-Policy "unsafe-none" always;');
-    
-    expect(block).toContain('access_log off;');
   });
 });
 

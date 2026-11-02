@@ -62,13 +62,15 @@ function VideoPlayerBody({
   
   
   
-  
-  
   if (source.frame === 'iframe') {
     return (
       <div className="flex flex-col gap-2">
         <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-3">
           <iframe
+            
+            
+            
+            id={`video-player-${source.id ?? 'media'}`}
             className="h-full w-full"
             src={source.url}
             title={title}
@@ -76,12 +78,15 @@ function VideoPlayerBody({
             
             
             
+            frameBorder="0"
+            scrolling="no"
             
             
             
             
             
-            allow="autoplay; fullscreen; picture-in-picture; screen-wake-lock"
+            allowFullScreen
+            allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture; clipboard-write; web-share; screen-wake-lock"
             referrerPolicy="strict-origin-when-cross-origin"
             
             

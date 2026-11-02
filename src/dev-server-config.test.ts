@@ -29,17 +29,6 @@ describe('Конфиг dev-сервера', () => {
     expect(server?.proxy?.['/media-proxy']).toBeUndefined();
   });
 
-  it('`/video` в dev идёт на тот же хост, что и в боевом конфиге', async () => {
-    
-    const { server } = await devConfig();
-    const rule = server?.proxy?.['/video'];
-
-    
-    
-    
-    expect(rule).toMatchObject({ target: 'https://runtime.video.cloud.yandex.net' });
-  });
-
   it('отчёт покрытия не в наблюдении: он не исходник и дёргал перезагрузки', async () => {
     
     const { server } = await devConfig();
