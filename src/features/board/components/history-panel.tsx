@@ -1,6 +1,8 @@
 import { BoardActionsRow } from './board-actions';
+import { CompactHistoryRow } from './compact-history';
 import { type GameHistoryNavProps, GameHistoryNav } from './game-history';
 import { MoveList, type MoveListProps } from './move-list';
+import { useIsMobilePanel } from '@/features/board/hooks/use-is-mobile-panel';
 import type { ReactNode } from 'react';
 
 
@@ -19,10 +21,32 @@ export function HistoryPanel({
   
   bottom?: ReactNode;
 }) {
+  
+  const mobile = useIsMobilePanel();
+
   return (
     <>
-      {list ? <MoveList {...list} footer={bottom} /> : null}
-      {nav ? <GameHistoryNav {...nav} /> : null}
+      {list && mobile ? (
+        <CompactHistoryRow
+          tokens={list.tokens}
+          currentId={list.currentId}
+          onJump={list.onJump}
+          onPrev={nav?.onPrev}
+          onNext={nav?.onNext}
+          canPrev={nav?.canPrev}
+          canNext={nav?.canNext}
+          title={list.title}
+          header={list.header}
+        />
+      ) : null}
+      
+      {list && mobile && bottom ? (
+        <div className="flex max-h-[45dvh] min-h-0 flex-col overflow-y-auto rounded-lg border border-border bg-surface-2">
+          {bottom}
+        </div>
+      ) : null}
+      {!mobile && list ? <MoveList {...list} footer={bottom} /> : null}
+      {(mobile ? !list : true) && nav ? <GameHistoryNav {...nav} /> : null}
       
       <BoardActionsRow listView={Boolean(list)} extra={extra} />
     </>

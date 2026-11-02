@@ -233,6 +233,7 @@
   "gameHistory": {
     "title": "Ходы",
     "jumpHint": "Показать позицию после этого хода",
+    "empty": "Ходов пока нет",
     "toStart": "В начало",
     "prevMove": "Назад",
     "nextMove": "Вперёд",
