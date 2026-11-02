@@ -5,8 +5,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { Meter } from '@/components/ui/meter';
 import { LoadingArea } from '@/components/ui/loader';
 import type { CoursePage } from '@/api/catalog';
-import { PieceGlyph } from '@/features/board-prefs/components/piece-glyph';
 import { CoverImage } from '@/features/catalog/components/cover-image';
+import { CourseColorGlyph } from '@/features/catalog/components/course-color-glyph';
 import { CourseChapters } from '@/features/catalog/components/course-chapters';
 import { COURSE_DESCRIPTION_BOX, descriptionNeedsToggle } from '@/features/catalog/constants';
 import { useExpandedText } from '@/features/catalog/hooks/use-expanded-text';
@@ -48,15 +48,8 @@ function CourseBackLink() {
 }
 
 
-function CourseColorGlyph({ color }: { color: string }) {
-  if (color === 'WHITE') return <PieceGlyph code="wK" className="size-5" />;
-  if (color === 'BLACK') return <PieceGlyph code="bK" className="size-5" />;
-  return (
-    <span className="flex shrink-0 gap-0.5">
-      <PieceGlyph code="wK" className="size-5" />
-      <PieceGlyph code="bK" className="size-5" />
-    </span>
-  );
+function CourseColorLine({ color }: { color: string }) {
+  return <CourseColorGlyph color={color} className="size-6" />;
 }
 
 
@@ -81,7 +74,7 @@ function CourseMeta({ course }: { course: CoursePage }) {
       <ul className="flex flex-col gap-1 text-[13px] text-ink-2">
         
         <li>
-          <CourseColorGlyph color={course.color} />
+          <CourseColorLine color={course.color} />
           <span className="sr-only">{courseColorLabel(course.color)}</span>
         </li>
         <li>

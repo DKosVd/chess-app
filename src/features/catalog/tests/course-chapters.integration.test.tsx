@@ -72,6 +72,9 @@ describe('Страница курса: главы карточками', () => {
     expect(color?.querySelector('[data-figure="bK"]')).not.toBeNull();
     expect(color?.querySelectorAll('svg[data-figure]')).toHaveLength(2);
     expect(screen.getByText(STR.catalog.colorLabels.BOTH)).toHaveClass('sr-only');
+    
+    
+    expect(color?.querySelector('[data-figure="wK"]')?.closest('span.size-6')).not.toBeNull();
   });
 
   it('карточки глав горизонтальные, а на узком экране — колонкой; обложка 1:1', async () => {

@@ -12,6 +12,7 @@ import { LoadingArea } from '@/components/ui/loader';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { CoverImage } from '@/features/catalog/components/cover-image';
+import { CourseColorGlyph } from '@/features/catalog/components/course-color-glyph';
 import { CatalogLoadError } from '@/features/catalog/components/catalog-gates';
 import {
   CARD_COVER_BOX,
@@ -117,8 +118,9 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
               <Badge variant="accent" className="min-w-0 truncate" title={kindLabel}>
                 {kindLabel}
               </Badge>
-              <span className="min-w-0 truncate text-[13px] text-ink-3" title={colorLabel}>
-                {colorLabel}
+              
+              <span className="min-w-0 shrink-0" title={colorLabel}>
+                <CourseColorGlyph color={course.color} className="size-5" />
               </span>
               
               {course.premium ? (
