@@ -1,5 +1,5 @@
 import { CaretDown, SignOut, type Icon as PhosphorIcon } from '@phosphor-icons/react';
-import { Fragment, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import {
@@ -99,119 +99,114 @@ function AppSidebarNavBody({
   
   const [chosenGroup, setChosenGroup] = useState<ChosenGroup>(null);
 
-  return (
-    <SidebarMenu>
-      {items.map((item, index) => {
-        const isActive =
-          item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);
-        const metric = metrics?.[item.id];
-        const Icon = item.icon;
-        const children = item.children ?? [];
-        const hasChildren = children.length > 0;
-        
-        const open =
-          hasChildren && isGroupOpen(chosenGroup, item.id, location.startsWith(item.href));
-        const submenuId = `sidebar-submenu-${item.id}`;
-        
-        
-        const previousSection = index > 0 ? items[index - 1]?.section : undefined;
-        const opensSection = item.section !== undefined && item.section !== previousSection;
-        const closesSection = item.section === undefined && previousSection !== undefined;
+  
+  const mainItems = items.filter((item) => item.section === undefined);
+  const sectionItems = items.filter((item) => item.section !== undefined);
+  
+  const sectionName = sectionItems[0]?.section;
 
-        const tooltip = [item.label, metric ? `${metric.title}: ${metric.value}` : null]
-          .filter(Boolean)
-          .join(' — ');
+  
+  const renderItem = (item: NavItem) => {
+    const isActive =
+      item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);
+    const metric = metrics?.[item.id];
+    const Icon = item.icon;
+    const children = item.children ?? [];
+    const hasChildren = children.length > 0;
+    
+    const open = hasChildren && isGroupOpen(chosenGroup, item.id, location.startsWith(item.href));
+    const submenuId = `sidebar-submenu-${item.id}`;
+    
+    const tooltip = [item.label, metric ? `${metric.title}: ${metric.value}` : null]
+      .filter(Boolean)
+      .join(' — ');
 
-        const content = (
+    const content = (
+      <>
+        <SidebarNavIcon icon={Icon} id={item.id} />
+        {collapsed ? (
+          metric ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-1 right-1 size-1.5 rounded-full bg-live"
+            />
+          ) : null
+        ) : (
           <>
-            <SidebarNavIcon icon={Icon} id={item.id} />
-            {collapsed ? (
-              metric ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-1 right-1 size-1.5 rounded-full bg-live"
-                />
-              ) : null
-            ) : (
-              <>
-                <span className="flex min-w-0 flex-1 truncate">{item.label}</span>
-                
-                {metric ? (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'figure rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold',
-                      isActive ? 'bg-surface text-ink' : 'bg-surface-3 text-ink-2',
-                    )}
-                  >
-                    {metric.value}
-                  </span>
-                ) : null}
-                {hasChildren ? (
-                  <CaretDown
-                    aria-hidden="true"
-                    className={cn(
-                      'size-4 shrink-0 text-ink-3 transition-transform',
-                      open && 'rotate-180',
-                    )}
-                  />
-                ) : null}
-              </>
-            )}
-          </>
-        );
-
-        return (
-          
-          <Fragment key={item.id}>
-            {opensSection && item.section ? <SidebarSectionLabel section={item.section} /> : null}
-            {closesSection ? (
-              <li
-                role="presentation"
+            <span className="flex min-w-0 flex-1 truncate">{item.label}</span>
+            
+            {metric ? (
+              <span
                 aria-hidden="true"
-                className="my-1.5 h-px bg-border group-data-[state=collapsed]/sidebar:hidden"
+                className={cn(
+                  'figure rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold',
+                  isActive ? 'bg-surface text-ink' : 'bg-surface-3 text-ink-2',
+                )}
+              >
+                {metric.value}
+              </span>
+            ) : null}
+            {hasChildren ? (
+              <CaretDown
+                aria-hidden="true"
+                className={cn(
+                  'size-4 shrink-0 text-ink-3 transition-transform',
+                  open && 'rotate-180',
+                )}
               />
             ) : null}
-            <SidebarMenuItem>
-              {hasChildren && !collapsed ? (
-                <SidebarMenuButton
-                  type="button"
-                  isActive={isActive}
-                  tooltip={tooltip}
-                  aria-expanded={open}
-                  aria-controls={submenuId}
-                  onClick={() =>
-                    
-                    setChosenGroup((previous) => ({
-                      id: nextOpenGroup(previous?.id ?? null, item.id),
-                    }))
-                  }
-                >
-                  {content}
-                </SidebarMenuButton>
-              ) : (
-                <SidebarMenuButton
-                  asChild
-                  isActive={isActive}
-                  
-                  tooltip={tooltip}
-                >
-                  <Link
-                    href={item.href}
-                    aria-current={!hasChildren && isActive ? 'page' : undefined}
-                  >
-                    {content}
-                  </Link>
-                </SidebarMenuButton>
-              )}
-              {hasChildren && !collapsed && open ? (
-                <SidebarNavChildren id={submenuId} items={children} />
-              ) : null}
-            </SidebarMenuItem>
-          </Fragment>
-        );
-      })}
-    </SidebarMenu>
+          </>
+        )}
+      </>
+    );
+    return (
+      <SidebarMenuItem key={item.id}>
+        {hasChildren && !collapsed ? (
+          <SidebarMenuButton
+            type="button"
+            isActive={isActive}
+            tooltip={tooltip}
+            aria-expanded={open}
+            aria-controls={submenuId}
+            onClick={() =>
+              
+              setChosenGroup((previous) => ({
+                id: nextOpenGroup(previous?.id ?? null, item.id),
+              }))
+            }
+          >
+            {content}
+          </SidebarMenuButton>
+        ) : (
+          <SidebarMenuButton
+            asChild
+            isActive={isActive}
+            
+            tooltip={tooltip}
+          >
+            <Link href={item.href} aria-current={!hasChildren && isActive ? 'page' : undefined}>
+              {content}
+            </Link>
+          </SidebarMenuButton>
+        )}
+        {hasChildren && !collapsed && open ? (
+          <SidebarNavChildren id={submenuId} items={children} />
+        ) : null}
+      </SidebarMenuItem>
+    );
+  };
+
+  return (
+    <>
+      {mainItems.length > 0 ? <SidebarMenu>{mainItems.map(renderItem)}</SidebarMenu> : null}
+      
+      {sectionName && sectionItems.length > 0 ? (
+        <SidebarMenu className="mt-auto pt-2">
+          <SidebarSectionLabel section={sectionName} />
+          {sectionItems.map(renderItem)}
+        </SidebarMenu>
+      ) : null}
+    </>
   );
 }
 

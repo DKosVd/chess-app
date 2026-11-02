@@ -210,7 +210,7 @@ describe('Каркас: раскрытость меню', () => {
 
 
 describe('Каркас: надпись «Инструменты» в меню', () => {
-  it('стоит между разделами обучения и инструментами, один раз', async () => {
+  it('стоит внизу панели: одна надпись, под ней все инструменты', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
@@ -221,10 +221,18 @@ describe('Каркас: надпись «Инструменты» в меню', 
 
     
     
-    const training = within(menu()).getByText(STR.nav.trainingRoom);
-    const analysis = within(menu()).getByRole('link', { name: new RegExp(STR.nav.analysis) });
-    expect(training.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(label.compareDocumentPosition(analysis) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const lists = menu().querySelectorAll('ul');
+    const tools = lists[lists.length - 1] as HTMLElement;
+    expect(tools).toContainElement(label);
+    expect(tools).toContainElement(
+      within(menu()).getByRole('link', { name: new RegExp(STR.nav.analysis) }),
+    );
+    expect(tools.className).toContain('mt-auto');
+
+    
+    
+    const settings = within(menu()).getByRole('link', { name: new RegExp(STR.nav.settings) });
+    expect(settings.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('не превращает пункты в подменю: у «Анализа» нет родительской группы', async () => {
