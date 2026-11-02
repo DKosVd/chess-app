@@ -449,7 +449,7 @@ describe('Главная: кнопка статистики и место фиг
     expect(screen.queryByText(STR.stats.weekLabels.days)).toBeNull();
   });
 
-  it('правый столбец читается как кнопка статистики → фигура', async () => {
+  it('правый столбец — фигура, а выход в статистику стоит внизу её карточки', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     const radar = await radarCard();
@@ -457,22 +457,21 @@ describe('Главная: кнопка статистики и место фиг
     
     
     
-    
-    
     const before = (first: Element, second: Element): boolean =>
       (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-    const column = radar.parentElement!;
+    const card = radar.closest('div.rounded-lg') as HTMLElement;
+    const column = card.parentElement!;
     const pageGrid = column.parentElement;
     const cta = screen.getByRole('link', { name: STR.home.statsCta });
     expect(pageGrid?.className).toContain('lg:grid-cols-[minmax(0,1fr)_22rem]');
     expect(pageGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_26rem]');
+    expect(column.children).toHaveLength(1);
+    expect(column.children[0]).toBe(card);
     
-    expect(column.children).toHaveLength(2);
-    expect(column.children[0]).toBe(cta);
-    expect(column.children[1]).toBe(radar);
+    expect(before(radar, cta)).toBe(true);
     
     expect(cta.className).toContain('bg-accent-soft');
-    expect(cta.className).toContain('border-accent-edge');
+    expect(cta.className).toContain('border-transparent');
 
     
     

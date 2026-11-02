@@ -379,23 +379,21 @@ function CategoryRadarCard() {
       <CardHeader>
         <CardTitle>{STR.home.radarTitle}</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
         <CategoryRadar />
+        
+        <Link
+          href={ROUTES.stats}
+          className={cn(
+            buttonVariants({ variant: 'soft', size: 'default' }),
+            'w-full justify-center gap-2 border-transparent',
+          )}
+        >
+          <TrendUp aria-hidden="true" className="size-4" />
+          {STR.home.statsCta}
+        </Link>
       </CardContent>
     </Card>
-  );
-}
-
-
-function StatsCta() {
-  return (
-    <Link
-      href={ROUTES.stats}
-      className={cn(buttonVariants({ variant: 'soft', size: 'lg' }), 'w-full justify-center gap-2')}
-    >
-      <TrendUp aria-hidden="true" className="size-4" />
-      {STR.home.statsCta}
-    </Link>
   );
 }
 
@@ -458,7 +456,6 @@ export function HomePage() {
         </div>
         
         <div className="flex min-w-0 flex-col gap-6">
-          <StatsCta />
           <CategoryRadarCard />
         </div>
       </div>
