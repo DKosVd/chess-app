@@ -197,16 +197,16 @@ function AppSidebarNavBody({
   };
 
   return (
-    <>
-      {mainItems.length > 0 ? <SidebarMenu>{mainItems.map(renderItem)}</SidebarMenu> : null}
-      
+    
+    <SidebarMenu>
+      {mainItems.map(renderItem)}
       {sectionName && sectionItems.length > 0 ? (
-        <SidebarMenu className="mt-auto pt-2">
+        <>
           <SidebarSectionLabel section={sectionName} />
           {sectionItems.map(renderItem)}
-        </SidebarMenu>
+        </>
       ) : null}
-    </>
+    </SidebarMenu>
   );
 }
 

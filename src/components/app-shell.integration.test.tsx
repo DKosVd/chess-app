@@ -221,18 +221,12 @@ describe('Каркас: надпись «Инструменты» в меню', 
 
     
     
-    const lists = menu().querySelectorAll('ul');
-    const tools = lists[lists.length - 1] as HTMLElement;
-    expect(tools).toContainElement(label);
-    expect(tools).toContainElement(
-      within(menu()).getByRole('link', { name: new RegExp(STR.nav.analysis) }),
-    );
-    expect(tools.className).toContain('mt-auto');
-
     
     
     const settings = within(menu()).getByRole('link', { name: new RegExp(STR.nav.settings) });
     expect(settings.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(label.closest('ul')).toBe(settings.closest('ul'));
+    expect((label.closest('ul') as HTMLElement).className).not.toContain('mt-auto');
   });
 
   it('не превращает пункты в подменю: у «Анализа» нет родительской группы', async () => {
