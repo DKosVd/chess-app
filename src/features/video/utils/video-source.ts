@@ -7,6 +7,28 @@ import { playableMediaUrl } from '@/lib/media-url';
 export const CLOUD_VIDEO_PROVIDER = 'yandex_cloud_video';
 
 
+export const HOSTED_PLAYER_HOST = 'runtime.video.cloud.yandex.net';
+
+
+export const HOSTED_PLAYER_PATH = '/video';
+
+
+export function hostedPlayerPath(url: string): string | null {
+  const prefix = `https://${HOSTED_PLAYER_HOST}`;
+  if (!url.startsWith(prefix)) return null;
+
+  
+  
+  const rest = url.slice(prefix.length);
+  if (!rest.startsWith('/')) return null;
+
+  const path = rest.split(/[?#]/, 1)[0] ?? '';
+  if (path.split('/').includes('..')) return null;
+
+  return `${HOSTED_PLAYER_PATH}${rest}`;
+}
+
+
 export type VideoFrame = 'video' | 'iframe';
 
 
@@ -63,11 +85,16 @@ function mediaSource(media: MediaRef): VideoSource | null {
     media.provider === CLOUD_VIDEO_PROVIDER && !isDirectMediaUrl(raw) ? 'iframe' : 'video';
 
   if (!page) return null;
+  
+  
+  
+  const url = frame === 'iframe' ? (hostedPlayerPath(page) ?? page) : page;
+
   return {
     
     
     id,
-    url: page,
+    url,
     frame,
     expiresAtEpochSeconds: expiresAtOf(media.expiresAtEpochSeconds),
   };
