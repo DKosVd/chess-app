@@ -16,7 +16,7 @@ import {
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react';
 import { lazy, type ComponentType } from 'react';
-import type { AccessFeature, AppNavId } from '@/features/access/constants';
+import type { AccessFeature, AppNavId, NavSection } from '@/features/access/constants';
 import type { NavChildEntry } from '@/features/access/utils/access';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import type { SidebarNavKind } from '@/features/shell/utils/sidebar-nav';
@@ -42,6 +42,8 @@ export interface AppRouteEntry {
     id: AppNavId;
     label: string;
     icon: PhosphorIcon;
+    
+    section?: NavSection;
     
     children?: readonly NavChildEntry[];
   };
@@ -264,7 +266,8 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'analysis',
     chrome: 'board',
-    nav: { id: 'analysis', label: STR.nav.analysis, icon: MagnifyingGlass },
+    
+    nav: { id: 'analysis', label: STR.nav.analysis, icon: MagnifyingGlass, section: 'tools' },
   },
   
   {
@@ -272,7 +275,12 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: GameReviewPage,
     layout: 'auth',
     feature: 'gameReview',
-    nav: { id: 'gameReview', label: STR.nav.gameReview, icon: ClipboardText },
+    nav: {
+      id: 'gameReview',
+      label: STR.nav.gameReview,
+      icon: ClipboardText,
+      section: 'tools',
+    },
   },
   
   {
@@ -290,14 +298,14 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'editor',
     chrome: 'board',
-    nav: { id: 'editor', label: STR.nav.editor, icon: GridNine },
+    nav: { id: 'editor', label: STR.nav.editor, icon: GridNine, section: 'tools' },
   },
   {
     path: ROUTES.playground,
     Component: PlaygroundPage,
     layout: 'auth',
     feature: 'playground',
-    nav: { id: 'playground', label: STR.nav.playground, icon: Sword },
+    nav: { id: 'playground', label: STR.nav.playground, icon: Sword, section: 'tools' },
   },
   
   {

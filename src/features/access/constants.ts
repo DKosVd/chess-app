@@ -73,10 +73,15 @@ export interface NavChild {
 }
 
 
+export type NavSection = 'tools';
+
+
 export interface NavItem {
   id: AppNavId;
   href: string;
   label: string;
+  
+  section?: NavSection;
   
   icon: PhosphorIcon;
   

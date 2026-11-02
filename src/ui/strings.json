@@ -22,6 +22,9 @@
     "login": "Войти",
     "register": "Регистрация",
     "logout": "Выйти",
+    "sections": {
+      "tools": "Инструменты"
+    },
     "mainAria": "Основная навигация"
   },
   "navMetrics": {

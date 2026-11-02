@@ -207,3 +207,35 @@ describe('Каркас: раскрытость меню', () => {
     expect(main).toHaveClass('lg:px-6');
   });
 });
+
+
+describe('Каркас: надпись «Инструменты» в меню', () => {
+  it('стоит между разделами обучения и инструментами, один раз', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
+
+    
+    const label = within(menu()).getByText(STR.nav.sections.tools);
+    expect(within(menu()).getAllByText(STR.nav.sections.tools)).toHaveLength(1);
+
+    
+    
+    const training = within(menu()).getByText(STR.nav.trainingRoom);
+    const analysis = within(menu()).getByRole('link', { name: new RegExp(STR.nav.analysis) });
+    expect(training.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(label.compareDocumentPosition(analysis) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('не превращает пункты в подменю: у «Анализа» нет родительской группы', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
+
+    
+    
+    expect(within(menu()).getByText(STR.nav.sections.tools).closest('a')).toBeNull();
+    const analysis = within(menu()).getByRole('link', { name: new RegExp(STR.nav.analysis) });
+    expect(analysis.closest('ul')?.parentElement?.closest('ul')).toBeNull();
+  });
+});

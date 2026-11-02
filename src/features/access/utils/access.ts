@@ -9,6 +9,7 @@ import {
   type AppNavId,
   type NavChild,
   type NavItem,
+  type NavSection,
 } from '@/features/access/constants';
 
 
@@ -88,6 +89,8 @@ export interface NavEntry {
     label: string;
     icon: PhosphorIcon;
     
+    section?: NavSection;
+    
     children?: readonly NavChildEntry[];
   };
 }
@@ -112,6 +115,7 @@ export function navItemsOf<T extends NavEntry>(entries: readonly T[]): NavItem[]
         href: entry.path,
         label: entry.nav!.label,
         icon: entry.nav!.icon,
+        ...(entry.nav!.section ? { section: entry.nav!.section } : null),
         ...(children.length > 0 ? { children } : null),
       };
     });

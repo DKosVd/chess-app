@@ -1,5 +1,5 @@
 import { CaretDown, SignOut } from '@phosphor-icons/react';
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +14,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import type { NavChild, NavItem, NavMetrics } from '@/features/access/constants';
+import type { NavChild, NavItem, NavMetrics, NavSection } from '@/features/access/constants';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { UpgradeCta } from '@/features/access/components/upgrade-cta';
 import { useAuth } from '@/features/auth/hooks/use-auth';
@@ -54,6 +54,17 @@ function AppSidebarBrand() {
 }
 
 
+
+function SidebarSectionLabel({ section }: { section: NavSection }) {
+  return (
+    <li role="presentation" className="group-data-[state=collapsed]/sidebar:hidden">
+      <span className="mt-3 mb-0.5 block px-2 text-[11px] font-semibold tracking-wide text-ink-3 uppercase">
+        {STR.nav.sections[section]}
+      </span>
+    </li>
+  );
+}
+
 function AppSidebarNavBody({
   items,
   metrics,
@@ -69,7 +80,7 @@ function AppSidebarNavBody({
 
   return (
     <SidebarMenu>
-      {items.map((item) => {
+      {items.map((item, index) => {
         const isActive =
           item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);
         const metric = metrics?.[item.id];
@@ -81,6 +92,11 @@ function AppSidebarNavBody({
           hasChildren && isGroupOpen(chosenGroup, item.id, location.startsWith(item.href));
         const submenuId = `sidebar-submenu-${item.id}`;
         
+        
+        const previousSection = index > 0 ? items[index - 1]?.section : undefined;
+        const opensSection = item.section !== undefined && item.section !== previousSection;
+        const closesSection = item.section === undefined && previousSection !== undefined;
+
         const tooltip = [item.label, metric ? `${metric.title}: ${metric.value}` : null]
           .filter(Boolean)
           .join(' — ');
@@ -125,39 +141,53 @@ function AppSidebarNavBody({
         );
 
         return (
-          <SidebarMenuItem key={item.id}>
-            {hasChildren && !collapsed ? (
-              <SidebarMenuButton
-                type="button"
-                isActive={isActive}
-                tooltip={tooltip}
-                aria-expanded={open}
-                aria-controls={submenuId}
-                onClick={() =>
-                  
-                  setChosenGroup((previous) => ({
-                    id: nextOpenGroup(previous?.id ?? null, item.id),
-                  }))
-                }
-              >
-                {content}
-              </SidebarMenuButton>
-            ) : (
-              <SidebarMenuButton
-                asChild
-                isActive={isActive}
-                
-                tooltip={tooltip}
-              >
-                <Link href={item.href} aria-current={!hasChildren && isActive ? 'page' : undefined}>
-                  {content}
-                </Link>
-              </SidebarMenuButton>
-            )}
-            {hasChildren && !collapsed && open ? (
-              <SidebarNavChildren id={submenuId} items={children} />
+          
+          <Fragment key={item.id}>
+            {opensSection && item.section ? <SidebarSectionLabel section={item.section} /> : null}
+            {closesSection ? (
+              <li
+                role="presentation"
+                aria-hidden="true"
+                className="my-1.5 h-px bg-border group-data-[state=collapsed]/sidebar:hidden"
+              />
             ) : null}
-          </SidebarMenuItem>
+            <SidebarMenuItem>
+              {hasChildren && !collapsed ? (
+                <SidebarMenuButton
+                  type="button"
+                  isActive={isActive}
+                  tooltip={tooltip}
+                  aria-expanded={open}
+                  aria-controls={submenuId}
+                  onClick={() =>
+                    
+                    setChosenGroup((previous) => ({
+                      id: nextOpenGroup(previous?.id ?? null, item.id),
+                    }))
+                  }
+                >
+                  {content}
+                </SidebarMenuButton>
+              ) : (
+                <SidebarMenuButton
+                  asChild
+                  isActive={isActive}
+                  
+                  tooltip={tooltip}
+                >
+                  <Link
+                    href={item.href}
+                    aria-current={!hasChildren && isActive ? 'page' : undefined}
+                  >
+                    {content}
+                  </Link>
+                </SidebarMenuButton>
+              )}
+              {hasChildren && !collapsed && open ? (
+                <SidebarNavChildren id={submenuId} items={children} />
+              ) : null}
+            </SidebarMenuItem>
+          </Fragment>
         );
       })}
     </SidebarMenu>
