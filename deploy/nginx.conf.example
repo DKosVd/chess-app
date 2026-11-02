@@ -194,6 +194,11 @@ server {
 
 
 
+
+
+
+
+
     location ^~ /video/ {
 
         proxy_pass https://runtime.video.cloud.yandex.net/;
