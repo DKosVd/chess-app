@@ -18,6 +18,33 @@ function locationBlock(uri: string): string {
   return CONFIG.slice(start, end);
 }
 
+describe('Конфиг хостинга: нет открытого прокси и SSRF', () => {
+  
+  const targets = [...CONFIG.matchAll(/proxy_pass\s+([^;]+);/g)].map((m) => m[1]!.trim());
+
+  it('цели `proxy_pass` — литеральные адреса, без переменных из запроса', () => {
+    
+    
+    expect(targets.length).toBeGreaterThan(0);
+    for (const target of targets) expect(target).not.toContain('$');
+  });
+
+  it('в конфиге нет `$arg_*`: адрес апстрима не берётся из query', () => {
+    expect(CONFIG).not.toMatch(/\$arg_/);
+  });
+
+  it('API проксируется на свой бэкенд, а не на произвольный хост', () => {
+    
+    const api = CONFIG.slice(CONFIG.indexOf('location /api/ {'));
+    expect(api.slice(0, api.indexOf('\n    }'))).toContain('proxy_pass http://127.0.0.1:8080;');
+  });
+
+  it('обходного пути `/media-proxy` нет (он был открытым прокси)', () => {
+    
+    expect(CONFIG).not.toMatch(/location\s+\/media-proxy/);
+  });
+});
+
 describe('Конфиг хостинга: кеш документа', () => {
   it('документ отдаётся с `no-cache`: `expires -1` в `location /`', () => {
     
