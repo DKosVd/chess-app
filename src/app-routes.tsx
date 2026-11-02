@@ -233,7 +233,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: TrainingMasterMovesPage,
     layout: 'auth',
     feature: 'drills',
-    chrome: 'board',
+    chrome: 'game',
     title: STR.nav.trainMasterMoves,
   },
   {
@@ -312,7 +312,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: PlaygroundBossPage,
     layout: 'auth',
     feature: 'playground',
-    chrome: 'board',
+    chrome: 'game',
     title: STR.playground.title,
   },
   {
@@ -334,7 +334,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: ChallengePage,
     layout: 'auth',
     feature: 'challenge',
-    chrome: 'board',
+    chrome: 'game',
     
     title: STR.nav.challenge,
   },
@@ -385,7 +385,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: ReviewProgressPage,
     layout: 'auth',
     feature: 'review',
-    chrome: 'board',
+    chrome: 'game',
     title: STR.nav.review,
   },
   {
@@ -393,7 +393,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: ReviewPositionPage,
     layout: 'auth',
     feature: 'review',
-    chrome: 'board',
+    chrome: 'game',
     title: STR.nav.review,
   },
   {
@@ -402,7 +402,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: ReviewDrillPage,
     layout: 'auth',
     feature: 'review',
-    chrome: 'board',
+    chrome: 'game',
     title: STR.review.repeatDrill,
   },
   {
@@ -469,7 +469,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: DrillRunPage,
     layout: 'auth',
     feature: 'drills',
-    chrome: 'board',
+    chrome: 'game',
     title: STR.nav.trainDrills,
   },
   {
@@ -477,7 +477,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: PuzzlesRunPage,
     layout: 'auth',
     feature: 'puzzles',
-    chrome: 'board',
+    chrome: 'game',
     title: STR.nav.trainPuzzles,
   },
   
@@ -487,7 +487,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: ThemePage,
     layout: 'auth',
     feature: 'plan',
-    chrome: 'board',
+    chrome: 'game',
     title: STR.nav.dailyPlan,
   },
 ];

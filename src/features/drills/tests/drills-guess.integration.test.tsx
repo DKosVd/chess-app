@@ -130,6 +130,26 @@ const OTHER_WHITE_MOVES: SquareMove[] = [
 ];
 
 describe('Дриллы: GUESS — ходы мастера', () => {
+  it('игровой режим без каркаса: ни меню, ни полосы, но есть возврат', async () => {
+    
+    await renderApp(drillRunHref('GUESS', 'single'));
+    await guessReady();
+
+    
+    
+    
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(screen.queryByRole('banner', { name: STR.shell.topBar })).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.shell.menu })).toBeNull();
+
+    
+    
+    
+    const back = document.querySelector<HTMLElement>('[data-play-back]');
+    expect(back).not.toBeNull();
+    expect(within(back as HTMLElement).getByRole('button')).toHaveAccessibleName();
+  });
+
   it('позиция из FEN — активная в панели ходов, и прогон начинается с неё', async () => {
     
     const plies = buildGuessLine(guessPgn());

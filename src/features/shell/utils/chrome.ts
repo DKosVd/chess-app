@@ -1,7 +1,7 @@
 
 
 
-export const CHROME_KINDS = ['default', 'board'] as const;
+export const CHROME_KINDS = ['default', 'board', 'game'] as const;
 
 export type ChromeKind = (typeof CHROME_KINDS)[number];
 

@@ -54,13 +54,17 @@ export function AppShell({
   
   const showNav = isAuthed && access.status === 'ready';
   
+  const immersive = chrome === 'game';
   
-  const navMetrics = useNavMetrics(showNav && !sidebarSection ? user?.id : undefined);
+  const showShell = showMenu && !immersive;
+  
+  
+  const navMetrics = useNavMetrics(showShell && showNav && !sidebarSection ? user?.id : undefined);
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
-      <div className={cn('flex min-h-dvh bg-bg text-ink', showMenu && 'pad-nav-bar lg:pb-0')}>
-        {showMenu ? (
+      <div className={cn('flex min-h-dvh bg-bg text-ink', showShell && 'pad-nav-bar lg:pb-0')}>
+        {showShell ? (
           <AppSidebar
             items={showNav ? navItems : []}
             metrics={navMetrics}
@@ -72,7 +76,7 @@ export function AppShell({
           
           <OfflineNotice />
           
-          {showMenu && !narrow ? <TopBar /> : null}
+          {showShell && !narrow ? <TopBar /> : null}
           
           {showMenu ? null : (
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-6">
@@ -89,7 +93,7 @@ export function AppShell({
           <main
             className={cn(
               'relative min-w-0 flex-1',
-              chrome === 'board'
+              chrome !== 'default'
                 ? 
                   'px-2.5 py-3 sm:px-3 sm:py-4'
                 : showMenu
@@ -107,7 +111,7 @@ export function AppShell({
           </main>
 
           
-          {showMenu ? <MobileTabBar metrics={navMetrics} /> : null}
+          {showShell ? <MobileTabBar metrics={navMetrics} /> : null}
         </SidebarInset>
       </div>
     </SidebarProvider>
