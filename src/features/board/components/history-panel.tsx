@@ -46,8 +46,18 @@ export function HistoryPanel({
           {bottom}
         </div>
       ) : null}
-      {!mobile && list ? <MoveList {...list} footer={bottom} /> : null}
-      {(mobile ? !list : true) && nav ? <GameHistoryNav {...nav} /> : null}
+      {!mobile && list ? (
+        <MoveList
+          {...list}
+          
+          
+          
+          nav={nav ? <GameHistoryNav {...nav} embedded /> : undefined}
+          footer={bottom}
+        />
+      ) : null}
+      
+      {!list && nav ? <GameHistoryNav {...nav} /> : null}
       
       <BoardActionsRow listView={Boolean(list)} extra={extra} />
     </>

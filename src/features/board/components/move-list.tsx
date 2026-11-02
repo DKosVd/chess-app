@@ -385,6 +385,8 @@ export interface MoveListProps {
   
   footer?: ReactNode;
   
+  nav?: ReactNode;
+  
   title?: string;
   
   comment?: MoveListCommentEditor;
@@ -403,6 +405,7 @@ export const MoveList = memo(function MoveList({
   annotationOf,
   header,
   footer,
+  nav,
   title = STR.gameHistory.title,
   comment,
   evaluation,
@@ -800,6 +803,9 @@ export const MoveList = memo(function MoveList({
       ) : (
         list
       )}
+
+      
+      {nav ? <div className="shrink-0 border-t border-border bg-surface p-1.5">{nav}</div> : null}
 
       {footer ? (
         

@@ -22,6 +22,9 @@ export const NAV_TRACK =
   'flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-surface-2 p-1.5';
 
 
+export const NAV_TRACK_EMBEDDED = 'flex flex-wrap items-center gap-1.5';
+
+
 function NavButton({
   label,
   hint,
@@ -71,6 +74,8 @@ export interface GameHistoryNavProps {
   ply?: number;
   
   counter?: ReactNode;
+  
+  embedded?: boolean;
   className?: string;
 }
 
@@ -86,11 +91,12 @@ export const GameHistoryNav = memo(function GameHistoryNav({
   canVariation = false,
   ply,
   counter,
+  embedded = false,
   className,
 }: GameHistoryNavProps) {
   return (
     
-    <div className={cn(NAV_TRACK, className)}>
+    <div className={cn(embedded ? NAV_TRACK_EMBEDDED : NAV_TRACK, className)}>
       {onStart ? (
         <NavButton
           label={STR.gameHistory.toStart}
