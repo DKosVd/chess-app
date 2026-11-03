@@ -41,7 +41,7 @@ describe('Действия задачи', () => {
     expect(screen.getByRole('button', { name: TASK_ACTIONS.reveal })).toBeDisabled();
   });
 
-  it('все кнопки задачи — одной формы: outline, одна ступень, одна строка', () => {
+  it('одна форма, но свой тон у роли: акцентный показ решения и «осторожный» пропуск', () => {
     
     render(<TaskActions onSkip={vi.fn()} onReveal={vi.fn()} />);
 
@@ -59,10 +59,12 @@ describe('Действия задачи', () => {
     
     
     
-    for (const button of [reveal, skip]) {
-      expect(button).toHaveClass('bg-transparent');
-      expect(button).toHaveClass('border-border-strong');
-    }
+    
+    expect(reveal).toHaveClass('bg-accent-soft');
+    expect(reveal).toHaveClass('border-accent-edge');
+    expect(skip).toHaveClass('bg-caution-soft');
+    expect(skip).toHaveClass('border-caution-edge');
+    expect(skip).toHaveClass('text-caution-text');
 
     
     
