@@ -9,11 +9,12 @@ export function TaskBack({ exit }: { exit: TaskExit }) {
       type="button"
       variant="ghost"
       size="sm"
-      className="justify-start text-ink-2"
+      
+      className="w-full justify-start gap-2 text-ink-2 lg:size-11 lg:w-11 lg:justify-center lg:rounded-full lg:px-0"
       title={exit.label}
       onClick={exit.onExit}
     >
-      <ArrowLeft aria-hidden="true" />
+      <ArrowLeft aria-hidden="true" className="size-5" />
       <span className="lg:sr-only">{exit.label}</span>
     </Button>
   );

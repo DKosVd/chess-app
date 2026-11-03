@@ -89,7 +89,8 @@ export function AppShell({
               'relative min-w-0 flex-1',
               chrome !== 'default'
                 ? 
-                  'px-2.5 py-3 sm:px-3 sm:py-4'
+                  
+                  'px-2.5 py-3 sm:px-8 sm:py-4 lg:px-16 2xl:px-24'
                 : showMenu
                   ? 
                     'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8'

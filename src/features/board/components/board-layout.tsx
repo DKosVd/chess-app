@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 
 
 export const BOARD_COLUMN =
-  'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_23.5rem))_minmax(22rem,26rem)]';
+  'lg:grid-cols-[min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_23.5rem))_minmax(22rem,1fr)]';
 
 
 export const BOARD_COLUMN_VIDEO =
@@ -23,19 +23,19 @@ export const BOARD_COLUMN_BACK_VIDEO =
 
 
 export const BOARD_COLUMN_BACK =
-  'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.75rem))_minmax(22rem,26rem)]';
+  'lg:grid-cols-[minmax(2.75rem,6rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_27.75rem))_minmax(22rem,1fr)]';
 
 
 export const BOARD_COLUMN_META =
-  'lg:grid-cols-[minmax(min-content,10rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_35rem))_minmax(22rem,26rem)]';
+  'lg:grid-cols-[minmax(min-content,10rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_35rem))_minmax(22rem,1fr)]';
 
 
 export const BOARD_COLUMN_TOOL =
-  'lg:grid-cols-[minmax(4.5rem,5rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_30rem))_minmax(22rem,26rem)]';
+  'lg:grid-cols-[minmax(4.5rem,5rem)_min(max(420px,calc(100dvh_-_3rem)),calc(100%_-_30rem))_minmax(22rem,1fr)]';
 
 
 export const BOARD_GRID =
-  'grid grid-cols-1 items-start gap-4 lg:min-h-[calc(100dvh-2rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:justify-center lg:gap-x-6';
+  'grid grid-cols-1 items-start gap-4 lg:min-h-[calc(100dvh-2rem)] lg:grid-rows-[auto_minmax(0,1fr)] lg:justify-start lg:gap-x-6';
 
 
 const STICKY_BOARD = 'lg:sticky lg:top-4';
@@ -54,9 +54,9 @@ const LAYOUT_CELLS = {
   },
   rail: {
     
-    back: 'flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-1',
-    
-    meta: 'order-last w-full min-w-0 lg:order-none lg:w-40 lg:sticky lg:top-4 lg:col-start-1 lg:row-start-2 lg:self-start',
+    rail: 'contents lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4 lg:self-start',
+    back: 'min-w-0 lg:flex-none',
+    meta: 'order-last w-full min-w-0 lg:order-none lg:w-40 lg:flex-none',
     board:
       'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
     side: 'flex min-w-0 flex-col gap-3 lg:col-start-3 lg:row-start-1',
@@ -138,6 +138,7 @@ export function BoardLayout({
         className={cn(
           
           
+          
           BOARD_GRID,
           columnsFor(Boolean(back), Boolean(meta), Boolean(tool), videoPanel),
           className,
@@ -149,15 +150,19 @@ export function BoardLayout({
             {tool}
           </div>
         ) : null}
-        {back ? (
-          <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
-            {back}
-          </div>
-        ) : null}
         
-        {meta ? (
-          <div data-play-board-meta="" className={LAYOUT_CELLS.rail.meta}>
-            {meta}
+        {back || meta ? (
+          <div className={LAYOUT_CELLS.rail.rail}>
+            {back ? (
+              <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
+                {back}
+              </div>
+            ) : null}
+            {meta ? (
+              <div data-play-board-meta="" className={LAYOUT_CELLS.rail.meta}>
+                {meta}
+              </div>
+            ) : null}
           </div>
         ) : null}
         {header || turn || verdict ? (
