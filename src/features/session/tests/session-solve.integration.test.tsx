@@ -529,7 +529,7 @@ describe('Сессия: решение позиций', () => {
     const columns = [...(layout?.classList ?? [])].find((name) =>
       name.startsWith('lg:grid-cols-['),
     );
-    expect(columns).toContain('minmax(22rem,50%)');
+    expect(columns).toContain('minmax(24rem,50%)');
 
     
     await user.click(screen.getByRole('button', { name: STR.video.watch }));
