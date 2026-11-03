@@ -34,7 +34,7 @@ export const SVG_SET_IDS = ['default', 'sketch'] as const;
 export const SKETCH_PIECE_SCALE = 0.8;
 
 
-export const SKETCH_PIECE_LIFT = 40;
+export const SKETCH_PIECE_LIFT = 120;
 
 
 const SET_SCALE: Record<PieceSetId, number> = { default: 1, sketch: SKETCH_PIECE_SCALE };
