@@ -234,7 +234,12 @@ describe('Ревью: задача пересмотра', () => {
       result: 'SOLVED',
     });
     expect(screen.queryByText(STR.review.sending)).not.toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: STR.session.next })).toBeInTheDocument();
+    const next = await screen.findByRole('button', { name: STR.session.next });
+    expect(next).toBeInTheDocument();
+    
+    
+    
+    expect(next).toHaveClass('h-control-sm');
 
     
     await user.click(screen.getByRole('button', { name: STR.session.next }));

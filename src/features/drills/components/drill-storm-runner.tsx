@@ -147,7 +147,7 @@ export function DrillStorm({
           exit={exit}
           actions={
             storm.phase === 'review' && reviewMs > 0 ? (
-              <Button type="button" onClick={storm.commit}>
+              <Button type="button" size="sm" className="self-start" onClick={storm.commit}>
                 {STR.drills.next}
               </Button>
             ) : storm.phase === 'solving' ? (

@@ -214,7 +214,7 @@ function ReadyScene({ date, onShowIntro }: { date?: string; onShowIntro: () => v
         <>
           <p className="text-sm text-ink-2">{STR.challenge.introHint}</p>
           <div className="flex flex-col items-start">
-            <Button type="button" variant="outline" onClick={onShowIntro}>
+            <Button type="button" variant="outline" size="sm" onClick={onShowIntro}>
               {STR.challenge.introOpen}
             </Button>
           </div>

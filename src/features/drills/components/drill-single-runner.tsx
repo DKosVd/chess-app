@@ -66,6 +66,8 @@ export function DrillSingle({
             ) : null}
             <Button
               type="button"
+              size="sm"
+              className="self-start"
               disabled={attempt.isPending}
               onClick={attempt.isError ? sendAgain : onNext}
             >

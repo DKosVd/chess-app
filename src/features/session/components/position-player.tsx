@@ -523,7 +523,7 @@ export function SolutionBoardBody({
                     </div>
                   )
                 ) : submitOnSolve && !onNext ? null : (
-                  <Button onClick={goNext}>
+                  <Button size="sm" className="self-start" onClick={goNext}>
                     <ArrowRight aria-hidden="true" />
                     {STR.session.next}
                   </Button>

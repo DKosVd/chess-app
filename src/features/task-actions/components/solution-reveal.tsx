@@ -60,7 +60,7 @@ export function SolutionRevealPanel({
       </p>
 
       {onNext ? (
-        <Button type="button" onClick={onNext}>
+        <Button type="button" size="sm" className="self-start" onClick={onNext}>
           <ArrowRight aria-hidden="true" />
           {STR.session.next}
         </Button>
