@@ -114,6 +114,7 @@ export function PositionBoardBody({
   revealSkip,
   onRevealSolved,
   panelExtra,
+  result,
   afterVerdict,
   mediaRefresh,
   moves = 'list',
@@ -149,6 +150,8 @@ export function PositionBoardBody({
   onRevealSolved?: (attempt: SolvedAttempt) => void;
   
   panelExtra?: ReactNode;
+  
+  result?: ReactNode;
   
   afterVerdict?: ReactNode;
   
@@ -188,6 +191,8 @@ export function PositionBoardBody({
       revealSkip={revealSkip}
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
+      
+      result={result}
       afterVerdict={afterVerdict}
       
       video={
@@ -234,6 +239,7 @@ export function SolutionBoardBody({
   verdictInPanel = false,
   onRevealSolved,
   panelExtra,
+  result,
   afterVerdict,
   video,
   moves = 'list',
@@ -285,6 +291,8 @@ export function SolutionBoardBody({
   onRevealSolved?: (attempt: SolvedAttempt) => void;
   
   panelExtra?: ReactNode;
+  
+  result?: ReactNode;
   
   afterVerdict?: ReactNode;
   
@@ -427,6 +435,19 @@ export function SolutionBoardBody({
     </p>
   ) : null;
 
+  
+  const continueAction =
+    solved &&
+    !revealed &&
+    send?.status !== 'sending' &&
+    send?.status !== 'failed' &&
+    !(submitOnSolve && !onNext) ? (
+      <Button size="sm" className="self-start" onClick={goNext}>
+        <ArrowRight aria-hidden="true" />
+        {STR.session.next}
+      </Button>
+    ) : null;
+
   return (
     <BoardLayout
       header={header}
@@ -441,14 +462,15 @@ export function SolutionBoardBody({
       turn={pending || revealed ? null : turnOf(history.fen)}
       
       turnSpace
+      
       verdict={
-        afterVerdict ? (
+        !verdict && !afterVerdict && !result && !continueAction ? null : (
           <div className="flex flex-col gap-2">
             {verdict}
             {afterVerdict}
+            {result}
+            {continueAction}
           </div>
-        ) : (
-          verdict
         )
       }
       flip={flip}
@@ -522,12 +544,7 @@ export function SolutionBoardBody({
                       </Button>
                     </div>
                   )
-                ) : submitOnSolve && !onNext ? null : (
-                  <Button size="sm" className="self-start" onClick={goNext}>
-                    <ArrowRight aria-hidden="true" />
-                    {STR.session.next}
-                  </Button>
-                )}
+                ) : null}
                 
                 {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}
                 
@@ -597,8 +614,8 @@ export function SolutionBoardBody({
               </>
             ) : null}
             
-            
             {panelExtra}
+            
           </>
         )
       }
@@ -619,6 +636,7 @@ function PositionBoard({
   revealSkip,
   onRevealSolved,
   panelExtra,
+  result,
   submitOnSolve,
   freeHints,
   send,
@@ -645,6 +663,8 @@ function PositionBoard({
   onRevealSolved?: (attempt: SolvedAttempt) => void;
   
   panelExtra?: ReactNode;
+  
+  result?: ReactNode;
   
   submitOnSolve?: 'immediate' | 'delayed';
   
@@ -676,6 +696,8 @@ function PositionBoard({
       revealSkip={revealSkip}
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
+      
+      result={result}
       submitOnSolve={submitOnSolve}
       freeHints={freeHints}
       send={send}

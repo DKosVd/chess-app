@@ -244,11 +244,13 @@ export function PuzzleRun({
         </div>
       ) : null}
       <PuzzleAutoNextToggle />
-      {outcome ? (
-        <PuzzleOutcome outcome={outcome} hinted={hinted} errored={errored} onNext={onNext} />
-      ) : null}
     </>
   );
+
+  
+  const result = outcome ? (
+    <PuzzleOutcome outcome={outcome} hinted={hinted} errored={errored} onNext={onNext} />
+  ) : null;
   
   
   
@@ -298,6 +300,7 @@ export function PuzzleRun({
         revealSkip={false}
         
         panelExtra={panelExtra}
+        result={result}
       />
     </div>
   );

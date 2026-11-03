@@ -508,6 +508,35 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
       turn={turnOf(fen)}
       
       turnSpace
+      
+      verdict={
+        !solved && !failed ? null : (
+          <div className="flex flex-col gap-1.5">
+            {solved ? (
+              
+              <p
+                role="status"
+                className="rounded-md border border-border-strong bg-good-soft px-3 py-2 text-sm font-medium text-good-text"
+              >
+                {STR.challenge.correctText}
+              </p>
+            ) : null}
+            {failed ? (
+              <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-miss-soft px-3 py-2 text-sm">
+                
+                <p role="alert" className="font-medium text-miss-text">
+                  {STR.challenge.wrongText}
+                </p>
+                {expectedSan ? (
+                  <p className="text-ink">
+                    {STR.challenge.correctMove}: <span className="font-mono">{expectedSan}</span>
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        )
+      }
       flip={flip}
       board={
         <InteractiveBoard
@@ -556,28 +585,6 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
             </p>
           )}
           {!submitting ? <TaskActions onSkip={phase === 'solving' ? skip : undefined} /> : null}
-          {solved && (
-            
-            <p
-              role="status"
-              className="rounded-md border border-border-strong bg-good-soft px-3 py-2 text-sm font-medium text-good-text"
-            >
-              {STR.challenge.correctText}
-            </p>
-          )}
-          {failed && (
-            <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-miss-soft px-3 py-2 text-sm">
-              
-              <p role="alert" className="font-medium text-miss-text">
-                {STR.challenge.wrongText}
-              </p>
-              {expectedSan && (
-                <p className="text-ink">
-                  {STR.challenge.correctMove}: <span className="font-mono">{expectedSan}</span>
-                </p>
-              )}
-            </div>
-          )}
           
         </>
       }

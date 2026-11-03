@@ -8,7 +8,6 @@ import {
 } from '@phosphor-icons/react';
 import { memo, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -27,33 +26,27 @@ export const NAV_TRACK_EMBEDDED = 'flex flex-wrap items-center gap-1.5';
 
 function NavButton({
   label,
-  hint,
   disabled,
   onClick,
   children,
 }: {
   label: string;
-  hint: string;
   disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
   return (
-    
-    
-    <Tooltip label={hint}>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className={NAV_BUTTON}
-        aria-label={label}
-        disabled={disabled}
-        onClick={onClick}
-      >
-        {children}
-      </Button>
-    </Tooltip>
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      className={NAV_BUTTON}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
   );
 }
 
@@ -98,42 +91,22 @@ export const GameHistoryNav = memo(function GameHistoryNav({
     
     <div className={cn(embedded ? NAV_TRACK_EMBEDDED : NAV_TRACK, className)}>
       {onStart ? (
-        <NavButton
-          label={STR.gameHistory.toStart}
-          hint={STR.gameHistory.toStartHint}
-          disabled={!canPrev}
-          onClick={onStart}
-        >
+        <NavButton label={STR.gameHistory.toStart} disabled={!canPrev} onClick={onStart}>
           <CaretDoubleLeft aria-hidden />
         </NavButton>
       ) : null}
       {onPrev ? (
-        <NavButton
-          label={STR.gameHistory.prevMove}
-          hint={STR.gameHistory.prevMoveHint}
-          disabled={!canPrev}
-          onClick={onPrev}
-        >
+        <NavButton label={STR.gameHistory.prevMove} disabled={!canPrev} onClick={onPrev}>
           <CaretLeft aria-hidden />
         </NavButton>
       ) : null}
       {onNext ? (
-        <NavButton
-          label={STR.gameHistory.nextMove}
-          hint={STR.gameHistory.nextMoveHint}
-          disabled={!canNext}
-          onClick={onNext}
-        >
+        <NavButton label={STR.gameHistory.nextMove} disabled={!canNext} onClick={onNext}>
           <CaretRight aria-hidden />
         </NavButton>
       ) : null}
       {onEnd ? (
-        <NavButton
-          label={STR.gameHistory.toEnd}
-          hint={STR.gameHistory.toEndHint}
-          disabled={!canNext}
-          onClick={onEnd}
-        >
+        <NavButton label={STR.gameHistory.toEnd} disabled={!canNext} onClick={onEnd}>
           <CaretDoubleRight aria-hidden />
         </NavButton>
       ) : null}
@@ -142,7 +115,6 @@ export const GameHistoryNav = memo(function GameHistoryNav({
         <div className="flex items-center gap-1.5">
           <NavButton
             label={STR.gameHistory.variationPrev}
-            hint={STR.gameHistory.variationPrevHint}
             disabled={!canVariation}
             onClick={() => onVariation(-1)}
           >
@@ -150,7 +122,6 @@ export const GameHistoryNav = memo(function GameHistoryNav({
           </NavButton>
           <NavButton
             label={STR.gameHistory.variationNext}
-            hint={STR.gameHistory.variationNextHint}
             disabled={!canVariation}
             onClick={() => onVariation(1)}
           >

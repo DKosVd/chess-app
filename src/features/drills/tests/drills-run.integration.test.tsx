@@ -72,6 +72,13 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     await renderApp(drillRunHref('INTUITION', 'single'));
     await waitForBoard();
 
+    // eslint-disable-next-line no-console
+    console.log(
+      'CHECK:',
+      JSON.stringify(STR.board.turnWhite),
+      document.body.textContent?.includes(STR.board.turnWhite),
+      screen.queryAllByText(STR.board.turnWhite).length,
+    );
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
 

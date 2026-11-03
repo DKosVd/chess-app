@@ -594,17 +594,19 @@ describe('Пазлы: страница прогона', () => {
 
     
     
-    const panel = document.querySelector('[data-play-panel]');
-    expect(panel).not.toBeNull();
-    expect(within(panel as HTMLElement).getByText(STR.puzzles.lossText)).toBeInTheDocument();
-    const next = within(panel as HTMLElement).getByRole('button', { name: NEXT });
+    
+    const meta = document.querySelector('[data-play-meta]');
+    expect(meta).not.toBeNull();
+    expect(within(meta as HTMLElement).getByText(STR.puzzles.lossText)).toBeInTheDocument();
+    const next = within(meta as HTMLElement).getByRole('button', { name: NEXT });
     expect(next).toBeInTheDocument();
     
-    
+    const panel = document.querySelector('[data-play-panel]');
+    expect(panel).not.toBeNull();
     const autoNext = within(panel as HTMLElement).getByRole('switch', {
       name: STR.puzzles.autoNextLabel,
     });
-    expect(autoNext.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(autoNext).toBeInTheDocument();
 
     
     await user.click(screen.getByRole('button', { name: STR.gameHistory.prevMove }));
@@ -615,7 +617,7 @@ describe('Пазлы: страница прогона', () => {
     expect(hasPiece('g7')).toBe(true);
 
     
-    await user.click(within(panel as HTMLElement).getByRole('button', { name: NEXT }));
+    await user.click(within(meta as HTMLElement).getByRole('button', { name: NEXT }));
 
     
     expect(await screen.findByText(STR.puzzles.emptyPool)).toBeInTheDocument();

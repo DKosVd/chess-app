@@ -1,7 +1,6 @@
 import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Tooltip } from '@/components/ui/tooltip';
 import { NAV_BUTTON } from './game-history';
 import { moveRows } from '@/features/board/utils/move-rows';
 import type { MoveListToken } from '@/lib/move-tree';
@@ -52,31 +51,27 @@ function compactSteps(tokens: MoveListToken[]): StripStep[] {
 
 function StripNavButton({
   label,
-  hint,
   disabled,
   onClick,
   children,
 }: {
   label: string;
-  hint: string;
   disabled: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
   return (
-    <Tooltip label={hint}>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className={NAV_BUTTON}
-        aria-label={label}
-        disabled={disabled}
-        onClick={onClick}
-      >
-        {children}
-      </Button>
-    </Tooltip>
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      className={NAV_BUTTON}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
   );
 }
 
@@ -108,12 +103,7 @@ export function CompactHistoryRow({
   return (
     <div className="flex items-center gap-1">
       {onPrev ? (
-        <StripNavButton
-          label={STR.gameHistory.prevMove}
-          hint={STR.gameHistory.prevMoveHint}
-          disabled={!canPrev}
-          onClick={onPrev}
-        >
+        <StripNavButton label={STR.gameHistory.prevMove} disabled={!canPrev} onClick={onPrev}>
           <CaretLeft aria-hidden />
         </StripNavButton>
       ) : null}
@@ -175,12 +165,7 @@ export function CompactHistoryRow({
       </div>
 
       {onNext ? (
-        <StripNavButton
-          label={STR.gameHistory.nextMove}
-          hint={STR.gameHistory.nextMoveHint}
-          disabled={!canNext}
-          onClick={onNext}
-        >
+        <StripNavButton label={STR.gameHistory.nextMove} disabled={!canNext} onClick={onNext}>
           <CaretRight aria-hidden />
         </StripNavButton>
       ) : null}

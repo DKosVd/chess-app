@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Chess } from 'chess.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BOARD_ANIMATION_MS } from '@/features/board/constants';
@@ -572,6 +572,16 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     await screen.findByText(STR.drills.guessSubmitted);
 
     
+    
+    
+    
+    
+    
+    await waitFor(() =>
+      expect(
+        drillStats(PERSONAS.lite.userId).find((entry) => entry.kind === 'GUESS')?.attempted,
+      ).toBe(1),
+    );
     fireEvent.click(screen.getByRole('button', { name: STR.drills.guessNextGame }));
 
     

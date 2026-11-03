@@ -55,7 +55,8 @@ export function DrillSingle({
       onAnswer={handleAnswer}
       header={header}
       exit={exit}
-      actions={
+      
+      result={
         closed ? (
           <>
             {skipped ? <p className="text-sm text-ink-2">{STR.drills.skippedCard}</p> : null}
@@ -79,10 +80,9 @@ export function DrillSingle({
             </Button>
             
           </>
-        ) : (
-          <TaskActions onSkip={handleSkip} />
-        )
+        ) : null
       }
+      actions={closed ? null : <TaskActions onSkip={handleSkip} />}
     />
   );
 }

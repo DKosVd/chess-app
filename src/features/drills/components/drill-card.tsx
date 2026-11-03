@@ -30,12 +30,15 @@ export function DrillCard({
   item,
   onAnswer,
   actions,
+  result,
   header,
   exit,
 }: {
   item: DrillItem;
   onAnswer: (answer: DrillAnswer) => void;
   actions?: ReactNode;
+  
+  result?: ReactNode;
   
   header?: ReactNode;
   
@@ -75,6 +78,34 @@ export function DrillCard({
   
   const inlineVerdict = item.kind === 'INTUITION' && Boolean(item.topMove);
 
+  
+  const verdictZone = solver.verdictPending ? (
+    <p role="status" aria-busy="true" className="flex items-center gap-2 text-sm text-live-text">
+      <CircleNotch aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+      {STR.drills.evaluating}
+    </p>
+  ) : answer || result ? (
+    <div className="flex flex-col gap-2">
+      
+      {answer && !inlineVerdict ? (
+        <p
+          role="alert"
+          className={cn('rounded-md border px-3 py-2 text-sm font-medium', verdict.className)}
+        >
+          {verdict.text}
+          {verdictNote}
+        </p>
+      ) : null}
+      {answer?.revalidate ? (
+        <p className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-xs text-hint-text">
+          <span className="font-medium">{STR.drills.revalidateTitle}. </span>
+          {STR.drills.revalidateText}
+        </p>
+      ) : null}
+      {result}
+    </div>
+  ) : null;
+
   return (
     <BoardLayout
       header={header}
@@ -88,6 +119,7 @@ export function DrillCard({
       turn={solver.isMoveKind ? sideToMove : null}
       
       turnSpace={solver.isMoveKind}
+      verdict={verdictZone}
       board={
         <InteractiveBoard
           fen={solver.fen}
@@ -113,39 +145,9 @@ export function DrillCard({
       panel={
         <>
           
-          {solver.verdictPending ? (
-            <p
-              role="status"
-              aria-busy="true"
-              className="flex items-center gap-2 text-sm text-live-text"
-            >
-              <CircleNotch aria-hidden="true" className="size-4 motion-safe:animate-spin" />
-              {STR.drills.evaluating}
-            </p>
-          ) : null}
-          
 
           {answer ? (
             <>
-              
-              {inlineVerdict ? null : (
-                <p
-                  role="alert"
-                  className={cn(
-                    'rounded-md border px-3 py-2 text-sm font-medium',
-                    verdict.className,
-                  )}
-                >
-                  {verdict.text}
-                  {verdictNote}
-                </p>
-              )}
-              {answer.revalidate ? (
-                <p className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-xs text-hint-text">
-                  <span className="font-medium">{STR.drills.revalidateTitle}. </span>
-                  {STR.drills.revalidateText}
-                </p>
-              ) : null}
               <DrillSolution
                 item={item}
                 answer={answer}
@@ -182,6 +184,7 @@ export function DrillCard({
             </>
           )}
 
+          
           {actions}
         </>
       }
