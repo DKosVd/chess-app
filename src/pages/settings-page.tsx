@@ -21,7 +21,6 @@ import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/prof
 import { PageHeader } from '@/components/ui/page-header';
 import { Segmented } from '@/components/ui/segmented';
 import { BoardLayout } from '@/features/board/components/board-layout';
-import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { TaskBack } from '@/features/task-actions/components/task-back';
@@ -380,10 +379,7 @@ function SettingsBody() {
       }
       panel={
         
-        <>
-          {panel}
-          <BoardActionsRow />
-        </>
+        panel
       }
     />
   );

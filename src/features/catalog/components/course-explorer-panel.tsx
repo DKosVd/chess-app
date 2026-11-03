@@ -14,7 +14,7 @@ import { STR } from '@/ui/strings';
 
 
 
-function BookToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+export function BookToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
     <Tooltip label={open ? STR.catalog.explorer.hideBook : STR.catalog.explorer.showBook}>
       <Button
@@ -165,7 +165,6 @@ function BookView({
 
 export function CourseExplorerPanel({
   bookOpen,
-  onToggleBook,
   book,
   history,
   onPlay,
@@ -175,7 +174,6 @@ export function CourseExplorerPanel({
   courseHref,
 }: {
   bookOpen: boolean;
-  onToggleBook: () => void;
   book: {
     moves: readonly CourseExplorerMove[];
     isLoading: boolean;
@@ -222,7 +220,6 @@ export function CourseExplorerPanel({
           onNext: history.onNext,
           onEnd: history.onEnd,
         }}
-        extra={<BookToggle open={bookOpen} onToggle={onToggleBook} />}
         
         bottom={
           bookOpen ? (

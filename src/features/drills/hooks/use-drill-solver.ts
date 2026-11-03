@@ -13,7 +13,7 @@ import {
   VERDICT_BUDGET_MS,
   type EvalCategoryId,
 } from '@/features/drills/constants';
-import { evalCategoryOf, evalCategoryOfWhitePa } from '@/features/drills/utils/eval';
+import { evalCategoryOf } from '@/features/drills/utils/eval';
 import { judgeEval, judgeMove, type VerdictSource } from '@/features/drills/utils/verdict';
 
 
@@ -21,8 +21,6 @@ export interface DrillAnswer {
   correct: boolean;
   score?: number;
   picked?: EvalCategoryId;
-  
-  pickedPa?: number;
   
   playedUci?: string | null;
   
@@ -54,8 +52,6 @@ export interface DrillSolver {
   sideToMove: Side;
   
   pickCategory: (id: EvalCategoryId) => void;
-  
-  pickValue: (pa: number) => void;
 }
 
 
@@ -188,8 +184,8 @@ export function useDrillSolver(
     [cardFen, expected, game, isMoveKind, onAnswer, wantsCandidates],
   );
 
-  const pickEval = useCallback(
-    (id: EvalCategoryId, pickedPa: number | null) => {
+  const pickCategory = useCallback(
+    (id: EvalCategoryId) => {
       if (answeringRef.current || isMoveKind) return;
       answeringRef.current = true;
       setVerdictPending(true);
@@ -217,21 +213,11 @@ export function useDrillSolver(
               ? { stored: expectedCategory.id, engine: verdict.engineCategory }
               : null,
         };
-        
-        if (pickedPa !== null) result.pickedPa = pickedPa;
         setAnswer(result);
         onAnswer(result);
       })();
     },
     [cardFen, expectedCategory.id, isMoveKind, onAnswer],
-  );
-
-  const pickCategory = useCallback((id: EvalCategoryId) => pickEval(id, null), [pickEval]);
-
-  
-  const pickValue = useCallback(
-    (pa: number) => pickEval(evalCategoryOfWhitePa(pa, sideToMove).id, pa),
-    [pickEval, sideToMove],
   );
 
   const input = useBoardInput({ fen: game.fen, onMove: handleMove });
@@ -260,6 +246,5 @@ export function useDrillSolver(
     isMoveKind,
     sideToMove,
     pickCategory,
-    pickValue,
   };
 }

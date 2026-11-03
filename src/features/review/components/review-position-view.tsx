@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
-import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
@@ -43,8 +42,6 @@ export function ReviewPositionView({
       }
       panel={
         <>
-          
-          <BoardActionsRow />
           <ReviewNotDueNotice position={position} />
         </>
       }

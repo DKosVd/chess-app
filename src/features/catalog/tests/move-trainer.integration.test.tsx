@@ -492,7 +492,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     expect(screen.queryByText(STR.trainer.seriesTitle)).toBeNull();
     expect(screen.getByRole('button', { name: STR.trainer.showMove })).toBeInTheDocument();
-    const reveal = screen.getByRole('button', { name: STR.trainer.showSolution });
+    const reveal = screen.getByRole('button', { name: STR.taskActions.reveal });
 
     
     await userEvent.setup().click(reveal);

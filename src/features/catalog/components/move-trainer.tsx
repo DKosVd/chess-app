@@ -1,4 +1,4 @@
-import { Check, Eye, EyeSlash } from '@phosphor-icons/react';
+import { ArrowUpRight, Check, Eye, EyeSlash } from '@phosphor-icons/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { CourseLineType, CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,8 @@ import { useCourseLine } from '@/features/catalog/hooks/use-course-line';
 import { useLineView } from '@/features/catalog/hooks/use-line-view';
 import { splitLineTitle } from '@/features/catalog/utils/line-title';
 import { useMoveTrainer, type TrainerResult } from '@/features/catalog/hooks/use-move-trainer';
+import { TaskActions } from '@/features/task-actions/components/task-actions';
+import { TaskHintButton } from '@/features/task-actions/components/task-hints';
 import { STR } from '@/ui/strings';
 
 
@@ -197,12 +199,14 @@ function MoveTrainerBody({
       
       turnAction={
         trainer.canHint && running && !view.reading ? (
-          <Button variant="outline" size="sm" type="button" onClick={trainer.revealMove}>
+          <TaskHintButton icon={<ArrowUpRight aria-hidden="true" />} onClick={trainer.revealMove}>
             {STR.trainer.showMove}
-          </Button>
+          </TaskHintButton>
         ) : undefined
       }
       videoPanel={video != null}
+      
+      listView
       flip={flip}
       board={
         <InteractiveBoard
@@ -297,17 +301,7 @@ function MoveTrainerBody({
                 </p>
               )}
               
-              {kind === 'exercise' ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  type="button"
-                  className="self-start"
-                  onClick={trainer.revealSolution}
-                >
-                  {STR.trainer.showSolution}
-                </Button>
-              ) : null}
+              {kind === 'exercise' ? <TaskActions onReveal={trainer.revealSolution} /> : null}
             </>
           ) : null}
 

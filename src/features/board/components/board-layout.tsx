@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react';
-import { BoardActionsProvider } from './board-actions';
+import { BoardActionsProvider, BoardActionsRow } from './board-actions';
 import { BoardResizeHandle } from './board-resize-handle';
 import type { Side } from '@/features/board/utils/chess-utils';
 import { TurnHint } from './turn-hint';
@@ -94,6 +94,8 @@ export function BoardLayout({
   tool,
   flip,
   videoPanel = false,
+  listView = false,
+  actionsExtra,
   className,
 }: {
   
@@ -121,6 +123,10 @@ export function BoardLayout({
   
   
   videoPanel?: boolean;
+  
+  listView?: boolean;
+  
+  actionsExtra?: ReactNode;
   flip?: BoardFlipState;
   className?: string;
 }) {
@@ -208,6 +214,8 @@ export function BoardLayout({
         ) : null}
         <div data-play-panel="" className={cells.panel}>
           {panel}
+          
+          <BoardActionsRow listView={listView} extra={actionsExtra} />
         </div>
       </div>
     </BoardActionsProvider>

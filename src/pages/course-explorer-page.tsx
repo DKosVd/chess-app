@@ -9,7 +9,10 @@ import {
   CourseNotFound,
   CoursePremiumGate,
 } from '@/features/catalog/components/course-gates';
-import { CourseExplorerPanel } from '@/features/catalog/components/course-explorer-panel';
+import {
+  BookToggle,
+  CourseExplorerPanel,
+} from '@/features/catalog/components/course-explorer-panel';
 import { courseHref } from '@/features/catalog/constants';
 import { useCourse } from '@/features/catalog/hooks/use-course';
 import { useCourseExplorer } from '@/features/catalog/hooks/use-course-explorer';
@@ -47,6 +50,9 @@ function CourseExplorerBoard({
       
       turnSpace
       flip={view.flip}
+      
+      listView
+      actionsExtra={<BookToggle open={view.bookOpen} onToggle={view.toggleBook} />}
       board={
         <InteractiveBoard
           fen={view.fen}
@@ -70,7 +76,6 @@ function CourseExplorerBoard({
       panel={
         <CourseExplorerPanel
           bookOpen={view.bookOpen}
-          onToggleBook={view.toggleBook}
           book={view.book}
           history={{
             tokens: view.history.tokens,

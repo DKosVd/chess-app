@@ -1,4 +1,5 @@
 import { Lightbulb, ArrowUpRight, TextT } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { STR } from '@/ui/strings';
 
@@ -12,29 +13,44 @@ export interface TaskHintsProps {
   onMove?: () => void;
 }
 
+export function TaskHintButton({
+  icon,
+  onClick,
+  children,
+}: {
+  
+  icon: ReactNode;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Button type="button" variant="outline" size="sm" onClick={onClick}>
+      {icon}
+      {children}
+    </Button>
+  );
+}
+
 
 export function TaskHints({ onHighlight, onWords, onMove }: TaskHintsProps) {
   if (!onHighlight && !onWords && !onMove) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+    <div className="flex flex-wrap items-center gap-2">
       {onHighlight ? (
-        <Button type="button" variant="outline" size="sm" onClick={onHighlight}>
-          <Lightbulb aria-hidden="true" />
+        <TaskHintButton icon={<Lightbulb aria-hidden="true" />} onClick={onHighlight}>
           {STR.session.hintHighlight}
-        </Button>
+        </TaskHintButton>
       ) : null}
       {onWords ? (
-        <Button type="button" variant="outline" size="sm" onClick={onWords}>
-          <TextT aria-hidden="true" />
+        <TaskHintButton icon={<TextT aria-hidden="true" />} onClick={onWords}>
           {STR.session.hintWords}
-        </Button>
+        </TaskHintButton>
       ) : null}
       {onMove ? (
-        <Button type="button" variant="outline" size="sm" onClick={onMove}>
-          <ArrowUpRight aria-hidden="true" />
+        <TaskHintButton icon={<ArrowUpRight aria-hidden="true" />} onClick={onMove}>
           {STR.session.hintMove}
-        </Button>
+        </TaskHintButton>
       ) : null}
     </div>
   );

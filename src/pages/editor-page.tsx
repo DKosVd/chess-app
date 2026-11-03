@@ -1,6 +1,5 @@
 import { useLocation } from 'wouter';
 import { BoardLayout } from '@/features/board/components/board-layout';
-import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { EditorPanel } from '@/features/editor/components/editor-panel';
 import { KEYBOARD_HINT_ID } from '@/features/editor/constants';
@@ -101,7 +100,6 @@ function EditorBody() {
             onStart={screen.toStart}
             onClear={screen.toClear}
           />
-          <BoardActionsRow />
         </>
       }
     />

@@ -6,7 +6,6 @@ import { BoardLayout } from '@/features/board/components/board-layout';
 import { orientationForSide } from '@/features/board/utils/chess-utils';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
-import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { lastMoveOfUci } from '@/features/board/utils/move-targets';
 import { moveVerdictBadge, type MoveVerdict } from '@/features/board/components/move-verdict-badge';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
@@ -167,7 +166,6 @@ export function DrillCard({
                   sideToMove={sideToMove}
                   answered={answer}
                   onPickCategory={solver.pickCategory}
-                  onPickValue={solver.pickValue}
                 />
               )}
             </>
@@ -179,15 +177,12 @@ export function DrillCard({
                   sideToMove={sideToMove}
                   answered={null}
                   onPickCategory={solver.pickCategory}
-                  onPickValue={solver.pickValue}
                 />
               )}
             </>
           )}
 
           {actions}
-          
-          <BoardActionsRow />
         </>
       }
     />

@@ -17,27 +17,15 @@ export function TaskActions({ onSkip, onReveal, disabled = false }: TaskActionsP
   if (!onSkip && !onReveal) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+    <div className="flex flex-wrap items-center gap-2">
       {onReveal ? (
-        <Button
-          type="button"
-          variant="secondary"
-          className="flex-1"
-          disabled={disabled}
-          onClick={onReveal}
-        >
+        <Button type="button" variant="secondary" size="sm" disabled={disabled} onClick={onReveal}>
           <Eye aria-hidden="true" />
           {TASK_ACTIONS.reveal}
         </Button>
       ) : null}
       {onSkip ? (
-        <Button
-          type="button"
-          variant="caution"
-          className="flex-1"
-          disabled={disabled}
-          onClick={onSkip}
-        >
+        <Button type="button" variant="caution" size="sm" disabled={disabled} onClick={onSkip}>
           <SkipForward aria-hidden="true" />
           {TASK_ACTIONS.skip}
         </Button>

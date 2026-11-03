@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EvalCategoryId } from '@/features/drills/constants';
-import {
-  clampEvalPa,
-  evalCategoryOf,
-  evalCategoryOfWhitePa,
-  evalScore,
-  formatEvalPa,
-  parseEvalInput,
-  whitePaToMoverCp,
-} from '@/features/drills/utils/eval';
+import { evalCategoryOf, evalScore } from '@/features/drills/utils/eval';
 
 
 
@@ -62,48 +54,5 @@ describe('EVAL: балл за ответ', () => {
     
     expect(evalScore('winning', 'bigEdge')).toBe(evalScore('bigEdge', 'winning'));
     expect(evalScore('losing', 'winning')).toBe(0);
-  });
-});
-
-describe('EVAL: ввод оценки глазами белых', () => {
-  it('переворачивает кадр белых в кадр стороны хода', () => {
-    
-    expect(whitePaToMoverCp(1.5, 'w')).toBe(150);
-    expect(whitePaToMoverCp(1.5, 'b')).toBe(-150);
-    expect(whitePaToMoverCp(-0.35, 'b')).toBe(35);
-  });
-
-  it('подбирает категорию по числу, введённому глазами белых', () => {
-    
-    
-    expect(evalCategoryOfWhitePa(2.5, 'b').id).toBe('losing');
-    expect(evalCategoryOfWhitePa(0.5, 'w').id).toBe('slight');
-    expect(evalCategoryOfWhitePa(0, 'b').id).toBe('equal');
-  });
-
-  it('разбирает ввод в разных записях и не принимает не-числа', () => {
-    
-    expect(parseEvalInput('+1.5')).toBe(1.5);
-    expect(parseEvalInput('1,5')).toBe(1.5);
-    expect(parseEvalInput('−2')).toBe(-2);
-    expect(parseEvalInput(' 0 ')).toBe(0);
-    expect(parseEvalInput('')).toBeNull();
-    expect(parseEvalInput('abc')).toBeNull();
-    expect(parseEvalInput('1.234')).toBeNull();
-    expect(parseEvalInput('--2')).toBeNull();
-  });
-
-  it('ограничивает ввод пределом ±99 пешек', () => {
-    
-    expect(parseEvalInput('150')).toBe(99);
-    expect(parseEvalInput('-150')).toBe(-99);
-    expect(clampEvalPa(-200)).toBe(-99);
-  });
-
-  it('показывает число в пешках в едином формате', () => {
-    
-    expect(formatEvalPa(1.2)).toBe('+1.20');
-    expect(formatEvalPa(-0.5)).toBe('-0.50');
-    expect(formatEvalPa(0)).toBe('0.00');
   });
 });

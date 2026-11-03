@@ -13,7 +13,7 @@ import {
   evalCategoryLabel,
   evalValueLabel,
 } from '@/features/drills/utils/eval-label';
-import { evalCategoryOf, formatEvalPa } from '@/features/drills/utils/eval';
+import { evalCategoryOf } from '@/features/drills/utils/eval';
 import type { DrillAnswer } from '@/features/drills/hooks/use-drill-solver';
 
 
@@ -173,10 +173,6 @@ export function DrillSolution({
         {picked && picked.id !== category.id ? (
           <p className="text-sm text-ink-2">
             {STR.drills.evalPicked}:{' '}
-            
-            {answer.pickedPa != null ? (
-              <span className="figure text-ink">{formatEvalPa(answer.pickedPa)} · </span>
-            ) : null}
             <span className="font-mono text-ink">{shownPicked?.symbol}</span>{' '}
             <span className="text-xs">
               {capitalizeFirst(evalCategoryLabel(picked, sideToMove))}

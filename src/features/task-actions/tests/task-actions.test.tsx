@@ -69,6 +69,17 @@ describe('Действия задачи', () => {
 
     
     
+    expect(reveal).toHaveClass('h-control-sm');
+    expect(skip).toHaveClass('h-control-sm');
+
+    
+    
+    for (const button of [reveal, skip]) {
+      expect(button).not.toHaveClass('flex-1');
+    }
+
+    
+    
     expect(screen.queryByText('Действия')).not.toBeInTheDocument();
   });
 

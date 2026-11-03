@@ -60,6 +60,9 @@ function AnalysisBody() {
       turn={null}
       
       flip={board.flip}
+      
+      listView
+      actionsExtra={<ExportPgnButton pgn={pgn} />}
       board={
         
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
@@ -139,8 +142,6 @@ function AnalysisBody() {
                 onVariation: game.toVariation,
                 ply: game.ply,
               }}
-              
-              extra={<ExportPgnButton pgn={pgn} />}
             />
             
             <p className="min-h-5 text-xs text-hint-text">

@@ -7,7 +7,6 @@ import { Figure } from '@/components/ui/figure';
 import { MINE_ROW } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
 import { AreaLoader } from '@/components/ui/loader';
-import { BoardActionsRow } from '@/features/board/components/board-actions';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { orientationForSide, turnOf } from '@/features/board/utils/chess-utils';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
@@ -219,7 +218,6 @@ function ReadyScene({ date, onShowIntro }: { date?: string; onShowIntro: () => v
               {STR.challenge.introOpen}
             </Button>
           </div>
-          <BoardActionsRow />
         </>
       }
     />
@@ -581,7 +579,6 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
             </div>
           )}
           
-          <BoardActionsRow />
         </>
       }
     />

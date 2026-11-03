@@ -67,6 +67,8 @@ function TreeViewerBody({
       flip={flip}
       
       videoPanel={video != null}
+      
+      listView
       board={
         <InteractiveBoard
           fen={state.fen}

@@ -433,6 +433,8 @@ export function SolutionBoardBody({
       
       back={<TaskBack exit={exit} />}
       
+      listView={revealed ? wholeLineWhenSolved || moves === 'list' : wholeLine || moves === 'list'}
+      
       videoPanel={video != null}
       
       

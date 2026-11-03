@@ -324,6 +324,8 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
       
       turnSpace
       flip={fight.flip}
+      
+      listView
       board={
         <InteractiveBoard
           fen={history.fen}
@@ -341,7 +343,7 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
       }
       panel={
         <>
-          
+          {' '}
           <HistoryPanel
             list={{
               tokens: history.tokens,

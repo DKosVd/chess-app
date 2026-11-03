@@ -49,16 +49,6 @@ export const MOVE_DRILL_KINDS: DrillKind[] = ['INTUITION', 'QUIET'];
 export const EVAL_DRILL_KIND: DrillKind = 'EVAL';
 
 
-export type EvalAnswerMode = 'buttons' | 'slider';
-
-
-export const EVAL_SLIDER_PA = { min: -2, max: 2, step: 0.05 } as const;
-
-
-export const EVAL_INPUT_MAX_PA = 99;
-
-
-export const EVAL_MODE_STORAGE_KEY = 'ctp.drillEvalMode.v1';
 
 
 export type EvalCategoryId =
