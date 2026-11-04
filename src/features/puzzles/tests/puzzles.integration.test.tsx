@@ -466,6 +466,11 @@ describe('Пазлы: страница прогона', () => {
     
     expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
     
+    
+    const boardMeta = document.querySelector('[data-play-board-meta]');
+    expect(boardMeta).not.toBeNull();
+    expect(boardMeta?.textContent).toContain(STR.puzzles.categoryRatingLabel);
+    expect(boardMeta?.textContent).toContain(STR.puzzles.overallRatingLabel);
     expect(runRatingRow(STR.puzzles.categoryRatingLabel)).toContain('Мат в 1');
     expect(runRatingRow(STR.puzzles.categoryRatingLabel)).toContain('1470');
     expect(runRatingRow(STR.puzzles.overallRatingLabel)).toContain(String(START_RATING));
@@ -603,9 +608,10 @@ describe('Пазлы: страница прогона', () => {
     const next = within(meta as HTMLElement).getByRole('button', { name: NEXT });
     expect(next).toBeInTheDocument();
     
-    const panel = document.querySelector('[data-play-panel]');
-    expect(panel).not.toBeNull();
-    const autoNext = within(panel as HTMLElement).getByRole('switch', {
+    
+    const boardMeta = document.querySelector('[data-play-board-meta]');
+    expect(boardMeta).not.toBeNull();
+    const autoNext = within(boardMeta as HTMLElement).getByRole('switch', {
       name: STR.puzzles.autoNextLabel,
     });
     expect(autoNext).toBeInTheDocument();
@@ -720,7 +726,7 @@ describe('Пазлы: решение уходит само, автоперехо
     expect(await screen.findByText(STR.puzzles.winText)).toBeInTheDocument();
   });
 
-  it('чекбокс «сразу к следующей задаче» стоит в панели, включается в решении и ведёт дальше сам', async () => {
+  it('чекбокс «сразу к следующей задаче» стоит левым краем доски, включается в решении и ведёт дальше сам', async () => {
     
     const completes = captureCompletes();
     const user = userEvent.setup();
@@ -728,10 +734,10 @@ describe('Пазлы: решение уходит само, автоперехо
     expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
 
     const toggle = screen.getByRole('switch', { name: STR.puzzles.autoNextLabel });
-    const panel = document.querySelector('[data-play-panel]');
-    expect(panel).not.toBeNull();
+    const boardMeta = document.querySelector('[data-play-board-meta]');
+    expect(boardMeta).not.toBeNull();
     
-    expect(within(panel as HTMLElement).getByRole('switch')).not.toBeChecked();
+    expect(within(boardMeta as HTMLElement).getByRole('switch')).not.toBeChecked();
 
     
     await user.click(toggle);

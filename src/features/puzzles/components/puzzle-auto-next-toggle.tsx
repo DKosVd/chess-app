@@ -25,7 +25,7 @@ function AutoNextSwitch() {
 
 export function PuzzleAutoNextToggle() {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-border px-3 py-2 select-none">
+    <label className="flex cursor-pointer flex-col items-start gap-2 rounded-md border border-border px-2.5 py-2 select-none">
       <AutoNextLabel />
       <AutoNextSwitch />
     </label>

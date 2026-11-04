@@ -60,4 +60,20 @@ describe('Каркас доски: ряд действий — низ право
     
     expect(screen.getByRole('button', { name: STR.gameHistory.viewLabel })).toBeInTheDocument();
   });
+
+  it('полоса возврата скрыта на телефоне и видна на широком экране', () => {
+    
+    render(
+      <BoardLayout
+        turn={null}
+        board={<div data-testid="board" />}
+        panel={<div />}
+        back={<button type="button">{STR.session.next}</button>}
+      />,
+    );
+
+    
+    
+    expect(document.querySelector('[data-play-back]')).toHaveClass('max-lg:hidden');
+  });
 });

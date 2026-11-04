@@ -20,13 +20,7 @@ import {
 } from '@/features/puzzles/utils/puzzle-ratings';
 
 
-function PuzzleRunHeader({
-  card,
-  ratings,
-}: {
-  card: PuzzleNextResponse;
-  ratings: PuzzleRatingsView;
-}) {
+function PuzzleRunHeader({ card }: { card: PuzzleNextResponse }) {
   return (
     <div className="flex flex-col gap-3">
       <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
@@ -38,25 +32,48 @@ function PuzzleRunHeader({
         <span aria-hidden="true"> · </span>
         {poolLabel(card.angle)}
       </p>
-      <dl className="flex flex-col gap-1.5">
+    </div>
+  );
+}
+
+
+function PuzzleRunMeta({ ratings }: { ratings: PuzzleRatingsView }) {
+  const categoryRating = ratings.category?.rating?.rating;
+  return (
+    <div className="flex flex-col gap-3">
+      <dl className="flex flex-col gap-3">
         {ratings.category ? (
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <dt className="text-[13px] text-ink-3">{STR.puzzles.categoryRatingLabel}</dt>
-            <dd className="text-[15px] text-ink-2">{ratings.category.name}</dd>
-            <dd className="text-[17px] font-semibold tabular-nums text-ink">
-              {ratings.category.rating
-                ? formatRating(ratings.category.rating.rating)
-                : STR.puzzles.categoryRatingNone}
-            </dd>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-[12px] leading-tight text-ink-3">
+              {STR.puzzles.categoryRatingLabel}
+            </dt>
+            <dd className="text-[15px] leading-tight text-ink-2">{ratings.category.name}</dd>
+            {categoryRating != null ? (
+              <dd className="figure text-[22px] leading-none font-semibold text-ink">
+                {formatRating(categoryRating)}
+              </dd>
+            ) : (
+              <dd className="text-[12px] leading-tight text-ink-3">
+                {STR.puzzles.categoryRatingNone}
+              </dd>
+            )}
           </div>
         ) : null}
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <dt className="text-[13px] text-ink-3">{STR.puzzles.overallRatingLabel}</dt>
-          <dd className="text-[17px] font-semibold tabular-nums text-ink">
-            {ratings.overall != null ? formatRating(ratings.overall) : STR.puzzles.ratingUnknown}
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-[12px] leading-tight text-ink-3">{STR.puzzles.overallRatingLabel}</dt>
+          <dd className="figure text-[22px] leading-none font-semibold text-ink">
+            {ratings.overall != null ? (
+              formatRating(ratings.overall)
+            ) : (
+              <span className="text-[12px] leading-tight font-normal text-ink-3">
+                {STR.puzzles.ratingUnknown}
+              </span>
+            )}
           </dd>
         </div>
       </dl>
+      
+      <PuzzleAutoNextToggle />
     </div>
   );
 }
@@ -242,7 +259,6 @@ export function PuzzleRun({
           </Button>
         </div>
       ) : null}
-      <PuzzleAutoNextToggle />
     </>
   );
 
@@ -258,10 +274,7 @@ export function PuzzleRun({
   if (!line) {
     return (
       <div className="flex flex-col gap-4">
-        <PositionNotice
-          header={<PuzzleRunHeader card={card} ratings={ratings} />}
-          text={STR.common.noSolution}
-        />
+        <PositionNotice header={<PuzzleRunHeader card={card} />} text={STR.common.noSolution} />
         <Link
           href={PUZZLES_HUB_HREF}
           className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'self-start')}
@@ -292,7 +305,8 @@ export function PuzzleRun({
         verdictInPanel
         
         moves="nav"
-        header={<PuzzleRunHeader card={card} ratings={ratings} />}
+        header={<PuzzleRunHeader card={card} />}
+        meta={<PuzzleRunMeta ratings={ratings} />}
         exit={exit}
         
         onRevealSolved={closeWithShownSolution}

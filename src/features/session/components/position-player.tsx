@@ -100,6 +100,7 @@ export function PositionNotice({ header, text }: { header?: ReactNode; text: str
 
 export function PositionBoardBody({
   header,
+  meta,
   position,
   onAttempt,
   allowSkip = true,
@@ -121,6 +122,8 @@ export function PositionBoardBody({
 }: {
   
   header?: ReactNode;
+  
+  meta?: ReactNode;
   position: Position;
   onAttempt: (attempt: SolvedAttempt) => void;
   
@@ -173,6 +176,7 @@ export function PositionBoardBody({
   return (
     <SolutionBoardBody
       header={header}
+      meta={meta}
       line={line}
       onAttempt={onAttempt}
       allowSkip={allowSkip}
@@ -218,6 +222,7 @@ function HintNotice({ text }: { text?: string }) {
 
 export function SolutionBoardBody({
   header,
+  meta,
   line,
   onAttempt,
   allowSkip = true,
@@ -245,6 +250,8 @@ export function SolutionBoardBody({
   wholeLineWhenSolved = false,
 }: {
   header?: ReactNode;
+  
+  meta?: ReactNode;
   line: SolutionLine;
   onAttempt: (attempt: SolvedAttempt) => void;
   
@@ -443,6 +450,7 @@ export function SolutionBoardBody({
   return (
     <BoardLayout
       header={header}
+      meta={meta}
       
       back={<TaskBack exit={exit} />}
       
