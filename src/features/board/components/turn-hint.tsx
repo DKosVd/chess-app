@@ -24,7 +24,8 @@ export function TurnHintStrip({
       className={cn(
         
         
-        'flex items-center gap-3 rounded-md border border-border-strong bg-surface-2 px-3.5 py-3 text-base font-semibold text-ink',
+        
+        'flex items-center gap-2 rounded-md border border-border-strong bg-surface-2 px-2.5 py-1.5 text-sm font-semibold text-ink',
         className,
       )}
     >
@@ -32,7 +33,7 @@ export function TurnHintStrip({
         aria-hidden="true"
         
         
-        className="block size-9 shrink-0 [&_svg]:h-full [&_svg]:w-full"
+        className="block size-6 shrink-0 [&_svg]:h-full [&_svg]:w-full"
       >
         {piece}
       </span>

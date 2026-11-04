@@ -76,9 +76,6 @@ export function DrillCard({
     </>
   );
   
-  const inlineVerdict = item.kind === 'INTUITION' && Boolean(item.topMove);
-
-  
   const verdictZone = solver.verdictPending ? (
     <p role="status" aria-busy="true" className="flex items-center gap-2 text-sm text-live-text">
       <CircleNotch aria-hidden="true" className="size-4 motion-safe:animate-spin" />
@@ -86,8 +83,7 @@ export function DrillCard({
     </p>
   ) : answer || result ? (
     <div className="flex flex-col gap-2">
-      
-      {answer && !inlineVerdict ? (
+      {answer ? (
         <p
           role="alert"
           className={cn('rounded-md border px-3 py-2 text-sm font-medium', verdict.className)}
@@ -154,11 +150,6 @@ export function DrillCard({
                 playedLossCp={solver.playedLossCp}
                 engineAssessment={solver.engineAssessment}
                 candidates={solver.candidates}
-                verdict={
-                  inlineVerdict
-                    ? { text: verdict.text, className: verdict.className, note: verdictNote }
-                    : null
-                }
               />
               
               {item.fen ? <AnalyzeButton fen={item.fen} /> : null}

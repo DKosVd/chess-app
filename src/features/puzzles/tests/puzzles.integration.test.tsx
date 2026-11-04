@@ -424,6 +424,8 @@ describe('Пазлы: страница прогона', () => {
     expect(await puzzleOnBoard('ciPYw')).toBeInTheDocument();
 
     
+    
+    await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));
     await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
 
     
@@ -438,7 +440,7 @@ describe('Пазлы: страница прогона', () => {
     expect(screen.queryByText(STR.puzzles.winText)).not.toBeInTheDocument();
   });
 
-  it('«Подсказка: фигура» тоже снимает зачёт', async () => {
+  it('«Подсказка» тоже снимает зачёт', async () => {
     
     const completes = captureCompletes();
     const user = userEvent.setup();

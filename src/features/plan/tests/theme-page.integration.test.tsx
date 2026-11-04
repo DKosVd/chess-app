@@ -611,10 +611,12 @@ describe('Тема дня: прогон нерешённых', () => {
 
     
     expect(screen.queryByText(STR.session.hintsLimited)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
+    
+    
+    expect(screen.getByRole('button', { name: STR.session.hintWords })).toBeInTheDocument();
 
     
-    await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
+    await user.click(screen.getByRole('button', { name: STR.session.hintWords }));
 
     
     expect(await screen.findByText(STR.session.hintsLimited)).toBeInTheDocument();

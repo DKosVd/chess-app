@@ -147,7 +147,7 @@ function PuzzleOutcome({
         delta={outcome.ratingDelta}
       />
       <div>
-        <Button type="button" onClick={onNext}>
+        <Button type="button" variant="positive" onClick={onNext}>
           {STR.puzzles.next}
         </Button>
       </div>

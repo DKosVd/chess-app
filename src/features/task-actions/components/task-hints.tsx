@@ -2,6 +2,7 @@ import { Lightbulb, ArrowUpRight, TextT } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { STR } from '@/ui/strings';
+import { useHintChain, type HintStepId } from '@/features/task-actions/hooks/use-hint-chain';
 
 
 export interface TaskHintsProps {
@@ -12,6 +13,22 @@ export interface TaskHintsProps {
   
   onMove?: () => void;
 }
+
+
+const STEP_VIEW: Record<HintStepId, { icon: ReactNode; label: string }> = {
+  highlight: {
+    icon: <Lightbulb aria-hidden="true" />,
+    label: STR.session.hintHighlight,
+  },
+  words: {
+    icon: <TextT aria-hidden="true" />,
+    label: STR.session.hintWords,
+  },
+  move: {
+    icon: <ArrowUpRight aria-hidden="true" />,
+    label: STR.session.hintMove,
+  },
+};
 
 export function TaskHintButton({
   icon,
@@ -33,25 +50,23 @@ export function TaskHintButton({
 
 
 export function TaskHints({ onHighlight, onWords, onMove }: TaskHintsProps) {
-  if (!onHighlight && !onWords && !onMove) return null;
+  const { current, take } = useHintChain({ onHighlight, onWords, onMove });
+  if (!current) return null;
 
+  const view = STEP_VIEW[current.id];
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {onHighlight ? (
-        <TaskHintButton icon={<Lightbulb aria-hidden="true" />} onClick={onHighlight}>
-          {STR.session.hintHighlight}
-        </TaskHintButton>
-      ) : null}
-      {onWords ? (
-        <TaskHintButton icon={<TextT aria-hidden="true" />} onClick={onWords}>
-          {STR.session.hintWords}
-        </TaskHintButton>
-      ) : null}
-      {onMove ? (
-        <TaskHintButton icon={<ArrowUpRight aria-hidden="true" />} onClick={onMove}>
-          {STR.session.hintMove}
-        </TaskHintButton>
-      ) : null}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="min-w-40 justify-start"
+        data-hint-step={current.id}
+        onClick={take}
+      >
+        {view.icon}
+        {view.label}
+      </Button>
     </div>
   );
 }

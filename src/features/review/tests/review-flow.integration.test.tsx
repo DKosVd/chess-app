@@ -210,7 +210,7 @@ describe('Ревью: задача пересмотра', () => {
     await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
 
     
-    await screen.findByRole('button', { name: STR.session.hintMove });
+    await screen.findByRole('button', { name: STR.session.hintHighlight });
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
     
@@ -254,7 +254,7 @@ describe('Ревью: задача пересмотра', () => {
   it('разбор после решения — панелью ходов: переключатель движка, а не чекбокс у итога', async () => {
     
     await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
-    await screen.findByRole('button', { name: STR.session.hintMove });
+    await screen.findByRole('button', { name: STR.session.hintHighlight });
 
     
     solveFirstPosition();
@@ -282,7 +282,7 @@ describe('Ревью: задача пересмотра', () => {
   it('альтернативу не зачитывают: «неплохой ход, но есть лучше» и откат, как в задачах дня', async () => {
     
     await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
-    await screen.findByRole('button', { name: STR.session.hintMove });
+    await screen.findByRole('button', { name: STR.session.hintHighlight });
 
     
     solveAlternative();
@@ -325,7 +325,7 @@ describe('Ревью: задача пересмотра', () => {
     await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
 
     
-    await screen.findByRole('button', { name: STR.session.hintMove });
+    await screen.findByRole('button', { name: STR.session.hintHighlight });
     solveFirstPosition();
     await screen.findByText(STR.session.solvedText);
 
@@ -354,7 +354,7 @@ describe('Ревью: задача пересмотра', () => {
     );
 
     
-    expect(screen.queryByRole('button', { name: STR.session.hintMove })).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.session.hintHighlight })).toBeNull();
     expect(screen.queryByRole('button', { name: STR.session.next })).toBeNull();
 
     
@@ -369,7 +369,7 @@ describe('Ревью: задача пересмотра', () => {
     const attempts = captureAttempt(true);
     const user = userEvent.setup();
     await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
-    await screen.findByRole('button', { name: STR.session.hintMove });
+    await screen.findByRole('button', { name: STR.session.hintHighlight });
 
     
     solveFirstPosition();
@@ -399,10 +399,12 @@ describe('Ревью: задача пересмотра', () => {
 
     
     expect(screen.queryByText(STR.session.hintsLimited)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
+    
+    
+    expect(screen.getByRole('button', { name: STR.session.hintWords })).toBeInTheDocument();
 
     
-    await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
+    await user.click(screen.getByRole('button', { name: STR.session.hintWords }));
 
     
     expect(await screen.findByText(STR.session.hintsLimited)).toBeInTheDocument();
@@ -423,7 +425,7 @@ describe('Ревью: задача пересмотра', () => {
     await renderApp(reviewPositionHref('aaaaaaaa-bbbb-4ccc-8ddd-111111111111'));
 
     
-    await screen.findByRole('button', { name: STR.session.hintMove });
+    await screen.findByRole('button', { name: STR.session.hintHighlight });
     expect(screen.queryByText(DEMO_POSITION_COMMENT)).not.toBeInTheDocument();
     expect(document.querySelector('svg path[stroke]')).toBeNull();
 
@@ -484,7 +486,9 @@ describe('Ревью: задача пересмотра', () => {
     
     await waitFor(() => expect(window.location.pathname).toBe(ROUTES.reviewProgress));
     expect(reviewSessionOf(window.location.search)).not.toBeNull();
-    expect(await screen.findByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: STR.session.hintHighlight }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: STR.review.openTask })).not.toBeInTheDocument();
     
     expect(screen.queryByRole('button', { name: STR.session.skip })).not.toBeInTheDocument();
@@ -492,7 +496,9 @@ describe('Ревью: задача пересмотра', () => {
     await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
     expect(screen.queryByRole('button', { name: STR.session.skip })).not.toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: STR.session.next }));
-    expect(await screen.findByRole('button', { name: STR.session.hintMove })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: STR.session.hintHighlight }),
+    ).toBeInTheDocument();
   });
 
   it('прогона в адресе нет — называем причину и даём путь к списку', async () => {
@@ -516,7 +522,7 @@ describe('Ревью: итоги пересмотра', () => {
     await user.click(
       await screen.findByRole('button', { name: new RegExp(STR.review.startReview) }),
     );
-    await screen.findByRole('button', { name: STR.session.hintMove });
+    await screen.findByRole('button', { name: STR.session.hintHighlight });
 
     
     

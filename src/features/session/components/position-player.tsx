@@ -442,7 +442,7 @@ export function SolutionBoardBody({
     send?.status !== 'sending' &&
     send?.status !== 'failed' &&
     !(submitOnSolve && !onNext) ? (
-      <Button size="sm" className="self-start" onClick={goNext}>
+      <Button variant="positive" size="sm" className="self-start" onClick={goNext}>
         <ArrowRight aria-hidden="true" />
         {STR.session.next}
       </Button>

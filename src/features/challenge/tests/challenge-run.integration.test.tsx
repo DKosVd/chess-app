@@ -122,7 +122,9 @@ describe('Челлендж: прохождение', () => {
     const turnHints = [STR.board.turnWhite, STR.board.turnBlack].filter(
       (text) => screen.queryByText(text) !== null,
     );
-    expect(turnHints).toHaveLength(1);
+    expect(turnHints).toHaveLength(0);
+    const verdict = screen.getByText(STR.challenge.correctText);
+    expect(verdict.closest('[data-play-meta]')).not.toBeNull();
   });
 
   it('в прогоне нет панели ходов и перемотки: список ходов не мешает решать', async () => {

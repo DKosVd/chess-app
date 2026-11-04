@@ -175,18 +175,19 @@ export function BoardLayout({
           <div data-play-meta="" className={cells.side}>
             
             <div className="min-w-0">{header}</div>
-            {turnSpace || turn ? (
+            {turnSpace || turn || verdict ? (
               <div
                 className={
-                  turnSpace ? 'flex min-h-15.5 items-center gap-2' : 'flex items-center gap-2'
+                  turnSpace ? 'flex min-h-10 items-center gap-2' : 'flex items-center gap-2'
                 }
               >
-                <div className="min-w-0 flex-1">{turn ? <TurnHint turn={turn} /> : null}</div>
-                {turnAction ? <div className="shrink-0">{turnAction}</div> : null}
+                
+                <div className="min-w-0 flex-1">
+                  {verdict ?? (turn ? <TurnHint turn={turn} /> : null)}
+                </div>
+                {turnAction && !verdict ? <div className="shrink-0">{turnAction}</div> : null}
               </div>
             ) : null}
-            
-            {verdict ? <div className="min-w-0">{verdict}</div> : null}
           </div>
         ) : null}
         <div data-play-board="" className={cn(cells.board, !below && STICKY_BOARD)}>

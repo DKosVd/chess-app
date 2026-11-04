@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { DRILL_SKIP_BODY, type DrillAttemptBody, type DrillItem } from '@/api/drills';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
@@ -47,6 +47,14 @@ export function DrillSingle({
   }, [send]);
 
   
+  const advancedRef = useRef(false);
+  useEffect(() => {
+    if (!skipped || !attempt.isSuccess || advancedRef.current) return;
+    advancedRef.current = true;
+    onNext();
+  }, [attempt.isSuccess, onNext, skipped]);
+
+  
   const sendAgain = () => send(answer ? drillAttemptBody(answer) : DRILL_SKIP_BODY);
 
   return (
@@ -57,28 +65,42 @@ export function DrillSingle({
       exit={exit}
       
       result={
-        closed ? (
+        
+        closed && !(skipped && attempt.isSuccess) ? (
           <>
-            {skipped ? <p className="text-sm text-ink-2">{STR.drills.skippedCard}</p> : null}
+            
+            {skipped && attempt.isPending ? (
+              <p role="status" className="text-sm text-ink-2">
+                {STR.drills.sending}
+              </p>
+            ) : null}
             {attempt.isError ? (
               <p role="alert" className="text-sm text-miss-text">
                 {STR.drills.attemptError}
               </p>
             ) : null}
-            <Button
-              type="button"
-              size="sm"
-              className="self-start"
-              disabled={attempt.isPending}
-              onClick={attempt.isError ? sendAgain : onNext}
-            >
-              {attempt.isPending
-                ? STR.drills.sending
-                : attempt.isError
-                  ? STR.common.retry
-                  : STR.drills.next}
-            </Button>
-            
+            {attempt.isError ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="self-start"
+                onClick={sendAgain}
+              >
+                {STR.common.retry}
+              </Button>
+            ) : skipped ? null : (
+              <Button
+                type="button"
+                variant="positive"
+                size="sm"
+                className="self-start"
+                disabled={attempt.isPending}
+                onClick={onNext}
+              >
+                {attempt.isPending ? STR.drills.sending : STR.drills.next}
+              </Button>
+            )}
           </>
         ) : null
       }

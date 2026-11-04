@@ -72,13 +72,6 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     await renderApp(drillRunHref('INTUITION', 'single'));
     await waitForBoard();
 
-    // eslint-disable-next-line no-console
-    console.log(
-      'CHECK:',
-      JSON.stringify(STR.board.turnWhite),
-      document.body.textContent?.includes(STR.board.turnWhite),
-      screen.queryAllByText(STR.board.turnWhite).length,
-    );
     
     expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
 
@@ -91,7 +84,10 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     
     
     
-    expect(verdict.closest('p')).toHaveTextContent(STR.drills.solutionYourMove);
+    expect(verdict.closest('[data-play-meta]')).not.toBeNull();
+    expect(verdict.closest('[data-play-panel]')).toBeNull();
+    
+    expect(screen.getByText(new RegExp(STR.drills.solutionYourMove))).toBeInTheDocument();
     expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
     
     const badge = await waitFor(() => {
@@ -102,8 +98,7 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     expect(badge.getAttribute('title')).toBe(STR.board.moveCorrect);
     expect(badge.className).toContain('bg-good');
     
-    
-    expect(screen.getByText(STR.board.turnWhite)).toBeInTheDocument();
+    expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
   });
 
   it('не подсказывает очевидное: строки «Сделай ход на доске» на карточке нет', async () => {
@@ -148,7 +143,7 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     expect(screen.getByRole('button', { name: STR.session.skip })).toBeInTheDocument();
   });
 
-  it('«Пропустить» уходит пустым телом и даёт следующую карточку', async () => {
+  it('«Пропустить» уходит пустым телом и сразу открывает следующую карточку', async () => {
     
     const bodies: Record<string, unknown>[] = [];
     server.use(
@@ -171,16 +166,13 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     await user.click(screen.getByRole('button', { name: STR.session.skip }));
 
     
+    
     await waitFor(() => expect(bodies).toHaveLength(1));
     expect(bodies[0]).toEqual({});
-    expect(await screen.findByText(STR.drills.skippedCard)).toBeInTheDocument();
-
-    
-    await user.click(screen.getByRole('button', { name: STR.drills.next }));
-
-    
-    await waitFor(() => expect(screen.queryByText(STR.drills.skippedCard)).not.toBeInTheDocument());
-    expect(screen.getByRole('button', { name: STR.session.skip })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: STR.session.skip })).toBeInTheDocument(),
+    );
+    expect(screen.queryByRole('button', { name: STR.drills.next })).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
