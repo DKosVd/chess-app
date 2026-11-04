@@ -57,6 +57,16 @@ describe('Каркас доски: ряд действий — низ право
     expect(document.querySelectorAll('[data-board-actions]')).toHaveLength(1);
   });
 
+  it('вид доски — последняя кнопка ряда действий', () => {
+    
+    renderLayout();
+
+    
+    
+    const row = document.querySelector('[data-board-actions]');
+    expect(row?.lastElementChild).toHaveAttribute('aria-label', STR.board.appearance);
+  });
+
   it('кнопка вида списка есть только там, где список печатается', () => {
     
     const withoutList = renderLayout();

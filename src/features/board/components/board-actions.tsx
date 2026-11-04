@@ -82,14 +82,14 @@ export function BoardActionsRow({
   return (
     
     <div data-board-actions="" className="flex items-center gap-1 border-t border-border pt-3">
-      
-      <BoardLookMenu />
       {actions.flip ? (
         <BoardFlipButton flipped={actions.flip.flipped} onFlip={actions.flip.flip} />
       ) : null}
       <SoundAction />
       {listView ? <ListViewAction /> : null}
       {extra}
+      
+      <BoardLookMenu />
     </div>
   );
 }

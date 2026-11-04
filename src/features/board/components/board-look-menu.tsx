@@ -25,8 +25,9 @@ export function BoardLookMenu() {
       </PopoverTrigger>
       <PopoverContent
         side="top"
-        align="start"
-        className="flex max-h-[70dvh] w-72 flex-col gap-4 overflow-y-auto"
+        align="end"
+        collisionPadding={12}
+        className="flex max-h-[min(70dvh,var(--radix-popover-content-available-height))] w-[min(18rem,calc(100vw-1.5rem))] flex-col gap-4 overflow-y-auto"
       >
         <p className="text-sm font-medium text-ink">{STR.board.appearance}</p>
 
