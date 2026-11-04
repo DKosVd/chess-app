@@ -7,14 +7,14 @@ export function TaskBack({ exit }: { exit: TaskExit }) {
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="secondary"
       size="sm"
       
-      className="text-ink w-full justify-start gap-2 lg:size-14 lg:w-14 lg:justify-center lg:rounded-full lg:px-0"
+      className="text-ink w-full justify-start gap-2 [&_svg]:size-7 lg:size-14 lg:w-14 lg:justify-center lg:rounded-full lg:px-0 lg:shadow-[var(--shadow-1)]"
       title={exit.label}
       onClick={exit.onExit}
     >
-      <ArrowLeft aria-hidden="true" className="size-7" />
+      <ArrowLeft aria-hidden="true" />
       <span className="lg:sr-only">{exit.label}</span>
     </Button>
   );

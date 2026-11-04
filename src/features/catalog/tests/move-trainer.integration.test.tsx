@@ -393,7 +393,11 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     
-    await user.click(screen.getByRole('button', { name: STR.trainer.continue }));
+    
+    const action = screen.getByRole('button', { name: STR.trainer.continue });
+    expect(action.closest('[data-play-meta]')).not.toBeNull();
+    expect(action.className).toContain('bg-good');
+    await user.click(action);
     await waitFor(() => expect(window.location.search).toContain(`line=${next?.id}`));
   });
 

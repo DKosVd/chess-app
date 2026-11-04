@@ -55,8 +55,10 @@ describe('Возврат к списку задач', () => {
 
     
     
+    
     const button = screen.getByRole('button', { name: 'К списку задач' });
     expect(button).toHaveClass('lg:size-14');
-    expect(button.querySelector('svg')).toHaveClass('size-7');
+    expect(button).toHaveClass('[&_svg]:size-7');
+    expect(button.className).toContain('bg-surface-2');
   });
 });

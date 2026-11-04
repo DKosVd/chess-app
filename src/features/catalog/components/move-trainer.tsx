@@ -25,6 +25,7 @@ import { splitLineTitle } from '@/features/catalog/utils/line-title';
 import { useMoveTrainer, type TrainerResult } from '@/features/catalog/hooks/use-move-trainer';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
 import { TaskHintButton } from '@/features/task-actions/components/task-hints';
+import { TaskNextRow } from '@/features/task-actions/components/task-next-row';
 import { STR } from '@/ui/strings';
 
 
@@ -39,14 +40,15 @@ export interface TrainerSeries {
 function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
   
   
+  
+  
   const { title } = splitLineTitle(variation.title);
 
   return (
-    <div className="flex max-w-xl flex-col gap-1">
+    <div className="min-w-0">
       <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
         {title}
       </h2>
-      {variation.text ? <p className="text-[13px] text-ink-3">{variation.text}</p> : null}
     </div>
   );
 }
@@ -227,12 +229,26 @@ function MoveTrainerBody({
     />
   );
 
+  
+  const continueAction = running ? null : kind === 'theoretic' ? (
+    onContinue ? (
+      <TaskNextRow onNext={onContinue} label={STR.trainer.continue} />
+    ) : null
+  ) : trainer.hasKeys || onContinue ? (
+    <TaskNextRow
+      onNext={lineLearned ? (onContinue ?? trainer.reset) : trainer.reset}
+      label={STR.trainer.continue}
+    />
+  ) : null;
+
   return (
     <BoardLayout
       header={<MoveTrainerHeader variation={variation} />}
       
       turn={view.reading || running ? turnOf(view.fen) : null}
       turnSpace
+      
+      verdict={continueAction}
       videoPanel={video != null}
       
       listView
@@ -359,16 +375,9 @@ function MoveTrainerBody({
             <>
               {kind === 'theoretic' ? (
                 
-                <>
-                  <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-ink-2">
-                    {STR.trainer.theoryNote}
-                  </p>
-                  {onContinue ? (
-                    <Button size="sm" type="button" className="self-start" onClick={onContinue}>
-                      {STR.trainer.continue}
-                    </Button>
-                  ) : null}
-                </>
+                <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm text-ink-2">
+                  {STR.trainer.theoryNote}
+                </p>
               ) : (
                 <>
                   <div className="flex flex-col gap-1 rounded-md border border-border bg-surface-2 px-3 py-2">
@@ -396,16 +405,6 @@ function MoveTrainerBody({
                     </p>
                   </div>
                   
-                  {trainer.hasKeys || onContinue ? (
-                    <Button
-                      size="sm"
-                      type="button"
-                      className="self-start"
-                      onClick={lineLearned ? (onContinue ?? trainer.reset) : trainer.reset}
-                    >
-                      {STR.trainer.continue}
-                    </Button>
-                  ) : null}
                 </>
               )}
             </>
