@@ -789,9 +789,8 @@ describe('Пазлы: цена ошибки и один вердикт на эк
     });
     
     
-    expect(screen.getByText(STR.puzzles.errorNotice)).toBeInTheDocument();
-    await playMoveAndWait('f7', 'g7');
     expect(screen.queryByText(STR.puzzles.errorNotice)).not.toBeInTheDocument();
+    await playMoveAndWait('f7', 'g7');
 
     
     

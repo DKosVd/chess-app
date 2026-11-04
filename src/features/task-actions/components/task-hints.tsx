@@ -34,14 +34,17 @@ export function TaskHintButton({
   icon,
   onClick,
   children,
+  className,
 }: {
   
   icon: ReactNode;
   onClick: () => void;
   children: ReactNode;
+  
+  className?: string;
 }) {
   return (
-    <Button type="button" variant="outline" size="sm" onClick={onClick}>
+    <Button type="button" variant="outline" size="sm" className={className} onClick={onClick}>
       {icon}
       {children}
     </Button>

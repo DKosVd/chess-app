@@ -1,7 +1,6 @@
 import { CircleNotch } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { DrillItem } from '@/api/drills';
-import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { orientationForSide } from '@/features/board/utils/chess-utils';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
@@ -149,8 +148,6 @@ export function DrillCard({
                 engineAssessment={solver.engineAssessment}
                 candidates={solver.candidates}
               />
-              
-              {item.fen ? <AnalyzeButton fen={item.fen} /> : null}
               
               {solver.isMoveKind ? null : (
                 <EvalAnswer

@@ -1,9 +1,7 @@
-import { ArrowRight } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Position } from '@/api/session';
 import { Button } from '@/components/ui/button';
 import { AreaLoader } from '@/components/ui/loader';
-import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { orientationForSide, turnOf, type Side } from '@/features/board/utils/chess-utils';
 import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
@@ -30,6 +28,7 @@ import { HistoryPanel } from '@/features/board/components/history-panel';
 import { useTreeViewer } from '@/features/board/hooks/use-tree-viewer';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
 import { TaskHints } from '@/features/task-actions/components/task-hints';
+import { TaskNextRow } from '@/features/task-actions/components/task-next-row';
 import { TaskBack } from '@/features/task-actions/components/task-back';
 import { SolutionRevealPanel } from '@/features/task-actions/components/solution-reveal';
 import { moveVerdictBadge } from '@/features/board/components/move-verdict-badge';
@@ -436,10 +435,7 @@ export function SolutionBoardBody({
     send?.status !== 'sending' &&
     send?.status !== 'failed' &&
     !(submitOnSolve && !onNext) ? (
-      <Button variant="success" size="sm" className="self-start" onClick={goNext}>
-        <ArrowRight aria-hidden="true" />
-        {STR.session.next}
-      </Button>
+      <TaskNextRow onNext={goNext} label={STR.session.next} analysis={analyzeTarget} />
     ) : null;
 
   return (
@@ -540,7 +536,6 @@ export function SolutionBoardBody({
                   )
                 ) : null}
                 
-                {analyzeTarget ? <AnalyzeButton {...analyzeTarget} /> : null}
                 
                 {video}
               </>

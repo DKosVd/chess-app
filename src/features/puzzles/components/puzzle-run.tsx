@@ -8,6 +8,7 @@ import { type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { cn } from '@/lib/cn';
 import { RATING_DELTA_TONE_CLASS } from '@/lib/rating-delta';
 import { STR } from '@/ui/strings';
+import { TaskNextRow } from '@/features/task-actions/components/task-next-row';
 import { STATUS_STRIP_CLASS, VERDICT_REGION_CLASS } from '@/ui/tone';
 import { PUZZLES_HUB_HREF, formatRatingDelta, poolLabel } from '@/features/puzzles/constants';
 import { PuzzleAutoNextToggle } from './puzzle-auto-next-toggle';
@@ -146,11 +147,7 @@ function PuzzleOutcome({
         after={outcome.puzzleRating}
         delta={outcome.ratingDelta}
       />
-      <div>
-        <Button type="button" variant="success" onClick={onNext}>
-          {STR.puzzles.next}
-        </Button>
-      </div>
+      <TaskNextRow onNext={onNext} label={STR.puzzles.next} />
     </div>
   );
 }

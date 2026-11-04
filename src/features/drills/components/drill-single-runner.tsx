@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button';
 import { DRILL_SKIP_BODY, type DrillAttemptBody, type DrillItem } from '@/api/drills';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
+import { TaskNextRow } from '@/features/task-actions/components/task-next-row';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { STR } from '@/ui/strings';
 import { DrillCard } from './drill-card';
@@ -89,16 +90,12 @@ export function DrillSingle({
               </Button>
             ) : null}
             {answered ? (
-              <Button
-                type="button"
-                variant="success"
-                size="sm"
-                className="self-start"
+              <TaskNextRow
+                onNext={onNext}
+                label={attempt.isPending ? STR.drills.sending : STR.drills.next}
                 disabled={attempt.isPending}
-                onClick={onNext}
-              >
-                {attempt.isPending ? STR.drills.sending : STR.drills.next}
-              </Button>
+                analysis={item.fen ? { fen: item.fen } : null}
+              />
             ) : null}
           </>
         ) : null

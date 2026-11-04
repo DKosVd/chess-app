@@ -160,7 +160,7 @@ export function usePositionSolver(
         revertRef.current = null;
         if (played) game.truncateTo(pliesBefore);
         
-        setFeedback((current) => (current === 'wrong' ? current : 'idle'));
+        setFeedback('idle');
         
         
         
@@ -214,8 +214,6 @@ export function usePositionSolver(
       
       const played = game.play(uci);
       if (!played) return false;
-      
-      setFeedback('idle');
       setLastMoveMark({ square: target, verdict: 'correct' });
       pathRef.current = [...pathRef.current, node.id];
       

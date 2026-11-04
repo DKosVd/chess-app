@@ -172,6 +172,9 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     const skipButton = screen.getByRole('button', { name: STR.session.skip });
     await waitFor(() => expect(skipButton).toHaveAttribute('aria-busy', 'true'));
     expect(skipButton).toBeDisabled();
+    
+    expect(skipButton).toHaveTextContent(STR.session.skip);
+    expect(skipButton.querySelectorAll('svg')).toHaveLength(1);
     expect(screen.queryByText(STR.drills.sending)).not.toBeInTheDocument();
 
     

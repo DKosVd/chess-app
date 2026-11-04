@@ -491,8 +491,26 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     expect(screen.queryByText(STR.trainer.seriesTitle)).toBeNull();
-    expect(screen.getByRole('button', { name: STR.trainer.showMove })).toBeInTheDocument();
+    const hint = screen.getByRole('button', { name: STR.trainer.showMove });
     const reveal = screen.getByRole('button', { name: STR.taskActions.reveal });
+
+    
+    
+    expect(hint.parentElement).toBe(reveal.parentElement);
+    expect(hint.parentElement).toHaveClass('w-full');
+    expect(hint).toHaveClass('flex-1');
+    expect(reveal).toHaveClass('flex-1');
+
+    
+    const eye = screen.getByRole('button', { name: STR.trainer.showMoves });
+    const list = document.querySelector('[data-move-list]');
+    expect(list).not.toBeNull();
+    expect(eye.closest('[data-move-list]')).toBeNull();
+    expect(eye.parentElement?.parentElement).toContainElement(list as HTMLElement);
+    
+    expect(
+      (list as HTMLElement).compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     
     await userEvent.setup().click(reveal);

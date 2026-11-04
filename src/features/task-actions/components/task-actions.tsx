@@ -1,6 +1,8 @@
-import { Eye, SkipForward } from '@phosphor-icons/react';
+import { CircleNotch, Eye, SkipForward } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { TASK_ACTIONS } from '@/features/task-actions/constants';
+import { cn } from '@/lib/cn';
 
 
 export interface TaskActionsProps {
@@ -12,6 +14,10 @@ export interface TaskActionsProps {
   disabled?: boolean;
   
   skipLoading?: boolean;
+  
+  beforeReveal?: ReactNode;
+  
+  stretch?: boolean;
 }
 
 
@@ -20,13 +26,25 @@ export function TaskActions({
   onReveal,
   disabled = false,
   skipLoading = false,
+  beforeReveal,
+  stretch = false,
 }: TaskActionsProps) {
-  if (!onSkip && !onReveal) return null;
+  if (!onSkip && !onReveal && !beforeReveal) return null;
+  
+  const share = stretch ? 'min-w-0 flex-1' : undefined;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className={cn('flex flex-wrap items-center gap-2', stretch && 'w-full')}>
+      {beforeReveal}
       {onReveal ? (
-        <Button type="button" variant="soft" size="sm" disabled={disabled} onClick={onReveal}>
+        <Button
+          type="button"
+          variant="soft"
+          size="sm"
+          className={share}
+          disabled={disabled}
+          onClick={onReveal}
+        >
           <Eye aria-hidden="true" />
           {TASK_ACTIONS.reveal}
         </Button>
@@ -36,11 +54,17 @@ export function TaskActions({
           type="button"
           variant="caution"
           size="sm"
-          disabled={disabled}
-          loading={skipLoading}
+          className={share}
+          disabled={disabled || skipLoading}
+          aria-busy={skipLoading || undefined}
           onClick={onSkip}
         >
-          <SkipForward aria-hidden="true" />
+          
+          {skipLoading ? (
+            <CircleNotch aria-hidden="true" className="motion-safe:animate-spin" />
+          ) : (
+            <SkipForward aria-hidden="true" />
+          )}
           {TASK_ACTIONS.skip}
         </Button>
       ) : null}

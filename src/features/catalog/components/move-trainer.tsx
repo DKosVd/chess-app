@@ -196,14 +196,6 @@ function MoveTrainerBody({
       
       turn={view.reading || running ? turnOf(view.fen) : null}
       turnSpace
-      
-      turnAction={
-        trainer.canHint && running && !view.reading ? (
-          <TaskHintButton icon={<ArrowUpRight aria-hidden="true" />} onClick={trainer.revealMove}>
-            {STR.trainer.showMove}
-          </TaskHintButton>
-        ) : undefined
-      }
       videoPanel={video != null}
       
       listView
@@ -246,35 +238,59 @@ function MoveTrainerBody({
           ) : null}
 
           
-          <HistoryPanel
-            list={{
-              header: (
-                <LineModeToggle
-                  visible={view.listVisible}
-                  reading={view.reading}
-                  done={!running}
-                  onToggle={view.toggle}
-                />
-              ),
-              tokens: view.tokens,
-              currentId: view.currentId,
-              onJump: view.onJump,
-              title: STR.trainer.movesLabel,
-            }}
-            nav={
-              view.nav
-                ? {
-                    canPrev: view.nav.canPrev,
-                    canNext: view.nav.canNext,
-                    onStart: view.nav.toStart,
-                    onPrev: view.nav.toPrev,
-                    onNext: view.nav.toNext,
-                    onEnd: view.nav.toEnd,
-                    ply: view.nav.ply,
-                  }
-                : undefined
-            }
-          />
+          <div className="flex items-start gap-2">
+            <div className="shrink-0">
+              <LineModeToggle
+                visible={view.listVisible}
+                reading={view.reading}
+                done={!running}
+                onToggle={view.toggle}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              
+              <HistoryPanel
+                list={{
+                  tokens: view.tokens,
+                  currentId: view.currentId,
+                  onJump: view.onJump,
+                  title: STR.trainer.movesLabel,
+                }}
+                nav={
+                  view.nav
+                    ? {
+                        canPrev: view.nav.canPrev,
+                        canNext: view.nav.canNext,
+                        onStart: view.nav.toStart,
+                        onPrev: view.nav.toPrev,
+                        onNext: view.nav.toNext,
+                        onEnd: view.nav.toEnd,
+                        ply: view.nav.ply,
+                      }
+                    : undefined
+                }
+              />
+            </div>
+          </div>
+
+          
+          {running && !view.reading ? (
+            <TaskActions
+              stretch
+              beforeReveal={
+                trainer.canHint ? (
+                  <TaskHintButton
+                    className="min-w-0 flex-1"
+                    icon={<ArrowUpRight aria-hidden="true" />}
+                    onClick={trainer.revealMove}
+                  >
+                    {STR.trainer.showMove}
+                  </TaskHintButton>
+                ) : undefined
+              }
+              onReveal={kind === 'exercise' ? trainer.revealSolution : undefined}
+            />
+          ) : null}
 
           
           {running && !view.reading ? (
@@ -301,7 +317,6 @@ function MoveTrainerBody({
                 </p>
               )}
               
-              {kind === 'exercise' ? <TaskActions onReveal={trainer.revealSolution} /> : null}
             </>
           ) : null}
 

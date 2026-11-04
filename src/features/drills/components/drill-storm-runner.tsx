@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/api';
 import type { DrillItem, DrillKind } from '@/api/drills';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { TaskActions } from '@/features/task-actions/components/task-actions';
+import { TaskNextRow } from '@/features/task-actions/components/task-next-row';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format-time';
@@ -148,15 +149,11 @@ export function DrillStorm({
           
           result={
             storm.phase === 'review' && reviewMs > 0 ? (
-              <Button
-                type="button"
-                variant="success"
-                size="sm"
-                className="self-start"
-                onClick={storm.commit}
-              >
-                {STR.drills.next}
-              </Button>
+              <TaskNextRow
+                onNext={storm.commit}
+                label={STR.drills.next}
+                analysis={storm.current.fen ? { fen: storm.current.fen } : null}
+              />
             ) : null
           }
           actions={
