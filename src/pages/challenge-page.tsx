@@ -51,6 +51,7 @@ import { longDate } from '@/lib/format-date';
 import { pluralForm } from '@/lib/plural';
 import { LoadingArea } from '@/components/ui/loader';
 import { STR } from '@/ui/strings';
+import { STATUS_STRIP_CLASS } from '@/ui/tone';
 
 
 function secondsLeft(startedAt: number | null, timeLimit: number): number {
@@ -516,23 +517,30 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               
               <p
                 role="status"
-                className="rounded-md border border-border-strong bg-good-soft px-3 py-2 text-sm font-medium text-good-text"
+                className={cn(
+                  STATUS_STRIP_CLASS,
+                  'border-border-strong bg-good-soft text-good-text',
+                )}
               >
                 {STR.challenge.correctText}
               </p>
             ) : null}
             {failed ? (
-              <div className="flex flex-col gap-1.5 rounded-md border border-border-strong bg-miss-soft px-3 py-2 text-sm">
-                
-                <p role="alert" className="font-medium text-miss-text">
-                  {STR.challenge.wrongText}
-                </p>
+              
+              <p
+                role="alert"
+                className={cn(
+                  STATUS_STRIP_CLASS,
+                  'border-border-strong bg-miss-soft text-miss-text',
+                )}
+              >
+                {STR.challenge.wrongText}
                 {expectedSan ? (
-                  <p className="text-ink">
+                  <span className="text-ink ml-2 text-xs font-normal">
                     {STR.challenge.correctMove}: <span className="font-mono">{expectedSan}</span>
-                  </p>
+                  </span>
                 ) : null}
-              </div>
+              </p>
             ) : null}
           </div>
         )

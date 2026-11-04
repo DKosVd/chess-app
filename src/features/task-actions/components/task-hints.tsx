@@ -26,7 +26,7 @@ const STEP_VIEW: Record<HintStepId, { icon: ReactNode; label: string }> = {
   },
   move: {
     icon: <ArrowUpRight aria-hidden="true" />,
-    label: STR.session.hintMove,
+    label: STR.session.hintMoveShort,
   },
 };
 
@@ -60,7 +60,7 @@ export function TaskHints({ onHighlight, onWords, onMove }: TaskHintsProps) {
         type="button"
         variant="outline"
         size="sm"
-        className="min-w-40 justify-start"
+        className="min-w-28 justify-start"
         data-hint-step={current.id}
         onClick={take}
       >

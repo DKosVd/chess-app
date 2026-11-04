@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Side } from '@/features/board/utils/chess-utils';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { cn } from '@/lib/cn';
+import { STATUS_STRIP_CLASS } from '@/ui/tone';
 import { STR } from '@/ui/strings';
 
 
@@ -25,7 +26,8 @@ export function TurnHintStrip({
         
         
         
-        'flex items-center gap-2 rounded-md border border-border-strong bg-surface-2 px-2.5 py-1.5 text-sm font-semibold text-ink',
+        STATUS_STRIP_CLASS,
+        'text-ink border-border-strong bg-surface-2 gap-2',
         className,
       )}
     >

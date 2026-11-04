@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, delay, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { DRILL_COLOR_PARAM, DRILL_PGN_PARAM } from '@/api/drills';
 import { recordDrillAttempt } from '@/mocks/state/drills';
@@ -150,6 +150,8 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
       http.post('/api/v1/drills/:id/attempts', async ({ request, params }) => {
         const body = (await request.json()) as Record<string, unknown>;
         bodies.push(body);
+        
+        await delay(50);
         const response = recordDrillAttempt(
           PERSONAS.lite.userId,
           String(params.id),
@@ -167,10 +169,17 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
 
     
     
+    const skipButton = screen.getByRole('button', { name: STR.session.skip });
+    await waitFor(() => expect(skipButton).toHaveAttribute('aria-busy', 'true'));
+    expect(skipButton).toBeDisabled();
+    expect(screen.queryByText(STR.drills.sending)).not.toBeInTheDocument();
+
+    
+    
     await waitFor(() => expect(bodies).toHaveLength(1));
     expect(bodies[0]).toEqual({});
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: STR.session.skip })).toBeInTheDocument(),
+      expect(screen.getByRole('button', { name: STR.session.skip })).toBeEnabled(),
     );
     expect(screen.queryByRole('button', { name: STR.drills.next })).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

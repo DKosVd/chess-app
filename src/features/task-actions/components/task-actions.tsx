@@ -10,10 +10,17 @@ export interface TaskActionsProps {
   onReveal?: () => void;
   
   disabled?: boolean;
+  
+  skipLoading?: boolean;
 }
 
 
-export function TaskActions({ onSkip, onReveal, disabled = false }: TaskActionsProps) {
+export function TaskActions({
+  onSkip,
+  onReveal,
+  disabled = false,
+  skipLoading = false,
+}: TaskActionsProps) {
   if (!onSkip && !onReveal) return null;
 
   return (
@@ -25,7 +32,14 @@ export function TaskActions({ onSkip, onReveal, disabled = false }: TaskActionsP
         </Button>
       ) : null}
       {onSkip ? (
-        <Button type="button" variant="caution" size="sm" disabled={disabled} onClick={onSkip}>
+        <Button
+          type="button"
+          variant="caution"
+          size="sm"
+          disabled={disabled}
+          loading={skipLoading}
+          onClick={onSkip}
+        >
           <SkipForward aria-hidden="true" />
           {TASK_ACTIONS.skip}
         </Button>

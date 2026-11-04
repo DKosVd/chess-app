@@ -25,10 +25,12 @@ describe('Подсказки задачи', () => {
     expect(
       screen.queryByRole('button', { name: STR.session.hintHighlight }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: STR.session.hintMove })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: STR.session.hintMoveShort }),
+    ).not.toBeInTheDocument();
   });
 
-  it('ступени идут по одной на месте: подсказка → словами → показать ход', async () => {
+  it('ступени идут по одной на месте: подсказка → словами → ход', async () => {
     
     const user = userEvent.setup();
     const onHighlight = vi.fn();
@@ -51,15 +53,18 @@ describe('Подсказки задачи', () => {
     const words = hintButton();
     expect(words).toBe(first);
     expect(words).toHaveAccessibleName(STR.session.hintWords);
-    expect(screen.queryByRole('button', { name: STR.session.hintMove })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: STR.session.hintMoveShort }),
+    ).not.toBeInTheDocument();
 
     
     await user.click(words);
 
     
+    
     expect(onWords).toHaveBeenCalledTimes(1);
     const move = hintButton();
-    expect(move).toHaveAccessibleName(STR.session.hintMove);
+    expect(move).toHaveAccessibleName(STR.session.hintMoveShort);
 
     
     await user.click(move);
@@ -76,7 +81,7 @@ describe('Подсказки задачи', () => {
 
     
     const first = hintButton();
-    expect(first).toHaveClass('min-w-40');
+    expect(first).toHaveClass('min-w-28');
     expect(first).toHaveClass('h-control-sm');
 
     
@@ -84,7 +89,7 @@ describe('Подсказки задачи', () => {
 
     
     const next = hintButton();
-    expect(next).toHaveClass('min-w-40');
+    expect(next).toHaveClass('min-w-28');
     expect(next).toHaveClass('h-control-sm');
     expect(next.parentElement).toBe(first.parentElement);
     expect(next.parentElement).toHaveClass('flex-wrap');

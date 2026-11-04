@@ -542,7 +542,7 @@
 | Чей ход: ходовые виды и GUESS показывают сторону над доской, EVAL — нет | integration + unit | `drills-run.integration.test.tsx`, `drills-guess.integration.test.tsx`, `turn-hint.test.tsx` |
 | Спринт: счётчики, такт разбора, итог со сдачей дня и лидерборд | integration | `drills-run.integration.test.tsx` |
 | Спринт: «Завершить» (итог по пройденному, возврат в список без пройденных) | integration | `drills-run.integration.test.tsx` |
-| Пропуск карточки: пустое тело попытки, сразу следующая карточка без вердикта (второе нажатие не нужно) | integration | `drills-run.integration.test.tsx` |
+| Пропуск карточки: пустое тело попытки, спиннер на самой кнопке и сразу следующая карточка без вердикта (второе нажатие не нужно) | integration | `drills-run.integration.test.tsx` |
 | Карточка не подсказывает очевидное: строки «Сделай ход на доске» нет | integration | `drills-run.integration.test.tsx` |
 | Спринт: пропуск = ошибка и сразу следующая карточка (пропуск в истории, вердикта нет) | integration | `drills-run.integration.test.tsx` |
 | Спринт без лимита времени (QUIET/EVAL): кнопка «Завершить» и подпись досрочного выхода | integration | `drills-run.integration.test.tsx` |

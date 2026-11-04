@@ -8,7 +8,7 @@ import { type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { cn } from '@/lib/cn';
 import { RATING_DELTA_TONE_CLASS } from '@/lib/rating-delta';
 import { STR } from '@/ui/strings';
-import { VERDICT_REGION_CLASS } from '@/ui/tone';
+import { STATUS_STRIP_CLASS, VERDICT_REGION_CLASS } from '@/ui/tone';
 import { PUZZLES_HUB_HREF, formatRatingDelta, poolLabel } from '@/features/puzzles/constants';
 import { PuzzleAutoNextToggle } from './puzzle-auto-next-toggle';
 import {
@@ -127,7 +127,7 @@ function PuzzleOutcome({
       <p
         role="status"
         className={cn(
-          'rounded-md border px-3 py-2 text-sm font-medium',
+          STATUS_STRIP_CLASS,
           outcome.win ? VERDICT_REGION_CLASS.success : VERDICT_REGION_CLASS.danger,
         )}
       >
@@ -147,7 +147,7 @@ function PuzzleOutcome({
         delta={outcome.ratingDelta}
       />
       <div>
-        <Button type="button" variant="positive" onClick={onNext}>
+        <Button type="button" variant="success" onClick={onNext}>
           {STR.puzzles.next}
         </Button>
       </div>

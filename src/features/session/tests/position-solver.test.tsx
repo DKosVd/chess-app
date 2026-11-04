@@ -63,9 +63,11 @@ describe('Сессия: решение по дереву', () => {
     });
 
     
+    
+    
     expect(result.current.fen).toBe(START_FEN);
     expect(result.current.moveHistory).toHaveLength(0);
-    expect(result.current.feedback).toBe('idle');
+    expect(result.current.feedback).toBe('wrong');
     
     
     expect(result.current.lastMoveMark).toBeNull();

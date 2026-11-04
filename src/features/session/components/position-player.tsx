@@ -36,7 +36,7 @@ import { moveVerdictBadge } from '@/features/board/components/move-verdict-badge
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
-import { VERDICT_REGION_CLASS } from '@/ui/tone';
+import { STATUS_STRIP_CLASS, VERDICT_REGION_CLASS } from '@/ui/tone';
 
 
 const NO_ARROWS: readonly BoardArrow[] = [];
@@ -405,31 +405,25 @@ export function SolutionBoardBody({
       <p
         
         role="status"
-        className={cn(
-          'rounded-md border px-3 py-2 text-sm font-medium',
-          VERDICT_REGION_CLASS.success,
-        )}
+        className={cn(STATUS_STRIP_CLASS, VERDICT_REGION_CLASS.success)}
       >
         {STR.session.solvedText}
       </p>
     )
   ) : pending ? (
     verdictInPanel ? null : (
-      <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-sm font-medium text-ink-2">
+      <p className={cn(STATUS_STRIP_CLASS, 'border-border bg-surface-2 text-ink-2')}>
         {STR.session.skippedText}
       </p>
     )
   ) : history.viewing ? null : feedback === 'wrong' ? (
-    <p
-      role="alert"
-      className={cn('rounded-md border px-3 py-2 text-sm font-medium', VERDICT_REGION_CLASS.danger)}
-    >
+    <p role="alert" className={cn(STATUS_STRIP_CLASS, VERDICT_REGION_CLASS.danger)}>
       {wrongNotice ?? STR.session.wrongText}
     </p>
   ) : feedback === 'alternative' ? (
     <p
       role="alert"
-      className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-sm font-medium text-hint-text"
+      className={cn(STATUS_STRIP_CLASS, 'border-hint-edge bg-hint-soft text-hint-text')}
     >
       {STR.session.alternativeText}
     </p>
@@ -442,7 +436,7 @@ export function SolutionBoardBody({
     send?.status !== 'sending' &&
     send?.status !== 'failed' &&
     !(submitOnSolve && !onNext) ? (
-      <Button variant="positive" size="sm" className="self-start" onClick={goNext}>
+      <Button variant="success" size="sm" className="self-start" onClick={goNext}>
         <ArrowRight aria-hidden="true" />
         {STR.session.next}
       </Button>

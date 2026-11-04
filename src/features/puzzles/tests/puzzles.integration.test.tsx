@@ -416,7 +416,7 @@ describe('Пазлы: страница прогона', () => {
     expect(win.className).not.toContain('bg-good-soft');
   });
 
-  it('«Показать ход» снимает зачёт: пазл доигрывается, но уходит нерешённым', async () => {
+  it('«Ход» снимает зачёт: пазл доигрывается, но уходит нерешённым', async () => {
     
     const completes = captureCompletes();
     const user = userEvent.setup();
@@ -426,7 +426,7 @@ describe('Пазлы: страница прогона', () => {
     
     
     await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));
-    await user.click(screen.getByRole('button', { name: STR.session.hintMove }));
+    await user.click(screen.getByRole('button', { name: STR.session.hintMoveShort }));
 
     
     expect(await screen.findByText(STR.puzzles.hintNotice)).toBeInTheDocument();
@@ -779,10 +779,19 @@ describe('Пазлы: цена ошибки и один вердикт на эк
     playMove('g6', 'h6');
     await screen.findByText(STR.puzzles.errorNotice);
     
-    await waitFor(() =>
-      expect(screen.queryByText(STR.puzzles.errorNotice)).not.toBeInTheDocument(),
-    );
+    await waitFor(() => {
+      expect(hasPiece('h6')).toBe(true);
+      expect(hasPiece('g6')).toBe(false);
+    });
+    await waitFor(() => {
+      expect(hasPiece('g6')).toBe(true);
+      expect(hasPiece('h6')).toBe(false);
+    });
+    
+    
+    expect(screen.getByText(STR.puzzles.errorNotice)).toBeInTheDocument();
     await playMoveAndWait('f7', 'g7');
+    expect(screen.queryByText(STR.puzzles.errorNotice)).not.toBeInTheDocument();
 
     
     

@@ -430,7 +430,9 @@ describe('Сессия: решение позиций', () => {
 
     
     expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: STR.session.hintMove })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: STR.session.hintMoveShort }),
+    ).not.toBeInTheDocument();
 
     
     clickSquare('f7');

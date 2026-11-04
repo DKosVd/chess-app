@@ -11,6 +11,7 @@ import { moveVerdictBadge, type MoveVerdict } from '@/features/board/components/
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { cn } from '@/lib/cn';
+import { STATUS_STRIP_CLASS } from '@/ui/tone';
 import { STR } from '@/ui/strings';
 import { TaskBack } from '@/features/task-actions/components/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
@@ -84,10 +85,7 @@ export function DrillCard({
   ) : answer || result ? (
     <div className="flex flex-col gap-2">
       {answer ? (
-        <p
-          role="alert"
-          className={cn('rounded-md border px-3 py-2 text-sm font-medium', verdict.className)}
-        >
+        <p role="alert" className={cn(STATUS_STRIP_CLASS, verdict.className)}>
           {verdict.text}
           {verdictNote}
         </p>

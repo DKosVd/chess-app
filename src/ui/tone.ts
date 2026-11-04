@@ -14,6 +14,10 @@ export const VERDICT_REGION_CLASS: Record<'success' | 'danger', string> = {
 };
 
 
+export const STATUS_STRIP_CLASS =
+  'flex min-h-10 items-center rounded-md border px-2.5 py-1.5 text-sm font-semibold';
+
+
 export const NEUTRAL_TONE_CLASS = 'border-border bg-surface-3 text-ink-2';
 
 

@@ -26,7 +26,6 @@ export function DrillSingle({
   const [answer, setAnswer] = useState<DrillAnswer | null>(null);
   
   const [skipped, setSkipped] = useState(false);
-  const closed = answer !== null || skipped;
 
   const send = useCallback(
     (body: DrillAttemptBody) => attempt.mutate({ id: item.id, body }),
@@ -55,7 +54,12 @@ export function DrillSingle({
   }, [attempt.isSuccess, onNext, skipped]);
 
   
-  const sendAgain = () => send(answer ? drillAttemptBody(answer) : DRILL_SKIP_BODY);
+  const sendAnswerAgain = () => {
+    if (answer) send(drillAttemptBody(answer));
+  };
+  const answered = answer !== null;
+  
+  const skipSettled = skipped && attempt.isSuccess;
 
   return (
     <DrillCard
@@ -66,33 +70,28 @@ export function DrillSingle({
       
       result={
         
-        closed && !(skipped && attempt.isSuccess) ? (
+        !skipSettled && (attempt.isError || answered) ? (
           <>
-            
-            {skipped && attempt.isPending ? (
-              <p role="status" className="text-sm text-ink-2">
-                {STR.drills.sending}
-              </p>
-            ) : null}
             {attempt.isError ? (
               <p role="alert" className="text-sm text-miss-text">
                 {STR.drills.attemptError}
               </p>
             ) : null}
-            {attempt.isError ? (
+            {attempt.isError && answered ? (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 className="self-start"
-                onClick={sendAgain}
+                onClick={sendAnswerAgain}
               >
                 {STR.common.retry}
               </Button>
-            ) : skipped ? null : (
+            ) : null}
+            {answered ? (
               <Button
                 type="button"
-                variant="positive"
+                variant="success"
                 size="sm"
                 className="self-start"
                 disabled={attempt.isPending}
@@ -100,11 +99,16 @@ export function DrillSingle({
               >
                 {attempt.isPending ? STR.drills.sending : STR.drills.next}
               </Button>
-            )}
+            ) : null}
           </>
         ) : null
       }
-      actions={closed ? null : <TaskActions onSkip={handleSkip} />}
+      
+      actions={
+        answered ? null : (
+          <TaskActions onSkip={handleSkip} skipLoading={skipped && attempt.isPending} />
+        )
+      }
     />
   );
 }

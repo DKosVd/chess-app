@@ -150,7 +150,7 @@ export function DrillStorm({
             storm.phase === 'review' && reviewMs > 0 ? (
               <Button
                 type="button"
-                variant="positive"
+                variant="success"
                 size="sm"
                 className="self-start"
                 onClick={storm.commit}

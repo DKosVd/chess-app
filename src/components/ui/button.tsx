@@ -45,8 +45,6 @@ const buttonVariants = cva(
         
         
         
-        
-        positive: 'border border-good-edge bg-good-soft text-good-text hover:border-good',
         success: 'bg-good text-on-good hover:opacity-90',
         
         
