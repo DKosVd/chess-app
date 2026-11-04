@@ -1,4 +1,5 @@
 import { Check, Minus, X } from '@phosphor-icons/react';
+import type { CSSProperties } from 'react';
 import type { PieceBadge } from './interactive-board';
 import { STR } from '@/ui/strings';
 
@@ -33,11 +34,19 @@ const TONE: Record<MoveVerdict, { className: string; icon: typeof Check; title: 
 export function moveVerdictBadge(verdict: MoveVerdict, square: string): PieceBadge {
   const tone = TONE[verdict];
   const Icon = tone.icon;
+  
+  const squareStyle: CSSProperties | undefined =
+    verdict === 'correct'
+      ? { backgroundColor: 'var(--board-verdict-good)' }
+      : verdict === 'wrong'
+        ? { backgroundColor: 'var(--board-verdict-miss)' }
+        : undefined;
 
   return {
     square,
     title: tone.title,
     className: tone.className,
+    squareStyle,
     
     
     

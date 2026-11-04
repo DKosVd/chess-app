@@ -118,6 +118,8 @@ export interface PieceBadge {
   title?: string;
   
   className?: string;
+  
+  squareStyle?: CSSProperties;
 }
 
 
@@ -309,13 +311,15 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       lastMoveSquareStyles(lastMove),
       squareStyles,
       dragTargets,
+      
+      pieceBadge?.squareStyle ? { [pieceBadge.square]: pieceBadge.squareStyle } : undefined,
       marks.styles,
       
       
       animation.captureFade,
       checked ? { [checked]: checkSquareStyle() } : undefined,
     );
-  }, [animation.captureFade, dragTargets, fen, lastMove, marks.styles, squareStyles]);
+  }, [animation.captureFade, dragTargets, fen, lastMove, marks.styles, pieceBadge, squareStyles]);
 
   
   

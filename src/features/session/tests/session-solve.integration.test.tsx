@@ -393,10 +393,14 @@ describe('Сессия: решение позиций', () => {
 
     
     
-    for (const square of ['f7', 'g7']) {
-      const layer = document.querySelector(`[data-square="${square}"] > div`);
-      expect(layer?.getAttribute('style')).toContain('--board-active-soft');
-    }
+    
+    
+    expect(document.querySelector('[data-square="f7"] > div')?.getAttribute('style')).toContain(
+      '--board-active-soft',
+    );
+    expect(document.querySelector('[data-square="g7"] > div')?.getAttribute('style')).toContain(
+      '--board-verdict-good',
+    );
   });
 
   it('выход из сессии: сразу к списку пересмотра и ноль запросов на сервер', async () => {

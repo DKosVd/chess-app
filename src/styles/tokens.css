@@ -71,6 +71,10 @@
   --on-miss-solid: #ffffff;
 
   
+  --board-verdict-good: color-mix(in srgb, var(--good) 30%, transparent);
+  --board-verdict-miss: color-mix(in srgb, var(--miss-solid) 28%, transparent);
+
+  
   --caution: #fbbf24;
   --caution-text: #fcd34d;
   --caution-soft: rgba(251, 191, 36, 0.14);

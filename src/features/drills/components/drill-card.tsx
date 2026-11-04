@@ -15,11 +15,7 @@ import { STR } from '@/ui/strings';
 import { TaskBack } from '@/features/task-actions/components/task-back';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { GameMeta } from './game-meta';
-import {
-  answerScore,
-  drillVerdict,
-  verdictSourceLabel,
-} from '@/features/drills/utils/drill-verdict';
+import { answerScore, drillVerdict } from '@/features/drills/utils/drill-verdict';
 import { DrillSolution } from './drill-solution';
 import { EvalAnswer } from './eval-answer';
 import type { DrillAnswer } from '@/features/drills/hooks/use-drill-solver';
@@ -61,7 +57,10 @@ export function DrillCard({
   const markVerdict: MoveVerdict =
     verdict.tone === 'success' ? 'correct' : verdict.tone === 'warning' ? 'neutral' : 'wrong';
   
-  const sourceLabel = verdictSourceLabel(item.kind, answer?.verdictSource);
+  
+  
+  
+  const sourceLabel = answer?.verdictSource === 'unchecked' ? STR.drills.verdict.unchecked : null;
   
   const verdictNote: ReactNode = (
     <>
@@ -87,12 +86,6 @@ export function DrillCard({
         <p role="alert" className={cn(STATUS_STRIP_CLASS, verdict.className)}>
           {verdict.text}
           {verdictNote}
-        </p>
-      ) : null}
-      {answer?.revalidate ? (
-        <p className="rounded-md border border-hint-edge bg-hint-soft px-3 py-2 text-xs text-hint-text">
-          <span className="font-medium">{STR.drills.revalidateTitle}. </span>
-          {STR.drills.revalidateText}
         </p>
       ) : null}
       {result}
@@ -145,7 +138,6 @@ export function DrillCard({
                 item={item}
                 answer={answer}
                 playedLossCp={solver.playedLossCp}
-                engineAssessment={solver.engineAssessment}
                 candidates={solver.candidates}
               />
               

@@ -1,7 +1,5 @@
-import type { DrillKind } from '@/api/drills';
 import { STR } from '@/ui/strings';
 import { VERDICT_TONE_CLASS } from '@/ui/tone';
-import { EVAL_DRILL_KIND } from '@/features/drills/constants';
 import type { VerdictSource } from './verdict';
 
 
@@ -33,18 +31,4 @@ export function drillVerdict(score: number, source?: VerdictSource): DrillVerdic
 
 export function answerScore(answer: { correct: boolean; score?: number }): number {
   return answer.score ?? (answer.correct ? 1 : 0);
-}
-
-
-function sourceLabels(kind: DrillKind): Record<string, string> {
-  return kind === EVAL_DRILL_KIND ? STR.drills.verdictEval : STR.drills.verdict;
-}
-
-
-export function verdictSourceLabel(
-  kind: DrillKind,
-  source: VerdictSource | undefined,
-): string | null {
-  if (source === undefined) return null;
-  return sourceLabels(kind)[source] ?? null;
 }

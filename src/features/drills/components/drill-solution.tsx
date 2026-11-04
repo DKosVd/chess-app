@@ -1,11 +1,12 @@
 import type { DrillItem, DrillTopMove } from '@/api/drills';
+import { Badge } from '@/components/ui/badge';
 import { sanToUci, turnOf, uciToSan } from '@/features/board/utils/chess-utils';
+import { sameUciMove } from '@/features/board/utils/solution';
 import { formatEvaluation } from '@/lib/format-eval';
 import { cn } from '@/lib/cn';
 import { moveQualityOf } from '@/lib/move-quality';
 import { MOVE_QUALITY_TONE_CLASS, moveQualityLabel } from '@/ui/move-quality-label';
 import { STR } from '@/ui/strings';
-import { EVAL_CATEGORIES } from '@/features/drills/constants';
 import {
   capitalizeFirst,
   evalCategoryDisplay,
@@ -21,56 +22,104 @@ function CandidateList({
   fen,
   moves,
   playedUci,
+  referenceUci = null,
 }: {
   fen: string;
   moves: readonly DrillTopMove[];
   
   playedUci: string | null;
+  
+  referenceUci?: string | null;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
-        {STR.drills.candidates}
-      </p>
-      <ul className="flex flex-col gap-1">
-        {moves.map((move) => {
-          const uci = move.uci ?? sanToUci(fen, move.san);
-          const isPlayed = playedUci !== null && uci === playedUci;
-          return (
-            <li
-              key={move.uci ?? move.san}
-              className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-2 py-1 text-sm"
-            >
-              <span className="font-mono text-ink">
-                {move.san}
-                {isPlayed ? (
-                  <span className="ml-2 font-ui text-xs text-accent-text">
-                    · {STR.drills.playedMark}
+    <div className="overflow-hidden rounded-md border border-border">
+      <table className="w-full table-fixed border-collapse text-sm">
+        <caption className="px-2.5 pt-2 pb-1 text-left text-[11px] font-semibold tracking-wide text-ink-3 uppercase">
+          {STR.drills.bestMoves}
+        </caption>
+        <thead className="bg-surface-2 text-[11px] tracking-wide text-ink-3 uppercase">
+          <tr>
+            <th scope="col" className="px-2.5 py-1.5 text-left font-semibold">
+              {STR.drills.bestMovesMove}
+            </th>
+            <th scope="col" className="w-20 px-2.5 py-1.5 text-right font-semibold">
+              {STR.drills.bestMovesEval}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {moves.map((move) => {
+            const uci = move.uci ?? sanToUci(fen, move.san);
+            const isPlayed = playedUci !== null && uci !== null && sameUciMove(playedUci, uci);
+            const isReference =
+              referenceUci !== null && uci !== null && sameUciMove(referenceUci, uci);
+            return (
+              <tr
+                key={move.uci ?? move.san}
+                className={cn('border-t border-border', isPlayed && 'bg-accent-soft')}
+              >
+                <td className="px-2.5 py-1.5 align-middle">
+                  <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-ink">{move.san}</span>
+                    {isReference ? (
+                      <Badge variant="neutral" size="sm">
+                        {STR.drills.referenceMark}
+                      </Badge>
+                    ) : null}
+                    {isPlayed ? (
+                      <Badge variant="accent" size="sm">
+                        {STR.drills.playedMark}
+                      </Badge>
+                    ) : null}
                   </span>
-                ) : null}
-              </span>
-              <span className="figure text-xs text-ink-2">{formatEvaluation(move.evaluation)}</span>
-            </li>
-          );
-        })}
-      </ul>
+                </td>
+                <td className="figure px-2.5 py-1.5 text-right text-xs text-ink-2">
+                  {formatEvaluation(move.evaluation)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
+}
+
+
+function bestMovesOf(
+  item: DrillItem,
+  candidates: readonly DrillTopMove[] | null,
+  fen: string,
+): { moves: DrillTopMove[]; referenceUci: string | null } {
+  if (item.kind !== 'INTUITION' || !item.topMove) {
+    return { moves: [...(item.topMoves ?? [])], referenceUci: null };
+  }
+  const referenceUci = item.topMove.uci ?? sanToUci(fen, item.topMove.san);
+  const referenceSan = item.topMove.san;
+  const reference: DrillTopMove = {
+    san: referenceSan,
+    uci: referenceUci,
+    
+    evaluation: Math.round(item.topMove.evaluation * 100),
+  };
+  const rest = (candidates ?? []).filter((move) => {
+    const uci = move.uci ?? sanToUci(fen, move.san);
+    if (referenceUci !== null && uci !== null) return !sameUciMove(uci, referenceUci);
+    return move.san !== referenceSan;
+  });
+  return { moves: [reference, ...rest], referenceUci };
 }
 
 export function DrillSolution({
   item,
   answer,
   playedLossCp = null,
-  engineAssessment = null,
   candidates = null,
 }: {
   item: DrillItem;
   answer: DrillAnswer;
   
   playedLossCp?: number | null;
-  
-  engineAssessment?: { bestUci: string | null; scoreCp: number | null } | null;
   
   candidates?: readonly DrillTopMove[] | null;
 }) {
@@ -80,10 +129,7 @@ export function DrillSolution({
     const playedSan = answer.playedUci ? uciToSan(fen, answer.playedUci) : null;
     
     const band = answer.correct ? null : moveQualityOf(playedLossCp);
-    const engineBestSan =
-      engineAssessment?.bestUci && engineAssessment.bestUci !== answer.playedUci
-        ? uciToSan(fen, engineAssessment.bestUci)
-        : null;
+    const best = bestMovesOf(item, candidates, fen);
     return (
       <div className="flex flex-col gap-1.5">
         {playedSan ? (
@@ -106,25 +152,13 @@ export function DrillSolution({
             ) : null}
           </p>
         ) : null}
-        {engineBestSan ? (
-          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
-            {STR.drills.enginePreferred}:{' '}
-            <span className="font-mono text-ink">{engineBestSan}</span>
-            {engineAssessment?.scoreCp != null ? (
-              <span className="figure text-xs text-ink-3">
-                {formatEvaluation(engineAssessment.scoreCp)}
-              </span>
-            ) : null}
-          </p>
-        ) : null}
-        <p className="text-sm text-ink-2">
-          {STR.drills.expected}: <span className="font-mono text-ink">{item.topMove.san}</span>
-          {item.evaluation != null ? (
-            <span className="figure text-xs text-ink-3"> {formatEvaluation(item.evaluation)}</span>
-          ) : null}
-        </p>
-        {candidates?.length ? (
-          <CandidateList fen={fen} moves={candidates} playedUci={answer.playedUci ?? null} />
+        {best.moves.length ? (
+          <CandidateList
+            fen={fen}
+            moves={best.moves}
+            playedUci={answer.playedUci ?? null}
+            referenceUci={best.referenceUci}
+          />
         ) : null}
       </div>
     );
@@ -143,10 +177,8 @@ export function DrillSolution({
   if (item.kind === 'EVAL') {
     const sideToMove = turnOf(item.fen ?? '');
     const category = evalCategoryOf(item.evaluation ?? 0);
-    const picked = answer.picked ? EVAL_CATEGORIES.find((c) => c.id === answer.picked) : null;
     
     const shown = evalCategoryDisplay(category, sideToMove);
-    const shownPicked = picked ? evalCategoryDisplay(picked, sideToMove) : null;
     return (
       <div className="flex flex-col gap-1.5">
         <p className="text-sm text-ink-2">
@@ -155,15 +187,6 @@ export function DrillSolution({
             {capitalizeFirst(evalCategoryLabel(category, sideToMove))}
           </span>
         </p>
-        {picked && picked.id !== category.id ? (
-          <p className="text-sm text-ink-2">
-            {STR.drills.evalPicked}:{' '}
-            <span className="font-mono text-ink">{shownPicked?.symbol}</span>{' '}
-            <span className="text-xs">
-              {capitalizeFirst(evalCategoryLabel(picked, sideToMove))}
-            </span>
-          </p>
-        ) : null}
         <p className="text-sm text-ink-2">
           {STR.drills.evalValue}:{' '}
           <span className="figure text-ink">

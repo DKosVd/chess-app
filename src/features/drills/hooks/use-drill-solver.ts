@@ -25,8 +25,6 @@ export interface DrillAnswer {
   playedUci?: string | null;
   
   verdictSource?: VerdictSource;
-  
-  revalidate?: { stored: EvalCategoryId; engine: EvalCategoryId } | null;
 }
 
 export interface DrillSolver {
@@ -42,8 +40,6 @@ export interface DrillSolver {
   playedLossCp: number | null;
   
   verdictPending: boolean;
-  
-  engineAssessment: { bestUci: string | null; scoreCp: number | null } | null;
   
   isMoveKind: boolean;
   
@@ -85,10 +81,6 @@ export function useDrillSolver(
   const [playedLossCp, setPlayedLossCp] = useState<number | null>(null);
   const [verdictPending, setVerdictPending] = useState(false);
   const [candidates, setCandidates] = useState<readonly DrillTopMove[] | null>(null);
-  const [engineAssessment, setEngineAssessment] = useState<{
-    bestUci: string | null;
-    scoreCp: number | null;
-  } | null>(null);
   
   const answeringRef = useRef(false);
 
@@ -135,12 +127,6 @@ export function useDrillSolver(
             ? null
             : lossVsRootCp(scoreToCp(root.score), evalAfterMoveCp(after));
         setPlayedLossCp(lossCp);
-        
-        
-        setEngineAssessment({
-          bestUci: root?.pv[0] ?? null,
-          scoreCp: scoreToCp(root?.score ?? null),
-        });
         
         
         
@@ -208,10 +194,6 @@ export function useDrillSolver(
           score: verdict.score,
           picked: id,
           verdictSource: verdict.source,
-          revalidate:
-            verdict.revalidate && verdict.engineCategory
-              ? { stored: expectedCategory.id, engine: verdict.engineCategory }
-              : null,
         };
         setAnswer(result);
         onAnswer(result);
@@ -241,7 +223,6 @@ export function useDrillSolver(
     playedUci,
     playedLossCp,
     verdictPending,
-    engineAssessment,
     candidates,
     isMoveKind,
     sideToMove,

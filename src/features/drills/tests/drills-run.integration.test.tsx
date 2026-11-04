@@ -88,7 +88,12 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     expect(verdict.closest('[data-play-panel]')).toBeNull();
     
     expect(screen.getByText(new RegExp(STR.drills.solutionYourMove))).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
+    
+    const table = screen.getByRole('table');
+    expect(screen.getByText(STR.drills.bestMoves)).toBeInTheDocument();
+    const firstRow = within(table).getAllByRole('row')[1];
+    expect(firstRow).toHaveTextContent('Ra8#');
+    expect(firstRow).toHaveTextContent(STR.drills.referenceMark);
     
     const badge = await waitFor(() => {
       const element = document.querySelector('[data-piece-badge]');
@@ -97,6 +102,8 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     });
     expect(badge.getAttribute('title')).toBe(STR.board.moveCorrect);
     expect(badge.className).toContain('bg-good');
+    const landed = document.querySelector('[data-square="a8"] > div');
+    expect(landed?.getAttribute('style')).toContain('--board-verdict-good');
     
     expect(screen.queryByText(STR.board.turnWhite)).not.toBeInTheDocument();
   });
@@ -125,7 +132,14 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     expect(verdict).toHaveTextContent(STR.drills.wrongUnchecked);
     expect(verdict).toHaveTextContent(STR.drills.verdict.unchecked);
     expect(verdict).not.toHaveTextContent(STR.drills.wrong);
-    expect(screen.getByText(new RegExp(STR.drills.expected))).toHaveTextContent('Ra8#');
+    expect(verdict).not.toHaveTextContent('Лучший ход движка');
+    const table = screen.getByRole('table');
+    const firstRow = within(table).getAllByRole('row')[1];
+    expect(firstRow).toHaveTextContent('Ra8#');
+    expect(firstRow).toHaveTextContent(STR.drills.referenceMark);
+    
+    const landed = document.querySelector('[data-square="a2"] > div');
+    expect(landed?.getAttribute('style')).toContain('--board-verdict-miss');
   });
 
   it('ведёт к следующей карточке кнопкой «Дальше»', async () => {
@@ -200,7 +214,7 @@ describe('Дриллы: QUIET — любой кандидат верен', () =>
 
     
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.correct);
-    const candidates = screen.getByText(STR.drills.candidates).closest('div');
+    const candidates = screen.getByText(STR.drills.bestMoves).closest('div');
     expect(candidates).not.toBeNull();
     expect(
       within(candidates as HTMLElement).getByText(new RegExp(STR.drills.playedMark)),
@@ -260,7 +274,6 @@ describe('Дриллы: EVAL — оценка позиции', () => {
     const verdict = await screen.findByRole('alert');
     expect(verdict).toHaveTextContent(STR.drills.partial);
     expect(verdict).toHaveTextContent(`${STR.drills.scoreLabel}: 0.5`);
-    expect(screen.getByText(new RegExp(STR.drills.evalPicked))).toBeInTheDocument();
   });
 });
 
