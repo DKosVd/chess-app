@@ -89,11 +89,10 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     
     expect(screen.getByText(new RegExp(STR.drills.solutionYourMove))).toBeInTheDocument();
     
-    const table = screen.getByRole('table');
-    expect(screen.getByText(STR.drills.bestMoves)).toBeInTheDocument();
-    const firstRow = within(table).getAllByRole('row')[1];
-    expect(firstRow).toHaveTextContent('Ra8#');
-    expect(firstRow).toHaveTextContent(STR.drills.referenceMark);
+    
+    
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByText(STR.drills.bestMoves)).toBeNull();
     
     const badge = await waitFor(() => {
       const element = document.querySelector('[data-piece-badge]');
@@ -133,10 +132,9 @@ describe('Дриллы: INTUITION — один лучший ход', () => {
     expect(verdict).toHaveTextContent(STR.drills.verdict.unchecked);
     expect(verdict).not.toHaveTextContent(STR.drills.wrong);
     expect(verdict).not.toHaveTextContent('Лучший ход движка');
-    const table = screen.getByRole('table');
-    const firstRow = within(table).getAllByRole('row')[1];
-    expect(firstRow).toHaveTextContent('Ra8#');
-    expect(firstRow).toHaveTextContent(STR.drills.referenceMark);
+    expect(screen.getByText(new RegExp(STR.drills.solutionYourMove))).toBeInTheDocument();
+    
+    expect(screen.queryByRole('table')).toBeNull();
     
     const landed = document.querySelector('[data-square="a2"] > div');
     expect(landed?.getAttribute('style')).toContain('--board-verdict-miss');

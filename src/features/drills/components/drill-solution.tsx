@@ -22,14 +22,11 @@ function CandidateList({
   fen,
   moves,
   playedUci,
-  referenceUci = null,
 }: {
   fen: string;
   moves: readonly DrillTopMove[];
   
   playedUci: string | null;
-  
-  referenceUci?: string | null;
 }) {
   return (
     <div className="overflow-hidden rounded-md border border-border">
@@ -51,8 +48,6 @@ function CandidateList({
           {moves.map((move) => {
             const uci = move.uci ?? sanToUci(fen, move.san);
             const isPlayed = playedUci !== null && uci !== null && sameUciMove(playedUci, uci);
-            const isReference =
-              referenceUci !== null && uci !== null && sameUciMove(referenceUci, uci);
             return (
               <tr
                 key={move.uci ?? move.san}
@@ -61,11 +56,6 @@ function CandidateList({
                 <td className="px-2.5 py-1.5 align-middle">
                   <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                     <span className="font-mono text-ink">{move.san}</span>
-                    {isReference ? (
-                      <Badge variant="neutral" size="sm">
-                        {STR.drills.referenceMark}
-                      </Badge>
-                    ) : null}
                     {isPlayed ? (
                       <Badge variant="accent" size="sm">
                         {STR.drills.playedMark}
@@ -89,25 +79,8 @@ function CandidateList({
 function bestMovesOf(
   item: DrillItem,
   candidates: readonly DrillTopMove[] | null,
-  fen: string,
-): { moves: DrillTopMove[]; referenceUci: string | null } {
-  if (item.kind !== 'INTUITION' || !item.topMove) {
-    return { moves: [...(item.topMoves ?? [])], referenceUci: null };
-  }
-  const referenceUci = item.topMove.uci ?? sanToUci(fen, item.topMove.san);
-  const referenceSan = item.topMove.san;
-  const reference: DrillTopMove = {
-    san: referenceSan,
-    uci: referenceUci,
-    
-    evaluation: Math.round(item.topMove.evaluation * 100),
-  };
-  const rest = (candidates ?? []).filter((move) => {
-    const uci = move.uci ?? sanToUci(fen, move.san);
-    if (referenceUci !== null && uci !== null) return !sameUciMove(uci, referenceUci);
-    return move.san !== referenceSan;
-  });
-  return { moves: [reference, ...rest], referenceUci };
+): readonly DrillTopMove[] {
+  return item.kind === 'INTUITION' ? (candidates ?? []) : (item.topMoves ?? []);
 }
 
 function PlayedMoveLine({
@@ -162,9 +135,8 @@ export function DrillSolution({
   candidates?: readonly DrillTopMove[] | null;
 }) {
   if (item.kind === 'INTUITION') {
-    if (!item.topMove) return null;
     const fen = item.fen ?? '';
-    const best = bestMovesOf(item, candidates, fen);
+    const moves = bestMovesOf(item, candidates);
     return (
       <div className="flex flex-col gap-1.5">
         <PlayedMoveLine
@@ -173,13 +145,8 @@ export function DrillSolution({
           correct={answer.correct}
           lossCp={playedLossCp}
         />
-        {best.moves.length ? (
-          <CandidateList
-            fen={fen}
-            moves={best.moves}
-            playedUci={answer.playedUci ?? null}
-            referenceUci={best.referenceUci}
-          />
+        {moves.length ? (
+          <CandidateList fen={fen} moves={moves} playedUci={answer.playedUci ?? null} />
         ) : null}
       </div>
     );
