@@ -1,22 +1,33 @@
 import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { BoardLayout } from '@/features/board/components/board-layout';
 import { STR } from '@/ui/strings';
 
 
+const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+
+function withProviders(ui: ReactNode) {
+  return <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>;
+}
+
+
 function renderLayout({ listView = false }: { listView?: boolean } = {}) {
   return render(
-    <BoardLayout
-      turn={null}
-      listView={listView}
-      board={<div data-testid="board" />}
-      panel={
-        <>
-          <p data-testid="panel-first">{STR.session.hintHighlight}</p>
-          <p data-testid="panel-last">{STR.session.skippedText}</p>
-        </>
-      }
-    />,
+    withProviders(
+      <BoardLayout
+        turn={null}
+        listView={listView}
+        board={<div data-testid="board" />}
+        panel={
+          <>
+            <p data-testid="panel-first">{STR.session.hintHighlight}</p>
+            <p data-testid="panel-last">{STR.session.skippedText}</p>
+          </>
+        }
+      />,
+    ),
   );
 }
 
@@ -64,12 +75,14 @@ describe('Каркас доски: ряд действий — низ право
   it('полоса возврата скрыта на телефоне и видна на широком экране', () => {
     
     render(
-      <BoardLayout
-        turn={null}
-        board={<div data-testid="board" />}
-        panel={<div />}
-        back={<button type="button">{STR.session.next}</button>}
-      />,
+      withProviders(
+        <BoardLayout
+          turn={null}
+          board={<div data-testid="board" />}
+          panel={<div />}
+          back={<button type="button">{STR.session.next}</button>}
+        />,
+      ),
     );
 
     

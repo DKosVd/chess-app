@@ -6,6 +6,7 @@ import { useBoardExtrasStore, useMoveListView } from '@/features/board/hooks/boa
 import { toggledMoveListView } from '@/features/board/utils/move-list-view';
 import { useBoardSoundSetting, useBoardSoundStore } from '@/features/board/hooks/sound-store';
 import { BoardFlipButton } from './board-flip-button';
+import { BoardLookMenu } from './board-look-menu';
 
 
 
@@ -81,6 +82,8 @@ export function BoardActionsRow({
   return (
     
     <div data-board-actions="" className="flex items-center gap-1 border-t border-border pt-3">
+      
+      <BoardLookMenu />
       {actions.flip ? (
         <BoardFlipButton flipped={actions.flip.flipped} onFlip={actions.flip.flip} />
       ) : null}

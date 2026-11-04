@@ -17,7 +17,7 @@ import {
 } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useLocation } from 'wouter';
-import { BOARD_PRESETS, type BoardAppearance, type BoardPrefs } from '@/api/profile';
+import { type BoardAppearance, type BoardPrefs } from '@/api/profile';
 import { PageHeader } from '@/components/ui/page-header';
 import { Segmented } from '@/components/ui/segmented';
 import { BoardLayout } from '@/features/board/components/board-layout';
@@ -30,7 +30,8 @@ import { useBoardExtras } from '@/features/board/hooks/board-extras-store';
 import { MOVE_NOTATIONS, type MoveNotation } from '@/features/board/utils/move-notation';
 import { MOVE_LIST_VIEWS, type MoveListView } from '@/features/board/utils/move-list-view';
 import { useBoardSoundSetting } from '@/features/board/hooks/sound-store';
-import { ACCENTS, CELL_PALETTES, sameAppearance } from '@/features/board-prefs/utils/appearance';
+import { CELL_PALETTES } from '@/features/board-prefs/utils/appearance';
+import { BoardPresetPicker } from '@/features/board-prefs/components/preset-picker';
 import {
   AccentSwatches,
   PieceSetPicker,
@@ -57,66 +58,6 @@ const REJECT_MOVE = () => false;
 
 function SettingsHeader() {
   return <PageHeader title={STR.settings.title} description={STR.settings.lead} />;
-}
-
-
-function PresetPicker({
-  active,
-  onPick,
-}: {
-  active: BoardAppearance;
-  onPick: (preset: BoardAppearance) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-xs text-ink-2">
-        {STR.settings.paletteNow}:{' '}
-        <span className="text-ink">{STR.settings.presets[active.themeId]}</span>
-        {BOARD_PRESETS.some((preset) => sameAppearance(preset, active))
-          ? null
-          : ` · ${STR.settings.ownLook}`}
-      </p>
-      {BOARD_PRESETS.map((preset) => {
-        
-        
-        const selected = sameAppearance(preset, active);
-        const cells = CELL_PALETTES[preset.themeId];
-        const accent = ACCENTS[preset.active];
-        return (
-          <button
-            key={preset.themeId}
-            type="button"
-            aria-pressed={selected}
-            onClick={() => onPick(preset)}
-            className={cn(
-              
-              
-              'flex min-h-8 items-center gap-2.5 rounded-md border bg-surface-2 px-2 py-1 text-left text-sm transition-colors',
-              selected
-                ? 'border-accent-edge text-ink'
-                : 'border-border text-ink-2 hover:border-border-strong hover:text-ink',
-            )}
-          >
-            
-            <span className="grid h-5 w-8 shrink-0 grid-cols-2 overflow-hidden rounded-[4px] ring-1 ring-border-strong">
-              <span style={{ backgroundColor: cells.light }} />
-              <span style={{ backgroundColor: cells.dark }} />
-            </span>
-            <span
-              aria-hidden="true"
-              className="size-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: `rgb(${accent})` }}
-            />
-            {STR.settings.presets[preset.themeId]}
-            
-            {selected ? (
-              <Check aria-hidden="true" className="ml-auto size-4 shrink-0 text-accent-text" />
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 
@@ -191,7 +132,7 @@ function SettingsBody() {
           hint={STR.settings.themeHint}
           layout="stacked"
         >
-          <PresetPicker
+          <BoardPresetPicker
             active={prefs.appearance}
             onPick={(preset) => setPrefs({ appearance: preset })}
           />
