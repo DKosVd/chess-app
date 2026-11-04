@@ -13,6 +13,7 @@ import { ReviewPositionView } from '@/features/review/components/review-position
 import { useReviewAccess } from '@/features/review/hooks/use-review-access';
 import { useReviewAttempt } from '@/features/review/hooks/use-review-attempt';
 import { cn } from '@/lib/cn';
+import { formatRating } from '@/lib/rating-delta';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
@@ -129,7 +130,7 @@ function taskHeader(position: Position): ReactNode {
       meta={[
         positionMeta(position),
         position.editorialRating > 0
-          ? `${STR.review.ratingLabel}: ${position.editorialRating}`
+          ? `${STR.review.ratingLabel}: ${formatRating(position.editorialRating)}`
           : null,
       ]
         .filter(Boolean)

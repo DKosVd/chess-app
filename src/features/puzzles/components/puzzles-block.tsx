@@ -2,6 +2,7 @@ import type { PuzzleTagRating } from '@/api/profile';
 import { useLocation } from 'wouter';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { STR } from '@/ui/strings';
+import { formatRating } from '@/lib/rating-delta';
 import { PUZZLE_HUB_ENTRIES, type PuzzleHubEntry } from '@/features/puzzles/constants';
 import { PuzzleCatalogTeaser } from './puzzle-catalog-teaser';
 import { PuzzleLeadRow } from './puzzle-lead-row';
@@ -26,7 +27,7 @@ function PuzzleMetrics({ rating, games }: { rating: number | null; games: number
   return (
     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
       <span className="figure text-[22px] leading-none font-semibold text-ink">
-        {rating ?? STR.puzzles.ratingUnknown}
+        {rating != null ? formatRating(rating) : STR.puzzles.ratingUnknown}
       </span>
       <span className="text-[13px] text-ink-3">{STR.puzzles.ratingLabel}</span>
       <span aria-hidden="true" className="text-[13px] text-ink-3">
@@ -48,7 +49,7 @@ function PuzzleEntryPicker({ tags }: { tags: readonly PuzzleTagRating[] | undefi
   function ratingOf(entry: PuzzleHubEntry): string | null {
     if (entry.angle === 'mix') return null;
     const row = categoryRatingOf(tags, 'theme', entry.angle);
-    return row?.rating != null ? String(row.rating) : null;
+    return row?.rating != null ? formatRating(row.rating) : null;
   }
 
   return (

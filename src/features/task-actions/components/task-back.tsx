@@ -10,11 +10,11 @@ export function TaskBack({ exit }: { exit: TaskExit }) {
       variant="ghost"
       size="sm"
       
-      className="text-ink w-full justify-start gap-2 lg:size-12 lg:w-12 lg:justify-center lg:rounded-full lg:px-0"
+      className="text-ink w-full justify-start gap-2 lg:size-14 lg:w-14 lg:justify-center lg:rounded-full lg:px-0"
       title={exit.label}
       onClick={exit.onExit}
     >
-      <ArrowLeft aria-hidden="true" className="size-6" />
+      <ArrowLeft aria-hidden="true" className="size-7" />
       <span className="lg:sr-only">{exit.label}</span>
     </Button>
   );

@@ -140,7 +140,7 @@ export function useMoveTrainer(
   
   const showExpected = useCallback(
     (gapMs: number, auto: boolean) => {
-      if (!firstPassRef.current && !exerciseRef.current) return;
+      if (!firstPassRef.current) return;
       if (auto && exerciseRef.current) return;
       if (phaseRef.current !== 'running') return;
       const move = moves[expectedIdxRef.current];
@@ -323,7 +323,7 @@ export function useMoveTrainer(
   
   const revealMove = useCallback(() => {
     if (phaseRef.current !== 'running') return;
-    if (!firstPassRef.current && !exerciseRef.current) return;
+    if (!firstPassRef.current) return;
     if (!moves[expectedIdxRef.current]) return;
     hintedRef.current = true;
     setHinted(true);
@@ -403,7 +403,7 @@ export function useMoveTrainer(
     
     firstPass,
     
-    canHint: hasKeys && (firstPass || exercise),
+    canHint: hasKeys && firstPass,
     
     hinted,
     

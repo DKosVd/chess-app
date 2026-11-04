@@ -12,6 +12,7 @@ import { server } from '@/test/setup-tests';
 import { expectEmptyMoveList } from '@/test/move-list';
 import { STR } from '@/ui/strings';
 import { courseLine, type CourseLine, type CoursePly } from '@/features/catalog/utils/course-line';
+import { MOBILE_PANEL_QUERY } from '@/features/board/hooks/use-is-mobile-panel';
 import { courseChapterHref, courseLineHref } from '@/features/catalog/constants';
 
 
@@ -105,6 +106,25 @@ function legalDecoy(fen: string, correctUci: string): string {
 
 function toggleReading(): void {
   fireEvent.click(screen.getByRole('button', { name: STR.trainer.showMoves }));
+}
+
+
+function stubMobilePanel(): () => void {
+  const original = window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    matches: query === MOBILE_PANEL_QUERY,
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+  return () => {
+    if (original) window.matchMedia = original;
+    else delete (window as { matchMedia?: unknown }).matchMedia;
+  };
 }
 
 
@@ -481,7 +501,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.getByText(/Испанская партия/u)).toBeInTheDocument();
   });
 
-  it('задачу решают без прогонов: счётчика нет, решение можно посмотреть', async () => {
+  it('задачу решают без прогонов: счётчика нет, подсказки хода нет, решение можно посмотреть', async () => {
     
     
     
@@ -490,26 +510,24 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     await startTrainer();
 
     
+    
     expect(screen.queryByText(STR.trainer.seriesTitle)).toBeNull();
-    const hint = screen.getByRole('button', { name: STR.trainer.showMove });
+    expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
     const reveal = screen.getByRole('button', { name: STR.taskActions.reveal });
 
     
-    
-    expect(hint.parentElement).toBe(reveal.parentElement);
-    expect(hint.parentElement).toHaveClass('w-full');
-    expect(hint).toHaveClass('flex-1');
+    expect(reveal.parentElement).toHaveClass('w-full');
     expect(reveal).toHaveClass('flex-1');
 
+    
     
     const eye = screen.getByRole('button', { name: STR.trainer.showMoves });
     const list = document.querySelector('[data-move-list]');
     expect(list).not.toBeNull();
-    expect(eye.closest('[data-move-list]')).toBeNull();
-    expect(eye.parentElement?.parentElement).toContainElement(list as HTMLElement);
+    expect(eye.closest('[data-move-list]')).toBe(list);
     
     expect(
-      (list as HTMLElement).compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING,
+      (list as HTMLElement).compareDocumentPosition(reveal) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 
     
@@ -520,6 +538,26 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.getByText(STR.trainer.solutionShown)).toBeInTheDocument();
     
     expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
+  });
+
+  it('на телефоне глазок стоит рядом с панелью ходов, а не в шапке', async () => {
+    
+    const restore = stubMobilePanel();
+    try {
+      
+      await startTrainer();
+
+      
+      const eye = screen.getByRole('button', { name: STR.trainer.showMoves });
+      expect(document.querySelector('[data-move-list]')).toBeNull();
+      
+      const cell = eye.parentElement;
+      expect(cell).toHaveClass('shrink-0');
+      expect(cell?.parentElement).toHaveClass('flex');
+      expect(cell?.nextElementSibling).toHaveClass('flex-1');
+    } finally {
+      restore();
+    }
   });
 
   it('«сразу»: на первом проходе ходов не показываем и подсказки нет', async () => {

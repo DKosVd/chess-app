@@ -6,7 +6,7 @@ import { solutionFromCard } from '@/features/board/utils/solution';
 import { PositionNotice, SolutionBoardBody } from '@/features/session/components/position-player';
 import { type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { cn } from '@/lib/cn';
-import { RATING_DELTA_TONE_CLASS } from '@/lib/rating-delta';
+import { RATING_DELTA_TONE_CLASS, formatRating } from '@/lib/rating-delta';
 import { STR } from '@/ui/strings';
 import { TaskNextRow } from '@/features/task-actions/components/task-next-row';
 import { STATUS_STRIP_CLASS, VERDICT_REGION_CLASS } from '@/ui/tone';
@@ -44,14 +44,16 @@ function PuzzleRunHeader({
             <dt className="text-[13px] text-ink-3">{STR.puzzles.categoryRatingLabel}</dt>
             <dd className="text-[15px] text-ink-2">{ratings.category.name}</dd>
             <dd className="text-[17px] font-semibold tabular-nums text-ink">
-              {ratings.category.rating?.rating ?? STR.puzzles.categoryRatingNone}
+              {ratings.category.rating
+                ? formatRating(ratings.category.rating.rating)
+                : STR.puzzles.categoryRatingNone}
             </dd>
           </div>
         ) : null}
         <div className="flex flex-wrap items-baseline gap-x-2">
           <dt className="text-[13px] text-ink-3">{STR.puzzles.overallRatingLabel}</dt>
           <dd className="text-[17px] font-semibold tabular-nums text-ink">
-            {ratings.overall ?? STR.puzzles.ratingUnknown}
+            {ratings.overall != null ? formatRating(ratings.overall) : STR.puzzles.ratingUnknown}
           </dd>
         </div>
       </dl>
@@ -77,14 +79,14 @@ function RatingLine({
       
       {change ? (
         <span className="whitespace-nowrap">
-          {STR.puzzles.ratingBefore} {change.before} <span aria-hidden="true">→</span>{' '}
+          {STR.puzzles.ratingBefore} {formatRating(change.before)} <span aria-hidden="true">→</span>{' '}
           {STR.puzzles.ratingAfter}
         </span>
       ) : null}{' '}
       
       <span className="whitespace-nowrap">
         <span className="font-medium tabular-nums text-ink">
-          {after ?? STR.puzzles.ratingUnknown}
+          {after != null ? formatRating(after) : STR.puzzles.ratingUnknown}
         </span>{' '}
         {change ? (
           <span

@@ -13,6 +13,7 @@ import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
+import { useIsMobilePanel } from '@/features/board/hooks/use-is-mobile-panel';
 import { PositionNotice } from '@/features/session/components/position-player';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
@@ -157,6 +158,8 @@ function MoveTrainerBody({
   const look = useBoardLook();
   
   const flip = useBoardFlip();
+  
+  const mobilePanel = useIsMobilePanel();
 
   const running = trainer.phase === 'running';
   const result = trainer.result ?? NO_MISTAKES;
@@ -189,6 +192,40 @@ function MoveTrainerBody({
   }, [autoAdvance, autoResult, doneAtFinish, lineLearned, onContinue, resetTrainer, seriesDone]);
   
   const video = videoSourceOf(variation);
+
+  
+  const lineToggle = (
+    <LineModeToggle
+      visible={view.listVisible}
+      reading={view.reading}
+      done={!running}
+      onToggle={view.toggle}
+    />
+  );
+  const history = (
+    <HistoryPanel
+      list={{
+        tokens: view.tokens,
+        currentId: view.currentId,
+        onJump: view.onJump,
+        title: STR.trainer.movesLabel,
+        header: mobilePanel ? undefined : lineToggle,
+      }}
+      nav={
+        view.nav
+          ? {
+              canPrev: view.nav.canPrev,
+              canNext: view.nav.canNext,
+              onStart: view.nav.toStart,
+              onPrev: view.nav.toPrev,
+              onNext: view.nav.toNext,
+              onEnd: view.nav.toEnd,
+              ply: view.nav.ply,
+            }
+          : undefined
+      }
+    />
+  );
 
   return (
     <BoardLayout
@@ -238,40 +275,14 @@ function MoveTrainerBody({
           ) : null}
 
           
-          <div className="flex items-start gap-2">
-            <div className="shrink-0">
-              <LineModeToggle
-                visible={view.listVisible}
-                reading={view.reading}
-                done={!running}
-                onToggle={view.toggle}
-              />
+          {mobilePanel ? (
+            <div className="flex items-start gap-2">
+              <div className="shrink-0">{lineToggle}</div>
+              <div className="min-w-0 flex-1">{history}</div>
             </div>
-            <div className="min-w-0 flex-1">
-              
-              <HistoryPanel
-                list={{
-                  tokens: view.tokens,
-                  currentId: view.currentId,
-                  onJump: view.onJump,
-                  title: STR.trainer.movesLabel,
-                }}
-                nav={
-                  view.nav
-                    ? {
-                        canPrev: view.nav.canPrev,
-                        canNext: view.nav.canNext,
-                        onStart: view.nav.toStart,
-                        onPrev: view.nav.toPrev,
-                        onNext: view.nav.toNext,
-                        onEnd: view.nav.toEnd,
-                        ply: view.nav.ply,
-                      }
-                    : undefined
-                }
-              />
-            </div>
-          </div>
+          ) : (
+            history
+          )}
 
           
           {running && !view.reading ? (

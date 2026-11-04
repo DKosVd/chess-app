@@ -1,4 +1,5 @@
 import { pluralForm } from '@/lib/plural';
+import { formatRating } from '@/lib/rating-delta';
 import { STR } from '@/ui/strings';
 import {
   PUZZLE_GAME_FORMS,
@@ -44,7 +45,7 @@ function PuzzleRecommendationsBody() {
             href={puzzleRunHref({ kind: 'theme', token: row.tag })}
             label={themeLabel(row.tag)}
             icon={themeIcon(row.tag)}
-            metric={`${STR.puzzles.cardRatingLabel}: ${row.rating}`}
+            metric={`${STR.puzzles.cardRatingLabel}: ${formatRating(row.rating)}`}
             
             note={`${formatRatingDelta(-row.deficit)} ${STR.puzzles.deficitNote} · ${row.games} ${pluralForm(row.games, PUZZLE_GAME_FORMS)}`}
             tone="miss"

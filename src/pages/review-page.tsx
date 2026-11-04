@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/select';
 import { AreaLoader } from '@/components/ui/loader';
 import type { ReviewItem, ReviewKind } from '@/api/review';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { formatRating } from '@/lib/rating-delta';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
 import { ReviewHeader } from '@/features/review/components/review-header';
@@ -104,7 +105,7 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
         
         {item.editorialRating > 0 ? (
           <p className="figure text-[13px] text-ink-2">
-            {STR.review.ratingLabel}: {item.editorialRating}
+            {STR.review.ratingLabel}: {formatRating(item.editorialRating)}
           </p>
         ) : null}
       </div>

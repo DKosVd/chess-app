@@ -33,14 +33,14 @@ function CandidateList({
 }) {
   return (
     <div className="overflow-hidden rounded-md border border-border">
-      <table className="w-full table-fixed border-collapse text-sm">
-        <caption className="px-2.5 pt-2 pb-1 text-left text-[11px] font-semibold tracking-wide text-ink-3 uppercase">
-          {STR.drills.bestMoves}
-        </caption>
+      <table
+        aria-label={STR.drills.bestMoves}
+        className="w-full table-fixed border-collapse text-sm"
+      >
         <thead className="bg-surface-2 text-[11px] tracking-wide text-ink-3 uppercase">
           <tr>
             <th scope="col" className="px-2.5 py-1.5 text-left font-semibold">
-              {STR.drills.bestMovesMove}
+              {STR.drills.bestMoves}
             </th>
             <th scope="col" className="w-20 px-2.5 py-1.5 text-right font-semibold">
               {STR.drills.bestMovesEval}
@@ -110,6 +110,44 @@ function bestMovesOf(
   return { moves: [reference, ...rest], referenceUci };
 }
 
+function PlayedMoveLine({
+  fen,
+  playedUci,
+  correct,
+  lossCp,
+}: {
+  fen: string;
+  playedUci: string | null;
+  
+  correct: boolean;
+  lossCp: number | null;
+}) {
+  const san = playedUci ? uciToSan(fen, playedUci) : null;
+  if (!san) return null;
+  
+  const band = correct ? null : moveQualityOf(lossCp);
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+      {STR.drills.solutionYourMove}:<span className="font-mono text-ink">{san}</span>
+      {band ? (
+        <span
+          className={cn(
+            'rounded-md border px-2 py-0.5 text-xs font-medium',
+            MOVE_QUALITY_TONE_CLASS[band.tone],
+          )}
+        >
+          {moveQualityLabel(band.id)}
+        </span>
+      ) : null}
+      {lossCp !== null && lossCp > 0 ? (
+        <span className="figure text-xs text-ink-3">
+          {STR.drills.moveLossLabel} −{(lossCp / 100).toFixed(2)}
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
 export function DrillSolution({
   item,
   answer,
@@ -126,32 +164,15 @@ export function DrillSolution({
   if (item.kind === 'INTUITION') {
     if (!item.topMove) return null;
     const fen = item.fen ?? '';
-    const playedSan = answer.playedUci ? uciToSan(fen, answer.playedUci) : null;
-    
-    const band = answer.correct ? null : moveQualityOf(playedLossCp);
     const best = bestMovesOf(item, candidates, fen);
     return (
       <div className="flex flex-col gap-1.5">
-        {playedSan ? (
-          <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
-            {STR.drills.solutionYourMove}:<span className="font-mono text-ink">{playedSan}</span>
-            {band ? (
-              <span
-                className={cn(
-                  'rounded-md border px-2 py-0.5 text-xs font-medium',
-                  MOVE_QUALITY_TONE_CLASS[band.tone],
-                )}
-              >
-                {moveQualityLabel(band.id)}
-              </span>
-            ) : null}
-            {playedLossCp !== null && playedLossCp > 0 ? (
-              <span className="figure text-xs text-ink-3">
-                {STR.drills.moveLossLabel} −{(playedLossCp / 100).toFixed(2)}
-              </span>
-            ) : null}
-          </p>
-        ) : null}
+        <PlayedMoveLine
+          fen={fen}
+          playedUci={answer.playedUci ?? null}
+          correct={answer.correct}
+          lossCp={playedLossCp}
+        />
         {best.moves.length ? (
           <CandidateList
             fen={fen}
@@ -165,12 +186,18 @@ export function DrillSolution({
   }
 
   if (item.kind === 'QUIET' && item.topMoves?.length) {
+    const fen = item.fen ?? '';
     return (
-      <CandidateList
-        fen={item.fen ?? ''}
-        moves={item.topMoves}
-        playedUci={answer.playedUci ?? null}
-      />
+      <div className="flex flex-col gap-1.5">
+        
+        <PlayedMoveLine
+          fen={fen}
+          playedUci={answer.playedUci ?? null}
+          correct={answer.correct}
+          lossCp={playedLossCp}
+        />
+        <CandidateList fen={fen} moves={item.topMoves} playedUci={answer.playedUci ?? null} />
+      </div>
     );
   }
 

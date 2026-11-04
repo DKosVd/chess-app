@@ -5,6 +5,7 @@ import { StatsError } from './stats-error';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
+import { formatRating } from '@/lib/rating-delta';
 import { ACCURACY_TONE_CLASS, accuracySign } from '@/features/stats/utils/stats-utils';
 import { useModeAccuracy, type ModeAccuracy } from '@/features/stats/hooks/use-mode-accuracy';
 
@@ -41,7 +42,7 @@ function PuzzleRow({ rating, games }: { rating: number; games: number }) {
     <div className={DIVIDER_ROW}>
       <span className="text-sm text-ink">{STR.stats.puzzleTitle}</span>
       <span className="flex items-baseline gap-2">
-        <span className="figure text-[15px] font-semibold text-ink">{rating}</span>
+        <span className="figure text-[15px] font-semibold text-ink">{formatRating(rating)}</span>
         <span className="figure text-[12px] text-ink-3">
           {games} {STR.stats.modesGames}
         </span>

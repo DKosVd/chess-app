@@ -328,7 +328,7 @@ describe('Тренажёр: теоретическая линия', () => {
 });
 
 describe('Тренажёр: линия-задача', () => {
-  it('задачу не показывают: автопоказа нет, но подсказка доступна', () => {
+  it('задачу не показывают: ни автопоказа, ни подсказки хода', () => {
     
     vi.useFakeTimers();
     const line = lineOf('1. e4 e5', 'WHITE');
@@ -344,21 +344,18 @@ describe('Тренажёр: линия-задача', () => {
     
     expect(result.current.fen).toBe(line.fen);
     
-    expect(result.current.canHint).toBe(true);
+    
+    expect(result.current.canHint).toBe(false);
 
     
     act(() => {
       result.current.revealMove();
-      vi.advanceTimersByTime(0);
+      vi.advanceTimersByTime(DEMO_GAP_MS + HINT_SHOW_MS);
     });
 
     
-    expect(result.current.fen).toBe(fenAfter(line.fen, 'e2e4'));
-    act(() => {
-      vi.advanceTimersByTime(HINT_SHOW_MS);
-    });
     expect(result.current.fen).toBe(line.fen);
-    expect(result.current.result).toBeNull();
+    expect(result.current.hinted).toBe(false);
   });
 
   it('саб-линия — «почти правильное» решение: ход откатывается, ошибки нет', () => {
@@ -439,14 +436,14 @@ describe('Тренажёр: линия-задача', () => {
     expect(result.current.lastMoveMark).toEqual({ square: 'd4', verdict: 'wrong' });
   });
 
-  it('подсказка снимает зачёт: проход без ошибок, но не «без ошибок»', () => {
+  it('подсказка в знакомстве снимает зачёт: проход без ошибок, но не «без ошибок»', () => {
     
     
     
     vi.useFakeTimers();
     const line = lineOf('1. e4', 'WHITE');
     const onComplete = vi.fn();
-    const { result } = renderHook(() => useMoveTrainer(line, onComplete, { kind: 'exercise' }));
+    const { result } = renderHook(() => useMoveTrainer(line, onComplete, { firstPass: true }));
 
     
     act(() => {

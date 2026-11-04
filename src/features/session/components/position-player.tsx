@@ -436,6 +436,8 @@ export function SolutionBoardBody({
     send?.status !== 'failed' &&
     !(submitOnSolve && !onNext) ? (
       <TaskNextRow onNext={goNext} label={STR.session.next} analysis={analyzeTarget} />
+    ) : revealed && onNext ? (
+      <TaskNextRow onNext={onNext} label={STR.session.next} disabled={send?.status === 'sending'} />
     ) : null;
 
   return (
@@ -507,7 +509,6 @@ export function SolutionBoardBody({
             announce={!verdictInPanel}
             
             onSkip={revealSkip ? skip : undefined}
-            onNext={onNext}
             extra={panelExtra}
           />
         ) : (

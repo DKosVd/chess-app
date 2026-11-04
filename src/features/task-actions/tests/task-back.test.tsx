@@ -48,4 +48,15 @@ describe('Возврат к списку задач', () => {
         .querySelector('svg[aria-hidden="true"]'),
     ).not.toBeNull();
   });
+
+  it('на широком экране — крупный круг с крупной стрелкой', () => {
+    
+    render(<TaskBack exit={exitOf()} />);
+
+    
+    
+    const button = screen.getByRole('button', { name: 'К списку задач' });
+    expect(button).toHaveClass('lg:size-14');
+    expect(button.querySelector('svg')).toHaveClass('size-7');
+  });
 });

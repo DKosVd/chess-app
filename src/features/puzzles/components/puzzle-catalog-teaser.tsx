@@ -3,6 +3,7 @@ import { LoadingArea } from '@/components/ui/loader';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
+import { formatRating } from '@/lib/rating-delta';
 import { STR } from '@/ui/strings';
 import {
   PUZZLES_CATALOG_HREF,
@@ -77,7 +78,7 @@ function PuzzleCatalogTeaserBody() {
               label={themeLabel(entry.key)}
               icon={themeIcon(entry.key)}
               metric={`${count} ${pluralForm(count, PUZZLE_TASK_FORMS)}`}
-              note={row ? `${STR.puzzles.cardRatingLabel}: ${row.rating}` : undefined}
+              note={row ? `${STR.puzzles.cardRatingLabel}: ${formatRating(row.rating)}` : undefined}
             />
           );
         })}

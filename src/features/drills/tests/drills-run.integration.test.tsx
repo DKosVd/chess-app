@@ -232,6 +232,10 @@ describe('Дриллы: QUIET — любой кандидат верен', () =>
     
     expect(await screen.findByRole('alert')).toHaveTextContent(STR.drills.wrongUnchecked);
     
+    
+    expect(screen.getByText(new RegExp(STR.drills.solutionYourMove))).toBeInTheDocument();
+    expect(screen.getByText('b3')).toBeInTheDocument();
+    
     const badge = await waitFor(() => {
       const element = document.querySelector('[data-piece-badge]');
       expect(element).not.toBeNull();

@@ -7,6 +7,7 @@ import { LoadingArea } from '@/components/ui/loader';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
+import { formatRating } from '@/lib/rating-delta';
 import { STR } from '@/ui/strings';
 import {
   PUZZLES_HUB_HREF,
@@ -92,7 +93,7 @@ function CatalogGroup({
               
               icon={kind === 'theme' ? themeIcon(entry.key) : Icon}
               metric={`${count} ${pluralForm(count, PUZZLE_TASK_FORMS)}`}
-              note={row ? `${STR.puzzles.cardRatingLabel}: ${row.rating}` : undefined}
+              note={row ? `${STR.puzzles.cardRatingLabel}: ${formatRating(row.rating)}` : undefined}
             />
           );
         })}
