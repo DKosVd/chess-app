@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ACCEPT_LOSS_CP, judgeEval, judgeMove } from '@/features/drills/utils/verdict';
+import {
+  ACCEPT_LOSS_CP,
+  INTUITION_MISTAKE_CP,
+  INTUITION_REFERENCE_CP,
+  judgeEval,
+  judgeIntuition,
+  judgeMove,
+} from '@/features/drills/utils/verdict';
 
 
 
@@ -127,5 +134,72 @@ describe('Вердикт оценки (EVAL)', () => {
     expect(verdict.correct).toBe(false);
     expect(verdict.score).toBeLessThanOrEqual(0.5);
     expect(verdict.revalidate).toBe(true);
+  });
+});
+
+
+describe('Вердикт «Интуиции»: судит потеря движка', () => {
+  it('потеря до 0.3 пешки включительно — эталонный ход', () => {
+    expect(
+      judgeIntuition({
+        playedUci: 'g5f6',
+        expected: REFERENCE,
+        lossCp: INTUITION_REFERENCE_CP,
+      }),
+    ).toEqual({ correct: true, source: 'engine', lossCp: INTUITION_REFERENCE_CP });
+  });
+
+  it('потеря 0.3–0.5 — не ошибка, но и не эталон: засчитываем в допуске', () => {
+    const above = judgeIntuition({
+      playedUci: 'g5f6',
+      expected: REFERENCE,
+      lossCp: INTUITION_REFERENCE_CP + 1,
+    });
+    const edge = judgeIntuition({
+      playedUci: 'g5f6',
+      expected: REFERENCE,
+      lossCp: INTUITION_MISTAKE_CP,
+    });
+
+    expect(above).toEqual({
+      correct: true,
+      source: 'tolerance',
+      lossCp: INTUITION_REFERENCE_CP + 1,
+    });
+    
+    expect(edge).toEqual({
+      correct: true,
+      source: 'tolerance',
+      lossCp: INTUITION_MISTAKE_CP,
+    });
+  });
+
+  it('потеря больше 0.5 — ошибка, даже если ход совпал с эталоном сервера', () => {
+    const verdict = judgeIntuition({
+      playedUci: 'g5f6',
+      expected: REFERENCE,
+      lossCp: INTUITION_MISTAKE_CP + 1,
+    });
+
+    expect(verdict).toEqual({
+      correct: false,
+      source: 'engine',
+      lossCp: INTUITION_MISTAKE_CP + 1,
+    });
+  });
+
+  it('без движка эталон принимаем, а расхождение — честно «не проверил»', () => {
+    
+    expect(judgeIntuition({ playedUci: 'g5f6', expected: REFERENCE, lossCp: null })).toEqual({
+      correct: true,
+      source: 'server',
+      lossCp: null,
+    });
+    
+    expect(judgeIntuition({ playedUci: 'e2e4', expected: REFERENCE, lossCp: null })).toEqual({
+      correct: false,
+      source: 'unchecked',
+      lossCp: null,
+    });
   });
 });

@@ -55,6 +55,37 @@ export function judgeMove({
   return { correct: false, source: engineBestUci === null ? 'unchecked' : 'engine', lossCp };
 }
 
+
+export const INTUITION_MISTAKE_CP = 50;
+
+export const INTUITION_REFERENCE_CP = 30;
+
+export interface IntuitionVerdictInput {
+  playedUci: string;
+  expected: ReadonlySet<string>;
+  lossCp: number | null;
+}
+
+export function judgeIntuition({
+  playedUci,
+  expected,
+  lossCp,
+}: IntuitionVerdictInput): MoveVerdict {
+  if (lossCp === null) {
+    return expected.has(playedUci)
+      ? { correct: true, source: 'server', lossCp }
+      : { correct: false, source: 'unchecked', lossCp };
+  }
+  if (lossCp > INTUITION_MISTAKE_CP) {
+    return { correct: false, source: 'engine', lossCp };
+  }
+  return {
+    correct: true,
+    source: lossCp <= INTUITION_REFERENCE_CP ? 'engine' : 'tolerance',
+    lossCp,
+  };
+}
+
 export interface EvalVerdict {
   correct: boolean;
   

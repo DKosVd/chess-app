@@ -14,7 +14,12 @@ import {
   type EvalCategoryId,
 } from '@/features/drills/constants';
 import { evalCategoryOf } from '@/features/drills/utils/eval';
-import { judgeEval, judgeMove, type VerdictSource } from '@/features/drills/utils/verdict';
+import {
+  judgeEval,
+  judgeIntuition,
+  judgeMove,
+  type VerdictSource,
+} from '@/features/drills/utils/verdict';
 
 
 export interface DrillAnswer {
@@ -104,9 +109,9 @@ export function useDrillSolver(
       setPlayedUci(uci);
 
       
-      
+      const engineJudged = item.kind === 'INTUITION';
       const matchesReference = expected.has(uci);
-      if (matchesReference) {
+      if (matchesReference && !engineJudged) {
         const result: DrillAnswer = { correct: true, playedUci: uci, verdictSource: 'server' };
         setAnswer(result);
         onAnswer(result);
@@ -147,14 +152,18 @@ export function useDrillSolver(
             if (list.length > 0) setCandidates(list);
           })();
         }
-        if (matchesReference) return;
+        
+        
+        if (matchesReference && !engineJudged) return;
 
-        const verdict = judgeMove({
-          playedUci: uci,
-          expected,
-          engineBestUci: root?.pv[0] ?? null,
-          lossCp,
-        });
+        const verdict = engineJudged
+          ? judgeIntuition({ playedUci: uci, expected, lossCp })
+          : judgeMove({
+              playedUci: uci,
+              expected,
+              engineBestUci: root?.pv[0] ?? null,
+              lossCp,
+            });
         setVerdictPending(false);
         const result: DrillAnswer = {
           correct: verdict.correct,
@@ -167,7 +176,7 @@ export function useDrillSolver(
 
       return true;
     },
-    [cardFen, expected, game, isMoveKind, onAnswer, wantsCandidates],
+    [cardFen, expected, game, isMoveKind, onAnswer, wantsCandidates, item.kind],
   );
 
   const pickCategory = useCallback(
