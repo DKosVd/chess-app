@@ -68,8 +68,6 @@ const LAYOUT_CELLS = {
 } as const;
 
 
-const TOOL_CELL = 'min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start';
-
 
 function columnsFor(back: boolean, meta: boolean, tool: boolean, video: boolean): string {
   
@@ -152,13 +150,7 @@ export function BoardLayout({
         )}
       >
         
-        {tool ? (
-          <div data-play-tool="" className={TOOL_CELL}>
-            {tool}
-          </div>
-        ) : null}
-        
-        {back || meta ? (
+        {back || meta || tool ? (
           <div className={LAYOUT_CELLS.rail.rail}>
             {back ? (
               <div data-play-back="" className={LAYOUT_CELLS.rail.back}>
@@ -168,6 +160,11 @@ export function BoardLayout({
             {meta ? (
               <div data-play-board-meta="" className={LAYOUT_CELLS.rail.meta}>
                 {meta}
+              </div>
+            ) : null}
+            {tool ? (
+              <div data-play-tool="" className="min-w-0 lg:flex-none">
+                {tool}
               </div>
             ) : null}
           </div>

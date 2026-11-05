@@ -5,10 +5,8 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import { SectionHead } from '@/components/ui/section-head';
 import type { CourseChapter } from '@/api/catalog';
-import { CoverImage } from './cover-image';
 import {
   CARD_GRID,
-  CHAPTER_COVER_BOX,
   CHAPTER_PROGRESS_BOX,
   chapterLearnedPercent,
   chapterProgressLabel,
@@ -44,10 +42,9 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
         className="block h-full rounded-md"
       >
         
-        <Card className="flex h-full flex-col overflow-hidden rounded-md transition-colors hover:border-border-strong sm:flex-row">
-          <CoverImage owner={chapter} reserve square flush className={CHAPTER_COVER_BOX} />
+        <Card className="flex h-full flex-col overflow-hidden rounded-md transition-colors hover:border-border-strong">
           
-          <div className="flex min-w-0 flex-1 flex-col gap-1 px-2.5 py-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5">
             
             <CardTitle as="h3" className={COURSE_CARD_TITLE_BOX}>
               {chapter.title}

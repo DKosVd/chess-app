@@ -567,7 +567,6 @@
     "guessLossNone": "без потерь",
     "guessLossMate": "мат",
     "guessPreviousMove": "Предыдущий ход",
-    "guessDecidedHint": "Позиция уже решена — движок считает почти все ходы равными, поэтому потеря за ход крошечная.",
     "guessMatch": "Совпало с мастером",
     "guessVerdictNoEval": "нет оценки",
     "guessUnsupported": "GUESS работает на движке Stockfish в Web Worker — в этом браузере он недоступен. Остальные виды практики доступны.",

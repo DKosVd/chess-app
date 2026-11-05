@@ -66,21 +66,6 @@ export function EditorPanel({
   return (
     
     <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-2">
-        <AnalyzeAction
-          fen={setup.fen}
-          allowed={analysis.ok}
-          orientation={orientation}
-          describedBy={REASON_ID}
-        />
-        {analysis.ok ? null : (
-          
-          <p id={REASON_ID} className="text-xs text-ink-2">
-            {STR.editor.analyzeBlocked}: {analysis.reason} — {STR.editor.analyzeBlockedFix}.
-          </p>
-        )}
-      </div>
-
       <Card>
         <CardHeader>
           <CardTitle>{STR.editor.positionTitle}</CardTitle>
@@ -216,7 +201,20 @@ export function EditorPanel({
             {STR.editor.redo}
           </Button>
         </Tooltip>
+        <AnalyzeAction
+          fen={setup.fen}
+          allowed={analysis.ok}
+          orientation={orientation}
+          describedBy={REASON_ID}
+        />
       </div>
+
+      {analysis.ok ? null : (
+        
+        <p id={REASON_ID} className="text-xs text-ink-2">
+          {STR.editor.analyzeBlocked}: {analysis.reason} — {STR.editor.analyzeBlockedFix}.
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onStart}>

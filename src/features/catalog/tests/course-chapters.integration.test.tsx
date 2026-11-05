@@ -7,7 +7,6 @@ import { renderApp } from '@/test/render-app';
 import { videoSrcs } from '@/test/video';
 import { STR } from '@/ui/strings';
 import {
-  CHAPTER_COVER_BOX,
   CHAPTER_PROGRESS_BOX,
   COURSE_DESCRIPTION_BOX,
   courseChapterHref,
@@ -77,7 +76,7 @@ describe('Страница курса: главы карточками', () => {
     expect(color?.querySelector('[data-figure="wK"]')?.closest('span.size-6')).not.toBeNull();
   });
 
-  it('карточки глав горизонтальные, а на узком экране — колонкой; обложка 1:1', async () => {
+  it('карточки глав без обложек: текстовый столбик на всю ширину карточки', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));
     await screen.findByRole('heading', { name: STR.course.chaptersLabel, level: 2 });
@@ -96,19 +95,9 @@ describe('Страница курса: главы карточками', () => {
       'div[class*="flex-col"]',
     );
     expect(card).not.toBeNull();
-    expect(card?.className).toContain('sm:flex-row');
-    const cover = card?.querySelector<HTMLElement>('[data-cover]');
-    expect(cover?.className).toContain(CHAPTER_COVER_BOX);
-    
-    expect(cover?.className).toContain('aspect-square');
-    
-    expect(cover?.className).toContain('sm:w-1/2');
-    
-    
-    expect(cover?.querySelector('img')?.className).toContain('h-full');
-    expect(cover?.querySelector('img')?.className).not.toContain('rounded-md');
-    
-    expect(card?.firstElementChild).toBe(cover);
+    expect(card?.className).not.toContain('sm:flex-row');
+    expect(chapterLink(firstChapter.title).querySelector('[data-cover]')).toBeNull();
+    expect(chapterLink(firstChapter.title).querySelector('img')).toBeNull();
 
     
     

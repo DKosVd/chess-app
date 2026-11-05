@@ -11,7 +11,6 @@ import {
   guessMoveVerdict,
   guessSharedMistake,
   guessToneClass,
-  isDecidedPosition,
   moveLoss,
 } from '@/features/drills/utils/guess-verdict';
 import type { GuessCounters, GuessMoveRecord } from '@/features/drills/utils/guess-moves';
@@ -244,9 +243,6 @@ export function GuessSummary({
       {records.length > 0 ? (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-ink">{STR.drills.guessMovesTitle}</p>
-          {records.some((record) => isDecidedPosition(record.rootCp)) ? (
-            <p className="text-xs text-ink-3">{STR.drills.guessDecidedHint}</p>
-          ) : null}
           <ul className="flex max-h-96 flex-col gap-1.5 overflow-y-auto pr-1">
             {records.map((record) => (
               <MoveRow key={`${record.moveNumber}-${record.userUci}`} record={record} />

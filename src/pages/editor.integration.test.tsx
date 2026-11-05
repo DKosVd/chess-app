@@ -94,6 +94,9 @@ describe('Редактор доски', () => {
     
     const tool = document.querySelector('[data-play-tool]');
     expect(tool).toContainElement(screen.getByRole('group', { name: STR.editor.paletteAria }));
+    
+    
+    expect(tool?.previousElementSibling).toHaveAttribute('data-play-back');
   });
 
   it('инструменты палитры подписаны словами, а не только значком', async () => {
@@ -350,6 +353,10 @@ describe('Редактор доски: панель', () => {
     const link = screen.getByRole('link', { name: STR.editor.analyze });
     expect(link).toHaveAttribute('href', expect.stringContaining('/analysis?fen='));
     expect(link).toHaveAttribute('target', '_blank');
+    
+    
+    const undo = screen.getByRole('button', { name: STR.editor.undo });
+    expect(link.parentElement).toBe(undo.parentElement);
   });
 
   it('разбор открывается той же стороной доски, что в редакторе', async () => {
