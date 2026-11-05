@@ -16,7 +16,12 @@ import type {
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { DEMO_POSITIONS } from '@/mocks/data/positions';
-import { EVENT_PROGRESS_SEEDS, EVENT_RECORDS, type EventRecord } from '@/mocks/data/events';
+import {
+  EVENT_BOTS,
+  EVENT_PROGRESS_SEEDS,
+  EVENT_RECORDS,
+  type EventRecord,
+} from '@/mocks/data/events';
 import { seedTierOf } from '@/mocks/handlers/auth';
 import { uuid } from '@/mocks/uuid';
 
@@ -286,6 +291,7 @@ function levelDetail(
 ): EventLevelDetail {
   const position =
     level.type === 'TASK' ? (DEMO_POSITIONS[index % DEMO_POSITIONS.length] ?? null) : null;
+  const eventBot = level.type === 'BOT' ? (EVENT_BOTS[index % EVENT_BOTS.length] ?? null) : null;
   return {
     id: level.id,
     index: level.index,
@@ -301,14 +307,14 @@ function levelDetail(
         : 'Реши позицию, чтобы закрыть уровень. Подсказка не блокирует награду, показ решения — ошибка.',
     position,
     bot:
-      level.type === 'BOT'
-        ? {
-            id: 'event-bot',
-            name: 'Страж события',
-            avatarUrl: '/demo/events/ice-fortress.svg',
-            rating: 1450,
-          }
-        : null,
+      eventBot === null
+        ? null
+        : {
+            id: eventBot.id,
+            name: eventBot.name,
+            avatarUrl: eventBot.avatarUrl,
+            rating: eventBot.rating,
+          },
     winCondition: level.type === 'BOT' ? 'MATE' : null,
   };
 }

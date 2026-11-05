@@ -39,6 +39,34 @@ export interface EventProgressSeed {
   completedAt: string | null;
 }
 
+
+export const EVENT_BOTS = [
+  {
+    id: 'event-guard-ruins',
+    name: 'Страж руин',
+    avatarUrl: '/demo/events/lost-city.svg',
+    rating: 1200,
+  },
+  {
+    id: 'event-guard-ice',
+    name: 'Ледяной часовой',
+    avatarUrl: '/demo/events/ice-fortress.svg',
+    rating: 1450,
+  },
+  {
+    id: 'event-guard-desert',
+    name: 'Хранитель архива',
+    avatarUrl: '/demo/events/desert-archive.svg',
+    rating: 1600,
+  },
+  {
+    id: 'event-guard-summer',
+    name: 'Летний воевода',
+    avatarUrl: '/demo/events/summer-quest.svg',
+    rating: 1750,
+  },
+] as const;
+
 const THIRTY_TITLES = [
   'Вход в руины',
   'Первый страж',
@@ -121,7 +149,7 @@ export const EVENT_RECORDS: EventRecord[] = [
     title: 'Затерянный город',
     subtitle: 'Проведи отряд через руины',
     description:
-      'Тридцать испытаний: тактика, ловушки и один очень злой бот. Каждый день — новая порция, а в конце — набор фигур «Руины».',
+      'Тридцать испытаний: тактика, ловушки и стражи-боты на пути. Каждый день — новая порция, а в конце — набор фигур «Руины».',
     status: 'ACTIVE',
     startsAt: '2026-11-01T00:00:00Z',
     endsAt: '2026-11-10T23:59:59Z',
@@ -140,7 +168,7 @@ export const EVENT_RECORDS: EventRecord[] = [
       ),
       reward('lost-city-28', 28, 'BOARD_THEME', 'Доска «Затерянный город»', 'Дошли почти до конца'),
     ],
-    levels: levels('lost-city', 30),
+    levels: levels('lost-city', 30, 4),
   },
   {
     id: 'ice-fortress',
@@ -160,7 +188,7 @@ export const EVENT_RECORDS: EventRecord[] = [
       reward('ice-main', 12, 'BADGE', 'Значок «Ледяная крепость»', 'За все уровни', true),
       reward('ice-9', 9, 'BOARD_THEME', 'Доска «Лёд»', 'За девять уровней'),
     ],
-    levels: levels('ice-fortress', 12, 4),
+    levels: levels('ice-fortress', 12, 3),
   },
   {
     id: 'desert-archive',

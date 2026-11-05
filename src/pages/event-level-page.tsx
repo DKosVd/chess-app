@@ -1,15 +1,19 @@
-import { ArrowLeft, Robot } from '@phosphor-icons/react';
-import { useRef } from 'react';
+import { ArrowLeft } from '@phosphor-icons/react';
+import { useCallback, useMemo, useRef } from 'react';
 import { Link, useLocation, useRoute } from 'wouter';
-import type { EventResultRequest } from '@/api/events';
+import type { Bot } from '@/api/bots';
+import type { EventLevelDetail, EventResultRequest } from '@/api/events';
 import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
 import { AreaLoader } from '@/components/ui/loader';
 import { PositionBoardBody } from '@/features/session/components/position-player';
+import { PlaygroundFightBoard } from '@/features/playground/components/playground-fight';
+import { bossOfBot } from '@/features/playground/utils/boss-profile';
+import type { FightOutcome } from '@/features/playground/utils/outcome';
 import { useEvent, useEventLevel, useSubmitEventResult } from '@/features/events/hooks/use-events';
-import { eventHref, eventsHref } from '@/features/events/constants';
+import { eventHref } from '@/features/events/constants';
+import { START_FEN } from '@/lib/board-setup';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -34,25 +38,80 @@ function BackToEvent({ eventId }: { eventId: string }) {
 }
 
 
-function BotLevelStub({ eventId }: { eventId: string }) {
+function EventBotLevel({
+  eventId,
+  attemptId,
+  level,
+  eventTitle,
+}: {
+  eventId: string;
+  attemptId: string;
+  level: EventLevelDetail;
+  eventTitle: string | undefined;
+}) {
+  const [, navigate] = useLocation();
+  const result = useSubmitEventResult(eventId);
+  const submitted = useRef(false);
+
+  const boss = useMemo(() => {
+    if (!level.bot) return null;
+    const bot: Bot = {
+      id: level.bot.id,
+      name: level.bot.name,
+      description: level.intro,
+      elo: level.bot.rating,
+      fen: START_FEN,
+      side: 'BLACK',
+      timeControl: null,
+      coverUrl: level.bot.avatarUrl,
+    };
+    return bossOfBot(bot, 3);
+  }, [level.bot, level.intro]);
+
+  const handleOutcome = useCallback(
+    (outcome: FightOutcome) => {
+      if (outcome.kind !== 'win' || submitted.current) return;
+      submitted.current = true;
+      result.submit({
+        attemptId,
+        body: {
+          outcome: 'WIN',
+          moves: [],
+          hintsUsed: 0,
+          durationMs: 0,
+        },
+      });
+    },
+    [attemptId, result.submit],
+  );
+
+  if (!boss) return null;
+
+  const exit = {
+    label: STR.events.backToEvent,
+    onExit: () => navigate(eventHref(eventId)),
+  };
+
   return (
-    <div className="flex flex-col gap-4">
-      <BackToEvent eventId={eventId} />
-      <Card>
-        <CardContent className="flex flex-col items-start gap-3 py-6">
-          <span className="grid size-10 place-items-center rounded-lg bg-surface-2 text-ink-2">
-            <Robot aria-hidden="true" className="size-5" />
-          </span>
-          <p className="text-sm text-ink-2">{STR.events.botSoon}</p>
-          <Link
-            href={eventsHref()}
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-          >
-            {STR.events.backToEvents}
-          </Link>
-        </CardContent>
-      </Card>
-    </div>
+    <PlaygroundFightBoard
+      boss={boss}
+      exit={exit}
+      header={
+        <p className="text-[13px] text-ink-3">
+          {eventTitle ?? STR.events.title} · {STR.events.levelTitle} {level.index}
+        </p>
+      }
+      showNextBoss={false}
+      winActions={
+        <Link
+          href={eventHref(eventId)}
+          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+        >
+          {STR.events.backToEvent}
+        </Link>
+      }
+      onOutcome={handleOutcome}
+    />
   );
 }
 
@@ -83,7 +142,27 @@ function EventLevelBody({ eventId, levelId }: { eventId: string; levelId: string
   const { attemptId, level } = levelQuery.data;
   const event = eventQuery.data;
 
-  if (!level.position) return <BotLevelStub eventId={eventId} />;
+  if (level.type === 'BOT' && level.bot) {
+    return (
+      <EventBotLevel
+        eventId={eventId}
+        attemptId={attemptId}
+        level={level}
+        eventTitle={event?.title}
+      />
+    );
+  }
+
+  if (!level.position) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <BackToEvent eventId={eventId} />
+        <p role="alert" className="text-sm text-miss-text">
+          {STR.events.levelError}
+        </p>
+      </div>
+    );
+  }
 
   const header = (
     <PageHeader

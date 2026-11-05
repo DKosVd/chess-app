@@ -46,6 +46,7 @@ describe('События', () => {
       screen.getByRole('heading', { name: STR.events.rewardsTitle, level: 2 }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Уровень 8: Каменный зал/ })).toBeInTheDocument();
+    expect(document.querySelector('[data-bot="true"]')).not.toBeNull();
     expect(screen.getByText('Набор «Руины»')).toBeInTheDocument();
   });
 
@@ -60,13 +61,22 @@ describe('События', () => {
   });
 
   it('уровень открывает доску задачи', async () => {
-    await renderApp(eventLevelHref('lost-city', 'lost-city-level-8'), { as: 'lite' });
+    await renderApp(eventLevelHref('lost-city', 'lost-city-level-7'), { as: 'lite' });
 
     expect(
-      await screen.findByRole('heading', { name: 'Каменный зал', level: 1 }),
+      await screen.findByRole('heading', { name: 'Мост через пропасть', level: 1 }),
     ).toBeInTheDocument();
     
     expect(document.querySelector('[data-play-board]')).not.toBeNull();
+  });
+
+  it('бот-уровень открывает бой с ботом', async () => {
+    await renderApp(eventLevelHref('lost-city', 'lost-city-level-8'), { as: 'lite' });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Летний воевода', level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.playground.startCta })).toBeInTheDocument();
   });
 
   it('карточка истории ведёт в режим просмотра', async () => {

@@ -1,4 +1,4 @@
-import { Check, Clock, Lock, Play } from '@phosphor-icons/react';
+import { Check, Clock, Lock, Play, Robot } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import type { EventLevelState, EventLevelSummary } from '@/api/events';
 import { cn } from '@/lib/cn';
@@ -31,6 +31,25 @@ function StateIcon({ state }: { state: EventLevelState }) {
 }
 
 
+function LevelNodeContent({ level }: { level: EventLevelSummary }) {
+  return (
+    <>
+      <span className="flex flex-col items-center leading-none">
+        <StateIcon state={level.state} />
+        <span className="figure mt-0.5 text-[11px]">{level.index}</span>
+      </span>
+      {level.type === 'BOT' ? (
+        <Robot
+          aria-hidden="true"
+          data-bot="true"
+          className="absolute -top-1 -right-1 size-3.5 rounded-full bg-surface p-0.5 text-accent-text"
+        />
+      ) : null}
+    </>
+  );
+}
+
+
 export function EventMap({
   eventId,
   levels,
@@ -52,7 +71,7 @@ export function EventMap({
           level.state,
         )}, ${eventLevelTypeLabel(level.type)}`;
         const nodeClass = cn(
-          'grid size-11 place-items-center rounded-full border text-[13px] font-semibold transition-colors',
+          'relative grid size-11 place-items-center rounded-full border text-[13px] font-semibold transition-colors',
           stateClass(level.state),
           playable && 'hover:ring-2 hover:ring-accent-edge hover:ring-offset-2',
         );
@@ -66,10 +85,7 @@ export function EventMap({
                 title={label}
                 className={nodeClass}
               >
-                <span className="flex flex-col items-center leading-none">
-                  <StateIcon state={level.state} />
-                  <span className="figure mt-0.5 text-[11px]">{level.index}</span>
-                </span>
+                <LevelNodeContent level={level} />
               </Link>
             ) : (
               <button
@@ -79,10 +95,7 @@ export function EventMap({
                 title={label}
                 className={cn(nodeClass, 'cursor-default')}
               >
-                <span className="flex flex-col items-center leading-none">
-                  <StateIcon state={level.state} />
-                  <span className="figure mt-0.5 text-[11px]">{level.index}</span>
-                </span>
+                <LevelNodeContent level={level} />
               </button>
             )}
             <span className="line-clamp-2 min-h-7 text-center text-[11px] leading-tight text-ink-3">

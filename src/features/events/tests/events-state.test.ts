@@ -25,9 +25,10 @@ describe('mocks/state/events', () => {
     expect(paid.levels).toEqual([]);
   });
 
-  it('старт уровня выдаёт позицию, а победа двигает прогресс и норму', () => {
+  it('старт бота выдаёт бой, а победа двигает прогресс и норму', () => {
     const started = startEventLevel(PERSONAS.lite.userId, 'lost-city', 'lost-city-level-8');
-    expect(started.level.position).not.toBeNull();
+    expect(started.level.position).toBeNull();
+    expect(started.level.type).toBe('BOT');
     expect(started.level.index).toBe(8);
 
     const result = submitEventResult(started.attemptId, {

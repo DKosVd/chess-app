@@ -1,4 +1,5 @@
 import { Flag, Play, ArrowCounterClockwise, ArrowUUpLeft } from '@phosphor-icons/react';
+import { useEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
@@ -11,6 +12,7 @@ import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
 import { TaskBack } from '@/features/task-actions/components/task-back';
+import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { NEUTRAL_TONE_CLASS, VERDICT_REGION_CLASS } from '@/ui/tone';
@@ -174,7 +176,19 @@ function NextBossLink({ boss }: { boss: BossProfile }) {
 }
 
 
-function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () => void }) {
+function Verdict({
+  fight,
+  onRestart,
+  showNextBoss = true,
+  winActions,
+}: {
+  fight: PlaygroundFight;
+  onRestart: () => void;
+  
+  showNextBoss?: boolean;
+  
+  winActions?: ReactNode;
+}) {
   if (!fight.outcome) return null;
 
   const { headline, reason } = verdictText(fight.outcome);
@@ -210,7 +224,8 @@ function Verdict({ fight, onRestart }: { fight: PlaygroundFight; onRestart: () =
           <ArrowCounterClockwise aria-hidden="true" />
           {STR.playground.againCta}
         </Button>
-        {fight.outcome.kind === 'win' ? <NextBossLink boss={fight.boss} /> : null}
+        {fight.outcome.kind === 'win' && showNextBoss ? <NextBossLink boss={fight.boss} /> : null}
+        {winActions}
       </div>
       
       {pgn ? (
@@ -287,7 +302,21 @@ function FightActions({ fight }: { fight: PlaygroundFight }) {
 }
 
 
-function FightBoard({ fight }: { fight: PlaygroundFight }) {
+function FightBoard({
+  fight,
+  exit: customExit,
+  header,
+  showNextBoss,
+  winActions,
+}: {
+  fight: PlaygroundFight;
+  
+  exit?: TaskExit;
+  
+  header?: ReactNode;
+  showNextBoss?: boolean;
+  winActions?: ReactNode;
+}) {
   const { prefs } = useBoardPrefs();
   const look = useBoardLook();
   const [, navigate] = useLocation();
@@ -297,7 +326,7 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
   
   const frozen = history.viewing || fight.phase !== 'fight';
   
-  const exit = {
+  const exit = customExit ?? {
     label: STR.playground.toLadderCta,
     onExit: () => navigate(PLAYGROUND_HREF),
   };
@@ -306,6 +335,7 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
     <BoardLayout
       header={
         <div className="flex flex-col gap-3">
+          {header}
           <BossHeader boss={fight.boss} />
           
           {fight.clock.control ? (
@@ -373,7 +403,12 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
           ) : null}
           <BossStatus fight={fight} />
           <FightActions fight={fight} />
-          <Verdict fight={fight} onRestart={fight.restart} />
+          <Verdict
+            fight={fight}
+            onRestart={fight.restart}
+            showNextBoss={showNextBoss}
+            winActions={winActions}
+          />
         </>
       }
     />
@@ -381,7 +416,35 @@ function FightBoard({ fight }: { fight: PlaygroundFight }) {
 }
 
 
-export function PlaygroundFightBoard({ boss }: { boss: BossProfile }) {
+export function PlaygroundFightBoard({
+  boss,
+  exit,
+  header,
+  showNextBoss,
+  winActions,
+  onOutcome,
+}: {
+  boss: BossProfile;
+  exit?: TaskExit;
+  header?: ReactNode;
+  showNextBoss?: boolean;
+  winActions?: ReactNode;
+  
+  onOutcome?: (outcome: FightOutcome) => void;
+}) {
   const fight = usePlaygroundFight(boss);
-  return <FightBoard fight={fight} />;
+
+  useEffect(() => {
+    if (fight.outcome) onOutcome?.(fight.outcome);
+  }, [fight.outcome, onOutcome]);
+
+  return (
+    <FightBoard
+      fight={fight}
+      exit={exit}
+      header={header}
+      showNextBoss={showNextBoss}
+      winActions={winActions}
+    />
+  );
 }
