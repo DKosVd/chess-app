@@ -18,6 +18,7 @@ import {
 import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId, NavSection } from '@/features/access/constants';
 import type { NavChildEntry } from '@/features/access/utils/access';
+import { EVENTS_VISIBLE } from '@/features/events/constants';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import type { SidebarNavKind } from '@/features/shell/utils/sidebar-nav';
 import { ROUTES } from '@/routes';
@@ -185,7 +186,9 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: EventsPage,
     layout: 'auth',
     feature: 'events',
-    nav: { id: 'events', label: STR.nav.events, icon: Flag },
+    ...(EVENTS_VISIBLE
+      ? { nav: { id: 'events' as const, label: STR.nav.events, icon: Flag } }
+      : null),
   },
   {
     path: ROUTES.eventLevel,

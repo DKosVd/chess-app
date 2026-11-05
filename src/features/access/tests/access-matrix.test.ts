@@ -15,7 +15,6 @@ describe('Доступ: матрица тир × раздел', () => {
     
     expect(items.map((item) => item.id)).toEqual([
       'home',
-      'events',
       'training',
       'analysis',
       'gameReview',
