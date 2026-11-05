@@ -19,6 +19,10 @@ export const ROUTES = {
   
   challengeLegacy: '/challenge',
   
+  events: '/events',
+  event: '/events/:eventId',
+  eventLevel: '/events/:eventId/levels/:levelId',
+  
   analysis: '/analysis',
   
   gameReview: '/game-review',

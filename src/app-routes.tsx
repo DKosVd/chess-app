@@ -12,6 +12,7 @@ import {
   Sword,
   Target,
   Trophy,
+  Flag,
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react';
 import { lazy, type ComponentType } from 'react';
@@ -49,6 +50,13 @@ export interface AppRouteEntry {
 }
 
 const HomePage = lazy(() => import('@/pages/home-page').then((m) => ({ default: m.HomePage })));
+const EventsPage = lazy(() =>
+  import('@/pages/events-page').then((m) => ({ default: m.EventsPage })),
+);
+const EventPage = lazy(() => import('@/pages/event-page').then((m) => ({ default: m.EventPage })));
+const EventLevelPage = lazy(() =>
+  import('@/pages/event-level-page').then((m) => ({ default: m.EventLevelPage })),
+);
 const LoginPage = lazy(() => import('@/pages/login-page').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() =>
   import('@/pages/register-page').then((m) => ({ default: m.RegisterPage })),
@@ -171,6 +179,26 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: HomePage,
     layout: 'auth',
     nav: { id: 'home', label: STR.nav.home, icon: House },
+  },
+  {
+    path: ROUTES.events,
+    Component: EventsPage,
+    layout: 'auth',
+    feature: 'events',
+    nav: { id: 'events', label: STR.nav.events, icon: Flag },
+  },
+  {
+    path: ROUTES.eventLevel,
+    Component: EventLevelPage,
+    layout: 'auth',
+    chrome: 'board',
+    title: STR.events.levelTitle,
+  },
+  {
+    path: ROUTES.event,
+    Component: EventPage,
+    layout: 'auth',
+    title: STR.events.title,
   },
   {
     path: ROUTES.onboardingFree,

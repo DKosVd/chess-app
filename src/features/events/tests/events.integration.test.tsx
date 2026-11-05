@@ -1,0 +1,86 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { renderApp } from '@/test/render-app';
+import { ROUTES } from '@/routes';
+import { STR } from '@/ui/strings';
+import { eventHref, eventLevelHref } from '@/features/events/constants';
+
+
+describe('События', () => {
+  it('список показывает активные, будущие и прошедшие события', async () => {
+    await renderApp(ROUTES.events, { as: 'lite' });
+
+    expect(
+      await screen.findByRole('heading', { name: STR.events.title, level: 1 }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: STR.events.activeTitle, level: 2 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: STR.events.upcomingTitle, level: 2 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: STR.events.historyTitle, level: 2 }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText('Затерянный город')).toBeInTheDocument();
+    expect(screen.getByText('Ледяная крепость')).toBeInTheDocument();
+    expect(screen.getByText('Архив пустыни')).toBeInTheDocument();
+    expect(screen.getByText('Летний поход')).toBeInTheDocument();
+  });
+
+  it('активное событие открывает карту и награды', async () => {
+    const user = userEvent.setup();
+    await renderApp(ROUTES.events, { as: 'lite' });
+
+    await user.click(await screen.findByRole('link', { name: /Затерянный город/ }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Затерянный город', level: 1 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: STR.events.mapTitle, level: 2 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: STR.events.rewardsTitle, level: 2 }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Уровень 8: Каменный зал/ })).toBeInTheDocument();
+    expect(screen.getByText('Набор «Руины»')).toBeInTheDocument();
+  });
+
+  it('платное событие у FREE видно, но его содержимое закрыто', async () => {
+    await renderApp(eventHref('ice-fortress'), { as: 'free' });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Ледяная крепость', level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(STR.access.paidGateTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Уровень 1:/ })).toBeNull();
+  });
+
+  it('уровень открывает доску задачи', async () => {
+    await renderApp(eventLevelHref('lost-city', 'lost-city-level-8'), { as: 'lite' });
+
+    expect(
+      await screen.findByRole('heading', { name: 'Каменный зал', level: 1 }),
+    ).toBeInTheDocument();
+    
+    expect(document.querySelector('[data-play-board]')).not.toBeNull();
+  });
+
+  it('карточка истории ведёт в режим просмотра', async () => {
+    const user = userEvent.setup();
+    await renderApp(ROUTES.events, { as: 'lite' });
+
+    const history = await screen.findByRole('heading', { name: STR.events.historyTitle, level: 2 });
+    const section = history.closest('section');
+    expect(section).not.toBeNull();
+    await user.click(within(section as HTMLElement).getByRole('link', { name: /Летний поход/ }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Летний поход', level: 1 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${STR.events.progress} 24 ${STR.events.of} 24`)).toBeInTheDocument();
+  });
+});

@@ -17,6 +17,8 @@ export const ACCESS = {
   
   editor: ALL_TIERS,
   catalog: ALL_TIERS,
+  
+  events: ALL_TIERS,
   review: PAID_TIERS,
   challenge: PAID_TIERS,
   stats: ALL_TIERS,
@@ -59,6 +61,7 @@ export type AppNavId =
   | 'gameReview'
   | 'editor'
   | 'catalog'
+  | 'events'
   | 'review'
   | 'playground'
   | 'stats'

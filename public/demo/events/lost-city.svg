@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Руины затерянного города">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16251b"/>
+      <stop offset="1" stop-color="#0b130e"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f7a4f"/>
+      <stop offset="1" stop-color="#30381f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <circle cx="1010" cy="140" r="90" fill="#c9d68a" opacity=".16"/>
+  <path d="M0 600 L180 500 L320 560 L460 470 L620 560 L760 460 L940 560 L1120 490 L1280 580 V720 H0Z" fill="#0a100b"/>
+  <g fill="url(#stone)" opacity=".9">
+    <path d="M120 600V330h54v270zM190 600V260h64v340zM278 600V380h44v220z"/>
+    <path d="M890 600V300h58v300zM965 600V360h44v240zM1030 600V250h68v350z"/>
+    <path d="M560 600V410h70v190zM650 600V350h48v250z"/>
+  </g>
+  <g fill="#9aa86a" opacity=".5">
+    <circle cx="210" cy="240" r="8"/><circle cx="292" cy="360" r="7"/>
+    <circle cx="922" cy="280" r="8"/><circle cx="1058" cy="230" r="7"/>
+    <circle cx="600" cy="390" r="7"/><circle cx="675" cy="330" r="6"/>
+  </g>
+  <path d="M120 650 C280 620 360 660 520 620 S820 650 980 610 S1180 650 1240 620" fill="none" stroke="#c9d68a" stroke-opacity=".35" stroke-width="4" stroke-dasharray="10 16"/>
+</svg>

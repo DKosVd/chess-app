@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Летний поход">
+  <defs>
+    <linearGradient id="summer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d4b3a"/>
+      <stop offset="1" stop-color="#0a1a14"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5d8f4d"/>
+      <stop offset="1" stop-color="#264a31"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#summer)"/>
+  <circle cx="300" cy="150" r="90" fill="#f8d67a" opacity=".22"/>
+  <path d="M0 560 Q180 420 380 530 T760 500 T1280 560 V720 H0Z" fill="url(#hill)" opacity=".75"/>
+  <path d="M0 630 Q260 520 520 610 T1280 590 V720 H0Z" fill="#0a1a14"/>
+  <g fill="#f8d67a" opacity=".45">
+    <circle cx="240" cy="230" r="7"/><circle cx="470" cy="300" r="6"/><circle cx="880" cy="240" r="7"/>
+    <circle cx="1090" cy="330" r="5"/><circle cx="660" cy="200" r="5"/>
+  </g>
+  <path d="M120 660 C320 620 480 670 680 630 S1040 670 1220 630" fill="none" stroke="#f8d67a" stroke-opacity=".3" stroke-width="4" stroke-dasharray="10 18"/>
+</svg>

@@ -2823,6 +2823,89 @@ paths:
               schema: { $ref: '#/components/schemas/BandUserPositionsResponse' }
         '404': { description: Unknown band or user not in that band }
 
+  /events:
+    get:
+      tags: [Events]
+      summary: List upcoming, active and finished events
+      description: >
+        Client contract is described in events-desc.md. Paid events are returned as a
+        safe summary with `locked: true` and without levels.
+      operationId: listEvents
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 50 } }
+        - { name: cursor, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: Upcoming, active and history blocks
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { description: Not authenticated }
+
+  /events/{eventId}:
+    get:
+      tags: [Events]
+      summary: Event page with levels, rewards and progress
+      operationId: getEvent
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Event detail; paid event without access returns a safe summary
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { description: Not authenticated }
+        '404': { description: Event not found }
+
+  /events/{eventId}/levels/{levelId}/start:
+    post:
+      tags: [Events]
+      summary: Start an event level and return the attempt with its board
+      operationId: startEventLevel
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string } }
+        - { name: levelId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Attempt id and level payload
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { description: Not authenticated }
+        '403': { description: Tariff does not allow the event or level }
+        '409': { description: Event not started, previous level locked or level locked }
+        '410': { description: Event finished or cancelled }
+        '429': { description: Daily limit reached }
+
+  /events/{eventId}/attempts/{attemptId}/result:
+    post:
+      tags: [Events]
+      summary: Submit an event level result
+      operationId: submitEventResult
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string } }
+        - { name: attemptId, in: path, required: true, schema: { type: string } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        '200':
+          description: Progress, rewards granted and the next level
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { description: Not authenticated }
+        '404': { description: Attempt not found }
+        '409': { description: Attempt closed or idempotency conflict }
+
 components:
   securitySchemes:
     cookieAuth:
