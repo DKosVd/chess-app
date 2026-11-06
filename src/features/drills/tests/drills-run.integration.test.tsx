@@ -61,7 +61,7 @@ const INTUITION_FIRST_ID = 'd1000000-0000-4000-8000-000000000001';
 const INTUITION_SECOND_ID = 'd1000000-0000-4000-8000-000000000002';
 
 
-const KARPOV_META = /Карпов, Анатолий \(2750\)/;
+const KARPOV_META = /Карпов, Анатолий/;
 
 
 const QGD_CARD_FEN = 'r3k2r/pp3ppp/8/8/8/8/PP3PPP/R3K2R w KQkq - 0 1';
@@ -617,6 +617,7 @@ describe('Дриллы: слой настройки', () => {
       STR.drills.resultWords.DRAW,
     );
     expect(screen.getByText(KARPOV_META)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Чёрные: Карпов, Анатолий \(2750\)/)).toBeInTheDocument();
   });
 
   it('выбор в окне применяется по «Начать практику», а не сразу', async () => {

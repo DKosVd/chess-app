@@ -543,6 +543,7 @@
     "gameWhite": "Белые",
     "gameBlack": "Чёрные",
     "gameEvent": "Турнир",
+    "gameFrom": "Из",
     "gameOpening": "Дебют",
     "guessFinished": "Партия пройдена",
     "guessSubmitted": "Результат отправлен.",

@@ -194,8 +194,10 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     expect(left).not.toBeNull();
     expect(meta).not.toBeNull();
     expect(left).not.toContainElement(screen.getByText(/Алехин, Александр/));
-    expect(meta).toContainElement(screen.getByText(STR.drills.gameWhite));
     expect(meta).toContainElement(screen.getByText(/Алехин, Александр/));
+    expect(meta?.querySelector('[data-player="white"]')).not.toBeNull();
+    expect(meta?.querySelector('[data-player="black"]')).not.toBeNull();
+    expect(meta).toContainElement(screen.getByText(/Ruy Lopez/));
     
     
     expect(meta).toHaveClass('order-last', 'lg:order-none');
@@ -203,7 +205,7 @@ describe('Дриллы: GUESS — ходы мастера', () => {
     
     
     const panel = document.querySelector<HTMLElement>('[data-play-panel]');
-    expect(panel).not.toContainElement(screen.getByText(STR.drills.gameWhite));
+    expect(panel).not.toContainElement(screen.getByText(/Алехин, Александр/));
   });
 
   it('действия партии и подсказки стоят справа от доски, а не под ней', async () => {
