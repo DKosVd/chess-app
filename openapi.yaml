@@ -29,6 +29,8 @@ tags:
   - name: Puzzles
   - name: Analysis
   - name: Bands
+  - name: Events
+  - name: AdminEvents
 paths:
   /auth/register:
     post:
@@ -1168,6 +1170,23 @@ paths:
                     status: LEARNING
                     trainedCount: 1
                     lastTrainedAt: "2026-09-04T12:00:00Z"
+    delete:
+      tags: [Catalog]
+      operationId: deleteCourseProgress
+      summary: Reset every line of this course for the current user
+      description: >
+        Deletes all variation progress for this user and course: learned/percent go back to
+        zero and the course review queue becomes empty. Per-course settings are kept.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+          example: 11111111-1111-4111-8111-111111111111
+      responses:
+        '204':
+          description: All course progress deleted
   /catalog/courses/{id}/explorer:
     get:
       tags: [Catalog]
@@ -1490,6 +1509,41 @@ paths:
       responses:
         '204':
           description: Deleted
+  /admin/courses/{id}/chapters/{chapterId}/move:
+    post:
+      tags: [Admin]
+      operationId: moveCourseChapter
+      summary: Move a chapter to a 1-based position within the course.
+      description: >
+        The chapter is removed from its current place and inserted at `position`.
+        Chapters between the old and new positions shift by one; the rest keep their order.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: chapterId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MoveCourseItemRequest' }
+      responses:
+        '200':
+          description: All chapters of the course in their new order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CourseChapter' }
+        '400':
+          description: Position is outside 1..chapter count
+        '404':
+          description: Course or chapter not found
   /admin/courses/{id}/chapters/{chapterId}/lines:
     post:
       tags: [Admin]
@@ -1569,11 +1623,15 @@ paths:
       responses:
         '204':
           description: Deleted
-  /admin/courses/{id}/chapters/{chapterId}/lines/{lineId}/swap:
+  /admin/courses/{id}/chapters/{chapterId}/lines/{lineId}/move:
     post:
       tags: [Admin]
-      operationId: swapCourseLines
-      summary: Swap the display order of two lines in the same chapter.
+      operationId: moveCourseLine
+      summary: Move a line to a 1-based position within its chapter.
+      description: >
+        The line is removed from its current place and inserted at `position`.
+        Lines between the old and new positions shift by one; the rest keep their order.
+        Orders are renumbered to 0..n-1.
       security: [{ cookieAuth: [] }]
       parameters:
         - name: id
@@ -1592,15 +1650,19 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/SwapCourseLinesRequest' }
+            schema: { $ref: '#/components/schemas/MoveCourseItemRequest' }
       responses:
         '200':
-          description: The chapter's lines, re-sorted by order
+          description: The chapter's lines in their new order
           content:
             application/json:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/CourseVariation' }
+        '400':
+          description: Position is outside 1..line count
+        '404':
+          description: Course, chapter or line not found
   /catalog/ideas/today:
     get:
       tags: [Catalog]
@@ -2826,10 +2888,7 @@ paths:
   /events:
     get:
       tags: [Events]
-      summary: List upcoming, active and finished events
-      description: >
-        Client contract is described in events-desc.md. Paid events are returned as a
-        safe summary with `locked: true` and without levels.
+      summary: Upcoming, active and the current user's finished events
       operationId: listEvents
       security: [{ cookieAuth: [] }]
       parameters:
@@ -2837,74 +2896,229 @@ paths:
         - { name: cursor, in: query, required: false, schema: { type: string } }
       responses:
         '200':
-          description: Upcoming, active and history blocks
+          description: Events grouped into upcoming, active and history sections
           content:
             application/json:
-              schema: { type: object }
-        '401': { description: Not authenticated }
-
+              schema: { $ref: '#/components/schemas/EventListResponse' }
+        '401': { description: Unauthorized }
   /events/{eventId}:
     get:
       tags: [Events]
-      summary: Event page with levels, rewards and progress
+      summary: Event page with the level map and the current user's progress
       operationId: getEvent
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: eventId, in: path, required: true, schema: { type: string } }
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '200':
-          description: Event detail; paid event without access returns a safe summary
+          description: Event details, levels and progress
           content:
             application/json:
-              schema: { type: object }
-        '401': { description: Not authenticated }
+              schema: { $ref: '#/components/schemas/EventDetailsResponse' }
+        '403': { description: Access tier is too low }
         '404': { description: Event not found }
-
   /events/{eventId}/levels/{levelId}/start:
     post:
       tags: [Events]
-      summary: Start an event level and return the attempt with its board
+      summary: Start (or resume) a level attempt
+      description: >
+        Returns the existing open attempt for this user/event/level instead of creating a
+        second one. Replaying a COMPLETED level is allowed while the event is active and
+        does not consume the daily quota.
       operationId: startEventLevel
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: eventId, in: path, required: true, schema: { type: string } }
-        - { name: levelId, in: path, required: true, schema: { type: string } }
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: levelId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '200':
-          description: Attempt id and level payload
+          description: Attempt id and the playable level payload
           content:
             application/json:
-              schema: { type: object }
-        '401': { description: Not authenticated }
-        '403': { description: Tariff does not allow the event or level }
-        '409': { description: Event not started, previous level locked or level locked }
+              schema: { $ref: '#/components/schemas/StartLevelResponse' }
+        '403': { description: Access tier is too low }
+        '404': { description: Event or level not found }
+        '409':
+          description: Event not started, previous level locked or level locked
         '410': { description: Event finished or cancelled }
-        '429': { description: Daily limit reached }
-
+        '429': { description: Daily limit reached; the body carries resetsAt }
   /events/{eventId}/attempts/{attemptId}/result:
     post:
       tags: [Events]
-      summary: Submit an event level result
+      summary: Submit a level attempt result
+      description: >
+        Idempotent by Idempotency-Key. The server validates TASK solution lines; BOT
+        outcomes are reported by the client because the platform has no server-side bot
+        engine. Progress and threshold rewards are written in the same transaction.
       operationId: submitEventResult
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: eventId, in: path, required: true, schema: { type: string } }
-        - { name: attemptId, in: path, required: true, schema: { type: string } }
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: attemptId, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
       requestBody:
         required: true
         content:
           application/json:
-            schema: { type: object }
+            schema: { $ref: '#/components/schemas/EventResultRequest' }
+            example: {"outcome": "WIN", "moves": ["f3g5", "d8g5", "d1h5"], "hintsUsed": 0, "durationMs": 84321}
       responses:
         '200':
-          description: Progress, rewards granted and the next level
+          description: Result accepted, progress and granted rewards
           content:
             application/json:
-              schema: { type: object }
-        '401': { description: Not authenticated }
-        '404': { description: Attempt not found }
-        '409': { description: Attempt closed or idempotency conflict }
+              schema: { $ref: '#/components/schemas/EventResultResponse' }
+        '404': { description: Event or attempt not found }
+        '409':
+          description: Attempt closed, idempotency conflict or level locked
+        '422': { description: Malformed request or illegal moves }
+        '429': { description: Too many requests }
+  /events/{eventId}/attempts/{attemptId}/solution:
+    post:
+      tags: [Events]
+      summary: Reveal the solution, closing the attempt as failed
+      operationId: viewEventSolution
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: attemptId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Solution line; the attempt is closed as an error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventSolutionResponse' }
+        '403': { description: Showing the solution is disabled for this level }
+        '404': { description: Event or attempt not found }
+        '409': { description: Attempt already closed }
+  /events/{eventId}/history:
+    get:
+      tags: [Events]
+      summary: The current user's participation history for one event
+      operationId: getEventHistory
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: eventId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Event history with per-level last attempts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventHistoryResponse' }
+        '404': { description: Event not found or the user did not participate }
+  /admin/events:
+    get:
+      tags: [AdminEvents]
+      summary: Admin event list including drafts
+      operationId: listAdminEvents
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, enum: [DRAFT, UPCOMING, ACTIVE, FINISHED, CANCELLED] } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Admin event page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminEventPage' }
+        '403': { description: Admin role required }
+    post:
+      tags: [AdminEvents]
+      summary: Create a draft event with levels and rewards
+      operationId: createEvent
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventCreateRequest' }
+      responses:
+        '200':
+          description: Created draft event
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminEventResponse' }
+        '403': { description: Admin role required }
+        '422': { description: Validation failed }
+  /admin/events/{id}:
+    get:
+      tags: [AdminEvents]
+      summary: Admin event details including drafts
+      operationId: getAdminEvent
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Admin event
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminEventResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Event not found }
+    patch:
+      tags: [AdminEvents]
+      summary: Update an event; structural fields are locked after the first start
+      operationId: updateEvent
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: If-Match
+          in: header
+          required: false
+          description: 'Current event version, e.g. 3 or "3". Missing or stale versions are rejected with VERSION_CONFLICT.'
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventUpdateRequest' }
+      responses:
+        '200':
+          description: Updated event
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminEventResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Event not found }
+        '409': { description: Version conflict or config locked }
+        '422': { description: Validation failed }
+  /admin/events/{id}/publish:
+    post:
+      tags: [AdminEvents]
+      summary: Publish a draft event
+      operationId: publishEvent
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Published event
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminEventResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Event not found }
+        '409': { description: Event is not a draft }
+        '422': { description: Event configuration is invalid }
+  /admin/events/{id}/cancel:
+    post:
+      tags: [AdminEvents]
+      summary: Cancel a published event, keeping progress and granted rewards
+      operationId: cancelEvent
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Cancelled event
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminEventResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Event not found }
+        '409': { description: Event is already cancelled or still a draft }
 
 components:
   securitySchemes:
@@ -2949,7 +3163,7 @@ components:
         {"id": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a", "email": "lite@chess.local", "displayName": "Лайт Игрок"}
     ProfileResponse:
       type: object
-      required: [tier, ratedPositionsCount, boardSettings, categories, themes, trackedThemeIds, drills, puzzles]
+      required: [tier, ratedPositionsCount, boardSettings, categories, themes, trackedThemeIds, drills, puzzles, inventory]
       properties:
         tier: { type: string }
         ratedPositionsCount: { type: integer }
@@ -2957,6 +3171,7 @@ components:
         groupCode: { type: string, nullable: true }
         boardSettings: { $ref: '#/components/schemas/BoardSettings' }
         puzzleMixStrategy: { type: string, enum: [WEAKEST, ROUND_ROBIN] }
+        inventory: { $ref: '#/components/schemas/InventoryResponse' }
         categories:
           type: array
           items: { $ref: '#/components/schemas/CategoryRating' }
@@ -3042,10 +3257,12 @@ components:
       properties:
         boardTheme: { type: integer }
         pieceSet: { type: integer }
+        pieceSetId: { type: string, nullable: true, description: Inventory piece-set id from an event reward; null means the default set }
+        boardThemeId: { type: string, nullable: true, description: Inventory board-theme id from an event reward; null means the default board }
         flipBoard: { type: boolean }
         showCoordinates: { type: boolean }
       example:
-        {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}
+        {"boardTheme": 1, "pieceSet": 1, "pieceSetId": null, "boardThemeId": null, "flipBoard": false, "showCoordinates": true}
     StartSessionRequest:
       type: object
       required: [type]
@@ -3549,7 +3766,7 @@ components:
         videoId: { type: string, format: uuid, nullable: true }
         video: { $ref: '#/components/schemas/MediaUploadResponse', description: "Resolved from videoId. Cloud Video: url is playerUrl." }
         type: { $ref: '#/components/schemas/CourseLineType' }
-        order: { type: integer, description: "Display order within its chapter. Auto-incremented on insert; swap two lines to reorder." }
+        order: { type: integer, description: "Display order within its chapter. Auto-incremented on insert; move a line to reorder." }
         learned: { type: boolean, nullable: true, description: "Past the K self-tests (in review or mastered) for the current viewer. null when there is no viewer (e.g. admin editing)." }
     CourseChapter:
       type: object
@@ -3676,11 +3893,14 @@ components:
         text: { type: string, nullable: true }
         videoId: { type: string, format: uuid, nullable: true, description: "null clears the video" }
         type: { $ref: '#/components/schemas/CourseLineType' }
-    SwapCourseLinesRequest:
+    MoveCourseItemRequest:
       type: object
-      required: [withLineId]
+      required: [position]
       properties:
-        withLineId: { type: string, format: uuid, description: "The other line in the same chapter to swap display order with." }
+        position:
+          type: integer
+          minimum: 1
+          description: "1-based target position. Items between the old and new positions shift by one."
     VariationProgress:
       type: object
       required: [variationId, status]
@@ -4642,7 +4862,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         fen: { type: string, description: FEN of the position shown next to the analysis }
-        boardSvg: { type: string, description: 240px SVG of that position, generated when saved }
+        boardSvg: { type: string, description: "240px SVG of that position, generated when saved" }
         plies: { type: integer, minimum: 0, description: Half-moves in the stored game }
         createdAt: { type: string, format: date-time }
     GameAnalysisResponse:
@@ -4653,6 +4873,511 @@ components:
         pgn: { type: string, description: The annotated PGN exactly as submitted }
         analysis: { type: string, description: Textual analysis result produced by the frontend }
         fen: { type: string, description: FEN of the position shown next to the analysis }
-        boardSvg: { type: string, description: 240px SVG of that position, generated when saved }
+        boardSvg: { type: string, description: "240px SVG of that position, generated when saved" }
         plies: { type: integer, minimum: 0 }
         createdAt: { type: string, format: date-time }
+
+    EventTier:
+      type: string
+      enum: [FREE, LITE, PRO]
+    EventStatus:
+      type: string
+      enum: [UPCOMING, ACTIVE, FINISHED, CANCELLED]
+    AdminEventStatus:
+      type: string
+      enum: [DRAFT, UPCOMING, ACTIVE, FINISHED, CANCELLED]
+    EventLevelType:
+      type: string
+      enum: [TASK, BOT]
+    EventLevelState:
+      type: string
+      enum: [LOCKED, AVAILABLE, COMPLETED, LIMIT_REACHED]
+    EventLevelCompletion:
+      type: string
+      enum: [COMPLETED, RETRY]
+    EventOutcome:
+      type: string
+      enum: [WIN, LOSS, DRAW, SKIPPED]
+    EventHistoryStatus:
+      type: string
+      enum: [IN_PROGRESS, COMPLETED, EXPIRED, CANCELLED]
+    EventRewardState:
+      type: string
+      enum: [LOCKED, GRANTED]
+    EventRewardType:
+      type: string
+      enum: [PIECE_SET, BOARD_THEME, BADGE, COSMETIC, TITLE]
+    EventWinCondition:
+      type: string
+      enum: [MATE, WIN, SCORE]
+    EventCompletionPolicy:
+      type: string
+      enum: [COMPLETE, RETRY]
+    EventAccess:
+      type: object
+      required: [tier]
+      properties:
+        tier: { $ref: '#/components/schemas/EventTier' }
+        note: { type: string, nullable: true }
+    EventAssets:
+      type: object
+      properties:
+        backgroundUrl: { type: string, nullable: true }
+        boardImageUrl: { type: string, nullable: true }
+        pieceSetImageUrl: { type: string, nullable: true }
+        mapDotsImageUrl: { type: string, nullable: true }
+    EventDaily:
+      type: object
+      required: [limit, completedToday, remaining, resetsAt]
+      properties:
+        limit: { type: integer, minimum: 0 }
+        completedToday: { type: integer, minimum: 0 }
+        remaining: { type: integer, minimum: 0 }
+        resetsAt: { type: string, format: date-time }
+    EventReward:
+      type: object
+      required: [id, requiredLevels, isMain, type, title, previewUrl, state, payload]
+      properties:
+        id: { type: string }
+        requiredLevels: { type: integer, minimum: 1 }
+        isMain: { type: boolean }
+        type: { $ref: '#/components/schemas/EventRewardType' }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        previewUrl: { type: string }
+        state: { $ref: '#/components/schemas/EventRewardState' }
+        grantedAt: { type: string, format: date-time, nullable: true }
+        payload: { type: object, additionalProperties: true }
+    EventRewardProgress:
+      type: object
+      required: [rewardId, state, requiredLevels]
+      properties:
+        rewardId: { type: string }
+        state: { $ref: '#/components/schemas/EventRewardState' }
+        requiredLevels: { type: integer, minimum: 1 }
+    EventMyResult:
+      type: object
+      required: [status, levelsCompleted, levelsTotal, completed, rewardCount]
+      properties:
+        status: { $ref: '#/components/schemas/EventHistoryStatus' }
+        levelsCompleted: { type: integer, minimum: 0 }
+        levelsTotal: { type: integer, minimum: 0 }
+        completed: { type: boolean }
+        rewardCount: { type: integer, minimum: 0 }
+    EventSummary:
+      type: object
+      required: [id, slug, title, status, startsAt, endsAt, access, locked, levelsTotal, rewardPreview]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        title: { type: string }
+        subtitle: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/EventStatus' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        access: { $ref: '#/components/schemas/EventAccess' }
+        locked: { type: boolean }
+        levelsTotal: { type: integer, minimum: 0 }
+        levelsCompleted: { type: integer, minimum: 0, nullable: true }
+        progressPercent: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        daily: { $ref: '#/components/schemas/EventDaily' }
+        currentLevelId: { type: string, format: uuid, nullable: true }
+        rewardPreview: { $ref: '#/components/schemas/EventReward' }
+        myResult: { $ref: '#/components/schemas/EventMyResult' }
+    EventLevelSummary:
+      type: object
+      required: [id, index, title, type, state]
+      properties:
+        id: { type: string, format: uuid }
+        index: { type: integer, minimum: 1 }
+        title: { type: string }
+        type: { $ref: '#/components/schemas/EventLevelType' }
+        state: { $ref: '#/components/schemas/EventLevelState' }
+        iconUrl: { type: string, nullable: true }
+        access: { $ref: '#/components/schemas/EventAccess' }
+    EventHints:
+      type: object
+      required: [allowed]
+      properties:
+        allowed: { type: integer, minimum: 0 }
+        moveHint: { type: string, nullable: true }
+    EventBotEngine:
+      type: object
+      required: [skill, depth, movetimeMs]
+      properties:
+        skill: { type: integer }
+        depth: { type: integer }
+        movetimeMs: { type: integer }
+    EventBot:
+      type: object
+      required: [id, name, rating, engine]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        rating: { type: integer }
+        engine: { $ref: '#/components/schemas/EventBotEngine' }
+    EventOutcomeRewards:
+      type: object
+      properties:
+        win: { $ref: '#/components/schemas/EventCompletionPolicy' }
+        draw: { $ref: '#/components/schemas/EventCompletionPolicy' }
+        loss: { $ref: '#/components/schemas/EventCompletionPolicy' }
+    EventLevelPayload:
+      type: object
+      required: [kind]
+      properties:
+        kind: { $ref: '#/components/schemas/EventLevelType' }
+        fen: { type: string, nullable: true }
+        userColor: { type: string, enum: [white, black], nullable: true }
+        hints: { $ref: '#/components/schemas/EventHints' }
+        showSolution: { type: boolean, nullable: true }
+        bot: { $ref: '#/components/schemas/EventBot' }
+        winCondition: { $ref: '#/components/schemas/EventWinCondition' }
+        rewards: { $ref: '#/components/schemas/EventOutcomeRewards' }
+        scoreTarget: { type: integer, nullable: true }
+    EventLevel:
+      type: object
+      required: [id, eventId, index, title, type, attemptId, payload]
+      properties:
+        id: { type: string, format: uuid }
+        eventId: { type: string, format: uuid }
+        index: { type: integer, minimum: 1 }
+        title: { type: string }
+        type: { $ref: '#/components/schemas/EventLevelType' }
+        intro: { type: string, nullable: true }
+        attemptId: { type: string, format: uuid }
+        payload: { $ref: '#/components/schemas/EventLevelPayload' }
+    EventProgress:
+      type: object
+      required: [eventId, levelsCompleted, levelsTotal, percent, completedLevelIds, daily, rewardStates, startedAt]
+      properties:
+        eventId: { type: string, format: uuid }
+        levelsCompleted: { type: integer, minimum: 0 }
+        levelsTotal: { type: integer, minimum: 0 }
+        percent: { type: integer, minimum: 0, maximum: 100 }
+        currentLevelId: { type: string, format: uuid, nullable: true }
+        completedLevelIds:
+          type: array
+          items: { type: string, format: uuid }
+        daily: { $ref: '#/components/schemas/EventDaily' }
+        rewardStates:
+          type: array
+          items: { $ref: '#/components/schemas/EventRewardProgress' }
+        startedAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time, nullable: true }
+    EventDetailsResponse:
+      type: object
+      required: [id, slug, version, title, status, startsAt, endsAt, durationDays, dailyLimit, access, assets, levelsTotal, levelsCompleted, progressPercent, rewards, rewardPreview, levels]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        version: { type: integer, minimum: 1 }
+        title: { type: string }
+        subtitle: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/EventStatus' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        durationDays: { type: integer, minimum: 1 }
+        dailyLimit: { type: integer, minimum: 1 }
+        configLockedAt: { type: string, format: date-time, nullable: true }
+        cancelledAt: { type: string, format: date-time, nullable: true }
+        access: { $ref: '#/components/schemas/EventAccess' }
+        assets: { $ref: '#/components/schemas/EventAssets' }
+        levelsTotal: { type: integer, minimum: 0 }
+        levelsCompleted: { type: integer, minimum: 0 }
+        progressPercent: { type: integer, minimum: 0, maximum: 100 }
+        daily: { $ref: '#/components/schemas/EventDaily' }
+        currentLevelId: { type: string, format: uuid, nullable: true }
+        rewards:
+          type: array
+          items: { $ref: '#/components/schemas/EventReward' }
+        rewardPreview: { $ref: '#/components/schemas/EventReward' }
+        levels:
+          type: array
+          items: { $ref: '#/components/schemas/EventLevelSummary' }
+        progress: { $ref: '#/components/schemas/EventProgress' }
+    EventListResponse:
+      type: object
+      required: [upcoming, active, history]
+      properties:
+        upcoming:
+          type: array
+          items: { $ref: '#/components/schemas/EventSummary' }
+        active:
+          type: array
+          items: { $ref: '#/components/schemas/EventSummary' }
+        history:
+          type: array
+          items: { $ref: '#/components/schemas/EventSummary' }
+        nextCursor: { type: string, nullable: true }
+    StartLevelResponse:
+      type: object
+      required: [attemptId, level]
+      properties:
+        attemptId: { type: string, format: uuid }
+        level: { $ref: '#/components/schemas/EventLevel' }
+    EventResultRequest:
+      type: object
+      required: [outcome]
+      properties:
+        outcome: { $ref: '#/components/schemas/EventOutcome' }
+        moves:
+          type: array
+          items: { type: string }
+        hintsUsed: { type: integer, minimum: 0, default: 0 }
+        durationMs: { type: integer, minimum: 0, nullable: true }
+    EventResultResponse:
+      type: object
+      required: [accepted, levelState, progress, eventCompleted, daily, rewardsGranted]
+      properties:
+        accepted: { type: boolean }
+        levelState: { $ref: '#/components/schemas/EventLevelCompletion' }
+        progress: { $ref: '#/components/schemas/EventProgress' }
+        nextLevelId: { type: string, format: uuid, nullable: true }
+        nextLevelState: { $ref: '#/components/schemas/EventLevelState' }
+        eventCompleted: { type: boolean }
+        daily: { $ref: '#/components/schemas/EventDaily' }
+        rewardsGranted:
+          type: array
+          items: { $ref: '#/components/schemas/EventReward' }
+    EventSolution:
+      type: object
+      required: [moves]
+      properties:
+        moves:
+          type: array
+          items: { type: string }
+        alternatives:
+          type: array
+          items:
+            type: array
+            items: { type: string }
+    EventSolutionResponse:
+      type: object
+      required: [attemptId, levelState, solution]
+      properties:
+        attemptId: { type: string, format: uuid }
+        levelState: { $ref: '#/components/schemas/EventLevelCompletion' }
+        solution: { $ref: '#/components/schemas/EventSolution' }
+    EventHistoryAttempt:
+      type: object
+      required: [attemptId, outcome, hintsUsed, solutionViewed]
+      properties:
+        attemptId: { type: string, format: uuid }
+        outcome:
+          type: string
+          enum: [WIN, LOSS, DRAW, SKIPPED, SOLUTION_VIEWED]
+        durationMs: { type: integer, nullable: true }
+        hintsUsed: { type: integer, minimum: 0 }
+        solutionViewed: { type: boolean }
+        moves:
+          type: array
+          items: { type: string }
+    EventHistoryLevel:
+      type: object
+      required: [levelId, index, title, type, state, attemptsCount]
+      properties:
+        levelId: { type: string, format: uuid }
+        index: { type: integer, minimum: 1 }
+        title: { type: string }
+        type: { $ref: '#/components/schemas/EventLevelType' }
+        state: { $ref: '#/components/schemas/EventLevelState' }
+        completedAt: { type: string, format: date-time, nullable: true }
+        attemptsCount: { type: integer, minimum: 0 }
+        lastAttempt: { $ref: '#/components/schemas/EventHistoryAttempt' }
+    EventHistoryResponse:
+      type: object
+      required: [event, eventId, status, completed, levelsCompleted, levelsTotal, rewards, levels]
+      properties:
+        event: { $ref: '#/components/schemas/EventSummary' }
+        eventId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/EventHistoryStatus' }
+        completed: { type: boolean }
+        startedAt: { type: string, format: date-time, nullable: true }
+        completedAt: { type: string, format: date-time, nullable: true }
+        levelsCompleted: { type: integer, minimum: 0 }
+        levelsTotal: { type: integer, minimum: 0 }
+        rewards:
+          type: array
+          items: { $ref: '#/components/schemas/EventReward' }
+        levels:
+          type: array
+          items: { $ref: '#/components/schemas/EventHistoryLevel' }
+    InventorySource:
+      type: object
+      required: [eventId, eventTitle, rewardId]
+      properties:
+        eventId: { type: string, format: uuid, nullable: true }
+        eventTitle: { type: string, nullable: true }
+        rewardId: { type: string, nullable: true }
+    InventoryItem:
+      type: object
+      required: [id, title, imageUrl, equipped]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        imageUrl: { type: string }
+        source: { $ref: '#/components/schemas/InventorySource' }
+        grantedAt: { type: string, format: date-time, nullable: true }
+        equipped: { type: boolean }
+    InventoryResponse:
+      type: object
+      required: [pieceSets, boardThemes, badges, titles]
+      properties:
+        pieceSets:
+          type: array
+          items: { $ref: '#/components/schemas/InventoryItem' }
+        boardThemes:
+          type: array
+          items: { $ref: '#/components/schemas/InventoryItem' }
+        badges:
+          type: array
+          items: { $ref: '#/components/schemas/InventoryItem' }
+        titles:
+          type: array
+          items: { $ref: '#/components/schemas/InventoryItem' }
+    AdminEventLevel:
+      type: object
+      required: [id, index, title, type, config]
+      properties:
+        id: { type: string, format: uuid }
+        index: { type: integer, minimum: 1 }
+        title: { type: string }
+        type: { $ref: '#/components/schemas/EventLevelType' }
+        intro: { type: string, nullable: true }
+        iconUrl: { type: string, nullable: true }
+        accessTier: { $ref: '#/components/schemas/EventTier' }
+        positionId: { type: string, format: uuid, nullable: true }
+        config: { type: object, additionalProperties: true }
+    AdminEventReward:
+      type: object
+      required: [id, requiredLevels, isMain, type, title, previewUrl, payload]
+      properties:
+        id: { type: string }
+        requiredLevels: { type: integer, minimum: 1 }
+        isMain: { type: boolean }
+        type: { $ref: '#/components/schemas/EventRewardType' }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        previewUrl: { type: string }
+        payload: { type: object, additionalProperties: true }
+    AdminEventSummary:
+      type: object
+      required: [id, slug, title, status, version, startsAt, endsAt, levelsTotal, access]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        title: { type: string }
+        status: { $ref: '#/components/schemas/AdminEventStatus' }
+        version: { type: integer, minimum: 1 }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        levelsTotal: { type: integer, minimum: 0 }
+        access: { $ref: '#/components/schemas/EventAccess' }
+    AdminEventResponse:
+      type: object
+      required: [id, slug, title, status, version, startsAt, endsAt, durationDays, dailyLimit, access, levelsTotal, levels, rewards]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        title: { type: string }
+        subtitle: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/AdminEventStatus' }
+        version: { type: integer, minimum: 1 }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        durationDays: { type: integer, minimum: 1 }
+        dailyLimit: { type: integer, minimum: 1 }
+        access: { $ref: '#/components/schemas/EventAccess' }
+        assets: { $ref: '#/components/schemas/EventAssets' }
+        configLockedAt: { type: string, format: date-time, nullable: true }
+        cancelledAt: { type: string, format: date-time, nullable: true }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        levelsTotal: { type: integer, minimum: 0 }
+        levels:
+          type: array
+          items: { $ref: '#/components/schemas/AdminEventLevel' }
+        rewards:
+          type: array
+          items: { $ref: '#/components/schemas/AdminEventReward' }
+    AdminEventPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminEventSummary' }
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+    EventLevelRequest:
+      type: object
+      required: [index, title, type, config]
+      properties:
+        index: { type: integer, minimum: 1 }
+        title: { type: string }
+        type: { $ref: '#/components/schemas/EventLevelType' }
+        intro: { type: string, nullable: true }
+        iconUrl: { type: string, nullable: true }
+        accessTier: { $ref: '#/components/schemas/EventTier' }
+        positionId: { type: string, format: uuid, nullable: true }
+        config: { type: object, additionalProperties: true }
+    EventRewardRequest:
+      type: object
+      required: [requiredLevels, isMain, type, title, previewUrl, payload]
+      properties:
+        requiredLevels: { type: integer, minimum: 1 }
+        isMain: { type: boolean }
+        type: { $ref: '#/components/schemas/EventRewardType' }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        previewUrl: { type: string }
+        payload: { type: object, additionalProperties: true }
+    EventCreateRequest:
+      type: object
+      required: [slug, title, startsAt, endsAt, durationDays, dailyLimit, access, levels, rewards]
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        subtitle: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        durationDays: { type: integer, minimum: 1 }
+        dailyLimit: { type: integer, minimum: 1 }
+        access: { $ref: '#/components/schemas/EventAccess' }
+        assets: { $ref: '#/components/schemas/EventAssets' }
+        levels:
+          type: array
+          items: { $ref: '#/components/schemas/EventLevelRequest' }
+        rewards:
+          type: array
+          items: { $ref: '#/components/schemas/EventRewardRequest' }
+    EventUpdateRequest:
+      type: object
+      properties:
+        title: { type: string }
+        subtitle: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        durationDays: { type: integer, minimum: 1 }
+        dailyLimit: { type: integer, minimum: 1 }
+        access: { $ref: '#/components/schemas/EventAccess' }
+        assets: { $ref: '#/components/schemas/EventAssets' }
+        levels:
+          type: array
+          items: { $ref: '#/components/schemas/EventLevelRequest' }
+        rewards:
+          type: array
+          items: { $ref: '#/components/schemas/EventRewardRequest' }
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        details: { type: object, additionalProperties: true }

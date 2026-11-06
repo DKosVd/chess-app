@@ -46,24 +46,28 @@ export const EVENT_BOTS = [
     name: 'Страж руин',
     avatarUrl: '/demo/events/lost-city.svg',
     rating: 1200,
+    engine: { skill: 4, depth: 8, movetimeMs: 300 },
   },
   {
     id: 'event-guard-ice',
     name: 'Ледяной часовой',
     avatarUrl: '/demo/events/ice-fortress.svg',
     rating: 1450,
+    engine: { skill: 8, depth: 12, movetimeMs: 600 },
   },
   {
     id: 'event-guard-desert',
     name: 'Хранитель архива',
     avatarUrl: '/demo/events/desert-archive.svg',
     rating: 1600,
+    engine: { skill: 12, depth: 14, movetimeMs: 800 },
   },
   {
     id: 'event-guard-summer',
     name: 'Летний воевода',
     avatarUrl: '/demo/events/summer-quest.svg',
     rating: 1750,
+    engine: { skill: 16, depth: 16, movetimeMs: 1000 },
   },
 ] as const;
 

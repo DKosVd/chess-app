@@ -110,12 +110,115 @@ export interface EventLevelSummary {
   access: EventAccess;
 }
 
+export interface EventBotEngine {
+  skill: number;
+  depth: number;
+  movetimeMs: number;
+}
+
 export interface EventBot {
   id: string;
   name: string;
   avatarUrl: string | null;
   rating: number;
+  
+  engine: EventBotEngine;
 }
+
+
+export interface EventAssets {
+  backgroundUrl?: string | null;
+  boardImageUrl?: string | null;
+  pieceSetImageUrl?: string | null;
+  mapDotsImageUrl?: string | null;
+}
+
+
+export interface EventHints {
+  allowed: number;
+  moveHint?: string | null;
+}
+
+
+export type EventCompletionPolicy = 'COMPLETE' | 'RETRY';
+
+export interface EventOutcomeRewards {
+  win?: EventCompletionPolicy;
+  draw?: EventCompletionPolicy;
+  loss?: EventCompletionPolicy;
+}
+
+
+export interface EventLevelPayload {
+  kind: EventLevelType;
+  fen?: string | null;
+  userColor?: 'white' | 'black' | null;
+  hints?: EventHints;
+  showSolution?: boolean | null;
+  bot?: EventBot;
+  winCondition?: 'MATE' | 'WIN' | 'SCORE';
+  rewards?: EventOutcomeRewards;
+  scoreTarget?: number | null;
+}
+
+
+export interface EventLevel {
+  id: string;
+  eventId: string;
+  index: number;
+  title: string;
+  type: EventLevelType;
+  intro?: string | null;
+  attemptId: string;
+  payload: EventLevelPayload;
+}
+
+export interface EventSolution {
+  moves: string[];
+  alternatives?: string[][];
+}
+
+export interface EventSolutionResponse {
+  attemptId: string;
+  levelState: 'COMPLETED' | 'RETRY';
+  solution: EventSolution;
+}
+
+export type EventHistoryStatus = 'IN_PROGRESS' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
+
+export interface EventHistoryAttempt {
+  attemptId: string;
+  outcome: 'WIN' | 'LOSS' | 'DRAW' | 'SKIPPED' | 'SOLUTION_VIEWED';
+  durationMs?: number | null;
+  hintsUsed: number;
+  solutionViewed: boolean;
+  moves?: string[];
+}
+
+export interface EventHistoryLevel {
+  levelId: string;
+  index: number;
+  title: string;
+  type: EventLevelType;
+  state: EventLevelState;
+  completedAt?: string | null;
+  attemptsCount: number;
+  lastAttempt?: EventHistoryAttempt;
+}
+
+export interface EventHistoryResponse {
+  event: EventSummary;
+  eventId: string;
+  status: EventHistoryStatus;
+  completed: boolean;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  levelsCompleted: number;
+  levelsTotal: number;
+  rewards: EventReward[];
+  levels: EventHistoryLevel[];
+}
+
 
 export interface EventLevelDetail extends EventLevelSummary {
   eventId: string;
@@ -186,5 +289,17 @@ export const eventsApi = {
       method: 'POST',
       body,
     });
+  },
+
+  
+  solution(eventId: string, attemptId: string): Promise<EventSolutionResponse> {
+    return request<EventSolutionResponse>(`/events/${eventId}/attempts/${attemptId}/solution`, {
+      method: 'POST',
+    });
+  },
+
+  
+  history(eventId: string): Promise<EventHistoryResponse> {
+    return request<EventHistoryResponse>(`/events/${eventId}/history`);
   },
 };

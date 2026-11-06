@@ -330,6 +330,11 @@ export const catalogApi = {
   async getCourseProgress(id: string): Promise<CourseProgress> {
     return request<CourseProgress>(`/catalog/courses/${id}/progress`);
   },
+
+  
+  async resetCourseProgress(id: string): Promise<void> {
+    return request<void>(`/catalog/courses/${id}/progress`, { method: 'DELETE' });
+  },
   
   async exploreCourse(id: string, fen: string): Promise<CourseExplorerResponse> {
     const params = new URLSearchParams({ fen });

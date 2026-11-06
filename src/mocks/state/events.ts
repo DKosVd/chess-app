@@ -2,17 +2,20 @@ import type {
   EventAccess,
   EventDaily,
   EventDetail,
+  EventHistoryResponse,
   EventLevelDetail,
   EventLevelState,
   EventLevelSummary,
   EventListResponse,
   EventProgress,
+  EventSolutionResponse,
   EventReward,
   EventResultRequest,
   EventResultResponse,
   EventSummary,
   EventTier,
 } from '@/api/events';
+import { positionLine } from '@/features/session/utils/position-line';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
 import { DEMO_POSITIONS } from '@/mocks/data/positions';
@@ -32,6 +35,12 @@ interface Attempt {
   eventId: string;
   levelId: string;
   finished: boolean;
+  outcome?: 'WIN' | 'LOSS' | 'DRAW' | 'SKIPPED' | 'SOLUTION_VIEWED';
+  moves?: string[];
+  hintsUsed?: number;
+  durationMs?: number | null;
+  solutionViewed?: boolean;
+  completedAt?: string;
 }
 
 const progressByUser = new Map<string, Map<string, EventProgress>>();
@@ -314,6 +323,7 @@ function levelDetail(
             name: eventBot.name,
             avatarUrl: eventBot.avatarUrl,
             rating: eventBot.rating,
+            engine: eventBot.engine,
           },
     winCondition: level.type === 'BOT' ? 'MATE' : null,
   };
@@ -343,6 +353,12 @@ export function submitEventResult(
   if (attempt.finished) throw new ApiError('ATTEMPT_CLOSED', HTTP_STATUS.CONFLICT);
 
   attempt.finished = true;
+  attempt.outcome = body.outcome;
+  attempt.moves = body.moves ?? [];
+  attempt.hintsUsed = body.hintsUsed ?? 0;
+  attempt.durationMs = body.durationMs ?? null;
+  attempt.solutionViewed = false;
+  attempt.completedAt = new Date().toISOString();
   const record = findRecord(attempt.eventId);
   const progress = progressOf(attempt.userId, record);
   if (!progress) throw new ApiError('NOT_FOUND', HTTP_STATUS.NOT_FOUND);
@@ -400,6 +416,113 @@ export function submitEventResult(
     eventCompleted: next.levelsCompleted === record.levels.length,
     daily: next.daily,
     rewardsGranted,
+  };
+}
+
+
+function solutionMovesOf(level: EventLevelDetail): string[] {
+  if (!level.position) return [];
+  const line = positionLine(level.position);
+  if (!line) return [];
+  const moves: string[] = [];
+  let nodes = line.tree.rootChildren;
+  while (nodes.length > 0) {
+    const node = nodes[0];
+    if (!node) break;
+    moves.push(node.uciMove);
+    if (node.replyUci) moves.push(node.replyUci);
+    nodes = node.children ?? [];
+  }
+  return moves;
+}
+
+
+export function eventSolution(
+  userId: string,
+  eventId: string,
+  attemptId: string,
+): EventSolutionResponse {
+  const attempt = attempts.get(attemptId);
+  if (!attempt || attempt.userId !== userId || attempt.eventId !== eventId) {
+    throw new ApiError('NOT_FOUND', HTTP_STATUS.NOT_FOUND);
+  }
+  if (attempt.finished) throw new ApiError('ATTEMPT_CLOSED', HTTP_STATUS.CONFLICT);
+
+  const record = findRecord(eventId);
+  const index = record.levels.findIndex((level) => level.id === attempt.levelId);
+  const level = record.levels[index];
+  if (!level) throw new ApiError('NOT_FOUND', HTTP_STATUS.NOT_FOUND);
+
+  attempt.finished = true;
+  attempt.outcome = 'SOLUTION_VIEWED';
+  attempt.solutionViewed = true;
+  attempt.completedAt = new Date().toISOString();
+  const detail = levelDetail(record, level, index);
+  return {
+    attemptId,
+    levelState: 'RETRY',
+    solution: { moves: solutionMovesOf(detail), alternatives: [] },
+  };
+}
+
+
+export function eventHistory(userId: string, eventId: string): EventHistoryResponse {
+  const record = findRecord(eventId);
+  const progress = progressOf(userId, record);
+  if (!progress) throw new ApiError('NOT_FOUND', HTTP_STATUS.NOT_FOUND);
+
+  const completed = progress.levelsCompleted === record.levels.length;
+  const status: EventHistoryResponse['status'] =
+    record.status === 'CANCELLED'
+      ? 'CANCELLED'
+      : completed
+        ? 'COMPLETED'
+        : record.status === 'FINISHED'
+          ? 'EXPIRED'
+          : 'IN_PROGRESS';
+
+  const levels = record.levels.map((level, index) => {
+    const levelAttempts = [...attempts.values()]
+      .filter(
+        (attempt) =>
+          attempt.userId === userId && attempt.eventId === eventId && attempt.levelId === level.id,
+      )
+      .sort((a, b) => (a.completedAt ?? '').localeCompare(b.completedAt ?? ''));
+    const last = levelAttempts.at(-1);
+    return {
+      levelId: level.id,
+      index: level.index,
+      title: level.title,
+      type: level.type,
+      state: stateFor(record, progress, index, false),
+      completedAt: progress.completedLevelIds.includes(level.id) ? progress.completedAt : null,
+      attemptsCount: levelAttempts.length,
+      ...(last
+        ? {
+            lastAttempt: {
+              attemptId: last.id,
+              outcome: last.outcome ?? 'SKIPPED',
+              durationMs: last.durationMs ?? null,
+              hintsUsed: last.hintsUsed ?? 0,
+              solutionViewed: last.solutionViewed === true,
+              moves: last.moves ?? [],
+            },
+          }
+        : {}),
+    };
+  });
+
+  return {
+    event: summaryOf(userId, record),
+    eventId,
+    status,
+    completed,
+    startedAt: progress.startedAt,
+    completedAt: progress.completedAt,
+    levelsCompleted: progress.levelsCompleted,
+    levelsTotal: progress.levelsTotal,
+    rewards: rewardsOf(record, progress.levelsCompleted),
+    levels,
   };
 }
 

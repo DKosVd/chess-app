@@ -35,12 +35,14 @@ interface UserCourseState {
   settings: Record<string, UserCourseSettings>;
   
   variations: Record<string, VariationProgress>;
+  
+  resetCourses: Set<string>;
 }
 
 const courseState: Record<string, UserCourseState> = {};
 
 function stateOf(userId: string): UserCourseState {
-  courseState[userId] ??= { settings: {}, variations: {} };
+  courseState[userId] ??= { settings: {}, variations: {}, resetCourses: new Set() };
   return courseState[userId];
 }
 
@@ -57,6 +59,25 @@ function seeded(variationId: string): VariationProgress | undefined {
 }
 
 
+function courseOfVariation(variationId: string): string | undefined {
+  return COURSE_PAGES.find((page) =>
+    page.chapters.some((chapter) =>
+      chapter.variations.some((variation) => variation.id === variationId),
+    ),
+  )?.id;
+}
+
+
+export function resetCourseProgress(userId: string, courseId: string): void {
+  if (!COURSE_PAGES.some((page) => page.id === courseId)) {
+    throw new ApiError('Course not found', HTTP_STATUS.NOT_FOUND);
+  }
+  const state = stateOf(userId);
+  for (const variation of courseLines(courseId)) delete state.variations[variation.id];
+  state.resetCourses.add(courseId);
+}
+
+
 function withDue(progress: VariationProgress): VariationProgress {
   if (progress.status !== 'SCHEDULED') return progress;
   const at = progress.nextReviewAt ?? null;
@@ -69,8 +90,10 @@ export function variationProgressOf(
   variationId: string,
   userId?: string,
 ): VariationProgress | null {
-  const recorded = userId ? stateOf(userId).variations[variationId] : undefined;
-  const progress = recorded ?? seeded(variationId);
+  const state = userId ? stateOf(userId) : undefined;
+  const recorded = state?.variations[variationId];
+  const reset = state?.resetCourses.has(courseOfVariation(variationId) ?? '') ?? false;
+  const progress = recorded ?? (reset ? undefined : seeded(variationId));
   return progress ? withDue(progress) : null;
 }
 
@@ -104,16 +127,19 @@ function queueRank(status: VariationStatus): number {
 
 export function courseProgressOf(courseId: string, userId?: string): CourseProgress {
   const seed = COURSE_PAGES.find((item) => item.id === courseId)?.progress;
+  const reset = userId ? stateOf(userId).resetCourses.has(courseId) : false;
   const variations = courseLines(courseId).flatMap((variation) => {
     const progress = variationProgressOf(variation.id, userId);
     return progress ? [progress] : [];
   });
   return {
     courseId,
-    learned: seed?.learned ?? 0,
+    
+    
+    learned: reset ? 0 : (seed?.learned ?? 0),
     total: seed?.total ?? courseLines(courseId).length,
     due: dueCountOf(courseId, userId),
-    percent: seed?.percent ?? 0,
+    percent: reset ? 0 : (seed?.percent ?? 0),
     variations,
   };
 }

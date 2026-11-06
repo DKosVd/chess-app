@@ -47,7 +47,13 @@ export function useBoardPrefs(): {
         setAppearance({ active, dots, shadow, size });
       }
       if (!userId || !profile) return;
-      const dto = boardPrefsToDto(next);
+      
+      
+      const dto = {
+        ...boardPrefsToDto(next),
+        pieceSetId: profile.boardSettings.pieceSetId ?? null,
+        boardThemeId: profile.boardSettings.boardThemeId ?? null,
+      };
       save({ boardSettings: dto }, () => patchBoardSettings(dto));
     },
     [userId, profile, appearance, patchBoardSettings, setAppearance, save],

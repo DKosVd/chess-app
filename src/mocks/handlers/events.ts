@@ -3,6 +3,8 @@ import type { EventResultRequest } from '@/api/events';
 import { ApiError } from '@/lib/api';
 import {
   eventDetailOr404,
+  eventHistory,
+  eventSolution,
   listEvents,
   startEventLevel,
   submitEventResult,
@@ -49,6 +51,30 @@ export const eventHandlers = [
     try {
       
       return HttpResponse.json(submitEventResult(String(params.attemptId), body));
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
+  }),
+
+  http.post('/api/v1/events/:eventId/attempts/:attemptId/solution', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    try {
+      return HttpResponse.json(
+        eventSolution(userId, String(params.eventId), String(params.attemptId)),
+      );
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
+  }),
+
+  http.get('/api/v1/events/:eventId/history', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    try {
+      return HttpResponse.json(eventHistory(userId, String(params.eventId)));
     } catch (err) {
       if (err instanceof ApiError) return jsonError(err.status, err.message);
       throw err;

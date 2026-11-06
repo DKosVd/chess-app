@@ -3,6 +3,8 @@ import { ApiError } from '@/lib/api';
 import { PERSONAS } from '@/test/personas';
 import {
   eventDetailOr404,
+  eventHistory,
+  eventSolution,
   listEvents,
   resetEventsState,
   startEventLevel,
@@ -69,5 +71,36 @@ describe('mocks/state/events', () => {
     expect(() =>
       startEventLevel(PERSONAS.lite.userId, 'desert-archive', 'desert-archive-level-1'),
     ).toThrowError(ApiError);
+  });
+
+  it('показ решения закрывает попытку и отдаёт линию', () => {
+    const started = startEventLevel(PERSONAS.lite.userId, 'lost-city', 'lost-city-level-1');
+
+    const solution = eventSolution(PERSONAS.lite.userId, 'lost-city', started.attemptId);
+
+    expect(solution.levelState).toBe('RETRY');
+    expect(solution.solution.moves.length).toBeGreaterThan(0);
+    expect(() => eventSolution(PERSONAS.lite.userId, 'lost-city', started.attemptId)).toThrowError(
+      ApiError,
+    );
+  });
+
+  it('история показывает последнюю попытку уровня', () => {
+    const started = startEventLevel(PERSONAS.lite.userId, 'lost-city', 'lost-city-level-8');
+    submitEventResult(started.attemptId, {
+      outcome: 'WIN',
+      moves: ['e2e4'],
+      hintsUsed: 1,
+      durationMs: 1234,
+    });
+
+    const history = eventHistory(PERSONAS.lite.userId, 'lost-city');
+    const level = history.levels.find((item) => item.levelId === 'lost-city-level-8');
+
+    expect(history.status).toBe('IN_PROGRESS');
+    expect(history.levelsTotal).toBe(30);
+    expect(level?.lastAttempt?.outcome).toBe('WIN');
+    expect(level?.lastAttempt?.moves).toEqual(['e2e4']);
+    expect(level?.attemptsCount).toBe(1);
   });
 });

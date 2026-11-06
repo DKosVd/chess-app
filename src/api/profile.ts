@@ -156,6 +156,10 @@ export interface BoardSettingsDto {
   
   pieceSet: number;
   
+  pieceSetId?: string | null;
+  
+  boardThemeId?: string | null;
+  
   flipBoard: boolean;
   
   showCoordinates: boolean;
@@ -292,6 +296,31 @@ export interface PuzzleRatings {
 export type PuzzleMixStrategy = 'WEAKEST' | 'ROUND_ROBIN';
 
 
+export interface InventorySource {
+  eventId: string | null;
+  eventTitle: string | null;
+  rewardId: string | null;
+}
+
+
+export interface InventoryItem {
+  id: string;
+  title: string;
+  imageUrl: string;
+  source?: InventorySource;
+  grantedAt?: string | null;
+  equipped: boolean;
+}
+
+
+export interface InventoryResponse {
+  pieceSets: InventoryItem[];
+  boardThemes: InventoryItem[];
+  badges: InventoryItem[];
+  titles: InventoryItem[];
+}
+
+
 export interface ProfileResponse {
   tier: 'FREE' | 'LITE' | 'PRO';
   
@@ -301,6 +330,8 @@ export interface ProfileResponse {
   boardSettings: BoardSettingsDto;
   
   puzzleMixStrategy?: PuzzleMixStrategy;
+  
+  inventory: InventoryResponse;
   categories: CategoryRating[];
   themes: ThemeRating[];
   trackedThemeIds: string[];

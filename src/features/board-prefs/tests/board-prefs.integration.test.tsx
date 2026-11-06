@@ -273,8 +273,10 @@ describe('Настройки доски: сохранение', () => {
     
     expect(Object.keys(boardSettingsOf(PERSONAS.lite.userId)).sort()).toEqual([
       'boardTheme',
+      'boardThemeId',
       'flipBoard',
       'pieceSet',
+      'pieceSetId',
       'showCoordinates',
     ]);
   });
@@ -311,8 +313,10 @@ describe('Настройки доски: сохранение', () => {
     await waitFor(() =>
       expect(Object.keys(boardSettingsOf(PERSONAS.lite.userId)).sort()).toEqual([
         'boardTheme',
+        'boardThemeId',
         'flipBoard',
         'pieceSet',
+        'pieceSetId',
         'showCoordinates',
       ]),
     );

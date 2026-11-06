@@ -21,6 +21,7 @@ import {
   courseReviewPage,
   courseSettingsOf,
   recordVariationAttempt,
+  resetCourseProgress,
   saveCourseSettings,
 } from '@/mocks/state/course-review';
 import { UNAUTHORIZED, jsonError } from './helpers';
@@ -83,6 +84,19 @@ export const catalogHandlers = [
     try {
       coursePageOr404(String(params.id), userId);
       return HttpResponse.json(courseProgressOf(String(params.id), userId));
+    } catch (err) {
+      if (err instanceof ApiError) return jsonError(err.status, err.message);
+      throw err;
+    }
+  }),
+
+  
+  http.delete('/api/v1/catalog/courses/:id/progress', ({ request, params }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    try {
+      resetCourseProgress(userId, String(params.id));
+      return new HttpResponse(null, { status: 204 });
     } catch (err) {
       if (err instanceof ApiError) return jsonError(err.status, err.message);
       throw err;

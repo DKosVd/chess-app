@@ -616,7 +616,7 @@
 | Курсы и страница курса | `GET /catalog/courses?page=&pageSize=&premium=&kind=&inProgress=` (`CourseCardPage`), `GET /catalog/courses/{id}` (главы — саммари) |
 | Линии главы | `GET /catalog/courses/{id}/chapters/{chapterId}?page=&pageSize=` (`CourseChapterPage`), разбор — `features/catalog/utils/course-line.ts` |
 | Тренировка курса | локальный MoveTrainer по `pgn`; проход линии уходит на сервер репом (`POST .../variations/{variationId}/attempts`, `useLineReps`) — и со страницы главы, и из повторения курса. `POST /catalog/courses/{id}/learn` в контракте есть, но клиент его не зовёт |
-| Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent` (**счётчик «выучено N из M» выводится из него** — `learnedLinesOf`, контракт 18.10.2026 убрал `CourseCard.learnedCount`); читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`) |
+| Прогресс курса (серверный) | `CoursePage.progress`, `CourseCard.progressPercent` (**счётчик «выучено N из M» выводится из него** — `learnedLinesOf`, контракт 18.10.2026 убрал `CourseCard.learnedCount`); читаем своей ручкой — `GET /catalog/courses/{id}/progress` (`useCourse().refetchProgress`); сброс — `DELETE /catalog/courses/{id}/progress` (`catalogApi.resetCourseProgress`, контракт 06.11.2026) |
 Тип линии (контракт 27.10.2026; заменил флаг `CourseVariation.theoretical`) и автопереход:
 
 - **`CourseVariation.type` — что это за линия** (`CourseLineType`: `theoretic`,

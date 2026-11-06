@@ -4,6 +4,7 @@ import {
   BOARD_PIECE_SET_NUMBER,
   BOARD_THEME_NUMBER,
   type BoardSettingsDto,
+  type InventoryResponse,
   type ProfileResponse,
   type PuzzleMixStrategy,
 } from '@/api/profile';
@@ -27,6 +28,11 @@ const tierOverrideByUser = new Map<string, Tier>();
 
 
 const boardSettingsByUser = new Map<string, BoardSettingsDto>();
+
+
+function emptyInventory(): InventoryResponse {
+  return { pieceSets: [], boardThemes: [], badges: [], titles: [] };
+}
 
 
 let activeUserId: string | null = null;
@@ -163,12 +169,21 @@ const DEFAULT_PIECE_SET = BOARD_PIECE_SET_NUMBER.default;
 function normalizeBoardSettings(body: Partial<BoardSettingsDto>): BoardSettingsDto {
   const boardTheme = Number(body.boardTheme);
   const pieceSet = Number(body.pieceSet);
-  return {
+  const settings: BoardSettingsDto = {
     boardTheme: PALETTES.includes(boardTheme) ? boardTheme : DEFAULT_PALETTE,
     pieceSet: PIECE_SETS.includes(pieceSet) ? pieceSet : DEFAULT_PIECE_SET,
     flipBoard: body.flipBoard === true,
     showCoordinates: body.showCoordinates === true,
   };
+  
+  
+  if (body.pieceSetId !== undefined) {
+    settings.pieceSetId = typeof body.pieceSetId === 'string' ? body.pieceSetId : null;
+  }
+  if (body.boardThemeId !== undefined) {
+    settings.boardThemeId = typeof body.boardThemeId === 'string' ? body.boardThemeId : null;
+  }
+  return settings;
 }
 
 
@@ -190,6 +205,7 @@ export function buildProfileResponse(userId: string): ProfileResponse {
     groupCode: null,
     boardSettings: boardSettingsOf(user.id),
     puzzleMixStrategy: mixStrategyOf(user.id),
+    inventory: emptyInventory(),
     categories: categoryRatingsOf(user.trainingRating),
     themes: [...EDITORIAL_THEMES],
     trackedThemeIds: trackedThemeIds(user.id),
