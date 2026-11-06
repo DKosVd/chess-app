@@ -1,4 +1,3 @@
-import type { Position } from '@/api/session';
 import { request } from '@/lib/api';
 
 
@@ -37,11 +36,11 @@ export interface EventReward {
   isMain: boolean;
   type: EventRewardType;
   title: string;
-  description: string;
+  description: string | null;
   previewUrl: string;
   state: EventRewardState;
   grantedAt: string | null;
-  payload: Record<string, string>;
+  payload: Record<string, unknown>;
 }
 
 export interface EventRewardStateValue {
@@ -64,7 +63,7 @@ export interface EventProgress {
 }
 
 export interface EventMyResult {
-  status: 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
+  status: EventHistoryStatus;
   levelsCompleted: number;
   levelsTotal: number;
   completed: boolean;
@@ -76,13 +75,14 @@ export interface EventSummary {
   id: string;
   slug: string;
   title: string;
-  subtitle: string;
+  subtitle: string | null;
   status: EventStatus;
   startsAt: string;
   endsAt: string;
   access: EventAccess;
   locked: boolean;
-  backgroundUrl: string | null;
+  
+  backgroundUrl?: string | null;
   levelsTotal: number;
   levelsCompleted: number | null;
   progressPercent: number | null;
@@ -219,20 +219,12 @@ export interface EventHistoryResponse {
   levels: EventHistoryLevel[];
 }
 
-
-export interface EventLevelDetail extends EventLevelSummary {
-  eventId: string;
-  intro: string;
-  
-  position: Position | null;
-  bot: EventBot | null;
-  winCondition: 'MATE' | 'WIN' | 'SCORE' | null;
-}
-
 export interface EventDetail extends EventSummary {
+  version?: number;
   description: string;
   durationDays: number;
   dailyLimit: number;
+  assets?: EventAssets;
   levels: EventLevelSummary[];
   rewards: EventReward[];
   progress: EventProgress | null;
@@ -241,14 +233,14 @@ export interface EventDetail extends EventSummary {
 
 export interface EventLevelStart {
   attemptId: string;
-  level: EventLevelDetail;
+  level: EventLevel;
 }
 
 export interface EventResultRequest {
   outcome: 'WIN' | 'LOSS' | 'DRAW' | 'SKIPPED';
-  moves: string[];
-  hintsUsed: number;
-  durationMs: number;
+  moves?: string[];
+  hintsUsed?: number;
+  durationMs?: number | null;
 }
 
 export interface EventResultResponse {

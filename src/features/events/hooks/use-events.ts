@@ -4,7 +4,6 @@ import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import {
   eventLevelQueryOptions,
   eventQueryOptions,
-  eventsKeys,
   eventsListQueryOptions,
 } from '@/features/events/api/queries';
 
@@ -34,7 +33,11 @@ export function useSubmitEventResult(eventId: string | undefined) {
     mutationFn: ({ attemptId, body }: { attemptId: string; body: EventResultRequest }) =>
       eventsApi.submitResult(eventId as string, attemptId, body),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: eventsKeys.all });
+      
+      
+      
+      void queryClient.invalidateQueries({ queryKey: ['events', 'list'] });
+      void queryClient.invalidateQueries({ queryKey: ['events', 'detail'] });
     },
   });
 

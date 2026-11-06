@@ -3,7 +3,7 @@ import type {
   EventDaily,
   EventDetail,
   EventHistoryResponse,
-  EventLevelDetail,
+  EventLevel,
   EventLevelState,
   EventLevelSummary,
   EventListResponse,
@@ -225,9 +225,11 @@ export function eventDetailOr404(userId: string, eventId: string): EventDetail {
 
   return {
     ...summary,
+    version: 1,
     description: record.description,
     durationDays: record.durationDays,
     dailyLimit: record.dailyLimit,
+    assets: { backgroundUrl: record.backgroundUrl },
     levels: locked ? [] : levelSummaries(record, progress, false),
     rewards: rewardsOf(record, completed),
     progress,
@@ -244,7 +246,7 @@ export function startEventLevel(
   userId: string,
   eventId: string,
   levelId: string,
-): { attemptId: string; level: EventLevelDetail } {
+): { attemptId: string; level: EventLevel } {
   const record = findRecord(eventId);
   if (!canOpen(userId, record.access)) {
     throw new ApiError('ACCESS', HTTP_STATUS.FORBIDDEN);
@@ -272,7 +274,7 @@ export function startEventLevel(
     if (attempt && !attempt.finished) {
       return {
         attemptId: attempt.id,
-        level: levelDetail(record, level, index),
+        level: levelDetail(record, level, index, attempt.id),
       };
     }
   }
@@ -289,7 +291,7 @@ export function startEventLevel(
 
   return {
     attemptId: attempt.id,
-    level: levelDetail(record, level, index),
+    level: levelDetail(record, level, index, attempt.id),
   };
 }
 
@@ -297,35 +299,41 @@ function levelDetail(
   record: EventRecord,
   level: EventRecord['levels'][number],
   index: number,
-): EventLevelDetail {
+  attemptId: string,
+): EventLevel {
   const position =
     level.type === 'TASK' ? (DEMO_POSITIONS[index % DEMO_POSITIONS.length] ?? null) : null;
   const eventBot = level.type === 'BOT' ? (EVENT_BOTS[index % EVENT_BOTS.length] ?? null) : null;
+  const line = position ? positionLine(position) : null;
+  const moveHint = line?.tree.rootChildren[0]?.uciMove ?? null;
   return {
     id: level.id,
+    eventId: record.id,
     index: level.index,
     title: level.title,
     type: level.type,
-    state: 'AVAILABLE',
-    iconUrl: null,
-    access: level.access,
-    eventId: record.id,
     intro:
       level.type === 'BOT'
         ? 'Партия с ботом: победи, чтобы закрыть уровень.'
         : 'Реши позицию, чтобы закрыть уровень. Подсказка не блокирует награду, показ решения — ошибка.',
-    position,
-    bot:
-      eventBot === null
-        ? null
+    attemptId,
+    payload:
+      level.type === 'BOT'
+        ? {
+            kind: 'BOT',
+            fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+            userColor: 'white',
+            bot: eventBot ?? undefined,
+            winCondition: 'MATE',
+            rewards: { win: 'COMPLETE', draw: 'RETRY', loss: 'RETRY' },
+          }
         : {
-            id: eventBot.id,
-            name: eventBot.name,
-            avatarUrl: eventBot.avatarUrl,
-            rating: eventBot.rating,
-            engine: eventBot.engine,
+            kind: 'TASK',
+            fen: position?.fen ?? null,
+            userColor: position?.sideToMove === 'b' ? 'black' : 'white',
+            hints: { allowed: 1, moveHint },
+            showSolution: true,
           },
-    winCondition: level.type === 'BOT' ? 'MATE' : null,
   };
 }
 
@@ -420,9 +428,10 @@ export function submitEventResult(
 }
 
 
-function solutionMovesOf(level: EventLevelDetail): string[] {
-  if (!level.position) return [];
-  const line = positionLine(level.position);
+function solutionMovesOf(level: EventLevel): string[] {
+  const position = DEMO_POSITIONS.find((item) => item.fen === level.payload.fen);
+  if (!position) return [];
+  const line = positionLine(position);
   if (!line) return [];
   const moves: string[] = [];
   let nodes = line.tree.rootChildren;
@@ -457,7 +466,7 @@ export function eventSolution(
   attempt.outcome = 'SOLUTION_VIEWED';
   attempt.solutionViewed = true;
   attempt.completedAt = new Date().toISOString();
-  const detail = levelDetail(record, level, index);
+  const detail = levelDetail(record, level, index, attemptId);
   return {
     attemptId,
     levelState: 'RETRY',

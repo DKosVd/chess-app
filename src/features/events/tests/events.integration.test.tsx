@@ -79,6 +79,35 @@ describe('События', () => {
     expect(screen.getByRole('button', { name: STR.playground.startCta })).toBeInTheDocument();
   });
 
+  it('уровень-задача показывает подсказку и решение из серверных ручек', async () => {
+    const user = userEvent.setup();
+    await renderApp(eventLevelHref('lost-city', 'lost-city-level-7'), { as: 'lite' });
+
+    await screen.findByRole('heading', { name: 'Мост через пропасть', level: 1 });
+    await user.click(screen.getByRole('button', { name: STR.events.hint }));
+    expect(screen.getByText(STR.events.hintTitle)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: STR.events.showSolution }));
+    expect(await screen.findByText(STR.events.solutionTitle)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.events.retry })).toBeInTheDocument();
+  });
+
+  it('уровень-задача отправляет сыгранные ходы на проверку', async () => {
+    const user = userEvent.setup();
+    await renderApp(eventLevelHref('lost-city', 'lost-city-level-7'), { as: 'lite' });
+
+    await screen.findByRole('heading', { name: 'Мост через пропасть', level: 1 });
+    const square = (name: string) =>
+      document.querySelector<HTMLElement>(`[data-square="${name}"]`) as HTMLElement;
+    await user.click(square('e1'));
+    await user.click(square('e8'));
+
+    const check = screen.getByRole('button', { name: STR.events.check });
+    expect(check).toBeEnabled();
+    await user.click(check);
+    expect(await screen.findByText(STR.events.solved)).toBeInTheDocument();
+  });
+
   it('карточка истории ведёт в режим просмотра', async () => {
     const user = userEvent.setup();
     await renderApp(ROUTES.events, { as: 'lite' });

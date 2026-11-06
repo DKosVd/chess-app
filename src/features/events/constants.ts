@@ -9,9 +9,6 @@ export function eventsHref(): string {
 }
 
 
-export const EVENTS_VISIBLE = false;
-
-
 export function eventHref(eventId: string): string {
   return `/events/${eventId}`;
 }

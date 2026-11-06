@@ -29,7 +29,8 @@ describe('mocks/state/events', () => {
 
   it('старт бота выдаёт бой, а победа двигает прогресс и норму', () => {
     const started = startEventLevel(PERSONAS.lite.userId, 'lost-city', 'lost-city-level-8');
-    expect(started.level.position).toBeNull();
+    expect(started.level.payload.kind).toBe('BOT');
+    expect(started.level.payload.bot?.rating).toBeGreaterThan(0);
     expect(started.level.type).toBe('BOT');
     expect(started.level.index).toBe(8);
 
