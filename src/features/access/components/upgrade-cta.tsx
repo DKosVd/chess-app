@@ -7,23 +7,39 @@ import { STR } from '@/ui/strings';
 import { useAccess } from '@/features/access/hooks/use-access';
 
 
-export function UpgradeCta() {
+type UpgradeCtaProps = {
+  
+  size?: 'sm' | 'lg';
+};
+
+export function UpgradeCta({ size = 'sm' }: UpgradeCtaProps = {}) {
   const access = useAccess();
 
   
   if (!access.plan.tier || access.plan.isPro) return null;
 
   return (
-    <span className="upgrade-cta-glow group-data-[state=collapsed]/sidebar:hidden">
+    <span
+      className={cn(
+        'upgrade-cta-glow',
+        
+        
+        size === 'sm' && 'group-data-[state=collapsed]/sidebar:hidden',
+      )}
+    >
       <Link
         href={ROUTES.billing}
         
         className={cn(
-          buttonVariants({ variant: 'premium', size: 'sm' }),
-          'w-full justify-center gap-1.5',
+          buttonVariants({ variant: 'premium', size }),
+          'w-full justify-center',
+          size === 'lg' ? 'gap-2 text-[15px] shadow-[var(--shadow-2)]' : 'gap-1.5',
         )}
       >
-        <Sparkle aria-hidden="true" className="size-4 shrink-0" />
+        <Sparkle
+          aria-hidden="true"
+          className={cn('shrink-0', size === 'lg' ? 'size-5' : 'size-4')}
+        />
         <span className="min-w-0 truncate">{STR.access.upgradeCta}</span>
       </Link>
     </span>

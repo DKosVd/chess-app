@@ -8,6 +8,7 @@ import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
 import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
+import { UpgradeCta } from '@/features/access/components/upgrade-cta';
 import { IdeaOfDayRow } from '@/features/catalog/components/idea-of-day-row';
 import { usePaidAction } from '@/features/access/hooks/use-paid-action';
 import { useAccess } from '@/features/access/hooks/use-access';
@@ -458,6 +459,7 @@ export function HomePage() {
         </div>
         
         <div className="flex min-w-0 flex-col gap-6">
+          <UpgradeCta size="lg" />
           <CategoryRadarCard />
         </div>
       </div>

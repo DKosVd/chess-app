@@ -449,11 +449,12 @@ describe('Главная: кнопка статистики и место фиг
     expect(screen.queryByText(STR.stats.weekLabels.days)).toBeNull();
   });
 
-  it('правый столбец — фигура, а выход в статистику стоит внизу её карточки', async () => {
+  it('правый столбец — тариф и фигура, а выход в статистику стоит внизу карточки', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     const radar = await radarCard();
 
+    
     
     
     
@@ -463,10 +464,13 @@ describe('Главная: кнопка статистики и место фиг
     const column = card.parentElement!;
     const pageGrid = column.parentElement;
     const cta = screen.getByRole('link', { name: STR.home.statsCta });
+    const upgrade = within(column).getByRole('link', { name: STR.access.upgradeCta });
     expect(pageGrid?.className).toContain('lg:grid-cols-[minmax(0,1fr)_22rem]');
     expect(pageGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_26rem]');
-    expect(column.children).toHaveLength(1);
-    expect(column.children[0]).toBe(card);
+    expect(column.children).toHaveLength(2);
+    expect(column.children[0]).toContainElement(upgrade);
+    expect(column.children[1]).toBe(card);
+    expect(before(upgrade, radar)).toBe(true);
     
     expect(before(radar, cta)).toBe(true);
     
