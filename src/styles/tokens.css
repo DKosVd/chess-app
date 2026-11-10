@@ -19,16 +19,16 @@
   --ink-3: #9aa1b1; 
 
   
-  --accent: #4f46e5; 
-  --accent-hover: #4338ca;
+  --accent: #2563eb; 
+  --accent-hover: #1d4ed8;
   --accent-ink: #ffffff; 
-  --accent-text: #a5b4fc; 
-  --accent-soft: rgba(129, 140, 248, 0.16); 
-  --accent-edge: rgba(129, 140, 248, 0.4); 
+  --accent-text: #93c5fd; 
+  --accent-soft: rgba(96, 165, 250, 0.16); 
+  --accent-edge: rgba(96, 165, 250, 0.42); 
 
   
-  --accent-deep: #3730a3; 
-  --accent-ink-2: #c7d2fe; 
+  --accent-deep: #1e3a8a; 
+  --accent-ink-2: #dbeafe; 
 
   
   --eval-white: #eef0f5; 
@@ -57,10 +57,10 @@
   --miss-text: #fda4af;
   --miss-soft: rgba(251, 113, 133, 0.14);
   --miss-edge: rgba(251, 113, 133, 0.38);
-  --hint: #a5b4fc;
-  --hint-text: #c7d2fe;
-  --hint-soft: rgba(165, 180, 252, 0.14);
-  --hint-edge: rgba(165, 180, 252, 0.38);
+  --hint: #93c5fd;
+  --hint-text: #bfdbfe;
+  --hint-soft: rgba(147, 197, 253, 0.14);
+  --hint-edge: rgba(147, 197, 253, 0.38);
   --info: #94a3b8;
   --info-text: #cbd5e1;
   --info-soft: rgba(148, 163, 184, 0.14);
@@ -171,16 +171,16 @@
   --ink-2: #48505f;
   --ink-3: #59626f;
 
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
   --accent-ink: #ffffff;
-  --accent-text: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.08);
-  --accent-edge: rgba(79, 70, 229, 0.3);
+  --accent-text: #1d4ed8;
+  --accent-soft: rgba(29, 78, 216, 0.08);
+  --accent-edge: rgba(29, 78, 216, 0.3);
 
   
-  --accent-deep: #3730a3;
-  --accent-ink-2: #e0e7ff;
+  --accent-deep: #1e3a8a;
+  --accent-ink-2: #dbeafe;
 
   --gold: #b8915a;
   --premium-gradient: linear-gradient(120deg, #4338ca 0%, #6d28d9 55%, #7c3aed 100%);
@@ -219,10 +219,10 @@
   --miss-text: #9f1239;
   --miss-soft: rgba(190, 18, 60, 0.08);
   --miss-edge: rgba(190, 18, 60, 0.35);
-  --hint: #4338ca;
-  --hint-text: #3730a3;
-  --hint-soft: rgba(67, 56, 202, 0.08);
-  --hint-edge: rgba(67, 56, 202, 0.3);
+  --hint: #1d4ed8;
+  --hint-text: #1e3a8a;
+  --hint-soft: rgba(29, 78, 216, 0.08);
+  --hint-edge: rgba(29, 78, 216, 0.3);
   --info: #64748b;
   --info-text: #475569;
   --info-soft: rgba(100, 116, 139, 0.08);
