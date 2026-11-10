@@ -569,7 +569,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
         <>
           
           
-          <div className="flex flex-col gap-2 rounded-md border border-border bg-surface-2 px-3 py-2">
+          <div className="flex flex-col gap-2 rounded-md bg-surface-2 px-3 py-2 shadow-[var(--shadow-1)]">
             <ChallengeProgress items={challengeProgress(total, results, index)} />
             <RunStatus
               correct={correct}

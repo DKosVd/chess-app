@@ -300,7 +300,7 @@ function TrainingRoomStrip() {
               key={link.id}
               href={link.href}
               
-              className="group flex min-h-20 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3.5 shadow-[var(--shadow-1)] transition-colors hover:border-accent-edge hover:bg-surface-2"
+              className="group flex min-h-20 items-center gap-3 rounded-lg bg-surface px-4 py-3.5 shadow-[var(--shadow-1)] transition-colors hover:bg-surface-2"
             >
               
               <span
@@ -331,7 +331,7 @@ function TrainingRoomStrip() {
       </h3>
       <Link
         href={ROUTES.catalog}
-        className="group flex min-h-24 items-center gap-4 rounded-lg border border-border bg-surface px-4 shadow-[var(--shadow-1)] transition-colors hover:border-accent-edge hover:bg-surface-2"
+        className="group flex min-h-24 items-center gap-4 rounded-lg bg-surface px-4 shadow-[var(--shadow-1)] transition-colors hover:bg-surface-2"
       >
         <span
           aria-hidden="true"
@@ -401,7 +401,7 @@ function CategoryRadarCard() {
 
 function OnboardingPin() {
   return (
-    <Card className="border-dashed border-border-strong">
+    <Card>
       <CardHeader>
         <CardTitle>{STR.home.onboardingPinTitle}</CardTitle>
         <CardDescription>{STR.home.onboardingPinText}</CardDescription>

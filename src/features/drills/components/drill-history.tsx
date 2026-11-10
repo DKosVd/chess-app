@@ -44,7 +44,7 @@ const HistoryRow = memo(function HistoryRow({ entry }: { entry: DrillStormEntry 
     score === 1 ? STR.drills.correct : score > 0 ? STR.drills.partial : STR.drills.wrong;
 
   return (
-    <li className="flex items-start gap-3 rounded-md border border-border bg-surface p-3">
+    <li className="flex items-start gap-3 rounded-md bg-surface p-3 shadow-[var(--shadow-1)]">
       <HistoryPreview fen={entry.item.fen} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">

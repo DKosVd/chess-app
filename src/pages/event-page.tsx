@@ -42,7 +42,7 @@ function BackToEvents() {
 function EventHero({ event }: { event: EventDetail }) {
   const background = event.backgroundUrl ?? event.assets?.backgroundUrl;
   return (
-    <div className="relative flex min-h-40 flex-col justify-end overflow-hidden rounded-lg border border-border bg-surface-3 p-5">
+    <div className="relative flex min-h-40 flex-col justify-end overflow-hidden rounded-lg bg-surface-3 p-5">
       {background ? (
         <img src={background} alt="" className="absolute inset-0 h-full w-full object-cover" />
       ) : null}

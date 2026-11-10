@@ -114,7 +114,7 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
 
   return (
     <li className="min-w-0">
-      <Card className="relative overflow-hidden border-border transition-colors hover:border-border-strong hover:bg-surface-2">
+      <Card className="relative overflow-hidden transition-colors hover:bg-surface-2">
         {target ? (
           
           <Link

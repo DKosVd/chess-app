@@ -135,7 +135,7 @@ function MoveRow({ record }: { record: GuessMoveRecord }) {
 
 function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border bg-surface-2 p-4">
+    <div className="flex flex-col gap-2 rounded-lg bg-surface-2 p-4 shadow-[var(--shadow-1)]">
       <p className="text-sm font-medium text-ink">{STR.drills.guessRatingTitle}</p>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="figure text-[28px] leading-tight font-semibold text-ink">

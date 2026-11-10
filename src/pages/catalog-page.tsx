@@ -101,7 +101,7 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
           'flex h-full w-full flex-col overflow-hidden sm:flex-row',
           
           
-          'transition-colors group-hover:border-border-strong group-focus-visible:border-accent-edge group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
+          'transition-colors group-hover:bg-surface-2 group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
         )}
       >
         
@@ -277,7 +277,7 @@ function IdeaDayCard({
 
   if (notFound) {
     return (
-      <Card className="max-w-2xl border-dashed border-border-strong">
+      <Card className="max-w-2xl">
         <CardHeader>
           <CardTitle as="h3">{STR.catalog.ideaDay.emptyTitle}</CardTitle>
           <CardDescription>{STR.catalog.ideaDay.emptyText}</CardDescription>

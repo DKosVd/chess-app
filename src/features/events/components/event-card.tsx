@@ -38,7 +38,7 @@ export function EventCard({ event, compact = false }: { event: EventSummary; com
       <Card
         className={cn(
           'flex h-full flex-col overflow-hidden transition-colors',
-          'group-hover:border-border-strong group-focus-visible:border-accent-edge group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
+          'group-hover:bg-surface-2 group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
           compact && 'sm:flex-row',
         )}
       >

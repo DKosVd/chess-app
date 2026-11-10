@@ -36,6 +36,7 @@
 
   
   --gold: #d4af7f;
+  --on-gold: #2a1c0c; 
   --gold-text: #e6c89f;
   --gold-soft: rgba(212, 175, 127, 0.12);
   --gold-edge: rgba(212, 175, 127, 0.38);
@@ -181,6 +182,7 @@
   --accent-ink-2: #e0e7ff;
 
   --gold: #b8915a;
+  --on-gold: #2a1c0c;
   --gold-text: #7a5a2b;
   --gold-soft: rgba(184, 145, 90, 0.08);
   --gold-edge: rgba(184, 145, 90, 0.32);

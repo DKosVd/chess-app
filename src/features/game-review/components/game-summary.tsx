@@ -47,7 +47,7 @@ export function GameSummary({
   return (
     <section
       aria-labelledby={TITLE_ID}
-      className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface"
+      className="flex flex-col overflow-hidden rounded-lg bg-surface shadow-[var(--shadow-1)]"
     >
       
       <div className="flex items-center justify-between gap-3 bg-surface-2 px-4 py-2.5">

@@ -83,7 +83,7 @@ function TaskCard({
         'flex h-full flex-col overflow-hidden',
         
         
-        !closed && 'transition-colors group-hover:border-border-strong group-hover:bg-surface-2',
+        !closed && 'transition-colors group-hover:bg-surface-2',
       )}
     >
       <div className="relative">

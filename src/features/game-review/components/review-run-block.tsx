@@ -6,7 +6,7 @@ import { positionsToMoves } from '@/features/game-review/utils/position-count';
 
 
 
-const BLOCK = 'flex flex-col gap-3 rounded-lg border border-border bg-surface p-4';
+const BLOCK = 'flex flex-col gap-3 rounded-lg bg-surface p-4 shadow-[var(--shadow-1)]';
 
 
 function ProgressBar({ done, total }: { done: number; total: number }) {

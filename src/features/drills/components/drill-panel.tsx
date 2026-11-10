@@ -14,7 +14,7 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
   const Icon = DRILL_KIND_ICONS[kind];
 
   return (
-    <Card className="h-full overflow-hidden transition-colors hover:border-border-strong hover:bg-surface-2">
+    <Card className="h-full overflow-hidden transition-colors hover:bg-surface-2">
       <Link
         href={drillSetupHref(kind)}
         onClick={resetDrillSettings}

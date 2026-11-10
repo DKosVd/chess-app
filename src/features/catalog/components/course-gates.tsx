@@ -11,7 +11,7 @@ import { courseHref } from '@/features/catalog/constants';
 
 export function CourseNotFound() {
   return (
-    <Card className="max-w-xl border-dashed border-border-strong">
+    <Card className="max-w-xl">
       <CardHeader>
         
         <CardTitle as="h1">{STR.course.notFoundTitle}</CardTitle>
@@ -32,7 +32,7 @@ export function CourseNotFound() {
 
 export function CourseChapterNotFound({ courseId }: { courseId: string }) {
   return (
-    <Card className="max-w-xl border-dashed border-border-strong">
+    <Card className="max-w-xl">
       <CardHeader>
         <CardTitle as="h1">{STR.course.chapterNotFoundTitle}</CardTitle>
         <CardDescription>{STR.course.chapterNotFoundText}</CardDescription>
@@ -52,7 +52,7 @@ export function CourseChapterNotFound({ courseId }: { courseId: string }) {
 
 export function CoursePremiumGate() {
   return (
-    <Card className="max-w-xl border-dashed border-border-strong">
+    <Card className="max-w-xl">
       <CardHeader>
         <CardTitle as="h1">{STR.course.premiumGateTitle}</CardTitle>
         <CardDescription>{STR.course.premiumGateText}</CardDescription>

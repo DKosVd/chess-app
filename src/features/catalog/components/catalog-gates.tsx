@@ -11,7 +11,7 @@ import { catalogTabHref, type CatalogTabId } from '@/features/catalog/constants'
 
 export function CatalogNotFound({ tab }: { tab: CatalogTabId }) {
   return (
-    <Card className="max-w-xl border-dashed border-border-strong">
+    <Card className="max-w-xl">
       <CardHeader>
         
         <CardTitle as="h1">{STR.catalog.notFoundTitle}</CardTitle>
@@ -32,7 +32,7 @@ export function CatalogNotFound({ tab }: { tab: CatalogTabId }) {
 
 export function CatalogLimitGate() {
   return (
-    <Card className="max-w-xl border-dashed border-border-strong">
+    <Card className="max-w-xl">
       <CardHeader>
         <CardTitle as="h1">{STR.catalog.gateTitle}</CardTitle>
         <CardDescription>{STR.catalog.gateText}</CardDescription>

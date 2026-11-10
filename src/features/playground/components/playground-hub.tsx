@@ -39,7 +39,7 @@ function BossCard({ entry }: { entry: BossEntry }) {
           STR.playground.playCta,
         ].join(', ')}
         aria-describedby={taunt ? tauntId : undefined}
-        className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-surface-2 px-4 py-3 transition-colors hover:border-border-strong hover:bg-surface-3"
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-surface-2 px-4 py-3 shadow-[var(--shadow-1)] transition-colors hover:bg-surface-3"
       >
         <BossPortrait boss={boss} />
         <div className="flex min-w-0 flex-1 flex-col gap-1 sm:min-w-48">

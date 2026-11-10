@@ -48,6 +48,10 @@ const buttonVariants = cva(
         success: 'bg-good text-on-good hover:opacity-90',
         
         
+        premium:
+          'bg-[var(--gold)] text-[color:var(--on-gold)] shadow-[var(--shadow-1)] hover:opacity-90',
+        
+        
         
         
         

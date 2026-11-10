@@ -209,7 +209,7 @@ function CourseSettingsAside({ courseId, allowed }: { courseId: string; allowed:
       
       data-course-aside=""
       
-      className="relative hidden flex-col gap-3 rounded-md border border-border bg-surface px-3 py-2.5 lg:flex"
+      className="relative hidden flex-col gap-3 rounded-md bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] lg:flex"
     >
       
       <div className="absolute top-1 right-1">

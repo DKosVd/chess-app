@@ -20,7 +20,7 @@ function PaidPlaceholderArea({
   return (
     <div
       className={cn(
-        'flex flex-col items-start gap-4 rounded-xl border border-border bg-surface p-5 sm:items-center sm:text-center',
+        'flex flex-col items-start gap-4 rounded-xl bg-surface p-5 shadow-[var(--shadow-1)] sm:items-center sm:text-center',
         className,
       )}
     >

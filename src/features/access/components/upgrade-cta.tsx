@@ -18,7 +18,10 @@ export function UpgradeCta() {
       <Link
         href={ROUTES.billing}
         
-        className={cn(buttonVariants({ size: 'sm' }), 'w-full justify-center gap-1.5')}
+        className={cn(
+          buttonVariants({ variant: 'premium', size: 'sm' }),
+          'w-full justify-center gap-1.5',
+        )}
       >
         <Sparkle aria-hidden="true" className="size-4 shrink-0" />
         <span className="min-w-0 truncate">{STR.access.upgradeCta}</span>

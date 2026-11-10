@@ -80,7 +80,7 @@ function CourseReviewRow({ courseId, item }: { courseId: string; item: CourseRev
         
         
         aria-label={`${STR.courseReview.repeat}: ${title}`}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5 transition-colors hover:border-border-strong"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] transition-colors hover:bg-surface-2"
       >
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm font-medium text-ink">{title}</span>

@@ -10,7 +10,7 @@ export function ProfileError({ title, onRetry }: { title: string; onRetry: () =>
         <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>
       </div>
 
-      <Card className="max-w-xl border-dashed border-border-strong">
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle>{STR.access.errorTitle}</CardTitle>
           <CardDescription>{STR.access.errorText}</CardDescription>

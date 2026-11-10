@@ -155,7 +155,7 @@ function DeleteAccountCard({
   onConfirm: () => void;
 }) {
   return (
-    <Card className="border-dashed border-border-strong">
+    <Card>
       <CardHeader>
         <CardTitle as="h2">{STR.profile.deleteTitle}</CardTitle>
         <CardDescription>{STR.profile.deleteHint}</CardDescription>
