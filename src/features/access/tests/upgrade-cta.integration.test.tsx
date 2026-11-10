@@ -6,7 +6,7 @@ import { STR } from '@/ui/strings';
 
 
 describe('Доступ по тирам: путь к подписке', () => {
-  it('LITE видит CTA в меню и крупную кнопку над статистикой', async () => {
+  it('LITE видит CTA в меню — и ничего продающего на главной', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
@@ -19,17 +19,10 @@ describe('Доступ по тирам: путь к подписке', () => {
     expect(action).toHaveClass('[background-image:var(--premium-gradient)]');
 
     
-    const main = screen.getByRole('main');
-    const homeAction = within(main).getByRole('link', { name: STR.access.upgradeCta });
-    const stats = within(main).getByRole('heading', { name: STR.home.radarTitle });
-    expect(homeAction).toHaveAttribute('href', ROUTES.billing);
-    expect(homeAction).toHaveClass('h-control-lg', '[background-image:var(--premium-gradient)]');
     expect(
-      homeAction.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-
-    
-    expect(screen.getAllByRole('link', { name: STR.access.upgradeCta })).toHaveLength(2);
+      within(screen.getByRole('main')).queryByRole('link', { name: STR.access.upgradeCta }),
+    ).toBeNull();
+    expect(screen.getAllByRole('link', { name: STR.access.upgradeCta })).toHaveLength(1);
   });
 
   it('PRO CTA не видит: улучшать нечего', async () => {
