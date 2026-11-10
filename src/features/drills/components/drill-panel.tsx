@@ -40,7 +40,8 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
           
           {stats && stats.attempted > 0 ? (
             <Badge size="md" className="figure">
-              {stats.percentCorrect}%
+              {stats.percentCorrect}%{' '}
+              <span className="font-normal">{STR.drills.percentCorrectLabel}</span>
             </Badge>
           ) : (
             <span className="text-[12px] text-ink-3">{STR.drills.noAttempts}</span>

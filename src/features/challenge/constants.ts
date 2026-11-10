@@ -10,7 +10,7 @@ export const CHALLENGE_TIME_LIMIT_FALLBACK_SECONDS = 180;
 export const CHALLENGE_MAX_ERRORS = 3;
 
 
-export type ChallengeFinishReason = 'errors' | 'time' | 'end';
+export type ChallengeFinishReason = 'errors' | 'time' | 'end' | 'manual';
 
 
 export interface ChallengePuzzleResult {
@@ -40,6 +40,7 @@ export type ChallengePuzzleDetail = Pick<
 export function finishReasonText(reason: ChallengeFinishReason): string {
   if (reason === 'errors') return STR.challenge.reasonErrors;
   if (reason === 'time') return STR.challenge.reasonTime;
+  if (reason === 'manual') return STR.challenge.reasonManual;
   return STR.challenge.reasonEnd;
 }
 

@@ -231,6 +231,31 @@ describe('Каталог: карточка курса — ссылка цели�
     expect(screen.queryByRole('button', { name: STR.catalog.card.open })).toBeNull();
   });
 
+  it('ряд карточек не сжимает обложку: две колонки только при 36rem', async () => {
+    
+    const course = publishedCourses[0];
+    if (!course) throw new Error('В сидах каталога нет курсов');
+
+    
+    await renderApp('/catalog');
+    const link = await screen.findByRole('link', {
+      name: `${STR.catalog.card.open}: ${course.title}`,
+    });
+
+    
+    
+    const list = link.closest('ul');
+    expect(list?.className).toContain('minmax(min(36rem,100%),1fr)');
+    const cover = link.querySelector<HTMLElement>('[data-cover]');
+    expect(cover?.className).toContain('aspect-[4/3]');
+    expect(cover?.querySelector('img')?.className).toContain('object-contain');
+
+    
+    const card = link.firstElementChild as HTMLElement;
+    expect(card.className).toContain('hover:bg-surface-3');
+    expect(card.className).toContain('hover:shadow-[var(--shadow-2)]');
+  });
+
   it('на узком экране карточка — колонкой: обложка сверху во всю ширину', async () => {
     
     const course = publishedCourses[0];

@@ -204,6 +204,11 @@ export function useChallenge(userId: string | undefined) {
   }, []);
 
   
+  const finish = useCallback(() => {
+    finishRef.current?.('manual');
+  }, []);
+
+  
   const reload = useCallback(() => {
     void setQuery.refetch();
   }, [setQuery]);
@@ -233,6 +238,7 @@ export function useChallenge(userId: string | undefined) {
     reason,
     start,
     abort,
+    finish,
     expire,
     reload,
     onPuzzleDone,

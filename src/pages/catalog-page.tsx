@@ -17,6 +17,8 @@ import { CatalogLoadError } from '@/features/catalog/components/catalog-gates';
 import {
   CARD_COVER_BOX,
   CARD_GRID,
+  CARD_HOVER,
+  COURSE_CARD_GRID,
   courseColorLabel,
   courseHref,
   courseIsLearned,
@@ -101,7 +103,9 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
           'flex h-full w-full flex-col overflow-hidden sm:flex-row',
           
           
-          'transition-colors group-hover:bg-surface-2 group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
+          
+          CARD_HOVER,
+          'group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
         )}
       >
         
@@ -222,7 +226,7 @@ function CoursesSection() {
         </div>
       ) : (
         
-        <ul aria-busy={isFetching} className={CARD_GRID}>
+        <ul aria-busy={isFetching} className={COURSE_CARD_GRID}>
           {courses.map((course) => (
             <li key={course.id} className="min-w-0">
               <CourseCardItem course={course} />

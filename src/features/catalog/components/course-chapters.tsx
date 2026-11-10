@@ -7,6 +7,7 @@ import { SectionHead } from '@/components/ui/section-head';
 import type { CourseChapter } from '@/api/catalog';
 import {
   CARD_GRID,
+  CARD_HOVER,
   CHAPTER_PROGRESS_BOX,
   chapterLearnedPercent,
   chapterProgressLabel,
@@ -42,7 +43,7 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
         className="block h-full rounded-md"
       >
         
-        <Card className="flex h-full flex-col overflow-hidden rounded-md transition-colors hover:bg-surface-2">
+        <Card className={`flex h-full flex-col overflow-hidden rounded-md ${CARD_HOVER}`}>
           
           <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5">
             

@@ -149,17 +149,19 @@ const DESCRIPTION_ID = 'course-description';
 
 function CourseHero({ course }: { course: CoursePage }) {
   return (
-    <div className="flex max-w-4xl flex-col gap-3">
-      
-      <CoverImage owner={course} priority className="max-w-sm" />
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
-          {course.title}
-        </h1>
-        <CourseDescription text={course.description} />
+    
+    <div className="grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_18rem] md:items-start lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+            {course.title}
+          </h1>
+          <CourseDescription text={course.description} />
+        </div>
+        <CourseMeta course={course} />
+        <CourseProgressBar trained={course.progress.learned} total={course.progress.total} />
       </div>
-      <CourseMeta course={course} />
-      <CourseProgressBar trained={course.progress.learned} total={course.progress.total} />
+      <CoverImage owner={course} priority className="w-full max-w-sm md:max-w-none" />
     </div>
   );
 }

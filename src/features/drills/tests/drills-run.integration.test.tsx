@@ -428,7 +428,7 @@ describe('Дриллы: хаб', () => {
 
     
     
-    expect(intuition).toHaveTextContent('50%');
+    expect(intuition).toHaveTextContent(`50% ${STR.drills.percentCorrectLabel}`);
     expect(quiet).toHaveTextContent(STR.drills.noAttempts);
   });
 

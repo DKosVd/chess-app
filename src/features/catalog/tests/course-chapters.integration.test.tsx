@@ -27,6 +27,10 @@ const courseWithoutVideo = COURSE_PAGES.find((page) => !page.video);
 if (!courseWithoutVideo) throw new Error('В сидах все курсы с видео');
 
 
+const courseWithCover = COURSE_PAGES.find((page) => page.coverUrl?.startsWith('/demo/'));
+if (!courseWithCover) throw new Error('В сидах нет курсов с обложкой');
+
+
 const chapterLink = (title: string) =>
   screen.getByRole('link', { name: `${STR.course.openChapter}: ${title}` });
 
@@ -37,6 +41,23 @@ function menu(): ReturnType<typeof within> {
   return within(node as HTMLElement);
 }
 describe('Страница курса: главы карточками', () => {
+  it('шапка курса: информация слева, обложка справа', async () => {
+    
+    await renderApp(courseHref(courseWithCover.id));
+    const heading = await screen.findByRole('heading', {
+      level: 1,
+      name: courseWithCover.title,
+    });
+
+    
+    const hero = heading.closest('div.grid') as HTMLElement;
+    expect(hero.className).toContain('md:grid-cols-[minmax(0,1fr)_18rem]');
+    expect(hero.firstElementChild?.contains(heading)).toBe(true);
+    const cover = hero.querySelector('[data-cover]');
+    expect(cover).not.toBeNull();
+    expect(hero.lastElementChild).toBe(cover);
+  });
+
   it('мета курса — шестью строками, цвет — фигурой короля', async () => {
     
     await renderApp(courseHref(multiChapterCourse.id));

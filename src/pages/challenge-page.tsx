@@ -1,5 +1,6 @@
 import { ArrowRight, Trophy, X } from '@phosphor-icons/react';
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -50,6 +51,7 @@ import { formatTime } from '@/lib/format-time';
 import { longDate } from '@/lib/format-date';
 import { pluralForm } from '@/lib/plural';
 import { LoadingArea } from '@/components/ui/loader';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { STATUS_STRIP_CLASS } from '@/ui/tone';
 
@@ -383,6 +385,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   startedAt,
   onExpire,
   onDone,
+  onFinish,
   exit,
 }: {
   puzzle: LichessPuzzleCard;
@@ -402,6 +405,8 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
   startedAt: number | null;
   onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
+  
+  onFinish: () => void;
   
   exit: TaskExit;
 }) {
@@ -430,6 +435,7 @@ const ChallengePuzzle = memo(function ChallengePuzzle({
       startedAt={startedAt}
       onExpire={onExpire}
       onDone={onDone}
+      onFinish={onFinish}
       exit={exit}
     />
   );
@@ -449,6 +455,7 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   startedAt,
   onExpire,
   onDone,
+  onFinish,
   exit,
 }: {
   line: SolutionLine;
@@ -468,6 +475,8 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
   startedAt: number | null;
   onExpire: () => void;
   onDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
+  
+  onFinish: () => void;
   
   exit: TaskExit;
 }) {
@@ -592,7 +601,9 @@ const ChallengePuzzleBoard = memo(function ChallengePuzzleBoard({
               {STR.challenge.sending}
             </p>
           )}
-          {!submitting ? <TaskActions onSkip={phase === 'solving' ? skip : undefined} /> : null}
+          {!submitting ? (
+            <TaskActions onSkip={phase === 'solving' ? skip : undefined} onFinish={onFinish} />
+          ) : null}
           
         </>
       }
@@ -661,6 +672,7 @@ function RunningPanel({
   startedAt,
   onExpire,
   onPuzzleDone,
+  onFinish,
   exit,
 }: {
   puzzles: LichessPuzzleCard[];
@@ -680,6 +692,8 @@ function RunningPanel({
   startedAt: number | null;
   onExpire: () => void;
   onPuzzleDone: (result: PuzzleResult, detail: ChallengePuzzleDetail) => void;
+  
+  onFinish: () => void;
   
   exit: TaskExit;
 }) {
@@ -705,6 +719,7 @@ function RunningPanel({
         startedAt={startedAt}
         onExpire={onExpire}
         onDone={onPuzzleDone}
+        onFinish={onFinish}
         exit={exit}
       />
     </div>
@@ -837,6 +852,7 @@ function FinishedPanel({
 function ChallengeFlow() {
   const { user } = useAuth();
   const userId = user?.id;
+  const [, navigate] = useLocation();
 
   
   const challenge = useChallenge(userId);
@@ -857,9 +873,12 @@ function ChallengeFlow() {
   const challengeExit = useMemo<TaskExit>(
     () => ({
       label: STR.challenge.exitLabel,
-      onExit: challenge.abort,
+      onExit: () => {
+        challenge.abort();
+        navigate(ROUTES.home);
+      },
     }),
-    [challenge.abort],
+    [challenge.abort, navigate],
   );
 
   
@@ -955,6 +974,7 @@ function ChallengeFlow() {
         startedAt={challenge.startedAt}
         onExpire={challenge.expire}
         onPuzzleDone={challenge.onPuzzleDone}
+        onFinish={challenge.finish}
         exit={challengeExit}
       />
     );

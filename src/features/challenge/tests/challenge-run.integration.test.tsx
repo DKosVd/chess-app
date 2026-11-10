@@ -346,7 +346,7 @@ describe('Челлендж: прохождение', () => {
     vi.useRealTimers();
   });
 
-  it('выход из прогона: подтверждение, возврат к интро и ноль сдач', async () => {
+  it('выход из прогона ведёт на главную и не отправляет сдачу', async () => {
     
     const submits: unknown[] = [];
     server.use(
@@ -368,11 +368,22 @@ describe('Челлендж: прохождение', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.challenge.exitLabel }));
 
     
-    expect(await screen.findByRole('button', { name: STR.challenge.start })).toBeInTheDocument();
-    expect(screen.getByText(challengeRules())).toBeInTheDocument();
-    
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByText(new RegExp(STR.home.title, 'i'))).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.challenge.start })).toBeNull();
     expect(submits).toHaveLength(0);
+  });
+
+  it('кнопка «Завершить» сдаёт текущий счёт и показывает итог', async () => {
+    
+    await renderApp(ROUTES.challenge);
+    await startRun();
+
+    
+    fireEvent.click(screen.getByRole('button', { name: TASK_ACTIONS.finish }));
+
+    
+    expect(await screen.findByText(STR.challenge.finishTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.challenge.reasonManual)).toBeInTheDocument();
   });
 
   it('вход в челлендж: доска и панель стоят, информация о режиме — в слое', async () => {
