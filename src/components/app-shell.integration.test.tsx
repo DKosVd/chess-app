@@ -213,7 +213,7 @@ describe('Каркас: подвал меню', () => {
 
     
     expect(upgrade).toHaveAttribute('href', ROUTES.billing);
-    expect(upgrade).toHaveClass('bg-[var(--gold)]');
+    expect(upgrade).toHaveClass('[background-image:var(--premium-gradient)]');
     expect(
       upgrade.compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();

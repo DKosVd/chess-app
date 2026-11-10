@@ -6,7 +6,7 @@ import { STR } from '@/ui/strings';
 
 
 describe('Доступ по тирам: путь к подписке', () => {
-  it('LITE видит акцентную кнопку CTA в меню — и ничего продающего на главной', async () => {
+  it('LITE видит градиентную кнопку CTA в меню — и ничего продающего на главной', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
@@ -16,7 +16,7 @@ describe('Доступ по тирам: путь к подписке', () => {
     const action = within(bar).getByRole('link', { name: STR.access.upgradeCta });
     expect(action).toHaveAttribute('href', ROUTES.billing);
     
-    expect(action).toHaveClass('bg-[var(--gold)]');
+    expect(action).toHaveClass('[background-image:var(--premium-gradient)]');
 
     
     expect(

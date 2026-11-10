@@ -335,10 +335,11 @@
   border-radius: inherit;
   background: conic-gradient(
     from var(--upgrade-angle),
-    transparent 0deg 30deg,
-    var(--accent) 70deg,
-    var(--accent-ink) 115deg,
-    transparent 160deg 360deg
+    transparent 0deg 24deg,
+    #a78bfa 58deg,
+    #ffffff 96deg,
+    #f0abfc 132deg,
+    transparent 168deg 360deg
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -348,7 +349,7 @@
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
-  filter: drop-shadow(0 0 5px var(--accent));
+  filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.9));
   pointer-events: none;
   animation: upgrade-border-spin 3.4s linear infinite;
 }
