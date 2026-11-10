@@ -1,6 +1,7 @@
 import { CaretRight, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import type { MouseEvent } from 'react';
 import { Link } from 'wouter';
+import { CARD_HOVER } from '@/components/ui/card';
 import { STR } from '@/ui/strings';
 
 
@@ -39,7 +40,7 @@ export function PuzzleLeadRow({
         ]
           .filter(Boolean)
           .join(', ')}
-        className="group flex min-h-20 items-center gap-4 rounded-xl border border-border bg-surface px-4 py-3.5 transition-colors hover:border-border-strong hover:bg-surface-2"
+        className={`group flex min-h-20 items-center gap-4 rounded-xl border border-border bg-surface px-4 py-3.5 ${CARD_HOVER}`}
       >
         <span
           aria-hidden="true"

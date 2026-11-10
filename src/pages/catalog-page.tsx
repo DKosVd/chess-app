@@ -4,7 +4,14 @@ import { Link } from 'wouter';
 import { Segmented } from '@/components/ui/segmented';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CARD_HOVER,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
@@ -17,7 +24,6 @@ import { CatalogLoadError } from '@/features/catalog/components/catalog-gates';
 import {
   CARD_COVER_BOX,
   CARD_GRID,
-  CARD_HOVER,
   COURSE_CARD_GRID,
   courseColorLabel,
   courseHref,

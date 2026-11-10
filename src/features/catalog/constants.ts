@@ -140,10 +140,6 @@ export const COURSE_CARD_GRID =
   'grid grid-cols-[repeat(auto-fit,minmax(min(36rem,100%),1fr))] gap-4';
 
 
-export const CARD_HOVER =
-  'transition-[background-color,box-shadow] hover:bg-surface-3 hover:shadow-[var(--shadow-2)]';
-
-
 export const COURSE_DESCRIPTION_BOX = 'line-clamp-2';
 
 

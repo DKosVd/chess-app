@@ -3,7 +3,7 @@ import { Link } from 'wouter';
 import type { EventSummary } from '@/api/events';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Card, CARD_HOVER } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import {
   dailyLabel,
@@ -37,8 +37,9 @@ export function EventCard({ event, compact = false }: { event: EventSummary; com
     >
       <Card
         className={cn(
-          'flex h-full flex-col overflow-hidden transition-colors',
-          'group-hover:bg-surface-2 group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
+          'flex h-full flex-col overflow-hidden',
+          CARD_HOVER,
+          'group-focus-visible:ring-2 group-focus-visible:ring-accent-edge',
           compact && 'sm:flex-row',
         )}
       >

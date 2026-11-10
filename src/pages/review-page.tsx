@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'wouter';
 import { memo } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardTitle } from '@/components/ui/card';
+import { Card, CARD_HOVER, CardDescription, CardTitle } from '@/components/ui/card';
 import { LoadingArea, Loader } from '@/components/ui/loader';
 import { Pager } from '@/components/ui/pager';
 import { Select } from '@/components/ui/select';
@@ -114,7 +114,7 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
 
   return (
     <li className="min-w-0">
-      <Card className="relative overflow-hidden transition-colors hover:bg-surface-2">
+      <Card className={`relative overflow-hidden ${CARD_HOVER}`}>
         {target ? (
           
           <Link

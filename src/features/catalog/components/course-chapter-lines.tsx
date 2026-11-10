@@ -1,6 +1,7 @@
 import { CaretRight } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { Badge } from '@/components/ui/badge';
+import { CARD_HOVER } from '@/components/ui/card';
 import type { CourseVariation, VariationProgress } from '@/api/catalog';
 import { courseLineHref } from '@/features/catalog/constants';
 import { lineKindOf } from '@/features/catalog/utils/line-kind';
@@ -31,7 +32,7 @@ function CourseChapterLine({
       
       <Link
         href={courseLineHref(courseId, chapterId, variation.id)}
-        className="flex items-center justify-between gap-3 rounded-md bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] transition-colors hover:bg-surface-2"
+        className={`flex items-center justify-between gap-3 rounded-md bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
       >
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm font-medium text-ink">{title}</span>

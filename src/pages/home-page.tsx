@@ -3,7 +3,14 @@ import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
 import { buttonVariants } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CARD_HOVER,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
@@ -301,7 +308,7 @@ function TrainingRoomStrip() {
               key={link.id}
               href={link.href}
               
-              className="group flex min-h-20 items-center gap-3 rounded-lg bg-surface px-4 py-3.5 shadow-[var(--shadow-1)] transition-colors hover:bg-surface-2"
+              className={`group flex min-h-20 items-center gap-3 rounded-lg bg-surface px-4 py-3.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
             >
               
               <span
@@ -332,7 +339,7 @@ function TrainingRoomStrip() {
       </h3>
       <Link
         href={ROUTES.catalog}
-        className="group flex min-h-24 items-center gap-4 rounded-lg bg-surface px-4 shadow-[var(--shadow-1)] transition-colors hover:bg-surface-2"
+        className={`group flex min-h-24 items-center gap-4 rounded-lg bg-surface px-4 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
       >
         <span
           aria-hidden="true"

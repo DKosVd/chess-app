@@ -1,13 +1,12 @@
 import { CaretRight } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import type { ReactNode } from 'react';
-import { Card, CardDescription, CardTitle } from '@/components/ui/card';
+import { Card, CARD_HOVER, CardDescription, CardTitle } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
 import { SectionHead } from '@/components/ui/section-head';
 import type { CourseChapter } from '@/api/catalog';
 import {
   CARD_GRID,
-  CARD_HOVER,
   CHAPTER_PROGRESS_BOX,
   chapterLearnedPercent,
   chapterProgressLabel,

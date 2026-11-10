@@ -2,6 +2,7 @@ import { Link, useRoute } from 'wouter';
 import type { CoursePage, CourseReviewItem } from '@/api/catalog';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
+import { CARD_HOVER } from '@/components/ui/card';
 import { LoadingArea } from '@/components/ui/loader';
 import {
   CourseLoadError,
@@ -80,7 +81,7 @@ function CourseReviewRow({ courseId, item }: { courseId: string; item: CourseRev
         
         
         aria-label={`${STR.courseReview.repeat}: ${title}`}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] transition-colors hover:bg-surface-2"
+        className={`flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
       >
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm font-medium text-ink">{title}</span>

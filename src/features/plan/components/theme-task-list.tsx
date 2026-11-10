@@ -1,7 +1,7 @@
 import { CaretRight } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardTitle } from '@/components/ui/card';
+import { Card, CARD_HOVER, CardDescription, CardTitle } from '@/components/ui/card';
 import { AnalyzeButton } from '@/features/analysis/components/open-in-analysis';
 import { boardPreviewUrl } from '@/lib/board-preview';
 import { cn } from '@/lib/cn';
@@ -83,7 +83,7 @@ function TaskCard({
         'flex h-full flex-col overflow-hidden',
         
         
-        !closed && 'transition-colors group-hover:bg-surface-2',
+        !closed && CARD_HOVER,
       )}
     >
       <div className="relative">
