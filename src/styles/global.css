@@ -305,3 +305,56 @@
     font-size: 1rem;
   }
 }
+
+
+@property --upgrade-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes upgrade-border-spin {
+  to {
+    --upgrade-angle: 360deg;
+  }
+}
+
+.upgrade-cta-glow {
+  position: relative;
+  display: flex;
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.upgrade-cta-glow::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--upgrade-angle),
+    transparent 0deg 35deg,
+    var(--accent-ink) 75deg,
+    var(--gold) 115deg,
+    transparent 155deg 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 4px var(--gold));
+  pointer-events: none;
+  animation: upgrade-border-spin 3.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upgrade-cta-glow::before {
+    animation: none;
+  }
+}
