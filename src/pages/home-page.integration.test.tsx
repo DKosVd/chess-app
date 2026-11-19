@@ -434,7 +434,7 @@ describe('Главная: игры тренинг-рума', () => {
 });
 
 describe('Главная: кнопка статистики и место фигуры', () => {
-  it('кнопка ведёт в статистику, а карточки прогресса на главной больше нет', async () => {
+  it('кнопка ведёт в статистику, а неделя со стриком живёт на главной', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
 
@@ -446,10 +446,12 @@ describe('Главная: кнопка статистики и место фиг
       ROUTES.stats,
     );
     
+    
+    expect(await screen.findByText(STR.home.streakWeekTitle)).toBeInTheDocument();
     expect(screen.queryByText(STR.stats.weekLabels.days)).toBeNull();
   });
 
-  it('правый столбец — фигура, а выход в статистику стоит внизу её карточки', async () => {
+  it('правый столбец — неделя над фигурой, а выход в статистику внизу её карточки', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     const radar = await radarCard();
@@ -460,14 +462,18 @@ describe('Главная: кнопка статистики и место фиг
     const before = (first: Element, second: Element): boolean =>
       (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
     const card = radar.closest('div.rounded-lg') as HTMLElement;
+    const weekTitle = screen.getByText(STR.home.streakWeekTitle);
+    const weekCard = weekTitle.closest('div.rounded-lg') as HTMLElement;
     const column = card.parentElement!;
     const pageGrid = column.parentElement;
     const cta = screen.getByRole('link', { name: STR.home.statsCta });
     expect(pageGrid?.className).toContain('lg:grid-cols-[minmax(0,1fr)_22rem]');
     expect(pageGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_26rem]');
-    expect(column.children).toHaveLength(1);
-    expect(column.children[0]).toBe(card);
+    expect(column.children).toHaveLength(2);
+    expect(column.children[0]).toBe(weekCard);
+    expect(column.children[1]).toBe(card);
     
+    expect(before(weekTitle, radar)).toBe(true);
     expect(before(radar, cta)).toBe(true);
     
     expect(cta.className).toContain('bg-accent-soft');
@@ -482,6 +488,18 @@ describe('Главная: кнопка статистики и место фиг
     expect(before(idea, strip)).toBe(true);
     expect(before(strip, radar)).toBe(true);
     expect(radar.closest('[data-home-day]')).toBeNull();
+  });
+
+  it('показывает неделю из семи дней и отмечает текущий день', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const week = await screen.findByRole('list', { name: STR.home.streakWeekAria });
+    expect(within(week).getAllByRole('listitem')).toHaveLength(7);
+    expect(
+      within(week).getByRole('listitem', { name: new RegExp(STR.home.streakWeekToday) }),
+    ).toHaveAttribute('aria-current', 'date');
   });
 
   it('стрик — метка рядом с заголовком «твоя доска ждёт хода»', async () => {

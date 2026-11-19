@@ -13,19 +13,12 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import type {
-  AppNavId,
-  NavChild,
-  NavItem,
-  NavMetrics,
-  NavSection,
-} from '@/features/access/constants';
+import type { NavChild, NavItem, NavMetrics, NavSection } from '@/features/access/constants';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { UpgradeCta } from '@/features/access/components/upgrade-cta';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { accountLabel } from '@/features/profile/utils/account-label';
-import { navIconClass } from '@/features/shell/utils/nav-icon-tone';
 import {
   isGroupOpen,
   nextOpenGroup,
@@ -71,12 +64,12 @@ function SidebarSectionLabel({ section }: { section: NavSection }) {
 }
 
 
-function SidebarNavIcon({ icon: Icon, id }: { icon: PhosphorIcon; id: AppNavId }) {
+function SidebarNavIcon({ icon: Icon, active }: { icon: PhosphorIcon; active: boolean }) {
   return (
     <span
       className={cn(
         'grid size-7 shrink-0 place-items-center rounded-md transition-colors',
-        navIconClass(id),
+        active ? 'bg-accent-soft text-accent-text' : 'bg-surface-2 text-ink-2',
       )}
     >
       <Icon aria-hidden="true" className="size-4" />
@@ -121,7 +114,7 @@ function AppSidebarNavBody({
 
     const content = (
       <>
-        <SidebarNavIcon icon={Icon} id={item.id} />
+        <SidebarNavIcon icon={Icon} active={isActive} />
         {collapsed ? (
           metric ? (
             <span
@@ -252,6 +245,8 @@ function AppSidebarFooterBody() {
   return (
     <>
       
+      <SidebarSettingsLink collapsed={collapsed} />
+      
       {isAuthed ? <UpgradeCta /> : null}
       
       <SidebarSeparator />
@@ -259,8 +254,6 @@ function AppSidebarFooterBody() {
       {isAuthed ? (
         <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />
       ) : null}
-      
-      <SidebarSettingsLink collapsed={collapsed} />
       <div className={cn('flex gap-2', collapsed ? 'flex-col items-center' : 'items-center')}>
         <ThemeSwitch vertical={collapsed} />
         {isAuthed ? (
@@ -338,7 +331,7 @@ function SidebarSettingsLink({ collapsed }: { collapsed: boolean }) {
       className={cn(
         'flex min-h-11 items-center gap-2.5 rounded-md px-1.5 py-1.5 text-[13px] transition-colors',
         active
-          ? 'bg-surface-2 font-medium text-ink'
+          ? 'bg-accent-soft font-medium text-ink [&_svg]:text-accent-text'
           : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
         collapsed && 'justify-center',
       )}

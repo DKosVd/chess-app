@@ -38,6 +38,7 @@ import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
 import { RadarChart } from '@/features/stats/components/radar-chart';
 import { StreakChip } from '@/features/stats/components/streak-chip';
+import { StreakWeekCard } from '@/features/stats/components/streak-week-card';
 import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
 import { homeHeading } from '@/lib/home-heading';
@@ -438,7 +439,8 @@ export function HomePage() {
   
   
   
-  const date = longDate(plan.data?.date ? plan.data.date : todayIsoDate(), STR.date.months);
+  const today = plan.data?.date ? plan.data.date : todayIsoDate();
+  const date = longDate(today, STR.date.months);
   const budget = budgetLabel(plan.data?.timeBudget);
   return (
     <div className="flex flex-col gap-6">
@@ -465,6 +467,11 @@ export function HomePage() {
         </div>
         
         <div className="flex min-w-0 flex-col gap-6">
+          <StreakWeekCard
+            history={progress.data?.history ?? []}
+            streak={progress.data?.streak ?? 0}
+            today={today}
+          />
           <CategoryRadarCard />
         </div>
       </div>

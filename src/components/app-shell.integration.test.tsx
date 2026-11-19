@@ -212,6 +212,10 @@ describe('Каркас: подвал меню', () => {
     const logout = within(panel).getByRole('button', { name: STR.nav.logout });
 
     
+    
+    expect(
+      settings.compareDocumentPosition(upgrade) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(upgrade).toHaveAttribute('href', ROUTES.billing);
     expect(upgrade).toHaveClass('[background-image:var(--premium-gradient)]');
     expect(
@@ -219,7 +223,7 @@ describe('Каркас: подвал меню', () => {
     ).toBeTruthy();
 
     
-    for (const below of [account, settings, logout]) {
+    for (const below of [account, logout]) {
       expect(
         separator.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
@@ -272,18 +276,26 @@ describe('Каркас: надпись «Инструменты» в меню', 
 });
 
 
-describe('Каркас: цветные знаки пунктов', () => {
-  it('у пунктов разные роли палитры, а не один серый', async () => {
+describe('Каркас: тон знаков пунктов', () => {
+  it('держит один нейтральный тон и красит только активный пункт', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
-    
-    const analysis = within(menu()).getByRole('link', { name: new RegExp(STR.nav.analysis) });
-    expect(analysis.querySelector('[class*="bg-accent-soft"]')).not.toBeNull();
+    const iconOf = (label: string): HTMLElement => {
+      const link = within(menu()).getByRole('link', { name: new RegExp(label) });
+      const icon = link.querySelector<HTMLElement>('[class*="size-7"]');
+      if (!icon) throw new Error(`Знак пункта «${label}» не найден`);
+      return icon;
+    };
 
     
-    expect(menu().querySelector('[class*="bg-good-soft"]')).not.toBeNull();
-    expect(menu().querySelector('[class*="bg-gold-soft"]')).not.toBeNull();
+    for (const label of [STR.nav.analysis, STR.nav.events, STR.nav.stats]) {
+      expect(iconOf(label)).toHaveClass('bg-surface-2', 'text-ink-2');
+    }
+
+    
+    expect(iconOf(STR.nav.home)).toHaveClass('bg-accent-soft', 'text-accent-text');
+    expect(iconOf(STR.nav.home)).not.toHaveClass('bg-surface-2');
   });
 });
