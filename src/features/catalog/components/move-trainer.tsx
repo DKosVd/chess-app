@@ -1,8 +1,7 @@
-import { ArrowUpRight, Check, Eye, EyeSlash } from '@phosphor-icons/react';
+import { ArrowUpRight, Check } from '@phosphor-icons/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { CourseLineType, CourseVariation } from '@/api/catalog';
 import { Button } from '@/components/ui/button';
-import { Tooltip } from '@/components/ui/tooltip';
 import { moveVerdictBadge } from '@/features/board/components/move-verdict-badge';
 import { VERDICT_REGION_CLASS } from '@/ui/tone';
 import { cn } from '@/lib/cn';
@@ -57,46 +56,17 @@ function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
 const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
 
 
-function LineModeToggle({
-  visible,
-  reading,
-  done,
-  onToggle,
-}: {
-  
-  visible: boolean;
-  
-  reading: boolean;
-  
-  done: boolean;
-  onToggle: () => void;
-}) {
-  
-  
-  
-  const hint = visible
-    ? reading && !done
-      ? STR.trainer.backToTraining
-      : STR.trainer.hideMoves
-    : STR.trainer.showMoves;
+function LineModeToggle({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
   return (
-    <Tooltip label={hint}>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="size-7 text-ink-2"
-        aria-label={STR.trainer.showMoves}
-        aria-pressed={visible}
-        onClick={onToggle}
-      >
-        {visible ? (
-          <EyeSlash aria-hidden="true" className="size-4" />
-        ) : (
-          <Eye aria-hidden="true" className="size-4" />
-        )}
-      </Button>
-    </Tooltip>
+    <Button
+      type="button"
+      variant="secondary"
+      size="sm"
+      className="w-full justify-center"
+      onClick={onToggle}
+    >
+      {visible ? STR.trainer.hideMoves : STR.trainer.showMoves}
+    </Button>
   );
 }
 
@@ -196,14 +166,7 @@ function MoveTrainerBody({
   const video = videoSourceOf(variation);
 
   
-  const lineToggle = (
-    <LineModeToggle
-      visible={view.listVisible}
-      reading={view.reading}
-      done={!running}
-      onToggle={view.toggle}
-    />
-  );
+  const lineToggle = <LineModeToggle visible={view.listVisible} onToggle={view.toggle} />;
   const history = (
     <HistoryPanel
       list={{
@@ -292,9 +255,9 @@ function MoveTrainerBody({
 
           
           {mobilePanel ? (
-            <div className="flex items-start gap-2">
-              <div className="shrink-0">{lineToggle}</div>
-              <div className="min-w-0 flex-1">{history}</div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <div className="w-full">{lineToggle}</div>
+              <div className="min-w-0">{history}</div>
             </div>
           ) : (
             history

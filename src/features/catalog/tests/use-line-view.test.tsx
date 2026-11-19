@@ -218,7 +218,7 @@ describe('Линия курса: чтение', () => {
     expect(result.current.squareStyles.d5).toBeTruthy();
   });
 
-  it('закрытая вручную пройденная линия сама не возвращается, а закрывает её тот же глаз', () => {
+  it('закрытая вручную пройденная линия сама не возвращается, а закрывает её та же кнопка', () => {
     
     const { result } = renderHook(() => useLineView(LINE, PASSED));
     expect(result.current.reading).toBe(true);
@@ -287,7 +287,7 @@ describe('Линия курса: знакомство показывает сп�
     expect(result.current.interactive).toBe(true);
   });
 
-  it('глаз на знакомстве прячет и возвращает только список', () => {
+  it('кнопка на знакомстве прячет и возвращает только список', () => {
     
     const { result } = renderHook(() => useLineView(LINE, TRAINING, { showList: true }));
 
@@ -307,7 +307,7 @@ describe('Линия курса: знакомство показывает сп�
     expect(result.current.reading).toBe(false);
   });
 
-  it('после прохода список закрыт, а глаз открывает уже чтение', () => {
+  it('после прохода список закрыт, а кнопка открывает уже чтение', () => {
     
     const { result, rerender } = renderHook(
       ({ showList }: { showList: boolean }) => useLineView(LINE, TRAINING, { showList }),

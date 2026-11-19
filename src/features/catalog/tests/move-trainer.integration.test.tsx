@@ -104,8 +104,15 @@ function legalDecoy(fen: string, correctUci: string): string {
 }
 
 
+function movesToggle(): HTMLElement {
+  return (
+    screen.queryByRole('button', { name: STR.trainer.hideMoves }) ??
+    screen.getByRole('button', { name: STR.trainer.showMoves })
+  );
+}
+
 function toggleReading(): void {
-  fireEvent.click(screen.getByRole('button', { name: STR.trainer.showMoves }));
+  fireEvent.click(movesToggle());
 }
 
 
@@ -224,10 +231,7 @@ async function startTrainer() {
 
 async function startSolving() {
   await startTrainer();
-  if (
-    screen.getByRole('button', { name: STR.trainer.showMoves }).getAttribute('aria-pressed') ===
-    'true'
-  ) {
+  if (screen.queryByRole('button', { name: STR.trainer.hideMoves })) {
     toggleReading();
   }
 }
@@ -448,7 +452,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.queryByText(STR.trainer.donePerfect)).toBeNull();
   });
 
-  it('знакомство: ходы линии открыты сразу, глазик их прячет и возвращает', async () => {
+  it('знакомство: ходы линии открыты сразу, кнопка их прячет и возвращает', async () => {
     
     mockQuizTiming('AFTER_LEARN');
     mockLineProgress(0);
@@ -460,15 +464,14 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(
       await screen.findByRole('heading', { name: FIXTURE.variation.title }),
     ).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: STR.trainer.showMoves })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(await screen.findByRole('button', { name: STR.trainer.hideMoves })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.trainer.showMoves })).toBeNull();
     expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
 
     
     toggleReading();
     await expectEmptyMoveList();
+    expect(screen.getByRole('button', { name: STR.trainer.showMoves })).toBeInTheDocument();
 
     
     
@@ -525,10 +528,11 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     
-    const eye = screen.getByRole('button', { name: STR.trainer.showMoves });
+    
+    const toggle = movesToggle();
     const list = document.querySelector('[data-move-list]');
     expect(list).not.toBeNull();
-    expect(eye.closest('[data-move-list]')).toBe(list);
+    expect(toggle.closest('[data-move-list]')).toBe(list);
     
     expect(
       (list as HTMLElement).compareDocumentPosition(reveal) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -544,7 +548,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
   });
 
-  it('на телефоне глазок стоит рядом с панелью ходов, а не в шапке', async () => {
+  it('на телефоне кнопка ходов стоит над панелью, а не в шапке', async () => {
     
     const restore = stubMobilePanel();
     try {
@@ -552,13 +556,13 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
       await startTrainer();
 
       
-      const eye = screen.getByRole('button', { name: STR.trainer.showMoves });
+      const toggle = movesToggle();
       expect(document.querySelector('[data-move-list]')).toBeNull();
       
-      const cell = eye.parentElement;
-      expect(cell).toHaveClass('shrink-0');
-      expect(cell?.parentElement).toHaveClass('flex');
-      expect(cell?.nextElementSibling).toHaveClass('flex-1');
+      const cell = toggle.parentElement;
+      expect(cell).toHaveClass('w-full');
+      expect(cell?.parentElement).toHaveClass('flex-col');
+      expect(cell?.nextElementSibling).toHaveClass('min-w-0');
     } finally {
       restore();
     }
@@ -572,10 +576,8 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     await startTrainer();
 
     
-    expect(await screen.findByRole('button', { name: STR.trainer.showMoves })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(await screen.findByRole('button', { name: STR.trainer.showMoves })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: STR.trainer.hideMoves })).toBeNull();
     expect(screen.queryByText(STR.trainer.firstPassNote)).toBeNull();
     expect(screen.queryByRole('button', { name: STR.trainer.showMove })).toBeNull();
     await expectEmptyMoveList();
@@ -670,7 +672,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 });
 
 describe('Каталог: чтение линии курса', () => {
-  it('глаз открывает линию, клик по ходу ставит его позицию, выключение возвращает к тренировке', async () => {
+  it('кнопка открывает линию, клик по ходу ставит его позицию, выключение возвращает к тренировке', async () => {
     
     await startSolving();
     playUci(FIXTURE.keyMove.uci);

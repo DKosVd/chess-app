@@ -214,7 +214,7 @@ describe('Каталог: повторение линий курса', () => {
     expect(seriesBlock().queryByText(/^\d+ \/ \d+$/)).toBeNull();
   });
 
-  it('на первом проходе (0 из n) ходы линии открыты сразу, глаз их прячет', async () => {
+  it('на первом проходе (0 из n) ходы линии открыты сразу, кнопка их прячет', async () => {
     
     
     server.use(
@@ -244,14 +244,11 @@ describe('Каталог: повторение линий курса', () => {
     
     expect(await screen.findByText(STR.trainer.seriesTitle)).toBeInTheDocument();
     expect(seriesBlock().getByText('0 / 2')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: STR.trainer.showMoves })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: STR.trainer.hideMoves })).toBeInTheDocument();
     expect(screen.getByText(firstSan(LEARNING_LINE_ID))).toBeInTheDocument();
 
     
-    fireEvent.click(screen.getByRole('button', { name: STR.trainer.showMoves }));
+    fireEvent.click(screen.getByRole('button', { name: STR.trainer.hideMoves }));
 
     
     await expectEmptyMoveList();
