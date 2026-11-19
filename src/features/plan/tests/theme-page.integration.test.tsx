@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_COMMENT, DEMO_POSITIONS } from '@/mocks/data/positions';
@@ -15,6 +15,11 @@ import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 import { themeHref } from '@/features/plan/constants';
+
+const playOutcome = vi.hoisted(() => vi.fn());
+vi.mock('@/features/board/hooks/use-outcome-sound', () => ({
+  useOutcomeSound: () => playOutcome,
+}));
 
 
 
@@ -301,8 +306,10 @@ describe('Тема дня: прогон нерешённых', () => {
     ).not.toBeInTheDocument();
 
     
+    playOutcome.mockClear();
     await playMoveAndWait('f7', 'g7');
     await screen.findByText(STR.session.solvedText);
+    expect(playOutcome).toHaveBeenCalledWith('win');
 
     
     
@@ -541,11 +548,13 @@ describe('Тема дня: прогон нерешённых', () => {
     await screen.findByText('1 / 2');
 
     
+    playOutcome.mockClear();
     await user.click(screen.getByRole('button', { name: STR.session.skip }));
 
     
     await waitFor(() => expect(attempts.current).toHaveLength(1));
     expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'SKIPPED' });
+    expect(playOutcome).toHaveBeenCalledWith('loss');
     expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
 
     

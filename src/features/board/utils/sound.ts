@@ -3,12 +3,14 @@ import type { PositionMove } from './chess-utils';
 
 
 
-export type BoardSound = 'move' | 'capture';
+export type BoardSound = 'move' | 'capture' | 'win' | 'loss';
 
 
 const BOARD_SOUND_SOURCES: Record<BoardSound, string> = {
   move: '/sounds/move.aac',
   capture: '/sounds/capture.aac',
+  win: '/sounds/victory.m4a',
+  loss: '/sounds/defeat.m4a',
 };
 
 

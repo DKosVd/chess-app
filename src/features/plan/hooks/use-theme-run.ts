@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { dailyPlanApi, type RatingChange } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
+import { useOutcomeSound } from '@/features/board/hooks/use-outcome-sound';
 import { type SolvedAttempt } from '@/features/session/utils/position-solver';
 import { dailyPlanKeys } from '@/features/plan/api/queries';
 import { outcomeOfAttempt, type ThemeTaskOutcome } from '@/features/plan/utils/task-outcome';
@@ -64,6 +65,7 @@ export function themeQueue(positions: Position[], fromPositionId?: string): Posi
 export function useThemeRun(): ThemeRun {
   const userId = useAuthStore((state) => state.user?.id);
   const queryClient = useQueryClient();
+  const playOutcome = useOutcomeSound();
 
   const [queue, setQueue] = useState<Position[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -106,6 +108,9 @@ export function useThemeRun(): ThemeRun {
         setChange(plan.ratingChange ?? null);
         
         
+        playOutcome(attempt.result.startsWith('SOLVED') ? 'win' : 'loss');
+        
+        
         
         
         
@@ -118,7 +123,7 @@ export function useThemeRun(): ThemeRun {
         setSending(false);
       }
     },
-    [queue, index, userId, queryClient],
+    [queue, index, userId, queryClient, playOutcome],
   );
 
   

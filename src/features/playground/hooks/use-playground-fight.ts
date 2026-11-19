@@ -3,6 +3,7 @@ import { BOARD_ANIMATION_MS } from '@/features/board/constants';
 import type { Side } from '@/features/board/utils/chess-utils';
 import { useBoardFlip, type BoardFlipState } from '@/features/board/hooks/use-board-flip';
 import { useBoardInput, type BoardInput } from '@/features/board/hooks/use-board-input';
+import { useOutcomeSound } from '@/features/board/hooks/use-outcome-sound';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import type { MoveRecord } from '@/features/session/utils/position-solver';
 import type { BossProfile } from '@/features/playground/utils/boss-profile';
@@ -94,6 +95,7 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
   const startFen = initial.fen ?? botFen;
   const game = useChessGame(startFen, initial.moves);
   const flip = useBoardFlip();
+  const playOutcome = useOutcomeSound();
 
   
   const undoneRef = useRef(initial.undone);
@@ -114,8 +116,10 @@ export function usePlaygroundFight(boss: BossProfile): PlaygroundFight {
       setOutcome(result);
       
       setFight(null);
+      
+      if (result.kind === 'win' || result.kind === 'loss') playOutcome(result.kind);
     },
-    [setFight],
+    [playOutcome, setFight],
   );
 
   

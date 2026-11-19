@@ -1,13 +1,20 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '@/test/render-app';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { eventHref, eventLevelHref } from '@/features/events/constants';
 
+const playOutcome = vi.hoisted(() => vi.fn());
+vi.mock('@/features/board/hooks/use-outcome-sound', () => ({
+  useOutcomeSound: () => playOutcome,
+}));
+
 
 describe('События', () => {
+  beforeEach(() => playOutcome.mockClear());
+
   it('список показывает активные, будущие и прошедшие события', async () => {
     await renderApp(ROUTES.events, { as: 'lite' });
 
@@ -90,6 +97,7 @@ describe('События', () => {
     await user.click(screen.getByRole('button', { name: STR.events.showSolution }));
     expect(await screen.findByText(STR.events.solutionTitle)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: STR.events.retry })).toBeInTheDocument();
+    expect(playOutcome).toHaveBeenCalledWith('loss');
   });
 
   it('уровень-задача отправляет сыгранные ходы на проверку', async () => {
@@ -106,6 +114,7 @@ describe('События', () => {
     expect(check).toBeEnabled();
     await user.click(check);
     expect(await screen.findByText(STR.events.solved)).toBeInTheDocument();
+    expect(playOutcome).toHaveBeenCalledWith('win');
   });
 
   it('карточка истории ведёт в режим просмотра', async () => {

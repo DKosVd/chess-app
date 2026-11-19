@@ -14,6 +14,11 @@ import { server } from '@/test/setup-tests';
 import { useFightStore } from '@/features/playground/hooks/fight-store';
 import { DEMO_BOTS } from '@/mocks/state/bots';
 
+const playOutcome = vi.hoisted(() => vi.fn());
+vi.mock('@/features/board/hooks/use-outcome-sound', () => ({
+  useOutcomeSound: () => playOutcome,
+}));
+
 
 const BOTS = DEMO_BOTS;
 const BOT_0_ID = BOTS[0]!.id;
@@ -91,6 +96,7 @@ describe('Площадка: бой с боссом', () => {
     engine.analyzePosition.mockReset();
     engine.isEngineSupported.mockReturnValue(true);
     useFightStore.setState({ fight: null });
+    playOutcome.mockClear();
     localStorage.clear();
   });
 
@@ -227,6 +233,7 @@ describe('Площадка: бой с боссом', () => {
 
     
     expect(await screen.findByText(STR.playground.winText)).toBeInTheDocument();
+    expect(playOutcome).toHaveBeenCalledWith('win');
     expect(screen.getByText(STR.playground.reasonCheckmate)).toBeInTheDocument();
     expect(screen.getByText(STR.playground.replies.resign)).toBeInTheDocument();
     
@@ -310,6 +317,7 @@ describe('Площадка: бой с боссом', () => {
 
     
     expect(await screen.findByText(STR.playground.surrenderText)).toBeInTheDocument();
+    expect(playOutcome).toHaveBeenCalledWith('loss');
 
     
     await userEvent.click(screen.getByRole('button', { name: STR.playground.againCta }));

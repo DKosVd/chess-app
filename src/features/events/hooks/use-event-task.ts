@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { eventsApi, type EventLevel } from '@/api/events';
 import { useBoardFlip, type BoardFlipState } from '@/features/board/hooks/use-board-flip';
 import { useBoardInput, type BoardInput } from '@/features/board/hooks/use-board-input';
+import { useOutcomeSound } from '@/features/board/hooks/use-outcome-sound';
 import { useChessGame } from '@/features/board/hooks/use-chess-game';
 import type { Side } from '@/features/board/utils/chess-utils';
 import { usePlayedHistory } from '@/features/session/hooks/use-played-history';
@@ -60,6 +61,7 @@ export function useEventTask(
   const side: Side = level.payload.userColor === 'black' ? 'b' : 'w';
   const game = useChessGame(startFen);
   const flip = useBoardFlip();
+  const playOutcome = useOutcomeSound();
   const startedAt = useRef(Date.now());
   const [hintShown, setHintShown] = useState(false);
   const [result, setResult] = useState<EventTaskResult | null>(null);
@@ -109,12 +111,14 @@ export function useEventTask(
         },
         {
           onSuccess: (data) => {
-            setResult(data.accepted && data.levelState === 'COMPLETED' ? 'solved' : 'retry');
+            const next = data.accepted && data.levelState === 'COMPLETED' ? 'solved' : 'retry';
+            setResult(next);
+            playOutcome(next === 'solved' ? 'win' : 'loss');
           },
         },
       );
     },
-    [attemptId, frozen, hintShown, records, submitResult],
+    [attemptId, frozen, hintShown, playOutcome, records, submitResult],
   );
 
   const reveal = useCallback(() => {
@@ -123,9 +127,10 @@ export function useEventTask(
       onSuccess: (data) => {
         setSolution(data.solution.moves);
         setResult('retry');
+        playOutcome('loss');
       },
     });
-  }, [frozen, level.payload.showSolution, solutionMutation]);
+  }, [frozen, level.payload.showSolution, playOutcome, solutionMutation]);
 
   return {
     fen: history.fen,
