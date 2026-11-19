@@ -246,10 +246,9 @@ function AppSidebarFooterBody() {
     <>
       
       <SidebarSettingsLink collapsed={collapsed} />
+      <SidebarSeparator />
       
       {isAuthed ? <UpgradeCta /> : null}
-      
-      <SidebarSeparator />
       
       {isAuthed ? (
         <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />

@@ -199,7 +199,7 @@ describe('Каркас: раскрытость меню', () => {
 
 
 describe('Каркас: подвал меню', () => {
-  it('«Улучшить» — над разделителем, ниже только про себя', async () => {
+  it('настройки — над разделителем, ниже только про себя', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
@@ -213,17 +213,16 @@ describe('Каркас: подвал меню', () => {
 
     
     
-    expect(
-      settings.compareDocumentPosition(upgrade) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(settings.nextElementSibling).toBe(separator);
+    
     expect(upgrade).toHaveAttribute('href', ROUTES.billing);
     expect(upgrade).toHaveClass('[background-image:var(--premium-gradient)]');
     expect(
-      upgrade.compareDocumentPosition(separator) & Node.DOCUMENT_POSITION_FOLLOWING,
+      separator.compareDocumentPosition(upgrade) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 
     
-    for (const below of [account, logout]) {
+    for (const below of [upgrade, account, logout]) {
       expect(
         separator.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();

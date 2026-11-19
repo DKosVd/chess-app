@@ -321,6 +321,8 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     
     
     expect(screen.queryByText(TURN_HINT)).not.toBeInTheDocument();
+    
+    expect(screen.getByRole('button', { name: STR.trainer.showMoves })).toBeInTheDocument();
   });
 
   it('в повторном проходе ошибка идёт в итог, и позиция не двигается', async () => {
@@ -528,14 +530,15 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
 
     
     
-    
     const toggle = movesToggle();
     const list = document.querySelector('[data-move-list]');
     expect(list).not.toBeNull();
-    expect(toggle.closest('[data-move-list]')).toBe(list);
+    expect(toggle.closest('[data-move-list]')).toBeNull();
+    expect(toggle.parentElement).toBe(reveal.parentElement);
+    expect(toggle).toHaveClass('flex-1');
     
     expect(
-      (list as HTMLElement).compareDocumentPosition(reveal) & Node.DOCUMENT_POSITION_FOLLOWING,
+      (list as HTMLElement).compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 
     
@@ -548,7 +551,7 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
     expect(screen.getByText(FIXTURE.keyMove.san)).toBeInTheDocument();
   });
 
-  it('на телефоне кнопка ходов стоит над панелью, а не в шапке', async () => {
+  it('на телефоне кнопка ходов остаётся в ряду действий, а не в панели', async () => {
     
     const restore = stubMobilePanel();
     try {
@@ -559,10 +562,8 @@ describe('Каталог: MoveTrainer спрашивает своё и доиг�
       const toggle = movesToggle();
       expect(document.querySelector('[data-move-list]')).toBeNull();
       
-      const cell = toggle.parentElement;
-      expect(cell).toHaveClass('w-full');
-      expect(cell?.parentElement).toHaveClass('flex-col');
-      expect(cell?.nextElementSibling).toHaveClass('min-w-0');
+      expect(toggle.parentElement).toHaveClass('flex-wrap');
+      expect(toggle).toHaveClass('flex-1');
     } finally {
       restore();
     }

@@ -12,7 +12,6 @@ import { useBoardFlip } from '@/features/board/hooks/use-board-flip';
 import { InteractiveBoard } from '@/features/board/components/interactive-board';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
-import { useIsMobilePanel } from '@/features/board/hooks/use-is-mobile-panel';
 import { PositionNotice } from '@/features/session/components/position-player';
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
@@ -56,13 +55,21 @@ function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
 const NO_MISTAKES: TrainerResult = { perfect: true, mistakes: 0 };
 
 
-function LineModeToggle({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
+function LineModeToggle({
+  visible,
+  onToggle,
+  className,
+}: {
+  visible: boolean;
+  onToggle: () => void;
+  className?: string;
+}) {
   return (
     <Button
       type="button"
       variant="secondary"
       size="sm"
-      className="w-full justify-center"
+      className={cn('justify-center', className)}
       onClick={onToggle}
     >
       {visible ? STR.trainer.hideMoves : STR.trainer.showMoves}
@@ -130,8 +137,6 @@ function MoveTrainerBody({
   const look = useBoardLook();
   
   const flip = useBoardFlip();
-  
-  const mobilePanel = useIsMobilePanel();
 
   const running = trainer.phase === 'running';
   const result = trainer.result ?? NO_MISTAKES;
@@ -166,7 +171,9 @@ function MoveTrainerBody({
   const video = videoSourceOf(variation);
 
   
-  const lineToggle = <LineModeToggle visible={view.listVisible} onToggle={view.toggle} />;
+  const lineToggle = (
+    <LineModeToggle visible={view.listVisible} onToggle={view.toggle} className="min-w-0 flex-1" />
+  );
   const history = (
     <HistoryPanel
       list={{
@@ -174,7 +181,6 @@ function MoveTrainerBody({
         currentId: view.currentId,
         onJump: view.onJump,
         title: STR.trainer.movesLabel,
-        header: mobilePanel ? undefined : lineToggle,
       }}
       nav={
         view.nav
@@ -253,22 +259,15 @@ function MoveTrainerBody({
             <VideoBlock source={video} title={STR.video.titles.line} onRefresh={onRefresh} />
           ) : null}
 
-          
-          {mobilePanel ? (
-            <div className="flex min-w-0 flex-col gap-2">
-              <div className="w-full">{lineToggle}</div>
-              <div className="min-w-0">{history}</div>
-            </div>
-          ) : (
-            history
-          )}
+          {history}
 
           
-          {running && !view.reading ? (
-            <TaskActions
-              stretch
-              beforeReveal={
-                trainer.canHint ? (
+          <TaskActions
+            stretch
+            beforeReveal={
+              <>
+                {lineToggle}
+                {!view.reading && trainer.canHint ? (
                   <TaskHintButton
                     className="min-w-0 flex-1"
                     icon={<ArrowUpRight aria-hidden="true" />}
@@ -276,11 +275,11 @@ function MoveTrainerBody({
                   >
                     {STR.trainer.showMove}
                   </TaskHintButton>
-                ) : undefined
-              }
-              onReveal={kind === 'exercise' ? trainer.revealSolution : undefined}
-            />
-          ) : null}
+                ) : null}
+              </>
+            }
+            onReveal={!view.reading && kind === 'exercise' ? trainer.revealSolution : undefined}
+          />
 
           
           {running && !view.reading ? (
