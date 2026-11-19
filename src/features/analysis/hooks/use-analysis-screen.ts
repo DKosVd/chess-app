@@ -150,12 +150,12 @@ export function useAnalysisScreen(): AnalysisScreen {
       
       key: game.currentId,
       onChangeArrows: (next) => {
-        const current = game.tree.nodes.get(game.currentId)?.markup;
-        game.setMarkupAt(game.currentId, markupOfDrawn(next, markupMarks(current)));
+        game.updateMarkupAt(game.currentId, (current) => markupOfDrawn(next, markupMarks(current)));
       },
       onChangeSquares: (next) => {
-        const current = game.tree.nodes.get(game.currentId)?.markup;
-        game.setMarkupAt(game.currentId, markupOfDrawn(markupDrawnArrows(current), next));
+        game.updateMarkupAt(game.currentId, (current) =>
+          markupOfDrawn(markupDrawnArrows(current), next),
+        );
       },
     }),
     [game, markup],

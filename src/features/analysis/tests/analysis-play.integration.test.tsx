@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { currentMove, moveNames, variationCount, waitForMoves } from '@/test/analysis';
-import { hasPiece, pieceCount, playMoveAndWait } from '@/test/board';
+import { clickSquare, hasPiece, pieceCount, playMoveAndWait } from '@/test/board';
 import { expectEmptyMoveList } from '@/test/move-list';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -18,6 +18,16 @@ async function openLine(line: string) {
 
 function toStart() {
   fireEvent.click(screen.getByRole('button', { name: STR.gameHistory.toStart }));
+}
+
+
+function drawArrow(from: string, to: string) {
+  const start = document.querySelector(`[data-square="${from}"]`);
+  const end = document.querySelector(`[data-square="${to}"]`);
+  if (!start || !end) throw new Error(`Клетки ${from}-${to} не найдены на доске`);
+  fireEvent.mouseDown(start, { button: 2, buttons: 2 });
+  fireEvent.mouseOver(end, { buttons: 2 });
+  fireEvent.mouseUp(end, { button: 2, buttons: 0 });
 }
 
 describe('Анализ: свободная игра', () => {
@@ -96,6 +106,31 @@ describe('Анализ: свободная игра', () => {
 
     
     expect(screen.getByRole('button', { name: STR.gameHistory.variationNext })).toBeEnabled();
+  });
+
+  it('левый клик по доске снимает нарисованную разметку, как на других досках', async () => {
+    
+    await renderApp('/analysis');
+    await expectEmptyMoveList();
+    const squareStyle = (square: string) =>
+      document.querySelector(`[data-square="${square}"] > div`)?.getAttribute('style') ?? '';
+
+    
+    const circleSquare = document.querySelector('[data-square="d4"]');
+    if (!circleSquare) throw new Error('Клетка d4 не найдена на доске');
+    fireEvent.contextMenu(circleSquare);
+    drawArrow('g1', 'f3');
+
+    
+    expect(document.querySelector('[data-arrow="g1-f3"]')).not.toBeNull();
+    expect(squareStyle('d4')).toContain('inset');
+
+    
+    clickSquare('e2');
+
+    
+    expect(document.querySelector('[data-arrow="g1-f3"]')).toBeNull();
+    expect(squareStyle('d4')).not.toContain('inset');
   });
 
   it('повтор того же хода ведёт в существующий узел, а не плодит дубль', async () => {

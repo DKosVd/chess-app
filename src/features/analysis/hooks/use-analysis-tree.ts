@@ -81,6 +81,11 @@ export interface AnalysisTreeState {
   
   setMarkupAt: (nodeId: string, markup: PgnMarkup | undefined) => void;
   
+  updateMarkupAt: (
+    nodeId: string,
+    update: (markup: PgnMarkup | undefined) => PgnMarkup | undefined,
+  ) => void;
+  
   focus: FocusRequest | null;
   loadPosition: (fen: string) => void;
   
@@ -216,6 +221,17 @@ export function useAnalysisTree(
     });
   }, []);
 
+  const updateMarkupAt = useCallback(
+    (nodeId: string, update: (markup: PgnMarkup | undefined) => PgnMarkup | undefined) => {
+      setState((prev) => {
+        const markup = update(prev.tree.nodes.get(nodeId)?.markup);
+        const nextTree = setMarkup(prev.tree, nodeId, markup);
+        return nextTree ? { ...prev, tree: nextTree } : prev;
+      });
+    },
+    [],
+  );
+
   const playUci = useCallback(
     (uci: string): boolean => {
       
@@ -281,6 +297,7 @@ export function useAnalysisTree(
     setCommentAt,
     setEvaluationAt,
     setMarkupAt,
+    updateMarkupAt,
     focus: state.focus,
     loadPosition,
     loadTree,

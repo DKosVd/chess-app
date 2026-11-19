@@ -432,11 +432,8 @@ export const InteractiveBoard = memo(function InteractiveBoard({
         
         
         
-        
-        if (!surfaceMarkup) {
-          marks.clearMarks();
-          drawn.clear();
-        }
+        marks.clearMarks();
+        drawn.clear();
         onSquareClick?.(square, piece?.pieceType ?? null);
       },
       
@@ -488,7 +485,6 @@ export const InteractiveBoard = memo(function InteractiveBoard({
       animation.viaDrag,
       marks.clearMarks,
       marks.rememberModifiers,
-      surfaceMarkup,
     ],
   );
 
