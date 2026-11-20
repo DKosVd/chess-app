@@ -17,6 +17,17 @@ describe('Авторизация: гварды маршрутов', () => {
     
     expect(await screen.findByRole('button', { name: STR.auth.loginSubmit })).toBeInTheDocument();
     await waitFor(() => expect(window.location.pathname).toBe(ROUTES.login));
+    
+    expect(new URLSearchParams(window.location.search).get('next')).toBe(ROUTES.trainingRoom);
+  });
+
+  it('после входа возвращает на защищённый адрес из next', async () => {
+    
+    await renderApp(`${ROUTES.login}?next=${encodeURIComponent(ROUTES.studies)}`);
+
+    
+    await waitFor(() => expect(window.location.pathname).toBe(ROUTES.studies));
+    expect(screen.queryByRole('button', { name: STR.auth.loginSubmit })).not.toBeInTheDocument();
   });
 
   it('авторизованного форма входа уже не интересует', async () => {

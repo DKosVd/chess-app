@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, request } from './api';
+import { ApiError, request, requestText } from './api';
 
 
 
@@ -31,6 +31,20 @@ describe('Запрос: успешный ответ', () => {
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
       body: undefined,
+    });
+  });
+
+  it('дополнительные заголовки не затирают Content-Type', async () => {
+    
+    const fetchMock = stubFetch(Response.json({ ok: true }));
+
+    
+    await request('/studies/1', { method: 'PATCH', headers: { 'If-Match': '"2"' } });
+
+    
+    expect(fetchMock.mock.calls[0]?.[1]?.headers).toEqual({
+      'Content-Type': 'application/json',
+      'If-Match': '"2"',
     });
   });
 
@@ -101,17 +115,106 @@ describe('Запрос: успешный ответ', () => {
   });
 });
 
-describe('Запрос: ошибки', () => {
-  it('RFC7807: сообщение берём из detail', async () => {
+describe('Текстовый ответ: PGN', () => {
+  it('возвращает тело как есть, без JSON-разбора', async () => {
     
-    stubFetch(Response.json({ detail: 'Подписка уже оформлена' }, { status: 409 }));
+    stubFetch(new Response('1. e4 e5', { headers: { 'Content-Type': 'application/x-chess-pgn' } }));
+
+    
+    await expect(requestText('/studies/abc/pgn')).resolves.toBe('1. e4 e5');
+  });
+
+  it('ошибку разбирает как JSON и сохраняет код', async () => {
+    
+    stubFetch(Response.json({ detail: 'Нет доступа', code: 'access_revoked' }, { status: 403 }));
+
+    
+    const error = await requestText('/studies/abc/pgn').catch((e: unknown) => e);
+
+    
+    expect(error).toMatchObject({ message: 'Нет доступа', status: 403, code: 'access_revoked' });
+  });
+
+  it('JSON-ошибка без code тоже даёт текст ответа', async () => {
+    
+    stubFetch(Response.json({ detail: 'PGN недоступен' }, { status: 404 }));
+
+    
+    const error = await requestText('/studies/abc/pgn').catch((e: unknown) => e);
+
+    
+    expect(error).toMatchObject({ message: 'PGN недоступен', status: 404 });
+    expect((error as ApiError).code).toBeUndefined();
+  });
+
+  it('null в detail даёт сообщение по статусу', async () => {
+    
+    stubFetch(Response.json({ detail: null, code: 'invalid_pgn' }, { status: 422 }));
+
+    
+    const error = await requestText('/studies/abc/pgn').catch((e: unknown) => e);
+
+    
+    expect(error).toMatchObject({ message: 'HTTP 422', status: 422, code: 'invalid_pgn' });
+  });
+
+  it('не-JSON ошибка остаётся статусом, а обрыв сети — кодом 0', async () => {
+    
+    stubFetch(new Response('oops', { status: 500 }));
+
+    
+    const error = await requestText('/studies/abc/pgn').catch((e: unknown) => e);
+
+    
+    expect(error).toMatchObject({ message: 'HTTP 500', status: 500 });
+
+    
+    stubFetch(new TypeError('Failed to fetch'));
+    const network = await requestText('/studies/abc/pgn').catch((e: unknown) => e);
+    expect(network).toMatchObject({ message: 'network_error', status: 0 });
+  });
+});
+
+describe('Запрос: ошибки', () => {
+  it('RFC7807: сообщение берём из detail, код — из code', async () => {
+    
+    stubFetch(
+      Response.json({ detail: 'Подписка уже оформлена', code: 'already_active' }, { status: 409 }),
+    );
 
     
     const error = await request('/billing/trial', { method: 'POST' }).catch((e: unknown) => e);
 
     
     expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ message: 'Подписка уже оформлена', status: 409 });
+    expect(error).toMatchObject({
+      message: 'Подписка уже оформлена',
+      status: 409,
+      code: 'already_active',
+    });
+  });
+
+  it('ответ без code оставляет код ошибки пустым', async () => {
+    
+    stubFetch(Response.json({ detail: 'Просто detail' }, { status: 400 }));
+
+    
+    const error = await request('/positions/1').catch((e: unknown) => e);
+
+    
+    expect(error).toMatchObject({ message: 'Просто detail', status: 400 });
+    expect((error as ApiError).code).toBeUndefined();
+  });
+
+  it('null в code не превращается в строку «null»', async () => {
+    
+    stubFetch(Response.json({ detail: 'Сбой', code: null }, { status: 422 }));
+
+    
+    const error = await request('/positions/1').catch((e: unknown) => e);
+
+    
+    expect((error as ApiError).code).toBe('');
   });
 
   it.each([

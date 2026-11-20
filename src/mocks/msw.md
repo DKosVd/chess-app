@@ -24,7 +24,7 @@ if (import.meta.env.VITE_USE_MOCKS === '1') {
 | Папка/файл | Назначение |
 |---|---|
 | `mocks/handlers.ts` | реестр handlers (все домены) |
-| `mocks/handlers/*.ts` | handlers по доменам: auth, light (progress/daily-plan/onboarding), session, review, challenge, billing, drills, puzzles, media, bots |
+| `mocks/handlers/*.ts` | handlers по доменам: auth, light (progress/daily-plan/onboarding), session, review, challenge, billing, drills, puzzles, media, bots, studies |
 | `mocks/state/*.ts` | «серверное» состояние в памяти: progress, sessions, review, plan (разданный день), challenge, billing, drills, puzzles, tracked-themes, bots |
 | `mocks/data/positions.ts` | демо-позиции (SolutionTree), общие для сессий/ревью/плана; ветки PGN — `DEMO_POSITION_VARIATIONS` |
 | `mocks/data/drills.ts` | демо-карточки дриллов по видам (INTUITION/QUIET/EVAL/GUESS) |

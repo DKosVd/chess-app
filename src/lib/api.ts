@@ -17,6 +17,8 @@ export class ApiError extends Error {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  
+  headers?: Record<string, string>;
 }
 
 
@@ -31,6 +33,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...options.headers,
   };
 
   let response: Response;
@@ -76,8 +79,45 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       data && typeof data === 'object' && 'detail' in data
         ? String((data as { detail: unknown }).detail ?? '')
         : '';
-    throw new ApiError(detail || `HTTP ${response.status}`, response.status);
+    const code =
+      data && typeof data === 'object' && 'code' in data
+        ? String((data as { code: unknown }).code ?? '')
+        : undefined;
+    throw new ApiError(detail || `HTTP ${response.status}`, response.status, code);
   }
 
   return data as T;
+}
+
+
+export async function requestText(path: string, options: RequestOptions = {}): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: options.method ?? 'GET',
+      headers: options.headers,
+      credentials: 'same-origin',
+    });
+  } catch {
+    markUnreachable();
+    throw new ApiError('network_error', 0);
+  }
+
+  markReachable();
+
+  const text = await response.text();
+  if (!response.ok) {
+    let detail = '';
+    let code: string | undefined;
+    try {
+      const data = JSON.parse(text) as { detail?: unknown; code?: unknown };
+      detail = String(data.detail ?? '');
+      code = data.code === undefined ? undefined : String(data.code);
+    } catch {
+      
+    }
+    throw new ApiError(detail || `HTTP ${response.status}`, response.status, code);
+  }
+
+  return text;
 }

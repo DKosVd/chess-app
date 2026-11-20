@@ -22,6 +22,7 @@ describe('Доступ: матрица тир × раздел', () => {
       'editor',
       'playground',
       'catalog',
+      'studies',
       'review',
       'stats',
     ]);

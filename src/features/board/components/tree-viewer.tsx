@@ -124,6 +124,7 @@ export function TreeViewer({
   startFen,
   onExit,
   back,
+  header,
   video,
 }: {
   title: string;
@@ -134,6 +135,8 @@ export function TreeViewer({
   
   back?: ReactNode;
   
+  header?: ReactNode;
+  
   video?: ReactNode;
 }) {
   const state = useTreeViewer(tree, startFen);
@@ -142,7 +145,7 @@ export function TreeViewer({
       state={state}
       onExit={onExit}
       video={video}
-      header={<TreeViewerHeader title={title} description={description} back={back} />}
+      header={header ?? <TreeViewerHeader title={title} description={description} back={back} />}
     />
   );
 }

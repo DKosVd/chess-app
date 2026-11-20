@@ -45,6 +45,12 @@ export const ROUTES = {
   profile: '/profile',
   settings: '/settings',
   
+  studies: '/studies',
+  studyNew: '/studies/new',
+  study: '/studies/:id',
+  studyEdit: '/studies/:id/edit',
+  studyJoin: '/s/:token',
+  
   catalog: '/catalog',
   course: '/catalog/courses/:id',
   

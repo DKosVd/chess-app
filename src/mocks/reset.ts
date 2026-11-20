@@ -12,6 +12,7 @@ import { resetPuzzleMixState } from './state/puzzle-mix';
 import { resetRatingState } from './state/rating';
 import { resetReviewState } from './state/review';
 import { resetSessionState } from './state/sessions';
+import { resetStudiesState } from './state/studies';
 import { resetTrackedThemeState } from './state/tracked-themes';
 
 
@@ -30,5 +31,6 @@ export function resetMockState(): void {
   resetRatingState();
   resetReviewState();
   resetSessionState();
+  resetStudiesState();
   resetTrackedThemeState();
 }

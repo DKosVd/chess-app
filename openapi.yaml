@@ -3120,6 +3120,233 @@ paths:
         '404': { description: Event not found }
         '409': { description: Event is already cancelled or still a draft }
 
+
+
+
+  /studies:
+    get:
+      tags: [Studies]
+      summary: List owned or shared studies
+      operationId: listStudies
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: scope
+          in: query
+          schema: { type: string, enum: [owned, shared], default: owned }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: perPage
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200':
+          description: Page of studies
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyPage' }
+        '401': { description: Authentication required }
+    post:
+      tags: [Studies]
+      summary: Create a private study from PGN
+      operationId: createStudy
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StudyCreateRequest' }
+      responses:
+        '201':
+          description: Created study
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyDetail' }
+        '400': { description: Invalid body }
+        '401': { description: Authentication required }
+        '422': { description: Invalid PGN, emoji or fields }
+  /studies/{id}:
+    get:
+      tags: [Studies]
+      summary: Read a study as owner or active member
+      operationId: getStudy
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Study
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyDetail' }
+        '401': { description: Authentication required }
+        '404': { description: Study not found or access revoked }
+    patch:
+      tags: [Studies]
+      summary: Update title, description or emoji
+      operationId: updateStudy
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: If-Match, in: header, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StudyUpdateRequest' }
+      responses:
+        '200':
+          description: Updated study
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyDetail' }
+        '403': { description: Owner only }
+        '404': { description: Study not found }
+        '409': { description: Version conflict }
+        '422': { description: Invalid fields }
+    delete:
+      tags: [Studies]
+      summary: Delete a study
+      operationId: deleteStudy
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Deleted }
+        '403': { description: Owner only }
+        '404': { description: Study not found }
+  /studies/{id}/pgn:
+    get:
+      tags: [Studies]
+      summary: Export study PGN
+      operationId: getStudyPgn
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: PGN text
+          content:
+            application/x-chess-pgn:
+              schema: { type: string }
+        '404': { description: Study not found }
+    put:
+      tags: [Studies]
+      summary: Replace study PGN and rebuild its tree
+      operationId: replaceStudyPgn
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: If-Match, in: header, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StudyPgnRequest' }
+      responses:
+        '200':
+          description: Updated study
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyDetail' }
+        '403': { description: Owner only }
+        '409': { description: Version conflict }
+        '413': { description: PGN too large }
+        '422': { description: Invalid PGN }
+  /studies/{id}/share:
+    post:
+      tags: [Studies]
+      summary: Create or rotate a 24-hour invite link
+      operationId: createStudyShare
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string }
+      responses:
+        '200':
+          description: Invite link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyShareLink' }
+        '403': { description: Owner only }
+        '404': { description: Study not found }
+    delete:
+      tags: [Studies]
+      summary: Revoke the active invite link
+      operationId: revokeStudyShare
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Revoked }
+        '403': { description: Owner only }
+        '404': { description: Study not found }
+  /studies/{id}/members:
+    get:
+      tags: [Studies]
+      summary: List active study members
+      operationId: listStudyMembers
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Members
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyMemberPage' }
+        '403': { description: Owner only }
+        '404': { description: Study not found }
+  /studies/{id}/members/{userId}:
+    delete:
+      tags: [Studies]
+      summary: Remove a member and revoke access immediately
+      operationId: removeStudyMember
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Removed }
+        '403': { description: Owner only }
+        '404': { description: Study or member not found }
+  /shared/{token}/join:
+    post:
+      tags: [Studies]
+      summary: Join a study by invite link
+      operationId: joinStudyByToken
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Joined or already a member
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyJoinResponse' }
+        '401': { description: Authentication required }
+        '403': { description: Access was revoked }
+        '404': { description: Link is invalid or study is gone }
+        '410': { description: Link expired }
+  /meta/emojis:
+    get:
+      tags: [Studies]
+      summary: Fixed set of study emojis
+      operationId: listStudyEmojis
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Emoji set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyEmojiList' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -5374,6 +5601,163 @@ components:
         rewards:
           type: array
           items: { $ref: '#/components/schemas/EventRewardRequest' }
+    StudyRole:
+      type: string
+      enum: [owner, viewer]
+    StudyShare:
+      type: object
+      required: [active, createdAt]
+      properties:
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+    StudyPermissions:
+      type: object
+      required: [canEdit, canDelete, canExport, canShare, canManageMembers]
+      properties:
+        canEdit: { type: boolean }
+        canDelete: { type: boolean }
+        canExport: { type: boolean }
+        canShare: { type: boolean }
+        canManageMembers: { type: boolean }
+    StudyCard:
+      type: object
+      required: [id, title, emoji, updatedAt, role]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        emoji: { type: string }
+        updatedAt: { type: string, format: date-time }
+        role: { $ref: '#/components/schemas/StudyRole' }
+        owner:
+          type: object
+          required: [name]
+          properties:
+            name: { type: string }
+        share: { $ref: '#/components/schemas/StudyShare' }
+    StudyPage:
+      type: object
+      required: [items, page, perPage, total, pages]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StudyCard' }
+        page: { type: integer, minimum: 1 }
+        perPage: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        pages: { type: integer, minimum: 0 }
+    StudyMoveNode:
+      type: object
+      required: [san, uci, ply, children]
+      properties:
+        san: { type: string }
+        uci: { type: string }
+        ply: { type: integer, minimum: 1 }
+        comment: { type: string, nullable: true }
+        glyphs:
+          type: array
+          items: { type: integer }
+        clock: { type: integer, nullable: true }
+        children:
+          type: array
+          items: { $ref: '#/components/schemas/StudyMoveNode' }
+    StudyTree:
+      type: object
+      required: [root]
+      properties:
+        root:
+          type: object
+          required: [fen, children]
+          properties:
+            fen: { type: string }
+            comment: { type: string, nullable: true }
+            children:
+              type: array
+              items: { $ref: '#/components/schemas/StudyMoveNode' }
+    StudyDetail:
+      type: object
+      required: [id, title, description, emoji, startFen, tree, owner, role, membersCount, version, updatedAt, permissions]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        emoji: { type: string }
+        startFen: { type: string }
+        tree: { $ref: '#/components/schemas/StudyTree' }
+        owner:
+          type: object
+          required: [name]
+          properties:
+            name: { type: string }
+        role: { $ref: '#/components/schemas/StudyRole' }
+        membersCount: { type: integer, minimum: 0 }
+        version: { type: integer, minimum: 0 }
+        updatedAt: { type: string, format: date-time }
+        permissions: { $ref: '#/components/schemas/StudyPermissions' }
+        share: { $ref: '#/components/schemas/StudyShare' }
+    StudyCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [title, description, pgn, emoji]
+      properties:
+        title: { type: string, minLength: 2, maxLength: 100 }
+        description: { type: string, maxLength: 2000 }
+        pgn: { type: string, maxLength: 1048576 }
+        emoji: { type: string }
+    StudyUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 2, maxLength: 100 }
+        description: { type: string, maxLength: 2000 }
+        emoji: { type: string }
+    StudyPgnRequest:
+      type: object
+      additionalProperties: false
+      required: [pgn]
+      properties:
+        pgn: { type: string, maxLength: 1048576 }
+    StudyShareLink:
+      type: object
+      required: [url, token, createdAt, expiresAt]
+      properties:
+        url: { type: string }
+        token: { type: string }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+    StudyMember:
+      type: object
+      required: [id, name, joinedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        joinedAt: { type: string, format: date-time }
+    StudyMemberPage:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StudyMember' }
+        total: { type: integer, minimum: 0 }
+    StudyJoinResponse:
+      type: object
+      required: [studyId]
+      properties:
+        studyId: { type: string }
+        joined: { type: boolean }
+        alreadyMember: { type: boolean }
+    StudyEmojiList:
+      type: object
+      required: [version, items]
+      properties:
+        version: { type: integer }
+        items:
+          type: array
+          minItems: 40
+          maxItems: 40
+          items: { type: string }
     ApiError:
       type: object
       required: [code, message]

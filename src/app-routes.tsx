@@ -6,6 +6,7 @@ import {
   GridNine,
   House,
   Books,
+  Notebook,
   PuzzlePiece,
   ArrowCounterClockwise,
   MagnifyingGlass,
@@ -132,6 +133,19 @@ const SettingsPage = lazy(() =>
 );
 const CatalogPage = lazy(() =>
   import('@/pages/catalog-page').then((m) => ({ default: m.CatalogPage })),
+);
+const StudiesPage = lazy(() =>
+  import('@/pages/studies-page').then((m) => ({ default: m.StudiesPage })),
+);
+const StudyPage = lazy(() => import('@/pages/study-page').then((m) => ({ default: m.StudyPage })));
+const StudyNewPage = lazy(() =>
+  import('@/pages/study-form-page').then((m) => ({ default: m.StudyNewPage })),
+);
+const StudyEditPage = lazy(() =>
+  import('@/pages/study-form-page').then((m) => ({ default: m.StudyEditPage })),
+);
+const StudyJoinPage = lazy(() =>
+  import('@/pages/study-join-page').then((m) => ({ default: m.StudyJoinPage })),
 );
 const CoursePage = lazy(() =>
   import('@/pages/course-page').then((m) => ({ default: m.CoursePage })),
@@ -349,6 +363,46 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'catalog',
     nav: { id: 'catalog', label: STR.nav.catalog, icon: Books },
+  },
+  
+  {
+    path: ROUTES.studies,
+    Component: StudiesPage,
+    layout: 'auth',
+    feature: 'studies',
+    nav: { id: 'studies', label: STR.nav.studies, icon: Notebook },
+  },
+  
+  {
+    path: ROUTES.studyNew,
+    Component: StudyNewPage,
+    layout: 'auth',
+    feature: 'studies',
+    chrome: 'board',
+    title: STR.studies.form.newTitle,
+  },
+  {
+    path: ROUTES.studyEdit,
+    Component: StudyEditPage,
+    layout: 'auth',
+    feature: 'studies',
+    chrome: 'board',
+    title: STR.studies.form.editTitle,
+  },
+  {
+    path: ROUTES.study,
+    Component: StudyPage,
+    layout: 'auth',
+    feature: 'studies',
+    chrome: 'board',
+    title: STR.studies.title,
+  },
+  {
+    path: ROUTES.studyJoin,
+    Component: StudyJoinPage,
+    layout: 'auth',
+    feature: 'studies',
+    title: STR.studies.title,
   },
   {
     path: ROUTES.review,
