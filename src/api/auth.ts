@@ -7,6 +7,17 @@ export type Tier = 'FREE' | 'LITE' | 'PRO';
 
 export interface AuthSession {
   userId: string;
+  mfaRequired?: boolean;
+  challengeId?: string | null;
+}
+
+export interface VerifyTwoFactorInput {
+  challengeId: string;
+  code: string;
+}
+
+export interface ResendTwoFactorInput {
+  challengeId: string;
 }
 
 
@@ -32,6 +43,16 @@ export const authApi = {
   
   async login(input: LoginInput): Promise<AuthSession> {
     return request<AuthSession>('/auth/login', { method: 'POST', body: input });
+  },
+
+  
+  async verifyTwoFactor(input: VerifyTwoFactorInput): Promise<AuthSession> {
+    return request<AuthSession>('/auth/2fa/verify', { method: 'POST', body: input });
+  },
+
+  
+  async resendTwoFactor(input: ResendTwoFactorInput): Promise<void> {
+    await request<void>('/auth/2fa/resend', { method: 'POST', body: input });
   },
 
   

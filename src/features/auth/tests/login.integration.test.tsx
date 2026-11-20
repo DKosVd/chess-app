@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { HTTP_STATUS } from '@/constants';
-import { setActiveMockUser } from '@/mocks/handlers/auth';
+import { MOCK_TWO_FACTOR_CODE, setActiveMockUser } from '@/mocks/handlers/auth';
+import { SEED_USERS } from '@/mocks/data/users';
 import { ROUTES } from '@/routes';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
@@ -14,6 +15,9 @@ import { STR } from '@/ui/strings';
 
 
 type User = ReturnType<typeof userEvent.setup>;
+
+const MFA_USER = SEED_USERS.find((user) => user.email === 'mfa@chess.local');
+if (!MFA_USER) throw new Error('MFA-пользователь не найден в сидах');
 
 
 async function submitLogin(user: User, email: string, password: string) {
@@ -70,6 +74,75 @@ describe('Авторизация: вход', () => {
     
     expect(await screen.findByText(STR.auth.errorInvalidCredentials)).toBeInTheDocument();
     expect(screen.queryByRole('complementary')).toBeNull();
+  });
+
+  it('вход с 2FA: пароль не открывает приложение, код завершает сессию', async () => {
+    
+    const user = userEvent.setup();
+    await openLogin();
+
+    
+    await submitLogin(user, MFA_USER.email, MFA_USER.password);
+
+    
+    expect(await screen.findByText(STR.auth.mfaTitle)).toBeInTheDocument();
+    expect(window.location.pathname).toBe(ROUTES.login);
+    expect(screen.queryByRole('complementary')).toBeNull();
+
+    
+    await user.type(screen.getByLabelText(STR.auth.mfaCodeLabel), MOCK_TWO_FACTOR_CODE);
+    await user.click(screen.getByRole('button', { name: STR.auth.mfaSubmit }));
+
+    
+    expect(
+      await screen.findByRole('heading', { name: new RegExp(STR.home.title, 'i') }),
+    ).toBeInTheDocument();
+  });
+
+  it('ответ «нужен код» без challengeId — ошибка, а не пустая форма', async () => {
+    
+    const user = userEvent.setup();
+    await openLogin();
+    server.use(
+      http.post('/api/v1/auth/login', () =>
+        HttpResponse.json({ userId: MFA_USER.id, mfaRequired: true, challengeId: null }),
+      ),
+    );
+
+    
+    await submitLogin(user, MFA_USER.email, MFA_USER.password);
+
+    
+    expect(await screen.findByText(STR.auth.errorGeneric)).toBeInTheDocument();
+    expect(window.location.pathname).toBe(ROUTES.login);
+  });
+
+  it('неверный код 2FA объясняется и не пускает дальше', async () => {
+    
+    const user = userEvent.setup();
+    await openLogin();
+    await submitLogin(user, MFA_USER.email, MFA_USER.password);
+
+    
+    await user.type(await screen.findByLabelText(STR.auth.mfaCodeLabel), '000000');
+    await user.click(screen.getByRole('button', { name: STR.auth.mfaSubmit }));
+
+    
+    expect(await screen.findByText(STR.auth.mfaInvalid)).toBeInTheDocument();
+    expect(window.location.pathname).toBe(ROUTES.login);
+  });
+
+  it('код 2FA можно запросить ещё раз', async () => {
+    
+    const user = userEvent.setup();
+    await openLogin();
+    await submitLogin(user, MFA_USER.email, MFA_USER.password);
+
+    
+    await user.click(await screen.findByRole('button', { name: STR.auth.mfaResend }));
+
+    
+    expect(await screen.findByText(STR.auth.mfaResent)).toBeInTheDocument();
   });
 
   it('сбой сервера не разваливает форму', async () => {

@@ -62,6 +62,8 @@ http.get('/api/v1/foo', ({ request }) => {
 - Сиды пользователей и тиры — в `handlers/auth.ts` (`SEED_USERS`,
   `setMockTier`/`effectiveMockTier` для billing).
 - Пароли сидов: `password123` (как в FRONTEND.md).
+- **2FA:** `mfa@chess.local` / `password123` отвечает `mfaRequired`; стендовый код —
+  `123456`, `POST /auth/2fa/resend` доступен без задержки. Остальные сиды входят сразу.
 - **Дриллы:** `handlers/drills.ts` + `state/drills.ts` повторяют правила контракта,
   которые стоит проверять клиентом: `GUESS` + `mode=storm` → 400, неизвестный вид/
   режим → 400, пустой пул карточек → 404, повтор сдачи шторма в тот же день → 409.

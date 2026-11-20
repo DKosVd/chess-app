@@ -35,7 +35,21 @@ function emptyInventory(): InventoryResponse {
 }
 
 
+
+export const MOCK_TWO_FACTOR_CODE = '123456';
+
+interface MfaChallenge {
+  userId: string;
+  code: string;
+  expiresAt: number;
+  used: boolean;
+}
+
+const mfaChallenges = new Map<string, MfaChallenge>();
+
 let activeUserId: string | null = null;
+
+let ignoreCookieSession = false;
 
 export function getActiveUserId(): string | null {
   return activeUserId;
@@ -43,6 +57,7 @@ export function getActiveUserId(): string | null {
 
 function setActiveSession(userId: string | null): void {
   activeUserId = userId;
+  if (userId) ignoreCookieSession = false;
 }
 
 
@@ -64,8 +79,12 @@ export function resetAuthState(): void {
   registeredUsers.length = 0;
   tierOverrideByUser.clear();
   boardSettingsByUser.clear();
+  mfaChallenges.clear();
   setActiveSession(null);
+  
+  defaultSessionUserId = null;
   defaultSessionMuted = false;
+  ignoreCookieSession = true;
 }
 
 function defaultBoardSettings(): BoardSettingsDto {
@@ -135,7 +154,7 @@ export function userIdFromBearer(request: Request): string | null {
   const fromCookie = userIdFromCookie(request);
   
   
-  if (fromCookie && findById(fromCookie)) return fromCookie;
+  if (!ignoreCookieSession && fromCookie && findById(fromCookie)) return fromCookie;
   if (activeUserId) return activeUserId;
   const auth = request.headers.get('authorization') ?? '';
   const match = /^Bearer access\.([0-9a-fA-F-]+)$/.exec(auth.trim());
@@ -225,11 +244,55 @@ export const authHandlers = [
     if (!user || user.password !== body.password) {
       return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
     }
+    
+    if (user.email === 'mfa@chess.local') {
+      const challengeId = uuid();
+      mfaChallenges.set(challengeId, {
+        userId: user.id,
+        code: MOCK_TWO_FACTOR_CODE,
+        expiresAt: Date.now() + 10 * 60_000,
+        used: false,
+      });
+      return HttpResponse.json({ userId: user.id, mfaRequired: true, challengeId });
+    }
     setActiveSession(user.id);
     return HttpResponse.json(
       { userId: user.id },
       { headers: { 'Set-Cookie': sessionCookie(user.id) } },
     );
+  }),
+
+  http.post('/api/v1/auth/2fa/verify', async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as {
+      challengeId?: string;
+      code?: string;
+    };
+    const challenge = body.challengeId ? mfaChallenges.get(body.challengeId) : undefined;
+    if (
+      !challenge ||
+      challenge.used ||
+      challenge.expiresAt <= Date.now() ||
+      challenge.code !== body.code
+    ) {
+      return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Invalid or expired code');
+    }
+    challenge.used = true;
+    setActiveSession(challenge.userId);
+    return HttpResponse.json(
+      { userId: challenge.userId },
+      { headers: { 'Set-Cookie': sessionCookie(challenge.userId) } },
+    );
+  }),
+
+  http.post('/api/v1/auth/2fa/resend', async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { challengeId?: string };
+    const challenge = body.challengeId ? mfaChallenges.get(body.challengeId) : undefined;
+    if (!challenge || challenge.used || challenge.expiresAt <= Date.now()) {
+      return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Invalid or expired challenge');
+    }
+    challenge.code = MOCK_TWO_FACTOR_CODE;
+    challenge.expiresAt = Date.now() + 10 * 60_000;
+    return new HttpResponse(null, { status: 204 });
   }),
 
   http.post('/api/v1/auth/register', async ({ request }) => {

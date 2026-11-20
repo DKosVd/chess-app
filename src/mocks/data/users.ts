@@ -58,4 +58,14 @@ export const SEED_USERS: MockUser[] = [
     trainingRating: 1200,
     ratedPositionsCount: 0,
   },
+  {
+    
+    id: '44444444-4444-4444-8444-444444444444',
+    email: 'mfa@chess.local',
+    displayName: 'Двухфакторный Игрок',
+    password: 'password123',
+    tier: 'LITE',
+    trainingRating: 1500,
+    ratedPositionsCount: 0,
+  },
 ];

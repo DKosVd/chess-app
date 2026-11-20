@@ -1,16 +1,20 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
-import { authApi, type User } from '@/api/auth';
+import { authApi, type User, type VerifyTwoFactorInput } from '@/api/auth';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import type { LoginInput, RegisterInput } from '@/api/auth';
 
 
 type AuthStatus = 'loading' | 'guest' | 'authed';
 
+
+export type LoginResult = { mfaRequired: true; challengeId: string } | { mfaRequired: false };
+
 interface AuthStoreState {
   status: AuthStatus;
   user: User | null;
-  login: (input: LoginInput) => Promise<void>;
+  login: (input: LoginInput) => Promise<LoginResult>;
+  verifyTwoFactor: (input: VerifyTwoFactorInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -36,7 +40,20 @@ export const useAuthStore = create<AuthStoreState>()(
       user: null,
 
       login: async (input) => {
-        await authApi.login(input);
+        const response = await authApi.login(input);
+        if (response.mfaRequired) {
+          if (!response.challengeId) {
+            throw new Error('auth response has no two-factor challenge');
+          }
+          return { mfaRequired: true, challengeId: response.challengeId };
+        }
+        const user = await establishSession();
+        useAuthStore.setState({ user, status: 'authed' });
+        return { mfaRequired: false };
+      },
+
+      verifyTwoFactor: async (input) => {
+        await authApi.verifyTwoFactor(input);
         const user = await establishSession();
         useAuthStore.setState({ user, status: 'authed' });
       },

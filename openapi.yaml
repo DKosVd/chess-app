@@ -115,6 +115,49 @@ paths:
       responses:
         '204':
           description: Cookies cleared
+  /auth/2fa/verify:
+    post:
+      tags: [Auth]
+      operationId: verifyTwoFactor
+      description: >-
+        Completes email-based two-factor authentication: exchanges challengeId and the code sent to
+        the account email for the usual session cookies. Codes are single-use and expire.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VerifyTwoFactorRequest' }
+            example:
+              {"challengeId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a", "code": "123456"}
+      responses:
+        '200':
+          description: Session cookies set (HttpOnly access_token + refresh_token)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthTokens' }
+        '401':
+          description: Invalid, expired or already used code
+        '429':
+          description: Too many attempts or requests
+  /auth/2fa/resend:
+    post:
+      tags: [Auth]
+      operationId: resendTwoFactor
+      description: Sends a new email code for an existing challenge. Subject to a resend cooldown.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResendTwoFactorRequest' }
+            example:
+              {"challengeId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a"}
+      responses:
+        '204':
+          description: New code sent
+        '401':
+          description: Invalid or expired challenge
+        '429':
+          description: A code was sent recently; retry after the cooldown
   /me:
     get:
       tags: [Me]
@@ -3374,11 +3417,31 @@ components:
     AuthTokens:
       type: object
       required: [userId]
-      description: Identity after login. JWTs are HttpOnly cookies, not this body.
+      description: >-
+        Identity after login. JWTs are HttpOnly cookies, not this body. When mfaRequired is true no
+        session cookies are set yet: complete POST /auth/2fa/verify with challengeId and the code
+        sent to the account email.
       properties:
         userId: { type: string, format: uuid }
+        mfaRequired: { type: boolean, default: false }
+        challengeId: { type: string, format: uuid, nullable: true }
       example:
         {"userId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a"}
+    VerifyTwoFactorRequest:
+      type: object
+      required: [challengeId, code]
+      properties:
+        challengeId: { type: string, format: uuid }
+        code: { type: string, pattern: '^[0-9]{6}$' }
+      example:
+        {"challengeId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a", "code": "123456"}
+    ResendTwoFactorRequest:
+      type: object
+      required: [challengeId]
+      properties:
+        challengeId: { type: string, format: uuid }
+      example:
+        {"challengeId": "0a0a0a0a-0a0a-40a0-80a0-0a0a0a0a0a0a"}
     UserResponse:
       type: object
       required: [id, email, displayName]

@@ -34,14 +34,14 @@ function LoginFooter() {
   );
 }
 
+type LoginState = ReturnType<typeof useLoginForm>;
 
-function LoginBody() {
-  const { register, onSubmit, errors, isSubmitting, serverError, emailRules, passwordRules } =
-    useLoginForm();
+
+function CredentialsForm({ form }: { form: LoginState }) {
   const reveal = usePasswordReveal();
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={form.onSubmit} className="flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="login-email">{STR.auth.emailLabel}</Label>
         <Input
@@ -50,13 +50,13 @@ function LoginBody() {
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={errors.email ? 'login-email-error' : undefined}
-          {...register('email', emailRules)}
+          aria-invalid={form.errors.email ? true : undefined}
+          aria-describedby={form.errors.email ? 'login-email-error' : undefined}
+          {...form.register('email', form.emailRules)}
         />
-        {errors.email?.message && (
+        {form.errors.email?.message && (
           <p id="login-email-error" role="alert" className="text-sm text-miss-text">
-            {errors.email.message}
+            {form.errors.email.message}
           </p>
         )}
       </div>
@@ -65,22 +65,108 @@ function LoginBody() {
         id="login-password"
         label={STR.auth.passwordLabel}
         autoComplete="current-password"
-        error={errors.password?.message}
-        registration={register('password', passwordRules)}
+        error={form.errors.password?.message}
+        registration={form.register('password', form.passwordRules)}
         reveal={reveal}
       />
 
-      {serverError && (
+      {form.serverError && (
         <p role="alert" className="text-sm text-miss-text">
-          {serverError}
+          {form.serverError}
         </p>
       )}
 
-      <Button type="submit" className="w-full" loading={isSubmitting}>
+      <Button type="submit" className="w-full" loading={form.isSubmitting}>
         {STR.auth.loginSubmit}
       </Button>
     </form>
   );
+}
+
+
+function TwoFactorForm({ form }: { form: LoginState }) {
+  const resendHint =
+    form.resendState === 'sent'
+      ? STR.auth.mfaResent
+      : form.resendState === 'tooMany'
+        ? STR.auth.mfaResendTooMany
+        : form.resendState === 'error'
+          ? STR.auth.mfaResendError
+          : null;
+
+  return (
+    <form onSubmit={form.onVerify} className="flex flex-col gap-4" noValidate>
+      <div className="flex flex-col gap-1.5">
+        <h2 className="text-[15px] font-semibold text-ink">{STR.auth.mfaTitle}</h2>
+        <p id="login-code-hint" className="text-sm text-ink-2">
+          {STR.auth.mfaHint}
+        </p>
+        {form.challenge ? (
+          <p className="break-all text-[13px] text-ink-3">
+            {STR.auth.mfaEmailPrefix} {form.challenge.email}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="login-code">{STR.auth.mfaCodeLabel}</Label>
+        <Input
+          id="login-code"
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={6}
+          placeholder={STR.auth.mfaCodePlaceholder}
+          autoFocus
+          aria-invalid={form.codeErrors.code ? true : undefined}
+          aria-describedby={
+            form.codeErrors.code ? 'login-code-hint login-code-error' : 'login-code-hint'
+          }
+          {...form.codeRegister('code', form.codeRules)}
+        />
+        {form.codeErrors.code?.message && (
+          <p id="login-code-error" role="alert" className="text-sm text-miss-text">
+            {form.codeErrors.code.message}
+          </p>
+        )}
+      </div>
+
+      {form.mfaError && (
+        <p role="alert" className="text-sm text-miss-text">
+          {form.mfaError}
+        </p>
+      )}
+      {resendHint ? (
+        <p role="status" className="text-[13px] text-ink-2">
+          {resendHint}
+        </p>
+      ) : null}
+
+      <Button type="submit" className="w-full" loading={form.isVerifying}>
+        {STR.auth.mfaSubmit}
+      </Button>
+      <div className="flex flex-wrap justify-between gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          loading={form.resendState === 'sending'}
+          onClick={() => void form.resend()}
+        >
+          {STR.auth.mfaResend}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={form.backToCredentials}>
+          {STR.auth.mfaBack}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+
+function LoginBody() {
+  const form = useLoginForm();
+  return form.challenge ? <TwoFactorForm form={form} /> : <CredentialsForm form={form} />;
 }
 
 
