@@ -86,7 +86,7 @@ describe('Контракт: поля, которые читает клиент',
     expect(spec).toContain('learned:');
   });
 
-  it('фильтр дриллов — семейство и вариант, а не старые `q`/`eco`', () => {
+  it('фильтр дриллов — семейство и точный вариант, а не старые `q`/`eco`', () => {
     
     const start = spec.indexOf('/drills/{kind}/next:');
     expect(start).toBeGreaterThan(-1);
@@ -95,7 +95,7 @@ describe('Контракт: поля, которые читает клиент',
     
     
     expect(section).toMatch(/name: family/);
-    expect(section).not.toMatch(/name: opening\b/);
+    expect(section).toMatch(/name: opening\b/);
     expect(section).not.toMatch(/name: eco\b/);
     expect(section).not.toMatch(/name: opponent\b/);
   });

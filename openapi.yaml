@@ -31,6 +31,7 @@ tags:
   - name: Bands
   - name: Events
   - name: AdminEvents
+  - name: Studies
 paths:
   /auth/register:
     post:
@@ -2068,8 +2069,15 @@ paths:
             ECO groups (e.g. "Sicilian Defense: Najdorf Variation" = B90-B99) and match cards
             whose opening name is one of the family's variants. A00 families keep the old split
             by the name before the colon and match that name across every code it spans (e.g.
-            "Van Geet Opening" = A00 + B00-B01 + C31). Unknown name → 400. This is the only
-            opening filter; there is no opening= parameter.
+            "Van Geet Opening" = A00 + B00-B01 + C31). Unknown name → 400.
+          schema: { type: string }
+        - name: opening
+          in: query
+          required: false
+          description: >-
+            Exact (case-insensitive) card opening name, one item from GET /openings
+            ("English Opening: Agincourt Defense"). Narrowing on top of family= when both are
+            sent. A name that matches no card yields an empty pool (404), not another opening.
           schema: { type: string }
         - name: player
           in: query
