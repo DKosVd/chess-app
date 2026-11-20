@@ -502,7 +502,7 @@ describe('Главная: кнопка статистики и место фиг
     ).toHaveAttribute('aria-current', 'date');
   });
 
-  it('стрик — метка рядом с заголовком «твоя доска ждёт хода»', async () => {
+  it('стрик — число и фраза в карточке недели, а не в шапке', async () => {
     
     const streak = getProgressSnapshot(PERSONAS.lite.userId).streak;
     expect(streak).toBeGreaterThan(0);
@@ -511,17 +511,18 @@ describe('Главная: кнопка статистики и место фиг
     await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    
+    const week = await screen.findByRole('list', { name: STR.home.streakWeekAria });
+    const weekCard = week.closest('div.rounded-lg') as HTMLElement;
+    const phrase = await within(weekCard).findByText(pluralForm(streak, STR.home.streakForms));
+    expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
+
     
     const title = await screen.findByRole('heading', {
       level: 1,
       name: new RegExp(STR.home.title, 'i'),
     });
-    const phrase = await screen.findByText(pluralForm(streak, STR.home.streakForms));
-    expect(title.parentElement).toContainElement(phrase);
+    expect(title.parentElement).not.toContainElement(phrase);
     expect(screen.getByRole('complementary')).not.toContainElement(phrase);
-    
-    expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
   });
 
   it('заголовок обращается к человеку по имени из профиля', async () => {

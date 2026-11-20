@@ -205,8 +205,8 @@
     серия идёт от последнего дня с тренировкой назад, поэтому сегодняшний пустой
     день не обрывает вчерашнюю серию, а будущие дни не притворяются пустыми.
     Расчёт — чистая функция `streak-week.ts` (100 % тестов), карточка только
-    рисует; число серии остаётся в `StreakChip`, чтобы не дублировать его на
-    экране.
+    рисует; число серии стоит под клетками вместе с фразой `pluralForm`
+    («7 дней подряд»), а шапка главной остаётся без отдельной метки.
 
 ## Данные
 
@@ -226,7 +226,7 @@
 | Выбор осей многогранника (что включено) | `features/stats/hooks/use-puzzle-radar.ts`, карточка — `features/stats/components/puzzle-radar.tsx` |
 | Рисунок многогранника и строка легенды (общие с главной; подписи осей — по требованию, `labels`) | `features/stats/components/radar-chart.tsx` |
 | Многогранник по типам задач на главной | `features/stats/hooks/use-category-radar.ts`, блок — `pages/home-page.tsx` |
-| Стрик меткой в шапке главной (огонёк + число, фраза через `pluralForm`) | `features/stats/components/streak-chip.tsx` |
+| Стрик в карточке недели (огонёк, число, фраза через `pluralForm`) | `features/stats/components/streak-week-card.tsx` |
 | Неделя со стриком на главной (семь дней, серия, тренировки) | `features/stats/components/streak-week-card.tsx`; даты — `features/stats/utils/streak-week.ts` |
 | Неделя в цифрах (дни, позиции, две доли) | `features/stats/components/week-figures.tsx`, карточка — `pages/stats-page.tsx` |
 | Даты и формат чисел | `features/stats/utils/stats-utils.ts` |
@@ -264,7 +264,7 @@
 | Оси по типам задач: порядок контракта, рейтинг есть и без партий, без числа ось не рисуется | unit | `radar-geometry.test.ts` |
 | Подписи осей: место у конца своей спицы с просветом, выравнивание и сдвиг по стороне оси, по одной на каждую ось | unit | `radar-geometry.test.ts` |
 | На главной фигура стоит своей карточкой выше цифр, имена осей видны на канве и остаются в легенде | integration | `pages/home-page.integration.test.tsx` |
-| Стрик — огненная метка (`StreakChip`) в верхней полосе каркаса, с фразой для скринридера через `pluralForm` | integration | `components/app-shell.integration.test.tsx`, `pages/home-page.integration.test.tsx` |
+| Стрик — число и фраза в карточке недели, а не в шапке; фраза согласуется `pluralForm` | integration | `pages/home-page.integration.test.tsx` |
 | Многогранник на главной: форма по рейтингам типов с числами в легенде и подписью о центре, а с двумя строками — слова вместо обрубка (подписи нет) | integration | `pages/home-page.integration.test.tsx` |
 ## Что не входит
 

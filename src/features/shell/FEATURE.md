@@ -280,7 +280,7 @@
 | Разметка меню | `features/shell/components/app-sidebar.tsx`, `components/ui/sidebar.tsx` |
 | Пункты и бейджи | `navItemsOf` (карта прав), `use-nav-metrics` (прогресс) |
 | Аккаунт | `features/auth/use-auth` (`/me`), `features/access/use-access` (тир), `features/profile/utils/account-label` |
-| Подвал меню (серия, аккаунт, тариф, настройки, тема, выход) | `features/shell/components/app-sidebar.tsx` (`AppSidebarFooterBody`), `features/access/components/upgrade-cta.tsx`, `features/stats/components/streak-chip.tsx` |
+| Подвал меню (аккаунт, тариф, настройки, тема, выход) | `features/shell/components/app-sidebar.tsx` (`AppSidebarFooterBody`), `features/access/components/upgrade-cta.tsx` |
 | Тема | `features/theme/components/theme-switch.tsx`, `features/theme/hooks/theme-store.ts` |
 | Нижняя панель узкого экрана | `features/shell/components/mobile-tab-bar.tsx` (`MobileTabBar` = навигация, `…Body` = реактив) |
 | Шторка меню (и панель сбоку, если понадобится) | `components/ui/sheet.tsx` — порт shadcn/ui `Sheet` на токенах проекта |

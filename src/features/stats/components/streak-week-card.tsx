@@ -3,6 +3,7 @@ import type { DailyRatingChange } from '@/api/progress';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { streakWeek, type StreakDayState } from '@/features/stats/utils/streak-week';
 import { cn } from '@/lib/cn';
+import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
 import { STR } from '@/ui/strings';
 
@@ -88,7 +89,8 @@ export function StreakWeekCard({
         {hasStreak ? (
           <p className="mt-3 flex items-center gap-1.5 text-[12px] text-ink-3">
             <Flame aria-hidden="true" weight="fill" className="size-3.5 text-flame" />
-            {STR.home.streakWeekLegend}
+            <span className="figure text-sm font-semibold text-ink-2">{streak}</span>
+            <span>{pluralForm(streak, STR.home.streakForms)}</span>
           </p>
         ) : null}
       </CardContent>
