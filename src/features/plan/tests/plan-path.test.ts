@@ -88,6 +88,20 @@ describe('Категории на карте', () => {
     expect(layout.sections[1]?.nodes[0]?.themeIndex).toBe(1);
   });
 
+  it('следующая категория не наезжает на последнюю задачу предыдущей', () => {
+    const layout = planPathLayout([
+      block({ themeId: 't1', positions: [card('a'), card('b')] }),
+      block({ themeId: 't2', positions: [card('c')] }),
+    ]);
+    const lastNode = layout.sections[0]?.nodes.at(-1);
+    const nextSign = layout.sections[1]?.signY ?? 0;
+    const gap = Math.abs((lastNode?.y ?? 0) - nextSign);
+
+    expect(gap).toBe(PLAN_PATH_SECTION_GAP);
+    
+    expect(gap).toBeGreaterThan(50);
+  });
+
   it('пустая категория остаётся вывеской без узлов', () => {
     const layout = planPathLayout([
       block({ themeId: 'empty', topic: 'Без задач', positions: [] }),
