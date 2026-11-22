@@ -12,6 +12,8 @@ export const PLAN_PATH_SECTION_GAP = 56;
 
 export const PLAN_PATH_BOTTOM_PADDING = 48;
 
+export const PLAN_PATH_FINISH_GAP = 80;
+
 export const PLAN_PATH_OFFSET = 15;
 
 export interface PlanPathNode {
@@ -149,10 +151,12 @@ export function planPathLayout(
     sections.push({ block, signY, nodes: positioned });
   }
 
+  const lastSection = sections.at(-1);
+  const lastLevelY = lastSection?.nodes.at(-1)?.y ?? lastSection?.signY ?? PLAN_PATH_TOP;
   const finish = {
     x: 50,
     
-    y: y + PLAN_PATH_STEP,
+    y: lastLevelY + PLAN_PATH_FINISH_GAP,
   };
   points.push(finish);
 

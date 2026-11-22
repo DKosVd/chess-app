@@ -3,6 +3,7 @@ import type { DailyPlanBlock } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import {
   PLAN_PATH_CATEGORY_GAP,
+  PLAN_PATH_FINISH_GAP,
   PLAN_PATH_OFFSET,
   PLAN_PATH_SECTION_GAP,
   PLAN_PATH_STEP,
@@ -113,9 +114,11 @@ describe('Категории на карте', () => {
     expect(layout.sections[1]?.signY).toBeLessThan(layout.sections[0]?.signY ?? 0);
   });
 
-  it('финиш стоит выше последней категории', () => {
+  it('финиш стоит рядом с последней задачей, а не за отступом секции', () => {
     const layout = planPathLayout([block({ themeId: 't1', positions: [card('a')] })]);
-    expect(layout.finish.y).toBeLessThan(layout.sections[0]?.nodes[0]?.y ?? 0);
+    const lastNodeY = layout.sections[0]?.nodes[0]?.y ?? 0;
+
+    expect(lastNodeY - layout.finish.y).toBe(PLAN_PATH_FINISH_GAP);
     expect(layout.finish.y).toBeGreaterThan(0);
     expect(layout.height).toBeGreaterThan(layout.finish.y);
   });
