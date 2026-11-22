@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
@@ -194,6 +194,34 @@ describe('Главная: план дня', () => {
     
     expect(within(path).getByText(STR.home.planStart)).toBeInTheDocument();
     expect(screen.getByText(STR.home.planPathFinish)).toBeInTheDocument();
+    
+    expect(screen.queryByText('Маршрут дня')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Тяни карту/)).not.toBeInTheDocument();
+    expect(path.querySelector('[data-plan-drag-hint]')).not.toBeNull();
+  });
+
+  it('карта едет колесом и сообщает об этом переходом', async () => {
+    
+    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 3 }]));
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
+    const content = path.querySelector<HTMLElement>('[data-plan-map-content]');
+    if (!content) throw new Error('Полотно карты не найдено');
+    const before = content.style.transform;
+    const pageScrolls = fireEvent.wheel(path, { deltaY: 160 });
+
+    
+    expect(pageScrolls).toBe(false);
+    expect(content.style.transform).not.toBe(before);
+    expect(content).toHaveClass('transition-transform');
+
+    
+    expect(path).toHaveAttribute('tabindex', '0');
+    const afterWheel = content.style.transform;
+    fireEvent.keyDown(path, { key: 'PageUp' });
+    expect(content.style.transform).not.toBe(afterWheel);
   });
 
   it('в закрытом дне узлы маршрута помечены пройденными', async () => {
@@ -230,15 +258,7 @@ describe('Главная: план дня', () => {
       '50',
     );
     
-    expect(
-      screen.getByText(`${STR.home.planLeft} 1 ${pluralForm(1, STR.home.planForms)}`),
-    ).toBeInTheDocument();
-    
-    expect(
-      screen.getByText(
-        `2 ${pluralForm(2, STR.home.planForms)} · 1 ${pluralForm(1, STR.home.themeForms)}`,
-      ),
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/Осталось/)).not.toBeInTheDocument();
   });
 
   it('счёт категории окрашен по-своему: разные уровни карты видны без чтения подписи', async () => {
@@ -289,9 +309,7 @@ describe('Главная: план дня', () => {
     expect(screen.queryByText('0/7')).toBeNull();
 
     
-    expect(
-      screen.getByText(`${STR.home.planLeft} 2 ${pluralForm(2, STR.home.planForms)}`),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Вилки' })).toBeInTheDocument();
   });
 
   it('тема без выданных задач говорит «позиций нет» и не ведёт на тему', async () => {

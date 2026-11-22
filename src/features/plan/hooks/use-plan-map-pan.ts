@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
 } from 'react';
@@ -22,7 +23,11 @@ export function usePlanMapPan(contentHeight: number, focusY: number) {
   const pannedRef = useRef(false);
   const [viewportHeight, setViewportHeight] = useState(0);
   const [offset, setOffset] = useState(0);
+  const offsetRef = useRef(0);
   const [dragging, setDragging] = useState(false);
+  
+  
+  const [smooth, setSmooth] = useState(false);
 
   const bottom = Math.min(0, viewportHeight - contentHeight);
   
@@ -46,19 +51,48 @@ export function usePlanMapPan(contentHeight: number, focusY: number) {
     });
   }, [bottom, focusOffset]);
 
-  const onPointerDown = useCallback(
-    (event: PointerEvent<HTMLDivElement>) => {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      suppressClickRef.current = false;
-      dragRef.current = {
-        pointerId: event.pointerId,
-        startY: event.clientY,
-        startOffset: offset,
-        moved: false,
-      };
-    },
-    [offset],
-  );
+  
+  
+  useEffect(() => {
+    offsetRef.current = offset;
+  }, [offset]);
+
+  
+  
+  
+  useEffect(() => {
+    const element = viewportRef.current;
+    if (!element) return;
+    const onWheel = (event: WheelEvent) => {
+      
+      if (bottom >= 0) return;
+      
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      const lineHeight =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1;
+      const next = Math.min(0, Math.max(bottom, offsetRef.current - event.deltaY * lineHeight));
+      
+      if (next === offsetRef.current) return;
+      event.preventDefault();
+      offsetRef.current = next;
+      setSmooth(true);
+      setOffset(next);
+    };
+    element.addEventListener('wheel', onWheel, { passive: false });
+    return () => element.removeEventListener('wheel', onWheel);
+  }, [bottom]);
+
+  const onPointerDown = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    suppressClickRef.current = false;
+    setSmooth(false);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startOffset: offsetRef.current,
+      moved: false,
+    };
+  }, []);
 
   const onPointerMove = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
@@ -94,10 +128,43 @@ export function usePlanMapPan(contentHeight: number, focusY: number) {
     event.stopPropagation();
   }, []);
 
+  
+  
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (bottom >= 0) return;
+      const page = Math.max(120, viewportHeight * 0.8);
+      const delta =
+        event.key === 'ArrowUp'
+          ? 64
+          : event.key === 'ArrowDown'
+            ? -64
+            : event.key === 'PageUp'
+              ? page
+              : event.key === 'PageDown'
+                ? -page
+                : event.key === 'Home'
+                  ? -offsetRef.current
+                  : event.key === 'End'
+                    ? bottom - offsetRef.current
+                    : null;
+      if (delta === null) return;
+      const next = Math.min(0, Math.max(bottom, offsetRef.current + delta));
+      if (next === offsetRef.current) return;
+      event.preventDefault();
+      offsetRef.current = next;
+      setSmooth(true);
+      setOffset(next);
+    },
+    [bottom, viewportHeight],
+  );
+
   return {
     viewportRef,
     offset,
     dragging,
+    smooth,
+    onKeyDown,
     onPointerDown,
     onPointerMove,
     onPointerUp: finishDrag,

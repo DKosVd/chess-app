@@ -1,4 +1,5 @@
 import {
+  ArrowsDownUp,
   BookOpen,
   Check,
   Crown,
@@ -169,20 +170,19 @@ export function DailyPlanPath({
   const litTrail = planTrailPath(litPoints);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-2.5">
-        <p className="text-[13px] font-medium text-ink">{STR.home.planPathTitle}</p>
-        <p className="text-[12px] text-ink-3">{STR.home.planPathHint}</p>
-      </div>
+    <div className="flex min-h-0 flex-1 flex-col">
       <div
         ref={pan.viewportRef}
         role="group"
         aria-label={STR.home.planPathAria}
+        aria-keyshortcuts="ArrowUp ArrowDown PageUp PageDown Home End"
+        tabIndex={0}
         data-plan-map
         className={cn(
-          'relative min-h-[26rem] flex-1 touch-none overflow-hidden rounded-xl border border-border bg-surface-2 select-none sm:min-h-[28rem] lg:min-h-0',
+          'relative min-h-[26rem] flex-1 touch-none overflow-hidden overscroll-contain rounded-xl border border-border bg-surface-2 select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none sm:min-h-[28rem] lg:min-h-0',
           pan.dragging ? 'cursor-grabbing' : 'cursor-grab',
         )}
+        onKeyDown={pan.onKeyDown}
         onPointerDown={pan.onPointerDown}
         onPointerMove={pan.onPointerMove}
         onPointerUp={pan.onPointerUp}
@@ -190,7 +190,13 @@ export function DailyPlanPath({
         onClickCapture={pan.onClickCapture}
       >
         <div
-          className="absolute inset-x-0 top-0"
+          data-plan-map-content
+          className={cn(
+            'absolute inset-x-0 top-0',
+            (pan.dragging || pan.smooth) && 'will-change-transform',
+            pan.smooth &&
+              'transition-transform duration-200 ease-out motion-reduce:transition-none',
+          )}
           style={{
             height: layout.height,
             transform: `translate3d(0, ${pan.offset}px, 0)`,
@@ -270,6 +276,21 @@ export function DailyPlanPath({
             </span>
             <span className="text-[11px] text-ink-3">{STR.home.planPathFinish}</span>
           </div>
+        </div>
+
+        
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
+          <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-surface-2 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface-2 to-transparent" />
+          <span
+            data-plan-drag-hint
+            className="absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full border border-border-strong bg-surface/85 text-ink-3 shadow-sm backdrop-blur-sm"
+          >
+            <ArrowsDownUp weight="bold" className="size-4" />
+          </span>
+          <span className="absolute bottom-2 left-1/2 flex h-5 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-border-strong bg-surface/85 shadow-sm backdrop-blur-sm">
+            <span className="h-1 w-5 rounded-full bg-ink-3/40" />
+          </span>
         </div>
       </div>
     </div>

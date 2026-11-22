@@ -21,11 +21,10 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import type { AppNavId } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
-import { budgetLabel } from '@/features/plan/utils/budget-label';
 import { PLAN_CARD_FILL, planTaskHref } from '@/features/plan/constants';
 import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
-import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
+import { planCounts, planPercent } from '@/features/plan/utils/plan-counts';
 import { planPathNodes } from '@/features/plan/utils/plan-path';
 import { weakSpotText } from '@/features/plan/utils/weak-spot';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
@@ -36,7 +35,6 @@ import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
 import { homeHeading } from '@/lib/home-heading';
 import { longDate } from '@/lib/format-date';
-import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -46,10 +44,8 @@ import { STR } from '@/ui/strings';
 
 function PlanOpenCard({
   plan,
-  budget,
 }: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
-  budget: string | undefined;
 }) {
   
   
@@ -62,17 +58,6 @@ function PlanOpenCard({
   
   
   
-  const themes = blocks.filter((block) => blockCounts(block).planned > 0).length;
-  const scope = [
-    `${counts.planned} ${pluralForm(counts.planned, STR.home.planForms)}`,
-    themes > 0 ? `${themes} ${pluralForm(themes, STR.home.themeForms)}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  const left = counts.planned - counts.done;
-  
-  
-  
   const weakSpot = plan.data?.weakSpotDay ? weakSpotText(plan.data.weakSpotCategories) : null;
 
   return (
@@ -81,9 +66,6 @@ function PlanOpenCard({
       <CardHeader className="flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <CardTitle>{complete ? STR.home.planDoneTitle : STR.home.planTitle}</CardTitle>
-          <CardDescription>
-            {complete ? STR.home.planDoneText : counts.planned > 0 ? scope : STR.home.planText}
-          </CardDescription>
           {weakSpot ? (
             <p className="text-[13px] text-ink-2">
               {STR.home.planWeakSpotLabel}: <span className="text-ink">{weakSpot}</span>
@@ -138,19 +120,13 @@ function PlanOpenCard({
             )}
             <DailyPlanPath blocks={blocks} complete={complete} />
             
-            <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px] text-ink-2">
-              <span className="figure text-ink">
-                {complete
-                  ? `${STR.home.labels.solved} ${counts.done} ${STR.home.labels.of} ${counts.planned} ${STR.home.labels.planned}`
-                  : `${STR.home.planLeft} ${left} ${pluralForm(left, STR.home.planForms)}`}
-              </span>
-              {budget ? (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{budget}</span>
-                </>
-              ) : null}
-            </p>
+            {complete ? (
+              <p className="mt-auto px-2.5 text-[13px] text-ink-2">
+                <span className="figure text-ink">
+                  {`${STR.home.labels.solved} ${counts.done} ${STR.home.labels.of} ${counts.planned} ${STR.home.labels.planned}`}
+                </span>
+              </p>
+            ) : null}
           </>
         )}
       </CardContent>
@@ -176,7 +152,6 @@ function PlanLockedCard() {
 
 function PlanCard(props: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
-  budget: string | undefined;
 }) {
   const paid = usePaidAction('plan');
 
@@ -341,7 +316,6 @@ export function HomePage() {
   
   const today = plan.data?.date ? plan.data.date : todayIsoDate();
   const date = longDate(today, STR.date.months);
-  const budget = budgetLabel(plan.data?.timeBudget);
   return (
     <div className="flex flex-col gap-6">
       
@@ -358,7 +332,7 @@ export function HomePage() {
         
         <div className="flex min-w-0 flex-col gap-6 lg:contents">
           
-          <PlanCard plan={plan} budget={budget} />
+          <PlanCard plan={plan} />
           
           <IdeaOfDayRow />
           
