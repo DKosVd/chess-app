@@ -102,7 +102,7 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
   const label = `${node.block.topic}: ${node.position.questionTitle} — ${status}`;
   const Icon = node.done ? Check : node.current ? Play : categoryIcon(node.block.themeCode);
   const className = cn(
-    'group relative grid size-16 cursor-pointer place-items-center rounded-[1.2rem] border-2 transition-[transform,box-shadow,border-color,background-color,filter] duration-200 ease-out',
+    'group relative grid size-12 cursor-pointer place-items-center rounded-[1rem] border-2 transition-[transform,box-shadow,border-color,background-color,filter] duration-200 ease-out sm:size-16 sm:rounded-[1.2rem]',
     
     
     
@@ -125,13 +125,17 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
       <span
         aria-hidden="true"
         className={cn(
-          'absolute -top-1.5 -right-1.5 z-20 grid size-6 place-items-center rounded-full border-2 shadow-[0_2px_0_var(--node-side),var(--shadow-1)]',
+          'absolute -top-1.5 -right-1.5 z-20 grid size-5 place-items-center rounded-full border-2 shadow-[0_2px_0_var(--node-side),var(--shadow-1)] sm:size-6',
           node.done && 'border-good-edge bg-surface text-good-text',
           node.current && 'border-accent-edge bg-surface text-accent-text',
           !node.done && !node.current && 'border-border-strong bg-surface text-ink-2',
         )}
       >
-        <Icon aria-hidden="true" weight={node.current ? 'fill' : 'regular'} className="size-3.5" />
+        <Icon
+          aria-hidden="true"
+          weight={node.current ? 'fill' : 'regular'}
+          className="size-3 sm:size-3.5"
+        />
       </span>
     </>
   );
@@ -155,7 +159,7 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
         {node.current ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)]"
+            className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)] sm:-top-9"
           >
             {STR.home.planStart}
             <span
@@ -264,13 +268,13 @@ export function DailyPlanPath({
             </span>
             <span
               className={cn(
-                'grid size-16 place-items-center rounded-full border-2',
+                'grid size-12 place-items-center rounded-full border-2 sm:size-16',
                 complete
                   ? 'border-gold-edge bg-gold-soft text-gold-text'
                   : 'border-border-strong bg-surface text-ink-2',
               )}
             >
-              <Trophy aria-hidden="true" className="size-6" />
+              <Trophy aria-hidden="true" className="size-5 sm:size-6" />
             </span>
           </div>
         </div>
