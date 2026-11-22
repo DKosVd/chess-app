@@ -98,6 +98,28 @@ export function planPathOffset(index: number): number {
 }
 
 
+export interface PlanWavePeak extends PlanPathPoint {
+  side: 'left' | 'right';
+}
+
+
+export function planWavePeaks(height: number, finishY: number): PlanWavePeak[] {
+  const span = height - finishY;
+  if (span <= 0) return [];
+  const count = 4;
+
+  return Array.from({ length: count }, (_, index) => {
+    const progress = (index + 0.5) / count;
+    const side = index % 2 === 0 ? 'right' : 'left';
+    return {
+      x: 50 + (side === 'right' ? PLAN_PATH_OFFSET : -PLAN_PATH_OFFSET),
+      y: height - progress * span,
+      side,
+    };
+  });
+}
+
+
 export function planPathLayout(
   blocks: readonly DailyPlanBlock[] | null | undefined,
 ): PlanPathLayout {

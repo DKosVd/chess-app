@@ -26,6 +26,7 @@ import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
+  planWavePeaks,
   type PlanPathPositionedNode,
   type PlanPathSection,
 } from '@/features/plan/utils/plan-path';
@@ -42,11 +43,7 @@ const CATEGORY_ICONS: Record<string, PhosphorIcon> = {
 };
 
 
-const CATEGORY_PIECES = [WhiteKnight, WhiteBishop, WhiteRook, WhiteQueen] as const;
-
-const CATEGORY_PIECE_INSET = 12;
-
-const CATEGORY_PIECE_OFFSET = 44;
+const PEAK_PIECES = [WhiteKnight, WhiteBishop, WhiteRook, WhiteQueen] as const;
 
 function categoryIcon(themeCode: string): PhosphorIcon {
   return CATEGORY_ICONS[themeCode] ?? PuzzlePiece;
@@ -102,7 +99,7 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
   const label = `${node.block.topic}: ${node.position.questionTitle} — ${status}`;
   const Icon = node.done ? Check : node.current ? Play : categoryIcon(node.block.themeCode);
   const className = cn(
-    'group relative grid size-12 cursor-pointer place-items-center rounded-[1rem] border-2 transition-[transform,box-shadow,border-color,background-color,filter] duration-200 ease-out sm:size-16 sm:rounded-[1.2rem]',
+    'group relative grid size-14 cursor-pointer place-items-center rounded-[1.1rem] border-2 transition-[transform,box-shadow,border-color,background-color,filter] duration-200 ease-out sm:size-16 sm:rounded-[1.2rem]',
     
     
     
@@ -189,6 +186,8 @@ export function DailyPlanPath({
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
   const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
   const pan = usePlanMapPan(layout.height, focusY);
+  const peaks = planWavePeaks(layout.height, layout.finish.y);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div
@@ -223,18 +222,20 @@ export function DailyPlanPath({
           }}
         >
           
-          {layout.sections.map((section, index) => {
-            const Piece = CATEGORY_PIECES[index % CATEGORY_PIECES.length];
-            const side = index % 2 === 0 ? 'left' : 'right';
-            const x = side === 'left' ? CATEGORY_PIECE_INSET : 100 - CATEGORY_PIECE_INSET;
+          {peaks.map((peak, index) => {
+            const Piece = PEAK_PIECES[index % PEAK_PIECES.length];
+            const side = peak.side === 'right' ? 'left' : 'right';
             return (
               <span
-                key={section.block.themeId}
+                key={`${peak.side}-${peak.y}`}
                 aria-hidden="true"
-                data-plan-category-piece
+                data-plan-peak-figure
                 data-piece-side={side}
-                className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-35 select-none"
-                style={{ left: `${x}%`, top: section.signY - CATEGORY_PIECE_OFFSET }}
+                className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-35 select-none [--figure-gap:50px] sm:[--figure-gap:54px]"
+                style={{
+                  left: `calc(${peak.x}% ${side === 'left' ? '-' : '+'} var(--figure-gap))`,
+                  top: peak.y,
+                }}
               >
                 <svg
                   viewBox="0 0 1000 1000"
@@ -268,7 +269,7 @@ export function DailyPlanPath({
             </span>
             <span
               className={cn(
-                'grid size-12 place-items-center rounded-full border-2 sm:size-16',
+                'grid size-14 place-items-center rounded-full border-2 sm:size-16',
                 complete
                   ? 'border-gold-edge bg-gold-soft text-gold-text'
                   : 'border-border-strong bg-surface text-ink-2',
