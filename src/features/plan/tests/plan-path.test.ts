@@ -176,6 +176,16 @@ describe('Геометрия маршрута', () => {
     expect(Math.max(...xs)).toBeGreaterThan(50);
   });
 
+  it('на разделителе категории линия обрывается и начинается снова', () => {
+    const path = planWavePath(400, 80, 400, 80, [240]);
+    const ys = [...path.matchAll(/[ML] [\d.]+ ([\d.]+)/g)].map((match) => Number(match[1]));
+
+    expect(path.split('M')).toHaveLength(3);
+    expect(ys.some((y) => y > 222 && y < 258)).toBe(false);
+    expect(path).toMatch(/^M 50\.00 400\.00/);
+    expect(path).toMatch(/80\.00$/);
+  });
+
   it('фигуры стоят на четырёх экстремумах: два справа, два слева', () => {
     expect(planWavePeaks(400, 400)).toEqual([]);
 

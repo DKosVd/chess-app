@@ -187,13 +187,21 @@ export function DailyPlanPath({
   const pan = usePlanMapPan(layout.height, focusY);
   
   
-  const trail = planWavePath(layout.height, layout.finish.y);
+  
+  const breaks = layout.sections.map((section) => section.signY);
+  const trail = planWavePath(
+    layout.height,
+    layout.finish.y,
+    layout.height,
+    layout.finish.y,
+    breaks,
+  );
   const lastDoneY = nodes.reduce<number | null>((last, node) => (node.done ? node.y : last), null);
   const litTrail = complete
     ? trail
     : lastDoneY === null
       ? ''
-      : planWavePath(layout.height, layout.finish.y, layout.height, lastDoneY);
+      : planWavePath(layout.height, layout.finish.y, layout.height, lastDoneY, breaks);
   const peaks = planWavePeaks(layout.height, layout.finish.y);
 
   return (

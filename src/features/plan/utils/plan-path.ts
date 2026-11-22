@@ -93,12 +93,10 @@ export function planPathOffset(progress: number): number {
 }
 
 
-export function planWavePath(
-  height: number,
-  finishY: number,
-  fromY = height,
-  toY = finishY,
-): string {
+const PLAN_WAVE_BREAK_GAP = 18;
+
+
+function planWaveSegment(height: number, finishY: number, fromY: number, toY: number): string {
   const span = height - finishY;
   if (span <= 0 || fromY <= toY) return '';
   const distance = fromY - toY;
@@ -111,6 +109,38 @@ export function planWavePath(
     d += `${step === 0 ? 'M' : ' L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
   }
   return d.trim();
+}
+
+
+export function planWavePath(
+  height: number,
+  finishY: number,
+  fromY = height,
+  toY = finishY,
+  breaks: readonly number[] = [],
+): string {
+  const span = height - finishY;
+  if (span <= 0 || fromY <= toY) return '';
+
+  const cuts = [...new Set(breaks)]
+    .filter((y) => y > toY && y < fromY)
+    .sort((left, right) => right - left);
+  const segments: string[] = [];
+  let cursor = fromY;
+
+  for (const y of cuts) {
+    const bottom = y + PLAN_WAVE_BREAK_GAP;
+    const top = y - PLAN_WAVE_BREAK_GAP;
+    if (cursor > bottom) {
+      const segment = planWaveSegment(height, finishY, cursor, bottom);
+      if (segment) segments.push(segment);
+    }
+    cursor = Math.min(cursor, top);
+  }
+
+  const last = planWaveSegment(height, finishY, cursor, toY);
+  if (last) segments.push(last);
+  return segments.join(' ');
 }
 
 
