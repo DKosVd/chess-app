@@ -79,14 +79,19 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
   const label = `${node.block.topic}: ${node.position.questionTitle} — ${status}`;
   const Icon = node.done ? Check : node.current ? Play : categoryIcon(node.block.themeCode);
   const className = cn(
-    'group relative grid size-[4.5rem] cursor-pointer place-items-center rounded-[1.35rem] border-2 shadow-[var(--shadow-2)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/20 before:to-transparent before:opacity-70',
+    'group relative grid size-[4.5rem] cursor-pointer place-items-center rounded-[1.35rem] border-2 transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out',
+    
+    
+    
+    'before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/20 before:to-transparent before:opacity-70',
+    'hover:-translate-y-1 active:translate-y-[2px] focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 focus-visible:outline-none',
     node.done &&
-      'border-good-edge bg-gradient-to-br from-good to-good/80 text-on-good hover:-translate-y-0.5 hover:shadow-[0_12px_28px_color-mix(in_srgb,var(--good)_30%,transparent)]',
+      'border-good-edge bg-gradient-to-br from-good to-good/80 text-on-good [--node-side:color-mix(in_srgb,var(--good)_55%,#000)] shadow-[0_5px_0_var(--node-side),var(--shadow-2)] active:shadow-[0_2px_0_var(--node-side),var(--shadow-1)]',
     node.current &&
-      'border-accent-edge bg-gradient-to-br from-accent to-accent-hover text-accent-ink shadow-[0_0_0_5px_var(--accent-soft),var(--shadow-2)] hover:-translate-y-0.5',
+      'border-accent-edge bg-gradient-to-br from-accent to-accent-hover text-accent-ink [--node-side:color-mix(in_srgb,var(--accent)_68%,#000)] shadow-[0_0_0_5px_var(--accent-soft),0_6px_0_var(--node-side),var(--shadow-2)] active:shadow-[0_0_0_5px_var(--accent-soft),0_2px_0_var(--node-side),var(--shadow-1)]',
     !node.done &&
       !node.current &&
-      'border-border-strong bg-gradient-to-br from-surface-3 to-surface text-ink-2 hover:-translate-y-0.5 hover:border-accent-edge hover:text-ink',
+      'border-border-strong bg-gradient-to-br from-surface-3 to-surface text-ink-2 [--node-side:var(--surface-3)] shadow-[0_5px_0_var(--node-side),var(--shadow-2)] hover:border-accent-edge hover:text-ink active:shadow-[0_2px_0_var(--node-side),var(--shadow-1)]',
   );
 
   const content = (
@@ -97,7 +102,7 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
       <span
         aria-hidden="true"
         className={cn(
-          'absolute -top-1.5 -right-1.5 z-20 grid size-6 place-items-center rounded-full border-2 shadow-sm',
+          'absolute -top-1.5 -right-1.5 z-20 grid size-6 place-items-center rounded-full border-2 shadow-[0_2px_0_var(--node-side),var(--shadow-1)]',
           node.done && 'border-good-edge bg-surface text-good-text',
           node.current && 'border-accent-edge bg-surface text-accent-text',
           !node.done && !node.current && 'border-border-strong bg-surface text-ink-2',
@@ -127,7 +132,7 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
         {node.current ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-md"
+            className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)]"
           >
             {STR.home.planStart}
             <span
