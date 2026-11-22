@@ -12,6 +12,10 @@ import {
 } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import type { DailyPlanBlock } from '@/api/daily-plan';
+import { WhiteBishop } from '@/features/board-prefs/components/piece-sets/figures/white-bishop';
+import { WhiteKnight } from '@/features/board-prefs/components/piece-sets/figures/white-knight';
+import { WhiteQueen } from '@/features/board-prefs/components/piece-sets/figures/white-queen';
+import { WhiteRook } from '@/features/board-prefs/components/piece-sets/figures/white-rook';
 import { fenHref } from '@/features/analysis/constants';
 import {
   PLAN_CATEGORY_TONE_FALLBACK,
@@ -23,6 +27,7 @@ import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
   planWavePath,
+  planWavePeaks,
   type PlanPathPositionedNode,
   type PlanPathSection,
 } from '@/features/plan/utils/plan-path';
@@ -37,6 +42,11 @@ const CATEGORY_ICONS: Record<string, PhosphorIcon> = {
   defense: BookOpen,
   endgame: FlagCheckered,
 };
+
+
+const PEAK_PIECES = [WhiteKnight, WhiteBishop, WhiteRook, WhiteQueen] as const;
+
+const PEAK_PIECE_GAP = 9;
 
 function categoryIcon(themeCode: string): PhosphorIcon {
   return CATEGORY_ICONS[themeCode] ?? PuzzlePiece;
@@ -171,6 +181,7 @@ export function DailyPlanPath({
     : lastDoneY === null
       ? ''
       : planWavePath(layout.height, layout.finish.y, layout.height, lastDoneY);
+  const peaks = planWavePeaks(layout.height, layout.finish.y);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -205,24 +216,34 @@ export function DailyPlanPath({
             transform: `translate3d(0, ${pan.offset}px, 0)`,
           }}
         >
+          
+          {peaks.map((peak, index) => {
+            const Piece = PEAK_PIECES[index % PEAK_PIECES.length];
+            const x = peak.x + (peak.side === 'right' ? PEAK_PIECE_GAP : -PEAK_PIECE_GAP);
+            return (
+              <span
+                key={`${peak.side}-${peak.y}`}
+                aria-hidden="true"
+                data-plan-peak-piece
+                className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-40 select-none"
+                style={{ left: `${x}%`, top: peak.y }}
+              >
+                <svg
+                  viewBox="0 0 1000 1000"
+                  focusable="false"
+                  className={cn('size-9', peak.side === 'left' && '-scale-x-100')}
+                >
+                  <Piece />
+                </svg>
+              </span>
+            );
+          })}
           <svg
             aria-hidden="true"
             className="absolute inset-0 h-full w-full overflow-visible"
             viewBox={`0 0 100 ${layout.height}`}
             preserveAspectRatio="none"
           >
-            
-            <line
-              x1="50"
-              y1={layout.height}
-              x2="50"
-              y2={layout.finish.y}
-              stroke="currentColor"
-              strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
-              className="text-border-strong"
-              opacity="0.55"
-            />
             <path
               d={trail}
               fill="none"

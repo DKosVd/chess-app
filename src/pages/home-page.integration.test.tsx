@@ -198,6 +198,8 @@ describe('Главная: план дня', () => {
     expect(screen.queryByText('Маршрут дня')).not.toBeInTheDocument();
     expect(screen.queryByText(/Тяни карту/)).not.toBeInTheDocument();
     expect(path.querySelector('[data-plan-drag-hint]')).not.toBeNull();
+    
+    expect(path.querySelectorAll('[data-plan-peak-piece]')).toHaveLength(4);
   });
 
   it('карта едет колесом и сообщает об этом переходом', async () => {
