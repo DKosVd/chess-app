@@ -17,7 +17,6 @@ import {
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react';
 import { lazy, type ComponentType } from 'react';
-import { Redirect } from 'wouter';
 import type { AccessFeature, AppNavId, NavSection } from '@/features/access/constants';
 import type { NavChildEntry } from '@/features/access/utils/access';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
@@ -173,7 +172,9 @@ const DrillRunPage = lazy(() =>
 const PuzzlesRunPage = lazy(() =>
   import('@/pages/puzzles-run-page').then((m) => ({ default: m.PuzzlesRunPage })),
 );
-const LegacyTaskPage = () => <Redirect to={ROUTES.home} replace />;
+const PlanTaskPage = lazy(() =>
+  import('@/pages/plan-task-page').then((m) => ({ default: m.PlanTaskPage })),
+);
 
 
 export const APP_ROUTES: readonly AppRouteEntry[] = [
@@ -567,7 +568,7 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
   
   {
     path: ROUTES.planTask,
-    Component: LegacyTaskPage,
+    Component: PlanTaskPage,
     layout: 'auth',
     feature: 'plan',
     chrome: 'board',

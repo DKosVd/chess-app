@@ -22,10 +22,8 @@ import type { AppNavId } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
 import { budgetLabel } from '@/features/plan/utils/budget-label';
-import { PLAN_CARD_FILL } from '@/features/plan/constants';
+import { PLAN_CARD_FILL, planTaskHref } from '@/features/plan/constants';
 import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
-import { TaskRunDialog } from '@/features/plan/components/task-run-dialog';
-import { useTaskDialog } from '@/features/plan/hooks/use-task-dialog';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
 import { planPathNodes } from '@/features/plan/utils/plan-path';
@@ -49,11 +47,9 @@ import { STR } from '@/ui/strings';
 function PlanOpenCard({
   plan,
   budget,
-  onSelectTask,
 }: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
   budget: string | undefined;
-  onSelectTask: (positionId: string) => void;
 }) {
   
   
@@ -108,13 +104,12 @@ function PlanOpenCard({
             </Link>
           </div>
         ) : firstOpen ? (
-          <button
-            type="button"
-            onClick={() => onSelectTask(firstOpen.position.id)}
+          <Link
+            href={planTaskHref(firstOpen.position.id)}
             className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-2')}
           >
             {STR.home.planStart}
-          </button>
+          </Link>
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
@@ -141,7 +136,7 @@ function PlanOpenCard({
                 className="px-2.5"
               />
             )}
-            <DailyPlanPath blocks={blocks} complete={complete} onSelectTask={onSelectTask} />
+            <DailyPlanPath blocks={blocks} complete={complete} />
             
             <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px] text-ink-2">
               <span className="figure text-ink">
@@ -182,7 +177,6 @@ function PlanLockedCard() {
 function PlanCard(props: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
   budget: string | undefined;
-  onSelectTask: (positionId: string) => void;
 }) {
   const paid = usePaidAction('plan');
 
@@ -335,7 +329,6 @@ function OnboardingPin() {
 export function HomePage() {
   const { user } = useAuth();
   const access = useAccess();
-  const taskDialog = useTaskDialog();
   
   
   const onboardingDone = useOnboardingDone(user?.id ?? '');
@@ -365,7 +358,7 @@ export function HomePage() {
         
         <div className="flex min-w-0 flex-col gap-6">
           
-          <PlanCard plan={plan} budget={budget} onSelectTask={taskDialog.openTask} />
+          <PlanCard plan={plan} budget={budget} />
           
           <IdeaOfDayRow />
           
@@ -381,13 +374,6 @@ export function HomePage() {
           <CategoryRadarCard />
         </div>
       </div>
-      {taskDialog.taskId ? (
-        <TaskRunDialog
-          key={taskDialog.taskId}
-          positionId={taskDialog.taskId}
-          onClose={taskDialog.closeTask}
-        />
-      ) : null}
     </div>
   );
 }

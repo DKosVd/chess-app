@@ -1,10 +1,10 @@
 import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { CategoryRating, ProfileResponse } from '@/api/profile';
 import { buildProfileResponse } from '@/mocks/handlers/auth';
+import { planTaskHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { getProgressSnapshot } from '@/mocks/state/progress';
 import { longDate } from '@/lib/format-date';
@@ -62,7 +62,13 @@ function profileWithCategories(categories: CategoryRating[]): ProfileResponse {
 
 
 function planWithThemes(
-  themes: { topic: string; cards: number; done?: number; quota?: number }[],
+  themes: {
+    topic: string;
+    cards: number;
+    done?: number;
+    quota?: number;
+    themeCode?: string;
+  }[],
 ): DailyPlan {
   const seed = getDailyPlan(PERSONAS.lite.userId);
   const sample = seed.blocks?.[0]?.positions?.[0];
@@ -77,7 +83,7 @@ function planWithThemes(
     return {
       topic: theme.topic,
       themeId: `theme-${index}`,
-      themeCode: 'tactics',
+      themeCode: theme.themeCode ?? 'tactics',
       positionIds: positions.map((position) => position.id),
       positions,
       coreCount: theme.quota ?? theme.cards,
@@ -102,7 +108,7 @@ describe('Главная: план дня', () => {
     expect(
       await screen.findByRole('progressbar', { name: STR.home.queueProgress }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: STR.home.planStart })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.home.planStart })).toBeInTheDocument();
   });
 
   it('день слабых мест называет свои категории', async () => {
@@ -158,7 +164,7 @@ describe('Главная: план дня', () => {
     );
 
     
-    expect(screen.queryByRole('button', { name: STR.home.planStart })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     
     expect(
@@ -168,7 +174,7 @@ describe('Главная: план дня', () => {
     ).toBeInTheDocument();
   });
 
-  it('маршрут показывает задачи узлами и открывает выбранную в слое', async () => {
+  it('маршрут показывает задачи узлами и ведёт в выбранную', async () => {
     
     stubPlan(planWithThemes([{ topic: 'Вилки', cards: 2 }]));
 
@@ -177,8 +183,10 @@ describe('Главная: план дня', () => {
 
     
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
-    const nodes = within(path).getAllByRole('button');
+    const nodes = within(path).getAllByRole('link');
     expect(nodes).toHaveLength(2);
+    expect(nodes[0]).toHaveAttribute('href', planTaskHref('theme-0-card-0'));
+    expect(nodes[1]).toHaveAttribute('href', planTaskHref('theme-0-card-1'));
     expect(nodes[0]).toHaveAccessibleName(/Вилки.*Начать/);
     expect(nodes[0]).toHaveAttribute('aria-current', 'step');
     expect(nodes[1]).toHaveAccessibleName(/Вилки.*Доступна/);
@@ -186,11 +194,6 @@ describe('Главная: план дня', () => {
     
     expect(within(path).getByText(STR.home.planStart)).toBeInTheDocument();
     expect(screen.getByText(STR.home.planPathFinish)).toBeInTheDocument();
-
-    
-    await userEvent.setup().click(nodes[0]!);
-    expect(await screen.findByRole('group', { name: STR.board.boardAria })).toBeInTheDocument();
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('в закрытом дне узлы маршрута помечены пройденными', async () => {
@@ -218,7 +221,7 @@ describe('Главная: план дня', () => {
     await screen.findByText(STR.home.planTitle);
 
     
-    const sign = (await screen.findByRole('heading', { name: 'Вилки' })).closest('.rounded-2xl');
+    const sign = (await screen.findByRole('heading', { name: 'Вилки' })).parentElement;
     expect(sign).toHaveTextContent('1/2');
 
     
@@ -236,6 +239,27 @@ describe('Главная: план дня', () => {
         `2 ${pluralForm(2, STR.home.planForms)} · 1 ${pluralForm(1, STR.home.themeForms)}`,
       ),
     ).toBeInTheDocument();
+  });
+
+  it('счёт категории окрашен по-своему: разные уровни карты видны без чтения подписи', async () => {
+    
+    stubPlan(
+      planWithThemes([
+        { topic: 'Тактика', cards: 1, themeCode: 'tactics' },
+        { topic: 'Эндшпиль', cards: 1, themeCode: 'endgame' },
+      ]),
+    );
+
+    
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByRole('heading', { name: 'Эндшпиль' });
+
+    
+    const badges = container.querySelectorAll('[data-category-tone]');
+    expect(badges).toHaveLength(2);
+    expect(badges[0]?.getAttribute('data-category-tone')).toBe('tactics');
+    expect(badges[1]?.getAttribute('data-category-tone')).toBe('endgame');
+    expect(badges[0]?.className).not.toBe(badges[1]?.className);
   });
 
   it('списки карточек пришли `null` — страница не падает, а говорит «позиций нет»', async () => {
@@ -291,7 +315,10 @@ describe('Главная: план дня', () => {
     expect(screen.getByRole('heading', { name: 'Связки' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Связки' })).toBeNull();
     
-    expect(screen.getByRole('button', { name: /Вилки.*Начать/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Вилки.*Начать/ })).toHaveAttribute(
+      'href',
+      planTaskHref('theme-0-card-0'),
+    );
   });
 
   it('день без выданных задач — «план не собран», а не полоса 0 % и «0/0»', async () => {
@@ -304,7 +331,7 @@ describe('Главная: план дня', () => {
     
     expect(await screen.findByText(STR.home.planEmpty)).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(screen.queryByRole('button', { name: STR.home.planStart })).toBeNull();
+    expect(screen.queryByRole('link', { name: STR.home.planStart })).toBeNull();
     expect(screen.queryByText(STR.home.planRowEmpty)).toBeNull();
     expect(screen.queryByText(STR.home.planDoneTitle)).toBeNull();
   });
@@ -395,7 +422,7 @@ describe('Главная: план дня', () => {
       'href',
       ROUTES.billing,
     );
-    expect(screen.queryByRole('button', { name: STR.home.planStart })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
     

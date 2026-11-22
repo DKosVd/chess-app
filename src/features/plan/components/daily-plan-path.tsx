@@ -12,6 +12,11 @@ import {
 import { Link } from 'wouter';
 import type { DailyPlanBlock } from '@/api/daily-plan';
 import { fenHref } from '@/features/analysis/constants';
+import {
+  PLAN_CATEGORY_TONE_FALLBACK,
+  PLAN_CATEGORY_TONES,
+  planTaskHref,
+} from '@/features/plan/constants';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
@@ -38,57 +43,32 @@ function categoryIcon(themeCode: string): PhosphorIcon {
 
 function CategorySign({ section }: { section: PlanPathSection }) {
   const { planned, done } = blockCounts(section.block);
-  const Icon = categoryIcon(section.block.themeCode);
-  const finished = planned > 0 && done >= planned;
+  const tone = PLAN_CATEGORY_TONES[section.block.themeCode] ?? PLAN_CATEGORY_TONE_FALLBACK;
 
   return (
     <div
-      className="absolute left-1/2 z-10 flex w-max max-w-full -translate-x-1/2 -translate-y-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-border-strong bg-surface px-3 py-2 shadow-[var(--shadow-2)] sm:flex-nowrap sm:gap-3"
+      className="absolute left-1/2 z-10 flex w-max max-w-full -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1.5 rounded-full border border-border-strong bg-surface px-2.5 py-1.5 sm:gap-2 sm:px-3"
       style={{ top: section.signY }}
     >
-      <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
-        <Icon aria-hidden="true" className="size-5" />
-        <span
-          aria-hidden="true"
-          className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-surface bg-accent"
-        />
-      </span>
-      <span className="flex shrink-0 flex-col gap-0.5">
-        <span className="text-[11px] font-semibold tracking-[0.16em] text-ink-3 uppercase">
-          {STR.home.planCategoryLabel}
-        </span>
-        <h3 className="max-w-[5rem] truncate text-sm leading-tight font-semibold text-ink sm:max-w-[12rem]">
-          {section.block.topic}
-        </h3>
-      </span>
+      <h3 className="max-w-[7rem] truncate text-[13px] leading-tight font-semibold text-ink sm:max-w-[16rem]">
+        {section.block.topic}
+      </h3>
       <span
         aria-hidden="true"
+        data-category-tone={section.block.themeCode}
         className={cn(
-          'figure shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold',
-          finished
-            ? 'border-good-edge bg-good-soft text-good-text'
-            : 'border-border bg-surface-2 text-ink-2',
+          'figure shrink-0 rounded-full border px-1.5 py-0.5 text-[11px] font-semibold sm:px-2',
+          tone,
         )}
       >
         {planned > 0 ? `${done}/${planned}` : STR.home.planRowEmpty}
       </span>
-      
-      <span
-        aria-hidden="true"
-        className="absolute top-full left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b border-border-strong bg-surface"
-      />
     </div>
   );
 }
 
 
-function PlanPathNode({
-  node,
-  onSelectTask,
-}: {
-  node: PlanPathPositionedNode;
-  onSelectTask: (positionId: string) => void;
-}) {
+function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
   const status = node.done
     ? STR.home.planPathDone
     : node.current
@@ -123,39 +103,27 @@ function PlanPathNode({
         transform: 'translate(-50%, -50%)',
       }}
     >
-      {node.done ? (
-        <Link
-          href={fenHref(node.position.fen)}
-          aria-label={label}
-          title={label}
-          className={className}
-        >
-          {content}
-        </Link>
-      ) : (
-        <button
-          type="button"
-          onClick={() => onSelectTask(node.position.id)}
-          aria-label={label}
-          aria-current={node.current ? 'step' : undefined}
-          title={label}
-          className={className}
-        >
-          {node.current ? (
+      <Link
+        href={node.done ? fenHref(node.position.fen) : planTaskHref(node.position.id)}
+        aria-label={label}
+        aria-current={node.current ? 'step' : undefined}
+        title={label}
+        className={className}
+      >
+        {node.current ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide text-accent-ink uppercase shadow-md"
+          >
+            {STR.home.planStart}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide text-accent-ink uppercase shadow-md"
-            >
-              {STR.home.planStart}
-              <span
-                aria-hidden="true"
-                className="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b border-accent-edge bg-accent"
-              />
-            </span>
-          ) : null}
-          {content}
-        </button>
-      )}
+              className="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b border-accent-edge bg-accent"
+            />
+          </span>
+        ) : null}
+        {content}
+      </Link>
     </li>
   );
 }
@@ -164,11 +132,9 @@ function PlanPathNode({
 export function DailyPlanPath({
   blocks,
   complete,
-  onSelectTask,
 }: {
   blocks: readonly DailyPlanBlock[];
   complete: boolean;
-  onSelectTask: (positionId: string) => void;
 }) {
   const layout = planPathLayout(blocks);
   const nodes = layout.sections.flatMap((section) => section.nodes);
@@ -237,7 +203,7 @@ export function DailyPlanPath({
             {section.nodes.length > 0 ? (
               <ol aria-label={section.block.topic} className="contents">
                 {section.nodes.map((node) => (
-                  <PlanPathNode key={node.position.id} node={node} onSelectTask={onSelectTask} />
+                  <PlanPathNode key={node.position.id} node={node} />
                 ))}
               </ol>
             ) : null}
