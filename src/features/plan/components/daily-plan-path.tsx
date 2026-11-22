@@ -22,7 +22,7 @@ import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
-  planTrailPath,
+  planWavePath,
   type PlanPathPositionedNode,
   type PlanPathSection,
 } from '@/features/plan/utils/plan-path';
@@ -162,17 +162,15 @@ export function DailyPlanPath({
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
   const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
   const pan = usePlanMapPan(layout.height, focusY);
-  const trail = planTrailPath(layout.points);
-  const lastDonePoint = nodes.reduce(
-    (last, node, index) => (node.done ? (layout.nodePointIndices[index] ?? last) : last),
-    -1,
-  );
-  const litPoints = complete
-    ? layout.points
-    : lastDonePoint >= 0
-      ? layout.points.slice(0, lastDonePoint + 1)
-      : [];
-  const litTrail = planTrailPath(litPoints);
+  
+  
+  const trail = planWavePath(layout.height, layout.finish.y);
+  const lastDoneY = nodes.reduce<number | null>((last, node) => (node.done ? node.y : last), null);
+  const litTrail = complete
+    ? trail
+    : lastDoneY === null
+      ? ''
+      : planWavePath(layout.height, layout.finish.y, layout.height, lastDoneY);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -213,15 +211,27 @@ export function DailyPlanPath({
             viewBox={`0 0 100 ${layout.height}`}
             preserveAspectRatio="none"
           >
+            
+            <line
+              x1="50"
+              y1={layout.height}
+              x2="50"
+              y2={layout.finish.y}
+              stroke="currentColor"
+              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
+              className="text-border-strong"
+              opacity="0.55"
+            />
             <path
               d={trail}
               fill="none"
               stroke="currentColor"
               strokeWidth="3"
               strokeLinecap="round"
-              strokeDasharray="1 8"
               vectorEffect="non-scaling-stroke"
               className="text-border-strong"
+              opacity="0.75"
             />
             {litTrail ? (
               <path

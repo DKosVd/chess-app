@@ -81,14 +81,36 @@ export function planPathNodes(
 
 
 const PLAN_PATH_WAVE_TAU = Math.PI * 2;
+const PLAN_PATH_WAVE_CYCLES = 2;
 
 const PLAN_PATH_WAVE_DISTORTION = 0.1;
 
 
 export function planPathOffset(progress: number): number {
-  const phase = progress * PLAN_PATH_WAVE_TAU;
+  const phase = progress * PLAN_PATH_WAVE_TAU * PLAN_PATH_WAVE_CYCLES;
   const distortion = 1 - PLAN_PATH_WAVE_DISTORTION * Math.abs(Math.sin(phase * 2));
   return PLAN_PATH_OFFSET * Math.sin(phase) * distortion;
+}
+
+
+export function planWavePath(
+  height: number,
+  finishY: number,
+  fromY = height,
+  toY = finishY,
+): string {
+  const span = height - finishY;
+  if (span <= 0 || fromY <= toY) return '';
+  const distance = fromY - toY;
+  const steps = Math.max(2, Math.ceil(distance / 4));
+
+  let d = '';
+  for (let step = 0; step <= steps; step += 1) {
+    const y = fromY - (distance * step) / steps;
+    const x = 50 + planPathOffset((height - y) / span);
+    d += `${step === 0 ? 'M' : ' L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
+  }
+  return d.trim();
 }
 
 
@@ -160,20 +182,4 @@ export function planPathLayout(
     finish: { ...finish, y: finishY },
     height,
   };
-}
-
-
-export function planTrailPath(points: readonly PlanPathPoint[]): string {
-  if (points.length < 2) return '';
-  const [first, ...rest] = points;
-  if (!first) return '';
-
-  let d = `M ${first.x} ${first.y}`;
-  let previous = first;
-  for (const point of rest) {
-    const middle = (previous.y + point.y) / 2;
-    d += ` C ${previous.x} ${middle}, ${point.x} ${middle}, ${point.x} ${point.y}`;
-    previous = point;
-  }
-  return d;
 }

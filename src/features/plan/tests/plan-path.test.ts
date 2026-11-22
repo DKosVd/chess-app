@@ -10,7 +10,7 @@ import {
   planPathLayout,
   planPathNodes,
   planPathOffset,
-  planTrailPath,
+  planWavePath,
 } from '@/features/plan/utils/plan-path';
 
 
@@ -108,21 +108,31 @@ describe('Категории на карте', () => {
 });
 
 describe('Геометрия маршрута', () => {
-  it('узлы идут по полной синусоиде: вправо, центр, влево, центр', () => {
+  it('узлы идут по двум полным синусоидам: вправо, центр, влево, центр', () => {
     expect(planPathOffset(0)).toBe(0);
-    expect(planPathOffset(0.25)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
-    expect(planPathOffset(0.5)).toBeCloseTo(0, 10);
-    expect(planPathOffset(0.75)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(0.125)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(0.25)).toBeCloseTo(0, 10);
+    expect(planPathOffset(0.375)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(0.625)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(0.875)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
     expect(planPathOffset(1)).toBeCloseTo(0, 10);
     
-    expect(planPathOffset(0.1)).toBeGreaterThan(0);
-    expect(planPathOffset(0.1)).toBeLessThan(planPathOffset(0.25));
-    expect(planPathOffset(0.4)).toBeGreaterThan(0);
-    expect(planPathOffset(0.4)).toBeLessThan(planPathOffset(0.25));
-    expect(planPathOffset(0.6)).toBeLessThan(0);
-    expect(planPathOffset(0.6)).toBeGreaterThan(planPathOffset(0.75));
-    expect(planPathOffset(0.9)).toBeLessThan(0);
-    expect(planPathOffset(0.9)).toBeGreaterThan(planPathOffset(0.75));
+    expect(planPathOffset(0.05)).toBeGreaterThan(0);
+    expect(planPathOffset(0.05)).toBeLessThan(planPathOffset(0.125));
+    expect(planPathOffset(0.2)).toBeGreaterThan(0);
+    expect(planPathOffset(0.2)).toBeLessThan(planPathOffset(0.125));
+    expect(planPathOffset(0.3)).toBeLessThan(0);
+    expect(planPathOffset(0.3)).toBeGreaterThan(planPathOffset(0.375));
+    expect(planPathOffset(0.45)).toBeLessThan(0);
+    expect(planPathOffset(0.45)).toBeGreaterThan(planPathOffset(0.375));
+    expect(planPathOffset(0.55)).toBeGreaterThan(0);
+    expect(planPathOffset(0.55)).toBeLessThan(planPathOffset(0.625));
+    expect(planPathOffset(0.7)).toBeGreaterThan(0);
+    expect(planPathOffset(0.7)).toBeLessThan(planPathOffset(0.625));
+    expect(planPathOffset(0.8)).toBeLessThan(0);
+    expect(planPathOffset(0.8)).toBeGreaterThan(planPathOffset(0.875));
+    expect(planPathOffset(0.95)).toBeLessThan(0);
+    expect(planPathOffset(0.95)).toBeGreaterThan(planPathOffset(0.875));
     
     for (let progress = 0; progress <= 1; progress += 0.05) {
       expect(Math.abs(planPathOffset(progress))).toBeLessThanOrEqual(PLAN_PATH_OFFSET);
@@ -146,21 +156,22 @@ describe('Геометрия маршрута', () => {
 
   it('даже две задачи показывают обе половины волны, финиш — в центре', () => {
     const wave = planPathLayout([block({ themeId: 'wave', positions: [card('a'), card('b')] })]);
-    const [left, right] = wave.sections[0]?.nodes ?? [];
+    const [first, second] = wave.sections[0]?.nodes ?? [];
 
-    expect(left?.x).toBeGreaterThan(50);
-    expect(right?.x).toBeLessThan(50);
+    expect(first?.x).toBeLessThan(50);
+    expect(second?.x).toBeGreaterThan(50);
     expect(wave.finish.x).toBe(50);
   });
 
-  it('одна точка не рисует тропу, несколько — сглаженную кривую', () => {
-    expect(planTrailPath([])).toBe('');
-    expect(planTrailPath([{ x: 50, y: 10 }])).toBe('');
+  it('линия — непрерывная волна от старта до финиша, а не ломаная по узлам', () => {
+    expect(planWavePath(400, 400)).toBe('');
 
-    const layout = planPathLayout([block({ themeId: 't1', positions: [card('a'), card('b')] })]);
-    const points = layout.points.slice(0, 3);
-    const trail = planTrailPath(points);
-    expect(trail).toMatch(new RegExp(`^M ${points[0]?.x} ${points[0]?.y} C `));
-    expect(trail).toContain(`${points[1]?.x} ${((points[0]?.y ?? 0) + (points[1]?.y ?? 0)) / 2}`);
+    const path = planWavePath(400, 80);
+    const xs = [...path.matchAll(/[ML] ([\d.]+) /g)].map((match) => Number(match[1]));
+
+    expect(path).toMatch(/^M 50\.00 400\.00/);
+    expect(path).toMatch(/80\.00$/);
+    expect(Math.min(...xs)).toBeLessThan(50);
+    expect(Math.max(...xs)).toBeGreaterThan(50);
   });
 });
