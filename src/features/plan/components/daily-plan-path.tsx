@@ -196,12 +196,6 @@ export function DailyPlanPath({
     layout.finish.y,
     breaks,
   );
-  const lastDoneY = nodes.reduce<number | null>((last, node) => (node.done ? node.y : last), null);
-  const litTrail = complete
-    ? trail
-    : lastDoneY === null
-      ? ''
-      : planWavePath(layout.height, layout.finish.y, layout.height, lastDoneY, breaks);
   const peaks = planWavePeaks(layout.height, layout.finish.y);
 
   return (
@@ -275,17 +269,6 @@ export function DailyPlanPath({
               className="text-border-strong"
               opacity="0.75"
             />
-            {litTrail ? (
-              <path
-                d={litTrail}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="4"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                className="text-good"
-              />
-            ) : null}
           </svg>
 
           {layout.sections.map((section) => (
