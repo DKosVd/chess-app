@@ -46,7 +46,7 @@ const CATEGORY_ICONS: Record<string, PhosphorIcon> = {
 
 const PEAK_PIECES = [WhiteKnight, WhiteBishop, WhiteRook, WhiteQueen] as const;
 
-const PEAK_PIECE_GAP = 9;
+const PEAK_PIECE_GAP = 11;
 
 function categoryIcon(themeCode: string): PhosphorIcon {
   return CATEGORY_ICONS[themeCode] ?? PuzzlePiece;
@@ -219,19 +219,19 @@ export function DailyPlanPath({
           
           {peaks.map((peak, index) => {
             const Piece = PEAK_PIECES[index % PEAK_PIECES.length];
-            const x = peak.x + (peak.side === 'right' ? PEAK_PIECE_GAP : -PEAK_PIECE_GAP);
+            const x = peak.x + (peak.side === 'right' ? -PEAK_PIECE_GAP : PEAK_PIECE_GAP);
             return (
               <span
                 key={`${peak.side}-${peak.y}`}
                 aria-hidden="true"
                 data-plan-peak-piece
-                className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-40 select-none"
+                className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-35 select-none"
                 style={{ left: `${x}%`, top: peak.y }}
               >
                 <svg
                   viewBox="0 0 1000 1000"
                   focusable="false"
-                  className={cn('size-9', peak.side === 'left' && '-scale-x-100')}
+                  className={cn('size-8', peak.side === 'left' && '-scale-x-100')}
                 >
                   <Piece />
                 </svg>
