@@ -79,12 +79,12 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
   const label = `${node.block.topic}: ${node.position.questionTitle} — ${status}`;
   const Icon = node.done ? Check : node.current ? Play : categoryIcon(node.block.themeCode);
   const className = cn(
-    'group relative grid size-[4.5rem] cursor-pointer place-items-center rounded-[1.35rem] border-2 transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out',
+    'group relative grid size-[4.5rem] cursor-pointer place-items-center rounded-[1.35rem] border-2 transition-[transform,box-shadow,border-color,background-color,filter] duration-200 ease-out',
     
     
     
     'before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/20 before:to-transparent before:opacity-70',
-    'hover:-translate-y-1 active:translate-y-[2px] focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 focus-visible:outline-none',
+    'hover:brightness-95 active:translate-y-[2px] focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 focus-visible:outline-none',
     node.done &&
       'border-good-edge bg-gradient-to-br from-good to-good/80 text-on-good [--node-side:color-mix(in_srgb,var(--good)_55%,#000)] shadow-[0_5px_0_var(--node-side),var(--shadow-2)] active:shadow-[0_2px_0_var(--node-side),var(--shadow-1)]',
     node.current &&
