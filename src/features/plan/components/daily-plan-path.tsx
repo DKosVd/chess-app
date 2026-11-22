@@ -184,7 +184,7 @@ export function DailyPlanPath({
         tabIndex={0}
         data-plan-map
         className={cn(
-          'relative min-h-[26rem] flex-1 touch-none overflow-hidden overscroll-contain rounded-xl border border-border bg-surface-2 select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none sm:min-h-[28rem] lg:min-h-0',
+          'relative min-h-[26rem] flex-1 touch-none overflow-hidden overscroll-contain select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none sm:min-h-[28rem] lg:min-h-0',
           pan.dragging ? 'cursor-grabbing' : 'cursor-grab',
         )}
         onKeyDown={pan.onKeyDown}
@@ -205,24 +205,8 @@ export function DailyPlanPath({
           style={{
             height: layout.height,
             transform: `translate3d(0, ${pan.offset}px, 0)`,
-            backgroundColor: 'var(--surface-2)',
-            backgroundImage: [
-              'radial-gradient(ellipse 70% 55% at 18% 22%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%)',
-              'radial-gradient(ellipse 60% 50% at 82% 78%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%)',
-              'repeating-radial-gradient(ellipse at 68% 32%, transparent 0 34px, color-mix(in srgb, var(--ink-3) 7%, transparent) 35px 36px, transparent 37px 70px)',
-              'radial-gradient(circle, color-mix(in srgb, var(--ink-3) 16%, transparent) 1px, transparent 1px)',
-            ].join(', '),
-            backgroundSize: 'auto, auto, auto, 18px 18px',
           }}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-20 top-24 size-64 rounded-full bg-accent-soft opacity-60 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 bottom-20 size-64 rounded-full bg-gold-soft opacity-60 blur-3xl"
-          />
           <svg
             aria-hidden="true"
             className="absolute inset-0 h-full w-full overflow-visible"
@@ -285,8 +269,8 @@ export function DailyPlanPath({
 
         
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
-          <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-surface-2 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface-2 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-surface to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface to-transparent" />
           <span
             data-plan-drag-hint
             className="absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full border border-border-strong bg-surface/85 text-ink-3 shadow-sm backdrop-blur-sm"
