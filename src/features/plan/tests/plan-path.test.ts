@@ -11,7 +11,6 @@ import {
   planPathLayout,
   planPathNodes,
   planPathOffset,
-  planWavePeaks,
 } from '@/features/plan/utils/plan-path';
 
 
@@ -173,16 +172,5 @@ describe('Геометрия маршрута', () => {
       expect((xs[index] ?? 0) - (xs[index - 1] ?? 0)).toBeLessThanOrEqual(PLAN_PATH_OFFSET * 0.6);
     }
     expect(wave.finish.x).toBe(50);
-  });
-
-  it('фигуры стоят на четырёх экстремумах: два справа, два слева', () => {
-    expect(planWavePeaks(400, 400)).toEqual([]);
-
-    const peaks = planWavePeaks(400, 80);
-    expect(peaks).toHaveLength(4);
-    expect(peaks.map((peak) => peak.side)).toEqual(['right', 'left', 'right', 'left']);
-    expect(peaks[0]?.x).toBeCloseTo(50 + PLAN_PATH_OFFSET, 10);
-    expect(peaks[1]?.x).toBeCloseTo(50 - PLAN_PATH_OFFSET, 10);
-    expect(peaks[0]?.y).toBeCloseTo(400 - 0.125 * 320, 10);
   });
 });

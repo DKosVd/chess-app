@@ -199,7 +199,9 @@ describe('Главная: план дня', () => {
     expect(screen.queryByText(/Тяни карту/)).not.toBeInTheDocument();
     expect(path.querySelector('[data-plan-drag-hint]')).not.toBeNull();
     
-    expect(path.querySelectorAll('[data-plan-peak-piece]')).toHaveLength(4);
+    const pieces = path.querySelectorAll('[data-plan-category-piece]');
+    expect(pieces).toHaveLength(1);
+    expect(pieces[0]?.getAttribute('data-piece-side')).toBe('left');
   });
 
   it('карта едет колесом и сообщает об этом переходом', async () => {
@@ -279,6 +281,12 @@ describe('Главная: план дня', () => {
     
     expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(2);
     expect(container.querySelectorAll('[data-category-divider-line]')).toHaveLength(4);
+    
+    const pieces = container.querySelectorAll('[data-plan-category-piece]');
+    expect(Array.from(pieces, (piece) => piece.getAttribute('data-piece-side'))).toEqual([
+      'left',
+      'right',
+    ]);
     const badges = container.querySelectorAll('[data-category-tone]');
     expect(badges).toHaveLength(2);
     expect(badges[0]?.getAttribute('data-category-tone')).toBe('tactics');

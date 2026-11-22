@@ -26,7 +26,6 @@ import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
-  planWavePeaks,
   type PlanPathPositionedNode,
   type PlanPathSection,
 } from '@/features/plan/utils/plan-path';
@@ -43,9 +42,11 @@ const CATEGORY_ICONS: Record<string, PhosphorIcon> = {
 };
 
 
-const PEAK_PIECES = [WhiteKnight, WhiteBishop, WhiteRook, WhiteQueen] as const;
+const CATEGORY_PIECES = [WhiteKnight, WhiteBishop, WhiteRook, WhiteQueen] as const;
 
-const PEAK_PIECE_GAP = 11;
+const CATEGORY_PIECE_INSET = 12;
+
+const CATEGORY_PIECE_OFFSET = 44;
 
 function categoryIcon(themeCode: string): PhosphorIcon {
   return CATEGORY_ICONS[themeCode] ?? PuzzlePiece;
@@ -184,8 +185,6 @@ export function DailyPlanPath({
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
   const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
   const pan = usePlanMapPan(layout.height, focusY);
-  const peaks = planWavePeaks(layout.height, layout.finish.y);
-
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div
@@ -220,21 +219,23 @@ export function DailyPlanPath({
           }}
         >
           
-          {peaks.map((peak, index) => {
-            const Piece = PEAK_PIECES[index % PEAK_PIECES.length];
-            const x = peak.x + (peak.side === 'right' ? -PEAK_PIECE_GAP : PEAK_PIECE_GAP);
+          {layout.sections.map((section, index) => {
+            const Piece = CATEGORY_PIECES[index % CATEGORY_PIECES.length];
+            const side = index % 2 === 0 ? 'left' : 'right';
+            const x = side === 'left' ? CATEGORY_PIECE_INSET : 100 - CATEGORY_PIECE_INSET;
             return (
               <span
-                key={`${peak.side}-${peak.y}`}
+                key={section.block.themeId}
                 aria-hidden="true"
-                data-plan-peak-piece
+                data-plan-category-piece
+                data-piece-side={side}
                 className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-35 select-none"
-                style={{ left: `${x}%`, top: peak.y }}
+                style={{ left: `${x}%`, top: section.signY - CATEGORY_PIECE_OFFSET }}
               >
                 <svg
                   viewBox="0 0 1000 1000"
                   focusable="false"
-                  className={cn('size-8', peak.side === 'left' && '-scale-x-100')}
+                  className={cn('size-8', side === 'left' && '-scale-x-100')}
                 >
                   <Piece />
                 </svg>
