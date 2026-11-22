@@ -304,7 +304,7 @@ export function DailyPlanPath({
           <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface to-transparent" />
           <span
             data-plan-drag-hint
-            className="absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full border border-border-strong bg-surface/85 text-ink-3 shadow-sm backdrop-blur-sm"
+            className="absolute top-2.5 left-2.5 grid size-8 place-items-center rounded-full border border-border-strong bg-surface/85 text-ink-3 shadow-sm backdrop-blur-sm"
           >
             <ArrowsDownUp weight="bold" className="size-4" />
           </span>
