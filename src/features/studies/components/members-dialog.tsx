@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { AreaLoader } from '@/components/ui/loader';
-import { useRemoveStudyMember, useStudyMembers } from '@/features/studies/hooks/use-studies';
+import {
+  useRemoveStudyMember,
+  useRestoreStudyMember,
+  useStudyMembers,
+  useStudyRemovedMembers,
+} from '@/features/studies/hooks/use-studies';
 import { formatStudyDate } from '@/features/studies/utils/format';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
@@ -18,9 +23,12 @@ export function MembersDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const members = useStudyMembers(id, open);
+  const removed = useStudyRemovedMembers(id, open);
   const remove = useRemoveStudyMember(id);
+  const restore = useRestoreStudyMember(id);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const items = members.data?.items ?? [];
+  const removedItems = removed.data?.items ?? [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -99,6 +107,38 @@ export function MembersDialog({
           <p role="alert" className="text-xs text-miss-text">
             {STR.studies.members.error}
           </p>
+        ) : null}
+
+        {removedItems.length > 0 ? (
+          <div className="flex w-full flex-col gap-2 border-t border-border pt-3">
+            <p className="text-[13px] font-semibold text-ink">{STR.studies.members.removedTitle}</p>
+            <ul className="flex w-full flex-col divide-y divide-border">
+              {removedItems.map((member) => (
+                <li key={member.id} className="flex flex-wrap items-center gap-2 py-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-ink">{member.name}</p>
+                    <p className="text-xs text-ink-3">
+                      {STR.studies.members.removedPrefix} {formatStudyDate(member.removedAt)}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    loading={restore.isPending}
+                    onClick={() => restore.mutate(member.id)}
+                  >
+                    {STR.studies.members.restore}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            {restore.isError ? (
+              <p role="alert" className="text-xs text-miss-text">
+                {STR.studies.members.restoreError}
+              </p>
+            ) : null}
+          </div>
         ) : null}
 
         <div className="flex w-full justify-end">

@@ -4,7 +4,7 @@ import { request } from '@/lib/api';
 export type EventStatus = 'UPCOMING' | 'ACTIVE' | 'FINISHED' | 'CANCELLED';
 
 
-export type EventTier = 'FREE' | 'LITE' | 'PRO';
+export type EventTier = 'FREE' | 'LITE' | 'PRO' | 'EXCLUSIVE';
 
 
 export type EventLevelState = 'LOCKED' | 'AVAILABLE' | 'COMPLETED' | 'LIMIT_REACHED';

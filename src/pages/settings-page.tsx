@@ -42,6 +42,7 @@ import { SettingRow, SettingSection } from '@/features/board-prefs/components/se
 import { piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
 import { useBoardPrefs } from '@/features/board-prefs/hooks/use-board-prefs';
+import { PersonalDataSection } from '@/features/profile/components/personal-data-section';
 import type { ProfileSaveState } from '@/features/profile/hooks/use-profile-patch';
 import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { cn } from '@/lib/cn';
@@ -120,6 +121,9 @@ function SettingsBody() {
 
   const panel: ReactNode = (
     <>
+      
+      <PersonalDataSection />
+
       
       <SettingsSaveStatus state={saveState} />
 

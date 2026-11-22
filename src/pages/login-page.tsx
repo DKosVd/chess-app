@@ -70,6 +70,15 @@ function CredentialsForm({ form }: { form: LoginState }) {
         reveal={reveal}
       />
 
+      <p className="-mt-2 text-right">
+        <Link
+          href={ROUTES.forgotPassword}
+          className="text-[13px] text-accent-text underline-offset-4 hover:underline"
+        >
+          {STR.auth.forgotPassword}
+        </Link>
+      </p>
+
       {form.serverError && (
         <p role="alert" className="text-sm text-miss-text">
           {form.serverError}

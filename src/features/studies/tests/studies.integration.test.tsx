@@ -101,8 +101,9 @@ describe('Студии: создание, просмотр и доступ', () 
       within(memberRow).getByRole('button', { name: STR.studies.members.removeConfirm }),
     );
     await waitFor(() =>
-      expect(screen.queryByText(PERSONAS.free.displayName)).not.toBeInTheDocument(),
+      expect(screen.getByText(STR.studies.members.removedTitle)).toBeInTheDocument(),
     );
+    expect(screen.getByRole('button', { name: STR.studies.members.restore })).toBeInTheDocument();
     owner.unmount();
 
     await renderApp(`/studies/${id}`, { as: 'free' });

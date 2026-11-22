@@ -84,7 +84,15 @@
 16. **Мотивы пазлов и темы продукта — разные вещи**: `puzzles.tags[]` (мотивы из
     дампа Lichess) клиент не путает с редакционными `themes`/`trackedThemeIds` —
     первые нельзя выбирать, вторые нельзя навязать сервером.
-17. **Удаление аккаунта — внизу профиля и в два шага** (правка пользователя
+17а. **Личные данные и согласия — в настройках, а не в профиле** (решение
+    пользователя 2026-11-22): имя, фамилия, отчество, пол и дата рождения
+    сохраняются через `PUT /profile` как частичный патч; снятие согласия на
+    обработку данных не отправляет рекламное согласие true. Поля необязательны,
+    а `personalDataConsent` проверяется до запроса, как в регистрации.
+17б. **Реферальная ссылка — карточка в профиле**: `GET /referrals/me` даёт URL и
+    два счётчика, копирование — в буфер обмена. Полноценного экрана рефералов нет
+    (решение пользователя 2026-11-22).
+18. **Удаление аккаунта — внизу профиля и в два шага** (правка пользователя
     2026-10-18: ручка `POST /account/delete` была в контракте, а кнопки не было).
     Первая кнопка только спрашивает, вторая (`{confirm: true}`) удаляет; отмена
     ничего не отправляет. После успеха локальная сессия гасится (`logout`) — выход
@@ -102,6 +110,8 @@
 | Типы | `src/api/profile.ts` (`ProfileResponse`, `PuzzleRatings`, `BoardSettingsDto`) |
 | Модель тем | `GET /profile` → `themes`/`trackedThemeIds`; `PUT /profile/tracked-themes` (ответ — весь профиль), предел и переключение — `profile/constants.ts`; карточки в UI нет (удалена 2026-10-20) |
 | Страница профиля | `src/pages/profile-page.tsx` (значения — `use-profile-screen.ts`, подпись аккаунта — `account-label.ts`, форма слова — `lib/plural.ts`) |
+| Личные данные | `PUT /profile` (`api/profile.ts`) → `use-personal-data-form.ts` → `PersonalDataSection` в настройках |
+| Рефералы | `GET /referrals/me` (`api/referrals.ts`) → `use-referral.ts` → `ReferralCard` |
 | Удаление аккаунта | `POST /account/delete` (`api/auth.ts`) → `hooks/use-delete-account.ts` → карточка `DeleteAccountCard` внизу профиля |
 | Кто использует | `access` (тир через `useAccess`), `board-prefs` (настройки), `stats` (оси и пазлы), `shell` (блок аккаунта в меню) |
 
@@ -125,6 +135,8 @@
 | Переключение тем: порядок сида, предел 12 (включение сверх — отказ), чужой id отбрасывается | unit | `constants.test.ts` |
 | Выбор тем сохраняется на сервере и обновляет счётчик | integration | `tracked-themes.integration.test.tsx` |
 | Сбой сохранения: ошибка видна, выбор не «прилип» | integration | `tracked-themes.integration.test.tsx` |
+| Личные данные: имя и согласие сохраняются через `PUT /profile` | integration | `personal-data.integration.test.tsx` |
+| Реферальная ссылка и счётчики приходят в профиль | integration | `referral.integration.test.tsx` |
 
 ## Что не входит
 

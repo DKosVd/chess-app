@@ -53,7 +53,10 @@
      из констант (`tok_sandbox_123`);
    - после активации — «Подтвердить подписку» и кнопка «Подтвердить»;
    - PRO — сообщение «PRO активен» без кнопок.
-5. **Ошибки** человеческим языком: «неверный платёжный токен», «подписка уже
+5. **Промокод**: поле кода, «Проверить» и «Применить» — под текущим планом.
+   Проверка показывает причину отказа, применение — сколько дней добавлено.
+   Код не хранится на устройстве.
+6. **Ошибки** человеческим языком: «неверный платёжный токен», «подписка уже
    оформлена», общий сбой с предложением повторить.
 
 ## Правила
@@ -94,6 +97,7 @@
 | План для UI (тир + статус подписки) | `features/access/utils/access.ts` (`planOf`) — экран читает через `useBilling`, тир по месту не сравнивает |
 | Токен и срок пробного | `src/constants.ts` (`BILLING_TRIAL_TOKEN`, `BILLING_TRIAL_DAYS`) |
 | Статус подписки в памяти сессии | `features/billing/hooks/subscription-store.ts` (zustand, **без** `localStorage`) |
+| Промокод | `POST /billing/promo-codes/validate`, `POST /billing/promo-codes/redeem` → `use-promo-code.ts` |
 
 ## Тесты
 
@@ -108,6 +112,7 @@
 | Статус плана — live-регион (успех объявляется, а не молчит), у PRO сравнение тарифов на месте и подложка — на колонке PRO | integration | `account-surfaces.integration.test.tsx` |
 | Повторный пробный период (409) объясняется как «подписка уже оформлена» | integration | `billing-flow.integration.test.tsx` |
 | PRO видит «PRO активен» и не получает кнопок подписки | integration | `billing-flow.integration.test.tsx` |
+| Промокод проверяется и применяется, сообщение остаётся на экране | integration | `promo-code.integration.test.tsx` |
 | Статус подписки нигде не сохраняется: после `trial` в `localStorage` пусто | integration | `billing-flow.integration.test.tsx` |
 | Смена аккаунта не переносит подписку другого пользователя | integration | `billing-flow.integration.test.tsx` |
 | Сравнение тарифов строится из карты прав: закрытое у FREE закрыто, каталог — «с лимитом», сноска называет лимит числом | unit | `plan-comparison.test.ts` |

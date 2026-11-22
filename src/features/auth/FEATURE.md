@@ -21,8 +21,13 @@
 
 1. **Вход** (`/login`): email + пароль, кнопка «Войти», ссылка на регистрацию,
    подсказка стенда (демо-аккаунт).
-2. **Регистрация** (`/register`): email, пароль, необязательное имя, кнопка
-   «Создать аккаунт», ссылка на вход.
+2. **Регистрация** (`/register`): email, пароль, необязательное имя, обязательное
+   согласие на обработку персональных данных, необязательные рекламные письма,
+   кнопка «Создать аккаунт», ссылка на вход. Код `?ref=` сохраняется в
+   `referralCode`.
+2а. **Восстановление пароля** (`/forgot-password`, `/reset-password?token=`):
+   запрос ссылки и смена пароля по одноразовому токену; после запроса показываем
+   нейтральное подтверждение, не раскрывая, есть ли аккаунт.
 3. **Меню** (`features/shell/FEATURE.md`): для гостя — «Войти»/«Зарегистрироваться»;
    для авторизованного — имя (или email) со ссылкой в профиль, плашка тира со
    ссылкой на тариф и кнопка «Выйти».
@@ -54,7 +59,12 @@
 6. **Email перед отправкой тримим**, лишние пробелы не создают «второго»
    пользователя; пароль не трогаем (пробелы в нём — часть пароля).
 7. **Успешная регистрация ведёт на онбординг** (мягкий гейт фазы 1), вход — в ту
-   часть приложения, куда человек шёл: `next` из адреса входа.
+   часть приложения, куда человек шёл: `next` из адреса входа. Регистрация не
+   уходит без `personalDataConsent: true`: это требование контракта, а не только
+   подсказка формы. `advertisingConsent` — отдельный необязательный выбор.
+7в. **Сброс пароля** — две страницы: запрос ссылки и смена по `?token=`. Сервер
+   всегда отвечает 204 на запрос (защита от перебора), поэтому успех — это
+   нейтральная фраза; неверный или истёкший токен объясняется на странице сброса.
 7а. **Двухфакторный вход — второй шаг той же формы.** Если `POST /auth/login`
     вернул `mfaRequired: true`, сессии и куки ещё нет: показываем поле шестизначного
     кода, `POST /auth/2fa/verify` открывает сессию. Код одноразовый; `401` — код
@@ -78,9 +88,10 @@
 |---|---|
 | Статус сессии и пользователь | `features/auth/hooks/auth-store.ts` (zustand), `bootstrapAuth` |
 | Формы входа/регистрации | `features/auth/hooks/use-login-form.ts`, `use-register-form.ts` |
-| Страницы | `pages/login-page.tsx`, `pages/register-page.tsx` |
+| Формы сброса пароля | `features/auth/hooks/use-forgot-password-form.ts`, `use-reset-password-form.ts` |
+| Страницы | `pages/login-page.tsx`, `pages/register-page.tsx`, `pages/forgot-password-page.tsx`, `pages/reset-password-page.tsx` |
 | Гварды маршрутов | `features/auth/components/route-guards.tsx` (`app.tsx` — где они надеты) |
-| Auth API | `src/api/auth.ts` (`/auth/login`, `/auth/2fa/verify`, `/auth/2fa/resend`, `/auth/register`, `/auth/logout`, `/me`) |
+| Auth API | `src/api/auth.ts` (`/auth/login`, `/auth/2fa/verify`, `/auth/2fa/resend`, `/auth/register`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/logout`, `/me`) |
 | Профиль (тир/рейтинг/настройки) | `GET /profile` → `features/profile/hooks/profile-store` |
 | Доступ по тирам | `features/access/hooks/use-access.ts` |
 | Строки | `STR.auth`, `STR.nav` (`src/ui/strings.json`) |
@@ -95,14 +106,15 @@
 |---|---|---|
 | Вход: валидация, 401 и сбой сервера, успех с куки | integration | `login.integration.test.tsx` |
 | 2FA: пароль не открывает сессию, код открывает, неверный код и resend объясняются | integration | `login.integration.test.tsx` |
-| Регистрация: правила пароля, занятый email, успех → онбординг | integration | `register.integration.test.tsx` |
+| Регистрация: правила пароля, согласие, занятый email, успех → онбординг | integration | `register.integration.test.tsx` |
+| Сброс пароля: нейтральный ответ, смена по токену, неверный токен | integration | `password-reset.integration.test.tsx` |
 | Гварды: гость → `/login`, авторизованный на `/login` → главная | integration | `guards.integration.test.tsx` |
 | Выход: гасит куки, чистит профиль и срабатывает даже при сбое сервера | integration | `session.integration.test.tsx` |
 | Сессия не зависит от профиля: сломаный `GET /profile` не выкидывает из аккаунта | integration | `session.integration.test.tsx` |
 
 ## Что не входит
 
-- Смена/сброс пароля, подтверждение email, вход через соцсети.
+- Подтверждение email, вход через соцсети.
 - Хранение профиля локально «для офлайна»: сервер — единственный источник.
 - Автоматический refresh на клиенте (куки обновляет сервер) и «запомнить меня».
 - Мультиаккаунтность и параллельные сессии.

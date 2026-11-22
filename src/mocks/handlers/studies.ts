@@ -8,9 +8,11 @@ import {
   getStudy,
   joinStudy,
   listMembers,
+  listRemovedMembers,
   listStudies,
   removeMember,
   replaceStudyPgn,
+  restoreMember,
   revokeShare,
   studyEmojis,
   studyPgn,
@@ -120,7 +122,7 @@ export const studiesHandlers = [
     if (!userId) return UNAUTHORIZED();
     try {
       return new HttpResponse(studyPgn(userId, String(params.id)), {
-        headers: { 'Content-Type': 'application/x-chess-pgn; charset=utf-8' },
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
       });
     } catch (error) {
       return studiedError(error);
@@ -176,6 +178,27 @@ export const studiesHandlers = [
     }
   }),
 
+  http.get('/api/v1/studies/:id/members/removed', ({ params, request }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    try {
+      return HttpResponse.json(listRemovedMembers(userId, String(params.id)));
+    } catch (error) {
+      return studiedError(error);
+    }
+  }),
+
+  http.post('/api/v1/studies/:id/members/:userId/restore', ({ params, request }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    try {
+      restoreMember(userId, String(params.id), String(params.userId));
+      return new HttpResponse(null, { status: 204 });
+    } catch (error) {
+      return studiedError(error);
+    }
+  }),
+
   http.delete('/api/v1/studies/:id/members/:userId', ({ params, request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
@@ -197,9 +220,6 @@ export const studiesHandlers = [
     }
   }),
 
-  http.get('/api/v1/meta/emojis', ({ request }) => {
-    const userId = userIdFromBearer(request);
-    if (!userId) return UNAUTHORIZED();
-    return HttpResponse.json(studyEmojis());
-  }),
+  
+  http.get('/api/v1/meta/emojis', () => HttpResponse.json(studyEmojis())),
 ];

@@ -1,35 +1,18 @@
-import type { StudyTree } from '@/api/studies';
+import type { StudyNode, StudyTree } from '@/api/studies';
 import type { SolutionNode, SolutionTree } from '@/api/session';
 import { viewTreeFromPgn } from '@/features/board/utils/solution';
-import type { PgnEvaluation } from '@/lib/pgn-eval';
-import { nagToEvaluation } from '@/lib/pgn-eval';
 import { parsePgn, type PgnMove } from '@/lib/pgn';
 
 
-const NAG_GLYPHS: Record<number, string> = {
-  1: '!',
-  2: '?',
-  3: '!!',
-  4: '??',
-  5: '!?',
-  6: '?!',
-};
-
-
 export function studioTreeToSolution(tree: StudyTree): SolutionTree {
-  const level = (nodes: StudyTree['root']['children'], parentId: string): SolutionNode[] =>
+  const level = (nodes: readonly StudyNode[], parentId: string): SolutionNode[] =>
     nodes.map((node, index) => {
       const id = `${parentId}.${index}`;
-      const firstNag = node.glyphs?.find((nag) => NAG_GLYPHS[nag] !== undefined);
-      const evaluation: PgnEvaluation | undefined =
-        node.glyphs === undefined ? undefined : nagToEvaluation(node.glyphs[0] ?? -1);
       return {
         id,
-        uciMove: node.uci,
-        san: node.san,
+        uciMove: node.uci ?? '',
+        san: node.san ?? null,
         comment: node.comment ?? null,
-        ...(firstNag === undefined ? {} : { glyph: NAG_GLYPHS[firstNag] }),
-        ...(evaluation === undefined ? {} : { evaluation }),
         children: level(node.children, id),
       };
     });

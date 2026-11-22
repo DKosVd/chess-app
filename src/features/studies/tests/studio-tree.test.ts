@@ -20,17 +20,16 @@ describe('Студии: дерево и предпросмотр PGN', () => {
     });
   });
 
-  it('переносит комментарий и значок хода из дерева сервера', () => {
+  it('переносит ход и комментарий из нового дерева сервера', () => {
     const tree: StudyTree = {
       root: {
         fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
         children: [
           {
+            fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
             san: 'e4',
             uci: 'e2e4',
-            ply: 1,
             comment: 'забираем центр',
-            glyphs: [1],
             children: [],
           },
         ],
@@ -39,8 +38,8 @@ describe('Студии: дерево и предпросмотр PGN', () => {
     const solution = studioTreeToSolution(tree);
     expect(solution.rootChildren[0]).toMatchObject({
       san: 'e4',
+      uciMove: 'e2e4',
       comment: 'забираем центр',
-      glyph: '!',
     });
   });
 });

@@ -3,6 +3,8 @@ export const ROUTES = {
   home: '/',
   login: '/login',
   register: '/register',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
   onboardingFree: '/onboarding/free',
   trainingRoom: '/training-room',
   
@@ -43,6 +45,7 @@ export const ROUTES = {
   planTask: '/training-room/task/:positionId',
   billing: '/billing',
   profile: '/profile',
+  feedback: '/feedback',
   settings: '/settings',
   
   studies: '/studies',

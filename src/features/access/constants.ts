@@ -30,6 +30,7 @@ export const ACCESS = {
   profile: ALL_TIERS,
   settings: ALL_TIERS,
   billing: ALL_TIERS,
+  feedback: ALL_TIERS,
   
   plan: PAID_TIERS,
   premiumCourse: PAID_TIERS,
@@ -68,7 +69,8 @@ export type AppNavId =
   | 'review'
   | 'playground'
   | 'stats'
-  | 'settings';
+  | 'settings'
+  | 'feedback';
 
 
 export interface NavChild {

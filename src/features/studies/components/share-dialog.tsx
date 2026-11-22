@@ -1,6 +1,6 @@
 import { Copy, LinkSimple, Trash } from '@phosphor-icons/react';
 import { useState } from 'react';
-import type { StudyShare, StudyShareLink } from '@/api/studies';
+import type { StudyShare, StudyShareResponse } from '@/api/studies';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useStudyShare } from '@/features/studies/hooks/use-studies';
@@ -21,7 +21,7 @@ export function ShareDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const actions = useStudyShare(id);
-  const [link, setLink] = useState<StudyShareLink | null>(null);
+  const [link, setLink] = useState<StudyShareResponse | null>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const error = actions.create.error ?? actions.revoke.error;
 

@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import type { StudyCard as StudyCardData } from '@/api/studies';
+import type { StudyListItem } from '@/api/studies';
 import { Badge } from '@/components/ui/badge';
 import { Card, CARD_HOVER } from '@/components/ui/card';
 import { formatStudyDate } from '@/features/studies/utils/format';
@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
-export function StudyCard({ study }: { study: StudyCardData }) {
+export function StudyCard({ study }: { study: StudyListItem }) {
   const share = study.share;
   const shareLabel = !share
     ? null

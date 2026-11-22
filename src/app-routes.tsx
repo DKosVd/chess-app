@@ -14,6 +14,7 @@ import {
   Target,
   Trophy,
   Flag,
+  ChatCircleDots,
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react';
 import { lazy, type ComponentType } from 'react';
@@ -61,6 +62,15 @@ const EventLevelPage = lazy(() =>
 const LoginPage = lazy(() => import('@/pages/login-page').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() =>
   import('@/pages/register-page').then((m) => ({ default: m.RegisterPage })),
+);
+const ForgotPasswordPage = lazy(() =>
+  import('@/pages/forgot-password-page').then((m) => ({ default: m.ForgotPasswordPage })),
+);
+const FeedbackPage = lazy(() =>
+  import('@/pages/feedback-page').then((m) => ({ default: m.FeedbackPage })),
+);
+const ResetPasswordPage = lazy(() =>
+  import('@/pages/reset-password-page').then((m) => ({ default: m.ResetPasswordPage })),
 );
 const OnboardingPage = lazy(() =>
   import('@/pages/onboarding-page').then((m) => ({ default: m.OnboardingPage })),
@@ -189,6 +199,18 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: RegisterPage,
     layout: 'guest',
     title: STR.auth.registerTitle,
+  },
+  {
+    path: ROUTES.forgotPassword,
+    Component: ForgotPasswordPage,
+    layout: 'guest',
+    title: STR.auth.forgotTitle,
+  },
+  {
+    path: ROUTES.resetPassword,
+    Component: ResetPasswordPage,
+    layout: 'guest',
+    title: STR.auth.resetTitle,
   },
   {
     path: ROUTES.home,
@@ -462,6 +484,13 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     chrome: 'board',
     
     
+  },
+  {
+    path: ROUTES.feedback,
+    Component: FeedbackPage,
+    layout: 'auth',
+    feature: 'feedback',
+    nav: { id: 'feedback', label: STR.nav.feedback, icon: ChatCircleDots, section: 'tools' },
   },
   {
     

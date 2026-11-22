@@ -1,17 +1,21 @@
 import type {
-  StudyCard,
+  EmojiListResponse,
   StudyDetail,
-  StudyEmojiList,
   StudyJoinResult,
-  StudyMember,
-  StudyMemberPage,
+  StudyListItem,
+  StudyMemberItem,
+  StudyMembersResponse,
+  StudyNode,
   StudyPage,
   StudyPermissions,
+  StudyRemovedMemberItem,
+  StudyRemovedMembersResponse,
   StudyShare,
-  StudyShareLink,
+  StudyShareResponse,
   StudyTree,
   StudyUpdateInput,
 } from '@/api/studies';
+import { play } from '@/features/board/utils/chess-utils';
 import { ApiError } from '@/lib/api';
 import { parsePgn, type PgnMove } from '@/lib/pgn';
 import {
@@ -131,8 +135,18 @@ function treeOf(pgn: string): { tree: StudyTree; startFen: string } {
   }
   return {
     startFen: parsed.value.startFen,
-    tree: { root: { fen: parsed.value.startFen, children: levelOf(parsed.value.nodes, 1) } },
+    tree: {
+      root: {
+        fen: parsed.value.startFen,
+        children: levelOf(parsed.value.nodes, parsed.value.startFen),
+      },
+    },
   };
+}
+
+
+function afterFen(parentFen: string, uci: string): string {
+  return play(parentFen, uci)?.fen ?? parentFen;
 }
 
 function countMoves(nodes: readonly PgnMove[]): number {
@@ -144,17 +158,19 @@ function countMoves(nodes: readonly PgnMove[]): number {
 }
 
 
-function levelOf(nodes: readonly PgnMove[], ply: number): StudyTree['root']['children'] {
+function levelOf(nodes: readonly PgnMove[], parentFen: string): StudyNode[] {
   const head = nodes[0];
   if (!head) return [];
-  const main = {
+  const mainFen = afterFen(parentFen, head.uci);
+  const main: StudyNode = {
+    fen: mainFen,
     san: head.san,
     uci: head.uci,
-    ply,
     ...(head.comment ? { comment: head.comment } : {}),
-    children: levelOf(nodes.slice(1), ply + 1),
+    children: levelOf(nodes.slice(1), mainFen),
   };
-  const alternatives = head.variations.flatMap((line) => levelOf(line, ply));
+  
+  const alternatives = head.variations.flatMap((line) => levelOf(line, parentFen));
   return [main, ...alternatives];
 }
 
@@ -213,16 +229,15 @@ function detailOf(study: MockStudy, userId: string): StudyDetail {
   };
 }
 
-function cardOf(study: MockStudy, role: 'owner' | 'viewer'): StudyCard {
+function cardOf(study: MockStudy, role: 'owner' | 'viewer'): StudyListItem {
   return {
     id: study.id,
     title: study.title,
     emoji: study.emoji,
     updatedAt: study.updatedAt,
     role,
-    ...(role === 'viewer'
-      ? { owner: { name: userNameOf(study.ownerId) } }
-      : { share: shareOf(study) }),
+    owner: { name: userNameOf(study.ownerId) },
+    ...(role === 'owner' ? { share: shareOf(study) } : {}),
   };
 }
 
@@ -360,7 +375,7 @@ export function studyPgn(userId: string, id: string): string {
   return study.pgn;
 }
 
-export function createShare(userId: string, id: string, origin: string): StudyShareLink {
+export function createShare(userId: string, id: string, origin: string): StudyShareResponse {
   const study = findStudy(id);
   requireOwner(study, userId);
   const token = shareToken();
@@ -384,10 +399,10 @@ export function revokeShare(userId: string, id: string): void {
   study.updatedAt = now();
 }
 
-export function listMembers(userId: string, id: string): StudyMemberPage {
+export function listMembers(userId: string, id: string): StudyMembersResponse {
   const study = findStudy(id);
   requireOwner(study, userId);
-  const items: StudyMember[] = activeMembersOf(id)
+  const items: StudyMemberItem[] = activeMembersOf(id)
     .sort((a, b) => Date.parse(a.joinedAt) - Date.parse(b.joinedAt))
     .map((member) => ({
       id: member.userId,
@@ -396,6 +411,34 @@ export function listMembers(userId: string, id: string): StudyMemberPage {
       joinedAt: member.joinedAt,
     }));
   return { items, total: items.length };
+}
+
+
+export function listRemovedMembers(userId: string, id: string): StudyRemovedMembersResponse {
+  const study = findStudy(id);
+  requireOwner(study, userId);
+  const items: StudyRemovedMemberItem[] = [...members.values()]
+    .filter((member) => member.studyId === id && member.removedAt !== null)
+    .sort((a, b) => Date.parse(b.removedAt ?? '') - Date.parse(a.removedAt ?? ''))
+    .map((member) => ({
+      id: member.userId,
+      name: userNameOf(member.userId),
+      avatarUrl: null,
+      joinedAt: member.joinedAt,
+      removedAt: member.removedAt as string,
+    }));
+  return { items, total: items.length };
+}
+
+
+export function restoreMember(userId: string, id: string, memberId: string): void {
+  const study = findStudy(id);
+  requireOwner(study, userId);
+  const member = members.get(memberKey(id, memberId));
+  if (!member || member.removedAt === null) fail(404, 'not_found', 'Member not found');
+  member.removedAt = null;
+  study.version += 1;
+  study.updatedAt = now();
 }
 
 export function removeMember(userId: string, id: string, memberId: string): void {
@@ -435,6 +478,6 @@ export function joinStudy(userId: string, token: string): StudyJoinResult {
   return { studyId: study.id, joined: true };
 }
 
-export function studyEmojis(): StudyEmojiList {
+export function studyEmojis(): EmojiListResponse {
   return { version: 1, items: [...STUDY_EMOJIS] };
 }

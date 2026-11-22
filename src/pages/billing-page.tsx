@@ -14,6 +14,7 @@ import {
   type PlanCell,
 } from '@/features/billing/utils/plan-comparison';
 import { useBilling, type BillingViewStatus } from '@/features/billing/hooks/use-billing';
+import { PromoCodeCard } from '@/features/billing/components/promo-code-card';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
@@ -297,6 +298,8 @@ function BillingBody() {
               {error}
             </p>
           ) : null}
+
+          <PromoCodeCard />
 
           {showStart || showConfirm ? (
             <div className="flex flex-col items-start gap-1.5">

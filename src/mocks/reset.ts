@@ -14,6 +14,8 @@ import { resetReviewState } from './state/review';
 import { resetSessionState } from './state/sessions';
 import { resetStudiesState } from './state/studies';
 import { resetTrackedThemeState } from './state/tracked-themes';
+import { resetReferralState } from './handlers/referrals';
+import { resetPromoState } from './handlers/promo';
 
 
 export function resetMockState(): void {
@@ -33,4 +35,6 @@ export function resetMockState(): void {
   resetSessionState();
   resetStudiesState();
   resetTrackedThemeState();
+  resetReferralState();
+  resetPromoState();
 }

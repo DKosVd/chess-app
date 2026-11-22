@@ -22,6 +22,7 @@ async function submitRegister(
   await user.type(screen.getByLabelText(STR.auth.emailLabel), email);
   await user.type(screen.getByLabelText(STR.auth.passwordLabel), password);
   if (name) await user.type(screen.getByLabelText(STR.auth.displayNameLabel), name);
+  await user.click(screen.getByLabelText(STR.auth.personalDataConsentLabel));
   await user.click(screen.getByRole('button', { name: STR.auth.registerSubmit }));
 }
 
@@ -43,6 +44,21 @@ describe('Авторизация: регистрация', () => {
 
     
     expect(await screen.findByText(STR.auth.errorPasswordLength)).toBeInTheDocument();
+    expect(window.location.pathname).toBe(ROUTES.register);
+  });
+
+  it('без согласия на обработку данных форма не уходит', async () => {
+    
+    const user = userEvent.setup();
+    await openRegister();
+
+    
+    await user.type(screen.getByLabelText(STR.auth.emailLabel), NEW_EMAIL);
+    await user.type(screen.getByLabelText(STR.auth.passwordLabel), GOOD_PASSWORD);
+    await user.click(screen.getByRole('button', { name: STR.auth.registerSubmit }));
+
+    
+    expect(await screen.findByText(STR.auth.errorConsent)).toBeInTheDocument();
     expect(window.location.pathname).toBe(ROUTES.register);
   });
 

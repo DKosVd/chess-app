@@ -32,10 +32,33 @@ export interface LoginInput {
   password: string;
 }
 
+
+export type EmailGender = 'MALE' | 'FEMALE' | 'OTHER';
+
 export interface RegisterInput {
   email: string;
   password: string;
   displayName?: string;
+  lastName?: string;
+  firstName?: string;
+  middleName?: string;
+  
+  referralCode?: string;
+  gender?: EmailGender;
+  birthDate?: string;
+  marketingOptIn?: boolean;
+  
+  personalDataConsent: boolean;
+  advertisingConsent?: boolean;
+}
+
+export interface ForgotPasswordInput {
+  email: string;
+}
+
+export interface ResetPasswordInput {
+  token: string;
+  newPassword: string;
 }
 
 
@@ -58,6 +81,16 @@ export const authApi = {
   
   async register(input: RegisterInput): Promise<AuthSession> {
     return request<AuthSession>('/auth/register', { method: 'POST', body: input });
+  },
+
+  
+  async forgotPassword(input: ForgotPasswordInput): Promise<void> {
+    await request<void>('/auth/password/forgot', { method: 'POST', body: input });
+  },
+
+  
+  async resetPassword(input: ResetPasswordInput): Promise<void> {
+    await request<void>('/auth/password/reset', { method: 'POST', body: input });
   },
 
   

@@ -12,6 +12,7 @@ import {
   studiesKeys,
   studyMembersQueryOptions,
   studyPgnQueryOptions,
+  studyRemovedMembersQueryOptions,
 } from '../api/queries';
 
 
@@ -29,6 +30,11 @@ export function useStudy(id: string | undefined) {
 
 export function useStudyMembers(id: string | undefined, enabled: boolean) {
   return useQuery(studyMembersQueryOptions(id, enabled));
+}
+
+
+export function useStudyRemovedMembers(id: string | undefined, enabled: boolean) {
+  return useQuery(studyRemovedMembersQueryOptions(id, enabled));
 }
 
 
@@ -144,6 +150,20 @@ export function useRemoveStudyMember(id: string | undefined) {
     mutationFn: (userId: string) => studiesApi.removeMember(id as string, userId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: studiesKeys.members(id) });
+      void queryClient.invalidateQueries({ queryKey: studiesKeys.removedMembers(id) });
+      void queryClient.invalidateQueries({ queryKey: studiesKeys.all });
+    },
+  });
+}
+
+
+export function useRestoreStudyMember(id: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => studiesApi.restoreMember(id as string, userId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: studiesKeys.members(id) });
+      void queryClient.invalidateQueries({ queryKey: studiesKeys.removedMembers(id) });
       void queryClient.invalidateQueries({ queryKey: studiesKeys.all });
     },
   });

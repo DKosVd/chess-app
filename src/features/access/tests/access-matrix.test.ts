@@ -25,6 +25,7 @@ describe('Доступ: матрица тир × раздел', () => {
       'studies',
       'review',
       'stats',
+      'feedback',
     ]);
     for (const item of items) expect(item).not.toHaveProperty('locked');
   });

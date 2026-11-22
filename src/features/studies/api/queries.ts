@@ -10,6 +10,7 @@ export const studiesKeys = {
   detail: (id: string | undefined, userId: string | undefined) =>
     ['studies', 'detail', id, userId] as const,
   members: (id: string | undefined) => ['studies', 'members', id] as const,
+  removedMembers: (id: string | undefined) => ['studies', 'members', 'removed', id] as const,
   pgn: (id: string | undefined) => ['studies', 'pgn', id] as const,
   emojis: (userId: string | undefined) => ['studies', 'emojis', userId] as const,
 };
@@ -45,6 +46,17 @@ export function studyMembersQueryOptions(id: string | undefined, enabled: boolea
   return queryOptions({
     queryKey: studiesKeys.members(id),
     queryFn: () => studiesApi.members(id as string),
+    enabled: Boolean(id && enabled),
+    staleTime: 0,
+    retry: false,
+  });
+}
+
+
+export function studyRemovedMembersQueryOptions(id: string | undefined, enabled: boolean) {
+  return queryOptions({
+    queryKey: studiesKeys.removedMembers(id),
+    queryFn: () => studiesApi.removedMembers(id as string),
     enabled: Boolean(id && enabled),
     staleTime: 0,
     retry: false,

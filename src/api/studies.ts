@@ -10,7 +10,7 @@ export type StudyScope = 'owned' | 'shared';
 
 export interface StudyShare {
   active: boolean;
-  createdAt: string | null;
+  createdAt?: string | null;
   expiresAt?: string | null;
 }
 
@@ -19,19 +19,19 @@ export interface StudyOwner {
 }
 
 
-export interface StudyCard {
+export interface StudyListItem {
   id: string;
   title: string;
   emoji: string;
   updatedAt: string;
   role: StudyRole;
-  owner?: StudyOwner;
+  owner: StudyOwner;
   
   share?: StudyShare;
 }
 
 export interface StudyPage {
-  items: StudyCard[];
+  items: StudyListItem[];
   page: number;
   perPage: number;
   total: number;
@@ -39,23 +39,17 @@ export interface StudyPage {
 }
 
 
-export interface StudyMoveNode {
-  san: string;
-  uci: string;
-  ply: number;
+export interface StudyNode {
+  fen: string;
+  san?: string | null;
+  uci?: string | null;
   comment?: string | null;
-  glyphs?: number[];
-  clock?: number | null;
-  children: StudyMoveNode[];
+  children: StudyNode[];
 }
 
 
 export interface StudyTree {
-  root: {
-    fen: string;
-    comment?: string | null;
-    children: StudyMoveNode[];
-  };
+  root: StudyNode;
 }
 
 export interface StudyPermissions {
@@ -96,22 +90,31 @@ export interface StudyUpdateInput {
   emoji?: string;
 }
 
-export interface StudyShareLink {
+export interface StudyShareResponse {
   url: string;
   token: string;
   createdAt: string;
   expiresAt: string;
 }
 
-export interface StudyMember {
+export interface StudyMemberItem {
   id: string;
   name: string;
   avatarUrl: string | null;
   joinedAt: string;
 }
 
-export interface StudyMemberPage {
-  items: StudyMember[];
+export interface StudyMembersResponse {
+  items: StudyMemberItem[];
+  total: number;
+}
+
+export interface StudyRemovedMemberItem extends StudyMemberItem {
+  removedAt: string;
+}
+
+export interface StudyRemovedMembersResponse {
+  items: StudyRemovedMemberItem[];
   total: number;
 }
 
@@ -121,7 +124,7 @@ export interface StudyJoinResult {
   alreadyMember?: boolean;
 }
 
-export interface StudyEmojiList {
+export interface EmojiListResponse {
   version: number;
   items: string[];
 }
@@ -193,8 +196,8 @@ export const studiesApi = {
   },
 
   
-  async share(id: string): Promise<StudyShareLink> {
-    return request<StudyShareLink>(`/studies/${id}/share`, {
+  async share(id: string): Promise<StudyShareResponse> {
+    return request<StudyShareResponse>(`/studies/${id}/share`, {
       method: 'POST',
       headers: { 'Idempotency-Key': requestId() },
     });
@@ -206,8 +209,13 @@ export const studiesApi = {
   },
 
   
-  async members(id: string): Promise<StudyMemberPage> {
-    return request<StudyMemberPage>(`/studies/${id}/members`);
+  async members(id: string): Promise<StudyMembersResponse> {
+    return request<StudyMembersResponse>(`/studies/${id}/members`);
+  },
+
+  
+  async removedMembers(id: string): Promise<StudyRemovedMembersResponse> {
+    return request<StudyRemovedMembersResponse>(`/studies/${id}/members/removed`);
   },
 
   
@@ -216,12 +224,17 @@ export const studiesApi = {
   },
 
   
+  async restoreMember(id: string, userId: string): Promise<void> {
+    await request<void>(`/studies/${id}/members/${userId}/restore`, { method: 'POST' });
+  },
+
+  
   async join(token: string): Promise<StudyJoinResult> {
     return request<StudyJoinResult>(`/shared/${token}/join`, { method: 'POST' });
   },
 
   
-  async emojis(): Promise<StudyEmojiList> {
-    return request<StudyEmojiList>('/meta/emojis');
+  async emojis(): Promise<EmojiListResponse> {
+    return request<EmojiListResponse>('/meta/emojis');
   },
 };

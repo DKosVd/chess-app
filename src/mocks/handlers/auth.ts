@@ -27,6 +27,27 @@ const registeredUsers: MockUser[] = [];
 const tierOverrideByUser = new Map<string, Tier>();
 
 
+const passwordByUser = new Map<string, string>();
+
+
+const resetTokens = new Map<string, { userId: string; expiresAt: number }>();
+
+
+interface PersonalData {
+  gender?: string | null;
+  birthDate?: string | null;
+  lastName?: string | null;
+  firstName?: string | null;
+  middleName?: string | null;
+  personalDataConsent?: boolean | null;
+  advertisingConsent?: boolean | null;
+}
+
+const personalByUser = new Map<string, PersonalData>();
+
+export const MOCK_RESET_TOKEN = 'reset-token';
+
+
 const boardSettingsByUser = new Map<string, BoardSettingsDto>();
 
 
@@ -78,8 +99,14 @@ export function setDefaultMockSession(userId: string | null): void {
 export function resetAuthState(): void {
   registeredUsers.length = 0;
   tierOverrideByUser.clear();
+  passwordByUser.clear();
+  resetTokens.clear();
+  personalByUser.clear();
   boardSettingsByUser.clear();
   mfaChallenges.clear();
+  const lite = findByEmail('lite@chess.local');
+  if (lite)
+    resetTokens.set(MOCK_RESET_TOKEN, { userId: lite.id, expiresAt: Date.now() + 3600_000 });
   setActiveSession(null);
   
   defaultSessionUserId = null;
@@ -107,6 +134,23 @@ function findByEmail(email: string): MockUser | undefined {
 
 function findById(id: string): MockUser | undefined {
   return userStore().find((u) => u.id === id);
+}
+
+function passwordOf(user: MockUser): string {
+  return passwordByUser.get(user.id) ?? user.password;
+}
+
+
+function ageOf(birthDate: string): number | null {
+  const born = new Date(`${birthDate}T00:00:00`);
+  if (Number.isNaN(born.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - born.getFullYear();
+  const beforeBirthday =
+    today.getMonth() < born.getMonth() ||
+    (today.getMonth() === born.getMonth() && today.getDate() < born.getDate());
+  if (beforeBirthday) age -= 1;
+  return age >= 0 ? age : null;
 }
 
 function toView(user: MockUser) {
@@ -215,8 +259,25 @@ function isMixStrategy(value: unknown): value is PuzzleMixStrategy {
 
 export function buildProfileResponse(userId: string): ProfileResponse {
   const user = findById(userId) as MockUser;
+  const personal = personalByUser.get(user.id) ?? {};
+  const fullName =
+    [personal.lastName, personal.firstName, personal.middleName]
+      .filter((part): part is string => Boolean(part))
+      .join(' ') ||
+    user.displayName ||
+    null;
+  const age = personal.birthDate ? ageOf(personal.birthDate) : null;
   return {
     tier: effectiveMockTier(user.id, user.tier),
+    gender: personal.gender ?? null,
+    birthDate: personal.birthDate ?? null,
+    age,
+    lastName: personal.lastName ?? null,
+    firstName: personal.firstName ?? null,
+    middleName: personal.middleName ?? null,
+    fullName,
+    personalDataConsent: personal.personalDataConsent ?? null,
+    advertisingConsent: personal.advertisingConsent ?? null,
     
     
     ratedPositionsCount: user.ratedPositionsCount,
@@ -241,7 +302,7 @@ export const authHandlers = [
       password?: string;
     };
     const user = findByEmail(body.email ?? '');
-    if (!user || user.password !== body.password) {
+    if (!user || passwordOf(user) !== body.password) {
       return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Unauthorized');
     }
     
@@ -300,10 +361,14 @@ export const authHandlers = [
       email?: string;
       password?: string;
       displayName?: string;
+      personalDataConsent?: boolean;
     };
     const email = (body.email ?? '').trim().toLowerCase();
     if (!email || !body.password) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Email and password are required');
+    }
+    if (body.personalDataConsent !== true) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'Personal data consent is required');
     }
     if (findByEmail(email)) {
       return jsonError(HTTP_STATUS.CONFLICT, 'Email already registered');
@@ -323,6 +388,32 @@ export const authHandlers = [
       { userId: user.id },
       { headers: { 'Set-Cookie': sessionCookie(user.id) } },
     );
+  }),
+
+  http.post('/api/v1/auth/password/forgot', async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { email?: string };
+    const user = findByEmail(body.email ?? '');
+    if (user) {
+      resetTokens.set(MOCK_RESET_TOKEN, { userId: user.id, expiresAt: Date.now() + 60 * 60_000 });
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post('/api/v1/auth/password/reset', async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as {
+      token?: string;
+      newPassword?: string;
+    };
+    const entry = body.token ? resetTokens.get(body.token) : undefined;
+    if (!entry || entry.expiresAt <= Date.now()) {
+      return jsonError(HTTP_STATUS.UNAUTHORIZED, 'Invalid or expired reset token');
+    }
+    if (!body.newPassword || body.newPassword.length < 8) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'Validation failed');
+    }
+    passwordByUser.set(entry.userId, body.newPassword);
+    resetTokens.delete(body.token ?? '');
+    return new HttpResponse(null, { status: 204 });
   }),
 
   http.post('/api/v1/auth/logout', () => {
@@ -384,6 +475,13 @@ export const authHandlers = [
     const body = (await request.json().catch(() => ({}))) as {
       boardSettings?: Partial<BoardSettingsDto>;
       puzzleMixStrategy?: unknown;
+      gender?: string | null;
+      birthDate?: string | null;
+      lastName?: string | null;
+      firstName?: string | null;
+      middleName?: string | null;
+      personalDataConsent?: boolean | null;
+      advertisingConsent?: boolean | null;
     };
     if (body.boardSettings && typeof body.boardSettings === 'object') {
       setBoardSettings(user.id, normalizeBoardSettings(body.boardSettings));
@@ -391,6 +489,23 @@ export const authHandlers = [
     if (isMixStrategy(body.puzzleMixStrategy)) {
       setMixStrategy(user.id, body.puzzleMixStrategy);
     }
+    const personal = personalByUser.get(user.id) ?? {};
+    personalByUser.set(user.id, {
+      ...personal,
+      ...(body.gender === undefined ? {} : { gender: body.gender }),
+      ...(body.birthDate === undefined ? {} : { birthDate: body.birthDate }),
+      ...(body.lastName === undefined ? {} : { lastName: body.lastName }),
+      ...(body.firstName === undefined ? {} : { firstName: body.firstName }),
+      ...(body.middleName === undefined ? {} : { middleName: body.middleName }),
+      ...(body.personalDataConsent === undefined
+        ? {}
+        : { personalDataConsent: body.personalDataConsent }),
+      ...(body.advertisingConsent === undefined
+        ? {}
+        : { advertisingConsent: body.advertisingConsent }),
+      
+      ...(body.personalDataConsent === false ? { advertisingConsent: false } : {}),
+    });
     return HttpResponse.json(buildProfileResponse(user.id));
   }),
 

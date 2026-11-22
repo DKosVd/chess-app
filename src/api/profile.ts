@@ -324,6 +324,16 @@ export interface InventoryResponse {
 export interface ProfileResponse {
   tier: 'FREE' | 'LITE' | 'PRO';
   
+  gender?: string | null;
+  birthDate?: string | null;
+  age?: number | null;
+  lastName?: string | null;
+  firstName?: string | null;
+  middleName?: string | null;
+  fullName?: string | null;
+  personalDataConsent?: boolean | null;
+  advertisingConsent?: boolean | null;
+  
   ratedPositionsCount: number;
   ratingGroupId: string | null;
   groupCode: string | null;
@@ -345,6 +355,13 @@ export interface ProfileResponse {
 export interface UpdateProfileRequest {
   boardSettings?: BoardSettingsDto;
   puzzleMixStrategy?: PuzzleMixStrategy;
+  gender?: string;
+  birthDate?: string | null;
+  lastName?: string | null;
+  firstName?: string | null;
+  middleName?: string | null;
+  personalDataConsent?: boolean | null;
+  advertisingConsent?: boolean | null;
 }
 
 export const profileApi = {

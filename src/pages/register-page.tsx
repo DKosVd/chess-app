@@ -35,8 +35,16 @@ function RegisterFooter() {
 
 
 function RegisterBody() {
-  const { register, onSubmit, errors, isSubmitting, serverError, emailRules, passwordRules } =
-    useRegisterForm();
+  const {
+    register,
+    onSubmit,
+    errors,
+    isSubmitting,
+    serverError,
+    emailRules,
+    passwordRules,
+    consentRules,
+  } = useRegisterForm();
   const reveal = usePasswordReveal();
 
   return (
@@ -84,6 +92,32 @@ function RegisterBody() {
         registration={register('password', passwordRules)}
         reveal={reveal}
       />
+
+      <div className="flex flex-col gap-2">
+        <label className="flex items-start gap-2 text-[13px] text-ink-2">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-accent"
+            aria-invalid={errors.personalDataConsent ? true : undefined}
+            aria-describedby={errors.personalDataConsent ? 'register-consent-error' : undefined}
+            {...register('personalDataConsent', consentRules)}
+          />
+          <span>{STR.auth.personalDataConsentLabel}</span>
+        </label>
+        {errors.personalDataConsent?.message && (
+          <p id="register-consent-error" role="alert" className="text-sm text-miss-text">
+            {errors.personalDataConsent.message}
+          </p>
+        )}
+        <label className="flex items-start gap-2 text-[13px] text-ink-2">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-accent"
+            {...register('advertisingConsent')}
+          />
+          <span>{STR.auth.advertisingConsentLabel}</span>
+        </label>
+      </div>
 
       {serverError && (
         <p role="alert" className="text-sm text-miss-text">

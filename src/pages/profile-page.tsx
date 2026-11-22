@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useProfileScreen } from '@/features/profile/hooks/use-profile-screen';
 import { useDeleteAccount } from '@/features/profile/hooks/use-delete-account';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
+import { ReferralCard } from '@/features/referrals/components/referral-card';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
 import { ROUTES } from '@/routes';
@@ -207,6 +208,7 @@ function ProfileBody() {
   return (
     <div className="flex flex-col gap-4">
       <AccountCard name={name} email={email} onLogout={logout} />
+      <ReferralCard />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <PlanCard tier={tierLabel} />
         <SettingsCard />

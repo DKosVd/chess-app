@@ -31,6 +31,9 @@ tags:
   - name: Bands
   - name: Events
   - name: AdminEvents
+  - name: AdminEmail
+  - name: Scouting
+  - name: Feedback
   - name: Studies
 paths:
   /auth/register:
@@ -95,6 +98,40 @@ paths:
           description: Invalid credentials
         '403':
           description: Authenticated user has no admin-panel role
+  /auth/password/forgot:
+    post:
+      tags: [Auth]
+      operationId: forgotPassword
+      description: >-
+        Sends a single-use password reset link if the account exists. Always returns 204,
+        regardless of whether the email is registered, to avoid account enumeration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordForgotRequest' }
+      responses:
+        '204':
+          description: Reset email requested
+        '429':
+          description: Too many attempts
+  /auth/password/reset:
+    post:
+      tags: [Auth]
+      operationId: resetPassword
+      description: Consumes a single-use reset token and replaces the password, revoking all refresh sessions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordResetRequest' }
+      responses:
+        '204':
+          description: Password changed
+        '400':
+          description: Validation failed
+        '401':
+          description: Invalid or expired reset token
   /auth/refresh:
     post:
       tags: [Auth]
@@ -3171,41 +3208,835 @@ paths:
         '404': { description: Event not found }
         '409': { description: Event is already cancelled or still a draft }
 
+  /admin/email-campaigns:
+    get:
+      tags: [AdminEmail]
+      summary: List email campaigns
+      operationId: listEmailCampaigns
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, enum: [DRAFT, ACTIVE, PAUSED, COMPLETED, ARCHIVED] } }
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Campaign page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignPage' }
+        '403': { description: Admin role required }
+    post:
+      tags: [AdminEmail]
+      summary: Create a draft email campaign
+      operationId: createEmailCampaign
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailCampaignRequest' }
+      responses:
+        '200':
+          description: Created campaign
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+  /admin/email-campaigns/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [AdminEmail]
+      summary: Get an email campaign
+      operationId: getEmailCampaign
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Campaign
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+    put:
+      tags: [AdminEmail]
+      summary: Replace a draft email campaign
+      operationId: updateEmailCampaign
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailCampaignRequest' }
+      responses:
+        '200':
+          description: Updated campaign
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+        '409': { description: Campaign is not a draft }
+    delete:
+      tags: [AdminEmail]
+      summary: Delete a draft email campaign
+      operationId: deleteEmailCampaign
+      security: [{ cookieAuth: [] }]
+      responses:
+        '204': { description: Deleted }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+        '409': { description: Campaign is not a draft }
+  /admin/email-campaigns/{id}/send:
+    post:
+      tags: [AdminEmail]
+      summary: Send an email campaign now (asynchronously)
+      operationId: sendEmailCampaign
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '202':
+          description: Campaign queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+        '409': { description: Campaign is archived }
+        '503': { description: Email delivery is disabled or not configured }
+  /admin/email-campaigns/{id}/schedule:
+    post:
+      tags: [AdminEmail]
+      summary: Schedule an email campaign
+      operationId: scheduleEmailCampaign
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScheduleEmailCampaignRequest' }
+      responses:
+        '200':
+          description: Campaign scheduled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+        '503': { description: Email delivery is disabled or not configured }
+  /admin/email-campaigns/{id}/recurrence:
+    put:
+      tags: [AdminEmail]
+      summary: Set or clear monthly recurrence
+      operationId: setEmailCampaignRecurrence
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailRecurrence' }
+      responses:
+        '200':
+          description: Campaign updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+        '503': { description: Email delivery is disabled or not configured }
+  /admin/email-campaigns/{id}/pause:
+    post:
+      tags: [AdminEmail]
+      summary: Pause a campaign
+      operationId: pauseEmailCampaign
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Campaign paused
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+  /admin/email-campaigns/{id}/resume:
+    post:
+      tags: [AdminEmail]
+      summary: Resume a campaign
+      operationId: resumeEmailCampaign
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Campaign resumed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+        '409': { description: Campaign has no scheduled run }
+        '503': { description: Email delivery is disabled or not configured }
+  /admin/email-campaigns/{id}/archive:
+    post:
+      tags: [AdminEmail]
+      summary: Archive a campaign
+      operationId: archiveEmailCampaign
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Campaign archived
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+  /admin/email-campaigns/{id}/test-send:
+    post:
+      tags: [AdminEmail]
+      summary: Send a test copy to a few addresses
+      operationId: testSendEmailCampaign
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailTestSendRequest' }
+      responses:
+        '200':
+          description: Test send result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailTestSendResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+        '503': { description: Email delivery is disabled or not configured }
+  /admin/email-campaigns/{id}/runs:
+    get:
+      tags: [AdminEmail]
+      summary: List campaign runs
+      operationId: listEmailCampaignRuns
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Run page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignRunPage' }
+        '403': { description: Admin role required }
+        '404': { description: Campaign not found }
+  /admin/email-campaigns/{id}/stats:
+    get:
+      tags: [AdminEmail]
+      summary: Campaign run statistics
+      operationId: getEmailCampaignStats
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: runId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Campaign statistics
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailCampaignStats' }
+        '403': { description: Admin role required }
+        '404': { description: Campaign or run not found }
+  /admin/email-campaigns/{id}/recipients:
+    get:
+      tags: [AdminEmail]
+      summary: List campaign recipients
+      operationId: listEmailCampaignRecipients
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: runId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: status, in: query, required: false, schema: { type: string, enum: [PENDING, SENDING, SENT, FAILED, SKIPPED, DELIVERED, OPENED, CLICKED, SOFT_BOUNCED, HARD_BOUNCED, COMPLAINED, UNSUBSCRIBED] } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Recipient page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailRecipientPage' }
+        '403': { description: Admin role required }
+        '404': { description: Campaign or run not found }
+  /admin/email-templates:
+    get:
+      tags: [AdminEmail]
+      summary: List email templates
+      operationId: listEmailTemplates
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Template page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailTemplatePage' }
+        '403': { description: Admin role required }
+    post:
+      tags: [AdminEmail]
+      summary: Create an email template
+      operationId: createEmailTemplate
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailTemplateRequest' }
+      responses:
+        '200':
+          description: Created template
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailTemplateResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '409': { description: Template name is already used }
+  /admin/email-templates/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [AdminEmail]
+      summary: Get an email template
+      operationId: getEmailTemplate
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Template
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailTemplateResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Template not found }
+    put:
+      tags: [AdminEmail]
+      summary: Update an email template
+      operationId: updateEmailTemplate
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailTemplateRequest' }
+      responses:
+        '200':
+          description: Updated template
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailTemplateResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '404': { description: Template not found }
+        '409': { description: Template name is already used }
+    delete:
+      tags: [AdminEmail]
+      summary: Delete an email template
+      operationId: deleteEmailTemplate
+      security: [{ cookieAuth: [] }]
+      responses:
+        '204': { description: Deleted }
+        '403': { description: Admin role required }
+        '404': { description: Template not found }
+  /admin/email-suppressions:
+    get:
+      tags: [AdminEmail]
+      summary: List suppressed email addresses
+      operationId: listEmailSuppressions
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Suppression page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailSuppressionPage' }
+        '403': { description: Admin role required }
+    post:
+      tags: [AdminEmail]
+      summary: Add a manual suppression
+      operationId: createEmailSuppression
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailSuppressionRequest' }
+      responses:
+        '204': { description: Suppressed }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+  /admin/email-suppressions/{email}:
+    delete:
+      tags: [AdminEmail]
+      summary: Remove a suppression
+      operationId: deleteEmailSuppression
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: email, in: path, required: true, schema: { type: string, format: email } }
+      responses:
+        '204': { description: Removed }
+        '403': { description: Admin role required }
+  /admin/email-audience/preview:
+    post:
+      tags: [AdminEmail]
+      summary: Preview an email audience
+      operationId: previewEmailAudience
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailAudienceFilter' }
+      responses:
+        '200':
+          description: Audience preview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmailAudiencePreview' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+  /referrals/me:
+    get:
+      tags: [Referrals]
+      operationId: getMyReferral
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Personal referral link and counts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferralSummaryResponse' }
+  /referrals/claim:
+    post:
+      tags: [Referrals]
+      operationId: claimReferral
+      security: [{ cookieAuth: [] }]
+      description: Attribute an existing account to a link. A higher-priority ambassador link can replace a lower-priority one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReferralClaimRequest' }
+      responses:
+        '200':
+          description: Current referral summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferralSummaryResponse' }
+        '400': { description: Invalid or self-referral code }
+        '409': { description: Referral attribution conflict }
+  /admin/referral-links:
+    get:
+      tags: [AdminReferrals]
+      operationId: listReferralLinks
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: ownerUserId, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Referral link page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferralLinkPage' }
+        '403': { description: Admin role required }
+    post:
+      tags: [AdminReferrals]
+      operationId: createReferralLink
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReferralLinkCreateRequest' }
+      responses:
+        '200':
+          description: Created ambassador link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferralLinkResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '409': { description: Code is already used }
+  /admin/referral-links/{id}:
+    patch:
+      tags: [AdminReferrals]
+      operationId: updateReferralLink
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReferralLinkUpdateRequest' }
+      responses:
+        '200':
+          description: Updated ambassador link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferralLinkResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '404': { description: Link not found }
+  /admin/referrals:
+    get:
+      tags: [AdminReferrals]
+      operationId: listReferrals
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, enum: [REGISTERED, QUALIFIED, CANCELLED] } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Referral page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferralPage' }
+        '403': { description: Admin role required }
+  /billing/promo-codes/validate:
+    post:
+      tags: [Billing]
+      operationId: validatePromoCode
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PromoValidateRequest' }
+      responses:
+        '200':
+          description: Promo quote; valid=false contains a reason
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoQuoteResponse' }
+  /billing/promo-codes/redeem:
+    post:
+      tags: [Billing]
+      operationId: redeemPromoCode
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PromoRedeemRequest' }
+      responses:
+        '200':
+          description: Promo applied; free days are added to the subscription
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoRedemptionResponse' }
+        '400': { description: Invalid or exhausted promo code }
+        '409': { description: Promo limit conflict }
+  /admin/promo-codes:
+    get:
+      tags: [AdminPromo]
+      operationId: listPromoCodes
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Promo code page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoCodePage' }
+        '403': { description: Admin role required }
+    post:
+      tags: [AdminPromo]
+      operationId: createPromoCode
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PromoCodeRequest' }
+      responses:
+        '200':
+          description: Created promo code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoCodeResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '409': { description: Code is already used }
+  /admin/promo-codes/{id}:
+    get:
+      tags: [AdminPromo]
+      operationId: getPromoCode
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Promo code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoCodeResponse' }
+        '403': { description: Admin role required }
+        '404': { description: Promo code not found }
+    put:
+      tags: [AdminPromo]
+      operationId: updatePromoCode
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PromoCodeRequest' }
+      responses:
+        '200':
+          description: Updated promo code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoCodeResponse' }
+        '400': { description: Validation failed }
+        '403': { description: Admin role required }
+        '404': { description: Promo code not found }
+        '409': { description: Cannot change type after redemptions }
+  /admin/promo-codes/{id}/redemptions:
+    get:
+      tags: [AdminPromo]
+      operationId: listPromoRedemptions
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Redemption page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoRedemptionPage' }
+        '403': { description: Admin role required }
 
+  /scouting/reports:
+    post:
+      tags: [Scouting]
+      operationId: createScoutingReport
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, maxLength: 128 } }
+        - { name: Accept-Language, in: header, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScoutingCreateReportRequest' }
+      responses:
+        '202':
+          description: Report accepted (or reused from cache/idempotency key)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoutingCreateResponse' }
+        '400': { description: Validation error }
+        '402': { description: Quota exceeded }
+        '409': { description: Report already in progress or idempotency conflict }
+        '422': { description: Insufficient games }
+    get:
+      tags: [Scouting]
+      operationId: listScoutingReports
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, default: 20, minimum: 1, maximum: 50 } }
+        - { name: cursor, in: query, required: false, schema: { type: string } }
+        - { name: status, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: Reports of the current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoutingReportList' }
+  /scouting/reports/{id}:
+    get:
+      tags: [Scouting]
+      operationId: getScoutingReport
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Full report payload (schema v1.0)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoutingReportPayload' }
+        '404': { description: Report not found }
+        '409': { description: Report is not ready yet }
+    delete:
+      tags: [Scouting]
+      operationId: deleteScoutingReport
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Canceled (active) or deleted (terminal) }
+        '404': { description: Report not found }
+  /scouting/reports/{id}/status:
+    get:
+      tags: [Scouting]
+      operationId: getScoutingReportStatus
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Polling status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoutingStatusResponse' }
+        '404': { description: Report not found }
+  /scouting/reports/{id}/events:
+    get:
+      tags: [Scouting]
+      operationId: streamScoutingReportEvents
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: SSE stream with status, done and error events
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '404': { description: Report not found }
+  /scouting/quota:
+    get:
+      tags: [Scouting]
+      operationId: getScoutingQuota
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Remaining scouting quota
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoutingQuotaResponse' }
+  /scouting/accounts/{platform}/{username}:
+    get:
+      tags: [Scouting]
+      operationId: previewScoutingAccount
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: platform, in: path, required: true, schema: { type: string, enum: [lichess, chess.com] } }
+        - { name: username, in: path, required: true, schema: { type: string, pattern: '^[a-zA-Z0-9_-]{2,30}$' } }
+      responses:
+        '200':
+          description: Public account preview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoutingAccountPreview' }
+        '404': { description: Account not found }
+        '502': { description: Platform unavailable }
+        '504': { description: Platform timeout }
+  /scouting/cohorts/{platform}/{timeClass}/{bucket}:
+    get:
+      tags: [Scouting]
+      operationId: getScoutingCohort
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: platform, in: path, required: true, schema: { type: string } }
+        - { name: timeClass, in: path, required: true, schema: { type: string } }
+        - { name: bucket, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Cohort benchmark aggregates
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoutingCohortResponse' }
 
+  /feedback:
+    post:
+      tags: [Feedback]
+      operationId: createFeedback
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FeedbackCreateRequest' }
+            example:
+              {"type": "SUGGESTION", "message": "Хочу тёмную тему на доске по умолчанию", "contact": "@player"}
+      responses:
+        '202':
+          description: Feedback accepted; delivery status is reported in the response
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FeedbackCreateResponse' }
+              example:
+                {"id": "6b1f7d5e-1c2a-4c3b-9a8e-2f0d1c3b4a5e", "status": "SENT"}
+        '400': { description: Invalid request }
+        '401': { description: Unauthorized }
+        '429': { description: Rate limit exceeded }
 
   /studies:
     get:
       tags: [Studies]
-      summary: List owned or shared studies
       operationId: listStudies
       security: [{ cookieAuth: [] }]
       parameters:
         - name: scope
           in: query
+          required: false
           schema: { type: string, enum: [owned, shared], default: owned }
         - name: page
           in: query
+          required: false
           schema: { type: integer, minimum: 1, default: 1 }
         - name: perPage
           in: query
+          required: false
           schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
       responses:
         '200':
-          description: Page of studies
+          description: Owned or shared studies, newest updated first
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StudyPage' }
-        '401': { description: Authentication required }
+        '401': { description: Unauthorized }
     post:
       tags: [Studies]
-      summary: Create a private study from PGN
       operationId: createStudy
       security: [{ cookieAuth: [] }]
       parameters:
         - name: Idempotency-Key
           in: header
-          schema: { type: string }
+          required: true
+          schema: { type: string, maxLength: 128 }
       requestBody:
         required: true
         content:
@@ -3213,37 +4044,43 @@ paths:
             schema: { $ref: '#/components/schemas/StudyCreateRequest' }
       responses:
         '201':
-          description: Created study
+          description: Study created
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StudyDetail' }
-        '400': { description: Invalid body }
-        '401': { description: Authentication required }
-        '422': { description: Invalid PGN, emoji or fields }
+        '400': { description: Validation error or missing Idempotency-Key }
+        '401': { description: Unauthorized }
+        '409': { description: Idempotency key reused with another payload }
+        '413': { description: PGN exceeds 1 MB }
+        '422': { description: Invalid PGN or emoji }
   /studies/{id}:
     get:
       tags: [Studies]
-      summary: Read a study as owner or active member
       operationId: getStudy
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
       responses:
         '200':
-          description: Study
+          description: Study for owner or active member
+          headers:
+            ETag:
+              schema: { type: string }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StudyDetail' }
-        '401': { description: Authentication required }
-        '404': { description: Study not found or access revoked }
+        '401': { description: Unauthorized }
+        '404': { description: Study not found or access denied }
     patch:
       tags: [Studies]
-      summary: Update title, description or emoji
       operationId: updateStudy
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
-        - { name: If-Match, in: header, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
+        - name: If-Match
+          in: header
+          required: true
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -3251,152 +4088,187 @@ paths:
             schema: { $ref: '#/components/schemas/StudyUpdateRequest' }
       responses:
         '200':
-          description: Updated study
+          description: Study metadata updated
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StudyDetail' }
-        '403': { description: Owner only }
+        '400': { description: Validation error }
+        '401': { description: Unauthorized }
+        '403': { description: Member cannot edit }
         '404': { description: Study not found }
         '409': { description: Version conflict }
-        '422': { description: Invalid fields }
     delete:
       tags: [Studies]
-      summary: Delete a study
       operationId: deleteStudy
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
       responses:
-        '204': { description: Deleted }
-        '403': { description: Owner only }
+        '204': { description: Study deleted }
+        '401': { description: Unauthorized }
+        '403': { description: Member cannot delete }
         '404': { description: Study not found }
   /studies/{id}/pgn:
     get:
       tags: [Studies]
-      summary: Export study PGN
-      operationId: getStudyPgn
+      operationId: exportStudyPgn
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
       responses:
         '200':
-          description: PGN text
+          description: Original PGN
           content:
-            application/x-chess-pgn:
+            text/plain:
               schema: { type: string }
+        '401': { description: Unauthorized }
         '404': { description: Study not found }
     put:
       tags: [Studies]
-      summary: Replace study PGN and rebuild its tree
       operationId: replaceStudyPgn
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
-        - { name: If-Match, in: header, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
+        - name: If-Match
+          in: header
+          required: true
+          schema: { type: string }
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/StudyPgnRequest' }
+            schema: { $ref: '#/components/schemas/StudyPgnUpdateRequest' }
       responses:
         '200':
-          description: Updated study
+          description: PGN and tree replaced
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StudyDetail' }
-        '403': { description: Owner only }
+        '400': { description: Validation error }
+        '401': { description: Unauthorized }
+        '403': { description: Member cannot edit }
+        '404': { description: Study not found }
         '409': { description: Version conflict }
-        '413': { description: PGN too large }
+        '413': { description: PGN exceeds 1 MB }
         '422': { description: Invalid PGN }
   /studies/{id}/share:
     post:
       tags: [Studies]
-      summary: Create or rotate a 24-hour invite link
       operationId: createStudyShare
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
         - name: Idempotency-Key
           in: header
-          schema: { type: string }
+          required: true
+          schema: { type: string, maxLength: 128 }
       responses:
         '200':
-          description: Invite link
+          description: New invite link; the token is shown once
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/StudyShareLink' }
-        '403': { description: Owner only }
+              schema: { $ref: '#/components/schemas/StudyShareResponse' }
+        '400': { description: Missing Idempotency-Key }
+        '401': { description: Unauthorized }
+        '403': { description: Member cannot share }
         '404': { description: Study not found }
     delete:
       tags: [Studies]
-      summary: Revoke the active invite link
       operationId: revokeStudyShare
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
       responses:
-        '204': { description: Revoked }
-        '403': { description: Owner only }
+        '204': { description: Link revoked; current members keep access }
+        '401': { description: Unauthorized }
+        '403': { description: Member cannot revoke }
         '404': { description: Study not found }
   /studies/{id}/members:
     get:
       tags: [Studies]
-      summary: List active study members
       operationId: listStudyMembers
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
       responses:
         '200':
-          description: Members
+          description: Active members; owner only
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/StudyMemberPage' }
-        '403': { description: Owner only }
+              schema: { $ref: '#/components/schemas/StudyMembersResponse' }
+        '401': { description: Unauthorized }
+        '403': { description: Member cannot list members }
         '404': { description: Study not found }
+  /studies/{id}/members/removed:
+    get:
+      tags: [Studies]
+      operationId: listRemovedStudyMembers
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
+      responses:
+        '200':
+          description: Removed members; owner only
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudyRemovedMembersResponse' }
+        '401': { description: Unauthorized }
+        '403': { description: Member cannot list removed members }
+        '404': { description: Study not found }
+  /studies/{id}/members/{userId}/restore:
+    post:
+      tags: [Studies]
+      operationId: restoreStudyMember
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Member restored }
+        '401': { description: Unauthorized }
+        '403': { description: Member cannot manage members }
+        '404': { description: Study or member not found }
   /studies/{id}/members/{userId}:
     delete:
       tags: [Studies]
-      summary: Remove a member and revoke access immediately
       operationId: removeStudyMember
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9]{8}$' } }
         - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
-        '204': { description: Removed }
-        '403': { description: Owner only }
-        '404': { description: Study or member not found }
+        '204': { description: Member removed }
+        '401': { description: Unauthorized }
+        '403': { description: Member cannot manage members }
+        '404': { description: Study not found }
   /shared/{token}/join:
     post:
       tags: [Studies]
-      summary: Join a study by invite link
-      operationId: joinStudyByToken
+      operationId: joinStudy
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: token, in: path, required: true, schema: { type: string } }
+        - { name: token, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' } }
       responses:
         '200':
-          description: Joined or already a member
+          description: Joined, or already a member/owner
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StudyJoinResponse' }
-        '401': { description: Authentication required }
-        '403': { description: Access was revoked }
-        '404': { description: Link is invalid or study is gone }
-        '410': { description: Link expired }
+        '401': { description: Unauthorized }
+        '403': { description: access_revoked }
+        '404': { description: Link is invalid or study deleted }
+        '410': { description: link_expired }
+        '429': { description: Rate limit exceeded }
   /meta/emojis:
     get:
       tags: [Studies]
-      summary: Fixed set of study emojis
       operationId: listStudyEmojis
-      security: [{ cookieAuth: [] }]
       responses:
         '200':
-          description: Emoji set
+          description: Fixed emoji set for studies
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/StudyEmojiList' }
+              schema: { $ref: '#/components/schemas/EmojiListResponse' }
 
 components:
   securitySchemes:
@@ -3412,6 +4284,21 @@ components:
         email: { type: string, format: email }
         password: { type: string, minLength: 8 }
         displayName: { type: string }
+        lastName: { type: string, nullable: true, maxLength: 120 }
+        firstName: { type: string, nullable: true, maxLength: 120 }
+        middleName: { type: string, nullable: true, maxLength: 120 }
+        referralCode: { type: string, nullable: true, description: Referral/ambassador link code from the ref query parameter; attribution is created atomically with the account. }
+        gender: { $ref: '#/components/schemas/EmailGender' }
+        birthDate: { type: string, format: date, nullable: true }
+        marketingOptIn: { type: boolean, default: false }
+        personalDataConsent:
+          type: boolean
+          nullable: true
+          description: Explicit consent to personal-data processing. The frontend must send it; false is rejected by the backend.
+        advertisingConsent:
+          type: boolean
+          nullable: true
+          description: Explicit consent to receive advertising email. Drives marketing opt-in.
       example:
         {"email": "player@chess.local", "password": "password123", "displayName": "Маша"}
     LoginRequest:
@@ -3485,6 +4372,15 @@ components:
           items: { $ref: '#/components/schemas/DrillKindStats' }
         puzzles:
           $ref: '#/components/schemas/PuzzleRatings'
+        gender: { type: string, nullable: true }
+        birthDate: { type: string, format: date, nullable: true }
+        age: { type: integer, nullable: true }
+        lastName: { type: string, nullable: true }
+        firstName: { type: string, nullable: true }
+        middleName: { type: string, nullable: true }
+        fullName: { type: string, nullable: true }
+        personalDataConsent: { type: boolean, nullable: true }
+        advertisingConsent: { type: boolean, nullable: true }
       example:
         {"tier": "LITE", "ratedPositionsCount": 0, "ratingGroupId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "groupCode": "B", "boardSettings": {"boardTheme": 1, "pieceSet": 1, "flipBoard": false, "showCoordinates": true}, "categories": [{"category": "TACTICS", "rating": 1500, "deviation": 350, "volatility": 0.06, "games": 0}], "themes": [], "trackedThemeIds": [], "drills": [{"kind": "EVAL", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "GUESS", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "QUIET", "attempted": 0, "correct": 0, "percentCorrect": 0}, {"kind": "INTUITION", "attempted": 0, "correct": 0, "percentCorrect": 0}], "puzzles": {"rating": 1500, "ratingDeviation": 350, "games": 0, "tags": []}}
     DrillKindStats:
@@ -3549,6 +4445,13 @@ components:
       properties:
         boardSettings: { $ref: '#/components/schemas/BoardSettings' }
         puzzleMixStrategy: { type: string, enum: [WEAKEST, ROUND_ROBIN] }
+        gender: { $ref: '#/components/schemas/EmailGender' }
+        birthDate: { type: string, format: date, nullable: true }
+        lastName: { type: string, nullable: true, maxLength: 120 }
+        firstName: { type: string, nullable: true, maxLength: 120 }
+        middleName: { type: string, nullable: true, maxLength: 120 }
+        personalDataConsent: { type: boolean, nullable: true, description: Withdrawing it also disables advertising email. }
+        advertisingConsent: { type: boolean, nullable: true, description: Consent to receive advertising email. }
     BoardSettings:
       type: object
       required: [boardTheme, pieceSet, flipBoard, showCoordinates]
@@ -5177,7 +6080,7 @@ components:
 
     EventTier:
       type: string
-      enum: [FREE, LITE, PRO]
+      enum: [FREE, LITE, PRO, EXCLUSIVE]
     EventStatus:
       type: string
       enum: [UPCOMING, ACTIVE, FINISHED, CANCELLED]
@@ -5672,16 +6575,612 @@ components:
         rewards:
           type: array
           items: { $ref: '#/components/schemas/EventRewardRequest' }
-    StudyRole:
-      type: string
-      enum: [owner, viewer]
-    StudyShare:
+    ApiError:
       type: object
-      required: [active, createdAt]
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        details: { type: object, additionalProperties: true }
+    EmailGender:
+      type: string
+      enum: [MALE, FEMALE, OTHER]
+    EmailAudienceFilter:
+      type: object
+      properties:
+        type: { type: string, enum: [ALL_OPTED_IN, FILTER, USER_IDS], default: ALL_OPTED_IN }
+        tiers:
+          type: array
+          items: { type: string, enum: [FREE, LITE, PRO, EXCLUSIVE] }
+        genders:
+          type: array
+          items: { $ref: '#/components/schemas/EmailGender' }
+        ageMin: { type: integer, minimum: 0, maximum: 120, nullable: true }
+        ageMax: { type: integer, minimum: 0, maximum: 120, nullable: true }
+        ratingGroupIds:
+          type: array
+          items: { type: string, format: uuid }
+        registeredFrom: { type: string, format: date-time, nullable: true }
+        registeredTo: { type: string, format: date-time, nullable: true }
+        lastSubscriptionPurchaseOlderThanDays: { type: integer, minimum: 0, nullable: true, description: 'Only users whose last subscription update is older than this many days; never-subscribed users are excluded unless includeNeverSubscribed=true.' }
+        lastSubscriptionPurchaseWithinDays: { type: integer, minimum: 0, nullable: true }
+        includeNeverSubscribed: { type: boolean, default: false }
+        userIds:
+          type: array
+          maxItems: 10000
+          items: { type: string, format: uuid }
+    EmailRecurrence:
+      type: object
+      required: [frequency, dayOfMonth, hour, minute]
+      properties:
+        frequency: { type: string, enum: [MONTHLY] }
+        dayOfMonth: { type: integer, minimum: 1, maximum: 28 }
+        hour: { type: integer, minimum: 0, maximum: 23 }
+        minute: { type: integer, minimum: 0, maximum: 59 }
+        zoneId: { type: string, default: Europe/Moscow }
+    EmailCampaignRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 200 }
+        subject: { type: string, maxLength: 500 }
+        htmlBody: { type: string }
+        textBody: { type: string, nullable: true }
+        templateId: { type: string, format: uuid, nullable: true }
+        audience: { $ref: '#/components/schemas/EmailAudienceFilter' }
+    EmailCampaignSummary:
+      type: object
+      required: [id, name, status, subject, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        status: { type: string, enum: [DRAFT, ACTIVE, PAUSED, COMPLETED, ARCHIVED] }
+        subject: { type: string }
+        nextRunAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    EmailCampaignResponse:
+      allOf:
+        - $ref: '#/components/schemas/EmailCampaignSummary'
+        - type: object
+          properties:
+            htmlBody: { type: string }
+            textBody: { type: string, nullable: true }
+            templateId: { type: string, format: uuid, nullable: true }
+            audience: { $ref: '#/components/schemas/EmailAudienceFilter' }
+            fromEmail: { type: string }
+            fromName: { type: string }
+            recurrence: { allOf: [{ $ref: '#/components/schemas/EmailRecurrence' }], nullable: true }
+            latestRun: { allOf: [{ $ref: '#/components/schemas/EmailCampaignRunResponse' }], nullable: true }
+    EmailCampaignPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EmailCampaignSummary' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, format: int64 }
+    EmailCampaignRunResponse:
+      type: object
+      required: [id, campaignId, status, scheduledAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        campaignId: { type: string, format: uuid }
+        status: { type: string, enum: [SCHEDULED, SENDING, SENT, FAILED, PAUSED, CANCELLED] }
+        scheduledAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+        failureReason: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+    EmailCampaignRunPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EmailCampaignRunResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, format: int64 }
+    EmailCampaignStats:
+      type: object
+      required: [total, pending, sending, sent, failed, skipped, delivered, opened, clicked, unsubscribed]
+      properties:
+        total: { type: integer, format: int64 }
+        pending: { type: integer, format: int64 }
+        sending: { type: integer, format: int64 }
+        sent: { type: integer, format: int64 }
+        failed: { type: integer, format: int64 }
+        skipped: { type: integer, format: int64 }
+        delivered: { type: integer, format: int64 }
+        opened: { type: integer, format: int64 }
+        clicked: { type: integer, format: int64 }
+        unsubscribed: { type: integer, format: int64 }
+    EmailRecipientResponse:
+      type: object
+      required: [id, runId, status, emailMasked, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        runId: { type: string, format: uuid }
+        userId: { type: string, format: uuid, nullable: true }
+        emailMasked: { type: string }
+        displayName: { type: string, nullable: true }
+        status: { type: string, enum: [PENDING, SENDING, SENT, FAILED, SKIPPED, DELIVERED, OPENED, CLICKED, SOFT_BOUNCED, HARD_BOUNCED, COMPLAINED, UNSUBSCRIBED] }
+        error: { type: string, nullable: true }
+        sentAt: { type: string, format: date-time, nullable: true }
+        deliveredAt: { type: string, format: date-time, nullable: true }
+        openedAt: { type: string, format: date-time, nullable: true }
+        clickedAt: { type: string, format: date-time, nullable: true }
+        unsubscribedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    EmailRecipientPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EmailRecipientResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, format: int64 }
+    EmailAudienceSample:
+      type: object
+      required: [userId, displayName, emailMasked, tier]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string }
+        emailMasked: { type: string }
+        tier: { type: string }
+        gender: { type: string, nullable: true }
+        age: { type: integer, nullable: true }
+        ratingGroupId: { type: string, format: uuid, nullable: true }
+        lastSubscriptionPurchaseAt: { type: string, format: date-time, nullable: true }
+    EmailAudiencePreview:
+      type: object
+      required: [eligibleCount, samples, excludedNotOptedIn, excludedSuppressed, excludedStaff]
+      properties:
+        eligibleCount: { type: integer, format: int64 }
+        samples:
+          type: array
+          items: { $ref: '#/components/schemas/EmailAudienceSample' }
+        excludedNotOptedIn: { type: integer, format: int64 }
+        excludedSuppressed: { type: integer, format: int64 }
+        excludedStaff: { type: integer, format: int64 }
+    EmailTemplateRequest:
+      type: object
+      required: [name, subject, htmlBody]
+      properties:
+        name: { type: string, maxLength: 200 }
+        subject: { type: string, maxLength: 500 }
+        htmlBody: { type: string }
+        textBody: { type: string, nullable: true }
+    EmailTemplateResponse:
+      type: object
+      required: [id, name, subject, htmlBody, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        subject: { type: string }
+        htmlBody: { type: string }
+        textBody: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    EmailTemplatePage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EmailTemplateResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, format: int64 }
+    EmailSuppressionRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+        reason: { type: string, enum: [UNSUBSCRIBED, HARD_BOUNCE, COMPLAINT, MANUAL], default: MANUAL }
+        note: { type: string, nullable: true }
+    EmailSuppressionResponse:
+      type: object
+      required: [email, reason, createdAt, updatedAt]
+      properties:
+        email: { type: string }
+        reason: { type: string }
+        source: { type: string, nullable: true }
+        note: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    EmailSuppressionPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EmailSuppressionResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, format: int64 }
+    ScheduleEmailCampaignRequest:
+      type: object
+      required: [scheduledAt]
+      properties:
+        scheduledAt: { type: string, format: date-time }
+    EmailTestSendRequest:
+      type: object
+      required: [emails]
+      properties:
+        emails:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { type: string, format: email }
+    EmailTestSendResponse:
+      type: object
+      required: [accepted, failed]
+      properties:
+        accepted: { type: integer }
+        failed: { type: integer }
+    PasswordForgotRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+    PasswordResetRequest:
+      type: object
+      required: [token, newPassword]
+      properties:
+        token: { type: string, minLength: 16 }
+        newPassword: { type: string, minLength: 8 }
+    ReferralLinkKind:
+      type: string
+      enum: [USER, AMBASSADOR]
+    ReferralStatus:
+      type: string
+      enum: [REGISTERED, QUALIFIED, CANCELLED]
+    ReferralSummaryResponse:
+      type: object
+      required: [code, url, kind, priority, registeredCount, qualifiedCount, ambassadorLinks]
+      properties:
+        code: { type: string }
+        url: { type: string }
+        kind: { $ref: '#/components/schemas/ReferralLinkKind' }
+        priority: { type: integer }
+        registeredCount: { type: integer, format: int64 }
+        qualifiedCount: { type: integer, format: int64 }
+        ambassadorLinks:
+          type: array
+          items: { $ref: '#/components/schemas/ReferralLinkResponse' }
+    ReferralClaimRequest:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 32 }
+    ReferralLinkResponse:
+      type: object
+      required: [id, ownerUserId, code, kind, priority, active, url, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        ownerUserId: { type: string, format: uuid }
+        code: { type: string }
+        kind: { $ref: '#/components/schemas/ReferralLinkKind' }
+        priority: { type: integer }
+        active: { type: boolean }
+        label: { type: string, nullable: true }
+        url: { type: string }
+        createdAt: { type: string, format: date-time }
+    ReferralLinkCreateRequest:
+      type: object
+      required: [ownerUserId, priority]
+      properties:
+        ownerUserId: { type: string, format: uuid }
+        code: { type: string, nullable: true, maxLength: 32 }
+        label: { type: string, nullable: true, maxLength: 200 }
+        priority: { type: integer, minimum: 0, maximum: 10000 }
+    ReferralLinkUpdateRequest:
+      type: object
       properties:
         active: { type: boolean }
+        priority: { type: integer, minimum: 0, maximum: 10000 }
+        label: { type: string, nullable: true, maxLength: 200 }
+    ReferralLinkPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ReferralLinkResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, format: int64 }
+    ReferralResponse:
+      type: object
+      required: [id, referrerUserId, refereeUserId, linkId, status, source, registeredAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        referrerUserId: { type: string, format: uuid }
+        refereeUserId: { type: string, format: uuid }
+        linkId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/ReferralStatus' }
+        source: { type: string }
+        registeredAt: { type: string, format: date-time }
+        qualifiedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    ReferralPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ReferralResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, format: int64 }
+    PromoType:
+      type: string
+      enum: [PERCENT_DISCOUNT, FIXED_DISCOUNT, FREE_DAYS, TRIAL_EXTENSION]
+    PromoTarget:
+      type: string
+      enum: [SUBSCRIPTION, COURSE, ALL]
+    PromoValidateRequest:
+      type: object
+      required: [code, target]
+      properties:
+        code: { type: string }
+        target: { $ref: '#/components/schemas/PromoTarget' }
+        planTier: { type: string, enum: [FREE, LITE, PRO, EXCLUSIVE], nullable: true }
+        courseId: { type: string, format: uuid, nullable: true }
+        amountCents: { type: integer, format: int64, default: 0 }
+    PromoRedeemRequest:
+      allOf:
+        - $ref: '#/components/schemas/PromoValidateRequest'
+    PromoQuoteResponse:
+      type: object
+      required: [valid, discountCents, days]
+      properties:
+        valid: { type: boolean }
+        reason: { type: string, nullable: true }
+        type: { allOf: [{ $ref: '#/components/schemas/PromoType' }], nullable: true }
+        discountCents: { type: integer, format: int64 }
+        days: { type: integer }
+        finalAmountCents: { type: integer, format: int64, nullable: true }
+        tier: { type: string, nullable: true }
+    PromoRedemptionResponse:
+      type: object
+      required: [code, type, discountCents, days]
+      properties:
+        code: { type: string }
+        type: { $ref: '#/components/schemas/PromoType' }
+        discountCents: { type: integer, format: int64 }
+        days: { type: integer }
+        finalAmountCents: { type: integer, format: int64, nullable: true }
+        tier: { type: string, nullable: true }
+        id: { type: string, format: uuid, nullable: true }
+        promoCodeId: { type: string, format: uuid, nullable: true }
+        userId: { type: string, format: uuid, nullable: true }
+        targetType: { type: string, nullable: true }
+        status: { type: string, nullable: true }
         createdAt: { type: string, format: date-time, nullable: true }
-        expiresAt: { type: string, format: date-time, nullable: true }
+    PromoCodeRequest:
+      type: object
+      required: [code, type, value, appliesTo, perUserLimit, active]
+      properties:
+        code: { type: string, maxLength: 32 }
+        description: { type: string, nullable: true, maxLength: 500 }
+        type: { $ref: '#/components/schemas/PromoType' }
+        value: { type: integer, minimum: 1 }
+        appliesTo: { $ref: '#/components/schemas/PromoTarget' }
+        planTier: { type: string, enum: [FREE, LITE, PRO, EXCLUSIVE], nullable: true }
+        courseId: { type: string, format: uuid, nullable: true }
+        maxRedemptions: { type: integer, minimum: 1, nullable: true }
+        perUserLimit: { type: integer, minimum: 1 }
+        validFrom: { type: string, format: date-time, nullable: true }
+        validUntil: { type: string, format: date-time, nullable: true }
+        active: { type: boolean }
+    PromoCodeResponse:
+      type: object
+      required: [id, code, type, value, appliesTo, perUserLimit, active, usedCount, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        description: { type: string, nullable: true }
+        type: { $ref: '#/components/schemas/PromoType' }
+        value: { type: integer }
+        appliesTo: { $ref: '#/components/schemas/PromoTarget' }
+        planTier: { type: string, nullable: true }
+        courseId: { type: string, format: uuid, nullable: true }
+        maxRedemptions: { type: integer, nullable: true }
+        perUserLimit: { type: integer }
+        validFrom: { type: string, format: date-time, nullable: true }
+        validUntil: { type: string, format: date-time, nullable: true }
+        active: { type: boolean }
+        usedCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PromoCodePage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/PromoCodeResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, format: int64 }
+    PromoRedemptionPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/PromoRedemptionResponse' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, format: int64 }
+
+    ScoutingCreateReportRequest:
+      type: object
+      required: [platform, username, time_class]
+      properties:
+        platform: { type: string, enum: [lichess, chess.com] }
+        username: { type: string, minLength: 2, maxLength: 30, pattern: '^[a-zA-Z0-9_-]{2,30}$' }
+        time_class: { type: string, enum: [bullet, blitz, rapid, classical] }
+        games_count: { type: integer, default: 40, minimum: 10, maximum: 100 }
+        relation: { type: string, enum: [self, opponent, friend], default: self }
+        locale: { type: string, enum: [ru, en] }
+    ScoutingQuotaInfo:
+      type: object
+      required: [limit, used, remaining]
+      properties:
+        limit: { type: integer }
+        used: { type: integer }
+        remaining: { type: integer }
+    ScoutingCreateResponse:
+      type: object
+      required: [id, status, progress, poll_after_ms, quota, reused]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [queued, fetching, analyzing, computing, ready, failed, canceled] }
+        progress: { type: integer }
+        poll_after_ms: { type: integer }
+        quota: { $ref: '#/components/schemas/ScoutingQuotaInfo' }
+        reused: { type: boolean }
+    ScoutingQuotaResponse:
+      type: object
+      required: [limit, used, remaining, reset_at, plan]
+      properties:
+        limit: { type: integer }
+        used: { type: integer }
+        remaining: { type: integer }
+        reset_at: { type: string, format: date-time }
+        plan: { type: string }
+    ScoutingReportSummary:
+      type: object
+      required: [id, status, progress, platform, username, time_class, games_requested, methodology_version, created_at]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [queued, fetching, analyzing, computing, ready, failed, canceled] }
+        progress: { type: integer }
+        platform: { type: string, enum: [lichess, chess.com] }
+        username: { type: string }
+        time_class: { type: string, enum: [bullet, blitz, rapid, classical] }
+        games_requested: { type: integer }
+        methodology_version: { type: string }
+        subject_rating: { type: integer, nullable: true }
+        error_code: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        finished_at: { type: string, format: date-time, nullable: true }
+    ScoutingReportList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ScoutingReportSummary' }
+        next_cursor: { type: string, nullable: true }
+    ScoutingStatusResponse:
+      type: object
+      required: [id, status, progress, updated_at, poll_after_ms]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [queued, fetching, analyzing, computing, ready, failed, canceled] }
+        progress: { type: integer }
+        error:
+          type: object
+          nullable: true
+          properties:
+            code: { type: string }
+            message: { type: string }
+        updated_at: { type: string, format: date-time }
+        poll_after_ms: { type: integer }
+    ScoutingAccountPreview:
+      type: object
+      required: [platform, username, url, ratings, available_time_classes]
+      properties:
+        platform: { type: string }
+        username: { type: string }
+        url: { type: string }
+        ratings:
+          type: object
+          additionalProperties: { type: integer }
+        available_time_classes:
+          type: array
+          items: { type: string }
+        games_count:
+          type: object
+          additionalProperties: { type: integer }
+    ScoutingCohortResponse:
+      type: object
+      required: [key, n, normalization, metrics]
+      properties:
+        key: { type: string }
+        n: { type: integer }
+        normalization: { type: string, enum: [percentile, absolute] }
+        updated_at: { type: string, format: date-time, nullable: true }
+        metrics:
+          type: array
+          items:
+            type: object
+            properties:
+              metric: { type: string }
+              p10: { type: number }
+              p25: { type: number }
+              p50: { type: number }
+              p75: { type: number }
+              p90: { type: number }
+              n: { type: integer }
+    ScoutingReportPayload:
+      type: object
+      additionalProperties: true
+      description: >-
+        Versioned scouting report JSON (schema_version 1.0). The complete field-by-field
+        contract is documented in server/docs/SCOUTING.md and the root report-example.json.
+    FeedbackType:
+      type: string
+      enum: [COMPLAINT, SUGGESTION, OTHER]
+    FeedbackStatus:
+      type: string
+      enum: [SENT, FAILED, SKIPPED]
+    FeedbackCreateRequest:
+      type: object
+      required: [type, message]
+      properties:
+        type: { $ref: '#/components/schemas/FeedbackType' }
+        message: { type: string, minLength: 3, maxLength: 3500 }
+        contact: { type: string, nullable: true, maxLength: 200 }
+    FeedbackCreateResponse:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string }
+        status: { $ref: '#/components/schemas/FeedbackStatus' }
+    StudyCreateRequest:
+      type: object
+      required: [title, pgn]
+      properties:
+        title: { type: string, minLength: 2, maxLength: 100 }
+        description: { type: string, maxLength: 2000 }
+        pgn: { type: string }
+        emoji: { type: string, nullable: true }
+    StudyUpdateRequest:
+      type: object
+      properties:
+        title: { type: string, minLength: 2, maxLength: 100, nullable: true }
+        description: { type: string, maxLength: 2000, nullable: true }
+        emoji: { type: string, nullable: true }
+    StudyPgnUpdateRequest:
+      type: object
+      required: [pgn]
+      properties:
+        pgn: { type: string }
+    StudyOwner:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
     StudyPermissions:
       type: object
       required: [canEdit, canDelete, canExport, canShare, canManageMembers]
@@ -5691,60 +7190,51 @@ components:
         canExport: { type: boolean }
         canShare: { type: boolean }
         canManageMembers: { type: boolean }
-    StudyCard:
+    StudyShareInfo:
       type: object
-      required: [id, title, emoji, updatedAt, role]
+      required: [active]
+      properties:
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+    StudyTree:
+      type: object
+      required: [root]
+      properties:
+        root: { $ref: '#/components/schemas/StudyNode' }
+    StudyNode:
+      type: object
+      required: [fen, children]
+      properties:
+        fen: { type: string }
+        san: { type: string, nullable: true }
+        uci: { type: string, nullable: true }
+        comment: { type: string, nullable: true }
+        children:
+          type: array
+          items: { $ref: '#/components/schemas/StudyNode' }
+    StudyListItem:
+      type: object
+      required: [id, title, emoji, updatedAt, role, owner]
       properties:
         id: { type: string }
         title: { type: string }
         emoji: { type: string }
         updatedAt: { type: string, format: date-time }
-        role: { $ref: '#/components/schemas/StudyRole' }
-        owner:
-          type: object
-          required: [name]
-          properties:
-            name: { type: string }
-        share: { $ref: '#/components/schemas/StudyShare' }
+        role: { type: string, enum: [owner, viewer] }
+        owner: { $ref: '#/components/schemas/StudyOwner' }
+        share: { $ref: '#/components/schemas/StudyShareInfo' }
     StudyPage:
       type: object
       required: [items, page, perPage, total, pages]
       properties:
         items:
           type: array
-          items: { $ref: '#/components/schemas/StudyCard' }
-        page: { type: integer, minimum: 1 }
-        perPage: { type: integer, minimum: 1 }
-        total: { type: integer, minimum: 0 }
-        pages: { type: integer, minimum: 0 }
-    StudyMoveNode:
-      type: object
-      required: [san, uci, ply, children]
-      properties:
-        san: { type: string }
-        uci: { type: string }
-        ply: { type: integer, minimum: 1 }
-        comment: { type: string, nullable: true }
-        glyphs:
-          type: array
-          items: { type: integer }
-        clock: { type: integer, nullable: true }
-        children:
-          type: array
-          items: { $ref: '#/components/schemas/StudyMoveNode' }
-    StudyTree:
-      type: object
-      required: [root]
-      properties:
-        root:
-          type: object
-          required: [fen, children]
-          properties:
-            fen: { type: string }
-            comment: { type: string, nullable: true }
-            children:
-              type: array
-              items: { $ref: '#/components/schemas/StudyMoveNode' }
+          items: { $ref: '#/components/schemas/StudyListItem' }
+        page: { type: integer }
+        perPage: { type: integer }
+        total: { type: integer }
+        pages: { type: integer }
     StudyDetail:
       type: object
       required: [id, title, description, emoji, startFen, tree, owner, role, membersCount, version, updatedAt, permissions]
@@ -5755,40 +7245,14 @@ components:
         emoji: { type: string }
         startFen: { type: string }
         tree: { $ref: '#/components/schemas/StudyTree' }
-        owner:
-          type: object
-          required: [name]
-          properties:
-            name: { type: string }
-        role: { $ref: '#/components/schemas/StudyRole' }
-        membersCount: { type: integer, minimum: 0 }
-        version: { type: integer, minimum: 0 }
+        owner: { $ref: '#/components/schemas/StudyOwner' }
+        role: { type: string, enum: [owner, viewer] }
+        membersCount: { type: integer }
+        version: { type: integer }
         updatedAt: { type: string, format: date-time }
         permissions: { $ref: '#/components/schemas/StudyPermissions' }
-        share: { $ref: '#/components/schemas/StudyShare' }
-    StudyCreateRequest:
-      type: object
-      additionalProperties: false
-      required: [title, description, pgn, emoji]
-      properties:
-        title: { type: string, minLength: 2, maxLength: 100 }
-        description: { type: string, maxLength: 2000 }
-        pgn: { type: string, maxLength: 1048576 }
-        emoji: { type: string }
-    StudyUpdateRequest:
-      type: object
-      additionalProperties: false
-      properties:
-        title: { type: string, minLength: 2, maxLength: 100 }
-        description: { type: string, maxLength: 2000 }
-        emoji: { type: string }
-    StudyPgnRequest:
-      type: object
-      additionalProperties: false
-      required: [pgn]
-      properties:
-        pgn: { type: string, maxLength: 1048576 }
-    StudyShareLink:
+        share: { $ref: '#/components/schemas/StudyShareInfo' }
+    StudyShareResponse:
       type: object
       required: [url, token, createdAt, expiresAt]
       properties:
@@ -5796,7 +7260,7 @@ components:
         token: { type: string }
         createdAt: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
-    StudyMember:
+    StudyMemberItem:
       type: object
       required: [id, name, joinedAt]
       properties:
@@ -5804,35 +7268,43 @@ components:
         name: { type: string }
         avatarUrl: { type: string, nullable: true }
         joinedAt: { type: string, format: date-time }
-    StudyMemberPage:
+    StudyMembersResponse:
       type: object
       required: [items, total]
       properties:
         items:
           type: array
-          items: { $ref: '#/components/schemas/StudyMember' }
-        total: { type: integer, minimum: 0 }
+          items: { $ref: '#/components/schemas/StudyMemberItem' }
+        total: { type: integer }
+    StudyRemovedMemberItem:
+      type: object
+      required: [id, name, joinedAt, removedAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        joinedAt: { type: string, format: date-time }
+        removedAt: { type: string, format: date-time }
+    StudyRemovedMembersResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StudyRemovedMemberItem' }
+        total: { type: integer }
     StudyJoinResponse:
       type: object
       required: [studyId]
       properties:
         studyId: { type: string }
-        joined: { type: boolean }
-        alreadyMember: { type: boolean }
-    StudyEmojiList:
+        joined: { type: boolean, nullable: true }
+        alreadyMember: { type: boolean, nullable: true }
+    EmojiListResponse:
       type: object
       required: [version, items]
       properties:
         version: { type: integer }
         items:
           type: array
-          minItems: 40
-          maxItems: 40
           items: { type: string }
-    ApiError:
-      type: object
-      required: [code, message]
-      properties:
-        code: { type: string }
-        message: { type: string }
-        details: { type: object, additionalProperties: true }

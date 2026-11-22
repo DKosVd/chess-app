@@ -15,6 +15,9 @@ import { ratingHandlers } from './handlers/rating';
 import { analysisGamesHandlers } from './handlers/analysis-games';
 import { eventHandlers } from './handlers/events';
 import { studiesHandlers } from './handlers/studies';
+import { feedbackHandlers } from './handlers/feedback';
+import { referralsHandlers } from './handlers/referrals';
+import { promoHandlers } from './handlers/promo';
 
 
 export const handlers: HttpHandler[] = [
@@ -34,4 +37,7 @@ export const handlers: HttpHandler[] = [
   ...analysisGamesHandlers,
   ...eventHandlers,
   ...studiesHandlers,
+  ...feedbackHandlers,
+  ...referralsHandlers,
+  ...promoHandlers,
 ];
