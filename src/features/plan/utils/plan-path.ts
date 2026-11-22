@@ -2,15 +2,17 @@ import type { DailyPlanBlock } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 
 
-export const PLAN_PATH_STEP = 88;
+export const PLAN_PATH_STEP = 76;
 
-export const PLAN_PATH_TOP = 28;
+export const PLAN_PATH_TOP = 20;
 
-export const PLAN_PATH_CATEGORY_GAP = 88;
+export const PLAN_PATH_CATEGORY_GAP = 68;
 
-export const PLAN_PATH_SECTION_GAP = 36;
+export const PLAN_PATH_SECTION_GAP = 20;
 
-export const PLAN_PATH_OFFSET = 18;
+export const PLAN_PATH_BOTTOM_PADDING = 48;
+
+export const PLAN_PATH_OFFSET = 15;
 
 export interface PlanPathNode {
   block: DailyPlanBlock;
@@ -93,57 +95,6 @@ export function planPathOffset(progress: number): number {
 }
 
 
-const PLAN_WAVE_BREAK_GAP = 18;
-
-
-function planWaveSegment(height: number, finishY: number, fromY: number, toY: number): string {
-  const span = height - finishY;
-  if (span <= 0 || fromY <= toY) return '';
-  const distance = fromY - toY;
-  const steps = Math.max(2, Math.ceil(distance / 4));
-
-  let d = '';
-  for (let step = 0; step <= steps; step += 1) {
-    const y = fromY - (distance * step) / steps;
-    const x = 50 + planPathOffset((height - y) / span);
-    d += `${step === 0 ? 'M' : ' L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
-  }
-  return d.trim();
-}
-
-
-export function planWavePath(
-  height: number,
-  finishY: number,
-  fromY = height,
-  toY = finishY,
-  breaks: readonly number[] = [],
-): string {
-  const span = height - finishY;
-  if (span <= 0 || fromY <= toY) return '';
-
-  const cuts = [...new Set(breaks)]
-    .filter((y) => y > toY && y < fromY)
-    .sort((left, right) => right - left);
-  const segments: string[] = [];
-  let cursor = fromY;
-
-  for (const y of cuts) {
-    const bottom = y + PLAN_WAVE_BREAK_GAP;
-    const top = y - PLAN_WAVE_BREAK_GAP;
-    if (cursor > bottom) {
-      const segment = planWaveSegment(height, finishY, cursor, bottom);
-      if (segment) segments.push(segment);
-    }
-    cursor = Math.min(cursor, top);
-  }
-
-  const last = planWaveSegment(height, finishY, cursor, toY);
-  if (last) segments.push(last);
-  return segments.join(' ');
-}
-
-
 export interface PlanWavePeak extends PlanPathPoint {
   side: 'left' | 'right';
 }
@@ -205,7 +156,7 @@ export function planPathLayout(
   };
   points.push(finish);
 
-  const height = finish.y + 64;
+  const height = finish.y + PLAN_PATH_BOTTOM_PADDING;
   
   
   

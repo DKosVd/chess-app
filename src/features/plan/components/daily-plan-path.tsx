@@ -26,7 +26,6 @@ import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
-  planWavePath,
   planWavePeaks,
   type PlanPathPositionedNode,
   type PlanPathSection,
@@ -185,17 +184,6 @@ export function DailyPlanPath({
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
   const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
   const pan = usePlanMapPan(layout.height, focusY);
-  
-  
-  
-  const breaks = layout.sections.map((section) => section.signY);
-  const trail = planWavePath(
-    layout.height,
-    layout.finish.y,
-    layout.height,
-    layout.finish.y,
-    breaks,
-  );
   const peaks = planWavePeaks(layout.height, layout.finish.y);
 
   return (
@@ -253,24 +241,6 @@ export function DailyPlanPath({
               </span>
             );
           })}
-          <svg
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full overflow-visible"
-            viewBox={`0 0 100 ${layout.height}`}
-            preserveAspectRatio="none"
-          >
-            <path
-              d={trail}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-              className="text-border-strong"
-              opacity="0.75"
-            />
-          </svg>
-
           {layout.sections.map((section) => (
             <div key={section.block.themeId}>
               <CategorySign section={section} />

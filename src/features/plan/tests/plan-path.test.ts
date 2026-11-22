@@ -10,7 +10,6 @@ import {
   planPathLayout,
   planPathNodes,
   planPathOffset,
-  planWavePath,
   planWavePeaks,
 } from '@/features/plan/utils/plan-path';
 
@@ -162,28 +161,6 @@ describe('Геометрия маршрута', () => {
     expect(first?.x).toBeLessThan(50);
     expect(second?.x).toBeGreaterThan(50);
     expect(wave.finish.x).toBe(50);
-  });
-
-  it('линия — непрерывная волна от старта до финиша, а не ломаная по узлам', () => {
-    expect(planWavePath(400, 400)).toBe('');
-
-    const path = planWavePath(400, 80);
-    const xs = [...path.matchAll(/[ML] ([\d.]+) /g)].map((match) => Number(match[1]));
-
-    expect(path).toMatch(/^M 50\.00 400\.00/);
-    expect(path).toMatch(/80\.00$/);
-    expect(Math.min(...xs)).toBeLessThan(50);
-    expect(Math.max(...xs)).toBeGreaterThan(50);
-  });
-
-  it('на разделителе категории линия обрывается и начинается снова', () => {
-    const path = planWavePath(400, 80, 400, 80, [240]);
-    const ys = [...path.matchAll(/[ML] [\d.]+ ([\d.]+)/g)].map((match) => Number(match[1]));
-
-    expect(path.split('M')).toHaveLength(3);
-    expect(ys.some((y) => y > 222 && y < 258)).toBe(false);
-    expect(path).toMatch(/^M 50\.00 400\.00/);
-    expect(path).toMatch(/80\.00$/);
   });
 
   it('фигуры стоят на четырёх экстремумах: два справа, два слева', () => {
