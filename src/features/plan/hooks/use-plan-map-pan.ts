@@ -15,7 +15,7 @@ interface DragState {
 }
 
 
-export function usePlanMapPan(contentHeight: number) {
+export function usePlanMapPan(contentHeight: number, focusY: number) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
@@ -25,6 +25,8 @@ export function usePlanMapPan(contentHeight: number) {
   const [dragging, setDragging] = useState(false);
 
   const bottom = Math.min(0, viewportHeight - contentHeight);
+  
+  const focusOffset = Math.min(0, Math.max(bottom, viewportHeight / 2 - focusY));
 
   useEffect(() => {
     const element = viewportRef.current;
@@ -39,10 +41,10 @@ export function usePlanMapPan(contentHeight: number) {
 
   useEffect(() => {
     setOffset((current) => {
-      if (!pannedRef.current) return bottom;
+      if (!pannedRef.current) return focusOffset;
       return Math.min(0, Math.max(bottom, current));
     });
-  }, [bottom]);
+  }, [bottom, focusOffset]);
 
   const onPointerDown = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {

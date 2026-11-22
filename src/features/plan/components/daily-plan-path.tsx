@@ -78,21 +78,33 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
   const label = `${node.block.topic}: ${node.position.questionTitle} — ${status}`;
   const Icon = node.done ? Check : node.current ? Play : categoryIcon(node.block.themeCode);
   const className = cn(
-    'group relative grid size-16 cursor-pointer place-items-center rounded-full border-2 transition-[transform,background-color,box-shadow] duration-150 ease-out',
+    'group relative grid size-[4.5rem] cursor-pointer place-items-center rounded-[1.35rem] border-2 shadow-[var(--shadow-2)] transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/20 before:to-transparent before:opacity-70',
     node.done &&
-      'border-good-edge bg-good text-on-good hover:scale-105 hover:ring-4 hover:ring-good-edge/30',
+      'border-good-edge bg-gradient-to-br from-good to-good/80 text-on-good hover:-translate-y-0.5 hover:shadow-[0_12px_28px_color-mix(in_srgb,var(--good)_30%,transparent)]',
     node.current &&
-      'border-accent bg-accent text-accent-ink shadow-lg ring-4 ring-accent-soft hover:scale-105',
+      'border-accent-edge bg-gradient-to-br from-accent to-accent-hover text-accent-ink shadow-[0_0_0_5px_var(--accent-soft),var(--shadow-2)] hover:-translate-y-0.5',
     !node.done &&
       !node.current &&
-      'border-border-strong bg-surface text-ink-2 hover:scale-105 hover:bg-surface-3 hover:text-ink',
+      'border-border-strong bg-gradient-to-br from-surface-3 to-surface text-ink-2 hover:-translate-y-0.5 hover:border-accent-edge hover:text-ink',
   );
 
   const content = (
-    <span className="flex flex-col items-center leading-none">
-      <Icon aria-hidden="true" weight={node.current ? 'fill' : 'regular'} className="size-5" />
-      <span className="figure mt-1 text-[11px] font-semibold">{node.number}</span>
-    </span>
+    <>
+      <span className="figure relative z-10 text-[22px] leading-none font-semibold">
+        {node.number}
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'absolute -top-1.5 -right-1.5 z-20 grid size-6 place-items-center rounded-full border-2 shadow-sm',
+          node.done && 'border-good-edge bg-surface text-good-text',
+          node.current && 'border-accent-edge bg-surface text-accent-text',
+          !node.done && !node.current && 'border-border-strong bg-surface text-ink-2',
+        )}
+      >
+        <Icon aria-hidden="true" weight={node.current ? 'fill' : 'regular'} className="size-3.5" />
+      </span>
+    </>
   );
 
   return (
@@ -114,7 +126,7 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
         {node.current ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide text-accent-ink uppercase shadow-md"
+            className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-md"
           >
             {STR.home.planStart}
             <span
@@ -138,8 +150,12 @@ export function DailyPlanPath({
   complete: boolean;
 }) {
   const layout = planPathLayout(blocks);
-  const pan = usePlanMapPan(layout.height);
   const nodes = layout.sections.flatMap((section) => section.nodes);
+  
+  
+  const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
+  const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
+  const pan = usePlanMapPan(layout.height, focusY);
   const trail = planTrailPath(layout.points);
   const lastDonePoint = nodes.reduce(
     (last, node, index) => (node.done ? (layout.nodePointIndices[index] ?? last) : last),
@@ -164,7 +180,7 @@ export function DailyPlanPath({
         aria-label={STR.home.planPathAria}
         data-plan-map
         className={cn(
-          'relative min-h-[14rem] flex-1 touch-none overflow-hidden rounded-xl border border-border bg-surface-2 select-none lg:min-h-0',
+          'relative min-h-[26rem] flex-1 touch-none overflow-hidden rounded-xl border border-border bg-surface-2 select-none sm:min-h-[28rem] lg:min-h-0',
           pan.dragging ? 'cursor-grabbing' : 'cursor-grab',
         )}
         onPointerDown={pan.onPointerDown}
@@ -178,11 +194,24 @@ export function DailyPlanPath({
           style={{
             height: layout.height,
             transform: `translate3d(0, ${pan.offset}px, 0)`,
-            backgroundImage:
-              'radial-gradient(circle, color-mix(in srgb, var(--ink-3) 18%, transparent) 1px, transparent 1px)',
-            backgroundSize: '18px 18px',
+            backgroundColor: 'var(--surface-2)',
+            backgroundImage: [
+              'radial-gradient(ellipse 70% 55% at 18% 22%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%)',
+              'radial-gradient(ellipse 60% 50% at 82% 78%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%)',
+              'repeating-radial-gradient(ellipse at 68% 32%, transparent 0 34px, color-mix(in srgb, var(--ink-3) 7%, transparent) 35px 36px, transparent 37px 70px)',
+              'radial-gradient(circle, color-mix(in srgb, var(--ink-3) 16%, transparent) 1px, transparent 1px)',
+            ].join(', '),
+            backgroundSize: 'auto, auto, auto, 18px 18px',
           }}
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-20 top-24 size-64 rounded-full bg-accent-soft opacity-60 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-20 bottom-20 size-64 rounded-full bg-gold-soft opacity-60 blur-3xl"
+          />
           <svg
             aria-hidden="true"
             className="absolute inset-0 h-full w-full overflow-visible"
