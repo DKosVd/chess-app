@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { CategoryRating, ProfileResponse } from '@/api/profile';
 import { buildProfileResponse } from '@/mocks/handlers/auth';
-import { PLAN_PANEL, themeHref } from '@/features/plan/constants';
+import { PLAN_PANEL, themeHref, themeTaskHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { getProgressSnapshot } from '@/mocks/state/progress';
 import { longDate } from '@/lib/format-date';
@@ -166,6 +166,44 @@ describe('Главная: план дня', () => {
         `${STR.home.labels.solved} ${closedPlan().plannedCount} ${STR.home.labels.of} ${closedPlan().plannedCount} ${STR.home.labels.planned}`,
       ),
     ).toBeInTheDocument();
+  });
+
+  it('маршрут показывает задачи узлами и ведёт в выбранную', async () => {
+    
+    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 2 }]));
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const path = await screen.findByRole('list', { name: STR.home.planPathAria });
+    const nodes = within(path).getAllByRole('link');
+    expect(nodes).toHaveLength(2);
+    expect(nodes[0]).toHaveAttribute('href', themeTaskHref('theme-0', 'theme-0-card-0'));
+    expect(nodes[1]).toHaveAttribute('href', themeTaskHref('theme-0', 'theme-0-card-1'));
+    expect(nodes[0]).toHaveAccessibleName(/Вилки.*Начать/);
+    expect(nodes[0]).toHaveAttribute('aria-current', 'step');
+    expect(nodes[1]).toHaveAccessibleName(/Вилки.*Доступна/);
+
+    
+    expect(within(path).getByText(STR.home.planStart)).toBeInTheDocument();
+    expect(screen.getByText(STR.home.planPathFinish)).toBeInTheDocument();
+  });
+
+  it('в закрытом дне узлы маршрута помечены пройденными', async () => {
+    
+    stubPlan(closedPlan());
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const path = await screen.findByRole('list', { name: STR.home.planPathAria });
+    const nodes = within(path).getAllByRole('link');
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const node of nodes) {
+      expect(node).toHaveAccessibleName(/Пройдено/);
+    }
   });
 
   it('счёт темы — по выданным карточкам, а не по квоте темы', async () => {

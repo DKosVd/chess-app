@@ -14,7 +14,7 @@ import { renderApp } from '@/test/render-app';
 import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
-import { themeHref } from '@/features/plan/constants';
+import { themeHref, themeTaskHref } from '@/features/plan/constants';
 
 const playOutcome = vi.hoisted(() => vi.fn());
 vi.mock('@/features/board/hooks/use-outcome-sound', () => ({
@@ -151,6 +151,17 @@ describe('План дня: оглавление на главной', () => {
 });
 
 describe('Тема дня: список задач', () => {
+  it('задача из маршрута открывается сразу, без списка', async () => {
+    
+    await renderApp(themeTaskHref(THEME_ID, NEXT_TASK.id));
+
+    
+    expect(await screen.findByRole('group', { name: STR.board.boardAria })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: NEXT_TASK.questionTitle })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: DAILY.startTasks })).not.toBeInTheDocument();
+    expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
+  });
+
   it('решённую задачу повторно не играем, но путь в разбор остаётся', async () => {
     
     const plan = getDailyPlan(PERSONAS.lite.userId);

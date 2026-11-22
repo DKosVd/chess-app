@@ -1,4 +1,5 @@
-import { useLocation, useRoute } from 'wouter';
+import { useEffect, useMemo, useRef } from 'react';
+import { useLocation, useRoute, useSearch } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { LoadingArea } from '@/components/ui/loader';
 import { ROUTES } from '@/routes';
@@ -8,6 +9,7 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import { ThemeRunner, ThemeSummary } from '@/features/plan/components/theme-runner';
 import { ThemeSummaryDialog } from '@/features/plan/components/theme-summary-dialog';
 import { ThemeTaskList } from '@/features/plan/components/theme-task-list';
+import { THEME_TASK_QUERY_PARAM } from '@/features/plan/constants';
 import { useThemeRun } from '@/features/plan/hooks/use-theme-run';
 import { useThemeTasks } from '@/features/plan/hooks/use-theme-tasks';
 
@@ -43,6 +45,22 @@ function ThemeFlow({ themeId }: { themeId: string }) {
   const theme = useThemeTasks(themeId);
   const run = useThemeRun();
   const [, navigate] = useLocation();
+  const search = useSearch();
+  const requestedTaskId = useMemo(
+    () => new URLSearchParams(search).get(THEME_TASK_QUERY_PARAM),
+    [search],
+  );
+  const initialTaskRef = useRef<string | null>(null);
+
+  
+  
+  
+  useEffect(() => {
+    if (!requestedTaskId || initialTaskRef.current === requestedTaskId) return;
+    if (theme.isLoading || theme.missing || run.phase !== 'idle') return;
+    initialTaskRef.current = requestedTaskId;
+    run.start(theme.unsolved, requestedTaskId);
+  }, [requestedTaskId, theme.isLoading, theme.missing, theme.unsolved, run.phase, run.start]);
 
   if (theme.isLoading) {
     

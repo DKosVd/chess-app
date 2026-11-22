@@ -1,7 +1,7 @@
-import { Check, CaretRight, Books, TrendUp } from '@phosphor-icons/react';
+import { Books, CaretRight, TrendUp } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
-import type { DailyPlan, DailyPlanBlock } from '@/api/daily-plan';
+import type { DailyPlan } from '@/api/daily-plan';
 import { buttonVariants } from '@/components/ui/button';
 import {
   Card,
@@ -28,9 +28,9 @@ import {
   PLAN_PANEL_FILL,
   PLAN_PANEL_MUTED,
   PLAN_PANEL_QUIET,
-  PLAN_PANEL_ROW,
   themeHref,
 } from '@/features/plan/constants';
+import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
 import { weakSpotText } from '@/features/plan/utils/weak-spot';
@@ -48,81 +48,6 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
-
-
-function blockPercent(block: DailyPlanBlock): number {
-  const { planned, done } = blockCounts(block);
-  if (planned <= 0) return 0;
-  return Math.round((done / planned) * 100);
-}
-
-
-function BlockRowContent({ block, complete }: { block: DailyPlanBlock; complete: boolean }) {
-  const { planned, done } = blockCounts(block);
-
-  return (
-    <>
-      <span className="min-w-0 flex-1 truncate text-sm font-medium text-accent-ink">
-        {block.topic}
-      </span>
-      {planned > 0 ? (
-        <>
-          
-          {complete ? (
-            <Check aria-hidden="true" className="size-4 shrink-0 text-accent-ink" />
-          ) : (
-            <span aria-hidden="true" className="hidden w-24 shrink-0 sm:block">
-              <Meter
-                percent={blockPercent(block)}
-                label={block.topic}
-                showValue={false}
-                tone="on-accent"
-              />
-            </span>
-          )}
-          
-          <span
-            aria-hidden="true"
-            className={cn('figure w-10 shrink-0 text-right text-[13px]', PLAN_PANEL_MUTED)}
-          >
-            {done}/{planned}
-          </span>
-        </>
-      ) : (
-        
-        <span className={cn('shrink-0 text-[13px]', PLAN_PANEL_MUTED)}>
-          {STR.home.planRowEmpty}
-        </span>
-      )}
-    </>
-  );
-}
-
-
-function BlockRow({ block, complete }: { block: DailyPlanBlock; complete: boolean }) {
-  const clickable = blockCounts(block).planned > 0;
-  const row = cn('group flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors', [
-    PLAN_PANEL_ROW,
-  ]);
-
-  return (
-    <li>
-      {clickable ? (
-        <Link href={themeHref(block.themeId)} className={row}>
-          <BlockRowContent block={block} complete={complete} />
-          <CaretRight
-            aria-hidden="true"
-            className="size-4 shrink-0 text-accent-ink-2 transition-colors group-hover:text-accent-ink"
-          />
-        </Link>
-      ) : (
-        <div className={row}>
-          <BlockRowContent block={block} complete={complete} />
-        </div>
-      )}
-    </li>
-  );
-}
 
 
 function PlanOpenCard({
@@ -226,11 +151,7 @@ function PlanOpenCard({
                 className="px-2.5"
               />
             )}
-            <ul className="flex flex-col gap-0.5">
-              {blocks.map((block) => (
-                <BlockRow key={block.themeId} block={block} complete={complete} />
-              ))}
-            </ul>
+            <DailyPlanPath blocks={blocks} complete={complete} />
             
             <p
               className={cn(
