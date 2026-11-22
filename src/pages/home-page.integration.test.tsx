@@ -278,6 +278,7 @@ describe('Главная: план дня', () => {
 
     
     expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-category-divider-line]')).toHaveLength(4);
     const badges = container.querySelectorAll('[data-category-tone]');
     expect(badges).toHaveLength(2);
     expect(badges[0]?.getAttribute('data-category-tone')).toBe('tactics');

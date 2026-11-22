@@ -60,15 +60,16 @@ function CategorySign({ section }: { section: PlanPathSection }) {
   return (
     <div
       data-category-divider
-      className="absolute inset-x-2 z-10 flex -translate-y-1/2 items-center gap-2"
+      className="absolute inset-x-2 z-10 flex -translate-y-1/2 items-center gap-3"
       style={{ top: section.signY }}
     >
       <span
         aria-hidden="true"
+        data-category-divider-line
         className="h-0 min-w-4 flex-1 border-t border-dashed border-border"
       />
-      <div className="flex min-w-0 max-w-[85%] shrink-0 items-center justify-center gap-1.5 bg-surface px-1.5 sm:gap-2 sm:px-2">
-        <h3 className="max-w-[7rem] truncate text-[13px] leading-tight font-semibold text-ink sm:max-w-[16rem]">
+      <div className="flex min-w-0 max-w-[80%] shrink-0 items-center justify-center gap-1.5 bg-surface px-2 py-0.5 text-center sm:gap-2 sm:px-2.5">
+        <h3 className="min-w-0 text-[13px] leading-tight font-semibold text-balance text-ink">
           {section.block.topic}
         </h3>
         <span
@@ -84,6 +85,7 @@ function CategorySign({ section }: { section: PlanPathSection }) {
       </div>
       <span
         aria-hidden="true"
+        data-category-divider-line
         className="h-0 min-w-4 flex-1 border-t border-dashed border-border"
       />
     </div>
