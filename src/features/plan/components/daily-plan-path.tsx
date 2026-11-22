@@ -12,7 +12,6 @@ import {
 import { Link } from 'wouter';
 import type { DailyPlanBlock } from '@/api/daily-plan';
 import { fenHref } from '@/features/analysis/constants';
-import { planTaskHref } from '@/features/plan/constants';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
@@ -40,27 +39,56 @@ function categoryIcon(themeCode: string): PhosphorIcon {
 function CategorySign({ section }: { section: PlanPathSection }) {
   const { planned, done } = blockCounts(section.block);
   const Icon = categoryIcon(section.block.themeCode);
+  const finished = planned > 0 && done >= planned;
 
   return (
     <div
-      className="absolute left-1/2 z-10 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-full border border-border-strong bg-surface px-3.5 py-2 shadow-[var(--shadow-1)]"
+      className="absolute left-1/2 z-10 flex w-max max-w-full -translate-x-1/2 -translate-y-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-border-strong bg-surface px-3 py-2 shadow-[var(--shadow-2)] sm:flex-nowrap sm:gap-3"
       style={{ top: section.signY }}
     >
-      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-text">
-        <Icon aria-hidden="true" className="size-4" />
+      <span className="relative grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
+        <Icon aria-hidden="true" className="size-5" />
+        <span
+          aria-hidden="true"
+          className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-surface bg-accent"
+        />
       </span>
-      <h3 className="max-w-[12rem] shrink-0 truncate text-[13px] font-semibold text-ink">
-        {section.block.topic}
-      </h3>
-      <span aria-hidden="true" className="figure shrink-0 text-[12px] text-ink-3">
+      <span className="flex shrink-0 flex-col gap-0.5">
+        <span className="text-[11px] font-semibold tracking-[0.16em] text-ink-3 uppercase">
+          {STR.home.planCategoryLabel}
+        </span>
+        <h3 className="max-w-[5rem] truncate text-sm leading-tight font-semibold text-ink sm:max-w-[12rem]">
+          {section.block.topic}
+        </h3>
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'figure shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold',
+          finished
+            ? 'border-good-edge bg-good-soft text-good-text'
+            : 'border-border bg-surface-2 text-ink-2',
+        )}
+      >
         {planned > 0 ? `${done}/${planned}` : STR.home.planRowEmpty}
       </span>
+      
+      <span
+        aria-hidden="true"
+        className="absolute top-full left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b border-border-strong bg-surface"
+      />
     </div>
   );
 }
 
 
-function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
+function PlanPathNode({
+  node,
+  onSelectTask,
+}: {
+  node: PlanPathPositionedNode;
+  onSelectTask: (positionId: string) => void;
+}) {
   const status = node.done
     ? STR.home.planPathDone
     : node.current
@@ -69,7 +97,7 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
   const label = `${node.block.topic}: ${node.position.questionTitle} — ${status}`;
   const Icon = node.done ? Check : node.current ? Play : categoryIcon(node.block.themeCode);
   const className = cn(
-    'group relative grid size-16 place-items-center rounded-full border-2 transition-[transform,background-color,box-shadow] duration-150 ease-out',
+    'group relative grid size-16 cursor-pointer place-items-center rounded-full border-2 transition-[transform,background-color,box-shadow] duration-150 ease-out',
     node.done &&
       'border-good-edge bg-good text-on-good hover:scale-105 hover:ring-4 hover:ring-good-edge/30',
     node.current &&
@@ -95,27 +123,39 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
         transform: 'translate(-50%, -50%)',
       }}
     >
-      <Link
-        href={node.done ? fenHref(node.position.fen) : planTaskHref(node.position.id)}
-        aria-label={label}
-        aria-current={node.current ? 'step' : undefined}
-        title={label}
-        className={className}
-      >
-        {node.current ? (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide text-accent-ink uppercase shadow-md"
-          >
-            {STR.home.planStart}
+      {node.done ? (
+        <Link
+          href={fenHref(node.position.fen)}
+          aria-label={label}
+          title={label}
+          className={className}
+        >
+          {content}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onSelectTask(node.position.id)}
+          aria-label={label}
+          aria-current={node.current ? 'step' : undefined}
+          title={label}
+          className={className}
+        >
+          {node.current ? (
             <span
               aria-hidden="true"
-              className="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b border-accent-edge bg-accent"
-            />
-          </span>
-        ) : null}
-        {content}
-      </Link>
+              className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide text-accent-ink uppercase shadow-md"
+            >
+              {STR.home.planStart}
+              <span
+                aria-hidden="true"
+                className="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b border-accent-edge bg-accent"
+              />
+            </span>
+          ) : null}
+          {content}
+        </button>
+      )}
     </li>
   );
 }
@@ -124,9 +164,11 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
 export function DailyPlanPath({
   blocks,
   complete,
+  onSelectTask,
 }: {
   blocks: readonly DailyPlanBlock[];
   complete: boolean;
+  onSelectTask: (positionId: string) => void;
 }) {
   const layout = planPathLayout(blocks);
   const nodes = layout.sections.flatMap((section) => section.nodes);
@@ -195,7 +237,7 @@ export function DailyPlanPath({
             {section.nodes.length > 0 ? (
               <ol aria-label={section.block.topic} className="contents">
                 {section.nodes.map((node) => (
-                  <PlanPathNode key={node.position.id} node={node} />
+                  <PlanPathNode key={node.position.id} node={node} onSelectTask={onSelectTask} />
                 ))}
               </ol>
             ) : null}

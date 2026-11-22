@@ -5,12 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_COMMENT, DEMO_POSITIONS } from '@/mocks/data/positions';
 import { recordPlanAttempt } from '@/mocks/state/plan';
-import { planTaskHref } from '@/features/plan/constants';
 import { ROUTES } from '@/routes';
 import { playMoveAndWait } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
-import { watchRequests } from '@/test/requests';
 import { server } from '@/test/setup-tests';
 import { STR } from '@/ui/strings';
 
@@ -28,7 +26,10 @@ const NEXT_TASK = DEMO_POSITIONS[1] as { id: string; questionTitle: string };
 
 
 async function openTask(positionId = TASK.id) {
-  await renderApp(planTaskHref(positionId));
+  const title = positionId === NEXT_TASK.id ? NEXT_TASK.questionTitle : TASK.questionTitle;
+  await renderApp(ROUTES.home);
+  const node = await screen.findByRole('button', { name: new RegExp(title) });
+  await userEvent.setup().click(node);
   await screen.findByRole('group', { name: STR.board.boardAria });
 }
 
@@ -65,8 +66,12 @@ describe('План дня: вход в задачу', () => {
     await screen.findByText(STR.home.planTitle);
 
     
-    const start = await screen.findByRole('link', { name: STR.home.planStart });
-    expect(start).toHaveAttribute('href', planTaskHref(TASK.id));
+    const start = await screen.findByRole('button', { name: STR.home.planStart });
+    await userEvent.setup().click(start);
+    expect(await screen.findByRole('group', { name: STR.board.boardAria })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('heading', { level: 2, name: TASK.questionTitle }).length,
+    ).toBeGreaterThan(0);
   });
 
   it('старый адрес темы уводит на карту дня, а не в 404', async () => {
@@ -82,62 +87,15 @@ describe('План дня: вход в задачу', () => {
 describe('Задача дня: прямой вход', () => {
   it('открывает выбранную задачу сразу, без списка и выбора темы', async () => {
     
-    await renderApp(planTaskHref(NEXT_TASK.id));
+    await openTask(NEXT_TASK.id);
 
     
-    expect(await screen.findByRole('group', { name: STR.board.boardAria })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: NEXT_TASK.questionTitle })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('heading', { level: 2, name: NEXT_TASK.questionTitle }).length,
+    ).toBeGreaterThan(0);
     expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: DAILY.startTasks })).not.toBeInTheDocument();
     
     expect(screen.getByText('1 / 1')).toBeInTheDocument();
-  });
-
-  it('задача без плана — тупик с двумя выходами', async () => {
-    
-    await renderApp(planTaskHref('88888888-8888-4888-8888-888888888888'));
-
-    
-    expect(await screen.findByRole('alert')).toHaveTextContent(DAILY.taskNotFound);
-    expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: DAILY.backToPlan })).toBeInTheDocument();
-  });
-
-  it('сбой загрузки плана объясняется словами', async () => {
-    
-    server.use(
-      http.get('/api/v1/plans/daily', () =>
-        HttpResponse.json({ detail: 'Internal' }, { status: 500 }),
-      ),
-    );
-
-    
-    await renderApp(planTaskHref(TASK.id));
-
-    
-    expect(await screen.findByRole('alert')).toHaveTextContent(DAILY.errorText);
-    expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
-  });
-
-  it('на FREE задачи нет: плашка вместо доски и ни одного запроса к плану', async () => {
-    
-    const requests = watchRequests(['/plans/daily']);
-
-    
-    await renderApp(planTaskHref(TASK.id), { as: 'free' });
-
-    
-    expect(await screen.findByText(STR.access.paidAreaText)).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 1, name: STR.access.paidGateTitle }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
-      'href',
-      ROUTES.billing,
-    );
-    expect(screen.queryByRole('group', { name: STR.board.boardAria })).not.toBeInTheDocument();
-    expect(requests.seen).toEqual([]);
-    requests.stop();
   });
 });
 
@@ -229,11 +187,12 @@ describe('Задача дня: прогон', () => {
     await user.click(within(dialog).getByRole('button', { name: DAILY.backToPlan }));
 
     
-    
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByText(STR.home.planDoneTitle)).toBeInTheDocument();
     expect(window.location.pathname).toBe(ROUTES.home);
   });
 
-  it('итог прогона: весёлое лицо, если решено больше половины задач', async () => {
+  it('итог прогона: отчёт в слое и возврат к карте', async () => {
     
     captureAttempt();
     const user = userEvent.setup();
@@ -245,17 +204,17 @@ describe('Задача дня: прогон', () => {
 
     
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('img', { name: DAILY.runFaceHappy })).toBeInTheDocument();
+    expect(within(dialog).getByText(DAILY.runTitle)).toBeInTheDocument();
     expect(within(dialog).getByText(DAILY.runLeadAll)).toBeInTheDocument();
     expect(within(dialog).getByText(STR.session.summarySolved)).toBeInTheDocument();
 
     
-    await user.click(within(dialog).getByRole('button', { name: STR.common.close }));
+    await user.click(within(dialog).getByRole('button', { name: DAILY.backToPlan }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.getByText(DAILY.runTitle)).toBeInTheDocument();
+    expect(screen.getByText(STR.home.planDoneTitle)).toBeInTheDocument();
   });
 
-  it('итог прогона: задумчивое лицо, если решена половина — порог строгий', async () => {
+  it('итог прогона: половина решённых — спокойный лид', async () => {
     
     captureAttempt();
     const user = userEvent.setup();
@@ -267,7 +226,6 @@ describe('Задача дня: прогон', () => {
 
     
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('img', { name: DAILY.runFaceThoughtful })).toBeInTheDocument();
     expect(within(dialog).getByText(DAILY.runLeadSome)).toBeInTheDocument();
   });
 
@@ -337,7 +295,8 @@ describe('Задача дня: прогон', () => {
     await user.click(screen.getByRole('button', { name: EXIT }));
 
     
-    expect(await screen.findByText(STR.home.planTitle)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByText(STR.home.planTitle)).toBeInTheDocument();
     expect(window.location.pathname).toBe(ROUTES.home);
     expect(attempts.current).toHaveLength(0);
   });
