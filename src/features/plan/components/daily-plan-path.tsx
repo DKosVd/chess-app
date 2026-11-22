@@ -79,7 +79,7 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
   const label = `${node.block.topic}: ${node.position.questionTitle} — ${status}`;
   const Icon = node.done ? Check : node.current ? Play : categoryIcon(node.block.themeCode);
   const className = cn(
-    'group relative grid size-[4.5rem] cursor-pointer place-items-center rounded-[1.35rem] border-2 transition-[transform,box-shadow,border-color,background-color,filter] duration-200 ease-out',
+    'group relative grid size-16 cursor-pointer place-items-center rounded-[1.2rem] border-2 transition-[transform,box-shadow,border-color,background-color,filter] duration-200 ease-out',
     
     
     
@@ -255,7 +255,7 @@ export function DailyPlanPath({
           >
             <span
               className={cn(
-                'grid size-14 place-items-center rounded-full border-2',
+                'grid size-16 place-items-center rounded-full border-2',
                 complete
                   ? 'border-gold-edge bg-gold-soft text-gold-text'
                   : 'border-border-strong bg-surface text-ink-2',

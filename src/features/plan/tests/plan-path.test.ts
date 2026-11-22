@@ -108,12 +108,24 @@ describe('Категории на карте', () => {
 });
 
 describe('Геометрия маршрута', () => {
-  it('узлы качаются вокруг центра, а не уходят в одну сторону', () => {
+  it('узлы идут по синусоиде вокруг центра — без резких зигзагов', () => {
     expect(planPathOffset(0)).toBe(0);
-    expect(planPathOffset(1)).toBe(PLAN_PATH_OFFSET);
-    expect(planPathOffset(2)).toBe(0);
-    expect(planPathOffset(3)).toBe(-PLAN_PATH_OFFSET);
-    expect(planPathOffset(4)).toBe(0);
+    expect(planPathOffset(4)).toBeCloseTo(0, 10);
+    expect(planPathOffset(2)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(6)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
+    
+    expect(planPathOffset(1)).toBeGreaterThan(0);
+    expect(planPathOffset(1)).toBeLessThan(planPathOffset(2));
+    expect(planPathOffset(3)).toBeGreaterThan(0);
+    expect(planPathOffset(3)).toBeLessThan(planPathOffset(2));
+    expect(planPathOffset(5)).toBeLessThan(0);
+    expect(planPathOffset(5)).toBeGreaterThan(planPathOffset(6));
+    expect(planPathOffset(7)).toBeLessThan(0);
+    expect(planPathOffset(7)).toBeGreaterThan(planPathOffset(6));
+    
+    for (let index = 0; index < 16; index += 1) {
+      expect(Math.abs(planPathOffset(index))).toBeLessThanOrEqual(PLAN_PATH_OFFSET);
+    }
   });
 
   it('точки идут снизу вверх: вывеска, задачи, следующая вывеска', () => {

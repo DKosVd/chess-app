@@ -80,9 +80,15 @@ export function planPathNodes(
 }
 
 
+const PLAN_PATH_WAVE_STEP = Math.PI / 4;
+
+const PLAN_PATH_WAVE_DISTORTION = 0.1;
+
+
 export function planPathOffset(index: number): number {
-  const step = [0, 1, 0, -1][index % 4] ?? 0;
-  return step * PLAN_PATH_OFFSET;
+  const phase = index * PLAN_PATH_WAVE_STEP;
+  const distortion = 1 + PLAN_PATH_WAVE_DISTORTION * Math.sin(phase * 2);
+  return PLAN_PATH_OFFSET * Math.sin(phase) * distortion;
 }
 
 
