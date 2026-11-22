@@ -17,6 +17,7 @@ import {
   PLAN_CATEGORY_TONES,
   planTaskHref,
 } from '@/features/plan/constants';
+import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
@@ -137,6 +138,7 @@ export function DailyPlanPath({
   complete: boolean;
 }) {
   const layout = planPathLayout(blocks);
+  const pan = usePlanMapPan(layout.height);
   const nodes = layout.sections.flatMap((section) => section.nodes);
   const trail = planTrailPath(layout.points);
   const lastDonePoint = nodes.reduce(
@@ -151,80 +153,94 @@ export function DailyPlanPath({
   const litTrail = planTrailPath(litPoints);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-2.5">
         <p className="text-[13px] font-medium text-ink">{STR.home.planPathTitle}</p>
         <p className="text-[12px] text-ink-3">{STR.home.planPathHint}</p>
       </div>
       <div
+        ref={pan.viewportRef}
         role="group"
         aria-label={STR.home.planPathAria}
-        className="relative w-full overflow-hidden rounded-xl border border-border"
-        style={{
-          height: layout.height,
-          backgroundColor: 'var(--surface-2)',
-          backgroundImage:
-            'radial-gradient(circle, color-mix(in srgb, var(--ink-3) 18%, transparent) 1px, transparent 1px)',
-          backgroundSize: '18px 18px',
-        }}
+        data-plan-map
+        className={cn(
+          'relative min-h-[14rem] flex-1 touch-none overflow-hidden rounded-xl border border-border bg-surface-2 select-none lg:min-h-0',
+          pan.dragging ? 'cursor-grabbing' : 'cursor-grab',
+        )}
+        onPointerDown={pan.onPointerDown}
+        onPointerMove={pan.onPointerMove}
+        onPointerUp={pan.onPointerUp}
+        onPointerCancel={pan.onPointerCancel}
+        onClickCapture={pan.onClickCapture}
       >
-        <svg
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full overflow-visible"
-          viewBox={`0 0 100 ${layout.height}`}
-          preserveAspectRatio="none"
+        <div
+          className="absolute inset-x-0 top-0"
+          style={{
+            height: layout.height,
+            transform: `translate3d(0, ${pan.offset}px, 0)`,
+            backgroundImage:
+              'radial-gradient(circle, color-mix(in srgb, var(--ink-3) 18%, transparent) 1px, transparent 1px)',
+            backgroundSize: '18px 18px',
+          }}
         >
-          <path
-            d={trail}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeDasharray="1 8"
-            vectorEffect="non-scaling-stroke"
-            className="text-border-strong"
-          />
-          {litTrail ? (
+          <svg
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full overflow-visible"
+            viewBox={`0 0 100 ${layout.height}`}
+            preserveAspectRatio="none"
+          >
             <path
-              d={litTrail}
+              d={trail}
               fill="none"
               stroke="currentColor"
-              strokeWidth="4"
+              strokeWidth="3"
               strokeLinecap="round"
+              strokeDasharray="1 8"
               vectorEffect="non-scaling-stroke"
-              className="text-good"
+              className="text-border-strong"
             />
-          ) : null}
-        </svg>
-
-        {layout.sections.map((section) => (
-          <div key={section.block.themeId}>
-            <CategorySign section={section} />
-            {section.nodes.length > 0 ? (
-              <ol aria-label={section.block.topic} className="contents">
-                {section.nodes.map((node) => (
-                  <PlanPathNode key={node.position.id} node={node} />
-                ))}
-              </ol>
+            {litTrail ? (
+              <path
+                d={litTrail}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className="text-good"
+              />
             ) : null}
-          </div>
-        ))}
+          </svg>
 
-        <div
-          className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
-          style={{ left: `${layout.finish.x}%`, top: layout.finish.y }}
-        >
-          <span
-            className={cn(
-              'grid size-14 place-items-center rounded-full border-2',
-              complete
-                ? 'border-gold-edge bg-gold-soft text-gold-text'
-                : 'border-border-strong bg-surface text-ink-2',
-            )}
+          {layout.sections.map((section) => (
+            <div key={section.block.themeId}>
+              <CategorySign section={section} />
+              {section.nodes.length > 0 ? (
+                <ol aria-label={section.block.topic} className="contents">
+                  {section.nodes.map((node) => (
+                    <PlanPathNode key={node.position.id} node={node} />
+                  ))}
+                </ol>
+              ) : null}
+            </div>
+          ))}
+
+          <div
+            className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+            style={{ left: `${layout.finish.x}%`, top: layout.finish.y }}
           >
-            <Trophy aria-hidden="true" className="size-6" />
-          </span>
-          <span className="text-[11px] text-ink-3">{STR.home.planPathFinish}</span>
+            <span
+              className={cn(
+                'grid size-14 place-items-center rounded-full border-2',
+                complete
+                  ? 'border-gold-edge bg-gold-soft text-gold-text'
+                  : 'border-border-strong bg-surface text-ink-2',
+              )}
+            >
+              <Trophy aria-hidden="true" className="size-6" />
+            </span>
+            <span className="text-[11px] text-ink-3">{STR.home.planPathFinish}</span>
+          </div>
         </div>
       </div>
     </div>

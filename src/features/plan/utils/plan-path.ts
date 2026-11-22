@@ -120,16 +120,28 @@ export function planPathLayout(
 
   const finish = {
     x: 50 + planPathOffset(sections.at(-1)?.nodes.length ?? 0),
-    y: y + 12,
+    
+    y: y + PLAN_PATH_STEP,
   };
   points.push(finish);
 
+  const height = finish.y + 64;
+  
+  
+  
+  const mirror = (value: number) => height - value;
+  const mirroredSections = sections.map((section) => ({
+    ...section,
+    signY: mirror(section.signY),
+    nodes: section.nodes.map((node) => ({ ...node, y: mirror(node.y) })),
+  }));
+
   return {
-    sections,
-    points,
+    sections: mirroredSections,
+    points: points.map((point) => ({ ...point, y: mirror(point.y) })),
     nodePointIndices,
-    finish,
-    height: finish.y + 64,
+    finish: { ...finish, y: mirror(finish.y) },
+    height,
   };
 }
 

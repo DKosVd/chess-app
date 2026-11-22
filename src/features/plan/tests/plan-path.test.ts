@@ -76,11 +76,14 @@ describe('Категории на карте', () => {
     ]);
 
     expect(layout.sections.map((section) => section.block.topic)).toEqual(['Тактика', 'Эндшпиль']);
-    expect(layout.sections[0]?.signY).toBe(PLAN_PATH_TOP);
+    expect(layout.sections[0]?.signY).toBe(layout.height - PLAN_PATH_TOP);
     expect(layout.sections[0]?.nodes.map((node) => node.position.id)).toEqual(['a', 'b']);
-    expect(layout.sections[0]?.nodes[0]?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP);
+    expect(layout.sections[0]?.nodes[0]?.y).toBe(
+      layout.height - (PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP),
+    );
     expect(layout.sections[1]?.signY).toBe(
-      PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP + PLAN_PATH_STEP + PLAN_PATH_SECTION_GAP,
+      layout.height -
+        (PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP + PLAN_PATH_STEP + PLAN_PATH_SECTION_GAP),
     );
     expect(layout.sections[1]?.nodes[0]?.themeIndex).toBe(1);
   });
@@ -93,13 +96,14 @@ describe('Категории на карте', () => {
 
     expect(layout.sections[0]?.nodes).toEqual([]);
     expect(layout.sections[1]?.nodes).toHaveLength(1);
-    expect(layout.sections[1]?.signY).toBeGreaterThan(layout.sections[0]?.signY ?? 0);
+    expect(layout.sections[1]?.signY).toBeLessThan(layout.sections[0]?.signY ?? 0);
   });
 
-  it('финиш стоит после последней категории', () => {
+  it('финиш стоит выше последней категории', () => {
     const layout = planPathLayout([block({ themeId: 't1', positions: [card('a')] })]);
-    expect(layout.finish.y).toBeGreaterThan(layout.sections[0]?.nodes[0]?.y ?? 0);
-    expect(layout.height).toBe(layout.finish.y + 64);
+    expect(layout.finish.y).toBeLessThan(layout.sections[0]?.nodes[0]?.y ?? 0);
+    expect(layout.finish.y).toBeGreaterThan(0);
+    expect(layout.height).toBeGreaterThan(layout.finish.y);
   });
 });
 
@@ -112,7 +116,7 @@ describe('Геометрия маршрута', () => {
     expect(planPathOffset(4)).toBe(0);
   });
 
-  it('точки идут сверху вниз: вывеска, задачи, следующая вывеска', () => {
+  it('точки идут снизу вверх: вывеска, задачи, следующая вывеска', () => {
     const layout = planPathLayout([
       block({ themeId: 't1', positions: [card('a'), card('b')] }),
       block({ themeId: 't2', positions: [card('c')] }),
@@ -121,9 +125,9 @@ describe('Геометрия маршрута', () => {
     const firstTask = layout.points[1];
     const secondTask = layout.points[2];
 
-    expect(firstSign).toEqual({ x: 50, y: PLAN_PATH_TOP });
-    expect(firstTask?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP);
-    expect(secondTask?.y).toBe((firstTask?.y ?? 0) + PLAN_PATH_STEP);
+    expect(firstSign).toEqual({ x: 50, y: layout.height - PLAN_PATH_TOP });
+    expect(firstTask?.y).toBe(layout.height - (PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP));
+    expect(secondTask?.y).toBe((firstTask?.y ?? 0) - PLAN_PATH_STEP);
     expect(layout.nodePointIndices).toHaveLength(3);
   });
 

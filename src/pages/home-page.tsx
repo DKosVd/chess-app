@@ -354,9 +354,9 @@ export function HomePage() {
 
       {showOnboardingPin ? <OnboardingPin /> : null}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-stretch xl:grid-cols-[minmax(0,1fr)_26rem]">
         
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6 lg:contents">
           
           <PlanCard plan={plan} budget={budget} />
           
@@ -365,7 +365,7 @@ export function HomePage() {
           <TrainingRoomStrip />
         </div>
         
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">
           <StreakWeekCard
             history={progress.data?.history ?? []}
             streak={progress.data?.streak ?? 0}
