@@ -277,6 +277,7 @@ describe('Главная: план дня', () => {
     await screen.findByRole('heading', { name: 'Эндшпиль' });
 
     
+    expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(2);
     const badges = container.querySelectorAll('[data-category-tone]');
     expect(badges).toHaveLength(2);
     expect(badges[0]?.getAttribute('data-category-tone')).toBe('tactics');
