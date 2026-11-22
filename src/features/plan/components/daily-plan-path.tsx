@@ -90,6 +90,10 @@ function CategorySign({ section }: { section: PlanPathSection }) {
 
 
 function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
+  
+  
+  const showStart = node.current && node.number === 1;
+  const pulse = !node.done && node.number !== 1;
   const status = node.done
     ? STR.home.planPathDone
     : node.current
@@ -152,7 +156,15 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
         title={label}
         className={className}
       >
-        {node.current ? (
+        {pulse ? (
+          <span
+            aria-hidden="true"
+            data-plan-pulse
+            className="pointer-events-none absolute -inset-1 rounded-[1.35rem] border-2 border-accent-edge/30 motion-safe:animate-pulse sm:rounded-[1.45rem]"
+            style={{ animationDelay: `${(node.number - 2) * 180}ms` }}
+          />
+        ) : null}
+        {showStart ? (
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-0.5 text-[11px] leading-3 font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)]"

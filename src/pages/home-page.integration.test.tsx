@@ -202,6 +202,28 @@ describe('Главная: план дня', () => {
     const pieces = path.querySelectorAll('[data-category-peak-figure]');
     expect(pieces).toHaveLength(1);
     expect(pieces[0]?.getAttribute('data-piece-side')).toBe('left');
+    
+    expect(nodes[0]?.querySelector('[data-plan-pulse]')).toBeNull();
+    expect(nodes[1]?.querySelector('[data-plan-pulse]')).not.toBeNull();
+  });
+
+  it('подпись «Начать» остаётся на первой точке, а не переезжает к текущей', async () => {
+    
+    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 2, done: 1 }]));
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
+    const nodes = within(path).getAllByRole('link');
+    expect(nodes[0]).toHaveAccessibleName(/Пройдено/);
+    expect(nodes[1]).toHaveAttribute('aria-current', 'step');
+    expect(nodes[1]).toHaveAccessibleName(/Вилки.*Начать/);
+    expect(within(path).queryByText(STR.home.planStart)).not.toBeInTheDocument();
+    
+    expect(nodes[0]?.querySelector('[data-plan-pulse]')).toBeNull();
+    expect(nodes[1]?.querySelector('[data-plan-pulse]')).not.toBeNull();
   });
 
   it('карта едет колесом и сообщает об этом переходом', async () => {
