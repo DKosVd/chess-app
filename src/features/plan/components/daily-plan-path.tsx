@@ -255,9 +255,12 @@ export function DailyPlanPath({
           ))}
 
           <div
-            className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+            className="absolute -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${layout.finish.x}%`, top: layout.finish.y }}
           >
+            <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 text-[11px] whitespace-nowrap text-ink-3">
+              {STR.home.planPathFinish}
+            </span>
             <span
               className={cn(
                 'grid size-16 place-items-center rounded-full border-2',
@@ -268,7 +271,6 @@ export function DailyPlanPath({
             >
               <Trophy aria-hidden="true" className="size-6" />
             </span>
-            <span className="text-[11px] text-ink-3">{STR.home.planPathFinish}</span>
           </div>
         </div>
 

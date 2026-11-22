@@ -125,34 +125,24 @@ describe('Категории на карте', () => {
 });
 
 describe('Геометрия маршрута', () => {
-  it('узлы идут по двум полным синусоидам: вправо, центр, влево, центр', () => {
+  it('узлы идут по синусоиде маленькими шагами, а не через всю карту', () => {
     expect(planPathOffset(0)).toBe(0);
-    expect(planPathOffset(0.125)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
-    expect(planPathOffset(0.25)).toBeCloseTo(0, 10);
-    expect(planPathOffset(0.375)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
-    expect(planPathOffset(0.625)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
-    expect(planPathOffset(0.875)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
-    expect(planPathOffset(1)).toBeCloseTo(0, 10);
+    expect(planPathOffset(3)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(6)).toBeCloseTo(0, 10);
+    expect(planPathOffset(9)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(12)).toBeCloseTo(0, 10);
     
-    expect(planPathOffset(0.05)).toBeGreaterThan(0);
-    expect(planPathOffset(0.05)).toBeLessThan(planPathOffset(0.125));
-    expect(planPathOffset(0.2)).toBeGreaterThan(0);
-    expect(planPathOffset(0.2)).toBeLessThan(planPathOffset(0.125));
-    expect(planPathOffset(0.3)).toBeLessThan(0);
-    expect(planPathOffset(0.3)).toBeGreaterThan(planPathOffset(0.375));
-    expect(planPathOffset(0.45)).toBeLessThan(0);
-    expect(planPathOffset(0.45)).toBeGreaterThan(planPathOffset(0.375));
-    expect(planPathOffset(0.55)).toBeGreaterThan(0);
-    expect(planPathOffset(0.55)).toBeLessThan(planPathOffset(0.625));
-    expect(planPathOffset(0.7)).toBeGreaterThan(0);
-    expect(planPathOffset(0.7)).toBeLessThan(planPathOffset(0.625));
-    expect(planPathOffset(0.8)).toBeLessThan(0);
-    expect(planPathOffset(0.8)).toBeGreaterThan(planPathOffset(0.875));
-    expect(planPathOffset(0.95)).toBeLessThan(0);
-    expect(planPathOffset(0.95)).toBeGreaterThan(planPathOffset(0.875));
+    expect(planPathOffset(1)).toBeGreaterThan(0);
+    expect(planPathOffset(1)).toBeLessThan(planPathOffset(2));
+    expect(planPathOffset(2)).toBeLessThan(planPathOffset(3));
+    expect(planPathOffset(4)).toBeLessThan(planPathOffset(3));
+    expect(planPathOffset(5)).toBeLessThan(planPathOffset(4));
+    expect(planPathOffset(7)).toBeLessThan(0);
+    expect(planPathOffset(7)).toBeGreaterThan(planPathOffset(8));
+    expect(planPathOffset(8)).toBeGreaterThan(planPathOffset(9));
     
-    for (let progress = 0; progress <= 1; progress += 0.05) {
-      expect(Math.abs(planPathOffset(progress))).toBeLessThanOrEqual(PLAN_PATH_OFFSET);
+    for (let index = 0; index <= 24; index += 1) {
+      expect(Math.abs(planPathOffset(index))).toBeLessThanOrEqual(PLAN_PATH_OFFSET);
     }
   });
 
@@ -171,12 +161,17 @@ describe('Геометрия маршрута', () => {
     expect(layout.nodePointIndices).toHaveLength(3);
   });
 
-  it('даже две задачи показывают обе половины волны, финиш — в центре', () => {
-    const wave = planPathLayout([block({ themeId: 'wave', positions: [card('a'), card('b')] })]);
-    const [first, second] = wave.sections[0]?.nodes ?? [];
+  it('соседние точки идут по волне без прыжков, финиш — в центре', () => {
+    const wave = planPathLayout([
+      block({ themeId: 'wave', positions: [card('a'), card('b'), card('c'), card('d')] }),
+    ]);
+    const xs = wave.sections[0]?.nodes.map((node) => node.x) ?? [];
 
-    expect(first?.x).toBeLessThan(50);
-    expect(second?.x).toBeGreaterThan(50);
+    expect(xs[0]).toBe(50);
+    for (let index = 1; index < xs.length; index += 1) {
+      expect(xs[index] ?? 0).toBeGreaterThan(xs[index - 1] ?? 0);
+      expect((xs[index] ?? 0) - (xs[index - 1] ?? 0)).toBeLessThanOrEqual(PLAN_PATH_OFFSET * 0.6);
+    }
     expect(wave.finish.x).toBe(50);
   });
 

@@ -12,7 +12,9 @@ export const PLAN_PATH_SECTION_GAP = 56;
 
 export const PLAN_PATH_BOTTOM_PADDING = 48;
 
-export const PLAN_PATH_FINISH_GAP = 80;
+export const PLAN_PATH_FINISH_GAP = 72;
+
+export const PLAN_PATH_FINISH_TOP_PADDING = 16;
 
 export const PLAN_PATH_OFFSET = 15;
 
@@ -84,14 +86,13 @@ export function planPathNodes(
 }
 
 
-const PLAN_PATH_WAVE_TAU = Math.PI * 2;
-const PLAN_PATH_WAVE_CYCLES = 2;
+const PLAN_PATH_WAVE_STEP = Math.PI / 6;
 
 const PLAN_PATH_WAVE_DISTORTION = 0.1;
 
 
-export function planPathOffset(progress: number): number {
-  const phase = progress * PLAN_PATH_WAVE_TAU * PLAN_PATH_WAVE_CYCLES;
+export function planPathOffset(index: number): number {
+  const phase = index * PLAN_PATH_WAVE_STEP;
   const distortion = 1 - PLAN_PATH_WAVE_DISTORTION * Math.abs(Math.sin(phase * 2));
   return PLAN_PATH_OFFSET * Math.sin(phase) * distortion;
 }
@@ -105,15 +106,15 @@ export interface PlanWavePeak extends PlanPathPoint {
 export function planWavePeaks(height: number, finishY: number): PlanWavePeak[] {
   const span = height - finishY;
   if (span <= 0) return [];
-  const count = PLAN_PATH_WAVE_CYCLES * 2;
+  const count = 4;
 
   return Array.from({ length: count }, (_, index) => {
     const progress = (index + 0.5) / count;
-    const offset = planPathOffset(progress);
+    const side = index % 2 === 0 ? 'right' : 'left';
     return {
-      x: 50 + offset,
+      x: 50 + (side === 'right' ? PLAN_PATH_OFFSET : -PLAN_PATH_OFFSET),
       y: height - progress * span,
-      side: offset >= 0 ? 'right' : 'left',
+      side,
     };
   });
 }
@@ -136,7 +137,7 @@ export function planPathLayout(
 
     const positioned = sectionNodes.map((node, localIndex) => {
       const point = {
-        x: 50,
+        x: 50 + planPathOffset(node.number - 1),
         y: y + localIndex * PLAN_PATH_STEP,
       };
       points.push(point);
@@ -160,31 +161,21 @@ export function planPathLayout(
   };
   points.push(finish);
 
-  const height = finish.y + PLAN_PATH_BOTTOM_PADDING;
+  const height = finish.y + PLAN_PATH_BOTTOM_PADDING + PLAN_PATH_FINISH_TOP_PADDING;
   
   
   
   const mirror = (value: number) => height - value;
   const finishY = mirror(finish.y);
-  const waveSpan = height - finishY;
-  
-  
-  const offsetAt = (y: number) => planPathOffset(waveSpan > 0 ? (height - y) / waveSpan : 0);
   const mirroredSections = sections.map((section) => ({
     ...section,
     signY: mirror(section.signY),
-    nodes: section.nodes.map((node) => {
-      const y = mirror(node.y);
-      return { ...node, x: 50 + offsetAt(y), y };
-    }),
+    nodes: section.nodes.map((node) => ({ ...node, y: mirror(node.y) })),
   }));
 
   return {
     sections: mirroredSections,
-    points: points.map((point, index) => {
-      const y = mirror(point.y);
-      return { ...point, x: nodePointIndices.includes(index) ? 50 + offsetAt(y) : 50, y };
-    }),
+    points: points.map((point) => ({ ...point, y: mirror(point.y) })),
     nodePointIndices,
     finish: { ...finish, y: finishY },
     height,
