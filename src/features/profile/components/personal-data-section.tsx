@@ -95,24 +95,11 @@ export function PersonalDataSection() {
           <input
             type="checkbox"
             className="mt-0.5 size-4 shrink-0 accent-accent"
-            aria-invalid={form.errors.personalDataConsent ? true : undefined}
-            {...form.register('personalDataConsent', form.consentRules)}
-          />
-          <span>{STR.profile.personalData.consentLabel}</span>
-        </label>
-        {form.errors.personalDataConsent?.message ? (
-          <p role="alert" className="text-sm text-miss-text">
-            {form.errors.personalDataConsent.message}
-          </p>
-        ) : null}
-        <label className="flex items-start gap-2 text-[13px] text-ink-2">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 shrink-0 accent-accent"
             {...form.register('advertisingConsent')}
           />
           <span>{STR.profile.personalData.advertisingLabel}</span>
         </label>
+        <p className="text-[13px] text-ink-3">{STR.profile.personalData.consentNote}</p>
 
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="sm" loading={form.isSubmitting}>
