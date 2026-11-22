@@ -320,7 +320,7 @@
 | Анимации: съеденная фигура гаснет, обратный ход едет назад, другая позиция — пересборка без проявления | unit + dom | `chess-utils.test.ts` (`moveBetween`), `use-chess-game.test.tsx` (`revert`), `interactive-board.test.tsx` |
 | До решения списка ходов в прогоне нет, после закрытия задачи — весь PGN линии | integration | `session-solve.integration.test.tsx` |
 | Пропуск уходит сам, решение ждёт «Дальше» (кроме режимов с `submitOnSolve`), дублей попыток нет | integration + unit | `session-solve.integration.test.tsx`, `position-solver.test.tsx`, `src/features/puzzles/tests/puzzles.integration.test.tsx` |
-| Режим с `submitOnSolve: 'immediate'` отправляет запись сразу, а «Дальше» только ведёт дальше — второй попытки нет | integration | `theme-page.integration.test.tsx`, `review-flow.integration.test.tsx` |
+| Режим с `submitOnSolve: 'immediate'` отправляет запись сразу, а «Дальше» только ведёт дальше — второй попытки нет | integration | `plan-task.integration.test.tsx`, `review-flow.integration.test.tsx` |
 | Пакетный пересмотр идёт по правилам плана дня: записи уходят `POST /attempts` поштучно, `complete` закрывает сессию теми же попытками | integration | `session-solve.integration.test.tsx` |
 | Сбой `complete`: сбой закрытия назван словами, «Повторить» повторяет только его | integration | `session-solve.integration.test.tsx` |
 | Чей ход: полоса над доской видна, пока задача открыта, и гаснет после решения и в показе решения | integration + unit | `session-solve.integration.test.tsx`, `turn-hint.test.tsx` |

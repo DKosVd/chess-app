@@ -32,8 +32,17 @@ export function ThemeSummaryDialog({
         <p className="text-center text-sm text-ink-2">{leadOf(summary)}</p>
         <ThemeRunFigures summary={summary} />
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button type="button" size="sm" onClick={onBackToList}>
-            {STR.daily.backToTasks}
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              
+              
+              onOpenChange(false);
+              onBackToList();
+            }}
+          >
+            {STR.daily.backToPlan}
           </Button>
           
           <DialogClose>

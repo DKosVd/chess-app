@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { DailyPlanBlock } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import {
+  PLAN_PATH_CATEGORY_GAP,
   PLAN_PATH_OFFSET,
+  PLAN_PATH_SECTION_GAP,
   PLAN_PATH_STEP,
   PLAN_PATH_TOP,
+  planPathLayout,
   planPathNodes,
   planPathOffset,
-  planPathPoints,
   planTrailPath,
 } from '@/features/plan/utils/plan-path';
 
@@ -66,6 +68,41 @@ describe('Задачи на маршруте дня', () => {
   });
 });
 
+describe('Категории на карте', () => {
+  it('каждая категория — вывеска и свои задачи под ней', () => {
+    const layout = planPathLayout([
+      block({ themeId: 't1', topic: 'Тактика', positions: [card('a'), card('b')] }),
+      block({ themeId: 't2', topic: 'Эндшпиль', positions: [card('c')] }),
+    ]);
+
+    expect(layout.sections.map((section) => section.block.topic)).toEqual(['Тактика', 'Эндшпиль']);
+    expect(layout.sections[0]?.signY).toBe(PLAN_PATH_TOP);
+    expect(layout.sections[0]?.nodes.map((node) => node.position.id)).toEqual(['a', 'b']);
+    expect(layout.sections[0]?.nodes[0]?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP);
+    expect(layout.sections[1]?.signY).toBe(
+      PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP + PLAN_PATH_STEP + PLAN_PATH_SECTION_GAP,
+    );
+    expect(layout.sections[1]?.nodes[0]?.themeIndex).toBe(1);
+  });
+
+  it('пустая категория остаётся вывеской без узлов', () => {
+    const layout = planPathLayout([
+      block({ themeId: 'empty', topic: 'Без задач', positions: [] }),
+      block({ themeId: 't2', topic: 'Тактика', positions: [card('a')] }),
+    ]);
+
+    expect(layout.sections[0]?.nodes).toEqual([]);
+    expect(layout.sections[1]?.nodes).toHaveLength(1);
+    expect(layout.sections[1]?.signY).toBeGreaterThan(layout.sections[0]?.signY ?? 0);
+  });
+
+  it('финиш стоит после последней категории', () => {
+    const layout = planPathLayout([block({ themeId: 't1', positions: [card('a')] })]);
+    expect(layout.finish.y).toBeGreaterThan(layout.sections[0]?.nodes[0]?.y ?? 0);
+    expect(layout.height).toBe(layout.finish.y + 64);
+  });
+});
+
 describe('Геометрия маршрута', () => {
   it('узлы качаются вокруг центра, а не уходят в одну сторону', () => {
     expect(planPathOffset(0)).toBe(0);
@@ -75,22 +112,27 @@ describe('Геометрия маршрута', () => {
     expect(planPathOffset(4)).toBe(0);
   });
 
-  it('точки идут сверху вниз с одинаковым шагом', () => {
-    const points = planPathPoints(3);
-
-    expect(points.map((point) => point.y)).toEqual([
-      PLAN_PATH_TOP,
-      PLAN_PATH_TOP + PLAN_PATH_STEP,
-      PLAN_PATH_TOP + 2 * PLAN_PATH_STEP,
+  it('точки идут сверху вниз: вывеска, задачи, следующая вывеска', () => {
+    const layout = planPathLayout([
+      block({ themeId: 't1', positions: [card('a'), card('b')] }),
+      block({ themeId: 't2', positions: [card('c')] }),
     ]);
-    expect(points.map((point) => point.x)).toEqual([50, 50 + PLAN_PATH_OFFSET, 50]);
+    const firstSign = layout.points[0];
+    const firstTask = layout.points[1];
+    const secondTask = layout.points[2];
+
+    expect(firstSign).toEqual({ x: 50, y: PLAN_PATH_TOP });
+    expect(firstTask?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP);
+    expect(secondTask?.y).toBe((firstTask?.y ?? 0) + PLAN_PATH_STEP);
+    expect(layout.nodePointIndices).toHaveLength(3);
   });
 
   it('одна точка не рисует тропу, несколько — сглаженную кривую', () => {
     expect(planTrailPath([])).toBe('');
     expect(planTrailPath([{ x: 50, y: 10 }])).toBe('');
 
-    const points = planPathPoints(2);
+    const layout = planPathLayout([block({ themeId: 't1', positions: [card('a'), card('b')] })]);
+    const points = layout.points.slice(0, 3);
     const trail = planTrailPath(points);
     expect(trail).toMatch(new RegExp(`^M ${points[0]?.x} ${points[0]?.y} C `));
     expect(trail).toContain(`${points[1]?.x} ${((points[0]?.y ?? 0) + (points[1]?.y ?? 0)) / 2}`);

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { CategoryRating, ProfileResponse } from '@/api/profile';
 import { buildProfileResponse } from '@/mocks/handlers/auth';
-import { PLAN_PANEL, themeHref, themeTaskHref } from '@/features/plan/constants';
+import { planTaskHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { getProgressSnapshot } from '@/mocks/state/progress';
 import { longDate } from '@/lib/format-date';
@@ -102,7 +102,7 @@ describe('Главная: план дня', () => {
     expect(
       await screen.findByRole('progressbar', { name: STR.home.queueProgress }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.home.planOpen })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.home.planStart })).toBeInTheDocument();
   });
 
   it('день слабых мест называет свои категории', async () => {
@@ -158,7 +158,7 @@ describe('Главная: план дня', () => {
     );
 
     
-    expect(screen.queryByRole('link', { name: STR.home.planOpen })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     
     expect(
@@ -176,11 +176,11 @@ describe('Главная: план дня', () => {
     await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    const path = await screen.findByRole('list', { name: STR.home.planPathAria });
+    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
     const nodes = within(path).getAllByRole('link');
     expect(nodes).toHaveLength(2);
-    expect(nodes[0]).toHaveAttribute('href', themeTaskHref('theme-0', 'theme-0-card-0'));
-    expect(nodes[1]).toHaveAttribute('href', themeTaskHref('theme-0', 'theme-0-card-1'));
+    expect(nodes[0]).toHaveAttribute('href', planTaskHref('theme-0-card-0'));
+    expect(nodes[1]).toHaveAttribute('href', planTaskHref('theme-0-card-1'));
     expect(nodes[0]).toHaveAccessibleName(/Вилки.*Начать/);
     expect(nodes[0]).toHaveAttribute('aria-current', 'step');
     expect(nodes[1]).toHaveAccessibleName(/Вилки.*Доступна/);
@@ -198,7 +198,7 @@ describe('Главная: план дня', () => {
     await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    const path = await screen.findByRole('list', { name: STR.home.planPathAria });
+    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
     const nodes = within(path).getAllByRole('link');
     expect(nodes.length).toBeGreaterThan(0);
     for (const node of nodes) {
@@ -215,8 +215,8 @@ describe('Главная: план дня', () => {
     await screen.findByText(STR.home.planTitle);
 
     
-    const row = await screen.findByRole('link', { name: 'Вилки' });
-    expect(within(row).getByText('1/2')).toBeInTheDocument();
+    const sign = (await screen.findByRole('heading', { name: 'Вилки' })).parentElement;
+    expect(sign).toHaveTextContent('1/2');
 
     
     expect(screen.getByRole('progressbar', { name: STR.home.queueProgress })).toHaveAttribute(
@@ -285,11 +285,12 @@ describe('Главная: план дня', () => {
     expect(screen.queryByText('0/7')).toBeNull();
 
     
+    expect(screen.getByRole('heading', { name: 'Связки' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Связки' })).toBeNull();
     
-    expect(screen.getByRole('link', { name: 'Вилки' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Вилки.*Начать/ })).toHaveAttribute(
       'href',
-      themeHref('theme-0'),
+      planTaskHref('theme-0-card-0'),
     );
   });
 
@@ -303,7 +304,7 @@ describe('Главная: план дня', () => {
     
     expect(await screen.findByText(STR.home.planEmpty)).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(screen.queryByRole('link', { name: STR.home.planOpen })).toBeNull();
+    expect(screen.queryByRole('link', { name: STR.home.planStart })).toBeNull();
     expect(screen.queryByText(STR.home.planRowEmpty)).toBeNull();
     expect(screen.queryByText(STR.home.planDoneTitle)).toBeNull();
   });
@@ -334,26 +335,17 @@ describe('Главная: план дня', () => {
     ).toBeInTheDocument();
   });
 
-  it('день открыт — панель плана залита акцентом, и действие внутри неё светлое', async () => {
+  it('день открыт — карточка плана нейтральная, без синей заливки', async () => {
     
     const { container } = await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    const cta = await screen.findByRole('link', { name: STR.home.planOpen });
-
     
-    
-    const panel = container.querySelector<HTMLElement>('[class*="bg-accent-deep"]');
-    expect(panel).not.toBeNull();
-    expect(panel?.className).toContain('text-accent-ink');
-
-    
-    
-    expect(cta.className).toContain('bg-accent-ink');
-    expect(cta.className).toContain('text-accent-deep');
+    expect(await screen.findByRole('group', { name: STR.home.planPathAria })).toBeInTheDocument();
+    expect(container.querySelector('[class*="bg-accent-deep"]')).toBeNull();
   });
 
-  it('день закрыт — панель остаётся залитой: заливка принадлежит панели, а не состоянию дня', async () => {
+  it('день закрыт — карточка тоже без синей заливки', async () => {
     
     stubPlan(closedPlan());
 
@@ -362,17 +354,10 @@ describe('Главная: план дня', () => {
     await screen.findByText(STR.home.planDoneTitle);
 
     
-    
-    
-    const panel = container.querySelector<HTMLElement>('[class*="bg-accent-deep"]');
-    expect(panel).not.toBeNull();
-    expect(panel?.className).toContain('text-accent-ink');
-    
-    
-    expect(panel?.querySelector('.text-good-text')).toBeNull();
+    expect(container.querySelector('[class*="bg-accent-deep"]')).toBeNull();
   });
 
-  it('пока день грузится, панель уже залита: ожидание живёт на чернилах области', async () => {
+  it('пока день грузится, карточка уже нейтральная', async () => {
     
     server.use(http.get('/api/v1/plans/daily', () => new Promise(() => {})));
 
@@ -381,12 +366,7 @@ describe('Главная: план дня', () => {
     await screen.findByText(STR.common.loading);
 
     
-    
-    
-    const panel = container.querySelector<HTMLElement>('[class*="bg-accent-deep"]');
-    expect(panel).not.toBeNull();
-    expect(panel?.querySelector('.text-accent-ink-2')).not.toBeNull();
-    expect(panel?.querySelector('.text-ink-3')).toBeNull();
+    expect(container.querySelector('[class*="bg-accent-deep"]')).toBeNull();
   });
 
   it('карточки очереди на главной нет: состояния называет сам раздел', async () => {
@@ -415,7 +395,7 @@ describe('Главная: план дня', () => {
       'href',
       ROUTES.billing,
     );
-    expect(screen.queryByRole('link', { name: STR.home.planOpen })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 
     
@@ -675,11 +655,8 @@ describe('Главная: идея дня', () => {
 
     
     
-    
     const row = screen.getByText(STR.catalog.ideaDay.rowTitle).closest('[class*="border-accent"]');
     expect(row).toHaveClass('bg-accent-soft', 'border-accent-edge');
-    expect(row).not.toHaveClass('bg-accent-deep');
-    expect(PLAN_PANEL).toContain('bg-accent-deep');
   });
 
   it('без публикации на сегодня строки нет вовсе', async () => {

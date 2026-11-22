@@ -4,7 +4,11 @@ import type { Position } from '@/api/session';
 
 export const PLAN_PATH_STEP = 88;
 
-export const PLAN_PATH_TOP = 76;
+export const PLAN_PATH_TOP = 28;
+
+export const PLAN_PATH_CATEGORY_GAP = 88;
+
+export const PLAN_PATH_SECTION_GAP = 36;
 
 export const PLAN_PATH_OFFSET = 18;
 
@@ -19,6 +23,30 @@ export interface PlanPathNode {
   done: boolean;
   
   current: boolean;
+}
+
+export interface PlanPathPoint {
+  x: number;
+  y: number;
+}
+
+export interface PlanPathPositionedNode extends PlanPathNode, PlanPathPoint {}
+
+export interface PlanPathSection {
+  block: DailyPlanBlock;
+  
+  signY: number;
+  nodes: PlanPathPositionedNode[];
+}
+
+export interface PlanPathLayout {
+  sections: PlanPathSection[];
+  
+  points: PlanPathPoint[];
+  
+  nodePointIndices: number[];
+  finish: PlanPathPoint;
+  height: number;
 }
 
 
@@ -57,17 +85,52 @@ export function planPathOffset(index: number): number {
   return step * PLAN_PATH_OFFSET;
 }
 
-export interface PlanPathPoint {
-  x: number;
-  y: number;
-}
 
+export function planPathLayout(
+  blocks: readonly DailyPlanBlock[] | null | undefined,
+): PlanPathLayout {
+  const nodes = planPathNodes(blocks);
+  const sections: PlanPathSection[] = [];
+  const points: PlanPathPoint[] = [];
+  const nodePointIndices: number[] = [];
+  let y = PLAN_PATH_TOP;
 
-export function planPathPoints(count: number): PlanPathPoint[] {
-  return Array.from({ length: count }, (_, index) => ({
-    x: 50 + planPathOffset(index),
-    y: PLAN_PATH_TOP + index * PLAN_PATH_STEP,
-  }));
+  for (const [themeIndex, block] of (blocks ?? []).entries()) {
+    const sectionNodes = nodes.filter((node) => node.themeIndex === themeIndex);
+    const signY = y;
+    points.push({ x: 50, y: signY });
+    y += PLAN_PATH_CATEGORY_GAP;
+
+    const positioned = sectionNodes.map((node, localIndex) => {
+      const point = {
+        x: 50 + planPathOffset(localIndex),
+        y: y + localIndex * PLAN_PATH_STEP,
+      };
+      points.push(point);
+      nodePointIndices.push(points.length - 1);
+      return { ...node, ...point };
+    });
+
+    if (sectionNodes.length > 0) {
+      y += (sectionNodes.length - 1) * PLAN_PATH_STEP;
+    }
+    y += PLAN_PATH_SECTION_GAP;
+    sections.push({ block, signY, nodes: positioned });
+  }
+
+  const finish = {
+    x: 50 + planPathOffset(sections.at(-1)?.nodes.length ?? 0),
+    y: y + 12,
+  };
+  points.push(finish);
+
+  return {
+    sections,
+    points,
+    nodePointIndices,
+    finish,
+    height: finish.y + 64,
+  };
 }
 
 

@@ -117,7 +117,7 @@
    хуком состояния из модуля убраны: подтверждать больше нечего.
 9. **Подписи — из локалей.** Тексты живут в `strings.json` (`session.hintHighlight`,
    `session.hintWords`, `session.hintMove`, `taskActions.reveal`, `session.skip` +
-   `session.exit`, `review.exit`, `daily.backToTasks`, `puzzles.toPick`,
+   `session.exit`, `review.exit`, `daily.backToPlan`, `puzzles.toPick`,
    `drills.backToHub`, `challenge.exitLabel`), код берёт их через `STR`; подпись
    выхода приходит из фичи, которой принадлежит экран.
 
@@ -130,7 +130,7 @@
 | Без действий ничего не рисуется — нет ни подписи группы, ни черты | component | `task-actions.test.tsx` |
 | Подсказки: кнопка только у переданной ступени, ступени идут по одной на месте, все — одной ширины и одной формы | component | `task-hints.test.tsx` |
 | Одна форма (ступень, строка, иконка) и свой тон у роли: показ решения — акцентный `soft`, пропуск — `caution` | component | `task-hints.test.tsx`, `task-actions.test.tsx` |
-| Кнопки продолжения («Дальше», «Следующий») — той же ступени, что подсказки, и зелёные (`success`) | integration | `review-flow.integration.test.tsx`, `theme-page.integration.test.tsx`, `puzzles.integration.test.tsx` |
+| Кнопки продолжения («Дальше», «Следующий») — той же ступени, что подсказки, и зелёные (`success`) | integration | `review-flow.integration.test.tsx`, `plan-task.integration.test.tsx`, `puzzles.integration.test.tsx` |
 | Ряд продолжения: «Дальше» на всю ширину и «Анализ» рядом; две кнопки делят ширину поровну, без разбора — одна на всю ширину | component | `task-next-row.test.tsx` |
 | Ряд действий доски — последний блок правой колонки, поверхность его не ставит | component | `board-layout-actions.test.tsx` |
 | Кнопка вида списка появляется только там, где список печатается | component | `board-layout-actions.test.tsx` |
@@ -143,4 +143,4 @@
 | Показ решения закрывает пазл сам (сдача уходит в момент показа, вердикт и «Следующий» — в панели) | integration | `puzzles.integration.test.tsx` |
 | Показ решения ведёт по всей линии, включая ответы соперника: конечное положение и ходы по списку | unit + integration | `solution.test.ts`, `puzzles.integration.test.tsx` |
 | Показ решения слушается перемотки: назад — позиция до решения, «В конец» — обратно | integration | `puzzles.integration.test.tsx` |
-| Выход без диалога возвращает к выбору/списку и не отправляет попытки | integration | `session-solve.integration.test.tsx`, `theme-page.integration.test.tsx`, `puzzles.integration.test.tsx`, `challenge-run.integration.test.tsx` |
+| Выход без диалога возвращает к выбору/списку и не отправляет попытки | integration | `session-solve.integration.test.tsx`, `plan-task.integration.test.tsx`, `puzzles.integration.test.tsx`, `challenge-run.integration.test.tsx` |

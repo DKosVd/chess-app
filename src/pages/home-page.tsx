@@ -22,17 +22,11 @@ import type { AppNavId } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
 import { budgetLabel } from '@/features/plan/utils/budget-label';
-import {
-  PLAN_PANEL,
-  PLAN_PANEL_ACTION,
-  PLAN_PANEL_FILL,
-  PLAN_PANEL_MUTED,
-  PLAN_PANEL_QUIET,
-  themeHref,
-} from '@/features/plan/constants';
+import { PLAN_CARD_FILL, planTaskHref } from '@/features/plan/constants';
 import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { blockCounts, planCounts, planPercent } from '@/features/plan/utils/plan-counts';
+import { planPathNodes } from '@/features/plan/utils/plan-path';
 import { weakSpotText } from '@/features/plan/utils/weak-spot';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
@@ -60,11 +54,7 @@ function PlanOpenCard({
   
   
   const blocks = plan.data?.blocks ?? [];
-  const firstOpen =
-    blocks.find((block) => {
-      const { planned, done } = blockCounts(block);
-      return planned > 0 && done < planned;
-    }) ?? null;
+  const firstOpen = planPathNodes(blocks).find((node) => !node.done) ?? null;
   
   
   const counts = plan.data ? planCounts(plan.data) : { planned: 0, done: 0 };
@@ -86,60 +76,56 @@ function PlanOpenCard({
   const weakSpot = plan.data?.weakSpotDay ? weakSpotText(plan.data.weakSpotCategories) : null;
 
   return (
-    <Card className={cn(PLAN_PANEL, PLAN_PANEL_FILL)}>
+    <Card className={PLAN_CARD_FILL}>
       
       <CardHeader className="flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <CardTitle>{complete ? STR.home.planDoneTitle : STR.home.planTitle}</CardTitle>
-          <CardDescription className={PLAN_PANEL_MUTED}>
+          <CardDescription>
             {complete ? STR.home.planDoneText : counts.planned > 0 ? scope : STR.home.planText}
           </CardDescription>
           {weakSpot ? (
-            <p className={cn('text-[13px]', PLAN_PANEL_MUTED)}>
-              {STR.home.planWeakSpotLabel}: <span className="text-accent-ink">{weakSpot}</span>
+            <p className="text-[13px] text-ink-2">
+              {STR.home.planWeakSpotLabel}: <span className="text-ink">{weakSpot}</span>
             </p>
           ) : null}
         </div>
         {complete ? (
           <div className="flex shrink-0 flex-wrap gap-2">
             
-            <Link
-              href={ROUTES.review}
-              className={cn(buttonVariants({ size: 'sm' }), PLAN_PANEL_ACTION)}
-            >
+            <Link href={ROUTES.review} className={buttonVariants({ size: 'sm' })}>
               {STR.home.planDoneReview}
             </Link>
             <Link
               href={ROUTES.trainingRoom}
-              className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), PLAN_PANEL_QUIET)}
+              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
             >
               {STR.home.planDoneTrain}
             </Link>
           </div>
         ) : firstOpen ? (
           <Link
-            href={themeHref(firstOpen.themeId)}
-            className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-2', PLAN_PANEL_ACTION)}
+            href={planTaskHref(firstOpen.position.id)}
+            className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-2')}
           >
-            {STR.home.planOpen}
+            {STR.home.planStart}
           </Link>
         ) : null}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
         {plan.isLoading ? (
-          
-          <LoadingArea tone="on-accent" />
+          <LoadingArea />
         ) : plan.isError ? (
           
           <p
             role="alert"
-            className="rounded-md border border-accent-ink/30 bg-accent-ink/10 px-3 py-2 text-sm text-accent-ink"
+            className="rounded-md border border-miss-edge bg-miss-soft px-3 py-2 text-sm text-miss-text"
           >
             {STR.home.errorLoad}
           </p>
         ) : !plan.data || counts.planned === 0 ? (
           
-          <p className={cn('text-sm', PLAN_PANEL_MUTED)}>{STR.home.planEmpty}</p>
+          <p className="text-sm text-ink-2">{STR.home.planEmpty}</p>
         ) : (
           <>
             
@@ -147,19 +133,13 @@ function PlanOpenCard({
               <Meter
                 percent={planPercent({ blocks })}
                 label={STR.home.queueProgress}
-                tone="on-accent"
                 className="px-2.5"
               />
             )}
             <DailyPlanPath blocks={blocks} complete={complete} />
             
-            <p
-              className={cn(
-                'mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px]',
-                PLAN_PANEL_MUTED,
-              )}
-            >
-              <span className={cn('figure', 'text-accent-ink')}>
+            <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 text-[13px] text-ink-2">
+              <span className="figure text-ink">
                 {complete
                   ? `${STR.home.labels.solved} ${counts.done} ${STR.home.labels.of} ${counts.planned} ${STR.home.labels.planned}`
                   : `${STR.home.planLeft} ${left} ${pluralForm(left, STR.home.planForms)}`}
@@ -181,7 +161,7 @@ function PlanOpenCard({
 
 function PlanLockedCard() {
   return (
-    <Card className={PLAN_PANEL_FILL}>
+    <Card className={PLAN_CARD_FILL}>
       <CardHeader>
         <CardTitle>{STR.home.planTitle}</CardTitle>
         <CardDescription>{STR.home.planText}</CardDescription>

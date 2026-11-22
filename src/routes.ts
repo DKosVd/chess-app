@@ -40,7 +40,7 @@ export const ROUTES = {
   
   puzzlesRun: '/puzzles/:angle',
   
-  theme: '/training-room/theme/:themeId',
+  planTask: '/training-room/task/:positionId',
   billing: '/billing',
   profile: '/profile',
   settings: '/settings',

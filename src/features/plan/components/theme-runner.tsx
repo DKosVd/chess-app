@@ -66,7 +66,7 @@ export function ThemeRunner({
       warnAlternatives
       
       exit={{
-        label: STR.daily.backToTasks,
+        label: STR.daily.backToPlan,
         onExit,
       }}
       send={{
@@ -118,7 +118,7 @@ export function ThemeSummary({
       <CardContent className="flex flex-col gap-5">
         <ThemeRunFigures summary={summary} />
         <Button type="button" size="sm" onClick={onBackToList} className="self-start">
-          {STR.daily.backToTasks}
+          {STR.daily.backToPlan}
         </Button>
       </CardContent>
     </Card>
