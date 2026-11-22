@@ -108,23 +108,24 @@ describe('Категории на карте', () => {
 });
 
 describe('Геометрия маршрута', () => {
-  it('узлы идут по синусоиде вокруг центра — без резких зигзагов', () => {
+  it('узлы идут по полной синусоиде: вправо, центр, влево, центр', () => {
     expect(planPathOffset(0)).toBe(0);
-    expect(planPathOffset(4)).toBeCloseTo(0, 10);
-    expect(planPathOffset(2)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
-    expect(planPathOffset(6)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(0.25)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(0.5)).toBeCloseTo(0, 10);
+    expect(planPathOffset(0.75)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
+    expect(planPathOffset(1)).toBeCloseTo(0, 10);
     
-    expect(planPathOffset(1)).toBeGreaterThan(0);
-    expect(planPathOffset(1)).toBeLessThan(planPathOffset(2));
-    expect(planPathOffset(3)).toBeGreaterThan(0);
-    expect(planPathOffset(3)).toBeLessThan(planPathOffset(2));
-    expect(planPathOffset(5)).toBeLessThan(0);
-    expect(planPathOffset(5)).toBeGreaterThan(planPathOffset(6));
-    expect(planPathOffset(7)).toBeLessThan(0);
-    expect(planPathOffset(7)).toBeGreaterThan(planPathOffset(6));
+    expect(planPathOffset(0.1)).toBeGreaterThan(0);
+    expect(planPathOffset(0.1)).toBeLessThan(planPathOffset(0.25));
+    expect(planPathOffset(0.4)).toBeGreaterThan(0);
+    expect(planPathOffset(0.4)).toBeLessThan(planPathOffset(0.25));
+    expect(planPathOffset(0.6)).toBeLessThan(0);
+    expect(planPathOffset(0.6)).toBeGreaterThan(planPathOffset(0.75));
+    expect(planPathOffset(0.9)).toBeLessThan(0);
+    expect(planPathOffset(0.9)).toBeGreaterThan(planPathOffset(0.75));
     
-    for (let index = 0; index < 16; index += 1) {
-      expect(Math.abs(planPathOffset(index))).toBeLessThanOrEqual(PLAN_PATH_OFFSET);
+    for (let progress = 0; progress <= 1; progress += 0.05) {
+      expect(Math.abs(planPathOffset(progress))).toBeLessThanOrEqual(PLAN_PATH_OFFSET);
     }
   });
 
@@ -141,6 +142,15 @@ describe('Геометрия маршрута', () => {
     expect(firstTask?.y).toBe(layout.height - (PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP));
     expect(secondTask?.y).toBe((firstTask?.y ?? 0) - PLAN_PATH_STEP);
     expect(layout.nodePointIndices).toHaveLength(3);
+  });
+
+  it('даже две задачи показывают обе половины волны, финиш — в центре', () => {
+    const wave = planPathLayout([block({ themeId: 'wave', positions: [card('a'), card('b')] })]);
+    const [left, right] = wave.sections[0]?.nodes ?? [];
+
+    expect(left?.x).toBeGreaterThan(50);
+    expect(right?.x).toBeLessThan(50);
+    expect(wave.finish.x).toBe(50);
   });
 
   it('одна точка не рисует тропу, несколько — сглаженную кривую', () => {

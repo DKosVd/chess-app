@@ -80,14 +80,14 @@ export function planPathNodes(
 }
 
 
-const PLAN_PATH_WAVE_STEP = Math.PI / 4;
+const PLAN_PATH_WAVE_TAU = Math.PI * 2;
 
 const PLAN_PATH_WAVE_DISTORTION = 0.1;
 
 
-export function planPathOffset(index: number): number {
-  const phase = index * PLAN_PATH_WAVE_STEP;
-  const distortion = 1 + PLAN_PATH_WAVE_DISTORTION * Math.sin(phase * 2);
+export function planPathOffset(progress: number): number {
+  const phase = progress * PLAN_PATH_WAVE_TAU;
+  const distortion = 1 - PLAN_PATH_WAVE_DISTORTION * Math.abs(Math.sin(phase * 2));
   return PLAN_PATH_OFFSET * Math.sin(phase) * distortion;
 }
 
@@ -109,7 +109,7 @@ export function planPathLayout(
 
     const positioned = sectionNodes.map((node, localIndex) => {
       const point = {
-        x: 50 + planPathOffset(localIndex),
+        x: 50,
         y: y + localIndex * PLAN_PATH_STEP,
       };
       points.push(point);
@@ -125,7 +125,7 @@ export function planPathLayout(
   }
 
   const finish = {
-    x: 50 + planPathOffset(sections.at(-1)?.nodes.length ?? 0),
+    x: 50,
     
     y: y + PLAN_PATH_STEP,
   };
@@ -136,17 +136,28 @@ export function planPathLayout(
   
   
   const mirror = (value: number) => height - value;
+  const finishY = mirror(finish.y);
+  const waveSpan = height - finishY;
+  
+  
+  const offsetAt = (y: number) => planPathOffset(waveSpan > 0 ? (height - y) / waveSpan : 0);
   const mirroredSections = sections.map((section) => ({
     ...section,
     signY: mirror(section.signY),
-    nodes: section.nodes.map((node) => ({ ...node, y: mirror(node.y) })),
+    nodes: section.nodes.map((node) => {
+      const y = mirror(node.y);
+      return { ...node, x: 50 + offsetAt(y), y };
+    }),
   }));
 
   return {
     sections: mirroredSections,
-    points: points.map((point) => ({ ...point, y: mirror(point.y) })),
+    points: points.map((point, index) => {
+      const y = mirror(point.y);
+      return { ...point, x: nodePointIndices.includes(index) ? 50 + offsetAt(y) : 50, y };
+    }),
     nodePointIndices,
-    finish: { ...finish, y: mirror(finish.y) },
+    finish: { ...finish, y: finishY },
     height,
   };
 }
