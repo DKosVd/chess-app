@@ -8,10 +8,9 @@ import {
   PLAN_PATH_SECTION_GAP,
   PLAN_PATH_STEP,
   PLAN_PATH_TOP,
+  planCategoryOffset,
   planPathLayout,
   planPathNodes,
-  planPathOffset,
-  planWavePeaks,
 } from '@/features/plan/utils/plan-path';
 
 
@@ -125,25 +124,34 @@ describe('Категории на карте', () => {
 });
 
 describe('Геометрия маршрута', () => {
-  it('узлы идут по синусоиде маленькими шагами, а не через всю карту', () => {
-    expect(planPathOffset(0)).toBe(0);
-    expect(planPathOffset(3)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
-    expect(planPathOffset(6)).toBeCloseTo(0, 10);
-    expect(planPathOffset(9)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
-    expect(planPathOffset(12)).toBeCloseTo(0, 10);
+  it('у каждой категории один бугор: точки поднимаются к середине и возвращаются', () => {
     
-    expect(planPathOffset(1)).toBeGreaterThan(0);
-    expect(planPathOffset(1)).toBeLessThan(planPathOffset(2));
-    expect(planPathOffset(2)).toBeLessThan(planPathOffset(3));
-    expect(planPathOffset(4)).toBeLessThan(planPathOffset(3));
-    expect(planPathOffset(5)).toBeLessThan(planPathOffset(4));
-    expect(planPathOffset(7)).toBeLessThan(0);
-    expect(planPathOffset(7)).toBeGreaterThan(planPathOffset(8));
-    expect(planPathOffset(8)).toBeGreaterThan(planPathOffset(9));
+    expect(planCategoryOffset(0, 1, 1)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
+    
+    expect(planCategoryOffset(1, 3, 1)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
+    expect(planCategoryOffset(0, 3, 1)).toBeGreaterThan(0);
+    expect(planCategoryOffset(0, 3, 1)).toBeLessThan(planCategoryOffset(1, 3, 1));
+    expect(planCategoryOffset(2, 3, 1)).toBeLessThan(planCategoryOffset(1, 3, 1));
+    
+    expect(planCategoryOffset(1, 3, -1)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
+    expect(planCategoryOffset(0, 3, -1)).toBeLessThan(0);
     
     for (let index = 0; index <= 24; index += 1) {
-      expect(Math.abs(planPathOffset(index))).toBeLessThanOrEqual(PLAN_PATH_OFFSET);
+      const count = index + 1;
+      for (let local = 0; local < count; local += 1) {
+        expect(Math.abs(planCategoryOffset(local, count, 1))).toBeLessThanOrEqual(PLAN_PATH_OFFSET);
+      }
     }
+  });
+
+  it('соседние категории смотрят в разные стороны', () => {
+    const layout = planPathLayout([
+      block({ themeId: 't1', positions: [card('a'), card('b')] }),
+      block({ themeId: 't2', positions: [card('c'), card('d')] }),
+    ]);
+
+    expect(layout.sections[0]?.nodes.every((node) => node.x > 50)).toBe(true);
+    expect(layout.sections[1]?.nodes.every((node) => node.x < 50)).toBe(true);
   });
 
   it('точки идут снизу вверх: вывеска, задачи, следующая вывеска', () => {
@@ -161,28 +169,21 @@ describe('Геометрия маршрута', () => {
     expect(layout.nodePointIndices).toHaveLength(3);
   });
 
-  it('на волне ровно четыре экстремума: два справа, два слева', () => {
-    expect(planWavePeaks(400, 400)).toEqual([]);
-
-    const peaks = planWavePeaks(400, 80);
-    expect(peaks).toHaveLength(4);
-    expect(peaks.map((peak) => peak.side)).toEqual(['right', 'left', 'right', 'left']);
-    expect(peaks[0]?.x).toBeCloseTo(50 + PLAN_PATH_OFFSET, 10);
-    expect(peaks[1]?.x).toBeCloseTo(50 - PLAN_PATH_OFFSET, 10);
-    expect(peaks[0]?.y).toBeCloseTo(400 - 0.125 * 320, 10);
-  });
-
-  it('соседние точки идут по волне без прыжков, финиш — в центре', () => {
-    const wave = planPathLayout([
-      block({ themeId: 'wave', positions: [card('a'), card('b'), card('c'), card('d')] }),
+  it('точки бугра идут плавно, без прыжков через всю карту', () => {
+    const hump = planPathLayout([
+      block({ themeId: 'hump', positions: [card('a'), card('b'), card('c'), card('d')] }),
     ]);
-    const xs = wave.sections[0]?.nodes.map((node) => node.x) ?? [];
+    const xs = hump.sections[0]?.nodes.map((node) => node.x) ?? [];
 
-    expect(xs[0]).toBe(50);
+    expect(xs[0]).toBeGreaterThan(50);
+    expect(xs[0]).toBeLessThan(xs[1] ?? 0);
+    expect(xs[1]).toBeCloseTo(xs[2] ?? 0, 10);
+    expect(xs[3] ?? 0).toBeLessThan(xs[2] ?? 0);
     for (let index = 1; index < xs.length; index += 1) {
-      expect(xs[index] ?? 0).toBeGreaterThan(xs[index - 1] ?? 0);
-      expect((xs[index] ?? 0) - (xs[index - 1] ?? 0)).toBeLessThanOrEqual(PLAN_PATH_OFFSET * 0.6);
+      expect(Math.abs((xs[index] ?? 0) - (xs[index - 1] ?? 0))).toBeLessThanOrEqual(
+        PLAN_PATH_OFFSET * 0.6,
+      );
     }
-    expect(wave.finish.x).toBe(50);
+    expect(hump.finish.x).toBe(50);
   });
 });

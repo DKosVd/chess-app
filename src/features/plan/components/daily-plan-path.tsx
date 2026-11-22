@@ -26,7 +26,6 @@ import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
-  planWavePeaks,
   type PlanPathPositionedNode,
   type PlanPathSection,
 } from '@/features/plan/utils/plan-path';
@@ -156,7 +155,7 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
         {node.current ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)] sm:-top-9"
+            className="pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-0.5 text-[11px] leading-3 font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)]"
           >
             {STR.home.planStart}
             <span
@@ -186,7 +185,6 @@ export function DailyPlanPath({
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
   const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
   const pan = usePlanMapPan(layout.height, focusY);
-  const peaks = planWavePeaks(layout.height, layout.finish.y);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -222,19 +220,32 @@ export function DailyPlanPath({
           }}
         >
           
-          {peaks.map((peak, index) => {
+          {layout.sections.map((section, index) => {
+            const [first, ...rest] = section.nodes;
+            if (!first) return null;
+            const offsetOf = (node: PlanPathPositionedNode) => Math.abs(node.x - 50);
+            const maxOffset = rest.reduce(
+              (max, node) => Math.max(max, offsetOf(node)),
+              offsetOf(first),
+            );
+            
+            const peakNodes = section.nodes.filter(
+              (node) => Math.abs(offsetOf(node) - maxOffset) < 0.01,
+            );
+            const peak = peakNodes[0] ?? first;
+            const peakY = peakNodes.reduce((sum, node) => sum + node.y, 0) / peakNodes.length;
+            const side = peak.x > 50 ? 'left' : 'right';
             const Piece = PEAK_PIECES[index % PEAK_PIECES.length];
-            const side = peak.side === 'right' ? 'left' : 'right';
             return (
               <span
-                key={`${peak.side}-${peak.y}`}
+                key={section.block.themeId}
                 aria-hidden="true"
-                data-plan-peak-figure
+                data-category-peak-figure
                 data-piece-side={side}
                 className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-35 select-none [--figure-gap:50px] sm:[--figure-gap:54px]"
                 style={{
                   left: `calc(${peak.x}% ${side === 'left' ? '-' : '+'} var(--figure-gap))`,
-                  top: peak.y,
+                  top: peakY,
                 }}
               >
                 <svg

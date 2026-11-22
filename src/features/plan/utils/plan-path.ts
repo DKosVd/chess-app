@@ -2,7 +2,7 @@ import type { DailyPlanBlock } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 
 
-export const PLAN_PATH_STEP = 76;
+export const PLAN_PATH_STEP = 96;
 
 export const PLAN_PATH_TOP = 20;
 
@@ -86,37 +86,15 @@ export function planPathNodes(
 }
 
 
-const PLAN_PATH_WAVE_STEP = Math.PI / 6;
-
-const PLAN_PATH_WAVE_DISTORTION = 0.1;
+const PLAN_CATEGORY_HUMP_DISTORTION = 0.1;
 
 
-export function planPathOffset(index: number): number {
-  const phase = index * PLAN_PATH_WAVE_STEP;
-  const distortion = 1 - PLAN_PATH_WAVE_DISTORTION * Math.abs(Math.sin(phase * 2));
-  return PLAN_PATH_OFFSET * Math.sin(phase) * distortion;
-}
-
-
-export interface PlanWavePeak extends PlanPathPoint {
-  side: 'left' | 'right';
-}
-
-
-export function planWavePeaks(height: number, finishY: number): PlanWavePeak[] {
-  const span = height - finishY;
-  if (span <= 0) return [];
-  const count = 4;
-
-  return Array.from({ length: count }, (_, index) => {
-    const progress = (index + 0.5) / count;
-    const side = index % 2 === 0 ? 'right' : 'left';
-    return {
-      x: 50 + (side === 'right' ? PLAN_PATH_OFFSET : -PLAN_PATH_OFFSET),
-      y: height - progress * span,
-      side,
-    };
-  });
+export function planCategoryOffset(index: number, count: number, direction: 1 | -1): number {
+  if (count <= 0) return 0;
+  const progress = (index + 0.5) / count;
+  const hump = Math.sin(Math.PI * progress);
+  const distortion = 1 - PLAN_CATEGORY_HUMP_DISTORTION * Math.abs(Math.sin(Math.PI * 2 * progress));
+  return direction * PLAN_PATH_OFFSET * hump * distortion;
 }
 
 
@@ -135,9 +113,10 @@ export function planPathLayout(
     points.push({ x: 50, y: signY });
     y += PLAN_PATH_CATEGORY_GAP;
 
+    const direction = themeIndex % 2 === 0 ? 1 : -1;
     const positioned = sectionNodes.map((node, localIndex) => {
       const point = {
-        x: 50 + planPathOffset(node.number - 1),
+        x: 50 + planCategoryOffset(localIndex, sectionNodes.length, direction),
         y: y + localIndex * PLAN_PATH_STEP,
       };
       points.push(point);
