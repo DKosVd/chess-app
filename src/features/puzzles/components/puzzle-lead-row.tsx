@@ -52,21 +52,21 @@ export function PuzzleLeadRow({
         <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
           <span className="flex min-w-0 flex-col gap-0.5 sm:flex-1">
             
-            <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+            <span className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
               {label}
             </span>
             
             {hint ? (
-              <span className="hidden truncate text-[13px] text-ink-3 sm:block">{hint}</span>
+              <span className="hidden truncate text-[15px] text-ink-3 sm:block">{hint}</span>
             ) : null}
           </span>
           {rating ? (
             <span className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
-              <span className="figure text-[22px] leading-none font-semibold text-ink">
+              <span className="figure text-[24px] leading-none font-semibold text-ink">
                 {rating}
               </span>
               
-              <span className="hidden text-[12px] text-ink-3 sm:block">
+              <span className="hidden text-[14px] text-ink-3 sm:block">
                 {STR.puzzles.cardRatingLabel}
               </span>
             </span>

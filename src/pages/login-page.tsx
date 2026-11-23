@@ -73,7 +73,7 @@ function CredentialsForm({ form }: { form: LoginState }) {
       <p className="-mt-2 text-right">
         <Link
           href={ROUTES.forgotPassword}
-          className="text-[13px] text-accent-text underline-offset-4 hover:underline"
+          className="text-[15px] text-accent-text underline-offset-4 hover:underline"
         >
           {STR.auth.forgotPassword}
         </Link>
@@ -106,12 +106,12 @@ function TwoFactorForm({ form }: { form: LoginState }) {
   return (
     <form onSubmit={form.onVerify} className="flex flex-col gap-4" noValidate>
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-[15px] font-semibold text-ink">{STR.auth.mfaTitle}</h2>
+        <h2 className="text-[17px] font-semibold text-ink">{STR.auth.mfaTitle}</h2>
         <p id="login-code-hint" className="text-sm text-ink-2">
           {STR.auth.mfaHint}
         </p>
         {form.challenge ? (
-          <p className="break-all text-[13px] text-ink-3">
+          <p className="break-all text-[15px] text-ink-3">
             {STR.auth.mfaEmailPrefix} {form.challenge.email}
           </p>
         ) : null}
@@ -146,7 +146,7 @@ function TwoFactorForm({ form }: { form: LoginState }) {
         </p>
       )}
       {resendHint ? (
-        <p role="status" className="text-[13px] text-ink-2">
+        <p role="status" className="text-[15px] text-ink-2">
           {resendHint}
         </p>
       ) : null}
@@ -191,7 +191,7 @@ export function LoginPage() {
       </Card>
       
       {IS_MOCKS ? (
-        <p className="max-w-sm text-center text-[13px] text-ink-3">{STR.auth.demoHint}</p>
+        <p className="max-w-sm text-center text-[15px] text-ink-3">{STR.auth.demoHint}</p>
       ) : null}
     </div>
   );

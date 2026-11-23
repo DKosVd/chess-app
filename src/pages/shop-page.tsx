@@ -38,7 +38,7 @@ export function ShopPage() {
             aria-pressed={category === item}
             onClick={() => setCategory(item)}
             className={cn(
-              'rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
+              'rounded-full border px-3 py-1.5 text-[15px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
               category === item
                 ? 'border-accent-edge bg-accent-soft text-accent-text'
                 : 'border-border bg-surface-2 text-ink-2 hover:text-ink',

@@ -90,7 +90,7 @@ function EventBotLevel({
       boss={boss}
       exit={exit}
       header={
-        <p className="text-[13px] text-ink-3">
+        <p className="text-[15px] text-ink-3">
           {eventTitle ?? STR.events.title} · {STR.events.levelTitle} {level.index}
         </p>
       }

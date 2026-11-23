@@ -74,7 +74,7 @@ function PlayerFilterSuggestions({
           )}
         >
           <span className="min-w-0 truncate text-ink">{suggestion.name}</span>
-          <span className="machine ml-auto shrink-0 text-[13px] text-ink-3">
+          <span className="machine ml-auto shrink-0 text-[15px] text-ink-3">
             {playerGamesText(suggestion.games)}
           </span>
         </li>

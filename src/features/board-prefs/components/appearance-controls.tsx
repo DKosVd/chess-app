@@ -103,7 +103,7 @@ export function PieceSizeSlider({
         onValueChange={([next]) => onChange(next)}
         className="max-w-64"
       />
-      <output aria-hidden="true" className="text-[13px] tabular-nums text-ink-2">
+      <output aria-hidden="true" className="text-[15px] tabular-nums text-ink-2">
         {value}%
       </output>
     </div>
@@ -137,7 +137,7 @@ export function PieceSetPicker({
             <span aria-hidden="true" className="size-7 shrink-0">
               {pieces.wN?.({})}
             </span>
-            <span className={cn('text-[13px]', selected ? 'text-ink' : 'text-ink-2')}>
+            <span className={cn('text-[15px]', selected ? 'text-ink' : 'text-ink-2')}>
               {STR.settings.pieceSets[setId]}
             </span>
           </button>
@@ -180,7 +180,7 @@ export function ShadowPicker({
             >
               {pieces.wN?.({})}
             </span>
-            <span className={cn('text-[13px]', selected ? 'text-ink' : 'text-ink-2')}>
+            <span className={cn('text-[15px]', selected ? 'text-ink' : 'text-ink-2')}>
               {STR.settings.shadows[shadow]}
             </span>
           </button>

@@ -55,7 +55,7 @@ function OpeningFilterSuggestions({
             index === activeIndex ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:text-ink',
           )}
         >
-          <span className="machine shrink-0 text-[13px] font-medium text-ink">
+          <span className="machine shrink-0 text-[15px] font-medium text-ink">
             {suggestionCode(suggestion)}
           </span>
           <span className="min-w-0 truncate">{suggestion.name}</span>

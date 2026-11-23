@@ -59,7 +59,7 @@ export function WeekFigures({
 function WeekRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <li className="flex items-baseline justify-between gap-3">
-      <span className="min-w-0 text-[13px] text-ink-2">{label}</span>
+      <span className="min-w-0 text-[15px] text-ink-2">{label}</span>
       <span className="figure shrink-0 text-[1.75rem] leading-none font-semibold tracking-[-0.02em] text-ink">
         {value}
       </span>

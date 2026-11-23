@@ -13,8 +13,8 @@ import { STR } from '@/ui/strings';
 function Fact({ value, label }: { value: string | number; label: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="figure truncate text-[17px] font-semibold text-ink">{value}</span>
-      <span className="text-[12px] text-ink-2">{label}</span>
+      <span className="figure truncate text-[19px] font-semibold text-ink">{value}</span>
+      <span className="text-[14px] text-ink-2">{label}</span>
     </div>
   );
 }
@@ -81,7 +81,7 @@ export function GamificationProfileCard({ rating }: { rating: number | null }) {
             <div className="flex flex-wrap items-center gap-2">
               <PebbleCounter amount={profile.pebbles} />
               {profile.title ? (
-                <span className="rounded-full border border-border bg-surface-2 px-2.5 py-1 text-[12px] text-ink-2">
+                <span className="rounded-full border border-border bg-surface-2 px-2.5 py-1 text-[14px] text-ink-2">
                   {profile.title}
                 </span>
               ) : null}

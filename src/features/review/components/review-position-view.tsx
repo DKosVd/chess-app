@@ -54,7 +54,7 @@ function ReviewNotDueNotice({ position }: { position: Position }) {
   return (
     <div className="flex flex-col items-start gap-2 rounded-md border border-border bg-surface-2 px-3 py-2.5">
       <p className="text-sm font-medium text-ink">{STR.review.notDueTitle}</p>
-      <p className="text-[13px] text-ink-2">{STR.review.notDueText}</p>
+      <p className="text-[15px] text-ink-2">{STR.review.notDueText}</p>
       
       <AnalyzeButton fen={position.fen} pgn={position.pgn} variant="outline" />
     </div>

@@ -78,7 +78,7 @@ export function DrillHistory({ entries }: { entries: DrillStormEntry[] }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+      <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
         {STR.drills.historyTitle}
       </h3>
       <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto pr-1">

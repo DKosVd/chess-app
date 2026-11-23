@@ -59,7 +59,7 @@ function RegisterBody() {
           aria-describedby="register-name-hint"
           {...register('displayName')}
         />
-        <p id="register-name-hint" className="text-[13px] text-ink-3">
+        <p id="register-name-hint" className="text-[15px] text-ink-3">
           {STR.auth.displayNameHint}
         </p>
       </div>
@@ -94,7 +94,7 @@ function RegisterBody() {
       />
 
       <div className="flex flex-col gap-2">
-        <label className="flex items-start gap-2 text-[13px] text-ink-2">
+        <label className="flex items-start gap-2 text-[15px] text-ink-2">
           <input
             type="checkbox"
             className="mt-0.5 size-4 shrink-0 accent-accent"
@@ -109,7 +109,7 @@ function RegisterBody() {
             {errors.personalDataConsent.message}
           </p>
         )}
-        <label className="flex items-start gap-2 text-[13px] text-ink-2">
+        <label className="flex items-start gap-2 text-[15px] text-ink-2">
           <input
             type="checkbox"
             className="mt-0.5 size-4 shrink-0 accent-accent"

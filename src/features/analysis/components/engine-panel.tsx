@@ -112,7 +112,7 @@ export function EnginePanel({
         <div className="ml-auto flex items-center gap-1">
           
           {state || depth ? (
-            <p role="status" className="figure text-[11px] text-ink-3">
+            <p role="status" className="figure text-[13px] text-ink-3">
               {state}
               {depth ? <span aria-hidden="true"> · {depth}</span> : null}
             </p>

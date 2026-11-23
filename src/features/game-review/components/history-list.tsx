@@ -72,7 +72,7 @@ export function GameReviewHistoryBody() {
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-ink-3">
+      <p className="text-[15px] text-ink-3">
         {fill(STR.gameReview.historyLimit, { limit: String(limit) })}
       </p>
     </div>

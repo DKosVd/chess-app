@@ -27,7 +27,7 @@ export function ShopItemCard({
       className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-1)]"
     >
       <div aria-hidden="true" className="relative h-24" style={{ backgroundColor: item.color }}>
-        <span className="absolute bottom-2 left-2 rounded-full bg-surface/85 px-2 py-0.5 text-[11px] font-medium text-ink-2">
+        <span className="absolute bottom-2 left-2 rounded-full bg-surface/85 px-2 py-0.5 text-[13px] font-medium text-ink-2">
           {STR.gamification.shop.category[item.category]}
         </span>
         {item.owned ? (
@@ -39,18 +39,18 @@ export function ShopItemCard({
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-col gap-1">
           <h3 className="text-sm font-semibold text-ink">{item.title}</h3>
-          <p className="line-clamp-2 text-[12px] text-ink-2">{item.description}</p>
+          <p className="line-clamp-2 text-[14px] text-ink-2">{item.description}</p>
         </div>
         <div className="mt-auto flex items-center justify-between gap-3">
           <span
             aria-label={fill(STR.gamification.shop.priceAria, { amount: item.price })}
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink"
+            className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink"
           >
             <span aria-hidden="true" className="size-3 rounded-full bg-gold" />
             {item.price}
           </span>
           {item.owned ? (
-            <span className="text-[13px] font-medium text-good-text">
+            <span className="text-[15px] font-medium text-good-text">
               {STR.gamification.shop.owned}
             </span>
           ) : (

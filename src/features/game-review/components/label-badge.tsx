@@ -11,7 +11,7 @@ export function LabelBadge({ label }: { label: MoveLabel }) {
     <span
       aria-hidden
       className={cn(
-        'grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-surface',
+        'grid size-6 shrink-0 place-items-center rounded-full text-[13px] font-semibold text-surface',
         CLASSIFICATION_BADGE_CLASS[label],
       )}
     >

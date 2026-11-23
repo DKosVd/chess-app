@@ -138,7 +138,7 @@ function RatingBlock({ estimate }: { estimate: GuessRatingEstimate }) {
     <div className="flex flex-col gap-2 rounded-lg bg-surface-2 p-4 shadow-[var(--shadow-1)]">
       <p className="text-sm font-medium text-ink">{STR.drills.guessRatingTitle}</p>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="figure text-[28px] leading-tight font-semibold text-ink">
+        <span className="figure text-[30px] leading-tight font-semibold text-ink">
           {estimate.rating}
         </span>
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
@@ -193,7 +193,7 @@ export function GuessSummary({
 }) {
   return (
     <section className="flex w-full flex-col gap-4">
-      <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+      <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
         {STR.drills.guessSummaryTitle}
       </h3>
 
@@ -235,7 +235,7 @@ export function GuessSummary({
 
       {estimate ? <RatingBlock estimate={estimate} /> : null}
       {!completed && records.length > 0 ? (
-        <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+        <p className="rounded-md border border-border bg-surface-2 px-3 py-2 text-[15px] text-ink-2">
           {STR.drills.guessRatingSkipped}
         </p>
       ) : null}

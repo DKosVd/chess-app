@@ -98,7 +98,7 @@ function EventProgressPanel({ event }: { event: EventDetail }) {
             {event.progress.levelsTotal}
           </span>
           {event.status === 'ACTIVE' ? (
-            <span className="figure text-[13px] text-ink-3">
+            <span className="figure text-[15px] text-ink-3">
               {dailyLabel(event.progress.daily.completedToday, event.progress.daily.limit)}
             </span>
           ) : null}
@@ -109,7 +109,7 @@ function EventProgressPanel({ event }: { event: EventDetail }) {
           showValue={false}
         />
         {event.status === 'ACTIVE' && event.progress.daily.remaining === 0 ? (
-          <p className="flex items-center gap-1.5 text-[13px] text-hint-text">
+          <p className="flex items-center gap-1.5 text-[15px] text-hint-text">
             <Clock aria-hidden="true" className="size-4 shrink-0" />
             {STR.events.continueTomorrow}
           </p>
@@ -129,7 +129,7 @@ function EventMapCard({ event }: { event: EventDetail }) {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle>{STR.events.mapTitle}</CardTitle>
-        <p className="text-[13px] text-ink-3">{STR.events.mapHint}</p>
+        <p className="text-[15px] text-ink-3">{STR.events.mapHint}</p>
       </CardHeader>
       <CardContent>
         <EventMap eventId={event.id} levels={event.levels} active={event.status === 'ACTIVE'} />
@@ -142,7 +142,7 @@ function EventMapCard({ event }: { event: EventDetail }) {
 function EventRewards({ event }: { event: EventDetail }) {
   return (
     <section aria-labelledby="event-rewards" className="flex flex-col gap-3">
-      <h2 id="event-rewards" className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+      <h2 id="event-rewards" className="flex items-center gap-2 text-[17px] font-semibold text-ink">
         <Trophy aria-hidden="true" className="size-4 text-gold-text" />
         {STR.events.rewardsTitle}
       </h2>

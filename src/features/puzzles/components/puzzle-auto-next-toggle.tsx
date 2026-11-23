@@ -4,7 +4,7 @@ import { usePuzzleAutoNextToggle } from '@/features/puzzles/hooks/puzzle-auto-ne
 
 
 function AutoNextLabel() {
-  return <span className="text-[13px] font-medium text-ink-2">{STR.puzzles.autoNextLabel}</span>;
+  return <span className="text-[15px] font-medium text-ink-2">{STR.puzzles.autoNextLabel}</span>;
 }
 
 

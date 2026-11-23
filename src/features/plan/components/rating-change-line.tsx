@@ -16,7 +16,7 @@ export function RatingChangeLine({ change }: { change: RatingChange }) {
   const after = Math.round(change.ratingAfter);
   const delta = after - before;
   return (
-    <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] text-ink-2">
+    <p className="flex flex-wrap items-baseline gap-x-2 text-[15px] text-ink-2">
       <span>{STR.daily.ratingChangeLabel}</span>
       <span>{progressCategoryName(change.category)}:</span>
       

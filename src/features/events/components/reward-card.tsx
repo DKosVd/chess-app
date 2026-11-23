@@ -28,8 +28,8 @@ export function RewardCard({ reward }: { reward: EventReward }) {
             </Badge>
           ) : null}
         </div>
-        <p className="line-clamp-2 text-[12px] text-ink-3">{reward.description}</p>
-        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-3">
+        <p className="line-clamp-2 text-[14px] text-ink-3">{reward.description}</p>
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[14px] text-ink-3">
           <Trophy aria-hidden="true" className="size-3.5 shrink-0" />
           {STR.events.rewardFor} {reward.requiredLevels} {STR.events.rewardLevels}
           <Badge

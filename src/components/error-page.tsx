@@ -37,10 +37,10 @@ export function ErrorPage({
   return (
     <div className="flex flex-col items-start gap-8 py-8 lg:flex-row lg:items-center lg:gap-14 lg:py-16">
       <div className="flex max-w-xl flex-col gap-4">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {title}
         </h1>
-        <p className="text-[15px] text-ink-2">{text}</p>
+        <p className="text-[17px] text-ink-2">{text}</p>
         <div className="flex flex-wrap gap-3">
           {actions ?? (
             <>

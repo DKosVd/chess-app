@@ -101,20 +101,20 @@ export function EventTaskBoard({
           />
 
           {task.history.viewing ? (
-            <p role="status" className="text-[13px] text-hint-text">
+            <p role="status" className="text-[15px] text-hint-text">
               {STR.playground.viewingHint}
             </p>
           ) : null}
 
           {task.hint ? (
-            <div className="rounded-md bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+            <div className="rounded-md bg-surface-2 px-3 py-2 text-[15px] text-ink-2">
               <p className="font-medium text-ink">{STR.events.hintTitle}</p>
               <p className="mt-1">{task.hint}</p>
             </div>
           ) : null}
 
           {task.solution ? (
-            <div className="rounded-md bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+            <div className="rounded-md bg-surface-2 px-3 py-2 text-[15px] text-ink-2">
               <p className="font-medium text-ink">{STR.events.solutionTitle}</p>
               <ol className="mt-1 flex flex-wrap gap-x-2 gap-y-1">
                 {task.solutionSans.map((move, index) => (
@@ -191,7 +191,7 @@ export function EventTaskBoard({
           </div>
 
           {!task.result && task.movesCount === 0 ? (
-            <p className="text-[13px] text-hint-text">{STR.events.noMoves}</p>
+            <p className="text-[15px] text-hint-text">{STR.events.noMoves}</p>
           ) : null}
         </>
       }

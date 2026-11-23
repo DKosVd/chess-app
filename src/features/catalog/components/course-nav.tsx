@@ -63,7 +63,7 @@ function CourseNavLine({
         
         title={title}
         className={cn(
-          'flex items-center gap-2 rounded-md py-1.5 pr-2 pl-2 text-[13px] transition-colors',
+          'flex items-center gap-2 rounded-md py-1.5 pr-2 pl-2 text-[15px] transition-colors',
           current
             ? 'bg-surface-2 font-medium text-ink'
             : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
@@ -77,7 +77,7 @@ function CourseNavLine({
             <span className="sr-only">{STR.catalog.card.learned}</span>
           </span>
         ) : trained && progress ? (
-          <span className="figure shrink-0 text-[11px] text-ink-3">
+          <span className="figure shrink-0 text-[13px] text-ink-3">
             
             <span aria-hidden="true">{progress.trainedCount}</span>
             <span className="sr-only">{`${STR.course.statusTrained}: ${progress.trainedCount}`}</span>
@@ -110,14 +110,14 @@ function CourseNavLines({
 
   if (lines.isError) {
     return (
-      <p role="alert" className="py-1.5 pr-2 pl-2 text-[13px] text-miss-text">
+      <p role="alert" className="py-1.5 pr-2 pl-2 text-[15px] text-miss-text">
         {STR.course.errorLoad}
       </p>
     );
   }
 
   if (lines.variations.length === 0) {
-    return <p className="py-1.5 pr-2 pl-2 text-[13px] text-ink-3">{STR.course.emptyLines}</p>;
+    return <p className="py-1.5 pr-2 pl-2 text-[15px] text-ink-3">{STR.course.emptyLines}</p>;
   }
 
   return (
@@ -189,13 +189,13 @@ function CourseNavChapter({
         onClick={() => setOpen((previous) => !previous)}
       >
         
-        <span aria-hidden="true" className="figure shrink-0 text-[11px] text-ink-3">
+        <span aria-hidden="true" className="figure shrink-0 text-[13px] text-ink-3">
           {index + 1}
         </span>
         {collapsed ? null : (
           <>
             <span className="min-w-0 flex-1 truncate">{chapter.title}</span>
-            <span aria-hidden="true" className="figure shrink-0 text-[11px] text-ink-3">
+            <span aria-hidden="true" className="figure shrink-0 text-[13px] text-ink-3">
               {chapter.variationCount ?? chapter.variations.length}
             </span>
             <CaretDown

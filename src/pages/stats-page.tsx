@@ -140,7 +140,7 @@ function StatsBody() {
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <section className="flex flex-col gap-2">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
           {STR.stats.overviewTitle}
         </h2>
         <OverviewCards userId={userId} />

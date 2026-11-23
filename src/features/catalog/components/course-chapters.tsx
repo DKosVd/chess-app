@@ -24,7 +24,7 @@ function ChapterLearned({ chapter }: { chapter: CourseChapter }) {
   const label = chapterProgressLabel(chapter);
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-[13px] font-medium text-ink-2">{label}</p>
+      <p className="text-[15px] font-medium text-ink-2">{label}</p>
       {percent === null ? null : (
         <Meter percent={percent} label={label} showValue={false} className={CHAPTER_PROGRESS_BOX} />
       )}
@@ -56,7 +56,7 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
             ) : null}
             <ChapterLearned chapter={chapter} />
             
-            <span className="mt-0.5 flex items-center gap-1 text-[13px] font-medium text-accent-text">
+            <span className="mt-0.5 flex items-center gap-1 text-[15px] font-medium text-accent-text">
               {STR.course.openChapter}
               <CaretRight aria-hidden="true" className="size-4" />
             </span>

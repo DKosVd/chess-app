@@ -17,7 +17,7 @@ export function EmojiPicker({
       className="flex min-w-0 flex-col gap-1.5"
       aria-describedby={error ? 'study-emoji-error' : undefined}
     >
-      <legend className="mb-1 text-[13px] font-medium text-ink-2">{STR.studies.form.emoji}</legend>
+      <legend className="mb-1 text-[15px] font-medium text-ink-2">{STR.studies.form.emoji}</legend>
       <div className="grid grid-cols-8 gap-1">
         {STUDY_EMOJIS.map((emoji) => (
           <button

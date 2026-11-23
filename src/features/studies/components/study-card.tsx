@@ -30,10 +30,10 @@ export function StudyCard({ study }: { study: StudyListItem }) {
             {study.emoji}
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">
+            <h3 className="truncate text-[17px] font-semibold tracking-[-0.01em] text-ink">
               {study.title}
             </h3>
-            <p className="mt-1 text-[13px] text-ink-3">
+            <p className="mt-1 text-[15px] text-ink-3">
               {study.role === 'owner' ? (
                 <>
                   {STR.studies.card.updatedPrefix} {formatStudyDate(study.updatedAt)}

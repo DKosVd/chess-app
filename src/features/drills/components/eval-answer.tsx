@@ -9,7 +9,7 @@ import { evalCategoryDisplay, evalCategoryLabel } from '@/features/drills/utils/
 
 
 function EvalAnswerHeader() {
-  return <p className="text-[13px] font-medium text-ink-3">{STR.drills.evalQuestion}</p>;
+  return <p className="text-[15px] font-medium text-ink-3">{STR.drills.evalQuestion}</p>;
 }
 
 

@@ -53,10 +53,10 @@ function DrillLeaderboardBody({ kind, myUserId }: { kind: DrillKind; myUserId?: 
             <span className="truncate">
               {entry.displayName}
               {isMe && (
-                <span className="ml-2 text-[13px] text-accent-text">· {STR.drills.myRow}</span>
+                <span className="ml-2 text-[15px] text-accent-text">· {STR.drills.myRow}</span>
               )}
             </span>
-            <span className="figure text-[13px] text-ink-2">
+            <span className="figure text-[15px] text-ink-2">
               {entry.correct}/{entry.correct + entry.errors} · {formatTime(entry.timeSpentSeconds)}
             </span>
           </li>

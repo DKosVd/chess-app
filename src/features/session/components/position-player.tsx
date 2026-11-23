@@ -53,10 +53,10 @@ export function PositionHeader({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
           {position.questionTitle}
         </h2>
-        <span className="figure text-[13px] text-ink-3">
+        <span className="figure text-[15px] text-ink-3">
           {index + 1} / {total}
         </span>
       </div>
@@ -217,7 +217,7 @@ export function PositionBoardBody({
 function HintNotice({ text }: { text?: string }) {
   if (!text) return null;
   return (
-    <p role="status" className="text-[13px] text-hint-text">
+    <p role="status" className="text-[15px] text-hint-text">
       {text}
     </p>
   );
@@ -606,7 +606,7 @@ export function SolutionBoardBody({
             />
 
             {history.viewing ? (
-              <p role="status" className="text-[13px] text-hint-text">
+              <p role="status" className="text-[15px] text-hint-text">
                 {STR.session.historyViewing}
               </p>
             ) : !pending ? (
@@ -624,7 +624,7 @@ export function SolutionBoardBody({
                   <HintNotice text={hintUsed ? hintNotice : undefined} />
                 </div>
                 
-                {revealNotice ? <p className="text-[13px] text-ink-2">{revealNotice}</p> : null}
+                {revealNotice ? <p className="text-[15px] text-ink-2">{revealNotice}</p> : null}
                 <TaskActions onSkip={allowSkip ? skip : undefined} onReveal={reveal} />
               </>
             ) : null}

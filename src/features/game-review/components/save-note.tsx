@@ -10,7 +10,7 @@ export function SaveNote({ status, onRetry }: { status: AnalysisSaveStatus; onRe
 
   if (status === 'saving') {
     return (
-      <p role="status" className="text-[13px] text-ink-3">
+      <p role="status" className="text-[15px] text-ink-3">
         {STR.gameReview.saveSaving}
       </p>
     );
@@ -18,7 +18,7 @@ export function SaveNote({ status, onRetry }: { status: AnalysisSaveStatus; onRe
 
   if (status === 'saved') {
     return (
-      <p className="text-[13px] text-ink-3">
+      <p className="text-[15px] text-ink-3">
         {STR.gameReview.saveSaved}{' '}
         <Link href={ROUTES.gameReview} className="text-ink underline underline-offset-2">
           {STR.gameReview.saveLink}
@@ -29,7 +29,7 @@ export function SaveNote({ status, onRetry }: { status: AnalysisSaveStatus; onRe
 
   return (
     <div className="flex flex-col items-start gap-1.5">
-      <p role="alert" className="text-[13px] text-miss-text">
+      <p role="alert" className="text-[15px] text-miss-text">
         {STR.gameReview.saveFailed}
       </p>
       <Button variant="outline" size="sm" type="button" onClick={onRetry}>

@@ -15,9 +15,9 @@ const badgeVariants = cva(
       
       variant: TONE,
       size: {
-        sm: 'px-2 py-0.5 text-[11px]',
-        md: 'px-2 py-0.5 text-[12px]',
-        lg: 'px-2.5 py-1 text-[13px]',
+        sm: 'px-2 py-0.5 text-[13px]',
+        md: 'px-2 py-0.5 text-[14px]',
+        lg: 'px-2.5 py-1 text-[15px]',
       },
     },
     defaultVariants: {

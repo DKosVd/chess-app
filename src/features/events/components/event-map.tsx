@@ -36,7 +36,7 @@ function LevelNodeContent({ level }: { level: EventLevelSummary }) {
     <>
       <span className="flex flex-col items-center leading-none">
         <StateIcon state={level.state} />
-        <span className="figure mt-0.5 text-[11px]">{level.index}</span>
+        <span className="figure mt-0.5 text-[13px]">{level.index}</span>
       </span>
       {level.type === 'BOT' ? (
         <Robot
@@ -71,7 +71,7 @@ export function EventMap({
           level.state,
         )}, ${eventLevelTypeLabel(level.type)}`;
         const nodeClass = cn(
-          'relative grid size-11 place-items-center rounded-full border text-[13px] font-semibold transition-colors',
+          'relative grid size-11 place-items-center rounded-full border text-[15px] font-semibold transition-colors',
           stateClass(level.state),
           playable && 'hover:ring-2 hover:ring-accent-edge hover:ring-offset-2',
         );
@@ -98,7 +98,7 @@ export function EventMap({
                 <LevelNodeContent level={level} />
               </button>
             )}
-            <span className="line-clamp-2 min-h-7 text-center text-[11px] leading-tight text-ink-3">
+            <span className="line-clamp-2 min-h-7 text-center text-[13px] leading-tight text-ink-3">
               {level.title}
             </span>
           </li>

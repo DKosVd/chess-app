@@ -42,7 +42,7 @@ function CourseReviewHeader({ course }: { course: CoursePage }) {
         ← {STR.courseReview.backToCourse}
       </Link>
       <div className="flex flex-col gap-1">
-        <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+        <h1 className="text-[24px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {STR.courseReview.title}
         </h1>
         <p className="max-w-[68ch] text-sm text-ink-2">
@@ -86,15 +86,15 @@ function CourseReviewRow({ courseId, item }: { courseId: string; item: CourseRev
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm font-medium text-ink">{title}</span>
           {subtitle ? (
-            <span className="line-clamp-2 font-mono text-[13px] text-ink-2">{subtitle}</span>
+            <span className="line-clamp-2 font-mono text-[15px] text-ink-2">{subtitle}</span>
           ) : null}
-          <span className="text-[13px] text-ink-3">{lineMeta(item)}</span>
+          <span className="text-[15px] text-ink-3">{lineMeta(item)}</span>
         </span>
         <span className="flex shrink-0 items-center gap-3">
           <Badge variant={LINE_STATUS_TONE[item.progress.status]} size="sm">
             {STR.courseReview.status[item.progress.status]}
           </Badge>
-          <span aria-hidden className="text-[13px] font-medium text-accent-text">
+          <span aria-hidden className="text-[15px] font-medium text-accent-text">
             {STR.courseReview.repeat}
           </span>
         </span>
@@ -112,10 +112,10 @@ function CourseReviewQueue({ courseId, items }: { courseId: string; items: Cours
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
           {STR.courseReview.queueTitle}
         </h2>
-        <p className="text-[13px] text-ink-3">{STR.courseReview.queueHint}</p>
+        <p className="text-[15px] text-ink-3">{STR.courseReview.queueHint}</p>
       </div>
       <ul className="flex flex-col gap-2">
         {items.map((item) => (

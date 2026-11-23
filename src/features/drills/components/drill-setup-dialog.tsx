@@ -109,7 +109,7 @@ function DrillKindHeader({ kind }: { kind: DrillKind }) {
       </span>
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <DialogTitle className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+          <DialogTitle className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">
             {STR.drills.kinds[kind]}
           </DialogTitle>
           {editorial ? <Badge size="md">{STR.drills.editorialBadge}</Badge> : null}

@@ -56,7 +56,7 @@ export function CourseSettingsTools({ courseId }: { courseId: string }) {
           </DialogClose>
           <div className="flex flex-col gap-4 pr-10">
             <div className="flex items-start justify-between gap-2">
-              <DialogTitle className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+              <DialogTitle className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
                 {STR.courseReview.settingsSection}
               </DialogTitle>
               <CourseSettingsHelp />

@@ -36,7 +36,7 @@ function Chip({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'rounded-md border px-2 py-1 font-mono text-[11px] figure transition-colors',
+        'rounded-md border px-2 py-1 font-mono text-[13px] figure transition-colors',
         
         
         
@@ -71,7 +71,7 @@ function SettingRow({
 
   return (
     <div className="flex items-center gap-2" title={hint}>
-      <p className="w-20 shrink-0 text-[11px] font-medium text-ink-3">{name}</p>
+      <p className="w-20 shrink-0 text-[13px] font-medium text-ink-3">{name}</p>
       <div role="group" aria-label={name} className="flex flex-wrap gap-1">
         {children}
       </div>
@@ -120,12 +120,12 @@ export function EngineSettings({
 
       
       {engineNet === 'full' ? (
-        <p className="text-[11px] text-ink-2">{STR.analysisEngine.engineFullWarning}</p>
+        <p className="text-[13px] text-ink-2">{STR.analysisEngine.engineFullWarning}</p>
       ) : null}
 
       
       {engineNet === build.net ? null : (
-        <p className="text-[11px] text-ink-2">{STR.analysisEngine.engineSwitched}</p>
+        <p className="text-[13px] text-ink-2">{STR.analysisEngine.engineSwitched}</p>
       )}
       <SettingRow
         label={STR.analysisEngine.searchTime}
@@ -207,12 +207,12 @@ export function EngineSettings({
 
       
       {threads.available ? null : (
-        <p className="text-[11px] text-ink-2">{STR.analysisEngine.threadsUnavailable}</p>
+        <p className="text-[13px] text-ink-2">{STR.analysisEngine.threadsUnavailable}</p>
       )}
 
       
       <p
-        className="figure border-t border-border pt-2 text-[11px] text-ink-3"
+        className="figure border-t border-border pt-2 text-[13px] text-ink-3"
         title={STR.analysisEngine.engineHint}
       >
         {`${buildName} · ${build.sizeMb} ${STR.analysisEngine.mb}`}

@@ -19,7 +19,7 @@ function PaidGateHeader() {
         <Lock className="size-5" />
       </span>
       
-      <DialogTitle className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+      <DialogTitle className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
         {STR.access.paidGateTitle}
       </DialogTitle>
     </div>

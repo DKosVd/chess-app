@@ -171,7 +171,7 @@ describe('Пазлы: хаб тренинг-рума', () => {
 
     
     
-    expect(within(frequent).getByRole('heading', { level: 2 }).className).toContain('text-[22px]');
+    expect(within(frequent).getByRole('heading', { level: 2 }).className).toContain('text-[24px]');
     expect(themeRow.querySelector('span.text-sm')?.className).toContain('text-sm');
 
     

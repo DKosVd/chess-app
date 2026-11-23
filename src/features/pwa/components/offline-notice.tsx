@@ -10,7 +10,7 @@ export function OfflineNotice() {
   return (
     <div
       role="status"
-      className="flex items-center justify-center gap-2 border-b border-border bg-surface-2 px-4 py-2 text-[13px] text-ink-2"
+      className="flex items-center justify-center gap-2 border-b border-border bg-surface-2 px-4 py-2 text-[15px] text-ink-2"
     >
       <WifiSlash aria-hidden="true" className="size-4 shrink-0" />
       <span className="truncate">{STR.pwa.offline}</span>

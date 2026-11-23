@@ -33,7 +33,7 @@ export function PageHeader({
           <h1
             className={cn(
               'leading-tight font-semibold text-ink',
-              compact ? 'text-[17px] tracking-[-0.01em]' : 'text-[26px] tracking-[-0.02em]',
+              compact ? 'text-[19px] tracking-[-0.01em]' : 'text-[28px] tracking-[-0.02em]',
             )}
           >
             {title}
@@ -44,13 +44,13 @@ export function PageHeader({
           <p
             className={cn(
               'text-ink-2',
-              compact ? 'line-clamp-2 text-[13px] text-ink-3' : 'max-w-[68ch] text-sm',
+              compact ? 'line-clamp-2 text-[15px] text-ink-3' : 'max-w-[68ch] text-sm',
             )}
           >
             {description}
           </p>
         ) : null}
-        {meta ? <p className={cn('figure text-[15px] text-ink-2', metaClassName)}>{meta}</p> : null}
+        {meta ? <p className={cn('figure text-[17px] text-ink-2', metaClassName)}>{meta}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
     </header>

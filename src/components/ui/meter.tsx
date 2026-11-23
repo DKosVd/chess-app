@@ -43,7 +43,7 @@ export function Meter({
       {showValue ? (
         <span
           className={cn(
-            'figure w-9 shrink-0 text-right text-[13px]',
+            'figure w-9 shrink-0 text-right text-[15px]',
             onAccent ? 'text-accent-ink-2' : 'text-ink-2',
           )}
         >

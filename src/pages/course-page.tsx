@@ -71,7 +71,7 @@ function CourseMeta({ course }: { course: CoursePage }) {
           </Badge>
         ) : null}
       </span>
-      <ul className="flex flex-col gap-1 text-[13px] text-ink-2">
+      <ul className="flex flex-col gap-1 text-[15px] text-ink-2">
         
         <li>
           <CourseColorLine color={course.color} />
@@ -104,8 +104,8 @@ function CourseProgressBar({ trained, total }: { trained: number; total: number 
   return (
     <div className="flex w-full max-w-md flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[13px] text-ink-2">{STR.course.progressTitle}</span>
-        <span className="figure text-[13px] text-ink-2">
+        <span className="text-[15px] text-ink-2">{STR.course.progressTitle}</span>
+        <span className="figure text-[15px] text-ink-2">
           {trained} / {total}
         </span>
       </div>
@@ -134,7 +134,7 @@ function CourseDescription({ text }: { text: string }) {
           aria-expanded={expanded}
           aria-controls={DESCRIPTION_ID}
           onClick={toggle}
-          className="text-[13px] font-medium text-accent-text transition-colors hover:underline"
+          className="text-[15px] font-medium text-accent-text transition-colors hover:underline"
         >
           {expanded ? STR.course.descriptionCollapse : STR.course.descriptionReadMore}
         </button>
@@ -153,7 +153,7 @@ function CourseHero({ course }: { course: CoursePage }) {
     <div className="grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-[minmax(0,1fr)_18rem] md:items-start lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">
             {course.title}
           </h1>
           <CourseDescription text={course.description} />
@@ -191,7 +191,7 @@ function CourseReviewLink({ course }: { course: CoursePage }) {
             </Badge>
           ) : null}
         </span>
-        <span className="text-[13px] text-ink-2">
+        <span className="text-[15px] text-ink-2">
           {due > 0 ? STR.courseReview.dueHint : STR.courseReview.nothingDue}
         </span>
       </span>

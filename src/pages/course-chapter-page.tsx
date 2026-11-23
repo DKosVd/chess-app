@@ -26,7 +26,7 @@ type ChapterView = ReturnType<typeof useCourseChapter>;
 function repNote(view: ChapterView) {
   if (!view.repError) return null;
   return (
-    <p role="alert" className="text-[13px] text-miss-text">
+    <p role="alert" className="text-[15px] text-miss-text">
       {STR.courseReview.resultError}
     </p>
   );
@@ -108,7 +108,7 @@ function CourseChapterBody() {
   return (
     <article className="flex max-w-4xl flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+        <h1 className="text-[24px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {view.chapter.title}
         </h1>
         {view.chapter.description ? (

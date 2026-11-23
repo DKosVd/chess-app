@@ -37,7 +37,7 @@ function CourseChapterLine({
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm font-medium text-ink">{title}</span>
           
-          <span className="line-clamp-2 font-mono text-[13px] text-ink-2">
+          <span className="line-clamp-2 font-mono text-[15px] text-ink-2">
             {subtitle ?? lineText(variation.pgn)}
           </span>
         </span>
@@ -66,7 +66,7 @@ function CourseChapterLine({
             </Badge>
           ) : null}
           
-          <span className="flex items-center gap-1 text-[13px] font-medium text-accent-text">
+          <span className="flex items-center gap-1 text-[15px] font-medium text-accent-text">
             {STR.course.learn}
             <CaretRight aria-hidden="true" className="size-4" />
           </span>
@@ -92,7 +92,7 @@ export function CourseChapterLines({
   return (
     <section className="flex flex-col gap-3">
       
-      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
         {STR.course.linesLabel}
       </h2>
       <ul className="flex flex-col gap-2">

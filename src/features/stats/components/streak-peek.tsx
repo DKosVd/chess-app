@@ -63,7 +63,7 @@ export function StreakPeek({
                 weight={hasStreak ? 'fill' : 'regular'}
                 className={cn('size-5 shrink-0', hasStreak ? 'text-flame-text' : 'text-ink-3')}
               />
-              <span className="figure text-[13px] leading-none font-semibold text-ink">
+              <span className="figure text-[15px] leading-none font-semibold text-ink">
                 {streak}
               </span>
             </button>
@@ -105,8 +105,8 @@ export function StreakPeek({
                   'w-full hover:border-border-strong focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
                 )}
               >
-                <span className="text-[11px] font-medium text-ink-3">Elo</span>
-                <span className="figure text-[13px] text-ink">{rating}</span>
+                <span className="text-[13px] font-medium text-ink-3">Elo</span>
+                <span className="figure text-[15px] text-ink">{rating}</span>
               </button>
             </PopoverTrigger>
             {ratingPeek.open ? (

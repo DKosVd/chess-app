@@ -25,10 +25,10 @@ import { STR } from '@/ui/strings';
 function CourseExplorerHeader({ courseTitle }: { courseTitle: string | null }) {
   return (
     <div className="flex flex-col gap-1">
-      <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+      <h1 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
         {courseTitle ?? STR.catalog.explorer.title}
       </h1>
-      <p className="text-[13px] text-ink-2">{STR.catalog.explorer.lead}</p>
+      <p className="text-[15px] text-ink-2">{STR.catalog.explorer.lead}</p>
     </div>
   );
 }

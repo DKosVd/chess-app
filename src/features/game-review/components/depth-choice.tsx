@@ -36,9 +36,9 @@ export function DepthChoice({
               className="peer sr-only"
             />
             <span className={CARD_CLASS}>
-              <span className="figure text-[15px] font-semibold text-ink">{option}</span>
+              <span className="figure text-[17px] font-semibold text-ink">{option}</span>
               <span className="text-xs text-ink-2">{STR.gameReview.depth.level[index]}</span>
-              <span className="text-[11px] text-ink-3">{STR.gameReview.depth.estimate[index]}</span>
+              <span className="text-[13px] text-ink-3">{STR.gameReview.depth.estimate[index]}</span>
             </span>
             
             <span

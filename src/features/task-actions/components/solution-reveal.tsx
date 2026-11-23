@@ -50,7 +50,7 @@ export function SolutionRevealPanel({
         }}
       />
 
-      <p role={announce ? 'status' : undefined} className="text-[13px] text-hint-text">
+      <p role={announce ? 'status' : undefined} className="text-[15px] text-hint-text">
         {text ?? STR.session.revealedText}
       </p>
 

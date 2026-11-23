@@ -18,7 +18,7 @@ export function PlanSoftGate() {
           <Lock className="size-4" />
         </span>
         <CardTitle as="h2">{STR.gamification.plan.gate.title}</CardTitle>
-        <p className="text-[13px] text-ink-2">{STR.gamification.plan.gate.body}</p>
+        <p className="text-[15px] text-ink-2">{STR.gamification.plan.gate.body}</p>
       </CardHeader>
       <CardContent className="mt-auto flex flex-wrap gap-2">
         <Link

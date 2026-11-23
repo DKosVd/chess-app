@@ -34,7 +34,7 @@ function PuzzleCatalogHeader() {
     <div className="flex flex-col gap-1">
       <h1
         id={PUZZLE_CATALOG_TITLE_ID}
-        className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink"
+        className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink"
       >
         {STR.puzzles.catalogTitle}
       </h1>
@@ -73,12 +73,12 @@ function CatalogGroup({
   return (
     <section className="flex flex-col gap-1">
       <div className="flex items-center gap-2 pb-1">
-        <h2 className="flex items-center gap-2 text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="flex items-center gap-2 text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
           <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
           {title}
         </h2>
         
-        <span className="figure text-[13px] text-ink-3">{entries.length}</span>
+        <span className="figure text-[15px] text-ink-3">{entries.length}</span>
       </div>
       <ul className="grid gap-x-8 sm:grid-cols-2">
         {entries.map((entry) => {

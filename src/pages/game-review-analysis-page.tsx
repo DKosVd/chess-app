@@ -116,7 +116,7 @@ function GameReviewSession({
                           <>
                             <LabelBadge label={screen.label} />
                             {screen.scoreText ? (
-                              <span className="figure text-[11px] text-ink-2">
+                              <span className="figure text-[13px] text-ink-2">
                                 {screen.scoreText}
                               </span>
                             ) : null}

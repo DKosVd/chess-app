@@ -31,7 +31,7 @@ function PaidPlaceholderArea({
         <Lock className="size-5" />
       </span>
       <div className="flex flex-col gap-1.5">
-        <Title className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+        <Title className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
           {STR.access.paidGateTitle}
         </Title>
         <p className="max-w-prose text-sm text-ink-2">{STR.access.paidAreaText}</p>

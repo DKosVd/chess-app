@@ -67,7 +67,7 @@ function FeedbackBody() {
               maxLength={200}
               {...form.register('contact')}
             />
-            <p className="text-[13px] text-ink-3">{STR.feedback.contactHint}</p>
+            <p className="text-[15px] text-ink-3">{STR.feedback.contactHint}</p>
           </div>
 
           {form.serverError ? (

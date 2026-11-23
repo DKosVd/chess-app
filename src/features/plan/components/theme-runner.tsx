@@ -85,7 +85,7 @@ export function ThemeRunner({
       header={
         <div className="flex flex-col gap-3">
           
-          <h1 className="text-[13px] font-medium text-ink-2">{topic}</h1>
+          <h1 className="text-[15px] font-medium text-ink-2">{topic}</h1>
 
           <PositionHeader position={position} index={index} total={total} />
         </div>

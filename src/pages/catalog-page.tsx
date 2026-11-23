@@ -146,7 +146,7 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
             <CardDescription className={COURSE_CARD_TEXT_BOX}>{course.description}</CardDescription>
           </CardHeader>
           <CardContent className="mt-auto flex flex-col gap-2 px-3 py-2.5">
-            <p className="text-[13px] text-ink-3">
+            <p className="text-[15px] text-ink-3">
               {course.authorName} · {course.estimatedMinutes} {STR.catalog.card.minutes} ·{' '}
               {course.variationCount}{' '}
               {pluralForm(course.variationCount, STR.catalog.card.variationsForms)}
@@ -154,7 +154,7 @@ const CourseCardItem = memo(function CourseCardItem({ course }: { course: Course
 
             
             <div className="flex flex-col gap-1.5">
-              <span className="flex items-center justify-between gap-2 text-[13px] text-ink-2">
+              <span className="flex items-center justify-between gap-2 text-[15px] text-ink-2">
                 <span className="flex items-center gap-1.5">
                   {learned ? (
                     <>
@@ -194,7 +194,7 @@ function CoursesSection() {
   return (
     <div className="flex flex-col gap-4">
       <div className="max-w-2xl">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
           {STR.catalog.coursesTitle}
         </h2>
       </div>
@@ -243,7 +243,7 @@ function CoursesSection() {
 
       
       {isFetching && !firstLoad ? (
-        <p role="status" className="text-[13px] text-ink-2">
+        <p role="status" className="text-[15px] text-ink-2">
           {STR.catalog.updating}
         </p>
       ) : null}
@@ -346,7 +346,7 @@ function IdeasSection() {
   return (
     <div className="flex flex-col gap-6">
       <div className="max-w-2xl">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
           {STR.catalog.ideasTitle}
         </h2>
         <p className="mt-1 text-sm text-ink-2">{STR.catalog.ideasHint}</p>
@@ -422,7 +422,7 @@ function GamesSection() {
   return (
     <div className="flex flex-col gap-4">
       <div className="max-w-2xl">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
           {STR.catalog.masterGamesTitle}
         </h2>
         <p className="mt-1 text-sm text-ink-2">{STR.catalog.masterGamesHint}</p>

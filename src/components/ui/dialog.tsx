@@ -144,7 +144,7 @@ export function DialogTitle({
   children: React.ReactNode;
 }) {
   return (
-    <DialogPrimitive.Title className={cn('text-[13px] font-medium text-ink-2', className)}>
+    <DialogPrimitive.Title className={cn('text-[15px] font-medium text-ink-2', className)}>
       {children}
     </DialogPrimitive.Title>
   );

@@ -11,7 +11,7 @@ import type { AnalysisDepth } from '@/features/game-review/utils/depth';
 
 
 
-const LABEL_CLASS = 'font-mono text-[11px] font-medium tracking-[0.06em] text-ink-3 uppercase';
+const LABEL_CLASS = 'font-mono text-[13px] font-medium tracking-[0.06em] text-ink-3 uppercase';
 
 const FIELD_ID = 'game-review-pgn';
 
@@ -69,7 +69,7 @@ export function GameReviewSetupDialog({
               <ClipboardText className="size-6" />
             </span>
             <div className="flex min-w-0 flex-col gap-1">
-              <DialogTitle className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+              <DialogTitle className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">
                 {STR.gameReview.setup.title}
               </DialogTitle>
               <p className="text-sm text-ink-2">{STR.gameReview.setup.lead}</p>
@@ -111,7 +111,7 @@ export function GameReviewSetupDialog({
 
             
             {!engineReady ? (
-              <p role="status" className="text-[13px] text-hint-text">
+              <p role="status" className="text-[15px] text-hint-text">
                 {STR.gameReview.runUnsupported}
               </p>
             ) : null}

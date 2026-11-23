@@ -21,7 +21,7 @@ export function IdeaOfDayRowView({ idea }: { idea: Idea }) {
           <Lightbulb className="size-4" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="text-[11px] tracking-wide text-ink-2 uppercase">
+          <p className="text-[13px] tracking-wide text-ink-2 uppercase">
             {STR.catalog.ideaDay.rowTitle}
           </p>
           <p

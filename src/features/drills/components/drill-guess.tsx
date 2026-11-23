@@ -179,7 +179,7 @@ function DrillGuessBody({
               }}
             />
             {history.viewing ? (
-              <p role="status" className="text-[13px] text-hint-text">
+              <p role="status" className="text-[15px] text-hint-text">
                 {STR.session.historyViewing}
               </p>
             ) : null}

@@ -15,21 +15,21 @@ function ModeRow({ label, mode }: { label: string; mode: ModeAccuracy }) {
     <div className={DIVIDER_ROW}>
       <span className="text-sm text-ink">{label}</span>
       <span className="flex items-baseline gap-2">
-        <span className="text-[12px] text-ink-3">
+        <span className="text-[14px] text-ink-3">
           {STR.drills.solved} {mode.correct} {STR.drills.ofTotal} {mode.attempted}
         </span>
         
         {mode.attempted > 0 ? (
           <span
             className={cn(
-              'figure text-[15px] font-semibold',
+              'figure text-[17px] font-semibold',
               ACCURACY_TONE_CLASS[accuracySign(mode.percentCorrect)],
             )}
           >
             {mode.percentCorrect}%
           </span>
         ) : (
-          <span className="text-[12px] text-ink-3">{STR.drills.noAttempts}</span>
+          <span className="text-[14px] text-ink-3">{STR.drills.noAttempts}</span>
         )}
       </span>
     </div>
@@ -42,8 +42,8 @@ function PuzzleRow({ rating, games }: { rating: number; games: number }) {
     <div className={DIVIDER_ROW}>
       <span className="text-sm text-ink">{STR.stats.puzzleTitle}</span>
       <span className="flex items-baseline gap-2">
-        <span className="figure text-[15px] font-semibold text-ink">{formatRating(rating)}</span>
-        <span className="figure text-[12px] text-ink-3">
+        <span className="figure text-[17px] font-semibold text-ink">{formatRating(rating)}</span>
+        <span className="figure text-[14px] text-ink-3">
           {games} {STR.stats.modesGames}
         </span>
       </span>
@@ -94,7 +94,7 @@ function DrillRatingsBody() {
 
       {puzzle ? (
         <>
-          <p className="mt-1 text-[13px] text-ink-3">{STR.stats.puzzleHint}</p>
+          <p className="mt-1 text-[15px] text-ink-3">{STR.stats.puzzleHint}</p>
           <PuzzleRow rating={puzzle.rating} games={puzzle.games} />
         </>
       ) : null}

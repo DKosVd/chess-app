@@ -24,7 +24,7 @@ function EventSection({
 }) {
   return (
     <section aria-labelledby={`events-${title}`} className="flex flex-col gap-3">
-      <h2 id={`events-${title}`} className="text-[15px] leading-tight font-semibold text-ink">
+      <h2 id={`events-${title}`} className="text-[17px] leading-tight font-semibold text-ink">
         {title}
       </h2>
       <div className={cn('grid gap-4', compact ? 'sm:grid-cols-2' : 'lg:grid-cols-2')}>

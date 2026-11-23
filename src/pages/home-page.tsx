@@ -168,7 +168,7 @@ function TrainingRoomStrip() {
                 <Icon className="size-4" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex min-w-0 items-center gap-1.5 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+                <span className="flex min-w-0 items-center gap-1.5 text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
                   {link.label}
                   <CaretRight
                     aria-hidden="true"
@@ -176,7 +176,7 @@ function TrainingRoomStrip() {
                   />
                 </span>
                 
-                {hint ? <span className="text-[13px] text-ink-3">{hint}</span> : null}
+                {hint ? <span className="text-[15px] text-ink-3">{hint}</span> : null}
               </span>
             </Link>
           );
@@ -193,10 +193,10 @@ function TrainingRoomStrip() {
           <Books className="size-4" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+          <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
             {STR.nav.catalog}
           </span>
-          <span className="text-[13px] text-ink-3">{STR.home.catalogText}</span>
+          <span className="text-[15px] text-ink-3">{STR.home.catalogText}</span>
         </span>
         <CaretRight
           aria-hidden="true"

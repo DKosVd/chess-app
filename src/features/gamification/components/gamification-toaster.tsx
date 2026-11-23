@@ -50,7 +50,7 @@ export function GamificationToaster() {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink">{toast.title}</p>
           {toast.description ? (
-            <p className="truncate text-[12px] text-ink-2">{toast.description}</p>
+            <p className="truncate text-[14px] text-ink-2">{toast.description}</p>
           ) : null}
         </div>
         <button

@@ -53,12 +53,12 @@ function AchievementCard({ item }: { item: Achievement }) {
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-semibold text-ink">{item.title}</h3>
-          <p className="line-clamp-2 text-[12px] text-ink-2">{item.description}</p>
+          <p className="line-clamp-2 text-[14px] text-ink-2">{item.description}</p>
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-[12px] text-ink-2">
+        <div className="flex items-center justify-between text-[14px] text-ink-2">
           <span>
             {fill(STR.gamification.ach.progress, {
               done: item.done,
@@ -78,7 +78,7 @@ function AchievementCard({ item }: { item: Achievement }) {
         </div>
       </div>
 
-      <p className="text-[12px] text-ink-3">
+      <p className="text-[14px] text-ink-3">
         {fill(STR.gamification.ach.reward, { xp: item.xp, pebbles: item.pebbles })}
       </p>
     </article>
@@ -96,7 +96,7 @@ export function AchievementsSection() {
         <div>
           <CardTitle as="h2">{STR.gamification.profile.achievements}</CardTitle>
           {query.data ? (
-            <p className="mt-1 text-[13px] text-ink-2">
+            <p className="mt-1 text-[15px] text-ink-2">
               {fill(STR.gamification.ach.count, {
                 unlocked: query.data.unlockedCount,
                 total: query.data.totalCount,
@@ -116,7 +116,7 @@ export function AchievementsSection() {
               aria-pressed={filter === item.id}
               onClick={() => setFilter(item.id)}
               className={cn(
-                'rounded-full border px-3 py-1 text-[12px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
+                'rounded-full border px-3 py-1 text-[14px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
                 filter === item.id
                   ? 'border-accent-edge bg-accent-soft text-accent-text'
                   : 'border-border bg-surface-2 text-ink-2 hover:text-ink',

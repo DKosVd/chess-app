@@ -7,7 +7,7 @@ export function ProfileError({ title, onRetry }: { title: string; onRetry: () =>
   return (
     <div className="flex flex-col gap-6">
       <div className="max-w-xl">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>
+        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>
       </div>
 
       <Card className="max-w-xl">

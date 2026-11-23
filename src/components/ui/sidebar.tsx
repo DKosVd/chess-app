@@ -308,7 +308,7 @@ export function SidebarMenuButton({
       className={cn(
         
         
-        'relative flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[15px] font-medium transition-colors',
+        'relative flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[17px] font-medium transition-colors',
         
         
         isActive

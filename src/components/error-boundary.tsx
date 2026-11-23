@@ -23,10 +23,10 @@ function ErrorFallback({ onReload, compact }: { onReload: () => void; compact: b
         compact ? 'py-16' : 'min-h-dvh',
       )}
     >
-      <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">
+      <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">
         {STR.errorBoundary.title}
       </h1>
-      <p className="max-w-md text-[15px] text-ink-2">{STR.errorBoundary.text}</p>
+      <p className="max-w-md text-[17px] text-ink-2">{STR.errorBoundary.text}</p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"

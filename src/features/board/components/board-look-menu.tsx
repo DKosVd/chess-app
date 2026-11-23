@@ -32,7 +32,7 @@ export function BoardLookMenu() {
         <p className="text-sm font-medium text-ink">{STR.board.appearance}</p>
 
         <section className="flex flex-col gap-1.5" aria-label={STR.settings.themeTitle}>
-          <h3 className="text-[12px] font-semibold tracking-wide text-ink-3 uppercase">
+          <h3 className="text-[14px] font-semibold tracking-wide text-ink-3 uppercase">
             {STR.settings.themeTitle}
           </h3>
           <BoardPresetPicker
@@ -42,7 +42,7 @@ export function BoardLookMenu() {
         </section>
 
         <section className="flex flex-col gap-1.5" aria-label={STR.settings.pieceSetTitle}>
-          <h3 className="text-[12px] font-semibold tracking-wide text-ink-3 uppercase">
+          <h3 className="text-[14px] font-semibold tracking-wide text-ink-3 uppercase">
             {STR.settings.pieceSetTitle}
           </h3>
           <PieceSetPicker

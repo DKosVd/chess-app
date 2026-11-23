@@ -22,7 +22,7 @@ function VideoBlockHeader({ title }: { title: string }) {
 
 
 function VideoBlockLabel({ title }: { title: string }) {
-  return <span className="text-[13px] font-medium text-ink-2">{title}</span>;
+  return <span className="text-[15px] font-medium text-ink-2">{title}</span>;
 }
 
 
@@ -35,7 +35,7 @@ function VideoBlockPreview({ onPlay }: { onPlay: () => void }) {
     >
       <span className="flex flex-col items-center gap-2 text-ink-2">
         <Play aria-hidden="true" className="size-7" />
-        <span className="text-[13px]">{STR.video.watch}</span>
+        <span className="text-[15px]">{STR.video.watch}</span>
       </span>
     </button>
   );
@@ -81,7 +81,7 @@ export function VideoBlock({
     return (
       <div className="flex flex-col gap-2">
         
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
         <VideoPlayer source={source} title={title} onRefresh={onRefresh} />
       </div>
     );

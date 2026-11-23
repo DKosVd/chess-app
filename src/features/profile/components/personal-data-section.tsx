@@ -91,7 +91,7 @@ export function PersonalDataSection() {
           </div>
         </div>
 
-        <label className="flex items-start gap-2 text-[13px] text-ink-2">
+        <label className="flex items-start gap-2 text-[15px] text-ink-2">
           <input
             type="checkbox"
             className="mt-0.5 size-4 shrink-0 accent-accent"
@@ -99,7 +99,7 @@ export function PersonalDataSection() {
           />
           <span>{STR.profile.personalData.advertisingLabel}</span>
         </label>
-        <p className="text-[13px] text-ink-3">{STR.profile.personalData.consentNote}</p>
+        <p className="text-[15px] text-ink-3">{STR.profile.personalData.consentNote}</p>
 
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="sm" loading={form.isSubmitting}>

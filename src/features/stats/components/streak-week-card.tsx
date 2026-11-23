@@ -70,7 +70,7 @@ export function StreakWeekCard({
                   day.isToday && 'ring-2 ring-accent/35',
                 )}
               >
-                <span className="text-[11px] leading-none" aria-hidden="true">
+                <span className="text-[13px] leading-none" aria-hidden="true">
                   {STR.home.weekdaysShort[day.weekdayIndex]}
                 </span>
                 <span className="figure text-sm leading-none font-semibold" aria-hidden="true">
@@ -91,7 +91,7 @@ export function StreakWeekCard({
         </ol>
         
         {hasStreak ? (
-          <p className="mt-3 flex items-center gap-1.5 text-[12px] text-ink-3">
+          <p className="mt-3 flex items-center gap-1.5 text-[14px] text-ink-3">
             <Flame aria-hidden="true" weight="fill" className="size-3.5 text-flame" />
             <span className="figure text-sm font-semibold text-ink-2">{streak}</span>
             <span>{pluralForm(streak, STR.home.streakForms)}</span>

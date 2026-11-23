@@ -57,7 +57,7 @@ export function PasswordField({
         </button>
       </div>
       {hint ? (
-        <p id={hintId} className="text-[13px] text-ink-3">
+        <p id={hintId} className="text-[15px] text-ink-3">
           {hint}
         </p>
       ) : null}

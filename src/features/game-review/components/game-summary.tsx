@@ -52,7 +52,7 @@ export function GameSummary({
       
       <div className="flex items-center justify-between gap-3 bg-surface-2 px-4 py-2.5">
         <Figure size="lg" value={percent(accuracy.white)} label={STR.gameReview.accuracyWhite} />
-        <span id={TITLE_ID} className="text-[13px] text-ink-3">
+        <span id={TITLE_ID} className="text-[15px] text-ink-3">
           {STR.gameReview.accuracyTitle}
         </span>
         <Figure size="lg" value={percent(accuracy.black)} label={STR.gameReview.accuracyBlack} />
@@ -60,7 +60,7 @@ export function GameSummary({
 
       
       <div className="px-4">
-        <table className="w-full text-[15px] leading-snug">
+        <table className="w-full text-[17px] leading-snug">
           <thead className="sr-only">
             <tr>
               <th scope="col">{STR.gameReview.accuracyWhite}</th>

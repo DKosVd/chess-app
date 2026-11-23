@@ -48,7 +48,7 @@ export function LevelRing({
           className="transition-[stroke-dashoffset] duration-[600ms] motion-reduce:transition-none"
         />
       </svg>
-      <span className="figure text-[28px] leading-none font-semibold text-ink">{level}</span>
+      <span className="figure text-[30px] leading-none font-semibold text-ink">{level}</span>
     </div>
   );
 }
@@ -94,7 +94,7 @@ export function XpBar({
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className="text-[12px] text-ink-2">{label}</p>
+      <p className="text-[14px] text-ink-2">{label}</p>
     </div>
   );
 }
@@ -110,7 +110,7 @@ export function PebbleCounter({ amount, className }: { amount: number; className
       aria-label={`${amount} ${STR.gamification.profile.pebbles}`}
     >
       <span aria-hidden="true" className="size-4 rounded-full bg-gold shadow-inner" />
-      <span className="figure text-[12px] font-semibold text-ink">{amount}</span>
+      <span className="figure text-[14px] font-semibold text-ink">{amount}</span>
     </span>
   );
 }

@@ -46,8 +46,8 @@ function AccountCard({
       <CardContent className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <UserAvatar name={name} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[15px] font-semibold text-ink">{name}</span>
-          {email ? <span className="truncate text-[13px] text-ink-2">{email}</span> : null}
+          <span className="truncate text-[17px] font-semibold text-ink">{name}</span>
+          {email ? <span className="truncate text-[15px] text-ink-2">{email}</span> : null}
         </div>
         <Button variant="ghost" size="sm" onClick={onLogout}>
           <SignOut aria-hidden="true" />
@@ -182,15 +182,15 @@ function DeleteAccountCard({
           )}
         </div>
         {isDeleting ? (
-          <p role="status" className="text-[13px] text-ink-2">
+          <p role="status" className="text-[15px] text-ink-2">
             {STR.profile.deleteSending}
           </p>
         ) : failed ? (
-          <p role="alert" className="text-[13px] text-miss-text">
+          <p role="alert" className="text-[15px] text-miss-text">
             {STR.profile.deleteError}
           </p>
         ) : asking ? (
-          <p role="status" className="text-[13px] font-medium text-ink-2">
+          <p role="status" className="text-[15px] font-medium text-ink-2">
             {STR.profile.deleteAsk}
           </p>
         ) : null}

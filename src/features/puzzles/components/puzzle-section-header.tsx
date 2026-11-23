@@ -25,10 +25,10 @@ export function PuzzleSectionHeader({
         </span>
       ) : null}
       <div className="flex min-w-0 flex-col gap-1">
-        <h2 id={id} className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+        <h2 id={id} className="text-[24px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {title}
         </h2>
-        <p className="max-w-[68ch] text-[13px] text-ink-3">{lead}</p>
+        <p className="max-w-[68ch] text-[15px] text-ink-3">{lead}</p>
       </div>
     </div>
   );

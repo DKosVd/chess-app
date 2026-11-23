@@ -115,12 +115,12 @@ export function CompactHistoryRow({
         className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto rounded-lg border border-border bg-surface-2 px-2 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {steps.length === 0 ? (
-          <span className="text-[13px] text-ink-3">{STR.gameHistory.empty}</span>
+          <span className="text-[15px] text-ink-3">{STR.gameHistory.empty}</span>
         ) : (
           steps.map((step) => (
             <span key={step.nodeId} className="flex shrink-0 items-center gap-1">
               {step.open ? (
-                <span aria-hidden="true" className="font-mono text-[13px] text-ink-3">
+                <span aria-hidden="true" className="font-mono text-[15px] text-ink-3">
                   (
                 </span>
               ) : null}
@@ -132,7 +132,7 @@ export function CompactHistoryRow({
                   title={STR.gameHistory.jumpHint}
                   onClick={() => onJump?.(step.nodeId)}
                   className={cn(
-                    'rounded px-1 text-[13px] font-mono whitespace-nowrap transition-colors',
+                    'rounded px-1 text-[15px] font-mono whitespace-nowrap transition-colors',
                     step.nodeId === currentId
                       ? 'bg-accent-soft font-semibold text-accent-text'
                       : 'text-ink hover:bg-surface-3',
@@ -145,7 +145,7 @@ export function CompactHistoryRow({
                   data-node-id={step.nodeId}
                   data-current={step.nodeId === currentId ? 'true' : undefined}
                   className={cn(
-                    'rounded px-1 text-[13px] font-mono whitespace-nowrap',
+                    'rounded px-1 text-[15px] font-mono whitespace-nowrap',
                     step.nodeId === currentId
                       ? 'bg-accent-soft font-semibold text-accent-text'
                       : 'text-ink-2',
@@ -155,7 +155,7 @@ export function CompactHistoryRow({
                 </span>
               )}
               {step.close ? (
-                <span aria-hidden="true" className="font-mono text-[13px] text-ink-3">
+                <span aria-hidden="true" className="font-mono text-[15px] text-ink-3">
                   )
                 </span>
               ) : null}

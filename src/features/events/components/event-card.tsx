@@ -72,13 +72,13 @@ export function EventCard({ event, compact = false }: { event: EventSummary; com
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
           <div className="flex flex-col gap-1">
-            <h3 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+            <h3 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
               {event.title}
             </h3>
-            <p className="line-clamp-2 text-[13px] text-ink-2">{event.subtitle}</p>
+            <p className="line-clamp-2 text-[15px] text-ink-2">{event.subtitle}</p>
           </div>
 
-          <p className="flex items-center gap-1.5 text-[13px] text-ink-3">
+          <p className="flex items-center gap-1.5 text-[15px] text-ink-3">
             <CalendarBlank aria-hidden="true" className="size-4 shrink-0" />
             {isUpcoming
               ? `${STR.events.startsAt} ${eventStartDate(event.startsAt)}`
@@ -86,7 +86,7 @@ export function EventCard({ event, compact = false }: { event: EventSummary; com
           </p>
 
           {event.locked ? (
-            <div className="mt-auto flex flex-wrap items-center gap-2 rounded-md bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+            <div className="mt-auto flex flex-wrap items-center gap-2 rounded-md bg-surface-2 px-3 py-2 text-[15px] text-ink-2">
               <Lock aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
               <span className="min-w-0 flex-1">
                 {STR.events.lockedCard} {event.access.tier}
@@ -97,19 +97,19 @@ export function EventCard({ event, compact = false }: { event: EventSummary; com
             </div>
           ) : isHistory ? (
             <div className="mt-auto flex flex-col gap-2">
-              <p className="text-[13px] text-ink-2">
+              <p className="text-[15px] text-ink-2">
                 {event.myResult
                   ? `${STR.events.progress} ${event.myResult.levelsCompleted} / ${event.myResult.levelsTotal}`
                   : STR.events.emptyHistory}
               </p>
-              <span className="text-[13px] text-ink-3">
+              <span className="text-[15px] text-ink-3">
                 {event.myResult?.rewardCount
                   ? `${STR.events.rewardsTitle}: ${event.myResult.rewardCount}`
                   : null}
               </span>
             </div>
           ) : isUpcoming ? (
-            <div className="mt-auto flex items-center gap-2 text-[13px] text-ink-2">
+            <div className="mt-auto flex items-center gap-2 text-[15px] text-ink-2">
               <Trophy aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
               <span className="min-w-0 truncate">
                 {event.rewardPreview?.title ?? STR.events.emptyUpcoming}
@@ -117,7 +117,7 @@ export function EventCard({ event, compact = false }: { event: EventSummary; com
             </div>
           ) : (
             <div className="mt-auto flex flex-col gap-2">
-              <div className="flex items-baseline justify-between gap-2 text-[13px] text-ink-2">
+              <div className="flex items-baseline justify-between gap-2 text-[15px] text-ink-2">
                 <span>
                   {STR.events.progress} {event.levelsCompleted ?? 0} / {event.levelsTotal}
                 </span>
@@ -133,7 +133,7 @@ export function EventCard({ event, compact = false }: { event: EventSummary; com
                 showValue={false}
               />
               {event.rewardPreview ? (
-                <span className="flex items-center gap-1.5 text-[13px] text-ink-3">
+                <span className="flex items-center gap-1.5 text-[15px] text-ink-3">
                   <Trophy aria-hidden="true" className="size-4 shrink-0" />
                   {event.rewardPreview.title}
                 </span>

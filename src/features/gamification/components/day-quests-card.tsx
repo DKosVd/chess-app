@@ -63,12 +63,12 @@ function QuestRow({ item }: { item: GamificationDay['items'][number] }) {
         />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-ink">{title}</span>
-          <span className="block text-[12px] text-ink-3">
+          <span className="block text-[14px] text-ink-3">
             {`${item.done} / ${item.target}`}
             {done ? ` · ${STR.gamification.day.done}` : ''}
           </span>
         </span>
-        <span className="figure shrink-0 text-[12px] text-ink-2">
+        <span className="figure shrink-0 text-[14px] text-ink-2">
           {fill(STR.gamification.day.weight, { weight: item.weight })}
         </span>
         <CaretRight
@@ -143,7 +143,7 @@ export function DayQuestsCard({ variant = 'secondary' }: { variant?: 'primary' |
       <CardHeader className="gap-2 px-4 pt-4 pb-2">
         <div className="flex items-start justify-between gap-3">
           <CardTitle as="h2">{STR.gamification.day.title}</CardTitle>
-          <span className="shrink-0 text-right text-[13px] font-semibold text-ink-2">
+          <span className="shrink-0 text-right text-[15px] font-semibold text-ink-2">
             {day.state === 'full'
               ? STR.gamification.day.full
               : day.state === 'closed'
@@ -170,12 +170,12 @@ export function DayQuestsCard({ variant = 'secondary' }: { variant?: 'primary' |
           <div className="min-w-0">
             {day.state === 'full' ? (
               day.result ? (
-                <p className="text-[13px] font-semibold text-good-text">
+                <p className="text-[15px] font-semibold text-good-text">
                   {fill(STR.gamification.result.pebbles, { amount: day.result.pebbles })}
                 </p>
               ) : null
             ) : day.state === 'closed' ? (
-              <p className="text-[13px] font-semibold text-ink">
+              <p className="text-[15px] font-semibold text-ink">
                 {STR.gamification.day.closed}
                 <span className="ml-1 font-normal text-ink-2">
                   {fill(STR.gamification.day.closedHint, {

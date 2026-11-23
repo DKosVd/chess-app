@@ -118,10 +118,10 @@ export function chapterLearnedPercent(chapter: CourseChapter): number | null {
 }
 
 
-export const COURSE_CARD_TITLE_LINE = 'text-[15px] leading-tight';
+export const COURSE_CARD_TITLE_LINE = 'text-[17px] leading-tight';
 
 
-export const COURSE_CARD_TEXT_LINE = 'text-[13px] leading-snug';
+export const COURSE_CARD_TEXT_LINE = 'text-[15px] leading-snug';
 
 
 

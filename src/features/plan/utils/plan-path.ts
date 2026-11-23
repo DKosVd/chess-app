@@ -6,7 +6,7 @@ export const PLAN_PATH_STEP = 96;
 
 export const PLAN_PATH_TOP = 20;
 
-export const PLAN_PATH_CATEGORY_GAP = 68;
+export const PLAN_PATH_CATEGORY_GAP = 80;
 
 export const PLAN_PATH_SECTION_GAP = 56;
 

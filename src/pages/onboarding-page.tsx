@@ -146,7 +146,7 @@ export function OnboardingPage() {
     <div className="mx-auto flex max-w-2xl flex-col gap-6 py-6 sm:py-10">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <section className="max-w-xl">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">
             {STR.onboarding.title}
           </h1>
           <p className="mt-2 text-sm text-ink-2">{STR.onboarding.lead}</p>

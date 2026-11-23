@@ -28,7 +28,7 @@ export function DepthPickerModal({
         outsideClick="keep"
         className="w-full max-w-md items-stretch"
       >
-        <DialogTitle className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
+        <DialogTitle className="text-[19px] font-semibold tracking-[-0.01em] text-ink">
           {STR.gameReview.depth.title}
         </DialogTitle>
         <DepthChoice depth={depth} onSelect={onSelect} />

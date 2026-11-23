@@ -153,7 +153,7 @@ export const RatingChart = memo(function RatingChart({
 
   return (
     <div className="flex w-full flex-col gap-2">
-      {hint ? <p className="text-[13px] text-ink-2">{STR.stats.chartHint}</p> : null}
+      {hint ? <p className="text-[15px] text-ink-2">{STR.stats.chartHint}</p> : null}
 
       <div className="relative">
         <svg
@@ -207,7 +207,7 @@ export const RatingChart = memo(function RatingChart({
           <span
             data-chart-tooltip
             className={cn(
-              'pointer-events-none absolute z-10 flex -translate-x-1/2 flex-col items-center rounded-md border border-border bg-surface-2 px-2 py-1 text-[12px] leading-tight text-ink shadow-[var(--shadow-2)]',
+              'pointer-events-none absolute z-10 flex -translate-x-1/2 flex-col items-center rounded-md border border-border bg-surface-2 px-2 py-1 text-[14px] leading-tight text-ink shadow-[var(--shadow-2)]',
               active.y < CHART_H / 2 ? 'translate-y-2' : '-translate-y-full',
             )}
             style={{

@@ -26,7 +26,7 @@ function depthLabel(choice: number | null): string {
 
 
 function SettingCaption({ children }: { children: ReactNode }) {
-  return <span className="text-[13px] text-ink-2">{children}</span>;
+  return <span className="text-[15px] text-ink-2">{children}</span>;
 }
 export function CourseReviewSettings({
   requiredAttempts,
@@ -60,7 +60,7 @@ export function CourseReviewSettings({
   return (
     <div className="flex flex-col gap-4">
       
-      <h2 className="pr-8 text-[15px] font-semibold tracking-[-0.01em] text-ink">
+      <h2 className="pr-8 text-[17px] font-semibold tracking-[-0.01em] text-ink">
         {STR.courseReview.settingsSection}
       </h2>
 
@@ -97,7 +97,7 @@ export function CourseReviewSettings({
       
       <Select
         label={STR.courseReview.depthTitle}
-        className="flex-col items-start gap-1 text-[13px]"
+        className="flex-col items-start gap-1 text-[15px]"
         value={quizDepthMoves === null ? DEPTH_FULL : String(quizDepthMoves)}
         onValueChange={(value) =>
           onSave({ quizDepthMoves: value === DEPTH_FULL ? null : Number(value) })
@@ -117,22 +117,22 @@ export function CourseReviewSettings({
             onCheckedChange={(checked) => onSave({ autoNextRepetition: checked })}
             aria-label={STR.courseReview.autoNextTitle}
           />
-          <span className="text-[13px] text-ink-2">
+          <span className="text-[15px] text-ink-2">
             {autoNextRepetition ? STR.courseReview.settingsOn : STR.courseReview.settingsOff}
           </span>
         </label>
       </div>
 
       {error ? (
-        <p role="alert" className="text-[13px] text-miss-text">
+        <p role="alert" className="text-[15px] text-miss-text">
           {STR.courseReview.settingsError}
         </p>
       ) : saving ? (
-        <p role="status" className="text-[13px] text-ink-2">
+        <p role="status" className="text-[15px] text-ink-2">
           {STR.courseReview.settingsSaving}
         </p>
       ) : saved ? (
-        <p role="status" className="text-[13px] text-good-text">
+        <p role="status" className="text-[15px] text-good-text">
           {STR.courseReview.settingsSaved}
         </p>
       ) : null}

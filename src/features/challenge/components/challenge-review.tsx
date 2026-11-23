@@ -15,7 +15,7 @@ export function ChallengeReviewHeader() {
   return (
     <div className="flex flex-col gap-1">
       
-      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
         {STR.challenge.reviewTitle}
       </h2>
       <p className="text-sm text-ink-2">{STR.challenge.reviewHint}</p>

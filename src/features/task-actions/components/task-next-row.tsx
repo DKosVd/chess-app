@@ -46,7 +46,7 @@ export function TaskNextRow({
         {rewardText ? (
           <span
             aria-hidden="true"
-            className="ml-auto rounded-full bg-black/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums"
+            className="ml-auto rounded-full bg-black/15 px-1.5 py-0.5 text-[13px] font-semibold tabular-nums"
           >
             {rewardText}
           </span>

@@ -37,12 +37,12 @@ function BossHeader({ boss }: { boss: BossProfile }) {
     <div className="flex items-start gap-3">
       <BossPortrait boss={boss} />
       <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+        <h1 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
           {boss.name}
         </h1>
-        <p className="figure text-[13px] text-ink-2">{eloLabel(boss)}</p>
+        <p className="figure text-[15px] text-ink-2">{eloLabel(boss)}</p>
         
-        {boss.description ? <p className="text-[13px] text-ink-2">{boss.description}</p> : null}
+        {boss.description ? <p className="text-[15px] text-ink-2">{boss.description}</p> : null}
       </div>
     </div>
   );
@@ -61,9 +61,9 @@ function FightIntro({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <p className="text-[15px] font-semibold text-ink">{STR.playground.startTitle}</p>
+        <p className="text-[17px] font-semibold text-ink">{STR.playground.startTitle}</p>
         
-        <p className="text-[13px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           {needsSideChoice
             ? STR.playground.bossPlaysAny
             : boss.side === 'WHITE'
@@ -117,7 +117,7 @@ function BossStatus({ fight }: { fight: PlaygroundFight }) {
   if (fight.phase !== 'fight' || fight.turn === fight.side) return null;
 
   return (
-    <p role="status" className="text-[13px] text-ink-2">
+    <p role="status" className="text-[15px] text-ink-2">
       {STR.playground.thinking}
       
       {fight.search.depth > 0 ? (
@@ -218,7 +218,7 @@ function Verdict({
         {headline}
         {reason ? <span className="font-normal"> {reason}</span> : null}
       </p>
-      <p className="text-[13px] text-ink-2">{line}</p>
+      <p className="text-[15px] text-ink-2">{line}</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="secondary" size="sm" onClick={onRestart}>
           <ArrowCounterClockwise aria-hidden="true" />
@@ -283,11 +283,11 @@ function FightActions({ fight }: { fight: PlaygroundFight }) {
         )}
       </div>
       {fight.surrenderAsking ? (
-        <p role="status" className="text-[13px] font-medium text-ink-2">
+        <p role="status" className="text-[15px] font-medium text-ink-2">
           {STR.playground.surrenderAsk}
         </p>
       ) : (
-        <p className="text-[13px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           {!fight.boss.undoAllowed
             ? STR.playground.megaNoUndo
             : fight.undone
@@ -390,7 +390,7 @@ function FightBoard({
             }}
           />
           {history.viewing ? (
-            <p role="status" className="text-[13px] text-hint-text">
+            <p role="status" className="text-[15px] text-hint-text">
               {STR.playground.viewingHint}
             </p>
           ) : null}

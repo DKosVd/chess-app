@@ -36,7 +36,7 @@ export function StudyView({ study }: { study: StudyDetail }) {
     <div className="flex min-w-0 flex-col gap-3">
       <Link
         href={ROUTES.studies}
-        className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 hover:text-ink"
+        className="inline-flex items-center gap-1.5 text-[15px] text-ink-2 hover:text-ink"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         {STR.studies.view.back}
@@ -47,16 +47,16 @@ export function StudyView({ study }: { study: StudyDetail }) {
           {study.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+          <h1 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
             {study.title}
           </h1>
-          <p className="mt-1 text-[13px] text-ink-3">
+          <p className="mt-1 text-[15px] text-ink-3">
             {STR.studies.view.ownerPrefix}: {study.owner.name} · {formatStudyDate(study.updatedAt)}
           </p>
         </div>
       </div>
 
-      {study.description ? <p className="text-[13px] text-ink-2">{study.description}</p> : null}
+      {study.description ? <p className="text-[15px] text-ink-2">{study.description}</p> : null}
 
       {owner ? (
         <Badge
@@ -71,7 +71,7 @@ export function StudyView({ study }: { study: StudyDetail }) {
       ) : (
         <div className="flex flex-col gap-2">
           <Badge variant="accent">{STR.studies.view.viewerBadge}</Badge>
-          <p className="text-[13px] text-ink-2">{STR.studies.view.readOnly}</p>
+          <p className="text-[15px] text-ink-2">{STR.studies.view.readOnly}</p>
         </div>
       )}
 

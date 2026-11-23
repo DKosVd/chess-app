@@ -33,7 +33,7 @@ export function MoveHint({
           {label ? <LabelBadge label={label} /> : null}
         </span>
       </div>
-      <p className="text-[13px] text-ink-2">{hint}</p>
+      <p className="text-[15px] text-ink-2">{hint}</p>
     </section>
   );
 }

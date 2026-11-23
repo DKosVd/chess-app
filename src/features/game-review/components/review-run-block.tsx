@@ -35,7 +35,7 @@ export function ReviewRunBlock({
   if (!run.supported) {
     return (
       <section className={BLOCK}>
-        <p className="text-[13px] text-ink-2">{STR.gameReview.runUnsupported}</p>
+        <p className="text-[15px] text-ink-2">{STR.gameReview.runUnsupported}</p>
       </section>
     );
   }
@@ -44,7 +44,7 @@ export function ReviewRunBlock({
     return (
       <section className={BLOCK}>
         
-        <p role="status" className="figure text-[15px] font-semibold tabular-nums text-live-text">
+        <p role="status" className="figure text-[17px] font-semibold tabular-nums text-live-text">
           {fill(STR.gameReview.runProgress, {
             done: String(positionsToMoves(run.done)),
             total: String(positionsToMoves(run.total)),
@@ -66,12 +66,12 @@ export function ReviewRunBlock({
   return (
     <section className={BLOCK}>
       {failed ? (
-        <p role="alert" className="text-[13px] text-miss-text">
+        <p role="alert" className="text-[15px] text-miss-text">
           {STR.gameReview.runFailed}
         </p>
       ) : null}
       {run.stopped ? (
-        <p role="status" className="text-[13px] text-hint-text">
+        <p role="status" className="text-[15px] text-hint-text">
           {fill(STR.gameReview.runStopped, {
             done: String(positionsToMoves(run.done)),
             total: String(positionsToMoves(run.total)),
@@ -80,7 +80,7 @@ export function ReviewRunBlock({
       ) : null}
       
       {!failed && !run.stopped && run.dropped > 0 ? (
-        <p role="status" className="text-[13px] text-hint-text">
+        <p role="status" className="text-[15px] text-hint-text">
           {fill(STR.gameReview.runDropped, {
             count: String(run.dropped),
             seconds: String(Math.round(run.budgetMs / 1000)),

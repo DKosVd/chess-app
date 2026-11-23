@@ -66,7 +66,7 @@ function StudiesBody() {
         <AreaLoader />
       ) : empty ? (
         <Card className="flex max-w-xl flex-col gap-2 p-5">
-          <h2 className="text-[15px] font-semibold text-ink">
+          <h2 className="text-[17px] font-semibold text-ink">
             {list.tab === 'owned' ? STR.studies.emptyOwnedTitle : STR.studies.emptySharedTitle}
           </h2>
           <p className="text-sm text-ink-2">

@@ -88,7 +88,7 @@ export function Segmented<T extends string>({
               
               
               'min-h-8',
-              size === 'sm' ? 'px-3 py-1 text-[13px]' : 'px-4 py-1.5 text-sm',
+              size === 'sm' ? 'px-3 py-1 text-[15px]' : 'px-4 py-1.5 text-sm',
               active ? 'bg-surface text-ink shadow-[var(--shadow-1)]' : 'text-ink-2 hover:text-ink',
             )}
           >

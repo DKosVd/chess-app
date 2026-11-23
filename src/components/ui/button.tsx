@@ -62,8 +62,8 @@ const buttonVariants = cva(
         
         
         default: 'h-control-md px-4 py-2',
-        sm: 'h-control-sm rounded-md px-3 text-[13px]',
-        lg: 'h-control-lg rounded-md px-5 text-[15px]',
+        sm: 'h-control-sm rounded-md px-3 text-[15px]',
+        lg: 'h-control-lg rounded-md px-5 text-[17px]',
         icon: 'size-control-md',
       },
     },

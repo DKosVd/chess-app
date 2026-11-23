@@ -15,7 +15,7 @@ import { usePuzzleStats } from '@/features/puzzles/hooks/use-puzzle-stats';
 function PuzzlesHeader() {
   return (
     <header className="flex flex-col gap-2">
-      <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+      <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">
         {STR.puzzles.title}
       </h1>
     </header>
@@ -26,14 +26,14 @@ function PuzzlesHeader() {
 function PuzzleMetrics({ rating, games }: { rating: number | null; games: number }) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-      <span className="figure text-[22px] leading-none font-semibold text-ink">
+      <span className="figure text-[24px] leading-none font-semibold text-ink">
         {rating != null ? formatRating(rating) : STR.puzzles.ratingUnknown}
       </span>
-      <span className="text-[13px] text-ink-3">{STR.puzzles.ratingLabel}</span>
-      <span aria-hidden="true" className="text-[13px] text-ink-3">
+      <span className="text-[15px] text-ink-3">{STR.puzzles.ratingLabel}</span>
+      <span aria-hidden="true" className="text-[15px] text-ink-3">
         ·
       </span>
-      <span className="text-[13px] text-ink-3">
+      <span className="text-[15px] text-ink-3">
         {STR.puzzles.gamesLabel}: <span className="tabular-nums text-ink-2">{games}</span>
       </span>
     </p>
@@ -83,7 +83,7 @@ function PuzzleEntryPicker({ tags }: { tags: readonly PuzzleTagRating[] | undefi
       </nav>
       
       {mix.failed ? (
-        <p role="alert" className="text-[13px] text-miss-text">
+        <p role="alert" className="text-[15px] text-miss-text">
           {STR.puzzles.mixSwitchFailed}
         </p>
       ) : null}

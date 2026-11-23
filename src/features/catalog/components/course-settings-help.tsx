@@ -27,19 +27,19 @@ export function CourseSettingsHelp() {
         className="flex w-64 flex-col gap-2"
         {...help.contentProps}
       >
-        <p className="text-[13px] font-medium text-ink">{STR.courseReview.settingsHelpTitle}</p>
+        <p className="text-[15px] font-medium text-ink">{STR.courseReview.settingsHelpTitle}</p>
         <dl className="flex flex-col gap-2">
           <div>
-            <dt className="text-[13px] text-ink-2">{STR.courseReview.settingsTitle}</dt>
-            <dd className="text-[12px] text-ink-3">{STR.courseReview.settingsHint}</dd>
+            <dt className="text-[15px] text-ink-2">{STR.courseReview.settingsTitle}</dt>
+            <dd className="text-[14px] text-ink-3">{STR.courseReview.settingsHint}</dd>
           </div>
           <div>
-            <dt className="text-[13px] text-ink-2">{STR.courseReview.timingTitle}</dt>
-            <dd className="text-[12px] text-ink-3">{STR.courseReview.timingHint}</dd>
+            <dt className="text-[15px] text-ink-2">{STR.courseReview.timingTitle}</dt>
+            <dd className="text-[14px] text-ink-3">{STR.courseReview.timingHint}</dd>
           </div>
           <div>
-            <dt className="text-[13px] text-ink-2">{STR.courseReview.depthTitle}</dt>
-            <dd className="text-[12px] text-ink-3">{STR.courseReview.depthHint}</dd>
+            <dt className="text-[15px] text-ink-2">{STR.courseReview.depthTitle}</dt>
+            <dd className="text-[14px] text-ink-3">{STR.courseReview.depthHint}</dd>
           </div>
         </dl>
       </PopoverContent>

@@ -37,7 +37,7 @@ export function ReferralCard() {
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <code className="min-w-0 flex-1 break-all rounded-md border border-border bg-surface-2 px-2.5 py-2 text-[13px] text-ink">
+              <code className="min-w-0 flex-1 break-all rounded-md border border-border bg-surface-2 px-2.5 py-2 text-[15px] text-ink">
                 {referral.data.url}
               </code>
               <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>
@@ -50,7 +50,7 @@ export function ReferralCard() {
                 {STR.referrals.copyError}
               </p>
             ) : null}
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-ink-2">
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-ink-2">
               <span>
                 {STR.referrals.registered}:{' '}
                 <span className="figure text-ink">{referral.data.registeredCount}</span>

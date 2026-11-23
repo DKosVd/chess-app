@@ -69,9 +69,9 @@ function BookMoveRow({
           'w-full bg-surface-2 py-1.5 text-left transition-colors hover:bg-surface-3',
         )}
       >
-        <span className="machine truncate text-[15px] font-medium text-ink">{move.san}</span>
-        <span className="text-right text-[13px] text-ink-2 tabular-nums">{move.lines}</span>
-        <span className="text-right text-[13px] text-ink-2 tabular-nums">{move.percent}%</span>
+        <span className="machine truncate text-[17px] font-medium text-ink">{move.san}</span>
+        <span className="text-right text-[15px] text-ink-2 tabular-nums">{move.lines}</span>
+        <span className="text-right text-[15px] text-ink-2 tabular-nums">{move.percent}%</span>
       </button>
     </li>
   );
@@ -86,7 +86,7 @@ function BookHead() {
         BOOK_GRID,
         
         
-        'sticky top-0 z-10 border-b border-border bg-surface pb-1.5 font-mono text-[11px] font-medium tracking-[0.06em] text-ink-3 uppercase',
+        'sticky top-0 z-10 border-b border-border bg-surface pb-1.5 font-mono text-[13px] font-medium tracking-[0.06em] text-ink-3 uppercase',
       )}
     >
       <span>{STR.catalog.explorer.bookColumns.move}</span>
@@ -132,7 +132,7 @@ function BookView({
           </div>
         ) : isError ? (
           <div className="flex flex-col items-start gap-2">
-            <p role="alert" className="text-[13px] text-miss-text">
+            <p role="alert" className="text-[15px] text-miss-text">
               {STR.catalog.explorer.bookError}
             </p>
             <Button type="button" size="sm" variant="outline" onClick={onRetry}>
@@ -140,7 +140,7 @@ function BookView({
             </Button>
           </div>
         ) : moves.length === 0 ? (
-          <p className="text-[13px] text-ink-2">{STR.catalog.explorer.bookEmpty}</p>
+          <p className="text-[15px] text-ink-2">{STR.catalog.explorer.bookEmpty}</p>
         ) : (
           <ul
             className="flex flex-col divide-y divide-border"
@@ -238,7 +238,7 @@ export function CourseExplorerPanel({
         }
       />
       {history.viewing ? (
-        <p role="status" className="text-[13px] text-hint-text">
+        <p role="status" className="text-[15px] text-hint-text">
           {STR.catalog.explorer.viewingHint}
         </p>
       ) : null}

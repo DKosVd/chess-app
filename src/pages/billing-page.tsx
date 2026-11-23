@@ -42,7 +42,7 @@ function PlanCellMark({
   if (cell === 'limits') {
     
     return (
-      <span className="shrink-0 text-[13px] whitespace-nowrap text-ink-2">
+      <span className="shrink-0 text-[15px] whitespace-nowrap text-ink-2">
         {STR.billing.cellLimits}
       </span>
     );
@@ -85,7 +85,7 @@ const PlanComparisonTable = memo(function PlanComparisonTable({ tier }: { tier: 
           tabIndex={0}
           className="hidden overflow-x-auto sm:block"
         >
-          <table className="w-full border-separate border-spacing-0 text-[15px]">
+          <table className="w-full border-separate border-spacing-0 text-[17px]">
             <caption className="sr-only">{STR.billing.comparisonCaption}</caption>
             
             <colgroup>
@@ -131,7 +131,7 @@ const PlanComparisonTable = memo(function PlanComparisonTable({ tier }: { tier: 
                 <tr key={row.feature}>
                   <th
                     scope="row"
-                    className="border-t border-border py-3 pr-4 text-left text-[15px] font-normal text-ink"
+                    className="border-t border-border py-3 pr-4 text-left text-[17px] font-normal text-ink"
                   >
                     {row.label}
                   </th>
@@ -158,8 +158,8 @@ const PlanComparisonTable = memo(function PlanComparisonTable({ tier }: { tier: 
         <PlanComparisonList tier={tier} />
 
         
-        {PLAN_LIMITS_NOTE ? <p className="text-[13px] text-ink-2">{PLAN_LIMITS_NOTE}</p> : null}
-        <p className="text-[13px] text-ink-2">{STR.billing.proNote}</p>
+        {PLAN_LIMITS_NOTE ? <p className="text-[15px] text-ink-2">{PLAN_LIMITS_NOTE}</p> : null}
+        <p className="text-[15px] text-ink-2">{STR.billing.proNote}</p>
       </CardContent>
     </Card>
   );
@@ -177,7 +177,7 @@ function PlanComparisonList({ tier }: { tier: Tier }) {
             aria-current={mine ? 'true' : undefined}
             className={cn('rounded-lg p-3', mine ? MINE_ROW : 'bg-surface-2')}
           >
-            <p className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold text-ink">
+            <p className="flex flex-wrap items-center gap-x-2 text-[17px] font-semibold text-ink">
               {plan === 'PRO' ? (
                 <Badge variant="premium" size="sm">
                   {STR.billing.planNames.PRO}
@@ -191,7 +191,7 @@ function PlanComparisonList({ tier }: { tier: Tier }) {
               {PLAN_COMPARISON.map((row) => (
                 <li
                   key={row.feature}
-                  className="flex items-center justify-between gap-3 border-t border-border py-2 text-[15px] text-ink first:border-t-0 first:pt-0"
+                  className="flex items-center justify-between gap-3 border-t border-border py-2 text-[17px] text-ink first:border-t-0 first:pt-0"
                 >
                   <span className="min-w-0">{row.label}</span>
                   <PlanCellMark cell={row.cells[plan]} align="end" />
@@ -209,10 +209,10 @@ function PlanComparisonList({ tier }: { tier: Tier }) {
 function PlanConditions() {
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink">
         {STR.billing.conditions.title}
       </h2>
-      <ul className="flex max-w-[68ch] flex-col gap-1.5 text-[13px] text-ink-2">
+      <ul className="flex max-w-[68ch] flex-col gap-1.5 text-[15px] text-ink-2">
         {PLAN_CONDITIONS.map((condition) => (
           <li key={condition} className="flex items-start gap-2">
             <span
@@ -249,7 +249,7 @@ function CurrentPlan({
       <CardHeader className="flex-row items-center justify-between gap-2">
         <CardTitle as="h2">{STR.billing.currentPlan}</CardTitle>
         {isTrial && (
-          <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[11px] font-semibold text-accent-text">
+          <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[13px] font-semibold text-accent-text">
             {STR.billing.trialBadge}
           </span>
         )}
@@ -261,7 +261,7 @@ function CurrentPlan({
           <span className="font-medium text-ink">{statusTitle}</span> — {statusText}
         </p>
         {isTrial && (
-          <p className="figure mt-0.5 text-[13px] text-ink-2">
+          <p className="figure mt-0.5 text-[15px] text-ink-2">
             {trialDaysLeft} {pluralForm(trialDaysLeft, STR.billing.trialDaysLeft)}
           </p>
         )}
@@ -315,7 +315,7 @@ function BillingBody() {
                     : STR.billing.startTrial}
               </Button>
               
-              <p className="text-[13px] text-ink-2">
+              <p className="text-[15px] text-ink-2">
                 {showConfirm ? STR.billing.confirmLead : STR.billing.startTrialHint}
               </p>
             </div>

@@ -148,7 +148,7 @@ export function ShareDialog({
             </Button>
           </DialogClose>
         </div>
-        <p className="text-[11px] leading-relaxed text-ink-3">{STR.studies.share.revokeHint}</p>
+        <p className="text-[13px] leading-relaxed text-ink-3">{STR.studies.share.revokeHint}</p>
       </DialogContent>
     </Dialog>
   );

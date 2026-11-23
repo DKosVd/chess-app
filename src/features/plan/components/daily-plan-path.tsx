@@ -55,14 +55,14 @@ function CategorySign({ section }: { section: PlanPathSection }) {
       style={{ top: section.signY }}
     >
       <div className="flex min-w-0 max-w-[70%] shrink-0 items-center justify-start gap-1.5 rounded-full bg-surface px-2 py-0.5 text-left sm:gap-2 sm:px-2.5">
-        <h3 className="min-w-0 text-[13px] leading-tight font-semibold text-balance text-ink">
+        <h3 className="min-w-0 text-[15px] leading-tight font-semibold text-balance text-ink">
           {section.block.topic}
         </h3>
         <span
           aria-hidden="true"
           data-category-tone={section.block.themeCode}
           className={cn(
-            'figure shrink-0 rounded-full border px-1.5 py-0.5 text-[11px] font-semibold sm:px-2',
+            'figure shrink-0 rounded-full border px-1.5 py-0.5 text-[13px] font-semibold sm:px-2',
             tone,
           )}
         >
@@ -116,7 +116,7 @@ function PlanPathNode({
 
   const content = (
     <>
-      <span className="figure relative z-10 text-[22px] leading-none font-semibold">
+      <span className="figure relative z-10 text-[24px] leading-none font-semibold">
         {node.number}
       </span>
       <span
@@ -165,7 +165,7 @@ function PlanPathNode({
           <span
             aria-hidden="true"
             data-plan-start-label
-            className="pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-0.5 text-[11px] leading-3 font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)] motion-safe:animate-[plan-start-bounce_1.6s_ease-in-out_infinite]"
+            className="pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-0.5 text-[13px] leading-3 font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)] motion-safe:animate-[plan-start-bounce_1.6s_ease-in-out_infinite]"
           >
             {currentStatus}
             <span

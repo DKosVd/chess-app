@@ -119,7 +119,7 @@ function sanWithGlyph(token: MoveRowStep, notation: MoveNotation): string {
 function EvaluationMark({ evaluation }: { evaluation: PgnEvaluation }) {
   const label = evaluationLabel(evaluation);
   return (
-    <span className="shrink-0 text-[11px] text-ink-3" title={label}>
+    <span className="shrink-0 text-[13px] text-ink-3" title={label}>
       <span aria-hidden="true">{evaluation}</span>
       <span className="sr-only">{label}</span>
     </span>
@@ -131,7 +131,7 @@ function EvalNumber({ evalCp }: { evalCp: number }) {
   const text = formatEvaluation(evalCp);
   const label = `${STR.evaluation.record}: ${text}`;
   return (
-    <span className="shrink-0 text-[11px] text-ink-3" title={label}>
+    <span className="shrink-0 text-[13px] text-ink-3" title={label}>
       <span aria-hidden="true">{text}</span>
       <span className="sr-only">{label}</span>
     </span>
@@ -144,7 +144,7 @@ function QualityBadge({ quality }: { quality: MoveQualityBand }) {
     <span
       title={moveQualityLabel(quality.id)}
       className={cn(
-        'shrink-0 rounded border px-1 text-[11px] leading-4',
+        'shrink-0 rounded border px-1 text-[13px] leading-4',
         MOVE_QUALITY_TONE_CLASS[quality.tone],
       )}
     >
@@ -187,7 +187,7 @@ function StepContent({
   const mark = annotation ? (
     <span
       title={annotation.title}
-      className={cn('shrink-0 text-[11px] leading-4 font-semibold', annotation.className)}
+      className={cn('shrink-0 text-[13px] leading-4 font-semibold', annotation.className)}
     >
       <span aria-hidden="true">{annotation.text}</span>
       <span className="sr-only">{annotation.title}</span>
@@ -229,9 +229,9 @@ function StepButton({
     view === 'inline'
       ? 
         
-        'inline-flex items-center gap-1 rounded px-1 text-left font-mono text-[13px] transition-colors'
+        'inline-flex items-center gap-1 rounded px-1 text-left font-mono text-[15px] transition-colors'
       : 
-        'flex h-9 min-w-0 items-center gap-1 rounded px-1.5 text-left font-mono text-[13px] transition-colors',
+        'flex h-9 min-w-0 items-center gap-1 rounded px-1.5 text-left font-mono text-[15px] transition-colors',
     
     token.depth > 0 ? 'text-ink-3' : 'text-ink',
     
@@ -312,7 +312,7 @@ export function isSameMoveRow(prev: RowProps, next: RowProps): boolean {
 const Step = memo(StepButton, isSameMoveRow);
 
 
-const NUMBER_CELL = 'flex w-14 items-center justify-end gap-0.5 font-mono text-[13px] text-ink-3';
+const NUMBER_CELL = 'flex w-14 items-center justify-end gap-0.5 font-mono text-[15px] text-ink-3';
 
 
 const INLINE_NUMBER = 'text-ink-3';
@@ -349,7 +349,7 @@ function MoveNote({ note, depth, view }: { note: MoveRowNote; depth: number; vie
         
         
         
-        'my-1 flex flex-col gap-0.5 rounded-sm bg-surface px-2.5 py-1.5 text-[13px] leading-relaxed break-words',
+        'my-1 flex flex-col gap-0.5 rounded-sm bg-surface px-2.5 py-1.5 text-[15px] leading-relaxed break-words',
         
         
         depth > 0 ? 'text-ink-2' : 'text-ink',
@@ -357,7 +357,7 @@ function MoveNote({ note, depth, view }: { note: MoveRowNote; depth: number; vie
     >
       {note.move ? (
         
-        <span className="font-mono text-[12px] text-ink-3">{note.move}</span>
+        <span className="font-mono text-[14px] text-ink-3">{note.move}</span>
       ) : null}
       <span>{note.text}</span>
     </li>
@@ -570,7 +570,7 @@ export const MoveList = memo(function MoveList({
         'relative min-h-0 flex-1 overflow-y-auto p-1.5',
         
         
-        inline ? 'font-mono text-[13px] leading-relaxed' : 'flex flex-col gap-0.5',
+        inline ? 'font-mono text-[15px] leading-relaxed' : 'flex flex-col gap-0.5',
       )}
     >
       {rows.map((row: MoveRow) => {
@@ -614,7 +614,7 @@ export const MoveList = memo(function MoveList({
                   {inline && index > 0 ? space : null}
                   {cell(step)}
                   {row.close && index === steps.length - 1 ? (
-                    <span aria-hidden className="font-mono text-[13px] text-ink-3">
+                    <span aria-hidden className="font-mono text-[15px] text-ink-3">
                       )
                     </span>
                   ) : null}
@@ -704,7 +704,7 @@ export const MoveList = memo(function MoveList({
                             evaluation.onGlyphChange(evaluation.glyph === glyph ? null : glyph)
                           }
                           className={cn(
-                            'inline-flex h-8 min-w-8 items-center justify-center rounded-[5px] border px-1 font-mono text-[13px] transition-colors',
+                            'inline-flex h-8 min-w-8 items-center justify-center rounded-[5px] border px-1 font-mono text-[15px] transition-colors',
                             evaluation.glyph === glyph
                               ? 'border-accent text-ink'
                               : 'border-border text-ink-2 hover:bg-surface-2',

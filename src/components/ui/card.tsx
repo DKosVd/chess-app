@@ -30,14 +30,14 @@ function CardTitle({
   const Comp = Tag as React.ElementType;
   return (
     <Comp
-      className={cn('text-[15px] leading-tight font-semibold tracking-[-0.01em]', className)}
+      className={cn('text-[17px] leading-tight font-semibold tracking-[-0.01em]', className)}
       {...props}
     />
   );
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div className={cn('max-w-[68ch] text-[13px] text-ink-2', className)} {...props} />;
+  return <div className={cn('max-w-[68ch] text-[15px] text-ink-2', className)} {...props} />;
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<'div'>) {

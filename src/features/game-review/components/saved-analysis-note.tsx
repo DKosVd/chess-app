@@ -8,7 +8,7 @@ export function SavedAnalysisNote({ saved }: { saved: SavedAnalysis }) {
   if (saved.status === 'failed') {
     return (
       <div className="flex flex-col items-start gap-1.5">
-        <p role="alert" className="text-[13px] text-miss-text">
+        <p role="alert" className="text-[15px] text-miss-text">
           {STR.gameReview.savedFailed}
         </p>
         <Button variant="outline" size="sm" type="button" onClick={saved.retry}>

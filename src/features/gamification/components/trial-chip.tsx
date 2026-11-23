@@ -11,7 +11,7 @@ export function TrialChip({ trial, className }: { trial: Trial; className?: stri
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full border border-accent-edge bg-accent-soft px-2.5 py-1 text-[12px] font-semibold text-accent-text">
+        <span className="rounded-full border border-accent-edge bg-accent-soft px-2.5 py-1 text-[14px] font-semibold text-accent-text">
           {fill(STR.gamification.trial.chip, {
             used: trial.daysUsed,
             total: trial.daysTotal,
@@ -36,7 +36,7 @@ export function TrialChip({ trial, className }: { trial: Trial; className?: stri
           ))}
         </span>
       </div>
-      {lastDay ? <p className="text-[12px] text-ink-2">{STR.gamification.trial.lastDay}</p> : null}
+      {lastDay ? <p className="text-[14px] text-ink-2">{STR.gamification.trial.lastDay}</p> : null}
     </div>
   );
 }

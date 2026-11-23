@@ -29,7 +29,7 @@ function JoinBody({ token }: { token: string }) {
     const copy = joinCopy(kind);
     return (
       <Card className="flex max-w-md flex-col items-start gap-3 p-5">
-        <h1 className="text-[17px] font-semibold text-ink">{copy.title}</h1>
+        <h1 className="text-[19px] font-semibold text-ink">{copy.title}</h1>
         <p className="text-sm text-ink-2">{copy.text}</p>
         <div className="flex flex-wrap gap-2">
           {kind === 'invalid' || kind === 'expired' || kind === 'revoked' ? null : (

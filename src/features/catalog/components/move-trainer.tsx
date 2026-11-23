@@ -44,7 +44,7 @@ function MoveTrainerHeader({ variation }: { variation: CourseVariation }) {
 
   return (
     <div className="min-w-0">
-      <h2 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+      <h2 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
         {title}
       </h2>
     </div>
@@ -314,13 +314,13 @@ function MoveTrainerBody({
             <div className="flex flex-col gap-0.5 rounded-md border border-border bg-surface-2 px-3 py-2">
               <p className="text-sm font-medium text-ink">{STR.trainer.seriesTitle}</p>
               {series.solved ? (
-                <span className="flex items-center gap-1.5 text-[13px]">
+                <span className="flex items-center gap-1.5 text-[15px]">
                   <Check aria-hidden="true" className="size-4 shrink-0 text-good-text" />
                   <span className="text-good-text">{STR.trainer.seriesDone}</span>
                 </span>
               ) : (
                 <>
-                  <p className="figure text-[13px] text-ink-2">
+                  <p className="figure text-[15px] text-ink-2">
                     
                     {Math.min(series.done, series.target)} / {series.target}
                   </p>

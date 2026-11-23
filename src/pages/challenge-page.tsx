@@ -91,7 +91,7 @@ function LeaderboardShell({ plain, children }: { plain?: boolean; children: Reac
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[15px] leading-tight font-semibold text-ink">
+      <p className="text-[17px] leading-tight font-semibold text-ink">
         {STR.challenge.leaderboardTitle}
       </p>
       {children}
@@ -148,7 +148,7 @@ function LeaderboardPanel({
   return (
     <LeaderboardShell plain={plain}>
       
-      <p className="text-[13px] text-ink-2">{STR.challenge.leaderboardHint}</p>
+      <p className="text-[15px] text-ink-2">{STR.challenge.leaderboardHint}</p>
       <ol aria-label={STR.challenge.leaderboardTitle} className="flex flex-col gap-1.5">
         {entries.map((entry) => {
           const isMe = entry.userId === myUserId;
@@ -164,18 +164,18 @@ function LeaderboardPanel({
             >
               
               <span className="flex min-w-0 items-baseline gap-2 text-sm">
-                <span className="figure shrink-0 text-[13px] text-ink-3">{entry.rank}</span>
+                <span className="figure shrink-0 text-[15px] text-ink-3">{entry.rank}</span>
                 <span className="truncate" title={entry.displayName}>
                   {entry.displayName}
                 </span>
                 {isMe && (
-                  <span className="ml-auto shrink-0 text-[13px] text-accent-text">
+                  <span className="ml-auto shrink-0 text-[15px] text-accent-text">
                     {STR.challenge.myRow}
                   </span>
                 )}
               </span>
               
-              <span className="figure text-[13px] text-ink-2">
+              <span className="figure text-[15px] text-ink-2">
                 {STR.challenge.runSolved} <span className="text-good-text">{entry.correct}</span>{' '}
                 {STR.challenge.outOf} {entry.correct + entry.errors}
                 <span aria-hidden="true"> · </span>
@@ -275,11 +275,11 @@ function ChallengeIntroDialog({
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5 pr-12">
             
-            <DialogTitle className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+            <DialogTitle className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
               {STR.challenge.title}
             </DialogTitle>
             {date ? (
-              <p className="text-[13px] text-ink-3">{longDate(date, STR.date.months)}</p>
+              <p className="text-[15px] text-ink-3">{longDate(date, STR.date.months)}</p>
             ) : null}
           </div>
 
@@ -301,7 +301,7 @@ function ChallengeIntroDialog({
 
           <div className="flex flex-col items-start gap-1.5">
             
-            <p className="text-[13px] text-ink-2">{STR.challenge.startPrice}</p>
+            <p className="text-[15px] text-ink-2">{STR.challenge.startPrice}</p>
             <Button type="button" size="lg" onClick={onStart}>
               {STR.challenge.start}
               <ArrowRight aria-hidden="true" />
@@ -329,7 +329,7 @@ function PuzzleMeta({
   return (
     <div className="flex flex-col gap-1.5">
       <ChallengeHeader compact date={date} />
-      <p className="text-[13px] text-ink-3">
+      <p className="text-[15px] text-ink-3">
         {STR.challenge.puzzle} {index + 1} {STR.challenge.puzzleOf} {total}
       </p>
     </div>
@@ -647,7 +647,7 @@ function RunningTimer({
       className="flex items-baseline gap-1.5"
     >
       
-      <span className={cn('text-[13px]', low ? 'text-miss-text' : 'text-ink-3')}>
+      <span className={cn('text-[15px]', low ? 'text-miss-text' : 'text-ink-3')}>
         {low ? STR.challenge.timeLow : STR.challenge.timeLeft}
       </span>
       <span className={cn('figure font-mono text-base', low ? 'text-miss-text' : 'text-ink')}>

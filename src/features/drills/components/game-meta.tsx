@@ -65,7 +65,7 @@ export function GameMeta({ game }: { game: DrillGame }) {
     <div className="flex flex-col gap-2.5">
       {event ? (
         <p
-          className="text-[12px] leading-snug text-ink-3"
+          className="text-[14px] leading-snug text-ink-3"
           aria-label={`${STR.drills.gameEvent}: ${eventFull ?? event}`}
         >
           {STR.drills.gameFrom} «{event}»
@@ -85,7 +85,7 @@ export function GameMeta({ game }: { game: DrillGame }) {
 
       {opening ? (
         <p
-          className="flex items-start gap-1.5 text-[13px] leading-snug text-ink-2"
+          className="flex items-start gap-1.5 text-[15px] leading-snug text-ink-2"
           aria-label={`${STR.drills.gameOpening}: ${opening}`}
         >
           <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-3" />

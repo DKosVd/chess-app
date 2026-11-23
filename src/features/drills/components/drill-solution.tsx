@@ -34,7 +34,7 @@ function CandidateList({
         aria-label={STR.drills.bestMoves}
         className="w-full table-fixed border-collapse text-sm"
       >
-        <thead className="bg-surface-2 text-[11px] tracking-wide text-ink-3 uppercase">
+        <thead className="bg-surface-2 text-[13px] tracking-wide text-ink-3 uppercase">
           <tr>
             <th scope="col" className="px-2.5 py-1.5 text-left font-semibold">
               {STR.drills.bestMoves}

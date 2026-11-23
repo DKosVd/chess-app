@@ -30,11 +30,11 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+            <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
               {STR.drills.kinds[kind]}
             </span>
           </span>
-          <span className="text-[13px] text-ink-3">{STR.drills.kindHints[kind]}</span>
+          <span className="text-[15px] text-ink-3">{STR.drills.kindHints[kind]}</span>
         </span>
         <span className="flex items-center justify-between gap-2">
           
@@ -44,7 +44,7 @@ function DrillKindCard({ kind, stats }: { kind: DrillKind; stats: DrillKindStats
               <span className="font-normal">{STR.drills.percentCorrectLabel}</span>
             </Badge>
           ) : (
-            <span className="text-[12px] text-ink-3">{STR.drills.noAttempts}</span>
+            <span className="text-[14px] text-ink-3">{STR.drills.noAttempts}</span>
           )}
           <CaretRight
             aria-hidden="true"

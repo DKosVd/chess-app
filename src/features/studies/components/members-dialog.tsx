@@ -111,7 +111,7 @@ export function MembersDialog({
 
         {removedItems.length > 0 ? (
           <div className="flex w-full flex-col gap-2 border-t border-border pt-3">
-            <p className="text-[13px] font-semibold text-ink">{STR.studies.members.removedTitle}</p>
+            <p className="text-[15px] font-semibold text-ink">{STR.studies.members.removedTitle}</p>
             <ul className="flex w-full flex-col divide-y divide-border">
               {removedItems.map((member) => (
                 <li key={member.id} className="flex flex-wrap items-center gap-2 py-2">

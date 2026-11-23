@@ -42,13 +42,13 @@ function DrillRunnerHeader({
     <div className="flex flex-col gap-4">
       <div className="max-w-xl">
         
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] text-ink">
           {STR.drills.kinds[kind]}
         </h1>
         <p className="mt-1.5 max-w-[68ch] text-sm text-ink-2">{STR.drills.kindHints[kind]}</p>
         
         {filterText ? (
-          <p className="mt-1.5 text-[13px] text-ink-2">
+          <p className="mt-1.5 text-[15px] text-ink-2">
             {STR.drills.filterLabel}: <span className="font-medium text-ink">{filterText}</span>
           </p>
         ) : null}
@@ -56,7 +56,7 @@ function DrillRunnerHeader({
       {withBack ? (
         <Link
           href={hub.href}
-          className="self-start text-[13px] text-ink-2 transition-colors hover:text-ink"
+          className="self-start text-[15px] text-ink-2 transition-colors hover:text-ink"
         >
           {hub.label}
         </Link>

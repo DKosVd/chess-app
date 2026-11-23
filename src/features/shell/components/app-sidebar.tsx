@@ -56,7 +56,7 @@ function AppSidebarBrand() {
 function SidebarSectionLabel({ section }: { section: NavSection }) {
   return (
     <li role="presentation" className="group-data-[state=collapsed]/sidebar:hidden">
-      <span className="mt-3 mb-0.5 block px-2 text-[11px] font-semibold tracking-wide text-ink-3 uppercase">
+      <span className="mt-3 mb-0.5 block px-2 text-[13px] font-semibold tracking-wide text-ink-3 uppercase">
         {STR.nav.sections[section]}
       </span>
     </li>
@@ -130,7 +130,7 @@ function AppSidebarNavBody({
               <span
                 aria-hidden="true"
                 className={cn(
-                  'figure rounded-full px-1.5 py-0.5 text-[11px] leading-none font-semibold',
+                  'figure rounded-full px-1.5 py-0.5 text-[13px] leading-none font-semibold',
                   isActive ? 'bg-surface text-ink' : 'bg-surface-3 text-ink-2',
                 )}
               >
@@ -217,7 +217,7 @@ function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChil
               href={child.href}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-2 rounded-md py-1.5 pr-2 pl-2 text-[13px] transition-colors',
+                'flex items-center gap-2 rounded-md py-1.5 pr-2 pl-2 text-[15px] transition-colors',
                 isActive
                   ? 'bg-surface-2 font-medium text-ink'
                   : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
@@ -299,7 +299,7 @@ function SidebarAccount({
         <UserAvatar name={name} />
         <span className="flex min-w-0 flex-col group-data-[state=collapsed]/sidebar:hidden">
           <span className="truncate text-sm font-medium text-ink">{name}</span>
-          {email ? <span className="truncate text-[13px] text-ink-2">{email}</span> : null}
+          {email ? <span className="truncate text-[15px] text-ink-2">{email}</span> : null}
         </span>
       </Link>
       
@@ -308,7 +308,7 @@ function SidebarAccount({
           href={ROUTES.billing}
           aria-label={`${STR.auth.tierAria}: ${tier}`}
           
-          className="hit-target rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-ink-2 uppercase transition-colors hover:border-border-strong hover:text-ink group-data-[state=collapsed]/sidebar:hidden"
+          className="hit-target rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[13px] font-semibold tracking-wide text-ink-2 uppercase transition-colors hover:border-border-strong hover:text-ink group-data-[state=collapsed]/sidebar:hidden"
         >
           {tier}
         </Link>
@@ -328,7 +328,7 @@ function SidebarSettingsLink({ collapsed }: { collapsed: boolean }) {
       aria-current={active ? 'page' : undefined}
       aria-label={collapsed ? STR.nav.settings : undefined}
       className={cn(
-        'flex min-h-11 items-center gap-2.5 rounded-md px-1.5 py-1.5 text-[13px] transition-colors',
+        'flex min-h-11 items-center gap-2.5 rounded-md px-1.5 py-1.5 text-[15px] transition-colors',
         active
           ? 'bg-accent-soft font-medium text-ink [&_svg]:text-accent-text'
           : 'text-ink-2 hover:bg-surface-2 hover:text-ink',

@@ -13,7 +13,7 @@ import type { AnalysisPosition } from '@/features/analysis/hooks/use-analysis-po
 
 
 
-const LABEL_CLASS = 'font-mono text-[11px] font-medium tracking-[0.06em] text-ink-3 uppercase';
+const LABEL_CLASS = 'font-mono text-[13px] font-medium tracking-[0.06em] text-ink-3 uppercase';
 
 const FEN_FIELD_ID = 'analysis-fen-field';
 const PGN_FIELD_ID = 'analysis-pgn-field';

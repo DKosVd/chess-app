@@ -36,7 +36,7 @@ export const FIGURE_CLASS = {
   
   box: 'flex flex-col gap-1',
   value: 'figure leading-none font-semibold tracking-[-0.02em]',
-  label: 'text-[13px] text-ink-3',
+  label: 'text-[15px] text-ink-3',
 } as const;
 
 export const FIGURE_SIZE = SIZES;
@@ -46,7 +46,7 @@ export function Figure({ value, label, unit, tone = 'ink', size = 'md', classNam
     <div className={cn(FIGURE_CLASS.box, className)}>
       <span className={cn(FIGURE_CLASS.value, SIZES[size], TONES[tone])}>
         {value}
-        {unit ? <span className="ml-1 text-[13px] font-medium text-ink-3">{unit}</span> : null}
+        {unit ? <span className="ml-1 text-[15px] font-medium text-ink-3">{unit}</span> : null}
       </span>
       <span className={FIGURE_CLASS.label}>{label}</span>
     </div>

@@ -23,7 +23,7 @@ import {
 function PuzzleRunHeader({ card }: { card: PuzzleNextResponse }) {
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+      <h1 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
         {STR.puzzles.cardKicker}
       </h1>
       
@@ -44,28 +44,28 @@ function PuzzleRunMeta({ ratings }: { ratings: PuzzleRatingsView }) {
       <dl className="flex flex-col gap-3">
         {ratings.category ? (
           <div className="flex flex-col gap-0.5">
-            <dt className="text-[12px] leading-tight text-ink-3">
+            <dt className="text-[14px] leading-tight text-ink-3">
               {STR.puzzles.categoryRatingLabel}
             </dt>
-            <dd className="text-[15px] leading-tight text-ink-2">{ratings.category.name}</dd>
+            <dd className="text-[17px] leading-tight text-ink-2">{ratings.category.name}</dd>
             {categoryRating != null ? (
-              <dd className="figure text-[22px] leading-none font-semibold text-ink">
+              <dd className="figure text-[24px] leading-none font-semibold text-ink">
                 {formatRating(categoryRating)}
               </dd>
             ) : (
-              <dd className="text-[12px] leading-tight text-ink-3">
+              <dd className="text-[14px] leading-tight text-ink-3">
                 {STR.puzzles.categoryRatingNone}
               </dd>
             )}
           </div>
         ) : null}
         <div className="flex flex-col gap-0.5">
-          <dt className="text-[12px] leading-tight text-ink-3">{STR.puzzles.overallRatingLabel}</dt>
-          <dd className="figure text-[22px] leading-none font-semibold text-ink">
+          <dt className="text-[14px] leading-tight text-ink-3">{STR.puzzles.overallRatingLabel}</dt>
+          <dd className="figure text-[24px] leading-none font-semibold text-ink">
             {ratings.overall != null ? (
               formatRating(ratings.overall)
             ) : (
-              <span className="text-[12px] leading-tight font-normal text-ink-3">
+              <span className="text-[14px] leading-tight font-normal text-ink-3">
                 {STR.puzzles.ratingUnknown}
               </span>
             )}

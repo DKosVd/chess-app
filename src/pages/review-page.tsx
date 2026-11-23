@@ -104,7 +104,7 @@ const ReviewPositionCard = memo(function ReviewPositionCard({
         </CardDescription>
         
         {item.editorialRating > 0 ? (
-          <p className="figure text-[13px] text-ink-2">
+          <p className="figure text-[15px] text-ink-2">
             {STR.review.ratingLabel}: {formatRating(item.editorialRating)}
           </p>
         ) : null}

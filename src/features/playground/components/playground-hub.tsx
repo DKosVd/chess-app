@@ -44,12 +44,12 @@ function BossCard({ entry }: { entry: BossEntry }) {
         <BossPortrait boss={boss} />
         <div className="flex min-w-0 flex-1 flex-col gap-1 sm:min-w-48">
           <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-[15px] leading-tight font-semibold text-ink">{boss.name}</span>
-            <span className="figure text-[13px] text-ink-2">{eloLabel(boss)}</span>
+            <span className="text-[17px] leading-tight font-semibold text-ink">{boss.name}</span>
+            <span className="figure text-[15px] text-ink-2">{eloLabel(boss)}</span>
           </p>
           
           {taunt ? (
-            <p id={tauntId} className="max-w-[52ch] text-[13px] text-ink-2">
+            <p id={tauntId} className="max-w-[52ch] text-[15px] text-ink-2">
               {taunt}
             </p>
           ) : null}
@@ -75,7 +75,7 @@ function BossList({ tiers }: { tiers: BossTierView[] }) {
     <div className="flex flex-col gap-5">
       {tiers.map((tier) => (
         <section key={tier.key} className="flex flex-col gap-3" data-tier={tier.key}>
-          <h2 className="text-[13px] leading-tight font-semibold text-ink-2">{tier.title}</h2>
+          <h2 className="text-[15px] leading-tight font-semibold text-ink-2">{tier.title}</h2>
           <ul className="flex flex-col gap-3">
             {tier.entries.map((entry) => (
               <BossCard key={entry.boss.id} entry={entry} />

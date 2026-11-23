@@ -25,7 +25,7 @@ export function FightClocks({
 
   return (
     <div className="flex flex-col gap-1" aria-label={STR.playground.clockAria} role="group">
-      <p className="text-[12px] text-ink-2">
+      <p className="text-[14px] text-ink-2">
         {STR.playground.clockControl}: {timeControlLabel(control)}
       </p>
       <div className="grid grid-cols-2 gap-2">
@@ -40,7 +40,7 @@ export function FightClocks({
                 active ? 'border-border-strong bg-surface-2' : 'border-border',
               )}
             >
-              <span className="text-[12px] text-ink-2">
+              <span className="text-[14px] text-ink-2">
                 {row.title}
                 
                 {mine ? ` · ${STR.playground.clockYou}` : null}

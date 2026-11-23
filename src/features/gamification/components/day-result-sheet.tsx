@@ -27,7 +27,7 @@ export function DayResultSheet({ day, streak }: { day: GamificationDay; streak: 
     >
       <DialogContent layer="viewport" className="max-w-md">
         <div className="flex w-full items-start justify-between gap-3">
-          <DialogTitle className="text-[17px] font-semibold text-ink">
+          <DialogTitle className="text-[19px] font-semibold text-ink">
             {day.state === 'full' ? STR.gamification.result.full : STR.gamification.result.title}
           </DialogTitle>
           <button
@@ -47,9 +47,9 @@ export function DayResultSheet({ day, streak }: { day: GamificationDay; streak: 
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <p className="text-[13px] font-semibold text-ink">{STR.gamification.result.xp}</p>
+            <p className="text-[15px] font-semibold text-ink">{STR.gamification.result.xp}</p>
             {result.parts.map((part) => (
-              <div key={part.code} className="flex items-center justify-between text-[13px]">
+              <div key={part.code} className="flex items-center justify-between text-[15px]">
                 <span className="text-ink-2">{part.label}</span>
                 <span className="figure text-ink">+{part.xp}</span>
               </div>
@@ -66,11 +66,11 @@ export function DayResultSheet({ day, streak }: { day: GamificationDay; streak: 
 
           {result.achievements.length > 0 ? (
             <div className="flex flex-col gap-2">
-              <p className="text-[13px] font-semibold text-ink">
+              <p className="text-[15px] font-semibold text-ink">
                 {STR.gamification.result.achievements}
               </p>
               {result.achievements.slice(0, RESULT_ACHIEVEMENTS_LIMIT).map((achievement) => (
-                <div key={achievement.code} className="flex items-center gap-2 text-[13px]">
+                <div key={achievement.code} className="flex items-center gap-2 text-[15px]">
                   <span
                     aria-hidden="true"
                     className="size-3 rounded-full"
@@ -86,7 +86,7 @@ export function DayResultSheet({ day, streak }: { day: GamificationDay; streak: 
                 </div>
               ))}
               {result.achievements.length > RESULT_ACHIEVEMENTS_LIMIT ? (
-                <p className="text-[12px] text-ink-3">
+                <p className="text-[14px] text-ink-3">
                   {fill(STR.gamification.result.moreAch, {
                     count: result.achievements.length - RESULT_ACHIEVEMENTS_LIMIT,
                   })}
@@ -107,7 +107,7 @@ export function DayResultSheet({ day, streak }: { day: GamificationDay; streak: 
             </Link>
             <Link
               href={ROUTES.profile}
-              className="ml-auto text-[12px] text-ink-2 underline-offset-2 hover:underline"
+              className="ml-auto text-[14px] text-ink-2 underline-offset-2 hover:underline"
             >
               {STR.gamification.result.profile}
             </Link>

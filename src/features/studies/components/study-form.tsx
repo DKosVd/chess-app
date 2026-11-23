@@ -48,12 +48,12 @@ export function StudyForm({
     <div className="flex min-w-0 flex-col gap-3">
       <Link
         href={mode === 'create' ? ROUTES.studies : `${ROUTES.studies}/${study?.id ?? ''}`}
-        className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 hover:text-ink"
+        className="inline-flex items-center gap-1.5 text-[15px] text-ink-2 hover:text-ink"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         {STR.studies.view.back}
       </Link>
-      <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+      <h1 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
         {title}
       </h1>
       <form onSubmit={form.onSubmit} className="flex min-w-0 flex-col gap-3" noValidate>
@@ -97,14 +97,14 @@ export function StudyForm({
           <Textarea
             id="study-pgn"
             rows={9}
-            className="min-h-48 font-mono text-[12px]"
+            className="min-h-48 font-mono text-[14px]"
             placeholder={STR.studies.form.pgnPlaceholder}
             aria-invalid={pgnError ? true : undefined}
             aria-describedby={pgnError ? 'study-pgn-error' : undefined}
             {...form.register('pgn')}
           />
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3 text-[13px] font-medium text-ink-2 hover:bg-surface-2">
+            <label className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-border bg-surface px-3 text-[15px] font-medium text-ink-2 hover:bg-surface-2">
               {STR.studies.form.loadFile}
               <input
                 type="file"

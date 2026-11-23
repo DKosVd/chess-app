@@ -30,10 +30,10 @@ export function TreeViewerHeader({
   return (
     <div className="flex max-w-xl flex-col gap-2">
       {back}
-      <h1 className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+      <h1 className="text-[19px] leading-tight font-semibold tracking-[-0.01em] text-ink">
         {title}
       </h1>
-      {description ? <p className="text-[13px] text-ink-2">{description}</p> : null}
+      {description ? <p className="text-[15px] text-ink-2">{description}</p> : null}
     </div>
   );
 }
