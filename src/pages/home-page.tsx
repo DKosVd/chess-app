@@ -379,6 +379,8 @@ export function HomePage() {
             streak={progress.data?.streak ?? 0}
             today={today}
             profile={gamification.data?.profile}
+            rating={progress.data?.trainingRating ?? null}
+            radar={<CategoryRadarCard />}
           />
           <IdeaOfDayRow />
           <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />

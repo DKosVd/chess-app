@@ -690,7 +690,10 @@ describe('Главная: кнопка статистики и место фиг
     expect(peekRow.querySelector('[data-streak-peek]')).not.toBeNull();
     expect(peekRow.querySelector('[aria-label="120 Камушков"]')).not.toBeNull();
     expect(within(peekRow).getByText('Ур. 10')).toBeInTheDocument();
-    expect(peekRow.children).toHaveLength(3);
+    expect(
+      within(peekRow).getByRole('button', { name: /Elo .*Показать рейтинг/ }),
+    ).toBeInTheDocument();
+    expect(peekRow.children).toHaveLength(4);
     expect(within(peekRow).getByRole('button', { name: /Показать неделю/ })).not.toContainElement(
       peekRow.querySelector('[aria-label="120 Камушков"]'),
     );
@@ -783,6 +786,21 @@ describe('Главная: кнопка статистики и место фиг
 });
 
 describe('Главная: многогранник по типам задач', () => {
+  it('поле Elo открывает блок «По типам задач» при наведении', async () => {
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    const elo = await screen.findByRole('button', { name: /Elo .*Показать рейтинг/ });
+    fireEvent.mouseOver(elo);
+
+    const popover = await screen.findByText(STR.home.radarTitle, {
+      selector: '[data-rating-popover] h2',
+    });
+    expect(popover).toBeInTheDocument();
+    expect(
+      within(popover.closest('[data-rating-popover]') as HTMLElement).getByText(STR.home.radarLead),
+    ).toBeInTheDocument();
+  });
+
   it('рисует форму по рейтингам типов из профиля и называет числа рядом', async () => {
     
     server.use(

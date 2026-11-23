@@ -279,6 +279,7 @@
     "streakDetails": "Подробнее",
     "streakLevel": "Ур. {level}",
     "streakPeekAria": "Серия {streak}. Показать неделю",
+    "ratingPeekAria": "Elo {rating}. Показать рейтинг по типам задач",
     "streakDetailsTitle": "Тренировки за всё время",
     "streakDetailsLead": "Серия, дни и позиции по всей истории.",
     "streakCurrent": "Текущая серия",

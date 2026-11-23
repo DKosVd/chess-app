@@ -7,7 +7,8 @@
 ## Что видит игрок
 
 - **Задачи дня** — карточка в правом столбце главной; выше — идея дня и
-  **отдельные** огонёк серии, камушки и уровень (просьба пользователя 2026-11-23). Пункты,
+  **отдельные** огонёк серии, камушки, уровень и поле Elo (просьба пользователя
+  2026-11-23). Пункты,
   веса, порог, ссылки, состояния `none / partial / closed / full`. У FREE после
   триала это главный акцент; в триале и у платных — вторичная карточка.
 - **План дня и мягкий гейт.** В триале бесплатный видит план и чип
@@ -79,4 +80,4 @@
 | Магазин: категории, покупка, нехватка камушков, подтверждение курса | integration | `src/pages/shop.integration.test.tsx` |
 | Полоса веса и порог | unit | `src/features/gamification/tests/threshold-bar.test.tsx` |
 | Ссылка из серверного пункта — только внутренний путь | unit | `src/features/gamification/tests/safe-href.test.ts` |
-| Задачи дня справа под идеей; огонёк, камушки и уровень — отдельно; XP — чипом на «Дальше» | integration | `src/pages/home-page.integration.test.tsx`, `src/features/plan/tests/plan-task.integration.test.tsx` |
+| Задачи дня справа под идеей; огонёк, камушки, уровень и Elo — отдельно; XP — чипом на «Дальше» | integration | `src/pages/home-page.integration.test.tsx`, `src/features/plan/tests/plan-task.integration.test.tsx` |
