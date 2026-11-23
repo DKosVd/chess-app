@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
@@ -7,6 +7,8 @@ import { buildProfileResponse } from '@/mocks/handlers/auth';
 import { planTaskHref } from '@/features/plan/constants';
 import { PLAN_PATH_FILL_BASE } from '@/features/plan/utils/plan-path';
 import { getDailyPlan } from '@/mocks/state/plan';
+import { getGamification } from '@/mocks/state/gamification';
+import { fill } from '@/features/gamification/utils/format';
 import { getProgressSnapshot } from '@/mocks/state/progress';
 import { longDate } from '@/lib/format-date';
 import { homeHeading } from '@/lib/home-heading';
@@ -166,7 +168,11 @@ describe('Главная: план дня', () => {
 
     
     expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    const planCard = screen
+      .getByText(STR.home.planDoneTitle)
+      .closest<HTMLElement>('div.rounded-lg');
+    expect(planCard).not.toBeNull();
+    expect(within(planCard!).queryByRole('progressbar')).not.toBeInTheDocument();
     
     expect(
       screen.getByText(
@@ -274,6 +280,70 @@ describe('Главная: план дня', () => {
     const fill = container.querySelector<HTMLElement>('[data-plan-progress-fill]');
     expect(fill).toHaveAttribute('data-complete', 'true');
     expect(fill?.closest('[data-plan-map-content]')).toBeNull();
+  });
+
+  it('карточка задач дня показывает серверные веса, порог и пункты', async () => {
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    const heading = await screen.findByRole('heading', { name: STR.gamification.day.title });
+    const card = heading.closest('[data-day-quests]');
+    expect(card).not.toBeNull();
+    expect(
+      within(card as HTMLElement).getByText(
+        fill(STR.gamification.day.progress, { done: 63, left: 7 }),
+      ),
+    ).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText('Порог 70%')).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText(STR.gamification.quest.plan)).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByText('25%')).toBeInTheDocument();
+  });
+
+  it('в триале бесплатный видит план, чип дней и вторичные задачи', async () => {
+    const requests = watchRequests(['/plans/daily']);
+
+    await renderApp(ROUTES.home, { as: 'free' });
+
+    expect(
+      await screen.findByText(fill(STR.gamification.trial.chip, { used: 2, total: 5 })),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: STR.home.planPathAria })).toBeInTheDocument();
+    expect(document.querySelector('[data-day-quests]')?.getAttribute('data-variant')).toBe(
+      'secondary',
+    );
+    expect(requests.seen.length).toBeGreaterThan(0);
+    requests.stop();
+  });
+
+  it('закрытый день показывает итог один раз и отправляет result-seen', async () => {
+    const snapshot = getGamification(PERSONAS.lite.userId);
+    const requests = watchRequests(['/gamification/result-seen']);
+    server.use(
+      http.get('/api/v1/gamification', () =>
+        HttpResponse.json({
+          ...snapshot,
+          day: {
+            ...snapshot.day,
+            state: 'full',
+            weightDone: 100,
+            resultSeen: false,
+            result: {
+              xp: 135,
+              pebbles: 10,
+              parts: [{ code: 'PLAN', label: 'План дня', xp: 60 }],
+              achievements: [],
+            },
+          },
+        }),
+      ),
+    );
+
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText(STR.gamification.result.full)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: STR.gamification.result.close }));
+    await waitFor(() => expect(requests.seen).toContain('/gamification/result-seen'));
+    requests.stop();
   });
 
   it('карта едет колесом и сообщает об этом переходом', async () => {
@@ -431,7 +501,9 @@ describe('Главная: план дня', () => {
 
     
     expect(await screen.findByText(STR.home.planEmpty)).toBeInTheDocument();
-    expect(screen.queryByRole('progressbar')).toBeNull();
+    const planCard = screen.getByText(STR.home.planTitle).closest<HTMLElement>('div.rounded-lg');
+    expect(planCard).not.toBeNull();
+    expect(within(planCard!).queryByRole('progressbar')).toBeNull();
     expect(screen.queryByRole('link', { name: STR.home.planStart })).toBeNull();
     expect(screen.queryByText(STR.home.planRowEmpty)).toBeNull();
     expect(screen.queryByText(STR.home.planDoneTitle)).toBeNull();
@@ -509,22 +581,36 @@ describe('Главная: план дня', () => {
     expect(screen.queryByText(STR.home.reviewUntil)).toBeNull();
   });
 
-  it('у FREE плана нет: компактная плашка вместо дня и ни одного запроса', async () => {
+  it('у FREE после триала — мягкая плашка плана и ни одного запроса', async () => {
     
+    const snapshot = getGamification(PERSONAS.free.userId);
+    server.use(
+      http.get('/api/v1/gamification', () =>
+        HttpResponse.json({
+          ...snapshot,
+          trial: { active: false, daysUsed: 5, daysTotal: 5, finishedOn: '2026-11-20' },
+          day: { ...snapshot.day, setCode: 'FREE' },
+        }),
+      ),
+    );
     const requests = watchRequests(['/plans/daily']);
 
     
     await renderApp(ROUTES.home, { as: 'free' });
-    await screen.findByText(STR.home.planTitle);
+    await screen.findByText(STR.gamification.plan.gate.title);
 
     
-    expect(await screen.findByText(STR.access.paidCardText)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.access.plansCta })).toHaveAttribute(
+    expect(screen.getByText(STR.gamification.plan.gate.body)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: STR.gamification.plan.gate.tariffs })).toHaveAttribute(
       'href',
       ROUTES.billing,
     );
     expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    const gate = screen
+      .getByText(STR.gamification.plan.gate.title)
+      .closest('[data-plan-soft-gate]');
+    expect(gate).not.toBeNull();
+    expect(within(gate as HTMLElement).queryByRole('progressbar')).toBeNull();
 
     
     expect(requests.seen).toEqual([]);
@@ -620,7 +706,7 @@ describe('Главная: кнопка статистики и место фиг
     expect(pageGrid?.className).not.toContain('items-stretch');
     
     expect(pageGrid?.children[0]?.className).not.toContain('lg:contents');
-    const idea = await screen.findByText(STR.catalog.ideaDay.rowTitle);
+    const idea = await screen.findByText('Идея дня — занимай центр сразу');
     const ideaCard = idea.closest('[data-idea-day-row]');
     expect(column.children).toHaveLength(3);
     expect(column.children[0]).toBe(weekCard);
@@ -779,8 +865,12 @@ describe('Главная: идея дня', () => {
     await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    expect(await screen.findByText(STR.catalog.ideaDay.rowTitle)).toBeInTheDocument();
-    expect(screen.getByText('Идея дня — занимай центр сразу')).toBeInTheDocument();
+    const ideaTitle = await screen.findByText('Идея дня — занимай центр сразу');
+    const ideaCard = ideaTitle.closest('[data-idea-day-row]');
+    expect(ideaCard).not.toBeNull();
+    expect(
+      within(ideaCard as HTMLElement).getByText(STR.catalog.ideaDay.rowTitle),
+    ).toBeInTheDocument();
 
     
     expect(screen.getByRole('link', { name: STR.catalog.ideaDay.open })).toHaveAttribute(
@@ -790,20 +880,19 @@ describe('Главная: идея дня', () => {
 
     
     
-    const row = screen.getByText(STR.catalog.ideaDay.rowTitle).closest('[class*="border-accent"]');
-    expect(row).toHaveClass('bg-accent-soft', 'border-accent-edge');
+    expect(ideaCard).toHaveClass('bg-accent-soft', 'border-accent-edge');
   });
 
   it('идея дня стоит в правом столбце под неделей и компактной строкой', async () => {
     
     const { container } = await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(STR.catalog.ideaDay.rowTitle);
+    await screen.findByText('Идея дня — занимай центр сразу');
 
     
     const aside = container.querySelector<HTMLElement>('[data-home-aside]');
     expect(aside).not.toBeNull();
     const week = within(aside!).getByText(STR.home.streakWeekTitle);
-    const idea = within(aside!).getByText(STR.catalog.ideaDay.rowTitle);
+    const idea = within(aside!).getByText('Идея дня — занимай центр сразу');
     const radar = within(aside!).getByText(STR.home.radarTitle);
     expect(week.compareDocumentPosition(idea) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(idea.compareDocumentPosition(radar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

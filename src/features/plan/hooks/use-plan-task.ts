@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Position } from '@/api/session';
 import { useAuthStore } from '@/features/auth/hooks/auth-store';
+import { useGamification } from '@/features/gamification/hooks/use-gamification';
 import { useDailyPlan } from '@/features/plan/hooks/use-daily-plan';
 import { planPathLayout, type PlanPathPositionedNode } from '@/features/plan/utils/plan-path';
 
@@ -21,7 +22,8 @@ export interface PlanTask {
 
 export function usePlanTask(positionId: string): PlanTask {
   const userId = useAuthStore((state) => state.user?.id);
-  const plan = useDailyPlan(userId);
+  const trialActive = useGamification().data?.trial.active ?? false;
+  const plan = useDailyPlan(userId, trialActive ? true : undefined);
   const nodes = useMemo(
     () => planPathLayout(plan.data?.blocks).sections.flatMap((section) => section.nodes),
     [plan.data?.blocks],

@@ -4270,6 +4270,75 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/EmojiListResponse' }
 
+  /gamification:
+    get:
+      tags: [Gamification]
+      operationId: getGamification
+      summary: Снимок дня, уровня и триала
+      responses:
+        '200':
+          description: Gamification snapshot
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /gamification/result-seen:
+    post:
+      tags: [Gamification]
+      operationId: markGamificationResultSeen
+      summary: Отметить итог дня просмотренным
+      responses:
+        '200':
+          description: Обновлённый снимок
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /achievements:
+    get:
+      tags: [Gamification]
+      operationId: listAchievements
+      summary: Достижения игрока
+      responses:
+        '200':
+          description: Список достижений
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /shop/items:
+    get:
+      tags: [Gamification]
+      operationId: listShopItems
+      summary: Товары магазина и баланс камушков
+      responses:
+        '200':
+          description: Магазин
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+  /shop/purchase:
+    post:
+      tags: [Gamification]
+      operationId: purchaseShopItem
+      summary: Купить товар за камушки
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sku]
+              properties:
+                sku: { type: string }
+      responses:
+        '200':
+          description: Покупка совершена
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '402':
+          description: Не хватает камушков
+        '409':
+          description: Товар уже куплен
+
 components:
   securitySchemes:
     cookieAuth:

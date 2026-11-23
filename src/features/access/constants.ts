@@ -28,6 +28,7 @@ export const ACCESS = {
   
   playground: ALL_TIERS,
   profile: ALL_TIERS,
+  shop: ALL_TIERS,
   settings: ALL_TIERS,
   billing: ALL_TIERS,
   feedback: ALL_TIERS,

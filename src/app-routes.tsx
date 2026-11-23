@@ -138,6 +138,7 @@ const BillingPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import('@/pages/profile-page').then((m) => ({ default: m.ProfilePage })),
 );
+const ShopPage = lazy(() => import('@/pages/shop-page').then((m) => ({ default: m.ShopPage })));
 const SettingsPage = lazy(() =>
   import('@/pages/settings-page').then((m) => ({ default: m.SettingsPage })),
 );
@@ -474,6 +475,13 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     layout: 'auth',
     feature: 'profile',
     title: STR.profile.title,
+  },
+  {
+    path: ROUTES.shop,
+    Component: ShopPage,
+    layout: 'auth',
+    feature: 'shop',
+    title: STR.gamification.shop.title,
   },
   {
     path: ROUTES.settings,

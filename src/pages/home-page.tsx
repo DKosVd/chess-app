@@ -2,6 +2,7 @@ import { Books, CaretRight, TrendUp } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan } from '@/api/daily-plan';
+import type { Trial } from '@/api/gamification';
 import { buttonVariants } from '@/components/ui/button';
 import {
   Card,
@@ -14,8 +15,12 @@ import {
 import { Meter } from '@/components/ui/meter';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
-import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
 import { IdeaOfDayRow } from '@/features/catalog/components/idea-of-day-row';
+import { DayQuestsCard } from '@/features/gamification/components/day-quests-card';
+import { DayResultSheet } from '@/features/gamification/components/day-result-sheet';
+import { PlanSoftGate } from '@/features/gamification/components/plan-soft-gate';
+import { TrialChip } from '@/features/gamification/components/trial-chip';
+import { useGamification } from '@/features/gamification/hooks/use-gamification';
 import { usePaidAction } from '@/features/access/hooks/use-paid-action';
 import { useAccess } from '@/features/access/hooks/use-access';
 import type { AppNavId } from '@/features/access/constants';
@@ -44,8 +49,10 @@ import { STR } from '@/ui/strings';
 
 function PlanOpenCard({
   plan,
+  trial,
 }: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
+  trial?: Trial;
 }) {
   
   
@@ -85,6 +92,7 @@ function PlanOpenCard({
               {STR.home.planWeakSpotLabel}: <span className="text-ink">{weakSpot}</span>
             </p>
           ) : null}
+          {trial?.active ? <TrialChip trial={trial} /> : null}
         </div>
         {complete ? (
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -155,16 +163,13 @@ function PlanOpenCard({
   );
 }
 
-
-function PlanLockedCard() {
+function PlanGateSkeleton() {
   return (
-    <Card className={PLAN_CARD_FILL}>
-      <CardHeader>
-        <CardTitle>{STR.home.planTitle}</CardTitle>
-        <CardDescription>{STR.home.planText}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <PaidPlaceholder size="card" />
+    <Card aria-busy="true">
+      <CardContent className="flex min-h-44 flex-col gap-3 p-5">
+        <span className="h-5 w-40 animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
+        <span className="h-4 w-full animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
+        <span className="h-4 w-2/3 animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
       </CardContent>
     </Card>
   );
@@ -173,10 +178,18 @@ function PlanLockedCard() {
 
 function PlanCard(props: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
+  trial?: Trial;
+  allowed: boolean;
+  pending: boolean;
 }) {
   const paid = usePaidAction('plan');
 
-  return paid.locked ? <PlanLockedCard /> : <PlanOpenCard {...props} />;
+  if (paid.locked && !props.allowed) {
+    
+    
+    return props.pending ? <PlanGateSkeleton /> : <PlanSoftGate />;
+  }
+  return <PlanOpenCard {...props} />;
 }
 
 
@@ -329,7 +342,14 @@ export function HomePage() {
   
   const onboardingDone = useOnboardingDone(user?.id ?? '');
   const showOnboardingPin = !access.canAccess('plan') && !onboardingDone;
-  const { plan, progress } = useDayIndex(user?.id);
+  const gamification = useGamification();
+  const trial = gamification.data?.trial;
+  const trialActive = trial?.active ?? false;
+  
+  
+  const planAllowed = access.canAccess('plan') || trialActive;
+  const { plan, progress } = useDayIndex(user?.id, planAllowed);
+  const dayPrimary = !access.canAccess('plan') && !trialActive && gamification.isSuccess;
 
   
   
@@ -353,7 +373,13 @@ export function HomePage() {
         
         <div className="flex min-w-0 flex-col gap-6">
           
-          <PlanCard plan={plan} />
+          <PlanCard
+            plan={plan}
+            trial={trial}
+            allowed={planAllowed}
+            pending={gamification.isLoading}
+          />
+          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
           
           <TrainingRoomStrip />
         </div>
@@ -368,6 +394,10 @@ export function HomePage() {
           <CategoryRadarCard />
         </div>
       </div>
+
+      {gamification.data ? (
+        <DayResultSheet day={gamification.data.day} streak={gamification.data.profile.streak} />
+      ) : null}
     </div>
   );
 }

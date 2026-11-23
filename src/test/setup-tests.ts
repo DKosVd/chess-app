@@ -12,6 +12,7 @@ import { resetBoardSounds } from '@/features/board/utils/sound';
 import { readStoredBoardSound, useBoardSoundStore } from '@/features/board/hooks/sound-store';
 import { useOnboardingStatusStore } from '@/features/onboarding/hooks/onboarding-status';
 import { useFightStore } from '@/features/playground/hooks/fight-store';
+import { resetGamificationToastStore } from '@/features/gamification/hooks/toast-store';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import {
   readStoredPuzzleAutoNext,
@@ -73,6 +74,7 @@ afterEach(() => {
   server.resetHandlers();
   
   resetMockState();
+  resetGamificationToastStore();
   
   
   

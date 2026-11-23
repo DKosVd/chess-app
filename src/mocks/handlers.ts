@@ -18,6 +18,7 @@ import { studiesHandlers } from './handlers/studies';
 import { feedbackHandlers } from './handlers/feedback';
 import { referralsHandlers } from './handlers/referrals';
 import { promoHandlers } from './handlers/promo';
+import { gamificationHandlers } from './handlers/gamification';
 
 
 export const handlers: HttpHandler[] = [
@@ -40,4 +41,5 @@ export const handlers: HttpHandler[] = [
   ...feedbackHandlers,
   ...referralsHandlers,
   ...promoHandlers,
+  ...gamificationHandlers,
 ];

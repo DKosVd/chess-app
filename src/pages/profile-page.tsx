@@ -12,6 +12,8 @@ import { useProfileScreen } from '@/features/profile/hooks/use-profile-screen';
 import { useDeleteAccount } from '@/features/profile/hooks/use-delete-account';
 import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { PersonalDataSection } from '@/features/profile/components/personal-data-section';
+import { AchievementsSection } from '@/features/gamification/components/achievements-section';
+import { GamificationProfileCard } from '@/features/gamification/components/gamification-profile-card';
 import { ReferralCard } from '@/features/referrals/components/referral-card';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
@@ -209,6 +211,7 @@ function ProfileBody() {
   return (
     <div className="flex flex-col gap-4">
       <AccountCard name={name} email={email} onLogout={logout} />
+      <GamificationProfileCard rating={rating} />
       <PersonalDataSection />
       <ReferralCard />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -221,6 +224,7 @@ function ProfileBody() {
         group={group}
         isLoading={isLoading}
       />
+      <AchievementsSection />
       <DeleteAccountCard
         asking={deletion.asking}
         isDeleting={deletion.isDeleting}

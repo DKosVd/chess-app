@@ -45,6 +45,7 @@ export const ROUTES = {
   planTask: '/training-room/task/:positionId',
   billing: '/billing',
   profile: '/profile',
+  shop: '/shop',
   feedback: '/feedback',
   settings: '/settings',
   

@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import { ErrorBoundary } from '@/components/error-boundary';
+import { GamificationToaster } from '@/features/gamification/components/gamification-toaster';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { navItemsOf } from '@/features/access/utils/access';
 import { PaidGateDialog } from '@/features/access/components/paid-gate-dialog';
@@ -103,6 +104,7 @@ export function AppShell({
 
             
             <PaidGateDialog />
+            <GamificationToaster />
           </main>
 
           
