@@ -234,6 +234,12 @@ describe('Главная: план дня', () => {
     expect(nodes[0]?.querySelector('[data-plan-pulse]')).toBeNull();
     expect(nodes[1]?.querySelector('[data-plan-pulse]')).toBeNull();
     expect(nodes[2]?.querySelector('[data-plan-pulse]')).not.toBeNull();
+    
+    expect(screen.getByRole('link', { name: STR.home.planContinue })).toHaveAttribute(
+      'href',
+      planTaskHref('theme-0-card-1'),
+    );
+    expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
   });
 
   it('заливка есть уже на старте и поднимается после решения', async () => {

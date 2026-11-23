@@ -104,7 +104,7 @@ function PlanOpenCard({
             href={planTaskHref(firstOpen.position.id)}
             className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-2')}
           >
-            {STR.home.planStart}
+            {counts.done === 0 ? STR.home.planStart : STR.home.planContinue}
           </Link>
         ) : null}
       </CardHeader>
