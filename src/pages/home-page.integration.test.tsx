@@ -154,17 +154,16 @@ describe('Главная: план дня', () => {
 
     
     expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
-    expect(screen.getByText(STR.home.planPathFinish)).toBeInTheDocument();
     const planTitle = screen.getByText(STR.home.planDoneTitle);
     const planCard = planTitle.nextElementSibling as HTMLElement | null;
     expect(planCard?.className).toContain('rounded-lg');
     expect(within(planCard!).queryByRole('progressbar')).not.toBeInTheDocument();
     
     expect(
-      screen.getByText(
+      screen.queryByText(
         `${STR.home.labels.solved} ${closedPlan().plannedCount} ${STR.home.labels.of} ${closedPlan().plannedCount} ${STR.home.labels.planned}`,
       ),
-    ).toBeInTheDocument();
+    ).toBeNull();
   });
 
   it('маршрут показывает задачи узлами и ведёт в выбранную', async () => {
@@ -196,7 +195,6 @@ describe('Главная: план дня', () => {
     expect(startLabel.closest('[data-plan-start-label]')?.className).toContain(
       'animate-[plan-start-bounce_1.6s_ease-in-out_infinite]',
     );
-    expect(screen.getByText(STR.home.planPathFinish)).toBeInTheDocument();
     
     expect(screen.queryByText('Маршрут дня')).not.toBeInTheDocument();
     expect(screen.queryByText(/Тяни карту/)).not.toBeInTheDocument();
@@ -398,6 +396,7 @@ describe('Главная: план дня', () => {
     expect(divider?.className).toContain('justify-start');
     expect(divider?.className).toContain('pl-20');
     expect(divider?.querySelectorAll('[data-category-divider-line]')).toHaveLength(1);
+    expect(sign?.className).toContain('rounded-full');
 
     
     

@@ -100,14 +100,6 @@ function PlanOpenCard({
                 <DailyPlanPath blocks={blocks} complete={complete} />
               </div>
             )}
-            
-            {complete ? (
-              <p className="mt-auto px-2.5 text-[13px] text-ink-2">
-                <span className="figure text-ink">
-                  {`${STR.home.labels.solved} ${counts.done} ${STR.home.labels.of} ${counts.planned} ${STR.home.labels.planned}`}
-                </span>
-              </p>
-            ) : null}
           </>
         )}
       </CardContent>

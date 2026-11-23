@@ -61,7 +61,7 @@ function CategorySign({ section }: { section: PlanPathSection }) {
       className="absolute inset-x-2 z-10 flex -translate-y-1/2 items-center justify-start gap-3 pl-20"
       style={{ top: section.signY }}
     >
-      <div className="flex min-w-0 max-w-[70%] shrink-0 items-center justify-start gap-1.5 bg-surface px-2 py-0.5 text-left sm:gap-2 sm:px-2.5">
+      <div className="flex min-w-0 max-w-[70%] shrink-0 items-center justify-start gap-1.5 rounded-full bg-surface px-2 py-0.5 text-left sm:gap-2 sm:px-2.5">
         <h3 className="min-w-0 text-[13px] leading-tight font-semibold text-balance text-ink">
           {section.block.topic}
         </h3>
@@ -320,9 +320,6 @@ export function DailyPlanPath({
             className="absolute -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${layout.finish.x}%`, top: layout.finish.y }}
           >
-            <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 text-[11px] whitespace-nowrap text-ink-3">
-              {STR.home.planPathFinish}
-            </span>
             <span
               className={cn(
                 'grid size-14 place-items-center rounded-full border-2 sm:size-16',
