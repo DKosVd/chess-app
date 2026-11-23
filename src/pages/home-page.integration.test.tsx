@@ -200,15 +200,13 @@ describe('Главная: план дня', () => {
     
     expect(screen.queryByText('Маршрут дня')).not.toBeInTheDocument();
     expect(screen.queryByText(/Тяни карту/)).not.toBeInTheDocument();
-    const dragHint = path.querySelector('[data-plan-drag-hint]');
-    expect(dragHint).not.toBeNull();
-    expect(dragHint?.querySelectorAll('svg')).toHaveLength(2);
-    expect(path.querySelector('[data-plan-drag-icon]')).not.toBeNull();
+    expect(path.querySelector('[data-plan-drag-hint]')).toBeNull();
+    expect(path).toHaveClass('overflow-y-auto');
     
-    const pieces = path.querySelectorAll('[data-category-peak-figure]');
-    expect(pieces).toHaveLength(1);
-    expect(pieces[0]?.querySelector('img')).toHaveAttribute('src', '/otter.png');
-    expect(pieces[0]?.querySelector('img')).toHaveClass('size-[200px]');
+    const otter = container.querySelector('[data-plan-otter]');
+    expect(otter).toHaveAttribute('src', '/otter.png');
+    expect(otter).toHaveClass('size-[200px]');
+    expect(otter?.closest('[data-plan-map-content]')).toBeNull();
     
     expect(nodes[0]?.querySelector('[data-plan-pulse]')).toBeNull();
     expect(nodes[1]?.querySelector('[data-plan-pulse]')).not.toBeNull();
@@ -343,7 +341,7 @@ describe('Главная: план дня', () => {
     requests.stop();
   });
 
-  it('карта едет колесом и сообщает об этом переходом', async () => {
+  it('карта прокручивается нативно, без drag-полотна', async () => {
     
     stubPlan(planWithThemes([{ topic: 'Вилки', cards: 3 }]));
     await renderApp(ROUTES.home, { as: 'lite' });
@@ -352,19 +350,13 @@ describe('Главная: план дня', () => {
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
     const content = path.querySelector<HTMLElement>('[data-plan-map-content]');
     if (!content) throw new Error('Полотно карты не найдено');
-    const before = content.style.transform;
-    const pageScrolls = fireEvent.wheel(path, { deltaY: 160 });
 
     
-    expect(pageScrolls).toBe(false);
-    expect(content.style.transform).not.toBe(before);
-    expect(content).toHaveClass('transition-transform');
-
-    
+    expect(path).toHaveClass('overflow-y-auto');
+    expect(path).toHaveClass('max-h-[calc(100dvh-var(--nav-bar-h)-env(safe-area-inset-bottom))]');
     expect(path).toHaveAttribute('tabindex', '0');
-    const afterWheel = content.style.transform;
-    fireEvent.keyDown(path, { key: 'PageUp' });
-    expect(content.style.transform).not.toBe(afterWheel);
+    expect(content.style.transform).toBe('');
+    expect(path.querySelector('[data-plan-drag-hint]')).toBeNull();
   });
 
   it('в закрытом дне узлы маршрута помечены пройденными', async () => {
@@ -397,7 +389,7 @@ describe('Главная: план дня', () => {
     
     const divider = sign?.closest('[data-category-divider]');
     expect(divider?.className).toContain('justify-start');
-    expect(divider?.className).toContain('pl-20');
+    expect(divider?.className).toContain('pl-2');
     expect(divider?.querySelectorAll('[data-category-divider-line]')).toHaveLength(1);
     expect(sign?.className).toContain('rounded-full');
 
@@ -426,11 +418,7 @@ describe('Главная: план дня', () => {
     expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(2);
     expect(container.querySelectorAll('[data-category-divider-line]')).toHaveLength(2);
     
-    const pieces = container.querySelectorAll('[data-category-peak-figure]');
-    expect(pieces).toHaveLength(2);
-    for (const piece of pieces) {
-      expect(piece.querySelector('img')).toHaveAttribute('src', '/otter.png');
-    }
+    expect(container.querySelectorAll('[data-plan-otter]')).toHaveLength(1);
     const badges = container.querySelectorAll('[data-category-tone]');
     expect(badges).toHaveLength(2);
     expect(badges[0]?.getAttribute('data-category-tone')).toBe('tactics');

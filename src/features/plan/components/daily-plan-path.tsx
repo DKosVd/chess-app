@@ -1,9 +1,8 @@
+import { useEffect, useRef } from 'react';
 import {
-  ArrowsDownUp,
   BookOpen,
   Check,
   Crown,
-  DotsSixVertical,
   FlagCheckered,
   Play,
   PuzzlePiece,
@@ -19,7 +18,6 @@ import {
   PLAN_CATEGORY_TONES,
   planTaskHref,
 } from '@/features/plan/constants';
-import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
@@ -51,7 +49,7 @@ function CategorySign({ section }: { section: PlanPathSection }) {
   return (
     <div
       data-category-divider
-      className="absolute inset-x-2 z-10 flex -translate-y-1/2 items-center justify-start gap-3 pl-20"
+      className="absolute inset-x-2 z-10 flex -translate-y-1/2 items-center justify-start gap-3 pl-2"
       style={{ top: section.signY }}
     >
       <div className="flex min-w-0 max-w-[70%] shrink-0 items-center justify-start gap-1.5 rounded-full bg-surface px-2 py-0.5 text-left sm:gap-2 sm:px-2.5">
@@ -198,41 +196,34 @@ export function DailyPlanPath({
   
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
   const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
-  const pan = usePlanMapPan(layout.height, focusY);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    const max = Math.max(0, element.scrollHeight - element.clientHeight);
+    element.scrollTop = Math.min(max, Math.max(0, focusY - element.clientHeight / 2));
+  }, [focusY, layout.height]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      
+      <img
+        src="/otter.png"
+        alt=""
+        draggable={false}
+        data-plan-otter
+        className="pointer-events-none absolute top-[38%] left-4 z-0 size-[200px] -translate-y-1/2 opacity-80 select-none"
+      />
       <div
-        ref={pan.viewportRef}
+        ref={scrollRef}
         role="group"
         aria-label={STR.home.planPathAria}
-        aria-keyshortcuts="ArrowUp ArrowDown PageUp PageDown Home End"
         tabIndex={0}
         data-plan-map
-        className={cn(
-          'relative h-full min-h-0 touch-none overflow-hidden overscroll-contain select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
-          pan.dragging ? 'cursor-grabbing' : 'cursor-grab',
-        )}
-        onKeyDown={pan.onKeyDown}
-        onPointerDown={pan.onPointerDown}
-        onPointerMove={pan.onPointerMove}
-        onPointerUp={pan.onPointerUp}
-        onPointerCancel={pan.onPointerCancel}
-        onClickCapture={pan.onClickCapture}
+        className="relative z-10 h-full min-h-0 max-h-[calc(100dvh-var(--nav-bar-h)-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
       >
-        <div
-          data-plan-map-content
-          className={cn(
-            'absolute inset-x-0 top-0',
-            (pan.dragging || pan.smooth) && 'will-change-transform',
-            pan.smooth &&
-              'transition-transform duration-200 ease-out motion-reduce:transition-none',
-          )}
-          style={{
-            height: layout.height,
-            transform: `translate3d(0, ${pan.offset}px, 0)`,
-          }}
-        >
+        <div data-plan-map-content className="relative" style={{ height: layout.height }}>
           
           {progressSegments.length > 0 ? (
             <svg
@@ -257,36 +248,6 @@ export function DailyPlanPath({
               ))}
             </svg>
           ) : null}
-          
-          {layout.sections.map((section) => {
-            const [first, ...rest] = section.nodes;
-            if (!first) return null;
-            const offsetOf = (node: PlanPathPositionedNode) => Math.abs(node.x - 50);
-            const maxOffset = rest.reduce(
-              (max, node) => Math.max(max, offsetOf(node)),
-              offsetOf(first),
-            );
-            
-            const peakNodes = section.nodes.filter(
-              (node) => Math.abs(offsetOf(node) - maxOffset) < 0.01,
-            );
-            const peak = peakNodes[0] ?? first;
-            const peakY = peakNodes.reduce((sum, node) => sum + node.y, 0) / peakNodes.length;
-            return (
-              <span
-                key={section.block.themeId}
-                aria-hidden="true"
-                data-category-peak-figure
-                className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-80 select-none [--figure-gap:150px] sm:[--figure-gap:170px]"
-                style={{
-                  left: `max(104px, calc(${peak.x}% - var(--figure-gap)))`,
-                  top: peakY,
-                }}
-              >
-                <img src="/otter.png" alt="" draggable={false} className="size-[200px]" />
-              </span>
-            );
-          })}
           {layout.sections.map((section) => (
             <div key={section.block.themeId}>
               <CategorySign section={section} />
@@ -313,21 +274,6 @@ export function DailyPlanPath({
               )}
             >
               <Trophy aria-hidden="true" className="size-5 sm:size-6" />
-            </span>
-          </div>
-        </div>
-
-        
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
-          <div data-plan-drag-hint className="absolute top-2.5 left-2.5 flex gap-1.5">
-            <span className="grid size-8 place-items-center rounded-full border border-border-strong bg-surface/85 text-ink-3 shadow-sm backdrop-blur-sm">
-              <ArrowsDownUp weight="bold" className="size-4" />
-            </span>
-            <span
-              data-plan-drag-icon
-              className="grid size-8 place-items-center rounded-full border border-border-strong bg-surface/85 text-ink-3 shadow-sm backdrop-blur-sm"
-            >
-              <DotsSixVertical weight="bold" className="size-4" />
             </span>
           </div>
         </div>
