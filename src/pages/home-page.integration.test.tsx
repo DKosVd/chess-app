@@ -207,9 +207,9 @@ describe('Главная: план дня', () => {
     expect(nodes[1]?.querySelector('[data-plan-pulse]')).not.toBeNull();
   });
 
-  it('подпись «Начать» остаётся на первой точке, а не переезжает к текущей', async () => {
+  it('после первого решения подпись меняется с «Начать» на «Продолжить»', async () => {
     
-    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 2, done: 1 }]));
+    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 3, done: 1 }]));
 
     
     await renderApp(ROUTES.home, { as: 'lite' });
@@ -219,11 +219,13 @@ describe('Главная: план дня', () => {
     const nodes = within(path).getAllByRole('link');
     expect(nodes[0]).toHaveAccessibleName(/Пройдено/);
     expect(nodes[1]).toHaveAttribute('aria-current', 'step');
-    expect(nodes[1]).toHaveAccessibleName(/Вилки.*Начать/);
+    expect(nodes[1]).toHaveAccessibleName(/Вилки.*Продолжить/);
+    expect(within(path).getByText(STR.home.planContinue)).toBeInTheDocument();
     expect(within(path).queryByText(STR.home.planStart)).not.toBeInTheDocument();
     
     expect(nodes[0]?.querySelector('[data-plan-pulse]')).toBeNull();
-    expect(nodes[1]?.querySelector('[data-plan-pulse]')).not.toBeNull();
+    expect(nodes[1]?.querySelector('[data-plan-pulse]')).toBeNull();
+    expect(nodes[2]?.querySelector('[data-plan-pulse]')).not.toBeNull();
   });
 
   it('карта едет колесом и сообщает об этом переходом', async () => {

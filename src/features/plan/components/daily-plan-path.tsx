@@ -89,15 +89,22 @@ function CategorySign({ section }: { section: PlanPathSection }) {
 }
 
 
-function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
+function PlanPathNode({
+  node,
+  started,
+}: {
+  node: PlanPathPositionedNode;
+  
+  started: boolean;
+}) {
   
   
-  const showStart = node.current && node.number === 1;
-  const pulse = !node.done && node.number !== 1;
+  const currentStatus = started ? STR.home.planContinue : STR.home.planStart;
+  const pulse = !node.done && !node.current;
   const status = node.done
     ? STR.home.planPathDone
     : node.current
-      ? STR.home.planStart
+      ? currentStatus
       : STR.home.planPathOpen;
   const label = `${node.block.topic}: ${node.position.questionTitle} — ${status}`;
   const Icon = node.done ? Check : node.current ? Play : categoryIcon(node.block.themeCode);
@@ -164,12 +171,12 @@ function PlanPathNode({ node }: { node: PlanPathPositionedNode }) {
             style={{ animationDelay: `${(node.number - 2) * 180}ms` }}
           />
         ) : null}
-        {showStart ? (
+        {node.current ? (
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-0.5 text-[11px] leading-3 font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)]"
           >
-            {STR.home.planStart}
+            {currentStatus}
             <span
               aria-hidden="true"
               className="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b border-accent-edge bg-accent"
@@ -192,6 +199,9 @@ export function DailyPlanPath({
 }) {
   const layout = planPathLayout(blocks);
   const nodes = layout.sections.flatMap((section) => section.nodes);
+  
+  
+  const started = nodes.some((node) => node.done);
   
   
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
@@ -276,7 +286,7 @@ export function DailyPlanPath({
               {section.nodes.length > 0 ? (
                 <ol aria-label={section.block.topic} className="contents">
                   {section.nodes.map((node) => (
-                    <PlanPathNode key={node.position.id} node={node} />
+                    <PlanPathNode key={node.position.id} node={node} started={started} />
                   ))}
                 </ol>
               ) : null}
