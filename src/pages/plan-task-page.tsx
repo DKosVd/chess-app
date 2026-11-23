@@ -6,6 +6,7 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 import { PaidPlaceholder } from '@/features/access/components/paid-placeholder';
 import { useAccess } from '@/features/access/hooks/use-access';
+import { useGamification } from '@/features/gamification/hooks/use-gamification';
 import { ThemeRunner, ThemeSummary } from '@/features/plan/components/theme-runner';
 import { ThemeSummaryDialog } from '@/features/plan/components/theme-summary-dialog';
 import { usePlanTask } from '@/features/plan/hooks/use-plan-task';
@@ -76,6 +77,7 @@ function PlanTaskFlow({ positionId }: { positionId: string }) {
         sending={run.sending}
         error={run.error}
         change={run.change}
+        xpGained={run.xpGained}
         onAttempt={run.onAttempt}
         onRevealSolved={run.onRevealSolved}
         onRetry={run.retry}
@@ -104,9 +106,13 @@ function PlanTaskLockedBody() {
 
 function PlanTaskBody({ positionId }: { positionId: string }) {
   const access = useAccess();
+  const gamification = useGamification();
+  const trialActive = gamification.data?.trial.active ?? false;
 
-  if (access.status !== 'ready') return <LoadingArea size="lg" className="min-h-[50dvh]" />;
-  if (!access.canAccess('plan')) return <PlanTaskLockedBody />;
+  if (access.status !== 'ready' || gamification.isLoading) {
+    return <LoadingArea size="lg" className="min-h-[50dvh]" />;
+  }
+  if (!access.canAccess('plan') && !trialActive) return <PlanTaskLockedBody />;
 
   return <PlanTaskFlow key={positionId} positionId={positionId} />;
 }

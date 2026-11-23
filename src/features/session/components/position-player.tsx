@@ -111,6 +111,7 @@ export function PositionBoardBody({
   send,
   exit,
   onNext,
+  nextReward = null,
   revealSkip,
   onRevealSolved,
   panelExtra,
@@ -146,6 +147,8 @@ export function PositionBoardBody({
   exit: TaskExit;
   
   onNext?: () => void;
+  
+  nextReward?: number | null;
   
   revealSkip?: boolean;
   
@@ -191,6 +194,7 @@ export function PositionBoardBody({
       send={send}
       exit={exit}
       onNext={onNext}
+      nextReward={nextReward}
       revealSkip={revealSkip}
       onRevealSolved={onRevealSolved}
       panelExtra={panelExtra}
@@ -236,6 +240,7 @@ export function SolutionBoardBody({
   send,
   exit,
   onNext,
+  nextReward = null,
   revealSkip = true,
   hintNotice,
   revealNotice,
@@ -283,6 +288,8 @@ export function SolutionBoardBody({
   exit: TaskExit;
   
   onNext?: () => void;
+  
+  nextReward?: number | null;
   
   revealSkip?: boolean;
   
@@ -442,9 +449,19 @@ export function SolutionBoardBody({
     send?.status !== 'sending' &&
     send?.status !== 'failed' &&
     !(submitOnSolve && !onNext) ? (
-      <TaskNextRow onNext={goNext} label={STR.session.next} analysis={analyzeTarget} />
+      <TaskNextRow
+        onNext={goNext}
+        label={STR.session.next}
+        analysis={analyzeTarget}
+        reward={nextReward}
+      />
     ) : revealed && onNext ? (
-      <TaskNextRow onNext={onNext} label={STR.session.next} disabled={send?.status === 'sending'} />
+      <TaskNextRow
+        onNext={onNext}
+        label={STR.session.next}
+        disabled={send?.status === 'sending'}
+        reward={nextReward}
+      />
     ) : null;
 
   return (

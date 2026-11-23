@@ -50,6 +50,8 @@ export interface DailyPlan {
   weakSpotCategories?: string[] | null;
   
   ratingChange?: RatingChange | null;
+  
+  xpGained?: number | null;
 }
 
 export const dailyPlanApi = {

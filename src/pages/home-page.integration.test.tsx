@@ -683,7 +683,7 @@ describe('Главная: кнопка статистики и место фиг
     expect(screen.queryByText(STR.stats.weekLabels.days)).toBeNull();
   });
 
-  it('правый столбец — неделя над фигурой, а выход в статистику внизу её карточки', async () => {
+  it('правый столбец — задачи дня над неделей, а выход в статистику внизу фигуры', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     const radar = await radarCard();
@@ -694,9 +694,12 @@ describe('Главная: кнопка статистики и место фиг
     const before = (first: Element, second: Element): boolean =>
       (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
     const card = radar.closest('div.rounded-lg') as HTMLElement;
+    const column = card.parentElement!;
+    const dayTitle = await screen.findByText(STR.gamification.day.title);
+    const dayCard = dayTitle.closest('[data-day-quests]');
+    expect(column.contains(dayCard)).toBe(true);
     const weekTitle = screen.getByText(STR.home.streakWeekTitle);
     const weekCard = weekTitle.closest('div.rounded-lg') as HTMLElement;
-    const column = card.parentElement!;
     const pageGrid = column.parentElement;
     const cta = screen.getByRole('link', { name: STR.home.statsCta });
     expect(pageGrid?.className).toContain('lg:grid-cols-[minmax(0,1fr)_22rem]');
@@ -708,11 +711,13 @@ describe('Главная: кнопка статистики и место фиг
     expect(pageGrid?.children[0]?.className).not.toContain('lg:contents');
     const idea = await screen.findByText('Идея дня — занимай центр сразу');
     const ideaCard = idea.closest('[data-idea-day-row]');
-    expect(column.children).toHaveLength(3);
-    expect(column.children[0]).toBe(weekCard);
-    expect(column.children[1]).toBe(ideaCard);
-    expect(column.children[2]).toBe(card);
+    expect(column.children).toHaveLength(4);
+    expect(column.children[0]).toBe(dayCard);
+    expect(column.children[1]).toBe(weekCard);
+    expect(column.children[2]).toBe(ideaCard);
+    expect(column.children[3]).toBe(card);
     
+    expect(before(dayTitle, weekTitle)).toBe(true);
     expect(before(weekTitle, idea)).toBe(true);
     expect(before(idea, radar)).toBe(true);
     expect(before(radar, cta)).toBe(true);

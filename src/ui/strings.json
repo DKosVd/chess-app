@@ -387,7 +387,8 @@
   "taskActions": {
     "title": "Действия",
     "reveal": "Показать решение",
-    "finish": "Завершить"
+    "finish": "Завершить",
+    "xpGain": "+{xp} XP"
   },
   "analysis": {
     "title": "Анализ движка",

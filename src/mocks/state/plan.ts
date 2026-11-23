@@ -107,6 +107,9 @@ export function recordPlanAttempt(userId: string, attempt: SessionAttempt): Dail
   
   
   const solved = attempt.result === 'SOLVED' || attempt.result === 'SOLVED_AFTER_ERROR';
+  
+  
+  clone.xpGained = first && solved ? 10 : 0;
   if (clone.blocks && first && solved) {
     const before = RATING_START + (clone.done - 1) * RATING_STEP;
     clone.ratingChange = {

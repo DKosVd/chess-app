@@ -5,8 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_COMMENT, DEMO_POSITIONS } from '@/mocks/data/positions';
 import { recordPlanAttempt } from '@/mocks/state/plan';
+import { getGamification } from '@/mocks/state/gamification';
 import { planTaskHref } from '@/features/plan/constants';
 import { ROUTES } from '@/routes';
+import { fill } from '@/lib/fill';
 import { playMoveAndWait } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
@@ -57,6 +59,18 @@ async function solveTask(from: string, to: string) {
   const next = await screen.findByRole('button', { name: STR.session.next });
   await userEvent.setup().click(next);
 }
+
+describe('Задача дня: награда', () => {
+  it('«Дальше» показывает опыт, начисленный за задачу', async () => {
+    await openTask();
+    await solveOnly('f7', 'g7');
+
+    const next = await screen.findByRole('button', { name: STR.session.next });
+    const reward = fill(STR.taskActions.xpGain, { xp: '10' });
+    expect(within(next).getByText(reward)).toBeInTheDocument();
+    expect(next).toHaveAccessibleDescription(reward);
+  });
+});
 
 describe('План дня: вход в задачу', () => {
   it('«Начать» на главной ведёт в первую незакрытую задачу', async () => {
@@ -119,8 +133,27 @@ describe('Задача дня: прямой вход', () => {
     expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
   });
 
-  it('на FREE задачи нет: плашка вместо доски и ни одного запроса к плану', async () => {
+  it('в триале FREE открывает задачу и запрашивает план', async () => {
+    const requests = watchRequests(['/plans/daily']);
+
+    await renderApp(planTaskHref(TASK.id), { as: 'free' });
+
+    expect(await screen.findByRole('group', { name: STR.board.boardAria })).toBeInTheDocument();
+    expect(requests.seen.length).toBeGreaterThan(0);
+    requests.stop();
+  });
+
+  it('на FREE после триала задачи нет: плашка вместо доски и ни одного запроса к плану', async () => {
     
+    const snapshot = getGamification(PERSONAS.free.userId);
+    server.use(
+      http.get('/api/v1/gamification', () =>
+        HttpResponse.json({
+          ...snapshot,
+          trial: { active: false, daysUsed: 5, daysTotal: 5, finishedOn: '2026-11-20' },
+        }),
+      ),
+    );
     const requests = watchRequests(['/plans/daily']);
 
     

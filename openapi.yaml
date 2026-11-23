@@ -4754,6 +4754,11 @@ components:
           allOf: [{ $ref: '#/components/schemas/RatingChange' }]
           nullable: true
           description: Set only on the POST /attempts response, and only when this attempt actually moved a rating (not on a retry of an already-rated position). Absent on GET /plans/daily.
+        xpGained:
+          type: integer
+          nullable: true
+          description: XP credited by this attempt. Set only on the POST /attempts response; 0 for a retry, reveal, or daily cap. Absent when the server does not compute rewards.
+          example: 10
       example:
         {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
     RatingChange:

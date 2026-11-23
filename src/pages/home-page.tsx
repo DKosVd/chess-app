@@ -379,12 +379,12 @@ export function HomePage() {
             allowed={planAllowed}
             pending={gamification.isLoading}
           />
-          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
           
           <TrainingRoomStrip />
         </div>
         
         <div data-home-aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">
+          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
           <StreakWeekCard
             history={progress.data?.history ?? []}
             streak={progress.data?.streak ?? 0}

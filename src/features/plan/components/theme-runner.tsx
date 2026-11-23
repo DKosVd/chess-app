@@ -20,6 +20,7 @@ export function ThemeRunner({
   sending,
   error,
   change,
+  xpGained,
   onAttempt,
   onRevealSolved,
   onRetry,
@@ -34,6 +35,8 @@ export function ThemeRunner({
   error: string | null;
   
   change: RatingChange | null;
+  
+  xpGained: number | null;
   onAttempt: (attempt: SolvedAttempt) => void;
   
   onRevealSolved: (attempt: SolvedAttempt) => void;
@@ -55,6 +58,7 @@ export function ThemeRunner({
       
       revealSkip={false}
       onNext={onAdvance}
+      nextReward={xpGained}
       
       enginePanel={({ fen, turn, onArrows }) => (
         <BoardEnginePanel fen={fen} turn={turn} onArrows={onArrows} />

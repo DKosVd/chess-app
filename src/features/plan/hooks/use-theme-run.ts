@@ -38,6 +38,8 @@ export interface ThemeRun {
   error: string | null;
   
   change: RatingChange | null;
+  
+  xpGained: number | null;
   summary: ThemeRunSummary;
   
   start: (positions: Position[], fromPositionId?: string) => void;
@@ -73,6 +75,7 @@ export function useThemeRun(): ThemeRun {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [change, setChange] = useState<RatingChange | null>(null);
+  const [xpGained, setXpGained] = useState<number | null>(null);
   const lastAttemptRef = useRef<SolvedAttempt | null>(null);
   
   const lastAdvanceRef = useRef(false);
@@ -90,6 +93,7 @@ export function useThemeRun(): ThemeRun {
     setResults([]);
     setError(null);
     setChange(null);
+    setXpGained(null);
   }, []);
 
   const submit = useCallback(
@@ -106,6 +110,9 @@ export function useThemeRun(): ThemeRun {
         if (userId) queryClient.setQueryData(dailyPlanKeys.detail(userId), plan);
         setResults((previous) => [...previous, { position, attempt }]);
         setChange(plan.ratingChange ?? null);
+        
+        
+        setXpGained(advance ? null : (plan.xpGained ?? null));
         
         
         playOutcome(attempt.result.startsWith('SOLVED') ? 'win' : 'loss');
@@ -149,6 +156,7 @@ export function useThemeRun(): ThemeRun {
   const advance = useCallback(() => {
     
     setChange(null);
+    setXpGained(null);
     setIndex((previous) => previous + 1);
   }, []);
 
@@ -161,6 +169,7 @@ export function useThemeRun(): ThemeRun {
     setIndex(0);
     setError(null);
     setChange(null);
+    setXpGained(null);
   }, []);
 
   const phase: ThemeRunPhase =
@@ -187,6 +196,7 @@ export function useThemeRun(): ThemeRun {
     sending,
     error,
     change,
+    xpGained,
     summary: {
       total: results.length,
       solved: results.filter((result) => result.attempt.result.startsWith('SOLVED')).length,

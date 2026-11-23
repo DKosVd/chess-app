@@ -298,8 +298,9 @@
 | День закрыт — итог дня и выходы в повторение/тренинг-рум вместо «Начать» и полосы | integration | `home-page.integration.test.tsx` |
 | Карточка плана нейтральная — без синей заливки в открытом, закрытом и загружающемся дне | integration | `home-page.integration.test.tsx` |
 | «День закрыт» считается по выданным карточкам, тема без выдачи день не держит, пустой план закрытым не считается | unit | `plan-complete.test.ts` |
-| На FREE задачи нет: плашка вместо доски, и запрос к плану не уходит | integration | `plan-task.integration.test.tsx`, `home-page.integration.test.tsx` |
+| В триале FREE задача открывается и план запрашивается; после триала — плашка без запроса | integration | `plan-task.integration.test.tsx`, `home-page.integration.test.tsx` |
 | Прогон: очередь нерешённых, попытка уходит по конкретной задаче, итог и возврат к плану | integration | `plan-task.integration.test.tsx` |
+| «Дальше» показывает `xpGained` чипом, без награды чипа нет | integration | `plan-task.integration.test.tsx` |
 | Итог прогона — слой поверх карточки: открывается сам, закрывается кнопкой, карточка остаётся | integration | `plan-task.integration.test.tsx` |
 | Настроение итога: больше половины решённых — весёлое лицо, ровно половина и меньше — задумчивое | integration | `plan-task.integration.test.tsx` |
 | Сбой отправки — ошибка и «Повторить» рядом с доской; после повтора запись одна, «Дальше» только ведёт дальше | integration | `plan-task.integration.test.tsx` |
