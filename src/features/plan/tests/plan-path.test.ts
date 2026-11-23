@@ -3,12 +3,14 @@ import type { DailyPlanBlock } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import {
   PLAN_PATH_CATEGORY_GAP,
+  PLAN_PATH_FILL_BASE,
   PLAN_PATH_FINISH_GAP,
   PLAN_PATH_OFFSET,
   PLAN_PATH_SECTION_GAP,
   PLAN_PATH_STEP,
   PLAN_PATH_TOP,
   planCategoryOffset,
+  planFillHeight,
   planPathLayout,
   planPathNodes,
 } from '@/features/plan/utils/plan-path';
@@ -120,6 +122,35 @@ describe('Категории на карте', () => {
     expect(lastNodeY - layout.finish.y).toBe(PLAN_PATH_FINISH_GAP);
     expect(layout.finish.y).toBeGreaterThan(0);
     expect(layout.height).toBeGreaterThan(layout.finish.y);
+  });
+});
+
+describe('Заливка прогресса', () => {
+  const layout = planPathLayout([
+    block({ themeId: 't1', positions: [card('a'), card('b'), card('c')] }),
+  ]);
+
+  it('на старте уже есть полоса у нижнего края', () => {
+    expect(planFillHeight(layout, false)).toBe(PLAN_PATH_FILL_BASE);
+    expect(PLAN_PATH_FILL_BASE).toBeGreaterThan(0);
+  });
+
+  it('после решения заливка поднимается до последней решённой точки', () => {
+    const halfDone = planPathLayout([
+      block({
+        themeId: 't1',
+        positions: [card('a'), card('b'), card('c')],
+        completedPositionIds: ['a', 'b'],
+      }),
+    ]);
+
+    const fill = planFillHeight(halfDone, false);
+    expect(fill).toBeGreaterThan(PLAN_PATH_FILL_BASE);
+    expect(fill).toBeLessThan(halfDone.height);
+  });
+
+  it('в закрытом дне заливка занимает всю карту', () => {
+    expect(planFillHeight(layout, true)).toBe(layout.height);
   });
 });
 

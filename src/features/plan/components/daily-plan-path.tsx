@@ -25,6 +25,7 @@ import {
 import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
+  planFillHeight,
   planPathLayout,
   type PlanPathPositionedNode,
   type PlanPathSection,
@@ -202,11 +203,15 @@ export function DailyPlanPath({
   
   
   const started = nodes.some((node) => node.done);
+  const fillHeight = planFillHeight(layout, complete);
   
   
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
   const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
   const pan = usePlanMapPan(layout.height, focusY);
+  
+  
+  const contentShift = Math.max(0, pan.viewportHeight - layout.height);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -238,9 +243,22 @@ export function DailyPlanPath({
           )}
           style={{
             height: layout.height,
-            transform: `translate3d(0, ${pan.offset}px, 0)`,
+            transform: `translate3d(0, ${pan.offset + contentShift}px, 0)`,
           }}
         >
+          
+          <div
+            aria-hidden="true"
+            data-plan-progress-fill
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden transition-[height] duration-700 ease-out motion-reduce:transition-none"
+            style={{
+              height: fillHeight,
+              maskImage: 'linear-gradient(to top, #000 calc(100% - 56px), transparent)',
+              WebkitMaskImage: 'linear-gradient(to top, #000 calc(100% - 56px), transparent)',
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-t from-good/20 via-good/12 to-good/8" />
+          </div>
           
           {layout.sections.map((section, index) => {
             const [first, ...rest] = section.nodes;

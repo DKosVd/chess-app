@@ -161,6 +161,7 @@ export function usePlanMapPan(contentHeight: number, focusY: number) {
 
   return {
     viewportRef,
+    viewportHeight,
     offset,
     dragging,
     smooth,

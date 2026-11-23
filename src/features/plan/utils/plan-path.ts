@@ -18,6 +18,10 @@ export const PLAN_PATH_FINISH_TOP_PADDING = 16;
 
 export const PLAN_PATH_OFFSET = 15;
 
+export const PLAN_PATH_FILL_BASE = 56;
+
+const PLAN_PATH_FILL_NODE_GAP = 32;
+
 export interface PlanPathNode {
   block: DailyPlanBlock;
   position: Position;
@@ -159,4 +163,24 @@ export function planPathLayout(
     finish: { ...finish, y: finishY },
     height,
   };
+}
+
+
+export function planFillHeight(layout: PlanPathLayout, complete: boolean): number {
+  if (complete) return layout.height;
+
+  const highestDoneY = layout.sections.reduce<number | null>(
+    (top, section) =>
+      section.nodes.reduce<number | null>(
+        (sectionTop, node) =>
+          node.done && (sectionTop === null || node.y < sectionTop) ? node.y : sectionTop,
+        top,
+      ),
+    null,
+  );
+
+  if (highestDoneY === null) return Math.min(PLAN_PATH_FILL_BASE, layout.height);
+
+  const target = layout.height - highestDoneY + PLAN_PATH_FILL_NODE_GAP;
+  return Math.min(layout.height, Math.max(PLAN_PATH_FILL_BASE, target));
 }

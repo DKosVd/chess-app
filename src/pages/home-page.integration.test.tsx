@@ -5,6 +5,7 @@ import type { DailyPlan } from '@/api/daily-plan';
 import type { CategoryRating, ProfileResponse } from '@/api/profile';
 import { buildProfileResponse } from '@/mocks/handlers/auth';
 import { planTaskHref } from '@/features/plan/constants';
+import { PLAN_PATH_FILL_BASE } from '@/features/plan/utils/plan-path';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { getProgressSnapshot } from '@/mocks/state/progress';
 import { longDate } from '@/lib/format-date';
@@ -226,6 +227,34 @@ describe('Главная: план дня', () => {
     expect(nodes[0]?.querySelector('[data-plan-pulse]')).toBeNull();
     expect(nodes[1]?.querySelector('[data-plan-pulse]')).toBeNull();
     expect(nodes[2]?.querySelector('[data-plan-pulse]')).not.toBeNull();
+  });
+
+  it('заливка есть уже на старте и поднимается после решения', async () => {
+    
+    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 3, done: 1 }]));
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
+    const fill = path.querySelector<HTMLElement>('[data-plan-progress-fill]');
+    expect(fill).not.toBeNull();
+    expect(Number.parseFloat(fill?.style.height ?? '0')).toBeGreaterThan(PLAN_PATH_FILL_BASE);
+  });
+
+  it('в закрытом дне заливка занимает всю карту', async () => {
+    
+    stubPlan(closedPlan());
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
+    const fill = path.querySelector<HTMLElement>('[data-plan-progress-fill]');
+    const content = path.querySelector<HTMLElement>('[data-plan-map-content]');
+    expect(fill?.style.height).toBe(content?.style.height);
   });
 
   it('карта едет колесом и сообщает об этом переходом', async () => {
@@ -567,11 +596,15 @@ describe('Главная: кнопка статистики и место фиг
     const cta = screen.getByRole('link', { name: STR.home.statsCta });
     expect(pageGrid?.className).toContain('lg:grid-cols-[minmax(0,1fr)_22rem]');
     expect(pageGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_26rem]');
-    expect(column.children).toHaveLength(2);
+    const idea = await screen.findByText(STR.catalog.ideaDay.rowTitle);
+    const ideaCard = idea.closest('[data-idea-day-row]');
+    expect(column.children).toHaveLength(3);
     expect(column.children[0]).toBe(weekCard);
-    expect(column.children[1]).toBe(card);
+    expect(column.children[1]).toBe(ideaCard);
+    expect(column.children[2]).toBe(card);
     
-    expect(before(weekTitle, radar)).toBe(true);
+    expect(before(weekTitle, idea)).toBe(true);
+    expect(before(idea, radar)).toBe(true);
     expect(before(radar, cta)).toBe(true);
     
     expect(cta.className).toContain('bg-accent-soft');
@@ -580,10 +613,8 @@ describe('Главная: кнопка статистики и место фиг
     
     
     const plan = screen.getByText(STR.home.planTitle);
-    const idea = await screen.findByText(STR.catalog.ideaDay.rowTitle);
     const strip = screen.getByRole('region', { name: STR.home.moreTraining });
-    expect(before(plan, idea)).toBe(true);
-    expect(before(idea, strip)).toBe(true);
+    expect(before(plan, strip)).toBe(true);
     expect(before(strip, radar)).toBe(true);
     expect(radar.closest('[data-home-day]')).toBeNull();
   });
@@ -737,6 +768,22 @@ describe('Главная: идея дня', () => {
     
     const row = screen.getByText(STR.catalog.ideaDay.rowTitle).closest('[class*="border-accent"]');
     expect(row).toHaveClass('bg-accent-soft', 'border-accent-edge');
+  });
+
+  it('идея дня стоит в правом столбце под неделей и компактной строкой', async () => {
+    
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.catalog.ideaDay.rowTitle);
+
+    
+    const aside = container.querySelector<HTMLElement>('[data-home-aside]');
+    expect(aside).not.toBeNull();
+    const week = within(aside!).getByText(STR.home.streakWeekTitle);
+    const idea = within(aside!).getByText(STR.catalog.ideaDay.rowTitle);
+    const radar = within(aside!).getByText(STR.home.radarTitle);
+    expect(week.compareDocumentPosition(idea) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(idea.compareDocumentPosition(radar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(idea.closest('[data-idea-day-row]')).not.toBeNull();
   });
 
   it('без публикации на сегодня строки нет вовсе', async () => {

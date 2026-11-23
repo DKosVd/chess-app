@@ -334,17 +334,16 @@ export function HomePage() {
           
           <PlanCard plan={plan} />
           
-          <IdeaOfDayRow />
-          
           <TrainingRoomStrip />
         </div>
         
-        <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">
+        <div data-home-aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">
           <StreakWeekCard
             history={progress.data?.history ?? []}
             streak={progress.data?.streak ?? 0}
             today={today}
           />
+          <IdeaOfDayRow />
           <CategoryRadarCard />
         </div>
       </div>
