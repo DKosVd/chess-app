@@ -205,7 +205,8 @@ describe('Главная: план дня', () => {
     
     const pieces = path.querySelectorAll('[data-category-peak-figure]');
     expect(pieces).toHaveLength(1);
-    expect(pieces[0]?.getAttribute('data-piece-side')).toBe('left');
+    expect(pieces[0]?.querySelector('img')).toHaveAttribute('src', '/otter.png');
+    expect(pieces[0]?.querySelector('img')).toHaveClass('size-[200px]');
     
     expect(nodes[0]?.querySelector('[data-plan-pulse]')).toBeNull();
     expect(nodes[1]?.querySelector('[data-plan-pulse]')).not.toBeNull();
@@ -425,8 +426,9 @@ describe('Главная: план дня', () => {
     
     const pieces = container.querySelectorAll('[data-category-peak-figure]');
     expect(pieces).toHaveLength(2);
-    expect(pieces[0]?.getAttribute('data-piece-side')).toBe('left');
-    expect(pieces[1]?.getAttribute('data-piece-side')).toBe('right');
+    for (const piece of pieces) {
+      expect(piece.querySelector('img')).toHaveAttribute('src', '/otter.png');
+    }
     const badges = container.querySelectorAll('[data-category-tone]');
     expect(badges).toHaveLength(2);
     expect(badges[0]?.getAttribute('data-category-tone')).toBe('tactics');

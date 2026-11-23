@@ -13,10 +13,6 @@ import {
 } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import type { DailyPlanBlock } from '@/api/daily-plan';
-import { WhiteBishop } from '@/features/board-prefs/components/piece-sets/figures/white-bishop';
-import { WhiteKnight } from '@/features/board-prefs/components/piece-sets/figures/white-knight';
-import { WhiteQueen } from '@/features/board-prefs/components/piece-sets/figures/white-queen';
-import { WhiteRook } from '@/features/board-prefs/components/piece-sets/figures/white-rook';
 import { fenHref } from '@/features/analysis/constants';
 import {
   PLAN_CATEGORY_TONE_FALLBACK,
@@ -42,9 +38,6 @@ const CATEGORY_ICONS: Record<string, PhosphorIcon> = {
   defense: BookOpen,
   endgame: FlagCheckered,
 };
-
-
-const PEAK_PIECES = [WhiteKnight, WhiteBishop, WhiteRook, WhiteQueen] as const;
 
 function categoryIcon(themeCode: string): PhosphorIcon {
   return CATEGORY_ICONS[themeCode] ?? PuzzlePiece;
@@ -265,7 +258,7 @@ export function DailyPlanPath({
             </svg>
           ) : null}
           
-          {layout.sections.map((section, index) => {
+          {layout.sections.map((section) => {
             const [first, ...rest] = section.nodes;
             if (!first) return null;
             const offsetOf = (node: PlanPathPositionedNode) => Math.abs(node.x - 50);
@@ -279,27 +272,18 @@ export function DailyPlanPath({
             );
             const peak = peakNodes[0] ?? first;
             const peakY = peakNodes.reduce((sum, node) => sum + node.y, 0) / peakNodes.length;
-            const side = peak.x > 50 ? 'left' : 'right';
-            const Piece = PEAK_PIECES[index % PEAK_PIECES.length];
             return (
               <span
                 key={section.block.themeId}
                 aria-hidden="true"
                 data-category-peak-figure
-                data-piece-side={side}
-                className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-35 select-none [--figure-gap:50px] sm:[--figure-gap:54px]"
+                className="pointer-events-none absolute z-0 -translate-x-1/2 -translate-y-1/2 opacity-80 select-none [--figure-gap:150px] sm:[--figure-gap:170px]"
                 style={{
-                  left: `calc(${peak.x}% ${side === 'left' ? '-' : '+'} var(--figure-gap))`,
+                  left: `max(104px, calc(${peak.x}% - var(--figure-gap)))`,
                   top: peakY,
                 }}
               >
-                <svg
-                  viewBox="0 0 1000 1000"
-                  focusable="false"
-                  className={cn('size-8', side === 'left' && '-scale-x-100')}
-                >
-                  <Piece />
-                </svg>
+                <img src="/otter.png" alt="" draggable={false} className="size-[200px]" />
               </span>
             );
           })}
