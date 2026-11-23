@@ -28,6 +28,7 @@ import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { planCounts } from '@/features/plan/utils/plan-counts';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
+import { useStickyTop } from '@/features/shell/hooks/use-sticky-top';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
 import { RadarChart } from '@/features/stats/components/radar-chart';
 import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
@@ -53,7 +54,7 @@ function PlanOpenCard({
   const complete = isPlanComplete(plan.data);
 
   return (
-    <div data-plan-day className="relative">
+    <div data-plan-day className="relative max-w-[600px]">
       <CardContent className="relative flex flex-col gap-4">
         {plan.isLoading ? (
           <LoadingArea />
@@ -74,7 +75,7 @@ function PlanOpenCard({
               <DailyPlanPath blocks={blocks} complete={complete} />
             ) : (
               
-              <div data-plan-map-bleed className="-mx-5 -mb-5">
+              <div data-plan-map-bleed>
                 <DailyPlanPath blocks={blocks} complete={complete} />
               </div>
             )}
@@ -270,6 +271,7 @@ export function HomePage() {
   
   
   const today = plan.data?.date ? plan.data.date : todayIsoDate();
+  const asideSticky = useStickyTop<HTMLDivElement>();
   return (
     <div className="flex flex-col gap-6">
       
@@ -281,7 +283,7 @@ export function HomePage() {
         
         <div data-home-day className="flex min-w-0 flex-col">
           
-          <CardTitle className="mb-3 text-lg">
+          <CardTitle className="mb-3 max-w-[600px] text-lg">
             {isPlanComplete(plan.data) ? STR.home.planDoneTitle : STR.home.planTitle}
           </CardTitle>
           <PlanCard
@@ -292,18 +294,25 @@ export function HomePage() {
           />
         </div>
         
-        <div data-home-aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">
-          <StreakPeek
-            history={progress.data?.history ?? []}
-            streak={progress.data?.streak ?? 0}
-            today={today}
-            profile={gamification.data?.profile}
-            rating={progress.data?.trainingRating ?? null}
-            radar={<CategoryRadarCard />}
-          />
-          <IdeaOfDayRow />
-          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
-          <TrainingRoomStrip />
+        <div data-home-aside className="min-w-0 lg:col-start-2 lg:row-start-1 lg:self-stretch">
+          <div
+            ref={asideSticky.ref}
+            data-home-aside-sticky
+            style={{ top: asideSticky.top }}
+            className="flex min-w-0 flex-col gap-6 lg:sticky"
+          >
+            <StreakPeek
+              history={progress.data?.history ?? []}
+              streak={progress.data?.streak ?? 0}
+              today={today}
+              profile={gamification.data?.profile}
+              rating={progress.data?.trainingRating ?? null}
+              radar={<CategoryRadarCard />}
+            />
+            <IdeaOfDayRow />
+            <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
+            <TrainingRoomStrip />
+          </div>
         </div>
       </div>
 

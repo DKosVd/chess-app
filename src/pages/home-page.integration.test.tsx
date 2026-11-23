@@ -180,6 +180,7 @@ describe('Главная: план дня', () => {
     const planCard = screen.getByText(STR.home.planTitle).nextElementSibling;
     expect(path.className).not.toContain('overflow-y-auto');
     expect(planCard).toHaveAttribute('data-plan-day');
+    expect(planCard?.className).toContain('max-w-[600px]');
     expect(planCard?.className).not.toContain('h-[calc(');
     expect(planCard?.className).not.toContain('rounded-lg');
     expect(container.querySelector('[data-plan-backdrop]')).toBeNull();
@@ -622,12 +623,16 @@ describe('Главная: кнопка статистики и место фиг
     expect(pageGrid?.className).not.toContain('items-stretch');
     expect(dayColumn?.className).not.toContain('lg:contents');
     
-    expect(aside?.className).not.toContain('lg:sticky');
+    expect(aside?.className).toContain('lg:self-stretch');
+    const asideSticky = aside!.querySelector<HTMLElement>('[data-home-aside-sticky]');
+    expect(asideSticky).not.toBeNull();
+    expect(asideSticky?.className).toContain('lg:sticky');
+    expect(asideSticky?.style.top).toBe('24px');
 
     
     const dayTitle = await screen.findByText(STR.gamification.day.title);
     const dayCard = dayTitle.closest('[data-day-quests]');
-    const peekRow = aside!.children[0] as HTMLElement;
+    const peekRow = asideSticky!.children[0] as HTMLElement;
     expect(peekRow.querySelector('[data-streak-peek]')).not.toBeNull();
     expect(peekRow.querySelector('[aria-label="120 Камушков"]')).not.toBeNull();
     expect(within(peekRow).getByText('Ур. 10')).toBeInTheDocument();
@@ -646,10 +651,10 @@ describe('Главная: кнопка статистики и место фиг
     );
     const idea = await screen.findByText('Идея дня — занимай центр сразу');
     const ideaCard = idea.closest('[data-idea-day-row]');
-    expect(aside!.children).toHaveLength(4);
-    expect(aside!.children[0]).toBe(peekRow);
-    expect(aside!.children[1]).toBe(ideaCard);
-    expect(aside!.children[2]).toBe(dayCard);
+    expect(asideSticky!.children).toHaveLength(4);
+    expect(asideSticky!.children[0]).toBe(peekRow);
+    expect(asideSticky!.children[1]).toBe(ideaCard);
+    expect(asideSticky!.children[2]).toBe(dayCard);
     expect(before(peekRow, idea)).toBe(true);
     expect(before(idea, dayTitle)).toBe(true);
 

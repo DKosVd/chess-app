@@ -10,6 +10,7 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import { useNavMetrics } from '@/features/access/hooks/use-nav-metrics';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { AppSidebar } from '@/features/shell/components/app-sidebar';
+import { ScrollToTopButton } from '@/features/shell/components/scroll-to-top-button';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import { MobileTabBar } from '@/features/shell/components/mobile-tab-bar';
 import { useSidebarOpen } from '@/features/shell/hooks/use-sidebar-open';
@@ -105,6 +106,7 @@ export function AppShell({
             
             <PaidGateDialog />
             <GamificationToaster />
+            <ScrollToTopButton />
           </main>
 
           

@@ -1967,6 +1967,7 @@
   },
   "common": {
     "backHome": "На главную",
+    "scrollToTop": "Наверх",
     "toTraining": "К тренировкам",
     "loading": "Загрузка…",
     "retry": "Повторить",
