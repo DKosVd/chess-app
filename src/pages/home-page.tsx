@@ -25,6 +25,7 @@ import type { AppNavId } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
 import { PLAN_CARD_FILL } from '@/features/plan/constants';
+import { DailyPlanBackdrop } from '@/features/plan/components/daily-plan-backdrop';
 import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { planCounts } from '@/features/plan/utils/plan-counts';
@@ -66,6 +67,7 @@ function PlanOpenCard({
         'relative flex h-[calc(100dvh-4rem-var(--nav-bar-h))] flex-col overflow-hidden lg:h-[calc(100dvh-4.5rem)]',
       )}
     >
+      <DailyPlanBackdrop />
       {showCompleteFill ? (
         <div
           aria-hidden="true"

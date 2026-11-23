@@ -171,7 +171,7 @@ describe('Главная: план дня', () => {
     stubPlan(planWithThemes([{ topic: 'Вилки', cards: 2 }]));
 
     
-    await renderApp(ROUTES.home, { as: 'lite' });
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
 
     
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
@@ -180,6 +180,8 @@ describe('Главная: план дня', () => {
     expect(path.className).toContain('h-full');
     expect(planCard?.className).toContain('h-[calc(100dvh-4rem-var(--nav-bar-h))]');
     expect(planCard?.className).toContain('lg:h-[calc(100dvh-4.5rem)]');
+    expect(container.querySelector('[data-plan-backdrop]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-backdrop-piece]')).toHaveLength(4);
     const nodes = within(path).getAllByRole('link');
     expect(nodes).toHaveLength(2);
     expect(nodes[0]).toHaveAttribute('href', planTaskHref('theme-0-card-0'));
