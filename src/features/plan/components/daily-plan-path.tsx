@@ -11,7 +11,6 @@ import {
   Trophy,
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react';
-import type { CSSProperties } from 'react';
 import { Link } from 'wouter';
 import type { DailyPlanBlock } from '@/api/daily-plan';
 import { WhiteBishop } from '@/features/board-prefs/components/piece-sets/figures/white-bishop';
@@ -27,8 +26,8 @@ import {
 import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
-  planFillHeight,
   planPathLayout,
+  planProgressSegments,
   type PlanPathPositionedNode,
   type PlanPathSection,
 } from '@/features/plan/utils/plan-path';
@@ -59,15 +58,10 @@ function CategorySign({ section }: { section: PlanPathSection }) {
   return (
     <div
       data-category-divider
-      className="absolute inset-x-2 z-10 flex -translate-y-1/2 items-center gap-3"
+      className="absolute inset-x-2 z-10 flex -translate-y-1/2 items-center justify-start gap-3 pl-20"
       style={{ top: section.signY }}
     >
-      <span
-        aria-hidden="true"
-        data-category-divider-line
-        className="h-0 min-w-4 flex-1 border-t border-dashed border-border"
-      />
-      <div className="flex min-w-0 max-w-[80%] shrink-0 items-center justify-center gap-1.5 bg-surface px-2 py-0.5 text-center sm:gap-2 sm:px-2.5">
+      <div className="flex min-w-0 max-w-[70%] shrink-0 items-center justify-start gap-1.5 bg-surface px-2 py-0.5 text-left sm:gap-2 sm:px-2.5">
         <h3 className="min-w-0 text-[13px] leading-tight font-semibold text-balance text-ink">
           {section.block.topic}
         </h3>
@@ -177,7 +171,8 @@ function PlanPathNode({
         {node.current ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-0.5 text-[11px] leading-3 font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)]"
+            data-plan-start-label
+            className="pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2 rounded-md border border-accent-edge bg-accent px-2 py-0.5 text-[11px] leading-3 font-semibold tracking-wide whitespace-nowrap text-accent-ink uppercase shadow-[0_3px_0_var(--accent-hover),var(--shadow-1)] motion-safe:animate-[plan-start-bounce_1.6s_ease-in-out_infinite]"
           >
             {currentStatus}
             <span
@@ -205,7 +200,7 @@ export function DailyPlanPath({
   
   
   const started = nodes.some((node) => node.done);
-  const fillHeight = planFillHeight(layout, complete);
+  const progressSegments = planProgressSegments(layout, complete);
   
   
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
@@ -222,10 +217,9 @@ export function DailyPlanPath({
         tabIndex={0}
         data-plan-map
         className={cn(
-          'relative max-h-[calc(100dvh-10rem)] touch-none overflow-hidden overscroll-contain select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
+          'relative h-full min-h-0 touch-none overflow-hidden overscroll-contain select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
           pan.dragging ? 'cursor-grabbing' : 'cursor-grab',
         )}
-        style={{ height: layout.height }}
         onKeyDown={pan.onKeyDown}
         onPointerDown={pan.onPointerDown}
         onPointerMove={pan.onPointerMove}
@@ -247,15 +241,28 @@ export function DailyPlanPath({
           }}
         >
           
-          {!complete ? (
-            <div
+          {progressSegments.length > 0 ? (
+            <svg
               aria-hidden="true"
-              data-plan-progress-fill
-              className="plan-progress-fill pointer-events-none absolute inset-0 z-0 overflow-hidden"
-              style={{ '--plan-fill': `${fillHeight}px` } as CSSProperties}
+              data-plan-progress-line
+              className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+              viewBox={`0 0 100 ${layout.height}`}
+              preserveAspectRatio="none"
             >
-              <div className="absolute inset-0 bg-good/12" />
-            </div>
+              {progressSegments.map((segment, index) => (
+                <line
+                  key={index}
+                  x1={segment.from.x}
+                  y1={segment.from.y}
+                  x2={segment.to.x}
+                  y2={segment.to.y}
+                  stroke="var(--good)"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            </svg>
           ) : null}
           
           {layout.sections.map((section, index) => {

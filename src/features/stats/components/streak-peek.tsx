@@ -61,7 +61,7 @@ export function StreakPeek({
               <Flame
                 aria-hidden="true"
                 weight={hasStreak ? 'fill' : 'regular'}
-                className={cn('size-4 shrink-0', hasStreak ? 'text-flame-text' : 'text-ink-3')}
+                className={cn('size-5 shrink-0', hasStreak ? 'text-flame-text' : 'text-ink-3')}
               />
               <span className="figure text-[13px] leading-none font-semibold text-ink">
                 {streak}
@@ -91,12 +91,6 @@ export function StreakPeek({
           ) : null}
         </Popover>
 
-        {profile ? <PebbleCounter amount={profile.pebbles} className={PEEK_CHIP} /> : null}
-        {profile ? (
-          <span className={PEEK_CHIP}>
-            {fill(STR.home.streakLevel, { level: String(profile.level) })}
-          </span>
-        ) : null}
         {rating !== null && radar ? (
           <Popover open={ratingPeek.open} onOpenChange={ratingPeek.onOpenChange}>
             <PopoverTrigger asChild>
@@ -132,6 +126,12 @@ export function StreakPeek({
               </PopoverContent>
             ) : null}
           </Popover>
+        ) : null}
+        {profile ? <PebbleCounter amount={profile.pebbles} className={PEEK_CHIP} /> : null}
+        {profile ? (
+          <span className={PEEK_CHIP}>
+            {fill(STR.home.streakLevel, { level: String(profile.level) })}
+          </span>
         ) : null}
       </div>
 

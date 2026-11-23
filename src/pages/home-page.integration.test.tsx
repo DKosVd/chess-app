@@ -5,7 +5,6 @@ import type { DailyPlan } from '@/api/daily-plan';
 import type { CategoryRating, ProfileResponse } from '@/api/profile';
 import { buildProfileResponse } from '@/mocks/handlers/auth';
 import { planTaskHref } from '@/features/plan/constants';
-import { PLAN_PATH_FILL_BASE } from '@/features/plan/utils/plan-path';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { getGamification } from '@/mocks/state/gamification';
 import { fill } from '@/features/gamification/utils/format';
@@ -156,10 +155,9 @@ describe('Главная: план дня', () => {
     
     expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
     expect(screen.getByText(STR.home.planPathFinish)).toBeInTheDocument();
-    const planCard = screen
-      .getByText(STR.home.planDoneTitle)
-      .closest<HTMLElement>('div.rounded-lg');
-    expect(planCard).not.toBeNull();
+    const planTitle = screen.getByText(STR.home.planDoneTitle);
+    const planCard = planTitle.nextElementSibling as HTMLElement | null;
+    expect(planCard?.className).toContain('rounded-lg');
     expect(within(planCard!).queryByRole('progressbar')).not.toBeInTheDocument();
     
     expect(
@@ -179,8 +177,10 @@ describe('Главная: план дня', () => {
     
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
     
-    expect(path.className).toContain('max-h-[calc(100dvh-10rem)]');
-    expect(path.style.height).not.toBe('');
+    const planCard = screen.getByText(STR.home.planTitle).nextElementSibling;
+    expect(path.className).toContain('h-full');
+    expect(planCard?.className).toContain('h-[calc(100dvh-4rem-var(--nav-bar-h))]');
+    expect(planCard?.className).toContain('lg:h-[calc(100dvh-4.5rem)]');
     const nodes = within(path).getAllByRole('link');
     expect(nodes).toHaveLength(2);
     expect(nodes[0]).toHaveAttribute('href', planTaskHref('theme-0-card-0'));
@@ -190,7 +190,12 @@ describe('Главная: план дня', () => {
     expect(nodes[1]).toHaveAccessibleName(/Вилки.*Доступна/);
 
     
-    expect(within(path).getByText(STR.home.planStart)).toBeInTheDocument();
+    
+    const startLabel = within(path).getByText(STR.home.planStart);
+    expect(startLabel).toBeInTheDocument();
+    expect(startLabel.closest('[data-plan-start-label]')?.className).toContain(
+      'animate-[plan-start-bounce_1.6s_ease-in-out_infinite]',
+    );
     expect(screen.getByText(STR.home.planPathFinish)).toBeInTheDocument();
     
     expect(screen.queryByText('Маршрут дня')).not.toBeInTheDocument();
@@ -232,9 +237,9 @@ describe('Главная: план дня', () => {
     expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
   });
 
-  it('заливка есть уже на старте и поднимается после решения', async () => {
+  it('пройденные точки соединяет зелёная линия', async () => {
     
-    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 3, done: 1 }]));
+    stubPlan(planWithThemes([{ topic: 'Вилки', cards: 3, done: 2 }]));
 
     
     const { container } = await renderApp(ROUTES.home, { as: 'lite' });
@@ -242,17 +247,15 @@ describe('Главная: план дня', () => {
 
     
     
-    const fill = container.querySelector<HTMLElement>('[data-plan-progress-fill]');
-    expect(fill).not.toBeNull();
-    expect(fill?.className).toContain('inset-0');
-    expect(fill?.closest('[data-plan-map-content]')).not.toBeNull();
+    const line = container.querySelector('[data-plan-progress-line]');
+    expect(line).not.toBeNull();
+    expect(line?.closest('[data-plan-map-content]')).not.toBeNull();
+    expect(line?.querySelectorAll('line')).toHaveLength(1);
+    expect(container.querySelector('[data-plan-map-content] [data-plan-progress-fill]')).toBeNull();
     expect(container.querySelector('[data-plan-map-bleed]')).not.toBeNull();
-    expect(Number.parseFloat(fill?.style.getPropertyValue('--plan-fill') ?? '0')).toBeGreaterThan(
-      PLAN_PATH_FILL_BASE,
-    );
   });
 
-  it('в закрытом дне заливка занимает всю карту', async () => {
+  it('в закрытом дне линия доходит до финиша, а карточка остаётся зелёной', async () => {
     
     stubPlan(closedPlan());
 
@@ -261,6 +264,7 @@ describe('Главная: план дня', () => {
     await screen.findByRole('group', { name: STR.home.planPathAria });
 
     
+    expect(container.querySelectorAll('[data-plan-progress-line] line').length).toBeGreaterThan(1);
     const fill = container.querySelector<HTMLElement>('[data-plan-progress-fill]');
     expect(fill).toHaveAttribute('data-complete', 'true');
     expect(fill?.closest('[data-plan-map-content]')).toBeNull();
@@ -277,19 +281,27 @@ describe('Главная: план дня', () => {
         fill(STR.gamification.day.progress, { done: 63, left: 7 }),
       ),
     ).toBeInTheDocument();
-    expect(within(card as HTMLElement).getByText('Порог 70%')).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText(STR.gamification.quest.plan)).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText('25%')).toBeInTheDocument();
+    
+    expect(
+      within(card as HTMLElement).getByLabelText(
+        fill(STR.gamification.day.thresholdStreakAria, { threshold: 70 }),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(card as HTMLElement).getByLabelText(STR.gamification.day.thresholdRewardAria),
+    ).toBeInTheDocument();
+    expect(within(card as HTMLElement).queryByText('Порог 70%')).toBeNull();
   });
 
-  it('в триале бесплатный видит план, чип дней и вторичные задачи', async () => {
+  it('в триале бесплатный видит план и вторичные задачи', async () => {
     const requests = watchRequests(['/plans/daily']);
 
     await renderApp(ROUTES.home, { as: 'free' });
 
-    expect(
-      await screen.findByText(fill(STR.gamification.trial.chip, { used: 2, total: 5 })),
-    ).toBeInTheDocument();
+    
+    expect(screen.queryByText(fill(STR.gamification.trial.chip, { used: 2, total: 5 }))).toBeNull();
     expect(await screen.findByRole('group', { name: STR.home.planPathAria })).toBeInTheDocument();
     expect(document.querySelector('[data-day-quests]')?.getAttribute('data-variant')).toBe(
       'secondary',
@@ -381,6 +393,11 @@ describe('Главная: план дня', () => {
     
     const sign = (await screen.findByRole('heading', { name: 'Вилки' })).parentElement;
     expect(sign).toHaveTextContent('1/2');
+    
+    const divider = sign?.closest('[data-category-divider]');
+    expect(divider?.className).toContain('justify-start');
+    expect(divider?.className).toContain('pl-20');
+    expect(divider?.querySelectorAll('[data-category-divider-line]')).toHaveLength(1);
 
     
     
@@ -405,7 +422,7 @@ describe('Главная: план дня', () => {
 
     
     expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(2);
-    expect(container.querySelectorAll('[data-category-divider-line]')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-category-divider-line]')).toHaveLength(2);
     
     const pieces = container.querySelectorAll('[data-category-peak-figure]');
     expect(pieces).toHaveLength(2);
@@ -484,8 +501,8 @@ describe('Главная: план дня', () => {
 
     
     expect(await screen.findByText(STR.home.planEmpty)).toBeInTheDocument();
-    const planCard = screen.getByText(STR.home.planTitle).closest<HTMLElement>('div.rounded-lg');
-    expect(planCard).not.toBeNull();
+    const planCard = screen.getByText(STR.home.planTitle).nextElementSibling as HTMLElement | null;
+    expect(planCard?.className).toContain('rounded-lg');
     expect(within(planCard!).queryByRole('progressbar')).toBeNull();
     expect(screen.queryByRole('link', { name: STR.home.planStart })).toBeNull();
     expect(screen.queryByText(STR.home.planRowEmpty)).toBeNull();
@@ -643,9 +660,11 @@ describe('Главная: кнопка статистики и место фиг
     
     const cta = screen.getByRole('link', { name: STR.home.statsCta });
     const planTitle = screen.getByText(STR.home.planTitle);
-    const planCard = planTitle.closest('div.rounded-lg');
-    expect(dayColumn!.children).toHaveLength(1);
-    expect(dayColumn!.children[0]).toBe(planCard);
+    const planCard = planTitle.nextElementSibling;
+    expect(dayColumn!.children).toHaveLength(2);
+    expect(dayColumn!.children[0]).toBe(planTitle);
+    expect(dayColumn!.children[1]).toBe(planCard);
+    expect(planCard?.className).toContain('rounded-lg');
     expect(radar.closest('[data-rating-popover]')).not.toBeNull();
     expect(before(radar, cta)).toBe(true);
     

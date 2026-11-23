@@ -18,10 +18,6 @@ export const PLAN_PATH_FINISH_TOP_PADDING = 16;
 
 export const PLAN_PATH_OFFSET = 15;
 
-export const PLAN_PATH_FILL_BASE = 56;
-
-const PLAN_PATH_FILL_NODE_GAP = 32;
-
 export interface PlanPathNode {
   block: DailyPlanBlock;
   position: Position;
@@ -57,6 +53,11 @@ export interface PlanPathLayout {
   nodePointIndices: number[];
   finish: PlanPathPoint;
   height: number;
+}
+
+export interface PlanPathSegment {
+  from: PlanPathPoint;
+  to: PlanPathPoint;
 }
 
 
@@ -150,21 +151,9 @@ export function planPathLayout(
 }
 
 
-export function planFillHeight(layout: PlanPathLayout, complete: boolean): number {
-  if (complete) return layout.height;
+export function planProgressSegments(layout: PlanPathLayout, complete: boolean): PlanPathSegment[] {
+  const done = layout.sections.flatMap((section) => section.nodes).filter((node) => node.done);
+  const trail: PlanPathPoint[] = complete ? [...done, layout.finish] : done;
 
-  const lowestDoneY = layout.sections.reduce<number | null>(
-    (bottom, section) =>
-      section.nodes.reduce<number | null>(
-        (sectionBottom, node) =>
-          node.done && (sectionBottom === null || node.y > sectionBottom) ? node.y : sectionBottom,
-        bottom,
-      ),
-    null,
-  );
-
-  if (lowestDoneY === null) return Math.min(PLAN_PATH_FILL_BASE, layout.height);
-
-  const target = lowestDoneY + PLAN_PATH_FILL_NODE_GAP;
-  return Math.min(layout.height, Math.max(PLAN_PATH_FILL_BASE, target));
+  return trail.slice(1).map((to, index) => ({ from: trail[index]!, to }));
 }

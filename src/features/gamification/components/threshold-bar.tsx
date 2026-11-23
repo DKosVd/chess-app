@@ -1,3 +1,4 @@
+import { Diamond, Flame } from '@phosphor-icons/react';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 import { fill } from '@/features/gamification/utils/format';
@@ -16,7 +17,23 @@ export function ThresholdBar({
   const mark = Math.max(0, Math.min(100, Math.round(threshold)));
 
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className={cn('relative pt-4', className)}>
+      
+      <span
+        role="img"
+        aria-label={fill(STR.gamification.day.thresholdStreakAria, { threshold: mark })}
+        className="absolute top-0 z-10 -translate-x-1/2 text-flame-text"
+        style={{ left: `${mark}%` }}
+      >
+        <Flame aria-hidden="true" weight="fill" className="size-4" />
+      </span>
+      <span
+        role="img"
+        aria-label={STR.gamification.day.thresholdRewardAria}
+        className="absolute top-0 right-0 text-gold-text"
+      >
+        <Diamond aria-hidden="true" weight="fill" className="size-4" />
+      </span>
       <div
         role="progressbar"
         aria-label={STR.gamification.day.pointsAria}
@@ -38,9 +55,6 @@ export function ThresholdBar({
           className="absolute top-0 bottom-0 w-0.5 -translate-x-1/2 bg-ink shadow-[0_0_0_1px_var(--surface)]"
           style={{ left: `${mark}%` }}
         />
-      </div>
-      <div className="flex items-center justify-end text-[11px] text-ink-3">
-        <span>{fill(STR.gamification.day.threshold, { threshold: mark })}</span>
       </div>
     </div>
   );

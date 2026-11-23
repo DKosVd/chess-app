@@ -78,6 +78,6 @@
 | Итог дня: диалог и `result-seen` | integration | `same` |
 | Профиль: уровень, XP, камушки, достижения, магазин | integration | `src/pages/profile-gamification.integration.test.tsx` |
 | Магазин: категории, покупка, нехватка камушков, подтверждение курса | integration | `src/pages/shop.integration.test.tsx` |
-| Полоса веса и порог | unit | `src/features/gamification/tests/threshold-bar.test.tsx` |
+| Полоса веса и две границы значками (огонёк — серия, награда — 100%) | unit | `src/features/gamification/tests/threshold-bar.test.tsx` |
 | Ссылка из серверного пункта — только внутренний путь | unit | `src/features/gamification/tests/safe-href.test.ts` |
 | Задачи дня справа под идеей; огонёк, камушки, уровень и Elo — отдельно; XP — чипом на «Дальше» | integration | `src/pages/home-page.integration.test.tsx`, `src/features/plan/tests/plan-task.integration.test.tsx` |

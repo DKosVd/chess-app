@@ -3,16 +3,15 @@ import type { DailyPlanBlock } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import {
   PLAN_PATH_CATEGORY_GAP,
-  PLAN_PATH_FILL_BASE,
   PLAN_PATH_FINISH_GAP,
   PLAN_PATH_OFFSET,
   PLAN_PATH_SECTION_GAP,
   PLAN_PATH_STEP,
   PLAN_PATH_TOP,
   planCategoryOffset,
-  planFillHeight,
   planPathLayout,
   planPathNodes,
+  planProgressSegments,
 } from '@/features/plan/utils/plan-path';
 
 
@@ -122,17 +121,16 @@ describe('Категории на карте', () => {
   });
 });
 
-describe('Заливка прогресса', () => {
+describe('Линия прогресса', () => {
   const layout = planPathLayout([
     block({ themeId: 't1', positions: [card('a'), card('b'), card('c')] }),
   ]);
 
-  it('на старте уже есть полоса у верхнего края', () => {
-    expect(planFillHeight(layout, false)).toBe(PLAN_PATH_FILL_BASE);
-    expect(PLAN_PATH_FILL_BASE).toBeGreaterThan(0);
+  it('на старте линии нет: соединять нечего', () => {
+    expect(planProgressSegments(layout, false)).toEqual([]);
   });
 
-  it('после решения заливка опускается до последней решённой точки', () => {
+  it('соединяет только пройденные точки', () => {
     const halfDone = planPathLayout([
       block({
         themeId: 't1',
@@ -140,14 +138,25 @@ describe('Заливка прогресса', () => {
         completedPositionIds: ['a', 'b'],
       }),
     ]);
+    const segments = planProgressSegments(halfDone, false);
 
-    const fill = planFillHeight(halfDone, false);
-    expect(fill).toBeGreaterThan(PLAN_PATH_FILL_BASE);
-    expect(fill).toBeLessThan(halfDone.height);
+    expect(segments).toHaveLength(1);
+    expect(segments[0]?.from.y).toBe(halfDone.sections[0]?.nodes[0]?.y);
+    expect(segments[0]?.to.y).toBe(halfDone.sections[0]?.nodes[1]?.y);
   });
 
-  it('в закрытом дне заливка занимает всю карту', () => {
-    expect(planFillHeight(layout, true)).toBe(layout.height);
+  it('в закрытом дне ведёт линию до финиша', () => {
+    const closed = planPathLayout([
+      block({
+        themeId: 't1',
+        positions: [card('a'), card('b'), card('c')],
+        completedPositionIds: ['a', 'b', 'c'],
+      }),
+    ]);
+    const segments = planProgressSegments(closed, true);
+
+    expect(segments).toHaveLength(3);
+    expect(segments.at(-1)?.to).toEqual(closed.finish);
   });
 });
 

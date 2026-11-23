@@ -18,7 +18,6 @@ import { DayQuestsCard } from '@/features/gamification/components/day-quests-car
 import { StreakPeek } from '@/features/stats/components/streak-peek';
 import { DayResultSheet } from '@/features/gamification/components/day-result-sheet';
 import { PlanSoftGate } from '@/features/gamification/components/plan-soft-gate';
-import { TrialChip } from '@/features/gamification/components/trial-chip';
 import { useGamification } from '@/features/gamification/hooks/use-gamification';
 import { usePaidAction } from '@/features/access/hooks/use-paid-action';
 import { useAccess } from '@/features/access/hooks/use-access';
@@ -43,7 +42,6 @@ import { STR } from '@/ui/strings';
 
 function PlanOpenCard({
   plan,
-  trial,
 }: {
   plan: { data: DailyPlan | undefined; isLoading: boolean; isError: boolean };
   trial?: Trial;
@@ -60,7 +58,14 @@ function PlanOpenCard({
     complete && !plan.isLoading && !plan.isError && Boolean(plan.data) && counts.planned > 0;
 
   return (
-    <Card className={cn(PLAN_CARD_FILL, 'relative overflow-hidden')}>
+    <Card
+      className={cn(
+        PLAN_CARD_FILL,
+        
+        
+        'relative flex h-[calc(100dvh-4rem-var(--nav-bar-h))] flex-col overflow-hidden lg:h-[calc(100dvh-4.5rem)]',
+      )}
+    >
       {showCompleteFill ? (
         <div
           aria-hidden="true"
@@ -71,13 +76,6 @@ function PlanOpenCard({
           <div className="absolute inset-0 bg-good/12" />
         </div>
       ) : null}
-      
-      <CardHeader className="relative z-10 gap-2">
-        <CardTitle className="text-lg">
-          {complete ? STR.home.planDoneTitle : STR.home.planTitle}
-        </CardTitle>
-        {trial?.active ? <TrialChip trial={trial} /> : null}
-      </CardHeader>
       <CardContent className="relative z-10 flex flex-1 flex-col gap-4">
         {plan.isLoading ? (
           <LoadingArea />
@@ -98,7 +96,7 @@ function PlanOpenCard({
               <DailyPlanPath blocks={blocks} complete={complete} />
             ) : (
               
-              <div data-plan-map-bleed className="-mx-5 -mb-5">
+              <div data-plan-map-bleed className="-mx-5 -mb-5 flex min-h-0 flex-1 flex-col">
                 <DailyPlanPath blocks={blocks} complete={complete} />
               </div>
             )}
@@ -311,8 +309,11 @@ export function HomePage() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
         
-        <div data-home-day className="flex min-w-0 flex-col gap-6">
+        <div data-home-day className="flex min-w-0 flex-col">
           
+          <CardTitle className="mb-3 text-lg">
+            {isPlanComplete(plan.data) ? STR.home.planDoneTitle : STR.home.planTitle}
+          </CardTitle>
           <PlanCard
             plan={plan}
             trial={trial}

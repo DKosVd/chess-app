@@ -109,7 +109,7 @@ export function PebbleCounter({ amount, className }: { amount: number; className
       )}
       aria-label={`${amount} ${STR.gamification.profile.pebbles}`}
     >
-      <span aria-hidden="true" className="size-3.5 rounded-full bg-gold shadow-inner" />
+      <span aria-hidden="true" className="size-4 rounded-full bg-gold shadow-inner" />
       <span className="figure text-[12px] font-semibold text-ink">{amount}</span>
     </span>
   );
