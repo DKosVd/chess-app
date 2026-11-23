@@ -12,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Meter } from '@/components/ui/meter';
 import { LoadingArea } from '@/components/ui/loader';
 import { IdeaOfDayRow } from '@/features/catalog/components/idea-of-day-row';
 import { DayQuestsCard } from '@/features/gamification/components/day-quests-card';
@@ -26,12 +25,10 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import type { AppNavId } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
-import { PLAN_CARD_FILL, planTaskHref } from '@/features/plan/constants';
+import { PLAN_CARD_FILL } from '@/features/plan/constants';
 import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
-import { planCounts, planPercent } from '@/features/plan/utils/plan-counts';
-import { planPathNodes } from '@/features/plan/utils/plan-path';
-import { weakSpotText } from '@/features/plan/utils/weak-spot';
+import { planCounts } from '@/features/plan/utils/plan-counts';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
 import { RadarChart } from '@/features/stats/components/radar-chart';
@@ -52,17 +49,11 @@ function PlanOpenCard({
   trial?: Trial;
 }) {
   
-  
   const blocks = plan.data?.blocks ?? [];
-  const firstOpen = planPathNodes(blocks).find((node) => !node.done) ?? null;
   
   
   const counts = plan.data ? planCounts(plan.data) : { planned: 0, done: 0 };
   const complete = isPlanComplete(plan.data);
-  
-  
-  
-  const weakSpot = plan.data?.weakSpotDay ? weakSpotText(plan.data.weakSpotCategories) : null;
   
   
   const showCompleteFill =
@@ -81,37 +72,11 @@ function PlanOpenCard({
         </div>
       ) : null}
       
-      <CardHeader className="relative z-10 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <CardTitle>{complete ? STR.home.planDoneTitle : STR.home.planTitle}</CardTitle>
-          {weakSpot ? (
-            <p className="text-[13px] text-ink-2">
-              {STR.home.planWeakSpotLabel}: <span className="text-ink">{weakSpot}</span>
-            </p>
-          ) : null}
-          {trial?.active ? <TrialChip trial={trial} /> : null}
-        </div>
-        {complete ? (
-          <div className="flex shrink-0 flex-wrap gap-2">
-            
-            <Link href={ROUTES.review} className={buttonVariants({ size: 'sm' })}>
-              {STR.home.planDoneReview}
-            </Link>
-            <Link
-              href={ROUTES.trainingRoom}
-              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-            >
-              {STR.home.planDoneTrain}
-            </Link>
-          </div>
-        ) : firstOpen ? (
-          <Link
-            href={planTaskHref(firstOpen.position.id)}
-            className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-2')}
-          >
-            {counts.done === 0 ? STR.home.planStart : STR.home.planContinue}
-          </Link>
-        ) : null}
+      <CardHeader className="relative z-10 gap-2">
+        <CardTitle className="text-lg">
+          {complete ? STR.home.planDoneTitle : STR.home.planTitle}
+        </CardTitle>
+        {trial?.active ? <TrialChip trial={trial} /> : null}
       </CardHeader>
       <CardContent className="relative z-10 flex flex-1 flex-col gap-4">
         {plan.isLoading ? (
@@ -129,14 +94,6 @@ function PlanOpenCard({
           <p className="text-sm text-ink-2">{STR.home.planEmpty}</p>
         ) : (
           <>
-            
-            {complete ? null : (
-              <Meter
-                percent={planPercent({ blocks })}
-                label={STR.home.queueProgress}
-                className="px-2.5"
-              />
-            )}
             {complete ? (
               <DailyPlanPath blocks={blocks} complete={complete} />
             ) : (

@@ -211,9 +211,6 @@ export function DailyPlanPath({
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
   const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
   const pan = usePlanMapPan(layout.height, focusY);
-  
-  
-  const contentShift = Math.max(0, pan.viewportHeight - layout.height);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -246,7 +243,7 @@ export function DailyPlanPath({
           )}
           style={{
             height: layout.height,
-            transform: `translate3d(0, ${pan.offset + contentShift}px, 0)`,
+            transform: `translate3d(0, ${pan.offset}px, 0)`,
           }}
         >
           

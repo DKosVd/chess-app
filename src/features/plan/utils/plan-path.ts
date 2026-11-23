@@ -145,42 +145,26 @@ export function planPathLayout(
   points.push(finish);
 
   const height = finish.y + PLAN_PATH_BOTTOM_PADDING + PLAN_PATH_FINISH_TOP_PADDING;
-  
-  
-  
-  const mirror = (value: number) => height - value;
-  const finishY = mirror(finish.y);
-  const mirroredSections = sections.map((section) => ({
-    ...section,
-    signY: mirror(section.signY),
-    nodes: section.nodes.map((node) => ({ ...node, y: mirror(node.y) })),
-  }));
 
-  return {
-    sections: mirroredSections,
-    points: points.map((point) => ({ ...point, y: mirror(point.y) })),
-    nodePointIndices,
-    finish: { ...finish, y: finishY },
-    height,
-  };
+  return { sections, points, nodePointIndices, finish, height };
 }
 
 
 export function planFillHeight(layout: PlanPathLayout, complete: boolean): number {
   if (complete) return layout.height;
 
-  const highestDoneY = layout.sections.reduce<number | null>(
-    (top, section) =>
+  const lowestDoneY = layout.sections.reduce<number | null>(
+    (bottom, section) =>
       section.nodes.reduce<number | null>(
-        (sectionTop, node) =>
-          node.done && (sectionTop === null || node.y < sectionTop) ? node.y : sectionTop,
-        top,
+        (sectionBottom, node) =>
+          node.done && (sectionBottom === null || node.y > sectionBottom) ? node.y : sectionBottom,
+        bottom,
       ),
     null,
   );
 
-  if (highestDoneY === null) return Math.min(PLAN_PATH_FILL_BASE, layout.height);
+  if (lowestDoneY === null) return Math.min(PLAN_PATH_FILL_BASE, layout.height);
 
-  const target = layout.height - highestDoneY + PLAN_PATH_FILL_NODE_GAP;
+  const target = lowestDoneY + PLAN_PATH_FILL_NODE_GAP;
   return Math.min(layout.height, Math.max(PLAN_PATH_FILL_BASE, target));
 }

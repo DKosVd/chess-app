@@ -369,12 +369,12 @@
 
 .plan-progress-fill {
   -webkit-mask-image: linear-gradient(
-    to top,
+    to bottom,
     #000 calc(var(--plan-fill) - 96px),
     transparent var(--plan-fill)
   );
   mask-image: linear-gradient(
-    to top,
+    to bottom,
     #000 calc(var(--plan-fill) - 96px),
     transparent var(--plan-fill)
   );

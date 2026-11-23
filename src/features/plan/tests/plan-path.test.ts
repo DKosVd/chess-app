@@ -78,14 +78,11 @@ describe('Категории на карте', () => {
     ]);
 
     expect(layout.sections.map((section) => section.block.topic)).toEqual(['Тактика', 'Эндшпиль']);
-    expect(layout.sections[0]?.signY).toBe(layout.height - PLAN_PATH_TOP);
+    expect(layout.sections[0]?.signY).toBe(PLAN_PATH_TOP);
     expect(layout.sections[0]?.nodes.map((node) => node.position.id)).toEqual(['a', 'b']);
-    expect(layout.sections[0]?.nodes[0]?.y).toBe(
-      layout.height - (PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP),
-    );
+    expect(layout.sections[0]?.nodes[0]?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP);
     expect(layout.sections[1]?.signY).toBe(
-      layout.height -
-        (PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP + PLAN_PATH_STEP + PLAN_PATH_SECTION_GAP),
+      PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP + PLAN_PATH_STEP + PLAN_PATH_SECTION_GAP,
     );
     expect(layout.sections[1]?.nodes[0]?.themeIndex).toBe(1);
   });
@@ -112,14 +109,14 @@ describe('Категории на карте', () => {
 
     expect(layout.sections[0]?.nodes).toEqual([]);
     expect(layout.sections[1]?.nodes).toHaveLength(1);
-    expect(layout.sections[1]?.signY).toBeLessThan(layout.sections[0]?.signY ?? 0);
+    expect(layout.sections[1]?.signY).toBeGreaterThan(layout.sections[0]?.signY ?? 0);
   });
 
   it('финиш стоит рядом с последней задачей, а не за отступом секции', () => {
     const layout = planPathLayout([block({ themeId: 't1', positions: [card('a')] })]);
     const lastNodeY = layout.sections[0]?.nodes[0]?.y ?? 0;
 
-    expect(lastNodeY - layout.finish.y).toBe(PLAN_PATH_FINISH_GAP);
+    expect(layout.finish.y - lastNodeY).toBe(PLAN_PATH_FINISH_GAP);
     expect(layout.finish.y).toBeGreaterThan(0);
     expect(layout.height).toBeGreaterThan(layout.finish.y);
   });
@@ -130,12 +127,12 @@ describe('Заливка прогресса', () => {
     block({ themeId: 't1', positions: [card('a'), card('b'), card('c')] }),
   ]);
 
-  it('на старте уже есть полоса у нижнего края', () => {
+  it('на старте уже есть полоса у верхнего края', () => {
     expect(planFillHeight(layout, false)).toBe(PLAN_PATH_FILL_BASE);
     expect(PLAN_PATH_FILL_BASE).toBeGreaterThan(0);
   });
 
-  it('после решения заливка поднимается до последней решённой точки', () => {
+  it('после решения заливка опускается до последней решённой точки', () => {
     const halfDone = planPathLayout([
       block({
         themeId: 't1',
@@ -185,7 +182,7 @@ describe('Геометрия маршрута', () => {
     expect(layout.sections[1]?.nodes.every((node) => node.x < 50)).toBe(true);
   });
 
-  it('точки идут снизу вверх: вывеска, задачи, следующая вывеска', () => {
+  it('точки идут сверху вниз: вывеска, задачи, следующая вывеска', () => {
     const layout = planPathLayout([
       block({ themeId: 't1', positions: [card('a'), card('b')] }),
       block({ themeId: 't2', positions: [card('c')] }),
@@ -194,9 +191,9 @@ describe('Геометрия маршрута', () => {
     const firstTask = layout.points[1];
     const secondTask = layout.points[2];
 
-    expect(firstSign).toEqual({ x: 50, y: layout.height - PLAN_PATH_TOP });
-    expect(firstTask?.y).toBe(layout.height - (PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP));
-    expect(secondTask?.y).toBe((firstTask?.y ?? 0) - PLAN_PATH_STEP);
+    expect(firstSign).toEqual({ x: 50, y: PLAN_PATH_TOP });
+    expect(firstTask?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP);
+    expect(secondTask?.y).toBe((firstTask?.y ?? 0) + PLAN_PATH_STEP);
     expect(layout.nodePointIndices).toHaveLength(3);
   });
 

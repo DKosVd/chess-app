@@ -109,13 +109,13 @@ describe('Задача дня: награда', () => {
 });
 
 describe('План дня: вход в задачу', () => {
-  it('«Начать» на главной ведёт в первую незакрытую задачу', async () => {
+  it('«Начать» на маршруте ведёт в первую незакрытую задачу', async () => {
     
     await renderApp(ROUTES.home);
     await screen.findByText(STR.home.planTitle);
 
     
-    const start = await screen.findByRole('link', { name: STR.home.planStart });
+    const start = await screen.findByRole('link', { name: new RegExp(STR.home.planStart) });
     expect(start).toHaveAttribute('href', planTaskHref(TASK.id));
   });
 

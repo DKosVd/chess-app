@@ -110,20 +110,20 @@ function planWithThemes(
 }
 
 describe('Главная: план дня', () => {
-  it('день открыт — шапка плана ведёт в тему и меряет выполнение', async () => {
+  it('день открыт — в шапке только заголовок, старт живёт на маршруте', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(STR.home.planTitle);
 
     
     expect(screen.queryByText(STR.home.planDoneTitle)).not.toBeInTheDocument();
-    expect(
-      await screen.findByRole('progressbar', { name: STR.home.queueProgress }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: STR.home.planStart })).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar', { name: STR.home.queueProgress })).toBeNull();
+    expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
+    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
+    expect(within(path).getByText(STR.home.planStart)).toBeInTheDocument();
   });
 
-  it('день слабых мест называет свои категории', async () => {
+  it('день слабых мест больше не подписывает категории', async () => {
     
     stubPlan({
       ...planWithThemes([{ topic: 'Вилки', cards: 2 }]),
@@ -133,31 +133,15 @@ describe('Главная: план дня', () => {
 
     
     await renderApp(ROUTES.home, { as: 'lite' });
-
-    
-    
-    const line = await screen.findByText(new RegExp(STR.home.planWeakSpotLabel));
-    expect(line).toHaveTextContent(STR.session.categoryLabels.ENDGAME);
-    expect(line).toHaveTextContent(STR.session.categoryLabels.TACTICS);
-  });
-
-  it('обычный день о слабых местах молчит', async () => {
-    
-    stubPlan({
-      ...planWithThemes([{ topic: 'Вилки', cards: 2 }]),
-      weakSpotDay: false,
-      weakSpotCategories: [],
-    });
-
-    
-    await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(STR.home.planTitle);
 
     
     expect(screen.queryByText(new RegExp(STR.home.planWeakSpotLabel))).not.toBeInTheDocument();
+    expect(screen.queryByText(STR.session.categoryLabels.ENDGAME)).not.toBeInTheDocument();
+    expect(screen.queryByText(STR.session.categoryLabels.TACTICS)).not.toBeInTheDocument();
   });
 
-  it('день закрыт — итог дня и два выхода вместо «Начать» и полосы', async () => {
+  it('день закрыт — итог дня без действий в шапке', async () => {
     
     stubPlan(closedPlan());
 
@@ -166,17 +150,12 @@ describe('Главная: план дня', () => {
     await screen.findByText(STR.home.planDoneTitle);
 
     
-    expect(screen.getByRole('link', { name: STR.home.planDoneReview })).toHaveAttribute(
-      'href',
-      ROUTES.review,
-    );
-    expect(screen.getByRole('link', { name: STR.home.planDoneTrain })).toHaveAttribute(
-      'href',
-      ROUTES.trainingRoom,
-    );
+    expect(screen.queryByRole('link', { name: STR.home.planDoneReview })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: STR.home.planDoneTrain })).not.toBeInTheDocument();
 
     
     expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
+    expect(screen.getByText(STR.home.planPathFinish)).toBeInTheDocument();
     const planCard = screen
       .getByText(STR.home.planDoneTitle)
       .closest<HTMLElement>('div.rounded-lg');
@@ -249,10 +228,7 @@ describe('Главная: план дня', () => {
     expect(nodes[1]?.querySelector('[data-plan-pulse]')).toBeNull();
     expect(nodes[2]?.querySelector('[data-plan-pulse]')).not.toBeNull();
     
-    expect(screen.getByRole('link', { name: STR.home.planContinue })).toHaveAttribute(
-      'href',
-      planTaskHref('theme-0-card-1'),
-    );
+    expect(screen.queryByRole('link', { name: STR.home.planContinue })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
   });
 
@@ -407,10 +383,9 @@ describe('Главная: план дня', () => {
     expect(sign).toHaveTextContent('1/2');
 
     
-    expect(screen.getByRole('progressbar', { name: STR.home.queueProgress })).toHaveAttribute(
-      'aria-valuenow',
-      '50',
-    );
+    
+    expect(screen.queryByRole('progressbar', { name: STR.home.queueProgress })).toBeNull();
+    expect(screen.queryByText('13%')).not.toBeInTheDocument();
     
     expect(screen.queryByText(/Осталось/)).not.toBeInTheDocument();
   });
@@ -647,6 +622,12 @@ describe('Главная: кнопка статистики и место фиг
       within(peekRow).getByRole('button', { name: /Elo .*Показать рейтинг/ }),
     ).toBeInTheDocument();
     expect(peekRow.children).toHaveLength(4);
+    
+    
+    for (const chip of Array.from(peekRow.children)) {
+      expect(chip).toHaveClass('h-9');
+    }
+    expect(within(peekRow).queryByText(/подряд/)).toBeNull();
     expect(within(peekRow).getByRole('button', { name: /Показать неделю/ })).not.toContainElement(
       peekRow.querySelector('[aria-label="120 Камушков"]'),
     );
