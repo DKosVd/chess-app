@@ -241,13 +241,16 @@ describe('Главная: план дня', () => {
     stubPlan(planWithThemes([{ topic: 'Вилки', cards: 3, done: 1 }]));
 
     
-    await renderApp(ROUTES.home, { as: 'lite' });
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByRole('group', { name: STR.home.planPathAria });
 
     
-    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
-    const fill = path.querySelector<HTMLElement>('[data-plan-progress-fill]');
+    const fill = container.querySelector<HTMLElement>('[data-plan-progress-fill]');
     expect(fill).not.toBeNull();
-    expect(Number.parseFloat(fill?.style.height ?? '0')).toBeGreaterThan(PLAN_PATH_FILL_BASE);
+    expect(fill?.className).toContain('inset-0');
+    expect(Number.parseFloat(fill?.style.getPropertyValue('--plan-fill') ?? '0')).toBeGreaterThan(
+      PLAN_PATH_FILL_BASE,
+    );
   });
 
   it('в закрытом дне заливка занимает всю карту', async () => {
@@ -255,13 +258,12 @@ describe('Главная: план дня', () => {
     stubPlan(closedPlan());
 
     
-    await renderApp(ROUTES.home, { as: 'lite' });
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByRole('group', { name: STR.home.planPathAria });
 
     
-    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
-    const fill = path.querySelector<HTMLElement>('[data-plan-progress-fill]');
-    const content = path.querySelector<HTMLElement>('[data-plan-map-content]');
-    expect(fill?.style.height).toBe(content?.style.height);
+    const fill = container.querySelector<HTMLElement>('[data-plan-progress-fill]');
+    expect(fill).toHaveAttribute('data-complete', 'true');
   });
 
   it('карта едет колесом и сообщает об этом переходом', async () => {

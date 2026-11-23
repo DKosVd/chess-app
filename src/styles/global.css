@@ -359,3 +359,35 @@
     animation: none;
   }
 }
+
+
+@property --plan-fill {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.plan-progress-fill {
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 calc(var(--plan-fill) - 96px),
+    transparent var(--plan-fill)
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 calc(var(--plan-fill) - 96px),
+    transparent var(--plan-fill)
+  );
+  transition: --plan-fill 700ms ease-out;
+}
+
+.plan-progress-fill[data-complete='true'] {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-progress-fill {
+    transition: none;
+  }
+}
