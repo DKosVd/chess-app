@@ -194,16 +194,29 @@ export function DailyPlanPath({
 
   return (
     <div className="relative">
-      
-      <img
-        src="/otter.png"
-        alt=""
-        draggable={false}
-        data-plan-otter
-        className="pointer-events-none absolute top-[38%] left-4 z-0 size-[200px] -translate-y-1/2 opacity-80 select-none"
-      />
-      <div role="group" aria-label={STR.home.planPathAria} data-plan-map className="relative z-10">
+      <div role="group" aria-label={STR.home.planPathAria} data-plan-map className="relative">
         <div data-plan-map-content className="relative" style={{ height: layout.height }}>
+          
+          {nodes
+            .filter((node) => node.number % 5 === 3)
+            .map((node) => (
+              <img
+                key={node.position.id}
+                src="/otter.png"
+                alt=""
+                draggable={false}
+                data-plan-otter
+                data-otter-number={node.number}
+                className="pointer-events-none absolute z-0 size-[200px] -translate-x-1/2 -translate-y-1/2 opacity-80 select-none"
+                style={{
+                  left:
+                    node.x > 50
+                      ? `max(104px, calc(${node.x}% - 128px))`
+                      : `min(calc(100% - 104px), calc(${node.x}% + 128px))`,
+                  top: node.y,
+                }}
+              />
+            ))}
           
           {progressSegments.length > 0 ? (
             <svg

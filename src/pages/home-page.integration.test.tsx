@@ -204,10 +204,7 @@ describe('Главная: план дня', () => {
     expect(path.querySelector('[data-plan-drag-hint]')).toBeNull();
     expect(path).not.toHaveClass('overflow-y-auto');
     
-    const otter = container.querySelector('[data-plan-otter]');
-    expect(otter).toHaveAttribute('src', '/otter.png');
-    expect(otter).toHaveClass('size-[200px]');
-    expect(otter?.closest('[data-plan-map-content]')).toBeNull();
+    expect(container.querySelectorAll('[data-plan-otter]')).toHaveLength(0);
     
     expect(nodes[0]?.querySelector('[data-plan-pulse]')).toBeNull();
     expect(nodes[1]?.querySelector('[data-plan-pulse]')).not.toBeNull();
@@ -363,7 +360,7 @@ describe('Главная: план дня', () => {
     stubPlan(closedPlan());
 
     
-    await renderApp(ROUTES.home, { as: 'lite' });
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
 
     
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
@@ -371,6 +368,13 @@ describe('Главная: план дня', () => {
     expect(nodes.length).toBeGreaterThan(0);
     for (const node of nodes) {
       expect(node).toHaveAccessibleName(/Пройдено/);
+    }
+    
+    const otters = Array.from(container.querySelectorAll('[data-plan-otter]'));
+    expect(otters.map((otter) => otter.getAttribute('data-otter-number'))).toEqual(['3', '8']);
+    for (const otter of otters) {
+      expect(otter).toHaveAttribute('src', '/otter.png');
+      expect(otter).toHaveClass('size-[200px]');
     }
   });
 
@@ -417,7 +421,7 @@ describe('Главная: план дня', () => {
     expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(2);
     expect(container.querySelectorAll('[data-category-divider-line]')).toHaveLength(2);
     
-    expect(container.querySelectorAll('[data-plan-otter]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-plan-otter]')).toHaveLength(0);
     const badges = container.querySelectorAll('[data-category-tone]');
     expect(badges).toHaveLength(2);
     expect(badges[0]?.getAttribute('data-category-tone')).toBe('tactics');
