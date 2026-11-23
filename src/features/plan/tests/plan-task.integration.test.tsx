@@ -4,7 +4,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import type { SessionAttempt } from '@/api/session';
 import { DEMO_POSITION_COMMENT, DEMO_POSITIONS } from '@/mocks/data/positions';
-import { recordPlanAttempt } from '@/mocks/state/plan';
+import { getDailyPlan, recordPlanAttempt } from '@/mocks/state/plan';
 import { getGamification } from '@/mocks/state/gamification';
 import { planTaskHref } from '@/features/plan/constants';
 import { ROUTES } from '@/routes';
@@ -27,6 +27,10 @@ const DAILY = STR.daily;
 const EXIT = DAILY.backToPlan;
 const TASK = DEMO_POSITIONS[0] as { id: string; questionTitle: string };
 const NEXT_TASK = DEMO_POSITIONS[1] as { id: string; questionTitle: string };
+const TOTAL = DEMO_POSITIONS.length;
+const FIRST = `1 / ${TOTAL}`;
+const SHORT_FIRST = '1 / 2';
+const SHORT_SECOND = '2 / 2';
 
 
 async function openTask(positionId = TASK.id) {
@@ -58,6 +62,38 @@ async function solveTask(from: string, to: string) {
   await solveOnly(from, to);
   const next = await screen.findByRole('button', { name: STR.session.next });
   await userEvent.setup().click(next);
+}
+
+
+function stubShortPlan() {
+  const plan = getDailyPlan(PERSONAS.lite.userId);
+  const cards = DEMO_POSITIONS.slice(0, 2);
+  const ids = cards.map((card) => card.id);
+  const blocks = (plan.blocks ?? []).map((block, index) =>
+    index === 0
+      ? {
+          ...block,
+          positionIds: ids,
+          positions: cards,
+          coreCount: ids.length,
+          done: 0,
+          completedPositionIds: [],
+        }
+      : block,
+  );
+  server.use(
+    http.get('/api/v1/plans/daily', () =>
+      HttpResponse.json({
+        ...plan,
+        blocks,
+        plannedCount: ids.length,
+        visiblePositionIds: ids,
+        done: 0,
+        progressPercent: 0,
+        completedPositionIds: [],
+      }),
+    ),
+  );
 }
 
 describe('Задача дня: награда', () => {
@@ -104,7 +140,7 @@ describe('Задача дня: прямой вход', () => {
     expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: DAILY.startTasks })).not.toBeInTheDocument();
     
-    expect(screen.getByText('1 / 1')).toBeInTheDocument();
+    expect(screen.getByText(`1 / ${TOTAL - 1}`)).toBeInTheDocument();
   });
 
   it('задача без плана — тупик с двумя выходами', async () => {
@@ -221,7 +257,7 @@ describe('Задача дня: прогон', () => {
     const attempts = captureAttempt();
     const user = userEvent.setup();
     await openTask();
-    await screen.findByText('1 / 2');
+    await screen.findByText(FIRST);
 
     
     await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
@@ -235,10 +271,11 @@ describe('Задача дня: прогон', () => {
 
   it('очередь идёт по задачам подряд, а итог возвращает к плану', async () => {
     
+    stubShortPlan();
     const attempts = captureAttempt();
     const user = userEvent.setup();
     await openTask();
-    await screen.findByText('1 / 2');
+    await screen.findByText(SHORT_FIRST);
 
     
     await solveTask('f7', 'g7');
@@ -249,7 +286,7 @@ describe('Задача дня: прогон', () => {
       hadError: false,
     });
     expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
-    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    expect(screen.getByText(SHORT_SECOND)).toBeInTheDocument();
     await solveTask('e2', 'e4');
 
     
@@ -268,10 +305,11 @@ describe('Задача дня: прогон', () => {
 
   it('итог прогона: весёлое лицо, если решено больше половины задач', async () => {
     
+    stubShortPlan();
     captureAttempt();
     const user = userEvent.setup();
     await openTask();
-    await screen.findByText('1 / 2');
+    await screen.findByText(SHORT_FIRST);
     await solveTask('f7', 'g7');
     await screen.findByText(NEXT_TASK.questionTitle);
     await solveTask('e2', 'e4');
@@ -290,10 +328,11 @@ describe('Задача дня: прогон', () => {
 
   it('итог прогона: задумчивое лицо, если решена половина — порог строгий', async () => {
     
+    stubShortPlan();
     captureAttempt();
     const user = userEvent.setup();
     await openTask();
-    await screen.findByText('1 / 2');
+    await screen.findByText(SHORT_FIRST);
     await user.click(screen.getByRole('button', { name: STR.session.skip }));
     await screen.findByText(NEXT_TASK.questionTitle);
     await solveTask('e2', 'e4');
@@ -318,7 +357,7 @@ describe('Задача дня: прогон', () => {
     );
     const user = userEvent.setup();
     await openTask();
-    await screen.findByText('1 / 2');
+    await screen.findByText(FIRST);
 
     
     await solveOnly('f7', 'g7');
@@ -327,7 +366,7 @@ describe('Задача дня: прогон', () => {
     expect(await screen.findByText(DAILY.attemptError)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: STR.common.retry })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: STR.session.next })).not.toBeInTheDocument();
-    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+    expect(screen.getByText(FIRST)).toBeInTheDocument();
 
     
     state.fail = false;
@@ -346,7 +385,7 @@ describe('Задача дня: прогон', () => {
     const attempts = captureAttempt();
     const user = userEvent.setup();
     await openTask();
-    await screen.findByText('1 / 2');
+    await screen.findByText(FIRST);
 
     
     playOutcome.mockClear();
@@ -364,7 +403,7 @@ describe('Задача дня: прогон', () => {
     const attempts = captureAttempt();
     const user = userEvent.setup();
     await openTask();
-    await screen.findByText('1 / 2');
+    await screen.findByText(FIRST);
 
     
     await user.click(screen.getByRole('button', { name: EXIT }));
@@ -380,7 +419,7 @@ describe('Задача дня: прогон', () => {
     const attempts = captureAttempt();
     const user = userEvent.setup();
     await openTask();
-    await screen.findByText('1 / 2');
+    await screen.findByText(FIRST);
 
     
     await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
@@ -403,7 +442,7 @@ describe('Задача дня: прогон', () => {
     const attempts = captureAttempt();
     const user = userEvent.setup();
     await openTask();
-    await screen.findByText('1 / 2');
+    await screen.findByText(FIRST);
 
     
     await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));

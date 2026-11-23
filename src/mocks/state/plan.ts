@@ -7,7 +7,7 @@ import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
 
 const THEME_ID = 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2cd';
 
-const DAY_SIZE = 2;
+const DAY_SIZE = 10;
 
 const WEAK_SPOT_CATEGORIES = ['TACTICS', 'ENDGAME'] as const;
 

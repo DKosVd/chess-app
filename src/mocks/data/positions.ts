@@ -166,6 +166,69 @@ const DEMO: PositionSeed[] = [
     },
     status: 'PUBLISHED',
   },
+  {
+    id: 'aaaaaaaa-bbbb-4ccc-8ddd-888888888888',
+    fen: '6k1/8/6K1/8/8/8/8/R7 w - - 0 1',
+    sideToMove: 'w',
+    topic: 'Мат в 1',
+    editorialRating: 1350,
+    questionTitle: 'Ладья по краю',
+    questionDescription: 'Найди мат ладьёй по восьмой горизонтали.',
+    solution: {
+      rootChildren: [
+        {
+          id: 'p8n1',
+          uciMove: 'a1a8',
+          san: 'Ra8#',
+          isDecisionPoint: true,
+          children: [],
+        },
+      ],
+    },
+    status: 'PUBLISHED',
+  },
+  {
+    id: 'aaaaaaaa-bbbb-4ccc-8ddd-999999999999',
+    fen: '7k/5K2/6Q1/8/8/8/8/8 w - - 0 1',
+    sideToMove: 'w',
+    topic: 'Мат в 1',
+    editorialRating: 1200,
+    questionTitle: 'Ферзь и король',
+    questionDescription: 'Ферзь ставит мат при поддержке короля.',
+    solution: {
+      rootChildren: [
+        {
+          id: 'p9n1',
+          uciMove: 'g6g7',
+          san: 'Qg7#',
+          isDecisionPoint: true,
+          children: [],
+        },
+      ],
+    },
+    status: 'PUBLISHED',
+  },
+  {
+    id: 'aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaaa',
+    fen: '6k1/8/5K2/8/8/8/8/6Q1 w - - 0 1',
+    sideToMove: 'w',
+    topic: 'Мат в 1',
+    editorialRating: 1250,
+    questionTitle: 'Мат по диагонали',
+    questionDescription: 'Ферзь закрывает все поля вокруг короля.',
+    solution: {
+      rootChildren: [
+        {
+          id: 'p10n1',
+          uciMove: 'g1g7',
+          san: 'Qg7#',
+          isDecisionPoint: true,
+          children: [],
+        },
+      ],
+    },
+    status: 'PUBLISHED',
+  },
 ];
 
 

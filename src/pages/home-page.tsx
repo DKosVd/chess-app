@@ -199,7 +199,7 @@ function TrainingRoomStrip() {
 
   return (
     <section aria-label={STR.home.moreTraining} className="flex flex-col gap-3">
-      <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-ink">
+      <h2 className="text-[15px] leading-tight font-semibold tracking-[-0.02em] text-ink">
         {STR.home.moreTraining}
       </h2>
       
@@ -214,14 +214,14 @@ function TrainingRoomStrip() {
               key={link.id}
               href={link.href}
               
-              className={`group flex min-h-20 items-center gap-3 rounded-lg bg-surface px-4 py-3.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
+              className={`group flex min-h-16 items-center gap-3 rounded-lg bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
             >
               
               <span
                 aria-hidden="true"
-                className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
+                className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
               >
-                <Icon className="size-5" />
+                <Icon className="size-4" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex min-w-0 items-center gap-1.5 text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
@@ -240,21 +240,21 @@ function TrainingRoomStrip() {
       </div>
 
       
-      <h3 className="mt-3 text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+      <h3 className="mt-3 text-[13px] leading-tight font-semibold tracking-[-0.01em] text-ink-2">
         {STR.home.catalogHead}
       </h3>
       <Link
         href={ROUTES.catalog}
-        className={`group flex min-h-24 items-center gap-4 rounded-lg bg-surface px-4 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
+        className={`group flex min-h-16 items-center gap-3 rounded-lg bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
       >
         <span
           aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
+          className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
         >
-          <Books className="size-6" />
+          <Books className="size-4" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
+          <span className="text-[15px] leading-tight font-semibold tracking-[-0.01em] text-ink">
             {STR.nav.catalog}
           </span>
           <span className="text-[13px] text-ink-3">{STR.home.catalogText}</span>
@@ -362,7 +362,7 @@ export function HomePage() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
         
-        <div className="flex min-w-0 flex-col gap-6">
+        <div data-home-day className="flex min-w-0 flex-col gap-6">
           
           <PlanCard
             plan={plan}
@@ -370,8 +370,7 @@ export function HomePage() {
             allowed={planAllowed}
             pending={gamification.isLoading}
           />
-          
-          <TrainingRoomStrip />
+          <CategoryRadarCard />
         </div>
         
         <div data-home-aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">
@@ -383,7 +382,7 @@ export function HomePage() {
           />
           <IdeaOfDayRow />
           <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
-          <CategoryRadarCard />
+          <TrainingRoomStrip />
         </div>
       </div>
 
