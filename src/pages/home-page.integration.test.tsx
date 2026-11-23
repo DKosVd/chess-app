@@ -185,8 +185,9 @@ describe('Главная: план дня', () => {
     
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
     
-    expect(path.className).toContain('sm:min-h-[28rem]');
-    expect(path.className).not.toContain('lg:min-h-0');
+    expect(path.className).toContain('max-h-[26rem]');
+    expect(path.className).toContain('sm:max-h-[28rem]');
+    expect(path.style.height).not.toBe('');
     const nodes = within(path).getAllByRole('link');
     expect(nodes).toHaveLength(2);
     expect(nodes[0]).toHaveAttribute('href', planTaskHref('theme-0-card-0'));
@@ -605,6 +606,8 @@ describe('Главная: кнопка статистики и место фиг
     
     expect(pageGrid?.className).toContain('items-start');
     expect(pageGrid?.className).not.toContain('items-stretch');
+    
+    expect(pageGrid?.children[0]?.className).not.toContain('lg:contents');
     const idea = await screen.findByText(STR.catalog.ideaDay.rowTitle);
     const ideaCard = idea.closest('[data-idea-day-row]');
     expect(column.children).toHaveLength(3);
