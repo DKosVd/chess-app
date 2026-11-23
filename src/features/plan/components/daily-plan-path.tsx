@@ -11,6 +11,7 @@ import {
   Trophy,
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react';
+import type { CSSProperties } from 'react';
 import { Link } from 'wouter';
 import type { DailyPlanBlock } from '@/api/daily-plan';
 import { WhiteBishop } from '@/features/board-prefs/components/piece-sets/figures/white-bishop';
@@ -26,6 +27,7 @@ import {
 import { usePlanMapPan } from '@/features/plan/hooks/use-plan-map-pan';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
+  planFillHeight,
   planPathLayout,
   type PlanPathPositionedNode,
   type PlanPathSection,
@@ -203,6 +205,7 @@ export function DailyPlanPath({
   
   
   const started = nodes.some((node) => node.done);
+  const fillHeight = planFillHeight(layout, complete);
   
   
   const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
@@ -246,6 +249,17 @@ export function DailyPlanPath({
             transform: `translate3d(0, ${pan.offset + contentShift}px, 0)`,
           }}
         >
+          
+          {!complete ? (
+            <div
+              aria-hidden="true"
+              data-plan-progress-fill
+              className="plan-progress-fill pointer-events-none absolute inset-0 z-0 overflow-hidden"
+              style={{ '--plan-fill': `${fillHeight}px` } as CSSProperties}
+            >
+              <div className="absolute inset-0 bg-good/12" />
+            </div>
+          ) : null}
           
           {layout.sections.map((section, index) => {
             const [first, ...rest] = section.nodes;

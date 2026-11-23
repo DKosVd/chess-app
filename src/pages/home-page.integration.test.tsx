@@ -245,9 +245,12 @@ describe('Главная: план дня', () => {
     await screen.findByRole('group', { name: STR.home.planPathAria });
 
     
+    
     const fill = container.querySelector<HTMLElement>('[data-plan-progress-fill]');
     expect(fill).not.toBeNull();
     expect(fill?.className).toContain('inset-0');
+    expect(fill?.closest('[data-plan-map-content]')).not.toBeNull();
+    expect(container.querySelector('[data-plan-map-bleed]')).not.toBeNull();
     expect(Number.parseFloat(fill?.style.getPropertyValue('--plan-fill') ?? '0')).toBeGreaterThan(
       PLAN_PATH_FILL_BASE,
     );
@@ -264,6 +267,7 @@ describe('Главная: план дня', () => {
     
     const fill = container.querySelector<HTMLElement>('[data-plan-progress-fill]');
     expect(fill).toHaveAttribute('data-complete', 'true');
+    expect(fill?.closest('[data-plan-map-content]')).toBeNull();
   });
 
   it('карта едет колесом и сообщает об этом переходом', async () => {

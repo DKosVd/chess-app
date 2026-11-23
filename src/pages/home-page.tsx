@@ -1,5 +1,4 @@
 import { Books, CaretRight, TrendUp } from '@phosphor-icons/react';
-import type { CSSProperties } from 'react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan } from '@/api/daily-plan';
@@ -26,7 +25,7 @@ import { PLAN_CARD_FILL, planTaskHref } from '@/features/plan/constants';
 import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { planCounts, planPercent } from '@/features/plan/utils/plan-counts';
-import { planFillHeight, planPathLayout, planPathNodes } from '@/features/plan/utils/plan-path';
+import { planPathNodes } from '@/features/plan/utils/plan-path';
 import { weakSpotText } from '@/features/plan/utils/weak-spot';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
@@ -41,9 +40,6 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
-
-
-const PLAN_CARD_BOTTOM_PADDING = 20;
 
 
 function PlanOpenCard({
@@ -65,23 +61,17 @@ function PlanOpenCard({
   const weakSpot = plan.data?.weakSpotDay ? weakSpotText(plan.data.weakSpotCategories) : null;
   
   
-  const layout = planPathLayout(blocks);
-  const fillHeight = planFillHeight(layout, complete);
-  const showFill = !plan.isLoading && !plan.isError && Boolean(plan.data) && counts.planned > 0;
+  const showCompleteFill =
+    complete && !plan.isLoading && !plan.isError && Boolean(plan.data) && counts.planned > 0;
 
   return (
     <Card className={cn(PLAN_CARD_FILL, 'relative overflow-hidden')}>
-      {showFill ? (
+      {showCompleteFill ? (
         <div
           aria-hidden="true"
           data-plan-progress-fill
-          data-complete={complete || undefined}
+          data-complete="true"
           className="plan-progress-fill pointer-events-none absolute inset-0 z-0 overflow-hidden"
-          style={
-            {
-              '--plan-fill': `${fillHeight + PLAN_CARD_BOTTOM_PADDING}px`,
-            } as CSSProperties
-          }
         >
           <div className="absolute inset-0 bg-good/12" />
         </div>
@@ -142,7 +132,14 @@ function PlanOpenCard({
                 className="px-2.5"
               />
             )}
-            <DailyPlanPath blocks={blocks} complete={complete} />
+            {complete ? (
+              <DailyPlanPath blocks={blocks} complete={complete} />
+            ) : (
+              
+              <div data-plan-map-bleed className="-mx-5 -mb-5">
+                <DailyPlanPath blocks={blocks} complete={complete} />
+              </div>
+            )}
             
             {complete ? (
               <p className="mt-auto px-2.5 text-[13px] text-ink-2">
