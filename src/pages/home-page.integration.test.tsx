@@ -184,6 +184,9 @@ describe('Главная: план дня', () => {
 
     
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
+    
+    expect(path.className).toContain('sm:min-h-[28rem]');
+    expect(path.className).not.toContain('lg:min-h-0');
     const nodes = within(path).getAllByRole('link');
     expect(nodes).toHaveLength(2);
     expect(nodes[0]).toHaveAttribute('href', planTaskHref('theme-0-card-0'));
@@ -198,7 +201,10 @@ describe('Главная: план дня', () => {
     
     expect(screen.queryByText('Маршрут дня')).not.toBeInTheDocument();
     expect(screen.queryByText(/Тяни карту/)).not.toBeInTheDocument();
-    expect(path.querySelector('[data-plan-drag-hint]')).not.toBeNull();
+    const dragHint = path.querySelector('[data-plan-drag-hint]');
+    expect(dragHint).not.toBeNull();
+    expect(dragHint?.querySelectorAll('svg')).toHaveLength(2);
+    expect(path.querySelector('[data-plan-drag-icon]')).not.toBeNull();
     
     const pieces = path.querySelectorAll('[data-category-peak-figure]');
     expect(pieces).toHaveLength(1);
@@ -596,6 +602,9 @@ describe('Главная: кнопка статистики и место фиг
     const cta = screen.getByRole('link', { name: STR.home.statsCta });
     expect(pageGrid?.className).toContain('lg:grid-cols-[minmax(0,1fr)_22rem]');
     expect(pageGrid?.className).toContain('xl:grid-cols-[minmax(0,1fr)_26rem]');
+    
+    expect(pageGrid?.className).toContain('items-start');
+    expect(pageGrid?.className).not.toContain('items-stretch');
     const idea = await screen.findByText(STR.catalog.ideaDay.rowTitle);
     const ideaCard = idea.closest('[data-idea-day-row]');
     expect(column.children).toHaveLength(3);

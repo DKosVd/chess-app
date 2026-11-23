@@ -6,7 +6,7 @@ export function planTaskHref(positionId: string): string {
 }
 
 
-export const PLAN_CARD_FILL = 'flex flex-1 flex-col';
+export const PLAN_CARD_FILL = 'flex flex-col';
 
 
 export const PLAN_CATEGORY_TONES: Record<string, string> = {

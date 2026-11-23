@@ -3,6 +3,7 @@ import {
   BookOpen,
   Check,
   Crown,
+  DotsSixVertical,
   FlagCheckered,
   Play,
   PuzzlePiece,
@@ -223,7 +224,7 @@ export function DailyPlanPath({
         tabIndex={0}
         data-plan-map
         className={cn(
-          'relative min-h-[26rem] flex-1 touch-none overflow-hidden overscroll-contain select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none sm:min-h-[28rem] lg:min-h-0',
+          'relative min-h-[26rem] flex-1 touch-none overflow-hidden overscroll-contain select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none sm:min-h-[28rem]',
           pan.dragging ? 'cursor-grabbing' : 'cursor-grab',
         )}
         onKeyDown={pan.onKeyDown}
@@ -335,15 +336,17 @@ export function DailyPlanPath({
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
           <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-surface to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-surface to-transparent" />
-          <span
-            data-plan-drag-hint
-            className="absolute top-2.5 left-2.5 grid size-8 place-items-center rounded-full border border-border-strong bg-surface/85 text-ink-3 shadow-sm backdrop-blur-sm"
-          >
-            <ArrowsDownUp weight="bold" className="size-4" />
-          </span>
-          <span className="absolute bottom-2 left-1/2 flex h-5 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-border-strong bg-surface/85 shadow-sm backdrop-blur-sm">
-            <span className="h-1 w-5 rounded-full bg-ink-3/40" />
-          </span>
+          <div data-plan-drag-hint className="absolute top-2.5 left-2.5 flex gap-1.5">
+            <span className="grid size-8 place-items-center rounded-full border border-border-strong bg-surface/85 text-ink-3 shadow-sm backdrop-blur-sm">
+              <ArrowsDownUp weight="bold" className="size-4" />
+            </span>
+            <span
+              data-plan-drag-icon
+              className="grid size-8 place-items-center rounded-full border border-border-strong bg-surface/85 text-ink-3 shadow-sm backdrop-blur-sm"
+            >
+              <DotsSixVertical weight="bold" className="size-4" />
+            </span>
+          </div>
         </div>
       </div>
     </div>
