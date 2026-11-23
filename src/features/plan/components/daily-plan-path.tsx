@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import {
   BookOpen,
   Check,
@@ -192,21 +191,9 @@ export function DailyPlanPath({
   
   const started = nodes.some((node) => node.done);
   const progressSegments = planProgressSegments(layout, complete);
-  
-  
-  const focusNode = nodes.find((node) => node.current) ?? nodes.find((node) => !node.done);
-  const focusY = focusNode?.y ?? (complete ? layout.finish.y : layout.height);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const element = scrollRef.current;
-    if (!element) return;
-    const max = Math.max(0, element.scrollHeight - element.clientHeight);
-    element.scrollTop = Math.min(max, Math.max(0, focusY - element.clientHeight / 2));
-  }, [focusY, layout.height]);
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="relative">
       
       <img
         src="/otter.png"
@@ -215,14 +202,7 @@ export function DailyPlanPath({
         data-plan-otter
         className="pointer-events-none absolute top-[38%] left-4 z-0 size-[200px] -translate-y-1/2 opacity-80 select-none"
       />
-      <div
-        ref={scrollRef}
-        role="group"
-        aria-label={STR.home.planPathAria}
-        tabIndex={0}
-        data-plan-map
-        className="relative z-10 h-full min-h-0 max-h-[calc(100dvh-var(--nav-bar-h)-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
-      >
+      <div role="group" aria-label={STR.home.planPathAria} data-plan-map className="relative z-10">
         <div data-plan-map-content className="relative" style={{ height: layout.height }}>
           
           {progressSegments.length > 0 ? (

@@ -156,7 +156,8 @@ describe('Главная: план дня', () => {
     expect(screen.queryByRole('link', { name: STR.home.planStart })).not.toBeInTheDocument();
     const planTitle = screen.getByText(STR.home.planDoneTitle);
     const planCard = planTitle.nextElementSibling as HTMLElement | null;
-    expect(planCard?.className).toContain('rounded-lg');
+    expect(planCard).toHaveAttribute('data-plan-day');
+    expect(planCard?.className).not.toContain('rounded-lg');
     expect(within(planCard!).queryByRole('progressbar')).not.toBeInTheDocument();
     
     expect(
@@ -177,11 +178,11 @@ describe('Главная: план дня', () => {
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
     
     const planCard = screen.getByText(STR.home.planTitle).nextElementSibling;
-    expect(path.className).toContain('h-full');
-    expect(planCard?.className).toContain('h-[calc(100dvh-4rem-var(--nav-bar-h))]');
-    expect(planCard?.className).toContain('lg:h-[calc(100dvh-4.5rem)]');
-    expect(container.querySelector('[data-plan-backdrop]')).not.toBeNull();
-    expect(container.querySelectorAll('[data-backdrop-piece]')).toHaveLength(4);
+    expect(path.className).not.toContain('overflow-y-auto');
+    expect(planCard).toHaveAttribute('data-plan-day');
+    expect(planCard?.className).not.toContain('h-[calc(');
+    expect(planCard?.className).not.toContain('rounded-lg');
+    expect(container.querySelector('[data-plan-backdrop]')).toBeNull();
     const nodes = within(path).getAllByRole('link');
     expect(nodes).toHaveLength(2);
     expect(nodes[0]).toHaveAttribute('href', planTaskHref('theme-0-card-0'));
@@ -201,7 +202,7 @@ describe('Главная: план дня', () => {
     expect(screen.queryByText('Маршрут дня')).not.toBeInTheDocument();
     expect(screen.queryByText(/Тяни карту/)).not.toBeInTheDocument();
     expect(path.querySelector('[data-plan-drag-hint]')).toBeNull();
-    expect(path).toHaveClass('overflow-y-auto');
+    expect(path).not.toHaveClass('overflow-y-auto');
     
     const otter = container.querySelector('[data-plan-otter]');
     expect(otter).toHaveAttribute('src', '/otter.png');
@@ -254,7 +255,7 @@ describe('Главная: план дня', () => {
     expect(container.querySelector('[data-plan-map-bleed]')).not.toBeNull();
   });
 
-  it('в закрытом дне линия доходит до финиша, а карточка остаётся зелёной', async () => {
+  it('в закрытом дне линия доходит до финиша, без карточной заливки', async () => {
     
     stubPlan(closedPlan());
 
@@ -264,9 +265,7 @@ describe('Главная: план дня', () => {
 
     
     expect(container.querySelectorAll('[data-plan-progress-line] line').length).toBeGreaterThan(1);
-    const fill = container.querySelector<HTMLElement>('[data-plan-progress-fill]');
-    expect(fill).toHaveAttribute('data-complete', 'true');
-    expect(fill?.closest('[data-plan-map-content]')).toBeNull();
+    expect(container.querySelector('[data-plan-progress-fill]')).toBeNull();
   });
 
   it('карточка задач дня показывает серверные веса, порог и пункты', async () => {
@@ -341,7 +340,7 @@ describe('Главная: план дня', () => {
     requests.stop();
   });
 
-  it('карта прокручивается нативно, без drag-полотна', async () => {
+  it('план скроллится вместе со страницей, без внутреннего блока', async () => {
     
     stubPlan(planWithThemes([{ topic: 'Вилки', cards: 3 }]));
     await renderApp(ROUTES.home, { as: 'lite' });
@@ -352,9 +351,9 @@ describe('Главная: план дня', () => {
     if (!content) throw new Error('Полотно карты не найдено');
 
     
-    expect(path).toHaveClass('overflow-y-auto');
-    expect(path).toHaveClass('max-h-[calc(100dvh-var(--nav-bar-h)-env(safe-area-inset-bottom))]');
-    expect(path).toHaveAttribute('tabindex', '0');
+    expect(path).not.toHaveClass('overflow-y-auto');
+    expect(path.className).not.toContain('max-h-[');
+    expect(path).not.toHaveAttribute('tabindex');
     expect(content.style.transform).toBe('');
     expect(path.querySelector('[data-plan-drag-hint]')).toBeNull();
   });
@@ -493,7 +492,7 @@ describe('Главная: план дня', () => {
     
     expect(await screen.findByText(STR.home.planEmpty)).toBeInTheDocument();
     const planCard = screen.getByText(STR.home.planTitle).nextElementSibling as HTMLElement | null;
-    expect(planCard?.className).toContain('rounded-lg');
+    expect(planCard).toHaveAttribute('data-plan-day');
     expect(within(planCard!).queryByRole('progressbar')).toBeNull();
     expect(screen.queryByRole('link', { name: STR.home.planStart })).toBeNull();
     expect(screen.queryByText(STR.home.planRowEmpty)).toBeNull();
@@ -618,6 +617,8 @@ describe('Главная: кнопка статистики и место фиг
     expect(pageGrid?.className).toContain('items-start');
     expect(pageGrid?.className).not.toContain('items-stretch');
     expect(dayColumn?.className).not.toContain('lg:contents');
+    
+    expect(aside?.className).not.toContain('lg:sticky');
 
     
     const dayTitle = await screen.findByText(STR.gamification.day.title);
@@ -655,7 +656,7 @@ describe('Главная: кнопка статистики и место фиг
     expect(dayColumn!.children).toHaveLength(2);
     expect(dayColumn!.children[0]).toBe(planTitle);
     expect(dayColumn!.children[1]).toBe(planCard);
-    expect(planCard?.className).toContain('rounded-lg');
+    expect(planCard).toHaveAttribute('data-plan-day');
     expect(radar.closest('[data-rating-popover]')).not.toBeNull();
     expect(before(radar, cta)).toBe(true);
     

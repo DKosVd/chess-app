@@ -24,8 +24,6 @@ import { useAccess } from '@/features/access/hooks/use-access';
 import type { AppNavId } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
-import { PLAN_CARD_FILL } from '@/features/plan/constants';
-import { DailyPlanBackdrop } from '@/features/plan/components/daily-plan-backdrop';
 import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { planCounts } from '@/features/plan/utils/plan-counts';
@@ -53,32 +51,10 @@ function PlanOpenCard({
   
   const counts = plan.data ? planCounts(plan.data) : { planned: 0, done: 0 };
   const complete = isPlanComplete(plan.data);
-  
-  
-  const showCompleteFill =
-    complete && !plan.isLoading && !plan.isError && Boolean(plan.data) && counts.planned > 0;
 
   return (
-    <Card
-      className={cn(
-        PLAN_CARD_FILL,
-        
-        
-        'relative flex h-[calc(100dvh-4rem-var(--nav-bar-h))] flex-col overflow-hidden lg:h-[calc(100dvh-4.5rem)]',
-      )}
-    >
-      <DailyPlanBackdrop />
-      {showCompleteFill ? (
-        <div
-          aria-hidden="true"
-          data-plan-progress-fill
-          data-complete="true"
-          className="plan-progress-fill pointer-events-none absolute inset-0 z-0 overflow-hidden"
-        >
-          <div className="absolute inset-0 bg-good/12" />
-        </div>
-      ) : null}
-      <CardContent className="relative z-10 flex flex-1 flex-col gap-4">
+    <div data-plan-day className="relative">
+      <CardContent className="relative flex flex-col gap-4">
         {plan.isLoading ? (
           <LoadingArea />
         ) : plan.isError ? (
@@ -98,14 +74,14 @@ function PlanOpenCard({
               <DailyPlanPath blocks={blocks} complete={complete} />
             ) : (
               
-              <div data-plan-map-bleed className="-mx-5 -mb-5 flex min-h-0 flex-1 flex-col">
+              <div data-plan-map-bleed className="-mx-5 -mb-5">
                 <DailyPlanPath blocks={blocks} complete={complete} />
               </div>
             )}
           </>
         )}
       </CardContent>
-    </Card>
+    </div>
   );
 }
 

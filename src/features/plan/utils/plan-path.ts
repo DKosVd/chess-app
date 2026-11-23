@@ -18,6 +18,8 @@ export const PLAN_PATH_FINISH_TOP_PADDING = 16;
 
 export const PLAN_PATH_OFFSET = 15;
 
+export const PLAN_PATH_WAVE = 5;
+
 export interface PlanPathNode {
   block: DailyPlanBlock;
   position: Position;
@@ -91,15 +93,10 @@ export function planPathNodes(
 }
 
 
-const PLAN_CATEGORY_HUMP_DISTORTION = 0.1;
-
-
 export function planCategoryOffset(index: number, count: number, direction: 1 | -1): number {
   if (count <= 0) return 0;
-  const progress = (index + 0.5) / count;
-  const hump = Math.sin(Math.PI * progress);
-  const distortion = 1 - PLAN_CATEGORY_HUMP_DISTORTION * Math.abs(Math.sin(Math.PI * 2 * progress));
-  return direction * PLAN_PATH_OFFSET * hump * distortion;
+  const phase = (Math.PI * (index + 0.5)) / PLAN_PATH_WAVE;
+  return direction * PLAN_PATH_OFFSET * Math.sin(phase);
 }
 
 

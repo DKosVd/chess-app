@@ -161,17 +161,18 @@ describe('Линия прогресса', () => {
 });
 
 describe('Геометрия маршрута', () => {
-  it('у каждой категории один бугор: точки поднимаются к середине и возвращаются', () => {
+  it('на десяти точках — два широких изгиба, как в референсе', () => {
+    const xs = Array.from({ length: 10 }, (_, index) => planCategoryOffset(index, 10, 1));
+
     
-    expect(planCategoryOffset(0, 1, 1)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
+    expect(xs.slice(0, 5).every((x) => x > 0)).toBe(true);
+    expect(xs.slice(5).every((x) => x < 0)).toBe(true);
+    expect(xs[2]).toBeCloseTo(PLAN_PATH_OFFSET, 5);
+    expect(xs[7]).toBeCloseTo(-PLAN_PATH_OFFSET, 5);
     
-    expect(planCategoryOffset(1, 3, 1)).toBeCloseTo(PLAN_PATH_OFFSET, 10);
-    expect(planCategoryOffset(0, 3, 1)).toBeGreaterThan(0);
-    expect(planCategoryOffset(0, 3, 1)).toBeLessThan(planCategoryOffset(1, 3, 1));
-    expect(planCategoryOffset(2, 3, 1)).toBeLessThan(planCategoryOffset(1, 3, 1));
-    
-    expect(planCategoryOffset(1, 3, -1)).toBeCloseTo(-PLAN_PATH_OFFSET, 10);
-    expect(planCategoryOffset(0, 3, -1)).toBeLessThan(0);
+    for (let index = 0; index < xs.length; index += 1) {
+      expect(planCategoryOffset(index, 10, -1)).toBe(-xs[index]);
+    }
     
     for (let index = 0; index <= 24; index += 1) {
       const count = index + 1;
@@ -213,12 +214,12 @@ describe('Геометрия маршрута', () => {
     const xs = hump.sections[0]?.nodes.map((node) => node.x) ?? [];
 
     expect(xs[0]).toBeGreaterThan(50);
-    expect(xs[0]).toBeLessThan(xs[1] ?? 0);
-    expect(xs[1]).toBeCloseTo(xs[2] ?? 0, 10);
-    expect(xs[3] ?? 0).toBeLessThan(xs[2] ?? 0);
+    expect(xs[1]).toBeGreaterThan(xs[0] ?? 0);
+    expect(xs[2]).toBeGreaterThan(xs[1] ?? 0);
+    expect(xs[3]).toBeLessThan(xs[2] ?? 0);
     for (let index = 1; index < xs.length; index += 1) {
       expect(Math.abs((xs[index] ?? 0) - (xs[index - 1] ?? 0))).toBeLessThanOrEqual(
-        PLAN_PATH_OFFSET * 0.6,
+        PLAN_PATH_OFFSET * 0.8,
       );
     }
     expect(hump.finish.x).toBe(50);
