@@ -10,8 +10,6 @@ import { getDailyPlan } from '@/mocks/state/plan';
 import { getGamification } from '@/mocks/state/gamification';
 import { fill } from '@/features/gamification/utils/format';
 import { getProgressSnapshot } from '@/mocks/state/progress';
-import { longDate } from '@/lib/format-date';
-import { homeHeading } from '@/lib/home-heading';
 import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
 import { PERSONAS } from '@/test/personas';
@@ -30,6 +28,14 @@ async function radarCard(): Promise<HTMLElement> {
   );
   if (!card) throw new Error('Карточка многогранника не найдена');
   return card;
+}
+
+
+async function openStreakWeek(): Promise<HTMLElement> {
+  const trigger = await screen.findByRole('button', { name: /Показать неделю/ });
+  fireEvent.mouseOver(trigger);
+  await screen.findByText(STR.home.streakWeekTitle);
+  return trigger;
 }
 
  function closedPlan(): DailyPlan {
@@ -509,32 +515,6 @@ describe('Главная: план дня', () => {
     expect(screen.queryByText(STR.home.planDoneTitle)).toBeNull();
   });
 
-  it('день и дата видны до ответа сервера: шапка не ждёт план', async () => {
-    
-    server.use(http.get('/api/v1/plans/daily', () => new Promise(() => {})));
-
-    
-    await renderApp(ROUTES.home, { as: 'lite' });
-
-    
-    expect(screen.getByText(longDate(todayIsoDate(), STR.date.months))).toBeInTheDocument();
-  });
-
-  it('дата плана важнее локальной: сервер — источник правды о дне', async () => {
-    
-    stubPlan({ ...getDailyPlan(PERSONAS.lite.userId), date: '2026-09-28' });
-
-    
-    await renderApp(ROUTES.home, { as: 'lite' });
-
-    
-    
-    
-    expect(
-      await screen.findByText(longDate('2026-09-28', STR.date.months), { exact: false }),
-    ).toBeInTheDocument();
-  });
-
   it('день открыт — карточка плана нейтральная, без синей заливки', async () => {
     
     const { container } = await renderApp(ROUTES.home, { as: 'lite' });
@@ -679,7 +659,7 @@ describe('Главная: кнопка статистики и место фиг
     );
     
     
-    expect(await screen.findByText(STR.home.streakWeekTitle)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Показать неделю/ })).toBeInTheDocument();
     expect(screen.queryByText(STR.stats.weekLabels.days)).toBeNull();
   });
 
@@ -698,8 +678,14 @@ describe('Главная: кнопка статистики и место фиг
     const dayTitle = await screen.findByText(STR.gamification.day.title);
     const dayCard = dayTitle.closest('[data-day-quests]');
     expect(column.contains(dayCard)).toBe(true);
-    const weekTitle = screen.getByText(STR.home.streakWeekTitle);
-    const weekCard = weekTitle.closest('div.rounded-lg') as HTMLElement;
+    const peekRow = column.children[0] as HTMLElement;
+    expect(peekRow.querySelector('[data-streak-peek]')).not.toBeNull();
+    expect(peekRow.querySelector('[aria-label="120 Камушков"]')).not.toBeNull();
+    expect(within(peekRow).getByText('Ур. 10')).toBeInTheDocument();
+    expect(peekRow.children).toHaveLength(3);
+    expect(within(peekRow).getByRole('button', { name: /Показать неделю/ })).not.toContainElement(
+      peekRow.querySelector('[aria-label="120 Камушков"]'),
+    );
     const pageGrid = column.parentElement;
     const cta = screen.getByRole('link', { name: STR.home.statsCta });
     expect(pageGrid?.className).toContain('lg:grid-cols-[minmax(0,1fr)_22rem]');
@@ -712,14 +698,14 @@ describe('Главная: кнопка статистики и место фиг
     const idea = await screen.findByText('Идея дня — занимай центр сразу');
     const ideaCard = idea.closest('[data-idea-day-row]');
     expect(column.children).toHaveLength(4);
-    expect(column.children[0]).toBe(dayCard);
-    expect(column.children[1]).toBe(weekCard);
-    expect(column.children[2]).toBe(ideaCard);
+    expect(column.children[0]).toBe(peekRow);
+    expect(column.children[1]).toBe(ideaCard);
+    expect(column.children[2]).toBe(dayCard);
     expect(column.children[3]).toBe(card);
     
-    expect(before(dayTitle, weekTitle)).toBe(true);
-    expect(before(weekTitle, idea)).toBe(true);
-    expect(before(idea, radar)).toBe(true);
+    expect(before(peekRow, idea)).toBe(true);
+    expect(before(idea, dayTitle)).toBe(true);
+    expect(before(dayTitle, radar)).toBe(true);
     expect(before(radar, cta)).toBe(true);
     
     expect(cta.className).toContain('bg-accent-soft');
@@ -734,9 +720,26 @@ describe('Главная: кнопка статистики и место фиг
     expect(radar.closest('[data-home-day]')).toBeNull();
   });
 
+  it('«Подробнее» показывает итоги тренировок за всё время', async () => {
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await openStreakWeek();
+
+    fireEvent.click(await screen.findByRole('button', { name: STR.home.streakDetails }));
+
+    const title = await screen.findByText(STR.home.streakDetailsTitle);
+    const dialog = title.closest('[data-streak-details]');
+    expect(dialog).not.toBeNull();
+    expect(within(dialog as HTMLElement).getByText(STR.home.streakBest)).toBeInTheDocument();
+    expect(within(dialog as HTMLElement).getByText(STR.home.streakTotalDays)).toBeInTheDocument();
+    expect(within(dialog as HTMLElement).getByText(STR.home.streakPositions)).toBeInTheDocument();
+    expect(within(dialog as HTMLElement).getByText(STR.home.streakMonthsTitle)).toBeInTheDocument();
+    expect(within(dialog as HTMLElement).getAllByRole('region').length).toBeGreaterThan(0);
+  });
+
   it('показывает неделю из семи дней и отмечает текущий день', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
+    await openStreakWeek();
 
     
     const week = await screen.findByRole('list', { name: STR.home.streakWeekAria });
@@ -753,6 +756,7 @@ describe('Главная: кнопка статистики и место фиг
 
     
     await renderApp(ROUTES.home, { as: 'lite' });
+    await openStreakWeek();
 
     
     const week = await screen.findByRole('list', { name: STR.home.streakWeekAria });
@@ -769,18 +773,12 @@ describe('Главная: кнопка статистики и место фиг
     expect(screen.getByRole('complementary')).not.toContainElement(phrase);
   });
 
-  it('заголовок обращается к человеку по имени из профиля', async () => {
-    
-    
-    const name = PERSONAS.lite.displayName;
-
-    
+  it('видимой шапки нет, но у страницы остаётся заголовок для скринридера', async () => {
     await renderApp(ROUTES.home, { as: 'lite' });
 
-    
-    
-    const title = await screen.findByRole('heading', { level: 1, name: homeHeading(name) });
-    expect(title).toHaveTextContent(homeHeading(name));
+    const title = await screen.findByRole('heading', { level: 1, name: STR.home.title });
+    expect(title).toHaveClass('sr-only');
+    expect(screen.queryByText(/твоя доска ждёт хода/i)).toBe(title);
   });
 });
 
@@ -888,7 +886,7 @@ describe('Главная: идея дня', () => {
     expect(ideaCard).toHaveClass('bg-accent-soft', 'border-accent-edge');
   });
 
-  it('идея дня стоит в правом столбце под неделей и компактной строкой', async () => {
+  it('идея дня стоит в правом столбце перед задачами дня', async () => {
     
     const { container } = await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText('Идея дня — занимай центр сразу');
@@ -896,11 +894,14 @@ describe('Главная: идея дня', () => {
     
     const aside = container.querySelector<HTMLElement>('[data-home-aside]');
     expect(aside).not.toBeNull();
-    const week = within(aside!).getByText(STR.home.streakWeekTitle);
+    const peek = aside!.querySelector<HTMLElement>('[data-streak-peek]');
+    expect(peek).not.toBeNull();
     const idea = within(aside!).getByText('Идея дня — занимай центр сразу');
+    const dayTitle = within(aside!).getByText(STR.gamification.day.title);
     const radar = within(aside!).getByText(STR.home.radarTitle);
-    expect(week.compareDocumentPosition(idea) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(idea.compareDocumentPosition(radar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(peek!.compareDocumentPosition(idea) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(idea.compareDocumentPosition(dayTitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(dayTitle.compareDocumentPosition(radar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(idea.closest('[data-idea-day-row]')).not.toBeNull();
   });
 

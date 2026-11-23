@@ -1,5 +1,6 @@
 import { Flame } from '@phosphor-icons/react';
 import type { DailyRatingChange } from '@/api/progress';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { streakWeek, type StreakDayState } from '@/features/stats/utils/streak-week';
 import { cn } from '@/lib/cn';
@@ -28,12 +29,15 @@ export function StreakWeekCard({
   history,
   streak,
   today = todayIsoDate(),
+  onDetails,
   className,
 }: {
   history: readonly Pick<DailyRatingChange, 'date'>[];
   streak: number;
   
   today?: string;
+  
+  onDetails?: () => void;
   className?: string;
 }) {
   const days = streakWeek(history, streak, today);
@@ -92,6 +96,17 @@ export function StreakWeekCard({
             <span className="figure text-sm font-semibold text-ink-2">{streak}</span>
             <span>{pluralForm(streak, STR.home.streakForms)}</span>
           </p>
+        ) : null}
+        {onDetails ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="mt-3 w-full"
+            onClick={onDetails}
+          >
+            {STR.home.streakDetails}
+          </Button>
         ) : null}
       </CardContent>
     </Card>

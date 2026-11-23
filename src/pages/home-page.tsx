@@ -13,10 +13,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Meter } from '@/components/ui/meter';
-import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
 import { IdeaOfDayRow } from '@/features/catalog/components/idea-of-day-row';
 import { DayQuestsCard } from '@/features/gamification/components/day-quests-card';
+import { StreakPeek } from '@/features/stats/components/streak-peek';
 import { DayResultSheet } from '@/features/gamification/components/day-result-sheet';
 import { PlanSoftGate } from '@/features/gamification/components/plan-soft-gate';
 import { TrialChip } from '@/features/gamification/components/trial-chip';
@@ -35,11 +35,8 @@ import { weakSpotText } from '@/features/plan/utils/weak-spot';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
 import { RadarChart } from '@/features/stats/components/radar-chart';
-import { StreakWeekCard } from '@/features/stats/components/streak-week-card';
 import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
-import { homeHeading } from '@/lib/home-heading';
-import { longDate } from '@/lib/format-date';
 import { todayIsoDate } from '@/lib/today-iso';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -356,17 +353,11 @@ export function HomePage() {
   
   
   const today = plan.data?.date ? plan.data.date : todayIsoDate();
-  const date = longDate(today, STR.date.months);
   return (
     <div className="flex flex-col gap-6">
       
+      <h1 className="sr-only">{STR.home.title}</h1>
       
-      <PageHeader
-        title={homeHeading(user?.displayName)}
-        meta={date}
-        metaClassName="text-[17px] font-semibold text-ink"
-      />
-
       {showOnboardingPin ? <OnboardingPin /> : null}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
@@ -384,13 +375,14 @@ export function HomePage() {
         </div>
         
         <div data-home-aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">
-          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
-          <StreakWeekCard
+          <StreakPeek
             history={progress.data?.history ?? []}
             streak={progress.data?.streak ?? 0}
             today={today}
+            profile={gamification.data?.profile}
           />
           <IdeaOfDayRow />
+          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
           <CategoryRadarCard />
         </div>
       </div>

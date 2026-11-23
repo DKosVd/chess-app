@@ -211,19 +211,26 @@ function ProfileBody() {
   return (
     <div className="flex flex-col gap-4">
       <AccountCard name={name} email={email} onLogout={logout} />
-      <GamificationProfileCard rating={rating} />
-      <PersonalDataSection />
-      <ReferralCard />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <PlanCard tier={tierLabel} />
-        <SettingsCard />
+
+      
+      <div data-profile-columns className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          <GamificationProfileCard rating={rating} />
+          <RatingCard
+            rating={rating}
+            ratedPositions={ratedPositions}
+            group={group}
+            isLoading={isLoading}
+          />
+          <PlanCard tier={tierLabel} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <PersonalDataSection />
+          <SettingsCard />
+          <ReferralCard />
+        </div>
       </div>
-      <RatingCard
-        rating={rating}
-        ratedPositions={ratedPositions}
-        group={group}
-        isLoading={isLoading}
-      />
+
       <AchievementsSection />
       <DeleteAccountCard
         asking={deletion.asking}
@@ -240,7 +247,7 @@ function ProfileBody() {
 
 export function ProfilePage() {
   return (
-    <div className="flex max-w-3xl flex-col gap-5">
+    <div className="flex max-w-6xl flex-col gap-5">
       <ProfileHeader />
       <ProfileBody />
     </div>

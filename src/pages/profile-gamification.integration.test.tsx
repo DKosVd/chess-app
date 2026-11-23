@@ -6,9 +6,14 @@ import { STR } from '@/ui/strings';
 
 describe('Профиль: геймификация', () => {
   it('показывает уровень, опыт, камушки и достижения', async () => {
-    await renderApp(ROUTES.profile, { as: 'lite' });
+    const { container } = await renderApp(ROUTES.profile, { as: 'lite' });
 
     expect(await screen.findByRole('heading', { name: 'Уровень 10' })).toBeInTheDocument();
+    const columns = container.querySelector('[data-profile-columns]');
+    expect(columns?.className).toContain('lg:grid-cols-2');
+    expect(columns?.children).toHaveLength(2);
+    expect(container.querySelector('.max-w-6xl')).not.toBeNull();
+
     expect(screen.getByText('101 XP · до уровня 11 — 65 XP')).toBeInTheDocument();
     expect(screen.getByLabelText(`120 ${STR.gamification.profile.pebbles}`)).toBeInTheDocument();
     expect(screen.getByText(STR.gamification.profile.xpTotal)).toBeInTheDocument();

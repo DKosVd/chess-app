@@ -89,7 +89,7 @@ export function GamificationProfileCard({ rating }: { rating: number | null }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 rounded-lg bg-surface-2 p-4 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 rounded-lg bg-surface-2 p-4">
           <Fact value={rating ?? '—'} label={STR.gamification.profile.rating} />
           <Fact value={profile.streak} label={STR.gamification.profile.streak} />
           <Fact value={profile.trainingDays30} label={STR.gamification.profile.days30} />
