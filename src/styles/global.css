@@ -131,13 +131,15 @@
   html {
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
+    
+    font-size: 106.25%;
   }
 
   body {
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-ui);
-    font-size: 0.9375rem; 
+    font-size: 1rem; 
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
