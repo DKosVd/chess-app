@@ -198,10 +198,7 @@ function TrainingRoomStrip() {
   if (links.length === 0) return null;
 
   return (
-    <section aria-label={STR.home.moreTraining} className="flex flex-col gap-3">
-      <h2 className="text-[15px] leading-tight font-semibold tracking-[-0.02em] text-ink">
-        {STR.home.moreTraining}
-      </h2>
+    <section className="flex flex-col gap-3">
       
       <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3">
         {links.map((link) => {
@@ -238,11 +235,6 @@ function TrainingRoomStrip() {
           );
         })}
       </div>
-
-      
-      <h3 className="mt-3 text-[13px] leading-tight font-semibold tracking-[-0.01em] text-ink-2">
-        {STR.home.catalogHead}
-      </h3>
       <Link
         href={ROUTES.catalog}
         className={`group flex min-h-16 items-center gap-3 rounded-lg bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
@@ -370,7 +362,6 @@ export function HomePage() {
             allowed={planAllowed}
             pending={gamification.isLoading}
           />
-          <CategoryRadarCard />
         </div>
         
         <div data-home-aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">

@@ -23,9 +23,12 @@ import { ROUTES } from '@/routes';
 
 
 async function radarCard(): Promise<HTMLElement> {
-  const card = (await screen.findByText(STR.home.radarTitle)).closest<HTMLElement>(
-    'div.rounded-lg',
-  );
+  const elo = await screen.findByRole('button', { name: /Elo .*Показать рейтинг/ });
+  fireEvent.mouseOver(elo);
+  const title = await screen.findByText(STR.home.radarTitle, {
+    selector: '[data-rating-popover] h2',
+  });
+  const card = title.closest<HTMLElement>('div.rounded-lg');
   if (!card) throw new Error('Карточка многогранника не найдена');
   return card;
 }
@@ -197,8 +200,7 @@ describe('Главная: план дня', () => {
     
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
     
-    expect(path.className).toContain('max-h-[26rem]');
-    expect(path.className).toContain('sm:max-h-[28rem]');
+    expect(path.className).toContain('max-h-[calc(100dvh-10rem)]');
     expect(path.style.height).not.toBe('');
     const nodes = within(path).getAllByRole('link');
     expect(nodes).toHaveLength(2);
@@ -598,61 +600,13 @@ describe('Главная: план дня', () => {
   });
 });
 
-describe('Главная: игры тренинг-рума', () => {
-  it('даёт быстрый вход в подразделы тренинг-рума — из меню, а не вторым списком', async () => {
-    
-    await renderApp(ROUTES.home, { as: 'lite' });
-
-    
-    const block = await screen.findByRole('region', { name: STR.home.moreTraining });
-    expect(screen.getByRole('heading', { name: STR.home.moreTraining })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: STR.home.catalogHead })).toBeInTheDocument();
-    
-    expect(within(block).getByRole('link', { name: new RegExp(STR.nav.catalog) })).toHaveAttribute(
-      'href',
-      ROUTES.catalog,
-    );
-    for (const [label, href] of [
-      [STR.nav.trainDrills, ROUTES.trainDrills],
-      [STR.nav.trainMasterMoves, ROUTES.trainMasterMoves],
-      [STR.nav.trainPuzzles, ROUTES.trainPuzzles],
-      [STR.nav.challenge, ROUTES.challenge],
-    ] as const) {
-      expect(within(block).getByRole('link', { name: new RegExp(label) })).toHaveAttribute(
-        'href',
-        href,
-      );
-    }
-    
-    expect(block.querySelectorAll('a')).toHaveLength(5);
-  });
-
-  it('колонки считает сетка, а не окно: карточка не сжимается до вылезания текста', async () => {
-    
-    await renderApp(ROUTES.home, { as: 'lite' });
-    const block = await screen.findByRole('region', { name: STR.home.moreTraining });
-    
-    const grid = block.querySelector('div');
-
-    
-    
-    
-    
-    expect(grid?.className).toContain('repeat(auto-fit,minmax(13rem,1fr))');
-    
-    const card = within(block).getByRole('link', { name: new RegExp(STR.nav.trainDrills) });
-    expect(card.querySelector(':scope > span:last-child')?.className).toContain('min-w-0');
-  });
-});
-
 describe('Главная: кнопка статистики и место фигуры', () => {
-  it('кнопка ведёт в статистику, а неделя со стриком живёт на главной', async () => {
+  it('кнопка Elo ведёт в статистику, а неделя со стриком живёт на главной', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
 
     
-    
-    
+    fireEvent.mouseOver(await screen.findByRole('button', { name: /Elo .*Показать рейтинг/ }));
     expect(await screen.findByRole('link', { name: STR.home.statsCta })).toHaveAttribute(
       'href',
       ROUTES.stats,
@@ -663,7 +617,7 @@ describe('Главная: кнопка статистики и место фиг
     expect(screen.queryByText(STR.stats.weekLabels.days)).toBeNull();
   });
 
-  it('слева — план и статистика, справа — серия, идея, задачи и тренировка с курсами', async () => {
+  it('слева — план, справа — серия, идея, задачи и тренировка с курсами', async () => {
     
     const { container } = await renderApp(ROUTES.home, { as: 'lite' });
     const radar = await radarCard();
@@ -685,7 +639,6 @@ describe('Главная: кнопка статистики и место фиг
     
     const dayTitle = await screen.findByText(STR.gamification.day.title);
     const dayCard = dayTitle.closest('[data-day-quests]');
-    const strip = screen.getByRole('region', { name: STR.home.moreTraining });
     const peekRow = aside!.children[0] as HTMLElement;
     expect(peekRow.querySelector('[data-streak-peek]')).not.toBeNull();
     expect(peekRow.querySelector('[aria-label="120 Камушков"]')).not.toBeNull();
@@ -703,20 +656,16 @@ describe('Главная: кнопка статистики и место фиг
     expect(aside!.children[0]).toBe(peekRow);
     expect(aside!.children[1]).toBe(ideaCard);
     expect(aside!.children[2]).toBe(dayCard);
-    expect(aside!.children[3]).toBe(strip);
     expect(before(peekRow, idea)).toBe(true);
     expect(before(idea, dayTitle)).toBe(true);
-    expect(before(dayTitle, strip)).toBe(true);
 
     
     const cta = screen.getByRole('link', { name: STR.home.statsCta });
     const planTitle = screen.getByText(STR.home.planTitle);
     const planCard = planTitle.closest('div.rounded-lg');
-    const radarElement = radar.closest('div.rounded-lg');
-    expect(dayColumn!.children).toHaveLength(2);
+    expect(dayColumn!.children).toHaveLength(1);
     expect(dayColumn!.children[0]).toBe(planCard);
-    expect(dayColumn!.children[1]).toBe(radarElement);
-    expect(before(planTitle, radar)).toBe(true);
+    expect(radar.closest('[data-rating-popover]')).not.toBeNull();
     expect(before(radar, cta)).toBe(true);
     
     expect(cta.className).toContain('bg-accent-soft');

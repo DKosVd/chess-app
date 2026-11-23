@@ -225,7 +225,7 @@ export function DailyPlanPath({
         tabIndex={0}
         data-plan-map
         className={cn(
-          'relative max-h-[26rem] touch-none overflow-hidden overscroll-contain select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none sm:max-h-[28rem]',
+          'relative max-h-[calc(100dvh-10rem)] touch-none overflow-hidden overscroll-contain select-none focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
           pan.dragging ? 'cursor-grabbing' : 'cursor-grab',
         )}
         style={{ height: layout.height }}
