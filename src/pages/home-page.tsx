@@ -40,6 +40,9 @@ import { STR } from '@/ui/strings';
 
 
 
+const PLAN_COLUMN = 'mx-auto w-full max-w-[600px] lg:translate-x-3';
+
+
 function PlanOpenCard({
   plan,
 }: {
@@ -54,7 +57,7 @@ function PlanOpenCard({
   const complete = isPlanComplete(plan.data);
 
   return (
-    <div data-plan-day className="relative max-w-[600px]">
+    <div data-plan-day className={cn('relative', PLAN_COLUMN)}>
       <CardContent className="relative flex flex-col gap-4">
         {plan.isLoading ? (
           <LoadingArea />
@@ -88,7 +91,7 @@ function PlanOpenCard({
 
 function PlanGateSkeleton() {
   return (
-    <Card aria-busy="true">
+    <Card aria-busy="true" className={PLAN_COLUMN}>
       <CardContent className="flex min-h-44 flex-col gap-3 p-5">
         <span className="h-5 w-40 animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
         <span className="h-4 w-full animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
@@ -110,7 +113,13 @@ function PlanCard(props: {
   if (paid.locked && !props.allowed) {
     
     
-    return props.pending ? <PlanGateSkeleton /> : <PlanSoftGate />;
+    return props.pending ? (
+      <PlanGateSkeleton />
+    ) : (
+      <div className={PLAN_COLUMN}>
+        <PlanSoftGate />
+      </div>
+    );
   }
   return <PlanOpenCard {...props} />;
 }
@@ -283,7 +292,7 @@ export function HomePage() {
         
         <div data-home-day className="flex min-w-0 flex-col">
           
-          <CardTitle className="mb-3 max-w-[600px] text-lg">
+          <CardTitle className={cn(PLAN_COLUMN, 'mb-3 text-lg')}>
             {isPlanComplete(plan.data) ? STR.home.planDoneTitle : STR.home.planTitle}
           </CardTitle>
           <PlanCard

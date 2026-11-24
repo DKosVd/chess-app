@@ -1,13 +1,27 @@
 import type { DailyPlan } from '@/api/daily-plan';
 import type { Position, SessionAttempt } from '@/api/session';
-import { DEMO_POSITIONS, DEMO_POSITION_IDS } from '@/mocks/data/positions';
+import { DEMO_POSITIONS } from '@/mocks/data/positions';
 
 
 
 
-const THEME_ID = 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2cd';
+const PLAN_CATEGORIES = [
+  { topic: 'Тактика', themeId: 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2c1', themeCode: 'tactics' },
+  {
+    topic: 'Расчёт',
+    themeId: 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2c2',
+    themeCode: 'calculation',
+  },
+  {
+    topic: 'Стратегия',
+    themeId: 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2c3',
+    themeCode: 'strategy',
+  },
+  { topic: 'Защита', themeId: 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2c4', themeCode: 'defense' },
+  { topic: 'Эндшпиль', themeId: 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2c5', themeCode: 'endgame' },
+] as const;
 
-const DAY_SIZE = 10;
+const DAY_SIZE_PER_CATEGORY = 10;
 
 const WEAK_SPOT_CATEGORIES = ['TACTICS', 'ENDGAME'] as const;
 
@@ -24,6 +38,7 @@ const CATEGORY_OF_THEME: Record<string, string> = {
 const RATING_START = 1482;
 const RATING_STEP = 8;
 
+
 function localDate(): string {
   const d = new Date();
   const y = d.getFullYear();
@@ -33,36 +48,44 @@ function localDate(): string {
 }
 
 
-function cardsOfDay(): Position[] {
-  return DEMO_POSITION_IDS.slice(0, DAY_SIZE).flatMap((id) => {
-    const position = DEMO_POSITIONS.find((candidate) => candidate.id === id);
-    return position ? [position] : [];
+function dailyCardId(categoryIndex: number, cardIndex: number): string {
+  const category = categoryIndex + 1;
+  const card = String(cardIndex + 1).padStart(2, '0');
+  return `aaaaaaaa-bbbb-4ccc-8ddd-c${category}${card}00000000`;
+}
+
+
+function cardsOfCategory(categoryIndex: number): Position[] {
+  return Array.from({ length: DAY_SIZE_PER_CATEGORY }, (_, cardIndex) => {
+    const base = DEMO_POSITIONS[(cardIndex + categoryIndex * 2) % DEMO_POSITIONS.length];
+    if (!base) throw new Error('В демо-сиде нет карточек для плана дня');
+    return { ...base, id: dailyCardId(categoryIndex, cardIndex) };
   });
 }
 
 function seedPlan(): DailyPlan {
-  const cards = cardsOfDay();
-  const ids = cards.map((card) => card.id);
+  const blocks = PLAN_CATEGORIES.map((category, categoryIndex) => {
+    const positions = cardsOfCategory(categoryIndex);
+    const positionIds = positions.map((position) => position.id);
+    return {
+      ...category,
+      positionIds,
+      positions,
+      coreCount: positionIds.length,
+      done: 0,
+      completedPositionIds: [],
+    };
+  });
+  const ids = blocks.flatMap((block) => block.positionIds);
   return {
     date: localDate(),
     groupId: '02020202-0202-4202-8202-020202020202', 
     version: 1,
     source: 'BUDGET',
-    timeBudget: 'M30_45',
+    timeBudget: 'M90_PLUS',
     focusThemeId: null,
     plannedCount: ids.length,
-    blocks: [
-      {
-        topic: 'Тактика',
-        themeId: THEME_ID,
-        themeCode: 'tactics',
-        positionIds: ids,
-        positions: cards,
-        coreCount: ids.length,
-        done: 0,
-        completedPositionIds: [],
-      },
-    ],
+    blocks,
     visiblePositionIds: ids,
     done: 0,
     progressPercent: 0,

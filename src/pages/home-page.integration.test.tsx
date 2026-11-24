@@ -122,6 +122,20 @@ describe('Главная: план дня', () => {
     expect(within(path).getByText(STR.home.planStart)).toBeInTheDocument();
   });
 
+  it('день собран из пяти категорий по десять задач', async () => {
+    
+    const { container } = await renderApp(ROUTES.home, { as: 'lite' });
+    const path = await screen.findByRole('group', { name: STR.home.planPathAria });
+
+    
+    expect(within(path).getAllByRole('link')).toHaveLength(50);
+    expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(5);
+    expect(within(path).getAllByText('0/10')).toHaveLength(5);
+    for (const topic of ['Тактика', 'Расчёт', 'Стратегия', 'Защита', 'Эндшпиль']) {
+      expect(within(path).getByRole('heading', { name: topic })).toBeInTheDocument();
+    }
+  });
+
   it('день слабых мест больше не подписывает категории', async () => {
     
     stubPlan({
@@ -181,6 +195,7 @@ describe('Главная: план дня', () => {
     expect(path.className).not.toContain('overflow-y-auto');
     expect(planCard).toHaveAttribute('data-plan-day');
     expect(planCard?.className).toContain('max-w-[600px]');
+    expect(planCard?.className).toContain('mx-auto');
     expect(planCard?.className).not.toContain('h-[calc(');
     expect(planCard?.className).not.toContain('rounded-lg');
     expect(container.querySelector('[data-plan-backdrop]')).toBeNull();
@@ -372,7 +387,18 @@ describe('Главная: план дня', () => {
     }
     
     const otters = Array.from(container.querySelectorAll('[data-plan-otter]'));
-    expect(otters.map((otter) => otter.getAttribute('data-otter-number'))).toEqual(['3', '8']);
+    expect(otters.map((otter) => otter.getAttribute('data-otter-number'))).toEqual([
+      '3',
+      '8',
+      '13',
+      '18',
+      '23',
+      '28',
+      '33',
+      '38',
+      '43',
+      '48',
+    ]);
     for (const otter of otters) {
       expect(otter).toHaveAttribute('src', '/otter.png');
       expect(otter).toHaveClass('size-[200px]');

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import type { SessionAttempt } from '@/api/session';
-import { DEMO_POSITION_COMMENT, DEMO_POSITIONS } from '@/mocks/data/positions';
+import { DEMO_POSITION_COMMENT } from '@/mocks/data/positions';
 import { getDailyPlan, recordPlanAttempt } from '@/mocks/state/plan';
 import { getGamification } from '@/mocks/state/gamification';
 import { planTaskHref } from '@/features/plan/constants';
@@ -25,9 +25,11 @@ vi.mock('@/features/board/hooks/use-outcome-sound', () => ({
 
 const DAILY = STR.daily;
 const EXIT = DAILY.backToPlan;
-const TASK = DEMO_POSITIONS[0] as { id: string; questionTitle: string };
-const NEXT_TASK = DEMO_POSITIONS[1] as { id: string; questionTitle: string };
-const TOTAL = DEMO_POSITIONS.length;
+
+const DAY = getDailyPlan(PERSONAS.lite.userId);
+const TASK = DAY.blocks?.[0]?.positions?.[0] as { id: string; questionTitle: string };
+const NEXT_TASK = DAY.blocks?.[0]?.positions?.[1] as { id: string; questionTitle: string };
+const TOTAL = DAY.blocks?.[0]?.positions?.length ?? 0;
 const FIRST = `1 / ${TOTAL}`;
 const SHORT_FIRST = '1 / 2';
 const SHORT_SECOND = '2 / 2';
@@ -67,7 +69,7 @@ async function solveTask(from: string, to: string) {
 
 function stubShortPlan() {
   const plan = getDailyPlan(PERSONAS.lite.userId);
-  const cards = DEMO_POSITIONS.slice(0, 2);
+  const cards = (plan.blocks?.[0]?.positions ?? []).slice(0, 2);
   const ids = cards.map((card) => card.id);
   const blocks = (plan.blocks ?? []).map((block, index) =>
     index === 0
