@@ -40,7 +40,9 @@ export function StreakPeek({
   const ratingPeek = useHoverPeek();
   const hasStreak = streak > 0;
   const aria = fill(STR.home.streakPeekAria, { streak: String(streak) });
-  const ratingAria = fill(STR.home.ratingPeekAria, { rating: String(rating ?? '—') });
+  
+  const ratingValue = rating === null ? null : Math.round(rating);
+  const ratingAria = fill(STR.home.ratingPeekAria, { rating: String(ratingValue ?? '—') });
 
   return (
     <>
@@ -91,7 +93,7 @@ export function StreakPeek({
           ) : null}
         </Popover>
 
-        {rating !== null && radar ? (
+        {ratingValue !== null && radar ? (
           <Popover open={ratingPeek.open} onOpenChange={ratingPeek.onOpenChange}>
             <PopoverTrigger asChild>
               <button
@@ -106,7 +108,7 @@ export function StreakPeek({
                 )}
               >
                 <span className="text-[13px] font-medium text-ink-3">Elo</span>
-                <span className="figure text-[15px] text-ink">{rating}</span>
+                <span className="figure text-[15px] text-ink">{ratingValue}</span>
               </button>
             </PopoverTrigger>
             {ratingPeek.open ? (

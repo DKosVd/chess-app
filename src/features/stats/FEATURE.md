@@ -248,6 +248,7 @@
 | Кривые по типам — только там, где есть динамика | integration | `stats-page.integration.test.tsx` |
 | Числа недели своей карточкой «Неделя» на `/stats`: две доли попыток с потолком 100 %, пустая неделя и её сбой | integration | `stats-page.integration.test.tsx` |
 | Точность режимов из профиля: «решено X из Y», процент, «нет попыток», сбой прогресса объясняется | integration | `stats-page.integration.test.tsx` |
+| Чип Elo на главной показывает целое число и в подписи, и в доступном имени | unit (dom) | `streak-peek.test.tsx` |
 | Сбой загрузки не выглядит как «данных нет»; карточки статистики — заголовки h2 | integration | `review-challenge-stats.integration.test.tsx` |
 | Сбой блока даёт кнопку «Повторить», и повтор возвращает данные | integration | `stats-page.integration.test.tsx` |
 | Оси многогранника: только мотивы с партиями, по убыванию партий, не больше предела | unit | `radar-geometry.test.ts` |
