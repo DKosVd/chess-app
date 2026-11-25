@@ -1,4 +1,4 @@
-import { Books, CaretRight, TrendUp } from '@phosphor-icons/react';
+import { Books, CaretRight, Flame, TrendUp } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan } from '@/api/daily-plan';
@@ -33,6 +33,8 @@ import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-l
 import { RadarChart } from '@/features/stats/components/radar-chart';
 import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
+import { fill } from '@/lib/fill';
+import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -259,6 +261,36 @@ function OnboardingPin() {
   );
 }
 
+
+function DaySummaryRow({
+  streak,
+  done,
+  planned,
+}: {
+  streak: number;
+  done: number;
+  planned: number;
+}) {
+  return (
+    <div
+      data-home-day-summary
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm lg:hidden"
+    >
+      <span className="inline-flex items-center gap-1.5">
+        <Flame aria-hidden="true" className="size-4 text-flame" />
+        
+        <span className="figure font-semibold text-flame-text">{streak}</span>
+        <span className="text-ink-2">{pluralForm(streak, STR.home.streakForms)}</span>
+      </span>
+      {planned > 0 ? (
+        <span className="text-ink-2">
+          {fill(STR.home.dayTasks, { done: String(done), planned: String(planned) })}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 export function HomePage() {
   const { user } = useAuth();
   const access = useAccess();
@@ -274,6 +306,9 @@ export function HomePage() {
   const planAllowed = access.canAccess('plan') || trialActive;
   const { plan, progress } = useDayIndex(user?.id, planAllowed);
   const dayPrimary = !access.canAccess('plan') && !trialActive && gamification.isSuccess;
+  
+  
+  const counts = plan.data ? planCounts(plan.data) : { planned: 0, done: 0 };
 
   
   
@@ -284,7 +319,15 @@ export function HomePage() {
   return (
     <div className="flex flex-col gap-6">
       
-      <h1 className="sr-only">{STR.home.title}</h1>
+      <h1 className="sr-only">
+        {STR.nav.home} — {STR.home.title}
+      </h1>
+      
+      <DaySummaryRow
+        streak={progress.data?.streak ?? 0}
+        done={counts.done}
+        planned={counts.planned}
+      />
       
       {showOnboardingPin ? <OnboardingPin /> : null}
 

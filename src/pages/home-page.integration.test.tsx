@@ -758,12 +758,27 @@ describe('Главная: кнопка статистики и место фиг
     expect(screen.getByRole('complementary')).not.toContainElement(phrase);
   });
 
-  it('видимой шапки нет, но у страницы остаётся заголовок для скринридера', async () => {
+  it('видимой шапки нет, но заголовок называет место, а не только слоган', async () => {
     await renderApp(ROUTES.home, { as: 'lite' });
 
-    const title = await screen.findByRole('heading', { level: 1, name: STR.home.title });
+    
+    
+    
+    
+    const title = await screen.findByRole('heading', { level: 1 });
     expect(title).toHaveClass('sr-only');
-    expect(screen.queryByText(/твоя доска ждёт хода/i)).toBe(title);
+    expect(title.textContent).toBe(`${STR.nav.home} — ${STR.home.title}`);
+  });
+
+  it('на телефоне итог дня стоит над картой', async () => {
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    
+    const row = await screen.findByText(
+      new RegExp(STR.home.dayTasks.replace('{done}', '\\d+').replace('{planned}', '\\d+')),
+    );
+    expect(row.closest('[data-home-day-summary]')).not.toBeNull();
   });
 });
 
