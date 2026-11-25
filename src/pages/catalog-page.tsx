@@ -186,6 +186,9 @@ function CoursesSection() {
   
   
   const { filters, setFilters, hasFilters } = useCourseFilters();
+  
+  
+  const access = useAccess();
   const { courses, page, setPage, totalPages, total, isLoading, isError, isFetching, refetch } =
     useCatalogCourses(filters);
   
@@ -199,7 +202,11 @@ function CoursesSection() {
         </h2>
       </div>
 
-      <CourseFilterBar filters={filters} onChange={setFilters} />
+      <CourseFilterBar
+        filters={filters}
+        onChange={setFilters}
+        showPremium={access.canSeePremium(true)}
+      />
 
       {firstLoad ? (
         <LoadingArea />
