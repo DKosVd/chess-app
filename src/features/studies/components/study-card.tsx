@@ -9,14 +9,9 @@ import { STR } from '@/ui/strings';
 
 
 export function StudyCard({ study }: { study: StudyListItem }) {
-  const share = study.share;
-  const shareLabel = !share
-    ? null
-    : share.active
-      ? STR.studies.shareActive
-      : share.expiresAt
-        ? STR.studies.shareExpired
-        : STR.studies.shareNone;
+  
+  
+  const shareLabel = study.share?.active ? STR.studies.shareActive : null;
 
   return (
     <Link
@@ -44,15 +39,16 @@ export function StudyCard({ study }: { study: StudyListItem }) {
                 </>
               )}
             </p>
+            {study.description ? (
+              <p className="mt-1 line-clamp-2 text-sm text-ink-2">{study.description}</p>
+            ) : null}
           </div>
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-2">
           {study.role === 'viewer' ? (
             <Badge variant="accent">{STR.studies.card.access}</Badge>
           ) : shareLabel ? (
-            <Badge variant={share?.active ? 'success' : share?.expiresAt ? 'warning' : 'neutral'}>
-              {shareLabel}
-            </Badge>
+            <Badge variant="success">{shareLabel}</Badge>
           ) : null}
         </div>
       </Card>

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { playMove } from '@/test/board';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
 import { ROUTES } from '@/routes';
@@ -40,7 +41,44 @@ describe('Студии: создание, просмотр и доступ', () 
     view.unmount();
 
     await renderApp(ROUTES.studies);
-    expect(await screen.findByRole('link', { name: new RegExp(TITLE) })).toBeInTheDocument();
+    const card = await screen.findByRole('link', { name: new RegExp(TITLE) });
+    expect(within(card).getByText('Разбор ключевых линий')).toBeInTheDocument();
+  });
+
+  it('ход на доске печатается в PGN и уходит в студию', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.studyNew);
+    const pgnField = (await screen.findByLabelText(STR.studies.form.pgn)) as HTMLTextAreaElement;
+    expect(pgnField.value).toBe('');
+
+    
+    playMove('e2', 'e4');
+
+    
+    await waitFor(() => expect(pgnField.value).toContain('e4'));
+
+    
+    await user.type(screen.getByLabelText(STR.studies.form.title), 'Партия с доски');
+    await user.click(screen.getByRole('button', { name: STR.studies.form.submitCreate }));
+
+    
+    await waitFor(() => expect(window.location.pathname).toMatch(/^\/studies\/[A-Za-z0-9]{8}$/));
+    expect(await screen.findByRole('heading', { name: 'Партия с доски' })).toBeInTheDocument();
+    expect(screen.getAllByText('e4').length).toBeGreaterThan(0);
+  });
+
+  it('правка PGN пересобирает доску', async () => {
+    
+    await renderApp(ROUTES.studyNew);
+    const pgnField = (await screen.findByLabelText(STR.studies.form.pgn)) as HTMLTextAreaElement;
+
+    
+    fireEvent.change(pgnField, { target: { value: '1. d4 d5' } });
+
+    
+    expect(await screen.findByText('d4')).toBeInTheDocument();
+    expect(screen.getByText('d5')).toBeInTheDocument();
   });
 
   it('редактирует название и возвращается на студию', async () => {

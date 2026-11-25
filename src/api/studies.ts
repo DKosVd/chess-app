@@ -22,6 +22,8 @@ export interface StudyOwner {
 export interface StudyListItem {
   id: string;
   title: string;
+  
+  description?: string | null;
   emoji: string;
   updatedAt: string;
   role: StudyRole;

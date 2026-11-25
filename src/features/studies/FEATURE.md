@@ -40,11 +40,17 @@
 6. **Сначала вход, потом join.** `RequireAuth` уводит гостя на
    `/login?next=<текущий адрес>`, а `GuestOnly` после входа возвращает туда же.
    Это общий механизм, не только для `/s/:token`.
-7. **Доска только для просмотра.** Студия переиспользует `TreeViewer`: главная
-   линия и варианты, перемотка, комментарии и разметка PGN; ввод ходов отключён.
-   Новый контракт отдаёт **рекурсивные `StudyNode` с `fen`, `san`, `uci` и
-   `comment`** — оценка и значки в этом дереве больше не приходят, поэтому адаптер
-   `studioTreeToSolution` переносит ход и комментарий, а не NAG-разметку.
+7. **Доска в форме редактируется, в просмотре — нет.** На `/studies/new` и
+   `/studies/:id/edit` доска связана с полем PGN **в обе стороны**
+   (`hooks/use-study-board.ts`): любой легальный ход играется в дерево ходов и
+   сразу печатается в PGN, а правка текста или загрузка файла пересобирает
+   дерево тем же `lib/pgn`, что и сервер. Ход из прошлого создаёт вариацию, как
+   в разборе. Просмотр студии (`/studies/:id`) по-прежнему только листает:
+   `TreeViewer` переиспользуется как есть (главная линия и варианты, перемотка,
+   комментарии и разметка PGN). Новый контракт отдаёт **рекурсивные `StudyNode`
+   с `fen`, `san`, `uci` и `comment`** — оценка и значки в этом дереве больше не
+   приходят, поэтому адаптер `studioTreeToSolution` переносит ход и комментарий,
+   а не NAG-разметку.
 8. **Анализ — отдельным действием.** «Открыть в анализе» скачивает PGN ручкой
    экспорта и открывает `/analysis?pgn=…`; движок остаётся клиентским.
 9. **Форма проверяет PGN до запроса.** Пустой, битый и составной PGN объясняются
@@ -54,6 +60,9 @@
     `409 version_conflict` показывается словами, без тихой перезаписи.
 11. **Токен не показывается в аналитике и не логируется.** В UI он живёт только в
     адресе и в созданной ссылке.
+12. **Карточка списка показывает описание**, если сервер его прислал (поле —
+    расширение: в контракте 16 у `StudyListItem` его нет). Истёкшую ссылку в
+    карточке не показываем: это прошлое приглашения, а не свойство студии.
 
 ## Структура
 
@@ -61,8 +70,8 @@
 |---|---|
 | API | `src/api/studies.ts` |
 | Запросы | `features/studies/api/queries.ts` |
-| Логика | `hooks/use-studies.ts`, `hooks/use-studies-list-screen.ts`, `hooks/use-study-form.ts`, `hooks/use-studies-tab.ts` |
-| UI | `components/studies-list.tsx`, `study-card.tsx`, `study-form.tsx`, `study-view.tsx`, `share-dialog.tsx`, `members-dialog.tsx`, `delete-study-dialog.tsx`, `emoji-picker.tsx`, `study-gates.tsx` |
+| Логика | `hooks/use-studies.ts`, `hooks/use-studies-list-screen.ts`, `hooks/use-study-form.ts`, `hooks/use-study-board.ts` (доска ↔ PGN), `hooks/use-studies-tab.ts` |
+| UI | `components/studies-list.tsx`, `study-card.tsx`, `study-form.tsx`, `study-board.tsx`, `study-view.tsx`, `share-dialog.tsx`, `members-dialog.tsx`, `delete-study-dialog.tsx`, `emoji-picker.tsx`, `study-gates.tsx` |
 | Утилиты | `utils/studio-tree.ts` (дерево и предпросмотр), `utils/errors.ts`, `utils/format.ts` |
 | Константы | `constants.ts` (эмодзи, лимиты, ссылки, вкладки) |
 | Моки | `mocks/state/studies.ts`, `mocks/handlers/studies.ts` |
@@ -78,6 +87,7 @@
 | Правило | Файл |
 |---|---|
 | PGN: ходы, пустой/битый/составной, предпросмотр дерева | `tests/studio-tree.test.ts` |
-| Создание, список, правка, удаление, share → join → удаление и восстановление участника | `tests/studies.integration.test.tsx` |
+| Создание, список, правка, удаление, share → join → удаление и восстановление участника; описание в карточке | `tests/studies.integration.test.tsx` |
+| Доска ↔ PGN: ход на доске печатается в PGN, правка PGN пересобирает доску | `tests/studies.integration.test.tsx` |
 | Возврат на защищённый адрес после входа | `features/auth/tests/guards.integration.test.tsx` |
 | Пути API объявлены в контракте | `src/contract.test.ts` |

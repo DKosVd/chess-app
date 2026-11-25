@@ -233,6 +233,7 @@ function cardOf(study: MockStudy, role: 'owner' | 'viewer'): StudyListItem {
   return {
     id: study.id,
     title: study.title,
+    ...(study.description ? { description: study.description } : {}),
     emoji: study.emoji,
     updatedAt: study.updatedAt,
     role,

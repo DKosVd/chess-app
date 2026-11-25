@@ -164,6 +164,8 @@ export function useStudyForm({ mode, study, initialPgn = '' }: UseStudyFormOptio
     values,
     preview,
     setEmoji: (emoji: string) => setValue('emoji', emoji, { shouldDirty: true }),
+    
+    setPgn: (pgn: string) => setValue('pgn', pgn, { shouldDirty: true, shouldValidate: false }),
     loadFile,
   };
 }

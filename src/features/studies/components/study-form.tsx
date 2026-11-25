@@ -5,19 +5,12 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { TreeViewer } from '@/features/board/components/tree-viewer';
 import { EmojiPicker } from '@/features/studies/components/emoji-picker';
+import { StudyBoard } from '@/features/studies/components/study-board';
 import { useStudyForm, type StudyFormMode } from '@/features/studies/hooks/use-study-form';
-import {
-  STUDY_DESCRIPTION_MAX,
-  STUDY_START_FEN,
-  STUDY_TITLE_MAX,
-} from '@/features/studies/constants';
-import type { SolutionTree } from '@/api/session';
+import { STUDY_DESCRIPTION_MAX, STUDY_TITLE_MAX } from '@/features/studies/constants';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
-
-const EMPTY_TREE: SolutionTree = { rootChildren: [] };
 
 
 export function StudyForm({
@@ -41,8 +34,6 @@ export function StudyForm({
           ? STR.studies.form.pgnEmpty
           : STR.studies.form.pgnInvalid;
   const previewMoves = form.preview.ok ? form.preview.moves : null;
-  const previewTree = form.preview.ok ? form.preview.tree : EMPTY_TREE;
-  const previewFen = form.preview.ok ? form.preview.startFen : STUDY_START_FEN;
 
   const header = (
     <div className="flex min-w-0 flex-col gap-3">
@@ -167,5 +158,5 @@ export function StudyForm({
     </div>
   );
 
-  return <TreeViewer title={title} tree={previewTree} startFen={previewFen} header={header} />;
+  return <StudyBoard pgn={form.values.pgn} onChangePgn={form.setPgn} header={header} />;
 }
