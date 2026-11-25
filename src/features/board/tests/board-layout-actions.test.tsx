@@ -82,7 +82,7 @@ describe('Каркас доски: ряд действий — низ право
     expect(screen.getByRole('button', { name: STR.gameHistory.viewLabel })).toBeInTheDocument();
   });
 
-  it('полоса возврата скрыта на телефоне и видна на широком экране', () => {
+  it('полоса возврата видна на телефоне: меню на этой поверхности нет', () => {
     
     render(
       withProviders(
@@ -97,6 +97,9 @@ describe('Каркас доски: ряд действий — низ право
 
     
     
-    expect(document.querySelector('[data-play-back]')).toHaveClass('max-lg:hidden');
+    
+    
+    expect(document.querySelector('[data-play-back]')).not.toHaveClass('max-lg:hidden');
+    expect(screen.getByRole('button', { name: STR.session.next })).toBeInTheDocument();
   });
 });

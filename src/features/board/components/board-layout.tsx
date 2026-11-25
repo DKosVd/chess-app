@@ -56,7 +56,7 @@ const LAYOUT_CELLS = {
     
     rail: 'contents lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4 lg:self-start',
     
-    back: 'min-w-0 max-lg:hidden lg:flex-none',
+    back: 'min-w-0 flex-none',
     meta: 'order-last w-full min-w-0 lg:order-none lg:w-40 lg:flex-none',
     board:
       'w-full min-w-0 max-w-[min(100%,max(420px,calc(100dvh-3rem)))] justify-self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start',
