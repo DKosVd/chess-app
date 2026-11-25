@@ -1,4 +1,5 @@
 import type { QuestCode, ShopCategory } from '@/api/gamification';
+import { ROUTES } from '@/routes';
 
 
 export const QUEST_KEY: Record<QuestCode, string> = {
@@ -11,6 +12,19 @@ export const QUEST_KEY: Record<QuestCode, string> = {
   ANALYSIS: 'analysis',
   STUDIO: 'studio',
   ROTATION: 'rotation',
+};
+
+
+export const QUEST_HREF: Record<QuestCode, string> = {
+  PLAN: ROUTES.home,
+  MASTER: ROUTES.trainMasterMoves,
+  CHALLENGE: ROUTES.challenge,
+  LICHESS: ROUTES.trainPuzzles,
+  BOTS: ROUTES.playground,
+  IDEA: ROUTES.catalog,
+  ANALYSIS: ROUTES.gameReview,
+  STUDIO: ROUTES.studies,
+  ROTATION: ROUTES.trainDrills,
 };
 
 export const MAX_LEVEL = 100;

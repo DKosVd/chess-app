@@ -17,7 +17,7 @@ import { useGamification } from '@/features/gamification/hooks/use-gamification'
 import { ThresholdBar } from '@/features/gamification/components/threshold-bar';
 import { fill } from '@/features/gamification/utils/format';
 import { humanizeKey } from '@/features/gamification/utils/labels';
-import { safeInternalHref } from '@/features/gamification/utils/safe-href';
+import { questHref } from '@/features/gamification/utils/safe-href';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -54,7 +54,7 @@ function QuestRow({ item }: { item: GamificationDay['items'][number] }) {
   return (
     <li>
       <Link
-        href={safeInternalHref(item.href)}
+        href={questHref(item)}
         aria-label={aria}
         className={cn(
           'group flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
@@ -192,7 +192,7 @@ export function DayQuestsCard({ variant = 'secondary' }: { variant?: 'primary' |
           </div>
           {primary && next ? (
             <Link
-              href={safeInternalHref(next.href)}
+              href={questHref(next)}
               className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-1.5')}
             >
               {STR.gamification.day.continue}

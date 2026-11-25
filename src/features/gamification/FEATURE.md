@@ -1,6 +1,6 @@
 # Геймификация 2.0 — фронтенд
 
-Дата: 2026-11-23 (контракт API — 2026-11-25, версия 16). Реализация
+Дата: 2026-11-23 (контракт API — 2026-11-25, версии 16/17). Реализация
 frontend-спеки: задачи дня, уровень, достижения, магазин, итог дня и тосты. Всё
 серверное состояние приходит из `/me/gamification`,
 `/me/gamification/achievements` и `/shop/items`; клиент показывает и не досчитывает.
@@ -73,6 +73,12 @@ frontend-спеки: задачи дня, уровень, достижения, 
 
 Границы контракта и как их держит клиент:
 
+- **Пункт дня без `href` (контракт 17).** Сервер отдаёт код, вес, прогресс и
+  `titleKey`, а адрес строки выводится на клиенте по коду (`QUEST_HREF`,
+  `questHref`). Валидный серверный путь, если он всё же пришёл, главнее словаря;
+  отсутствие поля и мусор в нём не роняют карточку (до 2026-11-25 строка
+  падала с `undefined.startsWith` — из-за этого ломалась главная).
+
 - Достижения и товары приходят с `titleKey`, без текста и цвета: клиент берёт
   серверный текст, если он есть (расширение), иначе показывает ключ человеческим
   видом и цвет категории (`utils/labels.ts`).
@@ -95,7 +101,7 @@ frontend-спеки: задачи дня, уровень, достижения, 
 | Профиль: уровень, XP, камушки, достижения, магазин | integration | `src/pages/profile-gamification.integration.test.tsx` |
 | Магазин: категории, покупка, нехватка камушков, подтверждение курса | integration | `src/pages/shop.integration.test.tsx` |
 | Полоса веса и две границы значками (огонёк — серия, награда — 100%) | unit | `src/features/gamification/tests/threshold-bar.test.tsx` |
-| Ссылка из серверного пункта — только внутренний путь | unit | `src/features/gamification/tests/safe-href.test.ts` |
+| Ссылка из серверного пункта — только внутренний путь; без `href` адрес берётся по коду пункта | unit | `src/features/gamification/tests/safe-href.test.ts` |
 | Задачи дня справа под идеей; огонёк, камушки, уровень и Elo — отдельно; XP — чипом на «Дальше» | integration | `src/pages/home-page.integration.test.tsx`, `src/features/plan/tests/plan-task.integration.test.tsx` |
 | Контракт 16: адреса под `/me`, `progress/xpReward/pebbleReward`, `titleKey`, `Idempotency-Key` покупки | unit | `src/api/gamification.test.ts` |
 | Подписи карточек без серверного текста: `titleKey` → строка, цвет по категории | unit | `src/features/gamification/tests/labels.test.ts` |

@@ -293,6 +293,12 @@ describe('Главная: план дня', () => {
       ),
     ).toBeInTheDocument();
     expect(within(card as HTMLElement).getByText(STR.gamification.quest.plan)).toBeInTheDocument();
+    
+    expect(
+      within(card as HTMLElement).getByRole('link', {
+        name: new RegExp(STR.gamification.quest.plan),
+      }),
+    ).toHaveAttribute('href', ROUTES.home);
     expect(within(card as HTMLElement).getByText('25%')).toBeInTheDocument();
     
     expect(

@@ -23,7 +23,7 @@ export interface QuestItem {
   done: number;
   target: number;
   
-  href: string;
+  href?: string | null;
   
   titleKey: string;
   
@@ -204,7 +204,7 @@ interface RawQuestItem {
   weight: number;
   done: number;
   target: number;
-  href: string;
+  href?: string | null;
   titleKey: string;
   sort?: number;
 }

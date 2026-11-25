@@ -37,27 +37,12 @@ interface QuestSeed {
   weight: number;
   done: number;
   target: number;
-  href: string;
   titleKey: string;
 }
 
-const QUEST_HREF: Record<QuestCode, string> = {
-  PLAN: '/',
-  MASTER: '/training-room/master-moves',
-  CHALLENGE: '/training-room/challenge',
-  LICHESS: '/training-room/puzzles',
-  BOTS: '/playground',
-  IDEA: '/catalog',
-  ANALYSIS: '/game-review',
-  STUDIO: '/studios',
-  ROTATION: '/training-room/drills',
-};
 
-function quest(seed: Omit<QuestSeed, 'href'> & { href?: string }): QuestItem {
-  return {
-    ...seed,
-    href: seed.href ?? QUEST_HREF[seed.code],
-  };
+function quest(seed: QuestSeed): QuestItem {
+  return { ...seed };
 }
 
 
