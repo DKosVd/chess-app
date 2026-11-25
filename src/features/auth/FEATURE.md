@@ -62,6 +62,14 @@
    часть приложения, куда человек шёл: `next` из адреса входа. Регистрация не
    уходит без `personalDataConsent: true`: это требование контракта, а не только
    подсказка формы. `advertisingConsent` — отдельный необязательный выбор.
+7б. **Регистрация подтверждается кодом из письма** (правка пользователя 2026-11-25).
+    `POST /auth/register` создаёт аккаунт и возвращает `mfaRequired: true` с
+    `challengeId`, **не ставя куки сессии**. До кода клиент не зовёт ни `/me`, ни
+    `/profile`: сессии ещё нет, и запросы только давали бы 401. Второй шаг той же
+    страницы — поле шестизначного кода (`POST /auth/2fa/verify`), после него
+    сессия открывается и ведёт на онбординг. Код одноразовый; `401` — код не
+    подошёл, `429` — слишком много попыток; `POST /auth/2fa/resend` просит новый.
+    Шаг кода — общий компонент `EmailCodeForm` (он же во входе).
 7в. **Сброс пароля** — две страницы: запрос ссылки и смена по `?token=`. Сервер
    всегда отвечает 204 на запрос (защита от перебора), поэтому успех — это
    нейтральная фраза; неверный или истёкший токен объясняется на странице сброса.
@@ -87,7 +95,7 @@
 | Что | Откуда |
 |---|---|
 | Статус сессии и пользователь | `features/auth/hooks/auth-store.ts` (zustand), `bootstrapAuth` |
-| Формы входа/регистрации | `features/auth/hooks/use-login-form.ts`, `use-register-form.ts` |
+| Формы входа/регистрации | `features/auth/hooks/use-login-form.ts`, `use-register-form.ts`, шаг кода — `components/email-code-form.tsx`, `utils/two-factor.ts` |
 | Формы сброса пароля | `features/auth/hooks/use-forgot-password-form.ts`, `use-reset-password-form.ts` |
 | Страницы | `pages/login-page.tsx`, `pages/register-page.tsx`, `pages/forgot-password-page.tsx`, `pages/reset-password-page.tsx` |
 | Гварды маршрутов | `features/auth/components/route-guards.tsx` (`app.tsx` — где они надеты) |
@@ -106,7 +114,7 @@
 |---|---|---|
 | Вход: валидация, 401 и сбой сервера, успех с куки | integration | `login.integration.test.tsx` |
 | 2FA: пароль не открывает сессию, код открывает, неверный код и resend объясняются | integration | `login.integration.test.tsx` |
-| Регистрация: правила пароля, согласие, занятый email, успех → онбординг | integration | `register.integration.test.tsx` |
+| Регистрация: правила пароля, согласие, занятый email, код из письма без запроса `/me` до подтверждения, успех → онбординг | integration | `register.integration.test.tsx` |
 | Сброс пароля: нейтральный ответ, смена по токену, неверный токен | integration | `password-reset.integration.test.tsx` |
 | Гварды: гость → `/login`, авторизованный на `/login` → главная | integration | `guards.integration.test.tsx` |
 | Выход: гасит куки, чистит профиль и срабатывает даже при сбое сервера | integration | `session.integration.test.tsx` |
@@ -114,7 +122,7 @@
 
 ## Что не входит
 
-- Подтверждение email, вход через соцсети.
+- Вход через соцсети.
 - Хранение профиля локально «для офлайна»: сервер — единственный источник.
 - Автоматический refresh на клиенте (куки обновляет сервер) и «запомнить меня».
 - Мультиаккаунтность и параллельные сессии.

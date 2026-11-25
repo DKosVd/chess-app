@@ -8,14 +8,16 @@ import type { LoginInput, RegisterInput } from '@/api/auth';
 type AuthStatus = 'loading' | 'guest' | 'authed';
 
 
-export type LoginResult = { mfaRequired: true; challengeId: string } | { mfaRequired: false };
+export type AuthChallengeResult =
+  | { mfaRequired: true; challengeId: string }
+  | { mfaRequired: false };
 
 interface AuthStoreState {
   status: AuthStatus;
   user: User | null;
-  login: (input: LoginInput) => Promise<LoginResult>;
+  login: (input: LoginInput) => Promise<AuthChallengeResult>;
   verifyTwoFactor: (input: VerifyTwoFactorInput) => Promise<void>;
-  register: (input: RegisterInput) => Promise<void>;
+  register: (input: RegisterInput) => Promise<AuthChallengeResult>;
   logout: () => Promise<void>;
 }
 
@@ -59,9 +61,18 @@ export const useAuthStore = create<AuthStoreState>()(
       },
 
       register: async (input) => {
-        await authApi.register(input);
+        const response = await authApi.register(input);
+        
+        
+        if (response.mfaRequired) {
+          if (!response.challengeId) {
+            throw new Error('auth response has no email challenge');
+          }
+          return { mfaRequired: true, challengeId: response.challengeId };
+        }
         const user = await establishSession();
         useAuthStore.setState({ user, status: 'authed' });
+        return { mfaRequired: false };
       },
 
       logout: async () => {

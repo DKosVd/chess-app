@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
 import { useLoginForm } from '@/features/auth/hooks/use-login-form';
+import { EmailCodeForm } from '@/features/auth/components/email-code-form';
 import { PasswordField } from '@/features/auth/components/password-field';
 import { usePasswordReveal } from '@/features/auth/hooks/use-password-reveal';
 import { Button } from '@/components/ui/button';
@@ -94,81 +95,22 @@ function CredentialsForm({ form }: { form: LoginState }) {
 
 
 function TwoFactorForm({ form }: { form: LoginState }) {
-  const resendHint =
-    form.resendState === 'sent'
-      ? STR.auth.mfaResent
-      : form.resendState === 'tooMany'
-        ? STR.auth.mfaResendTooMany
-        : form.resendState === 'error'
-          ? STR.auth.mfaResendError
-          : null;
-
   return (
-    <form onSubmit={form.onVerify} className="flex flex-col gap-4" noValidate>
-      <div className="flex flex-col gap-1.5">
-        <h2 className="text-[17px] font-semibold text-ink">{STR.auth.mfaTitle}</h2>
-        <p id="login-code-hint" className="text-sm text-ink-2">
-          {STR.auth.mfaHint}
-        </p>
-        {form.challenge ? (
-          <p className="break-all text-[15px] text-ink-3">
-            {STR.auth.mfaEmailPrefix} {form.challenge.email}
-          </p>
-        ) : null}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="login-code">{STR.auth.mfaCodeLabel}</Label>
-        <Input
-          id="login-code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          placeholder={STR.auth.mfaCodePlaceholder}
-          autoFocus
-          aria-invalid={form.codeErrors.code ? true : undefined}
-          aria-describedby={
-            form.codeErrors.code ? 'login-code-hint login-code-error' : 'login-code-hint'
-          }
-          {...form.codeRegister('code', form.codeRules)}
-        />
-        {form.codeErrors.code?.message && (
-          <p id="login-code-error" role="alert" className="text-sm text-miss-text">
-            {form.codeErrors.code.message}
-          </p>
-        )}
-      </div>
-
-      {form.mfaError && (
-        <p role="alert" className="text-sm text-miss-text">
-          {form.mfaError}
-        </p>
-      )}
-      {resendHint ? (
-        <p role="status" className="text-[15px] text-ink-2">
-          {resendHint}
-        </p>
-      ) : null}
-
-      <Button type="submit" className="w-full" loading={form.isVerifying}>
-        {STR.auth.mfaSubmit}
-      </Button>
-      <div className="flex flex-wrap justify-between gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          loading={form.resendState === 'sending'}
-          onClick={() => void form.resend()}
-        >
-          {STR.auth.mfaResend}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={form.backToCredentials}>
-          {STR.auth.mfaBack}
-        </Button>
-      </div>
-    </form>
+    <EmailCodeForm
+      title={STR.auth.mfaTitle}
+      hint={STR.auth.mfaHint}
+      idPrefix="login"
+      email={form.challenge?.email ?? null}
+      register={form.codeRegister}
+      rules={form.codeRules}
+      errors={form.codeErrors}
+      error={form.mfaError}
+      resendState={form.resendState}
+      isVerifying={form.isVerifying}
+      onSubmit={form.onVerify}
+      onResend={() => void form.resend()}
+      back={{ label: STR.auth.mfaBack, onClick: form.backToCredentials }}
+    />
   );
 }
 

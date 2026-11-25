@@ -1,9 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { MOCK_TWO_FACTOR_CODE } from '@/mocks/handlers/auth';
 import { ROUTES } from '@/routes';
 import { PERSONAS } from '@/test/personas';
 import { renderApp } from '@/test/render-app';
+import { watchRequests } from '@/test/requests';
 import { STR } from '@/ui/strings';
 
 
@@ -75,16 +77,25 @@ describe('Авторизация: регистрация', () => {
     expect(screen.queryByText(STR.auth.errorGeneric)).not.toBeInTheDocument();
   });
 
-  it('успех ведёт в онбординг, а аккаунт получает FREE-тир', async () => {
+  it('успех: регистрация завершается кодом из письма и ведёт в онбординг', async () => {
     
     const user = userEvent.setup();
     await openRegister();
+    const requests = watchRequests(['/me', '/profile']);
 
     
     await submitRegister(user, {
       email: `  ${NEW_EMAIL}  `,
       password: GOOD_PASSWORD,
     });
+
+    
+    expect(await screen.findByText(STR.auth.registerCodeTitle)).toBeInTheDocument();
+    expect(requests.seen).toEqual([]);
+
+    
+    await user.type(screen.getByLabelText(STR.auth.mfaCodeLabel), MOCK_TWO_FACTOR_CODE);
+    await user.click(screen.getByRole('button', { name: STR.auth.mfaSubmit }));
 
     
     
@@ -96,6 +107,26 @@ describe('Авторизация: регистрация', () => {
     
     const account = screen.getByRole('link', { name: STR.shell.profile });
     expect(within(account).getByText(NEW_EMAIL)).toBeInTheDocument();
+    requests.stop();
+  });
+
+  it('неверный код не завершает регистрацию', async () => {
+    
+    const user = userEvent.setup();
+    await openRegister();
+
+    
+    await submitRegister(user, {
+      email: 'wrong-code@chess.local',
+      password: GOOD_PASSWORD,
+    });
+    expect(await screen.findByText(STR.auth.registerCodeTitle)).toBeInTheDocument();
+    await user.type(screen.getByLabelText(STR.auth.mfaCodeLabel), '000000');
+    await user.click(screen.getByRole('button', { name: STR.auth.mfaSubmit }));
+
+    
+    expect(await screen.findByText(STR.auth.mfaInvalid)).toBeInTheDocument();
+    expect(screen.queryByText(STR.onboarding.title)).not.toBeInTheDocument();
   });
 
   it('авторизованного регистрация уже не интересует', async () => {

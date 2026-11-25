@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { authApi } from '@/api/auth';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import {
+  twoFactorError,
+  type CodeFormValues,
+  type ResendState,
+} from '@/features/auth/utils/two-factor';
 import { EMAIL_RE, HTTP_STATUS, ROOT_SERVER_ERROR } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { STR } from '@/ui/strings';
@@ -11,22 +16,7 @@ export interface LoginFormValues {
   password: string;
 }
 
-interface TwoFactorFormValues {
-  code: string;
-}
-
 type RootServerError = { serverError?: { message?: string } };
-
-export type ResendState = 'idle' | 'sending' | 'sent' | 'error' | 'tooMany';
-
-
-function twoFactorError(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.status === HTTP_STATUS.TOO_MANY_REQUESTS) return STR.auth.mfaTooMany;
-    if (error.status === HTTP_STATUS.UNAUTHORIZED) return STR.auth.mfaInvalid;
-  }
-  return STR.auth.errorGeneric;
-}
 
 
 export function useLoginForm() {
@@ -37,7 +27,7 @@ export function useLoginForm() {
   const credentials = useForm<LoginFormValues>({
     defaultValues: { email: '', password: '' },
   });
-  const codeForm = useForm<TwoFactorFormValues>({
+  const codeForm = useForm<CodeFormValues>({
     defaultValues: { code: '' },
   });
 

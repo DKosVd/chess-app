@@ -68,6 +68,18 @@ interface MfaChallenge {
 
 const mfaChallenges = new Map<string, MfaChallenge>();
 
+
+function issueChallenge(userId: string): string {
+  const challengeId = uuid();
+  mfaChallenges.set(challengeId, {
+    userId,
+    code: MOCK_TWO_FACTOR_CODE,
+    expiresAt: Date.now() + 10 * 60_000,
+    used: false,
+  });
+  return challengeId;
+}
+
 let activeUserId: string | null = null;
 
 let ignoreCookieSession = false;
@@ -307,14 +319,11 @@ export const authHandlers = [
     }
     
     if (user.email === 'mfa@chess.local') {
-      const challengeId = uuid();
-      mfaChallenges.set(challengeId, {
+      return HttpResponse.json({
         userId: user.id,
-        code: MOCK_TWO_FACTOR_CODE,
-        expiresAt: Date.now() + 10 * 60_000,
-        used: false,
+        mfaRequired: true,
+        challengeId: issueChallenge(user.id),
       });
-      return HttpResponse.json({ userId: user.id, mfaRequired: true, challengeId });
     }
     setActiveSession(user.id);
     return HttpResponse.json(
@@ -383,11 +392,12 @@ export const authHandlers = [
       ratedPositionsCount: 0,
     };
     registeredUsers.push(user);
-    setActiveSession(user.id);
-    return HttpResponse.json(
-      { userId: user.id },
-      { headers: { 'Set-Cookie': sessionCookie(user.id) } },
-    );
+    
+    return HttpResponse.json({
+      userId: user.id,
+      mfaRequired: true,
+      challengeId: issueChallenge(user.id),
+    });
   }),
 
   http.post('/api/v1/auth/password/forgot', async ({ request }) => {

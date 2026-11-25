@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
 import { useRegisterForm } from '@/features/auth/hooks/use-register-form';
+import { EmailCodeForm } from '@/features/auth/components/email-code-form';
 import { PasswordField } from '@/features/auth/components/password-field';
 import { usePasswordReveal } from '@/features/auth/hooks/use-password-reveal';
 import { Button } from '@/components/ui/button';
@@ -33,22 +34,14 @@ function RegisterFooter() {
   );
 }
 
+type RegisterState = ReturnType<typeof useRegisterForm>;
 
-function RegisterBody() {
-  const {
-    register,
-    onSubmit,
-    errors,
-    isSubmitting,
-    serverError,
-    emailRules,
-    passwordRules,
-    consentRules,
-  } = useRegisterForm();
+
+function CredentialsForm({ form }: { form: RegisterState }) {
   const reveal = usePasswordReveal();
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={form.onSubmit} className="flex flex-col gap-4" noValidate>
       
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="register-name">{STR.auth.displayNameLabel}</Label>
@@ -57,7 +50,7 @@ function RegisterBody() {
           type="text"
           autoComplete="name"
           aria-describedby="register-name-hint"
-          {...register('displayName')}
+          {...form.register('displayName')}
         />
         <p id="register-name-hint" className="text-[15px] text-ink-3">
           {STR.auth.displayNameHint}
@@ -72,13 +65,13 @@ function RegisterBody() {
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={errors.email ? 'register-email-error' : undefined}
-          {...register('email', emailRules)}
+          aria-invalid={form.errors.email ? true : undefined}
+          aria-describedby={form.errors.email ? 'register-email-error' : undefined}
+          {...form.register('email', form.emailRules)}
         />
-        {errors.email?.message && (
+        {form.errors.email?.message && (
           <p id="register-email-error" role="alert" className="text-sm text-miss-text">
-            {errors.email.message}
+            {form.errors.email.message}
           </p>
         )}
       </div>
@@ -88,8 +81,8 @@ function RegisterBody() {
         label={STR.auth.passwordLabel}
         hint={STR.auth.passwordRule}
         autoComplete="new-password"
-        error={errors.password?.message}
-        registration={register('password', passwordRules)}
+        error={form.errors.password?.message}
+        registration={form.register('password', form.passwordRules)}
         reveal={reveal}
       />
 
@@ -98,38 +91,66 @@ function RegisterBody() {
           <input
             type="checkbox"
             className="mt-0.5 size-4 shrink-0 accent-accent"
-            aria-invalid={errors.personalDataConsent ? true : undefined}
-            aria-describedby={errors.personalDataConsent ? 'register-consent-error' : undefined}
-            {...register('personalDataConsent', consentRules)}
+            aria-invalid={form.errors.personalDataConsent ? true : undefined}
+            aria-describedby={
+              form.errors.personalDataConsent ? 'register-consent-error' : undefined
+            }
+            {...form.register('personalDataConsent', form.consentRules)}
           />
           <span>{STR.auth.personalDataConsentLabel}</span>
         </label>
-        {errors.personalDataConsent?.message && (
+        {form.errors.personalDataConsent?.message && (
           <p id="register-consent-error" role="alert" className="text-sm text-miss-text">
-            {errors.personalDataConsent.message}
+            {form.errors.personalDataConsent.message}
           </p>
         )}
         <label className="flex items-start gap-2 text-[15px] text-ink-2">
           <input
             type="checkbox"
             className="mt-0.5 size-4 shrink-0 accent-accent"
-            {...register('advertisingConsent')}
+            {...form.register('advertisingConsent')}
           />
           <span>{STR.auth.advertisingConsentLabel}</span>
         </label>
       </div>
 
-      {serverError && (
+      {form.serverError && (
         <p role="alert" className="text-sm text-miss-text">
-          {serverError}
+          {form.serverError}
         </p>
       )}
 
-      <Button type="submit" className="w-full" loading={isSubmitting}>
+      <Button type="submit" className="w-full" loading={form.isSubmitting}>
         {STR.auth.registerSubmit}
       </Button>
     </form>
   );
+}
+
+
+function RegisterCodeForm({ form }: { form: RegisterState }) {
+  return (
+    <EmailCodeForm
+      title={STR.auth.registerCodeTitle}
+      hint={STR.auth.registerCodeHint}
+      idPrefix="register"
+      email={form.challenge?.email ?? null}
+      register={form.codeRegister}
+      rules={form.codeRules}
+      errors={form.codeErrors}
+      error={form.mfaError}
+      resendState={form.resendState}
+      isVerifying={form.isVerifying}
+      onSubmit={form.onVerify}
+      onResend={() => void form.resend()}
+    />
+  );
+}
+
+
+function RegisterBody() {
+  const form = useRegisterForm();
+  return form.challenge ? <RegisterCodeForm form={form} /> : <CredentialsForm form={form} />;
 }
 
 
