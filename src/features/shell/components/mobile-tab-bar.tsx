@@ -76,16 +76,6 @@ function MobileTabBarBody({ metrics }: { metrics?: NavMetrics }) {
 
   return (
     <ul className="flex min-h-[var(--nav-bar-h)] items-stretch gap-1">
-      
-      <TabLink href={ROUTES.profile} label={STR.shell.profile} active={active === 'profile'}>
-        {account.name ? (
-          
-          <UserAvatar name={account.name} className="size-5" />
-        ) : (
-          <UserCircle aria-hidden="true" className="size-5" />
-        )}
-      </TabLink>
-
       <TabLink href={ROUTES.home} label={STR.nav.home} active={active === 'home'}>
         <House aria-hidden="true" className="size-5" />
       </TabLink>
@@ -112,6 +102,16 @@ function MobileTabBarBody({ metrics }: { metrics?: NavMetrics }) {
           </span>
         ) : null}
       </li>
+
+      
+      <TabLink href={ROUTES.profile} label={STR.shell.profile} active={active === 'profile'}>
+        {account.name ? (
+          
+          <UserAvatar name={account.name} className="size-5" />
+        ) : (
+          <UserCircle aria-hidden="true" className="size-5" />
+        )}
+      </TabLink>
     </ul>
   );
 }

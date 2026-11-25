@@ -4,7 +4,7 @@ import { ROUTES } from '@/routes';
 
 
 
-export const MOBILE_TABS = ['profile', 'home', 'menu'] as const;
+export const MOBILE_TABS = ['home', 'menu', 'profile'] as const;
 
 export type MobileTab = (typeof MOBILE_TABS)[number];
 
