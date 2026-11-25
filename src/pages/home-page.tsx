@@ -91,16 +91,9 @@ function PlanOpenCard({
   );
 }
 
-function PlanGateSkeleton() {
-  return (
-    <Card aria-busy="true" className={PLAN_COLUMN}>
-      <CardContent className="flex min-h-44 flex-col gap-3 p-5">
-        <span className="h-5 w-40 animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
-        <span className="h-4 w-full animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
-        <span className="h-4 w-2/3 animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
-      </CardContent>
-    </Card>
-  );
+
+function PlanGateLoading() {
+  return <LoadingArea className={cn(PLAN_COLUMN, 'min-h-44')} />;
 }
 
 
@@ -116,7 +109,7 @@ function PlanCard(props: {
     
     
     return props.pending ? (
-      <PlanGateSkeleton />
+      <PlanGateLoading />
     ) : (
       <div className={PLAN_COLUMN}>
         <PlanSoftGate />

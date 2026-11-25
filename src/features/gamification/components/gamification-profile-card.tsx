@@ -1,6 +1,7 @@
 import { Barbell, Storefront } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LoadingArea } from '@/components/ui/loader';
 import { buttonVariants } from '@/components/ui/button';
 import { MAX_LEVEL } from '@/features/gamification/constants';
 import { useGamification } from '@/features/gamification/hooks/use-gamification';
@@ -26,9 +27,8 @@ export function GamificationProfileCard({ rating }: { rating: number | null }) {
   if (query.isLoading) {
     return (
       <Card aria-busy="true">
-        <CardContent className="flex items-center gap-4 p-5">
-          <span className="size-24 animate-pulse rounded-full bg-surface-2 motion-reduce:animate-none" />
-          <span className="h-20 flex-1 animate-pulse rounded-lg bg-surface-2 motion-reduce:animate-none" />
+        <CardContent className="p-5">
+          <LoadingArea />
         </CardContent>
       </Card>
     );

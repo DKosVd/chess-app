@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { LoadingArea } from '@/components/ui/loader';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { SHOP_CATEGORIES } from '@/features/gamification/constants';
@@ -56,14 +57,7 @@ export function ShopPage() {
       ) : null}
 
       {query.isLoading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-          {Array.from({ length: 3 }, (_, index) => (
-            <span
-              key={index}
-              className="h-64 animate-pulse rounded-lg bg-surface-2 motion-reduce:animate-none"
-            />
-          ))}
-        </div>
+        <LoadingArea className="min-h-64" />
       ) : query.isError ? (
         <div className="flex flex-col items-start gap-3">
           <p role="alert" className="text-sm text-miss-text">

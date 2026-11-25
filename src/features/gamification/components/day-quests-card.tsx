@@ -10,6 +10,7 @@ import {
 } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LoadingArea } from '@/components/ui/loader';
 import { buttonVariants } from '@/components/ui/button';
 import type { GamificationDay, QuestCode } from '@/api/gamification';
 import { QUEST_KEY } from '@/features/gamification/constants';
@@ -85,14 +86,12 @@ function QuestRow({ item }: { item: GamificationDay['items'][number] }) {
   );
 }
 
-function DayQuestsSkeleton({ primary }: { primary: boolean }) {
+
+function DayQuestsLoading({ primary }: { primary: boolean }) {
   return (
     <Card aria-busy="true" className={primary ? 'border-2 border-accent-edge' : undefined}>
-      <CardContent className="flex min-h-44 flex-col gap-3 p-4">
-        <span className="h-5 w-32 animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
-        <span className="h-2 w-full animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
-        <span className="h-10 w-full animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
-        <span className="h-10 w-full animate-pulse rounded bg-surface-2 motion-reduce:animate-none" />
+      <CardContent className="min-h-44 p-4">
+        <LoadingArea />
       </CardContent>
     </Card>
   );
@@ -103,7 +102,7 @@ export function DayQuestsCard({ variant = 'secondary' }: { variant?: 'primary' |
   const query = useGamification();
   const primary = variant === 'primary';
 
-  if (query.isLoading) return <DayQuestsSkeleton primary={primary} />;
+  if (query.isLoading) return <DayQuestsLoading primary={primary} />;
 
   if (query.isError || !query.data) {
     return (

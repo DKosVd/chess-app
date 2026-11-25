@@ -61,6 +61,15 @@ export function AppShell({
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <div className={cn('flex min-h-dvh bg-bg text-ink', showShell && 'pad-nav-bar lg:pb-0')}>
+        
+        {showShell ? (
+          <a
+            href="#main"
+            className="sr-only rounded-md bg-surface px-3 py-2 text-sm font-semibold text-ink shadow-[var(--shadow-2)] focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+          >
+            {STR.shell.skipToContent}
+          </a>
+        ) : null}
         {showShell ? (
           <AppSidebar
             items={showNav ? navItems : []}
@@ -87,6 +96,8 @@ export function AppShell({
           )}
 
           <main
+            id="main"
+            tabIndex={-1}
             className={cn(
               'relative min-w-0 flex-1',
               chrome !== 'default'

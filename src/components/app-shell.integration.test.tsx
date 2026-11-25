@@ -298,3 +298,21 @@ describe('Каркас: тон знаков пунктов', () => {
     expect(iconOf(STR.nav.home)).not.toHaveClass('bg-surface-2');
   });
 });
+
+describe('Каркас: клавиатура', () => {
+  it('первая цель — «К содержимому», а main принимает фокус', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
+
+    
+    
+    const skip = screen.getByRole('link', { name: STR.shell.skipToContent });
+    expect(skip).toHaveAttribute('href', '#main');
+
+    
+    const main = document.getElementById('main');
+    expect(main).not.toBeNull();
+    expect(main).toHaveAttribute('tabindex', '-1');
+  });
+});

@@ -1,5 +1,6 @@
 import { LockSimple, Trophy } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LoadingArea } from '@/components/ui/loader';
 import { buttonVariants } from '@/components/ui/button';
 import type { Achievement } from '@/api/gamification';
 import { useAchievements } from '@/features/gamification/hooks/use-gamification';
@@ -134,10 +135,7 @@ export function AchievementsSection() {
       </CardHeader>
       <CardContent>
         {query.isLoading ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-busy="true">
-            <span className="h-40 animate-pulse rounded-lg bg-surface-2 motion-reduce:animate-none" />
-            <span className="h-40 animate-pulse rounded-lg bg-surface-2 motion-reduce:animate-none" />
-          </div>
+          <LoadingArea className="min-h-40" />
         ) : query.isError ? (
           <div className="flex flex-col items-start gap-3">
             <p role="alert" className="text-sm text-miss-text">

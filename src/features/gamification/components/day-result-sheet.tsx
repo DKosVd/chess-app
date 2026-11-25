@@ -34,7 +34,7 @@ export function DayResultSheet({ day, streak }: { day: GamificationDay; streak: 
             type="button"
             aria-label={STR.gamification.result.close}
             onClick={() => resultSeen.mutate()}
-            className="grid size-7 shrink-0 place-items-center rounded-md text-ink-3 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
+            className="hit-target grid size-7 shrink-0 place-items-center rounded-md text-ink-3 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
           >
             ×
           </button>
