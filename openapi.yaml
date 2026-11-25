@@ -34,7 +34,10 @@ tags:
   - name: AdminEmail
   - name: Scouting
   - name: Feedback
+  - name: AdminFeedback
   - name: Studies
+  - name: Gamification
+  - name: Shop
 paths:
   /auth/register:
     post:
@@ -4270,74 +4273,152 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/EmojiListResponse' }
 
-  /gamification:
+  /me/gamification:
     get:
       tags: [Gamification]
       operationId: getGamification
-      summary: Снимок дня, уровня и триала
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema: { type: string, format: date }
       responses:
         '200':
-          description: Gamification snapshot
+          description: Daily quests, XP/level/pebbles profile and trial state
           content:
             application/json:
-              schema: { type: object, additionalProperties: true }
-  /gamification/result-seen:
+              schema: { $ref: '#/components/schemas/GamificationSnapshotResponse' }
+  /me/gamification/achievements:
+    get:
+      tags: [Gamification]
+      operationId: getGamificationAchievements
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Achievement catalog with the user's progress
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GamificationAchievementListResponse' }
+  /me/gamification/day/result-seen:
     post:
       tags: [Gamification]
       operationId: markGamificationResultSeen
-      summary: Отметить итог дня просмотренным
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema: { type: string, format: date }
       responses:
-        '200':
-          description: Обновлённый снимок
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
-  /achievements:
-    get:
-      tags: [Gamification]
-      operationId: listAchievements
-      summary: Достижения игрока
-      responses:
-        '200':
-          description: Список достижений
-          content:
-            application/json:
-              schema: { type: object, additionalProperties: true }
+        '204': { description: Result marked seen }
   /shop/items:
     get:
-      tags: [Gamification]
-      operationId: listShopItems
-      summary: Товары магазина и баланс камушков
+      tags: [Shop]
+      operationId: getShopItems
+      security: [{ cookieAuth: [] }]
       responses:
         '200':
-          description: Магазин
+          description: Active shop items and ownership flags
           content:
             application/json:
-              schema: { type: object, additionalProperties: true }
+              schema: { $ref: '#/components/schemas/ShopItemsResponse' }
   /shop/purchase:
     post:
-      tags: [Gamification]
+      tags: [Shop]
       operationId: purchaseShopItem
-      summary: Купить товар за камушки
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 64 }
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [sku]
-              properties:
-                sku: { type: string }
+            schema: { $ref: '#/components/schemas/ShopPurchaseRequest' }
+            example: { "sku": "board.forest" }
       responses:
         '200':
-          description: Покупка совершена
+          description: Purchase created or replayed for the same Idempotency-Key
           content:
             application/json:
-              schema: { type: object, additionalProperties: true }
+              schema: { $ref: '#/components/schemas/ShopPurchaseResponse' }
         '402':
-          description: Не хватает камушков
+          description: Not enough pebbles
+        '404':
+          description: SKU not found
         '409':
-          description: Товар уже куплен
+          description: Already owned or idempotency conflict
+  /admin/feedback:
+    get:
+      tags: [AdminFeedback]
+      operationId: listAdminFeedback
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: open
+          in: query
+          required: false
+          schema: { type: boolean }
+        - name: type
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/FeedbackType' }
+        - name: page
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Feedback inbox page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminFeedbackPage' }
+        '401': { description: Unauthorized }
+        '403': { description: Support or admin role required }
+  /admin/feedback/summary:
+    get:
+      tags: [AdminFeedback]
+      operationId: getAdminFeedbackSummary
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Unclosed feedback counters for the admin badge
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminFeedbackSummaryResponse' }
+        '401': { description: Unauthorized }
+        '403': { description: Support or admin role required }
+  /admin/feedback/{id}/resolve:
+    post:
+      tags: [AdminFeedback]
+      operationId: resolveAdminFeedback
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminFeedbackResolveRequest' }
+      responses:
+        '204': { description: Feedback marked resolved }
+        '404': { description: Feedback not found }
+  /admin/feedback/{id}/reopen:
+    post:
+      tags: [AdminFeedback]
+      operationId: reopenAdminFeedback
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Feedback reopened }
+        '404': { description: Feedback not found }
 
 components:
   securitySchemes:
@@ -4346,6 +4427,201 @@ components:
       in: cookie
       name: access_token
   schemas:
+    AdminFeedbackSummaryResponse:
+      type: object
+      required: [openTotal, critical, payment, bug, suggestion, complaint, other, failedDelivery]
+      properties:
+        openTotal: { type: integer }
+        critical: { type: integer }
+        payment: { type: integer }
+        bug: { type: integer }
+        suggestion: { type: integer }
+        complaint: { type: integer }
+        other: { type: integer }
+        failedDelivery: { type: integer }
+        oldestOpenAt: { type: string, format: date-time, nullable: true }
+    AdminFeedbackPage:
+      type: object
+      required: [items, page, pageSize, total, openTotal]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminFeedbackItem' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        openTotal: { type: integer }
+    AdminFeedbackItem:
+      type: object
+      required: [id, userId, userEmail, userDisplayName, type, message, deliveryStatus, resolved, createdAt]
+      properties:
+        id: { type: string }
+        userId: { type: string, format: uuid }
+        userEmail: { type: string }
+        userDisplayName: { type: string }
+        type: { $ref: '#/components/schemas/FeedbackType' }
+        message: { type: string }
+        contact: { type: string, nullable: true }
+        deliveryStatus: { $ref: '#/components/schemas/FeedbackStatus' }
+        telegramMessageId: { type: integer, format: int64, nullable: true }
+        error: { type: string, nullable: true }
+        resolved: { type: boolean }
+        resolvedAt: { type: string, format: date-time, nullable: true }
+        resolvedBy: { type: string, format: uuid, nullable: true }
+        adminNote: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        sentAt: { type: string, format: date-time, nullable: true }
+    AdminFeedbackResolveRequest:
+      type: object
+      properties:
+        note: { type: string, nullable: true, maxLength: 2000 }
+
+    GamificationSnapshotResponse:
+      type: object
+      required: [day, profile, trial]
+      properties:
+        day: { $ref: '#/components/schemas/GamificationDayResponse' }
+        profile: { $ref: '#/components/schemas/GamificationProfileResponse' }
+        trial: { $ref: '#/components/schemas/GamificationTrialResponse' }
+    GamificationDayResponse:
+      type: object
+      required: [date, tier, setCode, threshold, weightDone, state, resultSeen, items]
+      properties:
+        id: { type: string, format: uuid }
+        date: { type: string, format: date }
+        tier: { type: string }
+        setCode: { type: string, enum: [TRIAL, FREE, PAID] }
+        threshold: { type: integer }
+        weightDone: { type: number, format: double }
+        state: { type: string, enum: [none, partial, closed, full] }
+        resultSeen: { type: boolean }
+        closedAt: { type: string, format: date-time, nullable: true }
+        fullAt: { type: string, format: date-time, nullable: true }
+        resultSeenAt: { type: string, format: date-time, nullable: true }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/GamificationQuestItem' }
+    GamificationQuestItem:
+      type: object
+      required: [code, weight, done, target, href, titleKey]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        weight: { type: integer }
+        done: { type: integer }
+        target: { type: integer }
+        href: { type: string }
+        titleKey: { type: string }
+        sort: { type: integer }
+    GamificationProfileResponse:
+      type: object
+      required: [xp, level, levelXp, pebbles, streak, streakBest, trainingDays30, tier]
+      properties:
+        xp: { type: integer, format: int64 }
+        level: { type: integer }
+        levelXp: { type: integer, format: int64 }
+        levelXpToNext: { type: integer, format: int64, nullable: true }
+        pebbles: { type: integer, format: int64 }
+        streak: { type: integer }
+        streakBest: { type: integer }
+        trainingDays30: { type: integer }
+        tier: { type: string }
+        timezone: { type: string }
+        lastTrainingDate: { type: string, format: date, nullable: true }
+    GamificationTrialResponse:
+      type: object
+      required: [active, daysUsed, daysTotal]
+      properties:
+        active: { type: boolean }
+        daysUsed: { type: integer }
+        daysTotal: { type: integer }
+        startedOn: { type: string, format: date, nullable: true }
+        finishedOn: { type: string, format: date, nullable: true }
+    GamificationAchievementListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/GamificationAchievement' }
+    GamificationAchievement:
+      type: object
+      required: [code, category, target, progress, xpReward, pebbleReward, titleKey]
+      properties:
+        code: { type: string }
+        category: { type: string, description: "TASKS, STREAK, CHALLENGES, MASTER_MOVES, IDEAS, STUDIOS, ANALYSES, REPORTS or PURCHASES" }
+        target: { type: integer }
+        progress: { type: integer }
+        unlockedAt: { type: string, format: date-time, nullable: true }
+        xpReward: { type: integer }
+        pebbleReward: { type: integer }
+        titleKey: { type: string }
+    ShopItemsResponse:
+      type: object
+      required: [pebbles, items]
+      properties:
+        pebbles: { type: integer, format: int64 }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ShopItem' }
+    ShopItem:
+      type: object
+      required: [sku, category, price, owned, titleKey]
+      properties:
+        sku: { type: string }
+        category: { type: string }
+        price: { type: integer }
+        asset: { type: string, nullable: true }
+        titleKey: { type: string }
+        owned: { type: boolean }
+        sort: { type: integer }
+    ShopPurchaseRequest:
+      type: object
+      required: [sku]
+      properties:
+        sku: { type: string, minLength: 1, maxLength: 64, pattern: '^[a-z0-9][a-z0-9_.-]{0,63}$' }
+    ShopPurchaseResponse:
+      type: object
+      required: [pebbles, item, events]
+      properties:
+        purchaseId: { type: string, format: uuid }
+        pebbles: { type: integer, format: int64 }
+        item: { $ref: '#/components/schemas/ShopPurchaseItem' }
+        events:
+          type: array
+          items: { $ref: '#/components/schemas/GamificationEvent' }
+        purchasedAt: { type: string, format: date-time }
+    ShopPurchaseItem:
+      type: object
+      required: [sku, owned]
+      properties:
+        sku: { type: string }
+        owned: { type: boolean }
+    GamificationReward:
+      type: object
+      required: [kind, amount]
+      properties:
+        kind: { type: string }
+        amount: { type: integer }
+    GamificationEvent:
+      type: object
+      required: [type]
+      properties:
+        type: { type: string }
+        code: { type: string, nullable: true }
+        level: { type: integer, nullable: true }
+        state: { type: string, nullable: true }
+        streak: { type: integer, nullable: true }
+        xp: { type: integer, nullable: true }
+        pebbles: { type: integer, nullable: true }
+        done: { type: integer, nullable: true }
+        target: { type: integer, nullable: true }
+        sku: { type: string, nullable: true }
+        price: { type: integer, nullable: true }
+        rewards:
+          type: array
+          items: { $ref: '#/components/schemas/GamificationReward' }
+
     RegisterRequest:
       type: object
       required: [email, password]
@@ -4754,11 +5030,6 @@ components:
           allOf: [{ $ref: '#/components/schemas/RatingChange' }]
           nullable: true
           description: Set only on the POST /attempts response, and only when this attempt actually moved a rating (not on a retry of an already-rated position). Absent on GET /plans/daily.
-        xpGained:
-          type: integer
-          nullable: true
-          description: XP credited by this attempt. Set only on the POST /attempts response; 0 for a retry, reveal, or daily cap. Absent when the server does not compute rewards.
-          example: 10
       example:
         {"date": "2026-09-05", "groupId": "02020202-0202-4202-8202-020202020202", "version": 1, "source": "BUDGET", "done": 0, "progressPercent": 0, "plannedCount": 8, "visiblePositionIds": ["aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"]}
     RatingChange:
@@ -7214,7 +7485,7 @@ components:
         contract is documented in server/docs/SCOUTING.md and the root report-example.json.
     FeedbackType:
       type: string
-      enum: [COMPLAINT, SUGGESTION, OTHER]
+      enum: [PAYMENT, CRITICAL, BUG, SUGGESTION, COMPLAINT, OTHER]
     FeedbackStatus:
       type: string
       enum: [SENT, FAILED, SKIPPED]

@@ -2,6 +2,7 @@ import { Check } from '@phosphor-icons/react';
 import { buttonVariants } from '@/components/ui/button';
 import type { ShopItem } from '@/api/gamification';
 import { fill } from '@/features/gamification/utils/format';
+import { shopItemColor, shopItemTitle } from '@/features/gamification/utils/labels';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -19,6 +20,7 @@ export function ShopItemCard({
 }) {
   const affordable = item.price <= balance;
   const missing = Math.max(0, item.price - balance);
+  const title = shopItemTitle(item);
 
   return (
     <article
@@ -26,7 +28,23 @@ export function ShopItemCard({
       data-state={item.owned ? 'owned' : affordable ? 'affordable' : 'notEnough'}
       className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-1)]"
     >
-      <div aria-hidden="true" className="relative h-24" style={{ backgroundColor: item.color }}>
+      <div className="relative h-24">
+        {item.asset ? (
+          
+          <img
+            src={item.asset}
+            alt=""
+            crossOrigin="anonymous"
+            loading="lazy"
+            className="size-full object-cover"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="size-full"
+            style={{ backgroundColor: shopItemColor(item) }}
+          />
+        )}
         <span className="absolute bottom-2 left-2 rounded-full bg-surface/85 px-2 py-0.5 text-[13px] font-medium text-ink-2">
           {STR.gamification.shop.category[item.category]}
         </span>
@@ -38,8 +56,10 @@ export function ShopItemCard({
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-semibold text-ink">{item.title}</h3>
-          <p className="line-clamp-2 text-[14px] text-ink-2">{item.description}</p>
+          <h3 className="text-sm font-semibold text-ink">{title}</h3>
+          {item.description ? (
+            <p className="line-clamp-2 text-[14px] text-ink-2">{item.description}</p>
+          ) : null}
         </div>
         <div className="mt-auto flex items-center justify-between gap-3">
           <span

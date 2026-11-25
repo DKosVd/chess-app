@@ -323,9 +323,9 @@ describe('Главная: план дня', () => {
 
   it('закрытый день показывает итог один раз и отправляет result-seen', async () => {
     const snapshot = getGamification(PERSONAS.lite.userId);
-    const requests = watchRequests(['/gamification/result-seen']);
+    const requests = watchRequests(['/me/gamification/day/result-seen']);
     server.use(
-      http.get('/api/v1/gamification', () =>
+      http.get('/api/v1/me/gamification', () =>
         HttpResponse.json({
           ...snapshot,
           day: {
@@ -349,7 +349,7 @@ describe('Главная: план дня', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText(STR.gamification.result.full)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: STR.gamification.result.close }));
-    await waitFor(() => expect(requests.seen).toContain('/gamification/result-seen'));
+    await waitFor(() => expect(requests.seen).toContain('/me/gamification/day/result-seen'));
     requests.stop();
   });
 
@@ -580,7 +580,7 @@ describe('Главная: план дня', () => {
     
     const snapshot = getGamification(PERSONAS.free.userId);
     server.use(
-      http.get('/api/v1/gamification', () =>
+      http.get('/api/v1/me/gamification', () =>
         HttpResponse.json({
           ...snapshot,
           trial: { active: false, daysUsed: 5, daysTotal: 5, finishedOn: '2026-11-20' },

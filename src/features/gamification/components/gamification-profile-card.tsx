@@ -55,6 +55,7 @@ export function GamificationProfileCard({ rating }: { rating: number | null }) {
 
   const { profile } = query.data;
   const max = profile.level >= MAX_LEVEL;
+  const target = profile.levelXpToNext ?? 0;
 
   return (
     <Card data-gamification-profile>
@@ -65,19 +66,9 @@ export function GamificationProfileCard({ rating }: { rating: number | null }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center gap-4">
-          <LevelRing
-            level={profile.level}
-            current={profile.levelXp}
-            target={profile.levelXpToNext}
-            max={max}
-          />
+          <LevelRing level={profile.level} current={profile.levelXp} target={target} max={max} />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <XpBar
-              current={profile.levelXp}
-              target={profile.levelXpToNext}
-              level={profile.level}
-              max={max}
-            />
+            <XpBar current={profile.levelXp} target={target} level={profile.level} max={max} />
             <div className="flex flex-wrap items-center gap-2">
               <PebbleCounter amount={profile.pebbles} />
               {profile.title ? (

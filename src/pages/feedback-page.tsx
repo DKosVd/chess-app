@@ -10,6 +10,9 @@ import { useFeedbackForm } from '@/features/feedback/hooks/use-feedback-form';
 import { STR } from '@/ui/strings';
 
 const TYPE_OPTIONS: { value: FeedbackType; label: string }[] = [
+  { value: 'PAYMENT', label: STR.feedback.types.payment },
+  { value: 'CRITICAL', label: STR.feedback.types.critical },
+  { value: 'BUG', label: STR.feedback.types.bug },
   { value: 'SUGGESTION', label: STR.feedback.types.suggestion },
   { value: 'COMPLAINT', label: STR.feedback.types.complaint },
   { value: 'OTHER', label: STR.feedback.types.other },

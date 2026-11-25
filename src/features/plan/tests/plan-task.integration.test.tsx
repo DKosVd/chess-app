@@ -185,7 +185,7 @@ describe('Задача дня: прямой вход', () => {
     
     const snapshot = getGamification(PERSONAS.free.userId);
     server.use(
-      http.get('/api/v1/gamification', () =>
+      http.get('/api/v1/me/gamification', () =>
         HttpResponse.json({
           ...snapshot,
           trial: { active: false, daysUsed: 5, daysTotal: 5, finishedOn: '2026-11-20' },

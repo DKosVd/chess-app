@@ -5,6 +5,9 @@ import { UNAUTHORIZED, jsonError } from './helpers';
 import { userIdFromBearer } from './auth';
 
 
+const FEEDBACK_TYPES = new Set(['PAYMENT', 'CRITICAL', 'BUG', 'SUGGESTION', 'COMPLAINT', 'OTHER']);
+
+
 export const feedbackHandlers = [
   http.post('/api/v1/feedback', async ({ request }) => {
     const userId = userIdFromBearer(request);
@@ -15,6 +18,9 @@ export const feedbackHandlers = [
       contact?: string | null;
     };
     const message = (body.message ?? '').trim();
+    if (!FEEDBACK_TYPES.has(String(body.type ?? ''))) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'Invalid request');
+    }
     if (message.length < 3 || message.length > 3500) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Invalid request');
     }

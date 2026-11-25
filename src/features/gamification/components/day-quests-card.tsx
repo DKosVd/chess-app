@@ -16,6 +16,7 @@ import { QUEST_KEY } from '@/features/gamification/constants';
 import { useGamification } from '@/features/gamification/hooks/use-gamification';
 import { ThresholdBar } from '@/features/gamification/components/threshold-bar';
 import { fill } from '@/features/gamification/utils/format';
+import { humanizeKey } from '@/features/gamification/utils/labels';
 import { safeInternalHref } from '@/features/gamification/utils/safe-href';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
@@ -33,14 +34,18 @@ const QUEST_ICON: Record<QuestCode, PhosphorIcon> = {
 };
 
 function questTitle(code: QuestCode): string {
-  const key = QUEST_KEY[code] as keyof typeof STR.gamification.quest;
-  return STR.gamification.quest[key];
+  const key = QUEST_KEY[code];
+  const label = key
+    ? (STR.gamification.quest as Record<string, string | undefined>)[key]
+    : undefined;
+  
+  return label ?? humanizeKey(code);
 }
 
 function QuestRow({ item }: { item: GamificationDay['items'][number] }) {
   const title = questTitle(item.code);
   const done = item.done >= item.target;
-  const Icon = done ? CheckCircle : QUEST_ICON[item.code];
+  const Icon = done ? CheckCircle : (QUEST_ICON[item.code] ?? Target);
   const aria = `${title}, ${item.done} ${STR.home.labels.of} ${item.target}, ${fill(
     STR.gamification.day.weight,
     { weight: item.weight },

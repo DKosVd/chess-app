@@ -1,6 +1,6 @@
 import { request } from '@/lib/api';
 
-export type FeedbackType = 'COMPLAINT' | 'SUGGESTION' | 'OTHER';
+export type FeedbackType = 'PAYMENT' | 'CRITICAL' | 'BUG' | 'SUGGESTION' | 'COMPLAINT' | 'OTHER';
 export type FeedbackStatus = 'SENT' | 'FAILED' | 'SKIPPED';
 
 export interface FeedbackInput {

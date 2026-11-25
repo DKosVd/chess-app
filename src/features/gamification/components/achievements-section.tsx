@@ -8,6 +8,7 @@ import {
   type AchievementFilter,
 } from '@/features/gamification/hooks/use-achievement-filter';
 import { fill } from '@/features/gamification/utils/format';
+import { achievementColor, achievementTitle } from '@/features/gamification/utils/labels';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
@@ -18,11 +19,13 @@ const FILTERS: { id: AchievementFilter; label: string }[] = [
 ];
 
 function AchievementCard({ item }: { item: Achievement }) {
+  const title = achievementTitle(item);
+  const color = achievementColor(item);
   const percent = item.unlocked
     ? 100
     : Math.min(100, Math.round((item.done / Math.max(1, item.target)) * 100));
   const aria = fill(STR.gamification.ach.cardAria, {
-    title: item.title,
+    title,
     done: item.done,
     target: item.target,
     xp: item.xp,
@@ -43,7 +46,7 @@ function AchievementCard({ item }: { item: Achievement }) {
         <span
           aria-hidden="true"
           className="grid size-10 shrink-0 place-items-center rounded-lg"
-          style={{ backgroundColor: item.color }}
+          style={{ backgroundColor: color }}
         >
           {item.unlocked ? (
             <Trophy className="size-5 text-surface" weight="fill" />
@@ -52,8 +55,10 @@ function AchievementCard({ item }: { item: Achievement }) {
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-semibold text-ink">{item.title}</h3>
-          <p className="line-clamp-2 text-[14px] text-ink-2">{item.description}</p>
+          <h3 className="truncate text-sm font-semibold text-ink">{title}</h3>
+          {item.description ? (
+            <p className="line-clamp-2 text-[14px] text-ink-2">{item.description}</p>
+          ) : null}
         </div>
       </div>
 

@@ -4,7 +4,6 @@ import type {
   DayResult,
   GamificationProfile,
   GamificationSnapshot,
-  PurchaseResponse,
   QuestCode,
   QuestItem,
   ShopItem,
@@ -176,21 +175,31 @@ function dayFor(tier: Tier, pebbles: number, trial: Trial): GamificationSnapshot
 function achievement(
   over: Pick<
     Achievement,
-    'code' | 'title' | 'description' | 'color' | 'xp' | 'pebbles' | 'done' | 'target'
+    | 'code'
+    | 'category'
+    | 'titleKey'
+    | 'title'
+    | 'description'
+    | 'color'
+    | 'xp'
+    | 'pebbles'
+    | 'done'
+    | 'target'
   > &
-    Partial<Pick<Achievement, 'unlocked' | 'unlockedAt' | 'sort'>>,
+    Partial<Pick<Achievement, 'unlocked' | 'unlockedAt'>>,
 ): Achievement {
   return {
     ...over,
     unlocked: over.unlocked ?? over.done >= over.target,
     unlockedAt: over.unlockedAt ?? (over.done >= over.target ? '2026-11-20' : null),
-    sort: over.sort ?? 0,
   };
 }
 
 const ACHIEVEMENTS: Achievement[] = [
   achievement({
     code: 'first-day',
+    category: 'TASKS',
+    titleKey: 'plan-first',
     title: 'Первый день',
     description: 'Закрой один тренировочный день.',
     color: 'var(--good)',
@@ -198,10 +207,11 @@ const ACHIEVEMENTS: Achievement[] = [
     pebbles: 5,
     done: 1,
     target: 1,
-    sort: 1,
   }),
   achievement({
     code: 'fifty',
+    category: 'TASKS',
+    titleKey: 'tasks-50',
     title: 'Полсотни',
     description: 'Реши 50 задач.',
     color: 'var(--accent)',
@@ -209,10 +219,11 @@ const ACHIEVEMENTS: Achievement[] = [
     pebbles: 25,
     done: 37,
     target: 50,
-    sort: 2,
   }),
   achievement({
     code: 'streak-7',
+    category: 'STREAK',
+    titleKey: 'streak-7',
     title: 'Неделя подряд',
     description: 'Тренируйся семь дней подряд.',
     color: 'var(--gold)',
@@ -220,10 +231,11 @@ const ACHIEVEMENTS: Achievement[] = [
     pebbles: 30,
     done: 3,
     target: 7,
-    sort: 3,
   }),
   achievement({
     code: 'challenge-clean',
+    category: 'CHALLENGES',
+    titleKey: 'challenge-clean',
     title: 'Без ошибок',
     description: 'Пройди челлендж без ошибок.',
     color: 'var(--accent)',
@@ -231,10 +243,11 @@ const ACHIEVEMENTS: Achievement[] = [
     pebbles: 20,
     done: 0,
     target: 1,
-    sort: 4,
   }),
   achievement({
     code: 'boss-first',
+    category: 'CHALLENGES',
+    titleKey: 'boss-first',
     title: 'Первый босс',
     description: 'Обыграй первого босса.',
     color: 'var(--miss)',
@@ -242,10 +255,11 @@ const ACHIEVEMENTS: Achievement[] = [
     pebbles: 15,
     done: 1,
     target: 1,
-    sort: 5,
   }),
   achievement({
     code: 'accuracy',
+    category: 'TASKS',
+    titleKey: 'tasks-20',
     title: 'Точность',
     description: 'Реши 20 задач без подсказок.',
     color: 'var(--good)',
@@ -253,7 +267,6 @@ const ACHIEVEMENTS: Achievement[] = [
     pebbles: 25,
     done: 12,
     target: 20,
-    sort: 6,
   }),
 ];
 
@@ -261,92 +274,101 @@ const SHOP_ITEMS: ShopItem[] = [
   {
     sku: 'piece-amber',
     category: 'pieces',
+    titleKey: 'piece-amber',
+    asset: null,
     title: 'Янтарные фигуры',
     description: 'Тёплый набор фигур для деревянных досок.',
     price: 80,
     color: 'var(--gold)',
     owned: false,
-    ownedAt: null,
   },
   {
     sku: 'piece-violet',
     category: 'pieces',
+    titleKey: 'piece-violet',
+    asset: null,
     title: 'Фиолетовые фигуры',
     description: 'Контрастный набор для ночной темы.',
     price: 90,
     color: 'var(--premium-cta-end)',
     owned: false,
-    ownedAt: null,
   },
   {
     sku: 'board-green',
     category: 'boards',
+    titleKey: 'board-green',
+    asset: null,
     title: 'Турнирная зелень',
     description: 'Спокойная доска в зелёных тонах.',
     price: 100,
     color: 'var(--good)',
     owned: false,
-    ownedAt: null,
   },
   {
     sku: 'board-night',
     category: 'boards',
+    titleKey: 'board-night',
+    asset: null,
     title: 'Ночная доска',
     description: 'Тёмная доска с мягким контрастом.',
     price: 120,
     color: 'var(--surface-3)',
     owned: true,
-    ownedAt: '2026-11-10',
   },
   {
     sku: 'bg-dawn',
     category: 'backgrounds',
+    titleKey: 'bg-dawn',
+    asset: null,
     title: 'Рассвет',
     description: 'Тёплый фон для главной.',
     price: 60,
     color: 'var(--accent-soft)',
     owned: false,
-    ownedAt: null,
   },
   {
     sku: 'bg-forest',
     category: 'backgrounds',
+    titleKey: 'bg-forest',
+    asset: null,
     title: 'Лес',
     description: 'Глубокий зелёный фон.',
     price: 60,
     color: 'var(--good)',
     owned: false,
-    ownedAt: null,
   },
   {
     sku: 'frame-bronze',
     category: 'frames',
+    titleKey: 'frame-bronze',
+    asset: null,
     title: 'Бронзовая рамка',
     description: 'Рамка профиля для первого сезона.',
     price: 50,
     color: 'var(--gold-light)',
     owned: true,
-    ownedAt: '2026-11-01',
   },
   {
     sku: 'frame-mint',
     category: 'frames',
+    titleKey: 'frame-mint',
+    asset: null,
     title: 'Мятная рамка',
     description: 'Светлая рамка с холодным акцентом.',
     price: 70,
     color: 'var(--accent-text)',
     owned: false,
-    ownedAt: null,
   },
   {
     sku: 'course-openings',
     category: 'courses',
+    titleKey: 'course-openings',
+    asset: null,
     title: 'Основы дебютов',
     description: 'Небольшой курс о первых ходах.',
     price: 150,
     color: 'var(--accent)',
     owned: false,
-    ownedAt: null,
   },
 ];
 
@@ -389,7 +411,7 @@ export function getGamification(userId: string): GamificationSnapshot {
 export function getAchievements(userId: string): AchievementsResponse {
   const items = stateOf(userId).achievements;
   return {
-    items: structuredClone(items).sort((a, b) => a.sort - b.sort),
+    items: structuredClone(items),
     unlockedCount: items.filter((item) => item.unlocked).length,
     totalCount: items.length,
   };
@@ -406,7 +428,7 @@ export function markResultSeen(userId: string): GamificationSnapshot {
   return structuredClone(state.snapshot);
 }
 
-export function purchase(userId: string, sku: string): PurchaseResponse {
+export function purchase(userId: string, sku: string): { item: ShopItem; pebbles: number } {
   const state = stateOf(userId);
   const item = state.shop.find((candidate) => candidate.sku === sku);
   if (!item) throw new MockGamificationError(404, 'ITEM_NOT_FOUND');
@@ -416,15 +438,9 @@ export function purchase(userId: string, sku: string): PurchaseResponse {
   }
 
   item.owned = true;
-  item.ownedAt = todayIsoDate();
   state.snapshot.profile.pebbles -= item.price;
 
-  return {
-    item: structuredClone(item),
-    pebbles: state.snapshot.profile.pebbles,
-    gamification: structuredClone(state.snapshot),
-    events: [{ type: 'PURCHASE', sku: item.sku, price: item.price }],
-  };
+  return { item: structuredClone(item), pebbles: state.snapshot.profile.pebbles };
 }
 
 

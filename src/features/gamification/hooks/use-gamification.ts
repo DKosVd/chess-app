@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { gamificationApi } from '@/api/gamification';
-import type { GamificationSnapshot } from '@/api/gamification';
+import type { GamificationSnapshot, ShopResponse } from '@/api/gamification';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { shopItemTitle } from '@/features/gamification/utils/labels';
 import { STR } from '@/ui/strings';
 import {
   achievementsQueryOptions,
@@ -63,26 +64,40 @@ export function usePurchase() {
   return useMutation({
     mutationFn: gamificationApi.purchase,
     onSuccess: (result) => {
-      queryClient.setQueryData(gamificationKeys.detail(userId), result.gamification);
-      queryClient.setQueryData<Awaited<ReturnType<typeof gamificationApi.shop>>>(
-        gamificationKeys.shop(userId),
-        (shop) =>
-          shop
-            ? {
-                pebbles: result.pebbles,
-                items: shop.items.map((item) =>
-                  item.sku === result.item.sku ? result.item : item,
-                ),
-              }
-            : shop,
+      
+      
+      if (result.gamification) {
+        queryClient.setQueryData(gamificationKeys.detail(userId), result.gamification);
+      } else {
+        queryClient.setQueryData<GamificationSnapshot>(
+          gamificationKeys.detail(userId),
+          (snapshot) =>
+            snapshot
+              ? { ...snapshot, profile: { ...snapshot.profile, pebbles: result.pebbles } }
+              : snapshot,
+        );
+      }
+
+      const bought = queryClient
+        .getQueryData<ShopResponse>(gamificationKeys.shop(userId))
+        ?.items.find((item) => item.sku === result.item.sku);
+      queryClient.setQueryData<ShopResponse>(gamificationKeys.shop(userId), (shop) =>
+        shop
+          ? {
+              pebbles: result.pebbles,
+              items: shop.items.map((item) =>
+                item.sku === result.item.sku ? { ...item, owned: result.item.owned } : item,
+              ),
+            }
+          : shop,
       );
       pushToast({
         kind: 'purchase',
         title: STR.gamification.toast.purchase,
-        description: result.item.title,
+        description: bought ? shopItemTitle(bought) : result.item.sku,
       });
       for (const event of result.events) {
-        if (event.type === 'LEVEL_UP') {
+        if (event.type === 'LEVEL_UP' && typeof event.level === 'number') {
           pushToast({
             kind: 'level',
             title: STR.gamification.levelup.replace('{level}', String(event.level)),
