@@ -484,10 +484,7 @@ describe('Страница курса: главы карточками', () => {
     
     
     
-    expect(screen.getByRole('button', { name: STR.shell.toggle })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    );
+    expect(document.querySelector('aside[data-state="expanded"]')).not.toBeNull();
 
     
     

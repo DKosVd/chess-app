@@ -10,7 +10,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
 import type { NavChild, NavItem, NavMetrics, NavSection } from '@/features/access/constants';
@@ -381,10 +380,8 @@ function AppSidebarBody({
   return (
     <>
       {isMobile ? null : (
-        <SidebarHeader className="justify-between">
+        <SidebarHeader>
           <AppSidebarBrand />
-          
-          <SidebarTrigger label={STR.shell.toggle} className="hidden lg:inline-flex" />
         </SidebarHeader>
       )}
 

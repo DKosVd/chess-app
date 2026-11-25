@@ -11,8 +11,8 @@ import { STR } from '@/ui/strings';
 
 
 
-function menuTrigger(): HTMLElement {
-  return screen.getByRole('button', { name: STR.shell.toggle });
+async function toggleMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.keyboard('{Control>}b{/Control}');
 }
 
 
@@ -62,7 +62,6 @@ describe('Каркас: меню вместо шапки', () => {
 
     
     expect(screen.queryByRole('complementary')).toBeNull();
-    expect(screen.queryByRole('button', { name: STR.shell.toggle })).toBeNull();
     expect(screen.queryByRole('button', { name: STR.shell.menu })).toBeNull();
     expect(screen.queryByRole('navigation', { name: STR.nav.mainAria })).toBeNull();
     expect(screen.queryByRole('link', { name: STR.shell.profile })).toBeNull();
@@ -105,7 +104,7 @@ describe('Каркас: раскрытость меню', () => {
 
     
     expect(screen.queryByRole('complementary')).toBeNull();
-    expect(screen.queryByRole('button', { name: STR.shell.toggle })).toBeNull();
+    expect(screen.queryByRole('button', { name: STR.shell.menu })).toBeNull();
 
     
     
@@ -117,8 +116,8 @@ describe('Каркас: раскрытость меню', () => {
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
-    await user.click(menuTrigger());
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+    await toggleMenu(user);
+    expect(menu()).toHaveAttribute('data-state', 'collapsed');
 
     
     
@@ -126,7 +125,7 @@ describe('Каркас: раскрытость меню', () => {
     await screen.findByRole('heading', { name: STR.stats.title });
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+    expect(menu()).toHaveAttribute('data-state', 'collapsed');
   });
 
   it('на обычной странице меню раскрыто по умолчанию', async () => {
@@ -135,7 +134,7 @@ describe('Каркас: раскрытость меню', () => {
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'true');
+    expect(menu()).toHaveAttribute('data-state', 'expanded');
   });
 
   it('Ctrl+B сворачивает меню и это тоже выбор пользователя', async () => {
@@ -148,11 +147,11 @@ describe('Каркас: раскрытость меню', () => {
     await user.keyboard('{Control>}b{/Control}');
 
     
-    expect(menuTrigger()).toHaveAttribute('aria-expanded', 'false');
+    expect(menu()).toHaveAttribute('data-state', 'collapsed');
     expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe(SIDEBAR_CLOSED_VALUE);
   });
 
-  it('меню стало уже: 200px раскрытым, 68px полосой', async () => {
+  it('в шапке меню нет кнопки сворачивания — сворачивают только сочетанием', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
@@ -160,10 +159,27 @@ describe('Каркас: раскрытость меню', () => {
 
     
     
-    expect(menu()).toHaveClass('w-[12.5rem]');
+    const header = document.querySelector('[data-sidebar-header]');
+    expect(header).not.toBeNull();
+    expect(header?.querySelector('button')).toBeNull();
 
     
-    await user.click(menuTrigger());
+    await toggleMenu(user);
+    expect(menu()).toHaveAttribute('data-state', 'collapsed');
+  });
+
+  it('меню — 255px раскрытым и 68px полосой', async () => {
+    
+    const user = userEvent.setup();
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
+
+    
+    
+    expect(menu()).toHaveClass('w-[15rem]');
+
+    
+    await toggleMenu(user);
 
     
     expect(menu()).toHaveClass('w-[4.25rem]');
@@ -174,12 +190,10 @@ describe('Каркас: раскрытость меню', () => {
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
-    await user.click(menuTrigger());
+    await toggleMenu(user);
 
     
     expect(within(menu()).getByRole('link', { name: STR.nav.home })).toHaveClass('size-11');
-    
-    expect(menuTrigger()).toHaveClass('size-11');
   });
 
   it('страница держит колонку 1440px и отступы 16/20/24', async () => {

@@ -1,8 +1,6 @@
-import { SidebarSimple } from '@phosphor-icons/react';
 import * as React from 'react';
 import * as SeparatorPrimitive from '@radix-ui/react-separator';
 import { Slot } from '@radix-ui/react-slot';
-import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
@@ -10,7 +8,7 @@ import { cn } from '@/lib/cn';
 
 
 
-const WIDTH_EXPANDED = 'w-[12.5rem]';
+const WIDTH_EXPANDED = 'w-[15rem]';
 
 const WIDTH_COLLAPSED = 'w-[4.25rem]';
 
@@ -177,26 +175,6 @@ export function Sidebar({
 }
 
 
-export function SidebarTrigger({ label, className }: { label: string; className?: string }) {
-  const { toggle, state, drawerOpen, isMobile } = useSidebar();
-  
-  const expanded = isMobile ? drawerOpen : state === 'expanded';
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      aria-expanded={expanded}
-      onClick={toggle}
-      className={cn('size-11 shrink-0', className)}
-    >
-      <SidebarSimple aria-hidden="true" />
-    </Button>
-  );
-}
-
-
 export function SidebarInset({
   className,
   children,
@@ -217,6 +195,7 @@ export function SidebarHeader({
 }) {
   return (
     <div
+      data-sidebar-header=""
       className={cn(
         'flex shrink-0 items-center gap-1 p-2',
         

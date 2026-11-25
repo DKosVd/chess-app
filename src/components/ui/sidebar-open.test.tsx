@@ -2,13 +2,7 @@ import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import {
-  Sidebar,
-  SidebarHeader,
-  SidebarMenuButton,
-  SidebarProvider,
-  SidebarTrigger,
-} from './sidebar';
+import { Sidebar, SidebarHeader, SidebarMenuButton, SidebarProvider } from './sidebar';
 
 
 
@@ -19,7 +13,7 @@ function Harness() {
     <SidebarProvider open={open} onOpenChange={setOpen}>
       <Sidebar title="Меню" sheetTitle="Меню" closeLabel="Закрыть">
         <SidebarHeader>
-          <SidebarTrigger label="Открыть меню" />
+          <span>Strong Moves</span>
         </SidebarHeader>
         <SidebarMenuButton tooltip="Главная">Главная</SidebarMenuButton>
       </Sidebar>
@@ -43,19 +37,21 @@ describe('Меню: открытие по клику', () => {
     expect(menu).toHaveAttribute('data-state', 'collapsed');
   });
 
-  it('кнопка в шапке меню раскрывает полосу и возвращает её обратно', async () => {
+  it('выбор решения — только сочетание клавиш: шапка без кнопки', async () => {
     
     const user = userEvent.setup();
     render(<Harness />);
     const menu = screen.getByRole('complementary');
-    const trigger = screen.getByRole('button', { name: 'Открыть меню' });
+    expect(menu).toHaveAttribute('data-state', 'collapsed');
+    
+    expect(document.querySelector('[data-sidebar-header] button')).toBeNull();
 
     
-    await user.click(trigger);
+    await user.keyboard('{Control>}b{/Control}');
     expect(menu).toHaveAttribute('data-state', 'expanded');
 
     
-    await user.click(trigger);
+    await user.keyboard('{Control>}b{/Control}');
     expect(menu).toHaveAttribute('data-state', 'collapsed');
   });
 
