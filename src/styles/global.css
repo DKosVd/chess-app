@@ -7,6 +7,7 @@
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-section: var(--bg-section);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
@@ -17,6 +18,7 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
+  --color-on-bright: var(--on-bright);
 
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
@@ -96,13 +98,16 @@
   --color-series-8: var(--series-8);
 
   --font-ui: var(--font-ui);
+  --font-display: var(--font-display);
   --font-mono: var(--font-mono);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-card: var(--radius-card);
 
   
+  --spacing-control-compact: var(--control-compact);
   --spacing-control-sm: var(--control-sm);
   --spacing-control-md: var(--control-md);
   --spacing-control-lg: var(--control-lg);
@@ -338,9 +343,9 @@
   background: conic-gradient(
     from var(--upgrade-angle),
     transparent 0deg 24deg,
-    #a78bfa 58deg,
+    var(--accent) 58deg,
     #ffffff 96deg,
-    #f0abfc 132deg,
+    var(--accent-text) 132deg,
     transparent 168deg 360deg
   );
   -webkit-mask:
@@ -351,7 +356,7 @@
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
-  filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.9));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 90%, transparent));
   pointer-events: none;
   animation: upgrade-border-spin 3.4s linear infinite;
 }

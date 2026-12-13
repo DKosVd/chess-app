@@ -1,91 +1,98 @@
 ---
 name: Strong Moves
-description: Светлый/тёмный продуктовый интерфейс отраслевого стандарта — слои поверхности, один акцент, табличные цифры.
+description: Тёплый графит и лаймовое действие — макет Figma как новый канон, Manrope/Nunito.
 colors:
-  dark-bg: "#0b0d13"
-  dark-surface: "#12151c"
-  dark-surface-2: "#1a1e27"
-  dark-surface-3: "#232833"
-  dark-border: "#242936"
-  dark-border-strong: "#343b4d"
-  dark-ink: "#eef0f5"
-  dark-ink-2: "#b7bdcb"
-  dark-ink-3: "#9aa1b1"
-  light-bg: "#f8fafc"
+  dark-bg: "#151a22"
+  dark-bg-section: "#1c2129"
+  dark-surface: "#202733"
+  dark-surface-2: "#2b3442"
+  dark-surface-3: "#343d46"
+  dark-border: "#364252"
+  dark-border-strong: "#454e60"
+  dark-ink: "#edf2fa"
+  dark-ink-2: "#a3b0c1"
+  dark-ink-3: "#bbc7d7"
+  light-bg: "#f9f9f6"
+  light-bg-section: "#f3f3f3"
   light-surface: "#ffffff"
-  light-surface-2: "#f1f5f9"
-  light-surface-3: "#e2e8f0"
-  light-border: "#dde3ec"
-  light-border-strong: "#c3ccd9"
-  light-ink: "#0d1220"
-  light-ink-2: "#48505f"
-  light-ink-3: "#59626f"
-  accent: "#2563eb"
-  accent-light: "#1d4ed8"
-  accent-text: "#93c5fd"
-  accent-text-light: "#1d4ed8"
-  gold: "#d4af7f"
-  gold-light: "#b8915a"
-  premium-cta-start: "#3730a3"
-  premium-cta-mid: "#5b21b6"
-  premium-cta-end: "#7c3aed"
-  premium-cta-start-light: "#4338ca"
-  premium-cta-mid-light: "#6d28d9"
-  live: "#cbd5e1"
-  good: "#4ade80"
-  miss: "#fb7185"
+  light-surface-2: "#f3f3f3"
+  light-surface-3: "#e6e6e6"
+  light-border: "#dadada"
+  light-border-strong: "#b1b1b0"
+  light-ink: "#1a1a1a"
+  light-ink-2: "#5f5f55"
+  light-ink-3: "#66665c"
+  accent: "#c3d575"
+  accent-light: "#bfce66"
+  accent-ink: "#142033"
+  accent-text: "#91b4f7"
+  accent-text-light: "#465f99"
+  gold: "#c3d575"
+  gold-light: "#bfce66"
+  premium-cta-start: "#304b79"
+  premium-cta-mid: "#3a5578"
+  premium-cta-end: "#465e92"
+  premium-cta-start-light: "#465f99"
+  premium-cta-mid-light: "#566fa9"
+  premium-cta-end-light: "#6685ce"
+  live: "#a3b0c1"
+  good: "#c3d575"
+  miss: "#ffa38f"
+  caution: "#f6cf78"
+  board-cell-light: "#d5d7b5"
+  board-cell-dark: "#597548"
   board-piece-white: "#f7f6f3"
   board-piece-white-ink: "#15171b"
   board-piece-black: "#191b1f"
   board-piece-black-ink: "#e8e6e0"
 typography:
   display:
-    fontFamily: "'Golos Text', system-ui, sans-serif"
-    fontSize: "26px"
+    fontFamily: "'Nunito', system-ui, sans-serif"
+    fontSize: "40px"
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "'Golos Text', system-ui, sans-serif"
-    fontSize: "17px"
+    fontFamily: "'Manrope', system-ui, sans-serif"
+    fontSize: "18px"
     fontWeight: 600
     lineHeight: 1.25
     letterSpacing: "-0.01em"
   section:
-    fontFamily: "'Golos Text', system-ui, sans-serif"
+    fontFamily: "'Manrope', system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 600
     lineHeight: 1.3
   body:
-    fontFamily: "'Golos Text', system-ui, sans-serif"
+    fontFamily: "'Manrope', system-ui, sans-serif"
     fontSize: "15px"
-    fontWeight: 400
-    lineHeight: 1.5
-  small:
-    fontFamily: "'Golos Text', system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.45
+  small:
+    fontFamily: "'Manrope', system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 500
+    lineHeight: 1.4
   badge:
-    fontFamily: "'Golos Text', system-ui, sans-serif"
-    fontSize: "12px"
+    fontFamily: "'Manrope', system-ui, sans-serif"
+    fontSize: "11px"
     fontWeight: 600
     lineHeight: 1
   micro:
-    fontFamily: "'Golos Text', system-ui, sans-serif"
-    fontSize: "11px"
+    fontFamily: "'Manrope', system-ui, sans-serif"
+    fontSize: "10px"
     fontWeight: 600
     lineHeight: 1
     letterSpacing: "0.04em"
   metric:
-    fontFamily: "'Golos Text', system-ui, sans-serif"
-    fontSize: "22px"
+    fontFamily: "'Nunito', system-ui, sans-serif"
+    fontSize: "24px"
     fontWeight: 600
     lineHeight: 1
     letterSpacing: "-0.02em"
   metric-large:
-    fontFamily: "'Golos Text', system-ui, sans-serif"
-    fontSize: "28px"
+    fontFamily: "'Nunito', system-ui, sans-serif"
+    fontSize: "40px"
     fontWeight: 600
     lineHeight: 1
     letterSpacing: "-0.02em"
@@ -95,9 +102,10 @@ typography:
     fontWeight: 400
     lineHeight: 1.4
 rounded:
-  sm: "6px"
-  md: "10px"
-  lg: "14px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "32px"
   full: "999px"
 spacing:
   xs: "4px"
@@ -110,7 +118,7 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.accent}"
-    textColor: "#ffffff"
+    textColor: "{colors.accent-ink}"
     rounded: "{rounded.md}"
     height: "40px"
     padding: "16px"
@@ -132,7 +140,7 @@ components:
   card:
     backgroundColor: "{colors.dark-surface}"
     textColor: "{colors.dark-ink}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.xl}"
     padding: "20px"
 ---
 
@@ -152,27 +160,28 @@ components:
 
 **Характер:**
 - Нейтральные слои поверхности несут глубину; граница лишь обозначает край.
-- Один акцент действия (сапфировый синий). Он появляется только там, где
-  пользователь может что-то сделать: главная кнопка, активный фильтр, выбранное
-  положение.
-- **Незавершённое не красится.** Оценка движка, таймер и ожидающая работа живут в
-  нейтрали (`--live`): в мире, где цвет — это вердикт, ожидание не имеет права
-  читаться как оценка. Цвет остаётся у подсказки (`--hint`, синий) — единственного,
-  что просит действия.
-- Зелёный и красный — язык вердикта (решено / промах), не декор.
+- Главное действие — **лайм**; голубой остаётся вторичным акцентом для ссылок и
+  графики. Лайм появляется только там, где пользователь может что-то сделать:
+  главная кнопка, активный пункт, дорожка прогресса.
+- **Незавершённое не красится.** Оценка движка, таймер и ожидающая работа живут
+  в нейтрали (`--live`): в мире, где цвет — это вердикт, ожидание не имеет права
+  читаться как оценка. Цвет остаётся у подсказки (`--hint`, голубой).
+- Вердикты: лайм — решено, коралл — промах, янтарь — «осторожно». Это язык
+  оценки, не декор.
 - Числа набираются таблично везде, где их сравнивают по разряду.
 - Обе темы равноправны: тёмная — вечерняя работа (умолчание), светлая — дневная.
 
-**Мир выбран 2026-10-11** из витрины палитр (вариант «сдержанный»): до него
-поверхности были синими (`#081626`), а живое — янтарным. Синева слоёв спорила с
-синим акцентом (слой выглядел действием), янтарь — с вердиктом, а светлые
-перивинкловые области читались как реклама. Нынешний мир: графит + один сапфировый
-синий + цвет только у вердикта и подсказки.
+**Канон 2026-12-13.** Новый визуальный язык перенесён из Figma-макета
+(`docs/design/redesign-2026-12.md`): тёплый графит, слоистые карточки, лаймовое
+действие, Manrope/Nunito. Прежний «сдержанный» сапфировый мир заменён; `src/styles/tokens.css`
+уже новый, разделы ниже синхронизируются по фазам. Где макет ставит на лайм белый
+текст, в продукте остаются тёмные чернила ради AA.
 
 ## Colors
 
-Палитра — нейтральные слои плюс один акцент. Все значения — в `src/styles/tokens.css`,
-компоненты ссылаются на роли, а не на оттенки.
+Палитра — тёплый графит, лаймовое действие и голубой вторичный акцент. Все значения —
+в `src/styles/tokens.css`, компоненты ссылаются на роли, а не на оттенки. Полный
+перенос макета (включая светлую тему и типографику) — `docs/design/redesign-2026-12.md`.
 
 ### Слои (тёмная тема)
 - **Фон** (`#0b0d13`): страница.
