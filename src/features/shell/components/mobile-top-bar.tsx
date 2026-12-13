@@ -34,7 +34,7 @@ export function MobileTopBar() {
       data-mobile-top-bar
       className="sticky top-0 z-30 flex min-h-[var(--top-bar-h)] items-center justify-between gap-2 border-b border-border bg-bg/95 px-3 py-2 backdrop-blur lg:hidden"
     >
-      <TopCounters />
+      <TopCounters size="compact" />
       <MobileTopBarMenuButton />
     </header>
   );

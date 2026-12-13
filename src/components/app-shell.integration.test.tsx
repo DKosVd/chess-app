@@ -52,9 +52,7 @@ describe('Каркас: меню вместо шапки', () => {
     
     const topBar = document.querySelector<HTMLElement>('[data-desktop-top-bar]');
     expect(topBar).not.toBeNull();
-    await user.click(
-      within(topBar as HTMLElement).getByRole('button', { name: STR.theme.short.dark }),
-    );
+    await user.click(within(topBar as HTMLElement).getByRole('button', { name: STR.theme.dark }));
 
     
     expect(document.documentElement.getAttribute(THEME_ATTR)).toBe('dark');
@@ -74,6 +72,35 @@ describe('Каркас: меню вместо шапки', () => {
     expect(
       await within(topBar as HTMLElement).findByRole('img', { name: /Уровень: 10/ }),
     ).toBeVisible();
+
+    
+    
+    expect(topBar).toHaveClass('h-[70px]');
+    const search = within(topBar as HTMLElement).getByRole('link', {
+      name: STR.shell.searchCourses,
+    });
+    expect(search).toHaveClass('h-10', 'w-[450px]', 'rounded-lg');
+    expect(search).toHaveTextContent(STR.shell.searchCourses);
+
+    
+    const counters = topBar!.querySelector('[data-top-counters]');
+    expect(counters).not.toBeNull();
+    const order = Array.from(counters!.querySelectorAll('[role="img"]')).map(
+      (chip) => chip.getAttribute('aria-label')!.split(':')[0],
+    );
+    expect(order).toEqual([
+      STR.shell.counters.level.split(':')[0],
+      STR.shell.counters.streak.split(':')[0],
+      STR.shell.counters.rating.split(':')[0],
+      STR.shell.counters.tasks.split(':')[0],
+      STR.shell.counters.pebbles.split(':')[0],
+    ]);
+
+    
+    
+    const theme = within(topBar as HTMLElement).getByRole('group', { name: STR.theme.label });
+    expect(theme).toHaveClass('rounded-full', 'bg-accent-soft');
+    expect(within(theme).getAllByRole('button')).toHaveLength(2);
   });
 
   it('у гостя меню нет вовсе: вход — самодостаточный экран', async () => {

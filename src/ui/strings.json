@@ -54,6 +54,7 @@
     "searchCourses": "Поиск по курсам",
     "counters": {
       "level": "Уровень: {value}",
+      "levelShort": "lvl {value}",
       "streak": "Серия дней: {value}",
       "rating": "Рейтинг: {value}",
       "tasks": "Задания: {done} из {total}",
