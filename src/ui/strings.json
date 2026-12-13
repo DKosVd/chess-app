@@ -49,7 +49,14 @@
     "menu": "Меню",
     "skipToContent": "К содержимому",
     "menuPending": "Есть ожидающая работа",
-    "profile": "Профиль"
+    "profile": "Профиль",
+    "counters": {
+      "level": "Уровень: {value}",
+      "streak": "Серия дней: {value}",
+      "rating": "Рейтинг: {value}",
+      "tasks": "Задания: {done} из {total}",
+      "pebbles": "Камушки: {value}"
+    }
   },
   "theme": {
     "label": "Тема",

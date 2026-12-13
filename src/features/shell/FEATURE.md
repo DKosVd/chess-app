@@ -243,7 +243,7 @@
    они обещали конкретную разметку и жили второй сборкой, которую приходилось держать
    в согласии со страницей.
 18. **На узком экране навигация — внизу, а не в верхнем краю, и целей пять.**
-    До `lg` сверху стоит только узкая полоса (марка и «Меню»,
+    До `lg` сверху стоит только узкая полоса (счётчики дня и «Меню»,
     `mobile-top-bar.tsx`), а цели живут в панели у низа окна: главная,
     тренировка, каталог, задания, профиль — набор из макета Figma (2026-12-13),
     а не второй
@@ -290,7 +290,8 @@
 | Подвал меню (аккаунт, тариф, настройки, тема, выход) | `features/shell/components/app-sidebar.tsx` (`AppSidebarFooterBody`), `features/access/components/upgrade-cta.tsx` |
 | Тема | `features/theme/components/theme-switch.tsx`, `features/theme/hooks/theme-store.ts` |
 | Нижняя панель узкого экрана | `features/shell/components/mobile-tab-bar.tsx` (`MobileTabBar` = навигация, `…Body` = реактив) |
-| Верхняя полоса узкого экрана (марка, «Меню») | `features/shell/components/mobile-top-bar.tsx` |
+| Верхняя полоса узкого экрана (счётчики, «Меню») | `features/shell/components/mobile-top-bar.tsx`, `mobile-top-counters.tsx` |
+| Числа полосы (уровень, серия, рейтинг, задания, камушки) | `features/shell/hooks/use-top-counters.ts` |
 | Шторка меню (и панель сбоку, если понадобится) | `components/ui/sheet.tsx` — порт shadcn/ui `Sheet` на токенах проекта |
 | Правило панели (активная цель, ожидающая работа) | `features/shell/utils/mobile-tab-bar-mode.ts`, `use-mobile-tab-bar.ts` |
 | Высота нижней панели и верхней полосы | `styles/tokens.css` (`--nav-bar-h`, `--top-bar-h`) |
@@ -333,6 +334,7 @@
 | Профиль открывается из меню и доступен всем тирам | integration | `pages/profile-page.integration.test.tsx` |
 | Нижняя панель: пять целей, активна ровно одна (`aria-current`), вне целей — ни одной | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
 | Кнопка «Меню» верхней полосы открывает полное меню шторкой снизу; пункт её закрывает | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
+| Верхняя полоса: уровень, серия, рейтинг, задания и камушки с целыми именами | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
 | Нижняя панель узкого экрана несёт только пять целей: главная, тренировка, каталог, задания, профиль | unit | `features/shell/tests/mobile-tab-bar-mode.test.ts` |
 | Правило панели: активная цель по адресу (сначала задания, потом тренировка), точка — по метрикам | unit | `features/shell/tests/mobile-tab-bar-mode.test.ts` |
 | На узком экране меню — шторка снизу (слой у низа окна), крестик закрывает | integration | `components/ui/sidebar-open.test.tsx` |

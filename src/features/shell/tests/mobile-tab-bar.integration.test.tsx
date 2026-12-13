@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fill } from '@/lib/fill';
 import { ROUTES } from '@/routes';
 import { renderApp } from '@/test/render-app';
 import { STR } from '@/ui/strings';
@@ -47,6 +48,24 @@ describe('Каркас узкого экрана', () => {
     const current = within(nav).getAllByRole('link', { current: 'page' });
     expect(current).toHaveLength(1);
     expect(current[0]).toHaveAccessibleName(STR.nav.home);
+  });
+
+  it('верхняя полоса показывает счётчики дня', async () => {
+    
+    
+    useNarrowScreen();
+    const counter = (template: string, values: Record<string, string>) =>
+      screen.findByRole('img', { name: fill(template, values) });
+
+    
+    await renderApp(ROUTES.home);
+
+    
+    expect(await counter(STR.shell.counters.level, { value: '10' })).toBeVisible();
+    expect(await counter(STR.shell.counters.streak, { value: '3' })).toBeVisible();
+    expect(await counter(STR.shell.counters.rating, { value: '1500' })).toBeVisible();
+    expect(await counter(STR.shell.counters.tasks, { done: '3', total: '7' })).toBeVisible();
+    expect(await counter(STR.shell.counters.pebbles, { value: '120' })).toBeVisible();
   });
 
   it('«Меню» верхней полосы открывает полное меню шторкой, пункт её закрывает', async () => {

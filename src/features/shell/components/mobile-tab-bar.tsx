@@ -23,7 +23,7 @@ const MOBILE_TAB_PENDING_ID = 'mobile-tab-pending';
 
 function tabClass(active: boolean): string {
   return cn(
-    'relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-xs font-medium transition-colors',
+    'relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1 text-xs font-medium transition-colors',
     active
       ? 'bg-accent-soft text-ink [&_svg]:text-accent-text'
       : 'text-ink-2 hover:bg-surface-2 hover:text-ink',

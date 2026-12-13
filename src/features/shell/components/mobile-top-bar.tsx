@@ -1,20 +1,9 @@
 import { List } from '@phosphor-icons/react';
-import { Link } from 'wouter';
 import { useSidebar } from '@/components/ui/sidebar';
-import { ROUTES } from '@/routes';
+import { MobileTopCounters } from '@/features/shell/components/mobile-top-counters';
 import { STR } from '@/ui/strings';
 
 
-function MobileTopBarBrand() {
-  return (
-    <Link
-      href={ROUTES.home}
-      className="rounded-md text-sm font-semibold text-ink transition-colors hover:text-ink-2"
-    >
-      {STR.appNameShort}
-    </Link>
-  );
-}
 
 
 function MobileTopBarMenuButton() {
@@ -43,9 +32,9 @@ export function MobileTopBar() {
   return (
     <header
       data-mobile-top-bar
-      className="sticky top-0 z-30 flex min-h-[var(--top-bar-h)] items-center justify-between gap-3 border-b border-border bg-bg/95 px-4 py-2 backdrop-blur lg:hidden"
+      className="sticky top-0 z-30 flex min-h-[var(--top-bar-h)] items-center justify-between gap-2 border-b border-border bg-bg/95 px-3 py-2 backdrop-blur lg:hidden"
     >
-      <MobileTopBarBrand />
+      <MobileTopCounters />
       <MobileTopBarMenuButton />
     </header>
   );
