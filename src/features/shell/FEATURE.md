@@ -273,6 +273,15 @@
     возврат фокуса приходят поведением radix. Гостю шторки не существует — у него
     нет меню вовсе.
 
+20. **Меню ищется словами.** В шапке меню стоит поле «Поиск по меню»
+    (`use-sidebar-search.ts`): это фильтр над уже собранными пунктами, а не
+    второй список и не страница поиска. Найденный раздел показывает все свои
+    подпункты, найденный подпункт оставляет родителя с одним этим подпунктом —
+    иначе человек нашёл бы «Пазлы» и не понял, где они живут. На время поиска
+    группы раскрыты; пустой результат говорит «Ничего не найдено», а Escape или
+    крестик возвращают меню. В свёрнутой полосе поля нет: там негде ни полю, ни
+    результатам.
+
 ## Данные
 
 | Что | Откуда |
@@ -286,6 +295,7 @@
 | Класс по адресу | `app-chrome.ts` (`useAppChrome`) + `chrome` в таблице маршрутов |
 | Разметка меню | `features/shell/components/app-sidebar.tsx`, `components/ui/sidebar.tsx` |
 | Пункты и бейджи | `navItemsOf` (карта прав), `use-nav-metrics` (прогресс) |
+| Поиск по меню | `features/shell/hooks/use-sidebar-search.ts`, `features/shell/utils/sidebar-search.ts` |
 | Аккаунт | `features/auth/use-auth` (`/me`), `features/access/use-access` (тир), `features/profile/utils/account-label` |
 | Подвал меню (аккаунт, тариф, настройки, тема, выход) | `features/shell/components/app-sidebar.tsx` (`AppSidebarFooterBody`), `features/access/components/upgrade-cta.tsx` |
 | Тема | `features/theme/components/theme-switch.tsx`, `features/theme/hooks/theme-store.ts` |
@@ -325,6 +335,8 @@
 | Падение страницы: экран ошибки внутри каркаса, меню и пути на месте | integration | `components/app-shell-crash.integration.test.tsx` |
 | Гость: меню нет вовсе, вход и регистрация — в форме | integration | `components/app-shell.integration.test.tsx`, `features/access/tests/access-nav.integration.test.tsx`, `features/auth/tests/session.integration.test.tsx` |
 | Меню: наведение не раскрывает полосу, кнопка раскрывает и возвращает; пункт сохраняет имя | integration | `components/ui/sidebar-open.test.tsx` |
+| Поиск по меню: пункт, подпункт с родителем, все подпункты раздела, пустота | unit | `features/shell/tests/sidebar-search.test.ts` |
+| Поиск в шапке меню фильтрует пункты, говорит о пустоте и чистится Escape | integration | `features/shell/tests/sidebar-search.integration.test.tsx` |
 | Заголовок режима и подсказка о ходе — в мета-колонке каркаса доски | integration | `features/board/tests/board-layout.integration.test.tsx` |
 | Меню — только доступное тиру (FREE без ревью и челленджа) | integration | `features/access/tests/access-nav.integration.test.tsx` |
 | Дата дня видна до ответа сервера: шапка главной не ждёт план | integration | `pages/home-page.integration.test.tsx` |

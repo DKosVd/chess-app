@@ -1,4 +1,11 @@
-import { CaretDown, Gear, SignOut, type Icon as PhosphorIcon } from '@phosphor-icons/react';
+import {
+  CaretDown,
+  Gear,
+  MagnifyingGlass,
+  SignOut,
+  X,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
@@ -24,6 +31,7 @@ import {
   type ChosenGroup,
 } from '@/features/shell/utils/sidebar-groups';
 import { useCloseMenuOnNavigate } from '@/features/shell/hooks/use-sidebar';
+import { useSidebarSearch } from '@/features/shell/hooks/use-sidebar-search';
 import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -79,9 +87,12 @@ function SidebarNavIcon({ icon: Icon, active }: { icon: PhosphorIcon; active: bo
 function AppSidebarNavBody({
   items,
   metrics,
+  searching,
 }: {
   items: readonly NavItem[];
   metrics?: NavMetrics;
+  
+  searching: boolean;
 }) {
   const [location] = useLocation();
   const { state } = useSidebar();
@@ -104,7 +115,9 @@ function AppSidebarNavBody({
     const children = item.children ?? [];
     const hasChildren = children.length > 0;
     
-    const open = hasChildren && isGroupOpen(chosenGroup, item.id, location.startsWith(item.href));
+    const open =
+      hasChildren &&
+      (searching || isGroupOpen(chosenGroup, item.id, location.startsWith(item.href)));
     const submenuId = `sidebar-submenu-${item.id}`;
     
     const tooltip = [item.label, metric ? `${metric.title}: ${metric.value}` : null]
@@ -229,6 +242,48 @@ function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChil
         );
       })}
     </ul>
+  );
+}
+
+
+function SidebarSearchInput({
+  value,
+  onChange,
+  onClear,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div className="relative mt-1.5">
+      <MagnifyingGlass
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-3"
+      />
+      <input
+        type="search"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') onClear();
+        }}
+        aria-label={STR.shell.search}
+        placeholder={STR.shell.search}
+        enterKeyHint="search"
+        className="h-9 w-full rounded-md border border-border bg-surface-2 pr-8 pl-8 text-[15px] text-ink transition-colors placeholder:text-ink-3 focus-visible:border-accent-edge focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+      />
+      {value ? (
+        <button
+          type="button"
+          onClick={onClear}
+          aria-label={STR.shell.searchClear}
+          className="hit-target absolute top-1/2 right-0 grid size-8 -translate-y-1/2 place-items-center rounded-md text-ink-3 transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
+        >
+          <X aria-hidden="true" className="size-3.5" />
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -375,19 +430,38 @@ function AppSidebarBody({
   metrics?: NavMetrics;
   section?: ReactNode;
 }) {
-  const { isMobile } = useSidebar();
+  const { isMobile, state } = useSidebar();
+  const search = useSidebarSearch(items);
 
   return (
     <>
       {isMobile ? null : (
-        <SidebarHeader>
+        <SidebarHeader className="flex-col items-stretch gap-0">
           <AppSidebarBrand />
+          
+          {!section && state === 'expanded' ? (
+            <SidebarSearchInput
+              value={search.query}
+              onChange={search.setQuery}
+              onClear={search.clear}
+            />
+          ) : null}
         </SidebarHeader>
       )}
 
       <SidebarContent>
         {section ??
-          (items.length > 0 ? <AppSidebarNavBody items={items} metrics={metrics} /> : null)}
+          (search.items.length > 0 ? (
+            <AppSidebarNavBody
+              items={search.items}
+              metrics={metrics}
+              searching={search.searching}
+            />
+          ) : search.searching ? (
+            <p role="status" className="px-2 py-3 text-[15px] text-ink-2">
+              {STR.shell.searchEmpty}
+            </p>
+          ) : null)}
       </SidebarContent>
       <SidebarFooter>
         <AppSidebarFooterBody />

@@ -50,6 +50,9 @@
     "skipToContent": "К содержимому",
     "menuPending": "Есть ожидающая работа",
     "profile": "Профиль",
+    "search": "Поиск по меню",
+    "searchClear": "Очистить поиск",
+    "searchEmpty": "Ничего не найдено",
     "counters": {
       "level": "Уровень: {value}",
       "streak": "Серия дней: {value}",
