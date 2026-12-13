@@ -8,6 +8,7 @@ import { planTaskHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { getGamification } from '@/mocks/state/gamification';
 import { fill } from '@/features/gamification/utils/format';
+import { catalogHref } from '@/features/catalog/constants';
 import { getProgressSnapshot } from '@/mocks/state/progress';
 import { pluralForm } from '@/lib/plural';
 import { todayIsoDate } from '@/lib/today-iso';
@@ -424,9 +425,8 @@ describe('Главная: план дня', () => {
     expect(sign).toHaveTextContent('1/2');
     
     const divider = sign?.closest('[data-category-divider]');
-    expect(divider?.className).toContain('justify-start');
-    expect(divider?.className).toContain('pl-2');
-    expect(divider?.querySelectorAll('[data-category-divider-line]')).toHaveLength(1);
+    expect(divider?.className).toContain('justify-center');
+    expect(divider?.querySelectorAll('[data-category-divider-line]')).toHaveLength(2);
     expect(sign?.className).toContain('rounded-full');
 
     
@@ -452,7 +452,7 @@ describe('Главная: план дня', () => {
 
     
     expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(2);
-    expect(container.querySelectorAll('[data-category-divider-line]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-category-divider-line]')).toHaveLength(4);
     
     expect(container.querySelectorAll('[data-plan-otter]')).toHaveLength(0);
     const badges = container.querySelectorAll('[data-category-tone]');
@@ -665,16 +665,21 @@ describe('Главная: кнопка статистики и место фиг
     const dayTitle = await screen.findByText(STR.gamification.day.title);
     const dayCard = dayTitle.closest('[data-day-quests]');
     const peekRow = asideSticky!.children[0] as HTMLElement;
+    expect(peekRow).toHaveAttribute('data-level-card');
     expect(peekRow.querySelector('[data-streak-peek]')).not.toBeNull();
     expect(peekRow.querySelector('[aria-label="120 Камушков"]')).not.toBeNull();
     expect(within(peekRow).getByText('Ур. 10')).toBeInTheDocument();
+    expect(within(peekRow).getByRole('progressbar')).toBeInTheDocument();
     expect(
       within(peekRow).getByRole('button', { name: /Elo .*Показать рейтинг/ }),
     ).toBeInTheDocument();
-    expect(peekRow.children).toHaveLength(4);
     
-    
-    for (const chip of Array.from(peekRow.children)) {
+    for (const chip of within(peekRow)
+      .getAllByRole('button')
+      .filter(
+        (button) =>
+          button.hasAttribute('data-streak-peek') || button.hasAttribute('data-rating-peek'),
+      )) {
       expect(chip).toHaveClass('h-9');
     }
     expect(within(peekRow).queryByText(/подряд/)).toBeNull();
@@ -683,10 +688,12 @@ describe('Главная: кнопка статистики и место фиг
     );
     const idea = await screen.findByText('Идея дня — занимай центр сразу');
     const ideaCard = idea.closest('[data-idea-day-row]');
-    expect(asideSticky!.children).toHaveLength(4);
+    expect(asideSticky!.children).toHaveLength(5);
     expect(asideSticky!.children[0]).toBe(peekRow);
     expect(asideSticky!.children[1]).toBe(ideaCard);
     expect(asideSticky!.children[2]).toBe(dayCard);
+    
+    expect(asideSticky!.lastElementChild).toHaveAttribute('data-catalog-card');
     expect(before(peekRow, idea)).toBe(true);
     expect(before(idea, dayTitle)).toBe(true);
 
@@ -771,6 +778,29 @@ describe('Главная: кнопка статистики и место фиг
     
     const all = await screen.findByRole('link', { name: STR.gamification.day.all });
     expect(all).toHaveAttribute('href', ROUTES.tasks);
+  });
+
+  it('каталог на главной ведёт в три своих таба', async () => {
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const card = (await screen.findByText(STR.catalog.coursesHint)).closest('[data-catalog-card]');
+    expect(card).not.toBeNull();
+    expect(
+      within(card as HTMLElement).getByRole('link', {
+        name: new RegExp(`^${STR.catalog.coursesTitle}`),
+      }),
+    ).toHaveAttribute('href', catalogHref('courses'));
+    expect(
+      within(card as HTMLElement).getByRole('link', {
+        name: new RegExp(`^${STR.catalog.ideasTitle}`),
+      }),
+    ).toHaveAttribute('href', catalogHref('ideas'));
+    expect(
+      within(card as HTMLElement).getByRole('link', {
+        name: new RegExp(`^${STR.catalog.masterGamesTitle}`),
+      }),
+    ).toHaveAttribute('href', catalogHref('games'));
   });
 });
 

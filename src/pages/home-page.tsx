@@ -1,4 +1,4 @@
-import { Books, CaretRight, TrendUp } from '@phosphor-icons/react';
+import { CaretRight, TrendUp } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan } from '@/api/daily-plan';
@@ -15,6 +15,7 @@ import {
 import { LoadingArea } from '@/components/ui/loader';
 import { PageHeader } from '@/components/ui/page-header';
 import { IdeaOfDayRow } from '@/features/catalog/components/idea-of-day-row';
+import { CatalogLinksCard } from '@/features/catalog/components/catalog-links-card';
 import { DayQuestsCard } from '@/features/gamification/components/day-quests-card';
 import { StreakPeek } from '@/features/stats/components/streak-peek';
 import { DayResultSheet } from '@/features/gamification/components/day-result-sheet';
@@ -164,27 +165,6 @@ function TrainingRoomStrip() {
           );
         })}
       </div>
-      <Link
-        href={ROUTES.catalog}
-        className={`group flex min-h-16 items-center gap-3 rounded-lg bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
-      >
-        <span
-          aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
-        >
-          <Books className="size-4" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-            {STR.nav.catalog}
-          </span>
-          <span className="text-[15px] text-ink-3">{STR.home.catalogText}</span>
-        </span>
-        <CaretRight
-          aria-hidden="true"
-          className="size-5 shrink-0 text-accent-text transition-transform group-hover:translate-x-0.5"
-        />
-      </Link>
     </section>
   );
 }
@@ -316,6 +296,7 @@ export function HomePage() {
             <IdeaOfDayRow />
             <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} showAll />
             <TrainingRoomStrip />
+            <CatalogLinksCard />
           </div>
         </div>
       </div>
