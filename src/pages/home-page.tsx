@@ -1,17 +1,9 @@
-import { CaretRight, TrendUp } from '@phosphor-icons/react';
+import { TrendUp } from '@phosphor-icons/react';
 import { Link } from 'wouter';
-import { APP_ROUTES } from '@/app-routes';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { Trial } from '@/api/gamification';
 import { buttonVariants } from '@/components/ui/button';
-import {
-  Card,
-  CARD_HOVER,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingArea } from '@/components/ui/loader';
 import { PageHeader } from '@/components/ui/page-header';
 import { IdeaOfDayRow } from '@/features/catalog/components/idea-of-day-row';
@@ -23,7 +15,6 @@ import { PlanSoftGate } from '@/features/gamification/components/plan-soft-gate'
 import { useGamification } from '@/features/gamification/hooks/use-gamification';
 import { usePaidAction } from '@/features/access/hooks/use-paid-action';
 import { useAccess } from '@/features/access/hooks/use-access';
-import type { AppNavId } from '@/features/access/constants';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useOnboardingDone } from '@/features/onboarding/hooks/onboarding-status';
 import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
@@ -31,7 +22,6 @@ import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { planCounts } from '@/features/plan/utils/plan-counts';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
 import { useStickyTop } from '@/features/shell/hooks/use-sticky-top';
-import { useTrainingRoomLinks } from '@/features/shell/hooks/use-training-room-links';
 import { RadarChart } from '@/features/stats/components/radar-chart';
 import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
@@ -117,56 +107,6 @@ function PlanCard(props: {
     );
   }
   return <PlanOpenCard {...props} />;
-}
-
-
-const TRAINING_HINTS: Partial<Record<AppNavId, string>> = STR.home.trainingHints;
-
-
-function TrainingRoomStrip() {
-  const links = useTrainingRoomLinks(APP_ROUTES);
-  if (links.length === 0) return null;
-
-  return (
-    <section className="flex flex-col gap-3">
-      
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3">
-        {links.map((link) => {
-          const Icon = link.icon;
-          
-          
-          const hint = TRAINING_HINTS[link.id];
-          return (
-            <Link
-              key={link.id}
-              href={link.href}
-              
-              className={`group flex min-h-16 items-center gap-3 rounded-lg bg-surface px-3 py-2.5 shadow-[var(--shadow-1)] ${CARD_HOVER}`}
-            >
-              
-              <span
-                aria-hidden="true"
-                className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text"
-              >
-                <Icon className="size-4" />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex min-w-0 items-center gap-1.5 text-[17px] leading-tight font-semibold tracking-[-0.01em] text-ink">
-                  {link.label}
-                  <CaretRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-accent-text transition-transform group-hover:translate-x-0.5"
-                  />
-                </span>
-                
-                {hint ? <span className="text-[15px] text-ink-3">{hint}</span> : null}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  );
 }
 
 
@@ -295,7 +235,6 @@ export function HomePage() {
             />
             <IdeaOfDayRow />
             <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} showAll />
-            <TrainingRoomStrip />
             <CatalogLinksCard />
           </div>
         </div>

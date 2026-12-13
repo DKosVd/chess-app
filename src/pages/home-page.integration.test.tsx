@@ -635,7 +635,7 @@ describe('Главная: кнопка статистики и место фиг
     expect(screen.queryByText(STR.stats.weekLabels.days)).toBeNull();
   });
 
-  it('слева — план, справа — серия, идея, задачи и тренировка с курсами', async () => {
+  it('слева — план, справа — уровень, идея, задачи и каталог', async () => {
     
     const { container } = await renderApp(ROUTES.home, { as: 'lite' });
     const radar = await radarCard();
@@ -687,7 +687,7 @@ describe('Главная: кнопка статистики и место фиг
     );
     const idea = await screen.findByText('Идея дня — занимай центр сразу');
     const ideaCard = idea.closest('[data-idea-day-row]');
-    expect(asideSticky!.children).toHaveLength(5);
+    expect(asideSticky!.children).toHaveLength(4);
     expect(asideSticky!.children[0]).toBe(peekRow);
     expect(asideSticky!.children[1]).toBe(ideaCard);
     expect(asideSticky!.children[2]).toBe(dayCard);
