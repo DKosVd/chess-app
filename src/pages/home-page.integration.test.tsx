@@ -28,7 +28,7 @@ async function radarCard(): Promise<HTMLElement> {
   const title = await screen.findByText(STR.home.radarTitle, {
     selector: '[data-rating-popover] h2',
   });
-  const card = title.closest<HTMLElement>('div.rounded-lg');
+  const card = title.closest<HTMLElement>('div.rounded-card');
   if (!card) throw new Error('Карточка многогранника не найдена');
   return card;
 }
@@ -129,11 +129,16 @@ describe('Главная: план дня', () => {
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
 
     
-    expect(within(path).getAllByRole('link')).toHaveLength(50);
+    expect(within(path).getAllByRole('link')).toHaveLength(51);
     expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(5);
     for (const topic of ['Тактика', 'Расчёт', 'Стратегия', 'Защита', 'Эндшпиль']) {
       expect(within(path).getByRole('heading', { name: topic })).toBeInTheDocument();
     }
+    
+    expect(screen.getByRole('link', { name: STR.home.dayTaskCta })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/training-room/task/'),
+    );
   });
 
   it('день слабых мест больше не подписывает категории', async () => {
@@ -235,7 +240,7 @@ describe('Главная: план дня', () => {
 
     
     const path = await screen.findByRole('group', { name: STR.home.planPathAria });
-    const nodes = within(path).getAllByRole('link');
+    const nodes = Array.from(path.querySelectorAll<HTMLAnchorElement>('[data-plan-node]'));
     expect(nodes[0]).toHaveAccessibleName(/Пройдено/);
     expect(nodes[1]).toHaveAttribute('aria-current', 'step');
     expect(nodes[1]).toHaveAccessibleName(/Вилки.*Продолжить/);
@@ -407,7 +412,7 @@ describe('Главная: план дня', () => {
     ]);
     for (const otter of otters) {
       expect(otter).toHaveAttribute('src', '/otter.png');
-      expect(otter).toHaveClass('size-[132px]');
+      expect(otter.parentElement?.className).toContain('size-[132px]');
     }
   });
 
@@ -746,7 +751,7 @@ describe('Главная: кнопка статистики и место фиг
 
     
     const week = await screen.findByRole('list', { name: STR.home.streakWeekAria });
-    const weekCard = week.closest('div.rounded-lg') as HTMLElement;
+    const weekCard = week.closest('div.rounded-card') as HTMLElement;
     const phrase = await within(weekCard).findByText(pluralForm(streak, STR.home.streakForms));
     expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
 

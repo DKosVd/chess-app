@@ -9,8 +9,10 @@ import { StreakDetailsDialog } from '@/features/stats/components/streak-details-
 import { StreakWeekCard } from '@/features/stats/components/streak-week-card';
 import { useHoverPeek } from '@/features/stats/hooks/use-hover-peek';
 import { useStreakPeek } from '@/features/stats/hooks/use-streak-peek';
+import { streakWeek, type StreakDayState } from '@/features/stats/utils/streak-week';
 import { cn } from '@/lib/cn';
 import { fill } from '@/lib/fill';
+import { todayIsoDate } from '@/lib/today-iso';
 import { STR } from '@/ui/strings';
 
 interface StreakPeekProfile {
@@ -20,6 +22,13 @@ interface StreakPeekProfile {
   levelXpToNext: number | null;
   streakBest: number;
 }
+
+const DAY_TONE: Record<StreakDayState, string> = {
+  streak: 'bg-flame',
+  trained: 'bg-accent',
+  empty: 'bg-surface-3',
+  future: 'border border-border bg-transparent',
+};
 
 
 export function StreakPeek({
@@ -46,6 +55,7 @@ export function StreakPeek({
   
   const ratingValue = rating === null ? null : Math.round(rating);
   const ratingAria = fill(STR.home.ratingPeekAria, { rating: String(ratingValue ?? '—') });
+  const week = streakWeek(history, streak, today ?? todayIsoDate());
 
   return (
     <>
@@ -169,6 +179,24 @@ export function StreakPeek({
               </Popover>
             ) : null}
           </div>
+
+          
+          <ol className="grid grid-cols-7 gap-1.5" aria-label={STR.home.weekStripAria}>
+            {week.map((day) => (
+              <li
+                key={day.iso}
+                aria-label={`${STR.home.weekdaysShort[day.weekdayIndex]}, ${day.dayOfMonth}${
+                  day.isToday ? `, ${STR.home.streakWeekToday}` : ''
+                }`}
+                aria-current={day.isToday ? 'date' : undefined}
+                className={cn(
+                  'h-2 rounded-full',
+                  DAY_TONE[day.state],
+                  day.isToday && 'ring-2 ring-accent/35',
+                )}
+              />
+            ))}
+          </ol>
         </CardContent>
       </Card>
 

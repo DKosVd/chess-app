@@ -96,6 +96,7 @@ function PlanPathNode({
     >
       <Link
         href={node.done ? fenHref(node.position.fen) : planTaskHref(node.position.id)}
+        data-plan-node
         aria-label={label}
         aria-current={node.current ? 'step' : undefined}
         title={label}
@@ -141,6 +142,7 @@ export function DailyPlanPath({
   
   
   const started = nodes.some((node) => node.done);
+  const current = nodes.find((node) => node.current) ?? null;
   const progressSegments = planProgressSegments(layout, complete);
 
   return (
@@ -150,15 +152,10 @@ export function DailyPlanPath({
           
           {nodes
             .filter((node) => node.number % 5 === 3)
-            .map((node) => (
-              <img
+            .map((node, index) => (
+              <div
                 key={node.position.id}
-                src="/otter.png"
-                alt=""
-                draggable={false}
-                data-plan-otter
-                data-otter-number={node.number}
-                className="pointer-events-none absolute z-0 size-[132px] -translate-x-1/2 -translate-y-1/2 opacity-80 select-none"
+                className="pointer-events-none absolute z-0 size-[132px] -translate-x-1/2 -translate-y-1/2"
                 style={{
                   left:
                     node.x > 50
@@ -166,7 +163,25 @@ export function DailyPlanPath({
                       : `min(calc(100% - 72px), calc(${node.x}% + 84px))`,
                   top: node.y,
                 }}
-              />
+              >
+                <img
+                  src="/otter.png"
+                  alt=""
+                  draggable={false}
+                  data-plan-otter
+                  data-otter-number={node.number}
+                  className="size-full opacity-80 select-none"
+                />
+                
+                {index === 0 && current ? (
+                  <Link
+                    href={planTaskHref(current.position.id)}
+                    className="pointer-events-auto absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded-full bg-accent px-4 py-2 text-[13px] leading-none font-semibold whitespace-nowrap text-accent-ink shadow-[0_4px_0_var(--accent-hover),var(--shadow-1)] transition-transform hover:brightness-95 active:translate-y-[2px] focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
+                  >
+                    {STR.home.dayTaskCta}
+                  </Link>
+                ) : null}
+              </div>
             ))}
           
           {progressSegments.length > 0 ? (

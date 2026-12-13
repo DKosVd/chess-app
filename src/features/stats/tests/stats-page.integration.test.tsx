@@ -23,7 +23,7 @@ function metric(label: string): string {
 
 
 function cardOf(title: string): HTMLElement {
-  const card = screen.getByText(title).closest<HTMLElement>('div.rounded-lg');
+  const card = screen.getByText(title).closest<HTMLElement>('div.rounded-card');
   if (!card) throw new Error(`Карточка «${title}» не найдена`);
   return card;
 }
