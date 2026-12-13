@@ -47,7 +47,9 @@ export function StreakHero({
       data-streak-hero
       className={cn(
         'relative flex flex-col gap-3 overflow-hidden rounded-card p-5 text-[color:var(--streak-ink)]',
-        withArt && 'pl-[130px]',
+        
+        
+        withArt && 'pl-[26%]',
       )}
       style={{ backgroundImage: 'var(--streak-gradient)' }}
     >
@@ -57,10 +59,10 @@ export function StreakHero({
           alt=""
           width={226}
           height={336}
-          className="pointer-events-none absolute bottom-0 left-2 h-[118px] w-auto select-none"
+          className="pointer-events-none absolute bottom-0 left-[1%] h-[80%] w-auto max-w-[26%] object-contain object-bottom select-none"
         />
       ) : null}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span
             data-streak-count

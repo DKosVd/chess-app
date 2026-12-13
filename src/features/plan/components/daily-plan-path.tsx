@@ -59,18 +59,18 @@ function TileFace({
   children?: React.ReactNode;
 } & React.ComponentProps<'span'>) {
   return (
-    <span className="relative block h-[44px] w-[68px] sm:h-[50px] sm:w-[86px]" {...rest}>
+    <span className="relative block aspect-[86/50] w-full" {...rest}>
       <span
         aria-hidden="true"
         className={cn(
-          'absolute top-[5px] left-[7px] h-[39px] w-[56px] rounded-[14px] sm:h-[50px] sm:w-[71px]',
+          'absolute top-[10%] left-[8%] h-full w-[82%] rounded-[2.3cqw]',
           tone === 'open' && 'bg-border',
           tone !== 'open' && 'bg-[color-mix(in_srgb,var(--accent)_38%,var(--bg))]',
         )}
       />
       <span
         className={cn(
-          'relative grid h-full w-full place-items-center rounded-[14px] ring-1 transition-[filter,transform]',
+          'relative grid h-full w-full place-items-center rounded-[2.3cqw] ring-1 transition-[filter,transform]',
           'hover:brightness-110 active:translate-y-[2px]',
           
           
@@ -102,7 +102,7 @@ function PlanPathNode({ node, started }: { node: PlanPathPositionedNode; started
 
   return (
     <li
-      className="absolute"
+      className="absolute w-[14.2cqw]"
       style={{ left: `${node.x}%`, top: node.y, transform: 'translate(-50%, -50%)' }}
     >
       <Link
@@ -111,18 +111,18 @@ function PlanPathNode({ node, started }: { node: PlanPathPositionedNode; started
         aria-label={label}
         aria-current={node.current ? 'step' : undefined}
         title={label}
-        className="block rounded-[14px] focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
+        className="block rounded-[2.3cqw] focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
       >
         {node.current ? (
           <PlanPawnArt
             data-plan-pawn
-            className="pointer-events-none absolute bottom-[26px] left-1/2 z-10 h-[50px] w-[27px] -translate-x-1/2 sm:h-[57px] sm:w-[30px]"
+            className="pointer-events-none absolute bottom-[6.6cqw] left-1/2 z-10 h-[9.4cqw] w-[5cqw] -translate-x-1/2"
           />
         ) : null}
         {node.current ? (
           <span
             data-plan-start-label
-            className="absolute bottom-[84px] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-accent px-3 py-[5px] text-[15px] leading-4 font-semibold whitespace-nowrap text-accent-ink shadow-[var(--shadow-1)]"
+            className="absolute bottom-[14cqw] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-accent px-[1.6cqw] py-[0.8cqw] text-[clamp(11px,2.5cqw,15px)] leading-4 font-semibold whitespace-nowrap text-accent-ink shadow-[var(--shadow-1)]"
           >
             {currentStatus}
             <span
@@ -132,7 +132,7 @@ function PlanPathNode({ node, started }: { node: PlanPathPositionedNode; started
           </span>
         ) : null}
         <TileFace tone={tone}>
-          <span className="figure text-lg leading-none font-semibold sm:text-[24px]">
+          <span className="figure text-[clamp(16px,4cqw,24px)] leading-none font-semibold">
             {node.number}
           </span>
         </TileFace>
@@ -147,11 +147,11 @@ function PlanPathFlag({ point }: { point: { x: number; y: number } }) {
     <div
       aria-hidden="true"
       data-plan-flag
-      className="absolute -translate-x-1/2 -translate-y-1/2"
+      className="absolute w-[14.2cqw] -translate-x-1/2 -translate-y-1/2"
       style={{ left: `${point.x}%`, top: point.y }}
     >
       <TileFace tone="open">
-        <PlanFlagArt className="absolute -top-[26px] left-1/2 h-[50px] w-[28px] -translate-x-1/2 sm:-top-[30px] sm:h-[57px] sm:w-[32px]" />
+        <PlanFlagArt className="absolute -top-[5.3cqw] left-1/2 h-[9.4cqw] w-[5.3cqw] -translate-x-1/2" />
       </TileFace>
     </div>
   );
@@ -213,7 +213,7 @@ export function DailyPlanPath({
       role="group"
       aria-label={STR.home.planPathAria}
       data-plan-map
-      className="relative"
+      className="@container relative"
       style={{ height: layout.height }}
     >
       {layout.sections.map((section, index) =>
