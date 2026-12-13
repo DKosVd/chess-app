@@ -1,6 +1,4 @@
 import {
-  CaretRight,
-  CheckCircle,
   Lightbulb,
   PuzzlePiece,
   Sword,
@@ -9,19 +7,20 @@ import {
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react';
 import { Link } from 'wouter';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LoadingArea } from '@/components/ui/loader';
 import { buttonVariants } from '@/components/ui/button';
+import { LoadingArea } from '@/components/ui/loader';
 import type { GamificationDay, QuestCode } from '@/api/gamification';
 import { QUEST_KEY } from '@/features/gamification/constants';
+import { QuestChestIcon } from '@/features/gamification/components/quest-icons';
 import { useGamification } from '@/features/gamification/hooks/use-gamification';
-import { ThresholdBar } from '@/features/gamification/components/threshold-bar';
+import { useQuestTimeLabel } from '@/features/gamification/hooks/use-quest-time-label';
 import { fill } from '@/features/gamification/utils/format';
 import { humanizeKey } from '@/features/gamification/utils/labels';
 import { questHref } from '@/features/gamification/utils/safe-href';
 import { cn } from '@/lib/cn';
-import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
+
+type QuestItem = GamificationDay['items'][number];
 
 const QUEST_ICON: Record<QuestCode, PhosphorIcon> = {
   PLAN: Target,
@@ -35,6 +34,9 @@ const QUEST_ICON: Record<QuestCode, PhosphorIcon> = {
   ROTATION: Target,
 };
 
+
+const SEGMENTS = 5;
+
 function questTitle(code: QuestCode): string {
   const key = QUEST_KEY[code];
   const label = key
@@ -44,179 +46,185 @@ function questTitle(code: QuestCode): string {
   return label ?? humanizeKey(code);
 }
 
-function QuestRow({ item }: { item: GamificationDay['items'][number] }) {
+
+function QuestSegments({ done, target }: { done: number; target: number }) {
+  const filled =
+    target > 0 && done > 0
+      ? Math.min(SEGMENTS, Math.max(1, Math.round((done / target) * SEGMENTS)))
+      : 0;
+
+  return (
+    <span aria-hidden="true" className="grid min-w-0 flex-1 grid-cols-5 gap-0.5">
+      {Array.from({ length: SEGMENTS }, (_, index) => (
+        <span
+          key={index}
+          className={cn('h-2 rounded-full', index < filled ? 'bg-accent' : 'bg-surface-3')}
+        />
+      ))}
+    </span>
+  );
+}
+
+
+function QuestRewardTile({ item }: { item: QuestItem }) {
+  const challenge = item.code === 'CHALLENGE';
+  const Icon = QUEST_ICON[item.code] ?? Target;
+
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex size-[60px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg',
+        challenge ? 'bg-accent-soft' : 'bg-good-soft',
+      )}
+    >
+      {challenge ? (
+        <QuestChestIcon className="h-6 w-8" />
+      ) : (
+        <Icon weight="fill" className="size-6 text-good-text" />
+      )}
+      <span
+        className={cn(
+          'figure text-[15px] leading-none font-semibold',
+          challenge ? 'text-accent-text' : 'text-good-text',
+        )}
+      >
+        {fill(STR.gamification.day.weight, { weight: item.weight })}
+      </span>
+    </span>
+  );
+}
+
+
+function QuestRow({ item, dayDate }: { item: QuestItem; dayDate: string }) {
   const title = questTitle(item.code);
+  const time = useQuestTimeLabel(dayDate);
   const done = item.done >= item.target;
-  const Icon = done ? CheckCircle : (QUEST_ICON[item.code] ?? Target);
-  const aria = `${title}, ${item.done} ${STR.home.labels.of} ${item.target}, ${fill(
-    STR.gamification.day.weight,
-    { weight: item.weight },
-  )}${done ? `, ${STR.gamification.day.done}` : ''}`;
+  const aria = [
+    title,
+    `${item.done} ${STR.home.labels.of} ${item.target}`,
+    fill(STR.gamification.day.weightAria, { weight: item.weight }),
+    time,
+    done ? STR.gamification.day.done : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <li>
       <Link
         href={questHref(item)}
         aria-label={aria}
-        className={cn(
-          'group flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
-          done && 'text-ink-2',
-        )}
+        className="group flex items-center gap-[15px] rounded-xl bg-surface-2 px-[15px] py-[10px] transition-colors hover:bg-surface-3 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
       >
-        <Icon
-          aria-hidden="true"
-          weight={done ? 'fill' : 'regular'}
-          className={cn('size-5 shrink-0', done ? 'text-good-text' : 'text-accent-text')}
-        />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-ink">{title}</span>
-          <span className="block text-[14px] text-ink-3">
-            {`${item.done} / ${item.target}`}
-            {done ? ` · ${STR.gamification.day.done}` : ''}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[15px] leading-4 font-semibold text-ink-2">
+            {item.code === 'CHALLENGE' ? STR.gamification.day.challengeLabel : time}
+          </span>
+          <span className="mt-[3px] block truncate text-[18px] leading-[1.2] font-semibold text-ink">
+            {title}
+          </span>
+          <span className="mt-2 flex items-center gap-2">
+            <QuestSegments done={item.done} target={item.target} />
+            <span className="figure shrink-0 text-[15px] leading-4 font-semibold text-ink-2">
+              {`${item.done}/${item.target}`}
+            </span>
           </span>
         </span>
-        <span className="figure shrink-0 text-[14px] text-ink-2">
-          {fill(STR.gamification.day.weight, { weight: item.weight })}
-        </span>
-        <CaretRight
-          aria-hidden="true"
-          className="size-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5"
-        />
+        <QuestRewardTile item={item} />
       </Link>
     </li>
   );
 }
 
 
-function DayQuestsLoading({ primary }: { primary: boolean }) {
+function DayQuestsLoading() {
   return (
-    <Card aria-busy="true" className={primary ? 'border-2 border-accent-edge' : undefined}>
-      <CardContent className="min-h-44 p-4">
-        <LoadingArea />
-      </CardContent>
-    </Card>
+    <section
+      aria-busy="true"
+      className="flex min-h-44 items-center justify-center rounded-card bg-surface p-[30px]"
+    >
+      <LoadingArea />
+    </section>
   );
 }
 
 
-export function DayQuestsCard({
-  variant = 'secondary',
-  showAll = false,
-}: {
-  variant?: 'primary' | 'secondary';
-  
-  showAll?: boolean;
-}) {
+export function DayQuestsCard({ variant = 'secondary' }: { variant?: 'primary' | 'secondary' }) {
   const query = useGamification();
-  const primary = variant === 'primary';
 
-  if (query.isLoading) return <DayQuestsLoading primary={primary} />;
+  if (query.isLoading) return <DayQuestsLoading />;
 
   if (query.isError || !query.data) {
     return (
-      <Card id="day-quests" className={primary ? 'border-2 border-accent-edge' : undefined}>
-        <CardContent className="flex min-h-44 flex-col items-start justify-center gap-3 p-4">
-          <p role="alert" className="text-sm text-miss-text">
-            {STR.gamification.day.error}
-          </p>
-          <button
-            type="button"
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            onClick={() => void query.refetch()}
-          >
-            {STR.gamification.day.retry}
-          </button>
-        </CardContent>
-      </Card>
+      <section
+        id="day-quests"
+        className="flex min-h-44 flex-col items-start justify-center gap-3 rounded-card bg-surface p-[30px]"
+      >
+        <p role="alert" className="text-[15px] text-miss-text">
+          {STR.gamification.day.error}
+        </p>
+        <button
+          type="button"
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          onClick={() => void query.refetch()}
+        >
+          {STR.gamification.day.retry}
+        </button>
+      </section>
     );
   }
 
   const day = query.data.day;
-  const next = day.items.find((item) => item.done < item.target);
-  const left = Math.max(0, day.threshold - day.weightDone);
-
-  if (day.items.length === 0) {
-    return (
-      <Card id="day-quests" className={primary ? 'border-2 border-accent-edge' : undefined}>
-        <CardContent className="flex min-h-44 items-center p-4">
-          <p className="text-sm text-ink-2">{STR.gamification.day.empty}</p>
-        </CardContent>
-      </Card>
-    );
-  }
+  const main = day.items.filter((item) => item.code !== 'CHALLENGE');
+  const other = day.items.filter((item) => item.code === 'CHALLENGE');
 
   return (
-    <Card
+    <section
       id="day-quests"
       data-day-quests
       data-variant={variant}
-      className={cn('flex flex-col', primary && 'border-2 border-accent-edge')}
+      data-state={day.state}
+      className="flex flex-col rounded-card bg-surface p-[30px]"
     >
-      <CardHeader className="gap-2 px-4 pt-4 pb-2">
-        <div className="flex items-start justify-between gap-3">
-          <CardTitle as="h2">{STR.gamification.day.title}</CardTitle>
-          <span className="shrink-0 text-right text-[15px] font-semibold text-ink-2">
-            {day.state === 'full'
-              ? STR.gamification.day.full
-              : day.state === 'closed'
-                ? STR.gamification.day.closed
-                : day.state === 'none'
-                  ? STR.gamification.day.noProgress
-                  : fill(STR.gamification.day.progress, {
-                      done: Math.round(day.weightDone),
-                      left,
-                    })}
-          </span>
-        </div>
-        <ThresholdBar weightDone={day.weightDone} threshold={day.threshold} />
-      </CardHeader>
+      <header>
+        <h2 className="text-[24px] leading-none font-bold text-ink">
+          {STR.gamification.day.title}
+        </h2>
+        <p className="mt-2 text-[18px] leading-[1.3] font-medium text-ink-2">
+          {STR.gamification.day.subtitle}
+        </p>
+      </header>
 
-      <CardContent className="flex flex-col gap-2 px-2 pb-4">
-        <ul className="flex flex-col" aria-label={STR.gamification.day.pointsAria}>
-          {day.items.map((item) => (
-            <QuestRow key={item.code} item={item} />
-          ))}
-        </ul>
+      {main.length + other.length === 0 ? (
+        <p className="mt-4 text-[15px] text-ink-2">{STR.gamification.day.empty}</p>
+      ) : (
+        <>
+          {main.length > 0 ? (
+            <ul
+              aria-label={STR.gamification.day.pointsAria}
+              className="mt-[15px] flex flex-col gap-[10px]"
+            >
+              {main.map((item) => (
+                <QuestRow key={item.id ?? item.code} item={item} dayDate={day.date} />
+              ))}
+            </ul>
+          ) : null}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-2">
-          <div className="min-w-0">
-            {day.state === 'full' ? (
-              day.result ? (
-                <p className="text-[15px] font-semibold text-good-text">
-                  {fill(STR.gamification.result.pebbles, { amount: day.result.pebbles })}
-                </p>
-              ) : null
-            ) : day.state === 'closed' ? (
-              <p className="text-[15px] font-semibold text-ink">
-                {STR.gamification.day.closed}
-                <span className="ml-1 font-normal text-ink-2">
-                  {fill(STR.gamification.day.closedHint, {
-                    left: 100 - Math.round(day.weightDone),
-                  })}
-                </span>
-              </p>
-            ) : null}
-          </div>
-          {primary && next ? (
-            <Link
-              href={questHref(next)}
-              className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-1.5')}
-            >
-              {STR.gamification.day.continue}
-              <CaretRight aria-hidden="true" className="size-4" />
-            </Link>
+          {other.length > 0 ? (
+            <>
+              <h3 className="mt-[25px] text-[24px] leading-none font-bold text-ink">
+                {STR.gamification.day.otherTitle}
+              </h3>
+              <ul className="mt-[15px] flex flex-col gap-[10px]">
+                {other.map((item) => (
+                  <QuestRow key={item.id ?? item.code} item={item} dayDate={day.date} />
+                ))}
+              </ul>
+            </>
           ) : null}
-          {showAll ? (
-            <Link
-              href={ROUTES.tasks}
-              className="ml-auto inline-flex shrink-0 items-center gap-1 text-[15px] text-accent-text underline-offset-4 hover:underline"
-            >
-              {STR.gamification.day.all}
-              <CaretRight aria-hidden="true" className="size-4" />
-            </Link>
-          ) : null}
-        </div>
-      </CardContent>
-    </Card>
+        </>
+      )}
+    </section>
   );
 }

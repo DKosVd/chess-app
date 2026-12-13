@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { LoadingArea } from '@/components/ui/loader';
 import { CatalogLinksCard } from '@/features/catalog/components/catalog-links-card';
 import { DayQuestsCard } from '@/features/gamification/components/day-quests-card';
-import { LevelHexCard } from '@/features/stats/components/level-hex-card';
+import { LevelPentagonCard } from '@/features/stats/components/level-pentagon-card';
 import { StreakHero } from '@/features/stats/components/streak-hero';
 import { ProBanner } from '@/features/shell/components/pro-banner';
 import { TrainingLinksCard } from '@/features/shell/components/training-links-card';
@@ -155,7 +155,7 @@ export function HomePage() {
       
       {showOnboardingPin ? <OnboardingPin /> : null}
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_450px] xl:grid-cols-[minmax(0,1fr)_450px_450px]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_450px] min-[1700px]:grid-cols-[minmax(0,1fr)_450px_450px]">
         
         <div data-home-day className="flex min-w-0 flex-col">
           
@@ -176,7 +176,7 @@ export function HomePage() {
             withArt
           />
           {gamification.data ? (
-            <LevelHexCard
+            <LevelPentagonCard
               level={gamification.data.profile.level}
               levelXp={gamification.data.profile.levelXp}
               levelXpToNext={gamification.data.profile.levelXpToNext}
@@ -185,7 +185,10 @@ export function HomePage() {
           <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
         </div>
         
-        <div data-home-aside className="flex min-w-0 flex-col gap-5 lg:col-start-3 lg:row-start-1">
+        <div
+          data-home-aside
+          className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2 min-[1700px]:col-start-3 min-[1700px]:row-start-1"
+        >
           <TrainingLinksCard />
           <ProBanner />
           <CatalogLinksCard />

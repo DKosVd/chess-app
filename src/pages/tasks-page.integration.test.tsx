@@ -29,7 +29,9 @@ describe('Задания дня', () => {
     ).toBeInTheDocument();
     const task = await screen.findByRole('link', { name: taskName });
     expect(task).toHaveAttribute('href', `/training-room/task/${first.id}`);
-    expect(screen.getByRole('heading', { name: STR.gamification.day.title })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: STR.gamification.day.title }),
+    ).toBeInTheDocument();
   });
 
   it('FREE после триала видит мягкую плашку и не запрашивает план', async () => {

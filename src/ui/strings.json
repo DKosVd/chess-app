@@ -156,11 +156,9 @@
   },
   "gamification": {
     "day": {
-      "title": "Задачи дня",
-      "progress": "{done}% · до зачёта {left}%",
-      "noProgress": "Начни с любого пункта",
+      "title": "Задания дня",
+      "subtitle": "Выполняй задания и получай награды",
       "closed": "День зачтён",
-      "closedHint": "До полного дня — {left}%",
       "full": "Все задачи дня закрыты",
       "empty": "Задачи дня появятся, когда сервер выдаст набор",
       "error": "Не удалось загрузить задачи дня",
@@ -171,7 +169,14 @@
       "thresholdRewardAria": "Награда за 100%",
       "done": "зачтено",
       "weight": "{weight}%",
-      "pointsAria": "Задачи дня"
+      "pointsAria": "Задачи дня",
+      "otherTitle": "Другие задания",
+      "challengeLabel": "челлендж дня:",
+      "timeLeftMinutes": "{minutes} мин",
+      "timeLeftHours": "{hours} ч",
+      "timeLeftDays": "{days} д",
+      "weightAria": "Вес задания {weight}%",
+      "needAria": "Нужно {target}"
     },
     "quest": {
       "plan": "План дня",

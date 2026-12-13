@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { DailyPlanBlock } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 import {
-  PLAN_PATH_CATEGORY_GAP,
-  PLAN_PATH_FINISH_GAP,
-  PLAN_PATH_OFFSET,
+  PLAN_PATH_NODE_HALF,
   PLAN_PATH_SECTION_GAP,
-  PLAN_PATH_STEP,
+  PLAN_PATH_SIGN_GAP,
+  PLAN_PATH_SLOT_X,
+  PLAN_PATH_SLOPE,
   PLAN_PATH_TOP,
-  planCategoryOffset,
   planPathLayout,
   planPathNodes,
+  planPathSlot,
   planProgressSegments,
 } from '@/features/plan/utils/plan-path';
 
@@ -31,6 +31,14 @@ function block(over: Partial<DailyPlanBlock> = {}): DailyPlanBlock {
   };
 }
 
+
+const ten = (themeId = 't1', topic = 'Тактика'): DailyPlanBlock =>
+  block({
+    themeId,
+    topic,
+    positions: Array.from({ length: 10 }, (_, index) => card(`${themeId}-${index}`)),
+  });
+
 describe('Задачи на маршруте дня', () => {
   it('идут по темам, внутри темы — в порядке сервера, с общим номером', () => {
     const nodes = planPathNodes([
@@ -44,7 +52,7 @@ describe('Задачи на маршруте дня', () => {
     expect(nodes.map((node) => node.localIndex)).toEqual([0, 1, 0]);
   });
 
-  it('текущая — первая незакрытая, закрытые остаются галочками', () => {
+  it('текущая — первая незакрытая, закрытые остаются пройденными', () => {
     const nodes = planPathNodes([
       block({ positions: [card('a'), card('b'), card('c')], completedPositionIds: ['a'] }),
     ]);
@@ -69,8 +77,32 @@ describe('Задачи на маршруте дня', () => {
   });
 });
 
+describe('Сетка маршрута', () => {
+  it('четыре плитки в ряд, каждой следующей — ниже на шаг наклона', () => {
+    expect(planPathSlot(0)).toEqual({ x: PLAN_PATH_SLOT_X[0], y: 0 });
+    expect(planPathSlot(3)).toEqual({ x: PLAN_PATH_SLOT_X[3], y: 3 * PLAN_PATH_SLOPE });
+  });
+
+  it('новый ряд начинается снова слева и ниже предыдущего', () => {
+    const fourth = planPathSlot(3);
+    const fifth = planPathSlot(4);
+
+    expect(fifth.x).toBe(PLAN_PATH_SLOT_X[0]);
+    expect(fifth.y).toBeGreaterThan(fourth.y);
+  });
+
+  it('плитки не наезжают друг на друга между рядами', () => {
+    const lastOfRow = planPathSlot(3);
+    const firstOfNext = planPathSlot(4);
+
+    
+    
+    expect(firstOfNext.y - lastOfRow.y).toBeGreaterThanOrEqual(PLAN_PATH_SLOPE * 2);
+  });
+});
+
 describe('Категории на карте', () => {
-  it('каждая категория — вывеска и свои задачи под ней', () => {
+  it('каждая категория — вывеска, свои задачи и флажок в конце участка', () => {
     const layout = planPathLayout([
       block({ themeId: 't1', topic: 'Тактика', positions: [card('a'), card('b')] }),
       block({ themeId: 't2', topic: 'Эндшпиль', positions: [card('c')] }),
@@ -79,45 +111,61 @@ describe('Категории на карте', () => {
     expect(layout.sections.map((section) => section.block.topic)).toEqual(['Тактика', 'Эндшпиль']);
     expect(layout.sections[0]?.signY).toBe(PLAN_PATH_TOP);
     expect(layout.sections[0]?.nodes.map((node) => node.position.id)).toEqual(['a', 'b']);
-    expect(layout.sections[0]?.nodes[0]?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP);
-    expect(layout.sections[1]?.signY).toBe(
-      PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP + PLAN_PATH_STEP + PLAN_PATH_SECTION_GAP,
-    );
-    expect(layout.sections[1]?.nodes[0]?.themeIndex).toBe(1);
+    expect(layout.sections[0]?.nodes[0]?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_SIGN_GAP);
+    expect(layout.sections[0]?.flag).not.toBeNull();
+    expect(layout.sections[1]?.flag).not.toBeNull();
   });
 
-  it('следующая категория не наезжает на последнюю задачу предыдущей', () => {
-    const layout = planPathLayout([
-      block({ themeId: 't1', positions: [card('a'), card('b')] }),
-      block({ themeId: 't2', positions: [card('c')] }),
-    ]);
+  it('флажок стоит в следующей свободной ячейке ряда', () => {
+    const layout = planPathLayout([block({ positions: [card('a'), card('b')] })]);
+    const flag = layout.sections[0]?.flag;
+    const third = planPathSlot(2);
+
+    expect(flag?.x).toBe(third.x);
+    expect(flag?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_SIGN_GAP + third.y);
+  });
+
+  it('следующая категория не наезжает на последнюю плитку предыдущей', () => {
+    const layout = planPathLayout([ten(), ten('t2', 'Эндшпиль')]);
     const lastNode = layout.sections[0]?.nodes.at(-1);
+    const flag = layout.sections[0]?.flag;
     const nextSign = layout.sections[1]?.signY ?? 0;
-    const gap = Math.abs((lastNode?.y ?? 0) - nextSign);
 
-    expect(gap).toBe(PLAN_PATH_SECTION_GAP);
     
-    expect(gap).toBeGreaterThan(50);
+    
+    expect(nextSign - (flag?.y ?? 0)).toBeGreaterThanOrEqual(
+      PLAN_PATH_NODE_HALF + PLAN_PATH_SECTION_GAP,
+    );
+    expect(nextSign - (lastNode?.y ?? 0)).toBeGreaterThan(50);
   });
 
-  it('пустая категория остаётся вывеской без узлов', () => {
+  it('пустая категория остаётся вывеской без узлов и без флажка', () => {
     const layout = planPathLayout([
       block({ themeId: 'empty', topic: 'Без задач', positions: [] }),
       block({ themeId: 't2', topic: 'Тактика', positions: [card('a')] }),
     ]);
 
     expect(layout.sections[0]?.nodes).toEqual([]);
+    expect(layout.sections[0]?.flag).toBeNull();
     expect(layout.sections[1]?.nodes).toHaveLength(1);
     expect(layout.sections[1]?.signY).toBeGreaterThan(layout.sections[0]?.signY ?? 0);
   });
 
-  it('финиш стоит рядом с последней задачей, а не за отступом секции', () => {
+  it('финиш — последний флажок дня, карта выше него', () => {
     const layout = planPathLayout([block({ themeId: 't1', positions: [card('a')] })]);
-    const lastNodeY = layout.sections[0]?.nodes[0]?.y ?? 0;
 
-    expect(layout.finish.y - lastNodeY).toBe(PLAN_PATH_FINISH_GAP);
-    expect(layout.finish.y).toBeGreaterThan(0);
+    expect(layout.finish).toEqual(layout.sections[0]?.flag);
     expect(layout.height).toBeGreaterThan(layout.finish.y);
+  });
+
+  it('точки идут сверху вниз: вывеска, задачи, следующая вывеска', () => {
+    const layout = planPathLayout([ten(), ten('t2', 'Эндшпиль')]);
+    const [firstSign, firstTask, secondTask] = layout.points;
+
+    expect(firstSign).toEqual({ x: 50, y: PLAN_PATH_TOP });
+    expect(firstTask?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_SIGN_GAP);
+    expect(secondTask?.y).toBeGreaterThan(firstTask?.y ?? 0);
+    expect(layout.nodePointIndices).toHaveLength(20);
   });
 });
 
@@ -145,7 +193,7 @@ describe('Линия прогресса', () => {
     expect(segments[0]?.to.y).toBe(halfDone.sections[0]?.nodes[1]?.y);
   });
 
-  it('в закрытом дне ведёт линию до финиша', () => {
+  it('в закрытом дне ведёт линию до флажка', () => {
     const closed = planPathLayout([
       block({
         themeId: 't1',
@@ -157,71 +205,5 @@ describe('Линия прогресса', () => {
 
     expect(segments).toHaveLength(3);
     expect(segments.at(-1)?.to).toEqual(closed.finish);
-  });
-});
-
-describe('Геометрия маршрута', () => {
-  it('на десяти точках — два широких изгиба, как в референсе', () => {
-    const xs = Array.from({ length: 10 }, (_, index) => planCategoryOffset(index, 10, 1));
-
-    
-    expect(xs.slice(0, 5).every((x) => x > 0)).toBe(true);
-    expect(xs.slice(5).every((x) => x < 0)).toBe(true);
-    expect(xs[2]).toBeCloseTo(PLAN_PATH_OFFSET, 5);
-    expect(xs[7]).toBeCloseTo(-PLAN_PATH_OFFSET, 5);
-    
-    for (let index = 0; index < xs.length; index += 1) {
-      expect(planCategoryOffset(index, 10, -1)).toBe(-xs[index]);
-    }
-    
-    for (let index = 0; index <= 24; index += 1) {
-      const count = index + 1;
-      for (let local = 0; local < count; local += 1) {
-        expect(Math.abs(planCategoryOffset(local, count, 1))).toBeLessThanOrEqual(PLAN_PATH_OFFSET);
-      }
-    }
-  });
-
-  it('соседние категории смотрят в разные стороны', () => {
-    const layout = planPathLayout([
-      block({ themeId: 't1', positions: [card('a'), card('b')] }),
-      block({ themeId: 't2', positions: [card('c'), card('d')] }),
-    ]);
-
-    expect(layout.sections[0]?.nodes.every((node) => node.x > 50)).toBe(true);
-    expect(layout.sections[1]?.nodes.every((node) => node.x < 50)).toBe(true);
-  });
-
-  it('точки идут сверху вниз: вывеска, задачи, следующая вывеска', () => {
-    const layout = planPathLayout([
-      block({ themeId: 't1', positions: [card('a'), card('b')] }),
-      block({ themeId: 't2', positions: [card('c')] }),
-    ]);
-    const firstSign = layout.points[0];
-    const firstTask = layout.points[1];
-    const secondTask = layout.points[2];
-
-    expect(firstSign).toEqual({ x: 50, y: PLAN_PATH_TOP });
-    expect(firstTask?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_CATEGORY_GAP);
-    expect(secondTask?.y).toBe((firstTask?.y ?? 0) + PLAN_PATH_STEP);
-    expect(layout.nodePointIndices).toHaveLength(3);
-  });
-
-  it('точки бугра идут плавно, без прыжков через всю карту', () => {
-    const hump = planPathLayout([
-      block({ themeId: 'hump', positions: [card('a'), card('b'), card('c'), card('d')] }),
-    ]);
-    const xs = hump.sections[0]?.nodes.map((node) => node.x) ?? [];
-
-    expect(xs[0]).toBeGreaterThan(50);
-    expect(xs[1]).toBeGreaterThan(xs[0] ?? 0);
-    expect(xs[2]).toBeGreaterThan(xs[1] ?? 0);
-    expect(xs[3]).toBeLessThan(xs[2] ?? 0);
-    for (let index = 1; index < xs.length; index += 1) {
-      expect(Math.abs((xs[index] ?? 0) - (xs[index - 1] ?? 0))).toBeLessThanOrEqual(
-        PLAN_PATH_OFFSET * 0.8,
-      );
-    }
-    expect(hump.finish.x).toBe(50);
   });
 });

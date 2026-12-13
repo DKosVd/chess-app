@@ -2,23 +2,23 @@ import type { DailyPlanBlock } from '@/api/daily-plan';
 import type { Position } from '@/api/session';
 
 
-export const PLAN_PATH_STEP = 96;
+export const PLAN_PATH_SLOT_X = [11, 37, 63, 89] as const;
 
-export const PLAN_PATH_TOP = 20;
+export const PLAN_PATH_SLOPE = 10;
 
-export const PLAN_PATH_CATEGORY_GAP = 80;
+export const PLAN_PATH_ROW_STEP = 90;
 
-export const PLAN_PATH_SECTION_GAP = 56;
+export const PLAN_PATH_TOP = 16;
 
-export const PLAN_PATH_BOTTOM_PADDING = 48;
+export const PLAN_PATH_SIGN_GAP = 46;
 
-export const PLAN_PATH_FINISH_GAP = 72;
+export const PLAN_PATH_SECTION_GAP = 26;
 
-export const PLAN_PATH_FINISH_TOP_PADDING = 16;
+export const PLAN_PATH_KNIGHT_HALF = 110;
 
-export const PLAN_PATH_OFFSET = 22;
+export const PLAN_PATH_BOTTOM_PADDING = 24;
 
-export const PLAN_PATH_WAVE = 5;
+export const PLAN_PATH_NODE_HALF = 28;
 
 export interface PlanPathNode {
   block: DailyPlanBlock;
@@ -45,6 +45,10 @@ export interface PlanPathSection {
   
   signY: number;
   nodes: PlanPathPositionedNode[];
+  
+  flag: PlanPathPoint | null;
+  
+  knight: PlanPathPoint | null;
 }
 
 export interface PlanPathLayout {
@@ -53,6 +57,7 @@ export interface PlanPathLayout {
   points: PlanPathPoint[];
   
   nodePointIndices: number[];
+  
   finish: PlanPathPoint;
   height: number;
 }
@@ -93,10 +98,13 @@ export function planPathNodes(
 }
 
 
-export function planCategoryOffset(index: number, count: number, direction: 1 | -1): number {
-  if (count <= 0) return 0;
-  const phase = (Math.PI * (index + 0.5)) / PLAN_PATH_WAVE;
-  return direction * PLAN_PATH_OFFSET * Math.sin(phase);
+export function planPathSlot(index: number): PlanPathPoint {
+  const row = Math.floor(index / PLAN_PATH_SLOT_X.length);
+  const column = index % PLAN_PATH_SLOT_X.length;
+  return {
+    x: PLAN_PATH_SLOT_X[column]!,
+    y: row * PLAN_PATH_ROW_STEP + column * PLAN_PATH_SLOPE,
+  };
 }
 
 
@@ -107,42 +115,56 @@ export function planPathLayout(
   const sections: PlanPathSection[] = [];
   const points: PlanPathPoint[] = [];
   const nodePointIndices: number[] = [];
-  let y = PLAN_PATH_TOP;
+  let cursor = PLAN_PATH_TOP;
+  let finish: PlanPathPoint = { x: 50, y: PLAN_PATH_TOP };
 
   for (const [themeIndex, block] of (blocks ?? []).entries()) {
     const sectionNodes = nodes.filter((node) => node.themeIndex === themeIndex);
-    const signY = y;
+    const signY = cursor;
     points.push({ x: 50, y: signY });
-    y += PLAN_PATH_CATEGORY_GAP;
+    const firstRowY = signY + PLAN_PATH_SIGN_GAP;
 
-    const direction = themeIndex % 2 === 0 ? 1 : -1;
-    const positioned = sectionNodes.map((node, localIndex) => {
-      const point = {
-        x: 50 + planCategoryOffset(localIndex, sectionNodes.length, direction),
-        y: y + localIndex * PLAN_PATH_STEP,
-      };
+    const positioned = sectionNodes.map((node, index) => {
+      const slot = planPathSlot(index);
+      const point = { x: slot.x, y: firstRowY + slot.y };
       points.push(point);
       nodePointIndices.push(points.length - 1);
       return { ...node, ...point };
     });
 
-    if (sectionNodes.length > 0) {
-      y += (sectionNodes.length - 1) * PLAN_PATH_STEP;
+    
+    
+    const flag = positioned.length > 0 ? planPathSlot(positioned.length) : null;
+    const flagPoint = flag ? { x: flag.x, y: firstRowY + flag.y } : null;
+    if (flagPoint) {
+      points.push(flagPoint);
+      finish = flagPoint;
     }
-    y += PLAN_PATH_SECTION_GAP;
-    sections.push({ block, signY, nodes: positioned });
+
+    
+    
+    const knightPoint = flagPoint
+      ? (() => {
+          const slot = planPathSlot(positioned.length + 1);
+          return { x: slot.x, y: firstRowY + slot.y };
+        })()
+      : null;
+    const lastSlot = planPathSlot(Math.max(0, positioned.length + 1));
+    cursor =
+      firstRowY +
+      lastSlot.y +
+      Math.max(PLAN_PATH_NODE_HALF, PLAN_PATH_KNIGHT_HALF) +
+      PLAN_PATH_SECTION_GAP;
+    sections.push({ block, signY, nodes: positioned, flag: flagPoint, knight: knightPoint });
   }
 
-  const lastSection = sections.at(-1);
-  const lastLevelY = lastSection?.nodes.at(-1)?.y ?? lastSection?.signY ?? PLAN_PATH_TOP;
-  const finish = {
-    x: 50,
-    
-    y: lastLevelY + PLAN_PATH_FINISH_GAP,
-  };
-  points.push(finish);
+  
+  if (sections.every((section) => section.nodes.length === 0)) {
+    finish = { x: 50, y: PLAN_PATH_TOP };
+    cursor = PLAN_PATH_TOP;
+  }
 
-  const height = finish.y + PLAN_PATH_BOTTOM_PADDING + PLAN_PATH_FINISH_TOP_PADDING;
+  const height = cursor + PLAN_PATH_BOTTOM_PADDING;
 
   return { sections, points, nodePointIndices, finish, height };
 }

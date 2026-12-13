@@ -3,6 +3,7 @@ import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
 import { catalogHref } from '@/features/catalog/constants';
+import { fill } from '@/features/gamification/utils/format';
 import { planTaskHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
 import { getGamification } from '@/mocks/state/gamification';
@@ -69,6 +70,15 @@ describe('Главная: три части экрана', () => {
     const nodes = Array.from(map.querySelectorAll('a[data-plan-node]'));
     expect(nodes.length).toBeGreaterThan(1);
     expect(nodes.map((node) => node.getAttribute('href'))).toContain(planTaskHref(first!.id));
+
+    
+    const topics = (getDailyPlan(PERSONAS.lite.userId).blocks ?? []).filter(
+      (item) => (item.positions ?? []).length > 0,
+    );
+    expect(map.querySelectorAll('[data-plan-flag]')).toHaveLength(topics.length);
+    expect(map.querySelectorAll('[data-plan-knight]')).toHaveLength(topics.length);
+    expect(map.querySelectorAll('img[src="/otter.png"]')).toHaveLength(0);
+    expect(map.querySelectorAll('img[src^="/home/knight-"]').length).toBeGreaterThan(0);
   });
 
   it('в закрытом дне узлы помечены пройденными', async () => {
@@ -111,7 +121,31 @@ describe('Главная: три части экрана', () => {
     expect(
       within(levelCard as HTMLElement).getByRole('progressbar', { name: STR.home.levelXpAria }),
     ).toBeInTheDocument();
+    
+    expect(levelCard!.querySelectorAll('[data-level-step]')).toHaveLength(5);
+    expect(levelCard!.querySelectorAll('[data-level-current]')).toHaveLength(1);
+    expect(
+      within(levelCard as HTMLElement).getByText(
+        fill(STR.home.levelXpOf, {
+          xp: gamification.profile.levelXp,
+          next: gamification.profile.levelXpToNext ?? gamification.profile.levelXp,
+        }),
+      ),
+    ).toBeInTheDocument();
+
+    
     expect(within(today).getByText(STR.gamification.day.title)).toBeInTheDocument();
+    expect(within(today).getByText(STR.gamification.day.subtitle)).toBeInTheDocument();
+    const quests = today.querySelector<HTMLElement>('[data-day-quests]')!;
+    const rows = quests.querySelectorAll(
+      'ul[aria-label="' + STR.gamification.day.pointsAria + '"] > li',
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    const first = gamification.day.items[0]!;
+    expect(rows[0]!.textContent).toContain(
+      fill(STR.gamification.day.weight, { weight: first.weight }),
+    );
+    expect(rows[0]!.querySelectorAll('span.h-2')).toHaveLength(5);
   });
 
   it('тренировка, PRO и каталог — в правой колонке', async () => {
