@@ -94,9 +94,7 @@ describe('Авторизация: вход', () => {
     await user.click(screen.getByRole('button', { name: STR.auth.mfaSubmit }));
 
     
-    expect(
-      await screen.findByRole('heading', { name: new RegExp(STR.home.title, 'i') }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: STR.nav.home })).toBeInTheDocument();
   });
 
   it('ответ «нужен код» без challengeId — ошибка, а не пустая форма', async () => {
@@ -181,9 +179,7 @@ describe('Авторизация: вход', () => {
     await submitLogin(user, `  ${PERSONAS.lite.email}  `, PERSONAS.lite.password);
 
     
-    expect(
-      await screen.findByRole('heading', { name: new RegExp(STR.home.title, 'i') }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: STR.nav.home })).toBeInTheDocument();
     expect(sentEmail).toBe(PERSONAS.lite.email);
     expect(screen.getByRole('button', { name: STR.nav.logout })).toBeInTheDocument();
     

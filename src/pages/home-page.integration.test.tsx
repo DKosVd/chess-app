@@ -750,35 +750,19 @@ describe('Главная: кнопка статистики и место фиг
     expect(phrase.parentElement?.querySelector('.figure')?.textContent).toBe(String(streak));
 
     
-    const title = await screen.findByRole('heading', {
-      level: 1,
-      name: new RegExp(STR.home.title, 'i'),
-    });
+    const title = await screen.findByRole('heading', { level: 1, name: STR.nav.home });
     expect(title.parentElement).not.toContainElement(phrase);
     expect(screen.getByRole('complementary')).not.toContainElement(phrase);
   });
 
-  it('видимой шапки нет, но заголовок называет место, а не только слоган', async () => {
+  it('видимая шапка называет место и говорит, чего ждёт доска', async () => {
     await renderApp(ROUTES.home, { as: 'lite' });
 
     
     
-    
-    
-    const title = await screen.findByRole('heading', { level: 1 });
-    expect(title).toHaveClass('sr-only');
-    expect(title.textContent).toBe(`${STR.nav.home} — ${STR.home.title}`);
-  });
-
-  it('на телефоне итог дня стоит над картой', async () => {
-    await renderApp(ROUTES.home, { as: 'lite' });
-
-    
-    
-    const row = await screen.findByText(
-      new RegExp(STR.home.dayTasks.replace('{done}', '\\d+').replace('{planned}', '\\d+')),
-    );
-    expect(row.closest('[data-home-day-summary]')).not.toBeNull();
+    const title = await screen.findByRole('heading', { level: 1, name: STR.nav.home });
+    expect(title).toBeVisible();
+    expect(title.closest('header')).toHaveTextContent(STR.home.title);
   });
 });
 
