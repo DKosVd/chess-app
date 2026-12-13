@@ -764,6 +764,14 @@ describe('Главная: кнопка статистики и место фиг
     expect(title).toBeVisible();
     expect(title.closest('header')).toHaveTextContent(STR.home.title);
   });
+
+  it('в задачах дня есть путь к остальным заданиям', async () => {
+    await renderApp(ROUTES.home, { as: 'lite' });
+
+    
+    const all = await screen.findByRole('link', { name: STR.gamification.day.all });
+    expect(all).toHaveAttribute('href', ROUTES.tasks);
+  });
 });
 
 describe('Главная: многогранник по типам задач', () => {

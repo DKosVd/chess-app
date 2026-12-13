@@ -166,6 +166,7 @@
       "error": "Не удалось загрузить задачи дня",
       "retry": "Повторить",
       "continue": "Продолжить",
+      "all": "Другие задания",
       "thresholdStreakAria": "Порог {threshold}% сохраняет серию",
       "thresholdRewardAria": "Награда за 100%",
       "done": "зачтено",

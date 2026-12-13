@@ -20,6 +20,7 @@ import { fill } from '@/features/gamification/utils/format';
 import { humanizeKey } from '@/features/gamification/utils/labels';
 import { questHref } from '@/features/gamification/utils/safe-href';
 import { cn } from '@/lib/cn';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 const QUEST_ICON: Record<QuestCode, PhosphorIcon> = {
@@ -98,7 +99,14 @@ function DayQuestsLoading({ primary }: { primary: boolean }) {
 }
 
 
-export function DayQuestsCard({ variant = 'secondary' }: { variant?: 'primary' | 'secondary' }) {
+export function DayQuestsCard({
+  variant = 'secondary',
+  showAll = false,
+}: {
+  variant?: 'primary' | 'secondary';
+  
+  showAll?: boolean;
+}) {
   const query = useGamification();
   const primary = variant === 'primary';
 
@@ -195,6 +203,15 @@ export function DayQuestsCard({ variant = 'secondary' }: { variant?: 'primary' |
               className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 gap-1.5')}
             >
               {STR.gamification.day.continue}
+              <CaretRight aria-hidden="true" className="size-4" />
+            </Link>
+          ) : null}
+          {showAll ? (
+            <Link
+              href={ROUTES.tasks}
+              className="ml-auto inline-flex shrink-0 items-center gap-1 text-[15px] text-accent-text underline-offset-4 hover:underline"
+            >
+              {STR.gamification.day.all}
               <CaretRight aria-hidden="true" className="size-4" />
             </Link>
           ) : null}

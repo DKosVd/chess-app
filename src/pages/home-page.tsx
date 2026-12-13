@@ -314,7 +314,7 @@ export function HomePage() {
               radar={<CategoryRadarCard />}
             />
             <IdeaOfDayRow />
-            <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
+            <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} showAll />
             <TrainingRoomStrip />
           </div>
         </div>
