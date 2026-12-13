@@ -83,10 +83,11 @@ function LevelPentagon({
       className="relative w-full"
       style={{ aspectRatio: '79 / 81' }}
     >
+      {isCurrent ? <Wings /> : null}
       <svg
         aria-hidden="true"
         viewBox="0 0 79 81"
-        className={cn('absolute inset-0 size-full', palette.text)}
+        className={cn('relative block size-full', palette.text)}
         style={{ rotate: `${rotate}deg` }}
       >
         <defs>
@@ -97,12 +98,7 @@ function LevelPentagon({
         </defs>
         <path d={PENTAGON} fill={`url(#${id})`} />
       </svg>
-      {isCurrent ? (
-        <>
-          <Wings />
-          <Crown />
-        </>
-      ) : null}
+      {isCurrent ? <Crown /> : null}
       <span
         aria-hidden="true"
         className={cn(

@@ -155,7 +155,7 @@ export function HomePage() {
       
       {showOnboardingPin ? <OnboardingPin /> : null}
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_450px] min-[1420px]:grid-cols-[minmax(350px,1fr)_minmax(0,450px)_minmax(0,450px)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_450px] min-[1280px]:grid-cols-[minmax(340px,1fr)_minmax(0,450px)_minmax(0,450px)]">
         
         <div data-home-day className="flex min-w-0 flex-col">
           
@@ -187,7 +187,7 @@ export function HomePage() {
         
         <div
           data-home-aside
-          className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-2 min-[1420px]:col-start-3 min-[1420px]:row-start-1"
+          className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-2 min-[1280px]:col-start-3 min-[1280px]:row-start-1"
         >
           <TrainingLinksCard />
           <ProBanner />

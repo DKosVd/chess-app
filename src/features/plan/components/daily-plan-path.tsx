@@ -173,14 +173,18 @@ function PlanPathKnight({
     <div
       aria-hidden={current ? undefined : true}
       data-plan-knight
-      className="pointer-events-none absolute w-[120px] -translate-x-1/2 sm:w-[140px]"
+      className="pointer-events-none absolute w-[22%] max-w-[140px] -translate-x-1/2"
       style={{ left: `${point.x}%`, top: point.y + 30 }}
     >
       <img src={art} alt="" draggable={false} className="block w-full select-none" />
       {artIndex === 0 && current ? (
         <Link
           href={planTaskHref(current.position.id)}
-          className="pointer-events-auto absolute top-full left-1/2 mt-1 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-accent-soft px-4 py-2 text-[15px] leading-4 font-semibold whitespace-nowrap text-accent-text transition-[filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
+          className={cn(
+            'pointer-events-auto absolute top-full mt-1 flex items-center gap-1.5 rounded-full bg-accent-soft px-4 py-2 text-[15px] leading-4 font-semibold whitespace-nowrap text-accent-text transition-[filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
+            
+            point.x > 70 ? 'right-0' : 'left-1/2 -translate-x-1/2',
+          )}
         >
           <ChatCircleDots aria-hidden="true" className="size-5" />
           {STR.home.dayTaskCta}
