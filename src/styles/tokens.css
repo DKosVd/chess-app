@@ -25,6 +25,8 @@
   --accent-hover: #b4c861;
   --accent-ink: #142033; 
   --accent-text: #91b4f7; 
+  
+  --accent-on-text: #142033;
   --accent-soft: #293f61; 
   --accent-edge: #4a6b9b; 
 
@@ -184,6 +186,8 @@
   --accent-hover: #afc157;
   --accent-ink: #1a1a1a;
   --accent-text: #465f99;
+  
+  --accent-on-text: #ffffff;
   --accent-soft: #e1ebfe;
   --accent-edge: #7ea0e1;
 

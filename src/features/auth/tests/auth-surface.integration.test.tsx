@@ -17,6 +17,21 @@ describe('Гостевая поверхность: вход и регистра�
     ).toBeInTheDocument();
   });
 
+  it('гостевой экран стоит на фоне макета, а карточка — одна', async () => {
+    
+    await renderApp(ROUTES.login, { as: null });
+    await screen.findByRole('heading', { level: 1, name: STR.auth.loginTitle });
+
+    
+    expect(document.querySelector('[data-auth-backdrop]')).not.toBeNull();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+
+    
+    
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: /google|vk|яндекс/i })).toBeNull();
+  });
+
   it('заголовок вкладки называет страницу, а не весь продукт', async () => {
     
     await renderApp(ROUTES.register, { as: null });

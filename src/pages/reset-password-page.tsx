@@ -1,28 +1,17 @@
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuthCard } from '@/features/auth/components/auth-card';
+import { AUTH_ACTION, AUTH_QUIET_LINK } from '@/features/auth/constants';
 import { PasswordField } from '@/features/auth/components/password-field';
 import { usePasswordReveal } from '@/features/auth/hooks/use-password-reveal';
 import { useResetPasswordForm } from '@/features/auth/hooks/use-reset-password-form';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
-function ResetHeader() {
-  return (
-    <CardHeader>
-      <CardTitle as="h1">{STR.auth.resetTitle}</CardTitle>
-      <CardDescription>{STR.auth.resetHint}</CardDescription>
-    </CardHeader>
-  );
-}
-
 function ResetFooter() {
   return (
     <p className="mt-5 text-center">
-      <Link
-        href={ROUTES.login}
-        className="text-sm text-accent-text underline-offset-4 hover:underline"
-      >
+      <Link href={ROUTES.login} className={AUTH_QUIET_LINK}>
         {STR.auth.toLoginShort}
       </Link>
     </p>
@@ -39,10 +28,7 @@ function ResetPasswordBody() {
         <p role="alert" className="text-sm text-miss-text">
           {STR.auth.resetMissingToken}
         </p>
-        <Link
-          href={ROUTES.forgotPassword}
-          className="text-sm text-accent-text underline-offset-4 hover:underline"
-        >
+        <Link href={ROUTES.forgotPassword} className={AUTH_QUIET_LINK}>
           {STR.auth.forgotSubmit}
         </Link>
       </div>
@@ -61,7 +47,7 @@ function ResetPasswordBody() {
   }
 
   return (
-    <form onSubmit={form.onSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={form.onSubmit} className="flex flex-col gap-5" noValidate>
       <PasswordField
         id="reset-password"
         label={STR.auth.passwordLabel}
@@ -81,12 +67,12 @@ function ResetPasswordBody() {
       />
 
       {form.serverError ? (
-        <p role="alert" className="text-sm text-miss-text">
+        <p role="alert" className="text-[13px] text-miss-text">
           {form.serverError}
         </p>
       ) : null}
 
-      <Button type="submit" className="w-full" loading={form.isSubmitting}>
+      <Button type="submit" className={AUTH_ACTION} loading={form.isSubmitting}>
         {STR.auth.resetSubmit}
       </Button>
       <ResetFooter />
@@ -98,12 +84,9 @@ function ResetPasswordBody() {
 export function ResetPasswordPage() {
   return (
     <div className="flex w-full flex-col items-center">
-      <Card className="w-full max-w-sm">
-        <ResetHeader />
-        <CardContent>
-          <ResetPasswordBody />
-        </CardContent>
-      </Card>
+      <AuthCard title={STR.auth.resetTitle} hint={STR.auth.resetHint}>
+        <ResetPasswordBody />
+      </AuthCard>
     </div>
   );
 }

@@ -1,33 +1,21 @@
 import { Link } from 'wouter';
 import { useRegisterForm } from '@/features/auth/hooks/use-register-form';
+import { AuthCard } from '@/features/auth/components/auth-card';
 import { EmailCodeForm } from '@/features/auth/components/email-code-form';
 import { PasswordField } from '@/features/auth/components/password-field';
 import { usePasswordReveal } from '@/features/auth/hooks/use-password-reveal';
+import { AUTH_ACTION, AUTH_SWITCH_LINK } from '@/features/auth/constants';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
-function RegisterHeader() {
-  return (
-    <CardHeader>
-      <CardTitle as="h1">{STR.auth.registerTitle}</CardTitle>
-      <CardDescription>{STR.auth.registerHint}</CardDescription>
-    </CardHeader>
-  );
-}
-
-
 function RegisterFooter() {
   return (
     <p className="mt-5 text-center">
-      <Link
-        href={ROUTES.login}
-        className="text-sm text-accent-text underline-offset-4 hover:underline"
-      >
+      <Link href={ROUTES.login} className={AUTH_SWITCH_LINK}>
         {STR.auth.toLogin}
       </Link>
     </p>
@@ -41,7 +29,7 @@ function CredentialsForm({ form }: { form: RegisterState }) {
   const reveal = usePasswordReveal();
 
   return (
-    <form onSubmit={form.onSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={form.onSubmit} className="flex flex-col gap-5" noValidate>
       
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="register-name">{STR.auth.displayNameLabel}</Label>
@@ -70,7 +58,7 @@ function CredentialsForm({ form }: { form: RegisterState }) {
           {...form.register('email', form.emailRules)}
         />
         {form.errors.email?.message && (
-          <p id="register-email-error" role="alert" className="text-sm text-miss-text">
+          <p id="register-email-error" role="alert" className="text-[13px] text-miss-text">
             {form.errors.email.message}
           </p>
         )}
@@ -100,7 +88,7 @@ function CredentialsForm({ form }: { form: RegisterState }) {
           <span>{STR.auth.personalDataConsentLabel}</span>
         </label>
         {form.errors.personalDataConsent?.message && (
-          <p id="register-consent-error" role="alert" className="text-sm text-miss-text">
+          <p id="register-consent-error" role="alert" className="text-[13px] text-miss-text">
             {form.errors.personalDataConsent.message}
           </p>
         )}
@@ -115,12 +103,12 @@ function CredentialsForm({ form }: { form: RegisterState }) {
       </div>
 
       {form.serverError && (
-        <p role="alert" className="text-sm text-miss-text">
+        <p role="alert" className="text-[13px] text-miss-text">
           {form.serverError}
         </p>
       )}
 
-      <Button type="submit" className="w-full" loading={form.isSubmitting}>
+      <Button type="submit" className={AUTH_ACTION} loading={form.isSubmitting}>
         {STR.auth.registerSubmit}
       </Button>
     </form>
@@ -157,13 +145,10 @@ function RegisterBody() {
 export function RegisterPage() {
   return (
     <div className="flex w-full flex-col items-center">
-      <Card className="w-full max-w-sm">
-        <RegisterHeader />
-        <CardContent>
-          <RegisterBody />
-          <RegisterFooter />
-        </CardContent>
-      </Card>
+      <AuthCard title={STR.auth.registerTitle} hint={STR.auth.registerHint}>
+        <RegisterBody />
+        <RegisterFooter />
+      </AuthCard>
     </div>
   );
 }

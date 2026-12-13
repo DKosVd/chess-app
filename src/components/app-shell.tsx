@@ -1,5 +1,4 @@
 import { useMemo, type ReactNode } from 'react';
-import { Link } from 'wouter';
 import { APP_ROUTES } from '@/app-routes';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { GamificationToaster } from '@/features/gamification/components/gamification-toaster';
@@ -15,16 +14,24 @@ import type { ChromeKind } from '@/features/shell/utils/chrome';
 import { MobileTabBar } from '@/features/shell/components/mobile-tab-bar';
 import { MobileTopBar } from '@/features/shell/components/mobile-top-bar';
 import { DesktopTopBar } from '@/features/shell/components/desktop-top-bar';
-import { BrandWordmark } from '@/features/shell/components/brand-wordmark';
 import { useSidebarOpen } from '@/features/shell/hooks/use-sidebar-open';
 import { useDocumentTitle } from '@/features/shell/hooks/use-document-title';
 import { OfflineNotice } from '@/features/pwa/components/offline-notice';
+import { AuthBackdrop } from '@/features/auth/components/auth-backdrop';
 import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { useTheme } from '@/features/theme/hooks/use-theme';
 import { cn } from '@/lib/cn';
-import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
+
+
+function GuestWindow({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative z-10 flex w-full max-w-[470px] flex-col gap-4">
+      <ErrorBoundary compact>{children}</ErrorBoundary>
+    </div>
+  );
+}
 
 export function AppShell({
   chrome,
@@ -47,6 +54,8 @@ export function AppShell({
   const isAuthed = status === 'authed' && user !== null;
   
   const showMenu = status !== 'guest';
+  
+  const guestLayout = status === 'guest';
   
   
   const navItems = useMemo(() => navItemsOf(APP_ROUTES), []);
@@ -89,39 +98,35 @@ export function AppShell({
           
           <OfflineNotice />
           
-          
-          {showMenu ? null : (
-            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-6">
-              <Link
-                href={ROUTES.home}
-                className="rounded-md transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
-              >
-                <BrandWordmark />
-                
-                <span className="sr-only">{STR.appNameShort}</span>
-              </Link>
-              <ThemeSwitch />
-            </div>
-          )}
-
           <main
             id="main"
             tabIndex={-1}
             className={cn(
               'relative min-w-0 flex-1',
-              chrome !== 'default'
+              guestLayout
                 ? 
-                  
-                  'px-2.5 py-3 sm:px-8 sm:py-4 lg:px-16 2xl:px-24'
-                : showMenu
+                  'flex min-h-dvh w-full flex-col items-center px-4 pt-16 pb-40 sm:pt-8 lg:items-end lg:justify-center lg:px-0 lg:pt-0 lg:pb-0 lg:pr-[11%]'
+                : chrome !== 'default'
                   ? 
-                    'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8'
+                    
+                    'px-2.5 py-3 sm:px-8 sm:py-4 lg:px-16 2xl:px-24'
                   : 
-                    'flex w-full flex-col items-center justify-center px-4 py-8',
+                    'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8',
             )}
           >
             
-            <ErrorBoundary compact>{children}</ErrorBoundary>
+            {guestLayout ? <AuthBackdrop /> : null}
+            {guestLayout ? <GuestWindow>{children}</GuestWindow> : null}
+
+            
+            {guestLayout ? null : <ErrorBoundary compact>{children}</ErrorBoundary>}
+
+            
+            {guestLayout ? (
+              <div className="absolute top-3 right-3 z-20 sm:top-5 sm:right-5">
+                <ThemeSwitch />
+              </div>
+            ) : null}
 
             
             <PaidGateDialog />

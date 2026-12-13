@@ -110,7 +110,8 @@ describe('Каркас: меню вместо шапки', () => {
     await screen.findByRole('heading', { level: 1, name: STR.auth.loginTitle });
 
     
-    expect(screen.getByText(STR.appNameShort)).toBeInTheDocument();
+    expect(document.querySelector('[data-auth-backdrop]')).not.toBeNull();
+    expect(screen.getByRole('img', { name: STR.appNameShort })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: STR.theme.label })).toBeInTheDocument();
   });
 });

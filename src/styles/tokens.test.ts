@@ -41,6 +41,7 @@ const PAIRS = [
   { name: 'метаданные на выбранной строке', fg: 'ink-3', bg: 'surface-3' },
   { name: 'подпись на заливке действия', fg: 'accent-ink', bg: 'accent' },
   { name: 'акцентный текст на панели', fg: 'accent-text', bg: 'surface' },
+  { name: 'подпись на заливке цвета ссылок', fg: 'accent-on-text', bg: 'accent-text' },
   { name: 'акцентный текст на выбранной строке', fg: 'accent-text', bg: 'surface-3' },
   { name: 'подпись на крупной области', fg: 'accent-ink', bg: 'accent-deep' },
   { name: 'вторичный текст на крупной области', fg: 'accent-ink-2', bg: 'accent-deep' },

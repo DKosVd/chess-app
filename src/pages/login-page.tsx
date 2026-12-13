@@ -1,10 +1,11 @@
 import { Link } from 'wouter';
 import { useLoginForm } from '@/features/auth/hooks/use-login-form';
+import { AuthCard } from '@/features/auth/components/auth-card';
 import { EmailCodeForm } from '@/features/auth/components/email-code-form';
 import { PasswordField } from '@/features/auth/components/password-field';
 import { usePasswordReveal } from '@/features/auth/hooks/use-password-reveal';
+import { AUTH_ACTION, AUTH_QUIET_LINK, AUTH_SWITCH_LINK } from '@/features/auth/constants';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { IS_MOCKS } from '@/constants';
@@ -12,23 +13,10 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
-function LoginHeader() {
-  return (
-    <CardHeader>
-      <CardTitle as="h1">{STR.auth.loginTitle}</CardTitle>
-      <CardDescription>{STR.auth.loginHint}</CardDescription>
-    </CardHeader>
-  );
-}
-
-
 function LoginFooter() {
   return (
     <p className="mt-5 text-center">
-      <Link
-        href={ROUTES.register}
-        className="text-sm text-accent-text underline-offset-4 hover:underline"
-      >
+      <Link href={ROUTES.register} className={AUTH_SWITCH_LINK}>
         {STR.auth.toRegister}
       </Link>
     </p>
@@ -42,7 +30,7 @@ function CredentialsForm({ form }: { form: LoginState }) {
   const reveal = usePasswordReveal();
 
   return (
-    <form onSubmit={form.onSubmit} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={form.onSubmit} className="flex flex-col gap-5" noValidate>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="login-email">{STR.auth.emailLabel}</Label>
         <Input
@@ -56,7 +44,7 @@ function CredentialsForm({ form }: { form: LoginState }) {
           {...form.register('email', form.emailRules)}
         />
         {form.errors.email?.message && (
-          <p id="login-email-error" role="alert" className="text-sm text-miss-text">
+          <p id="login-email-error" role="alert" className="text-[13px] text-miss-text">
             {form.errors.email.message}
           </p>
         )}
@@ -72,21 +60,18 @@ function CredentialsForm({ form }: { form: LoginState }) {
       />
 
       <p className="-mt-2 text-right">
-        <Link
-          href={ROUTES.forgotPassword}
-          className="text-[15px] text-accent-text underline-offset-4 hover:underline"
-        >
+        <Link href={ROUTES.forgotPassword} className={AUTH_QUIET_LINK}>
           {STR.auth.forgotPassword}
         </Link>
       </p>
 
       {form.serverError && (
-        <p role="alert" className="text-sm text-miss-text">
+        <p role="alert" className="text-[13px] text-miss-text">
           {form.serverError}
         </p>
       )}
 
-      <Button type="submit" className="w-full" loading={form.isSubmitting}>
+      <Button type="submit" className={AUTH_ACTION} loading={form.isSubmitting}>
         {STR.auth.loginSubmit}
       </Button>
     </form>
@@ -124,16 +109,15 @@ function LoginBody() {
 export function LoginPage() {
   return (
     <div className="flex w-full flex-col items-center gap-4">
-      <Card className="w-full max-w-sm">
-        <LoginHeader />
-        <CardContent>
-          <LoginBody />
-          <LoginFooter />
-        </CardContent>
-      </Card>
+      <AuthCard title={STR.auth.loginTitle} hint={STR.auth.loginHint}>
+        <LoginBody />
+        <LoginFooter />
+      </AuthCard>
       
       {IS_MOCKS ? (
-        <p className="max-w-sm text-center text-[15px] text-ink-3">{STR.auth.demoHint}</p>
+        <p className="max-w-[470px] rounded-full bg-bg/70 px-4 py-2 text-center text-[13px] text-ink-2">
+          {STR.auth.demoHint}
+        </p>
       ) : null}
     </div>
   );
