@@ -1,4 +1,3 @@
-import { Sparkle } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
@@ -14,16 +13,15 @@ export function UpgradeCta() {
   if (!access.plan.tier || access.plan.isPro) return null;
 
   return (
-    <span className="upgrade-cta-glow group-data-[state=collapsed]/sidebar:hidden">
+    <span className="group-data-[state=collapsed]/sidebar:hidden">
       <Link
         href={ROUTES.billing}
         
         className={cn(
-          buttonVariants({ variant: 'premium', size: 'sm' }),
-          'w-full justify-center gap-1.5',
+          buttonVariants({ variant: 'default' }),
+          'h-10 w-full justify-center rounded-full text-[16px] font-semibold',
         )}
       >
-        <Sparkle aria-hidden="true" className="size-4 shrink-0" />
         <span className="min-w-0 truncate">{STR.access.upgradeCta}</span>
       </Link>
     </span>

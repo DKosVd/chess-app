@@ -8,7 +8,8 @@ import { cn } from '@/lib/cn';
 
 
 
-const WIDTH_EXPANDED = 'w-[15rem]';
+
+const WIDTH_EXPANDED = 'w-[323px]';
 
 const WIDTH_COLLAPSED = 'w-[4.25rem]';
 
@@ -167,9 +168,7 @@ export function Sidebar({
         className,
       )}
     >
-      <div className="flex h-full w-full flex-col overflow-hidden border-r border-border bg-surface">
-        {children}
-      </div>
+      <div className="flex h-full w-full flex-col overflow-hidden bg-surface">{children}</div>
     </aside>
   );
 }
@@ -197,7 +196,7 @@ export function SidebarHeader({
     <div
       data-sidebar-header=""
       className={cn(
-        'flex shrink-0 items-center gap-1 p-2',
+        'flex shrink-0 items-center gap-1 px-[30px] pt-[30px] pb-[30px]',
         
         'group-data-[state=collapsed]/sidebar:flex-col group-data-[state=collapsed]/sidebar:p-1.5',
         className,
@@ -217,7 +216,9 @@ export function SidebarContent({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto p-2', className)}>
+    <div
+      className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto px-[30px] pb-[30px]', className)}
+    >
       {children}
     </div>
   );
@@ -232,9 +233,7 @@ export function SidebarFooter({
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn('mt-auto flex shrink-0 flex-col gap-2 border-t border-border p-2', className)}
-    >
+    <div className={cn('mt-auto flex shrink-0 flex-col gap-4 px-[30px] pb-[30px]', className)}>
       {children}
     </div>
   );
@@ -248,7 +247,7 @@ export function SidebarMenu({
   className?: string;
   children: React.ReactNode;
 }) {
-  return <ul className={cn('flex flex-col gap-0.5', className)}>{children}</ul>;
+  return <ul className={cn('flex flex-col gap-[5px]', className)}>{children}</ul>;
 }
 
 
@@ -286,13 +285,12 @@ export function SidebarMenuButton({
     <Comp
       className={cn(
         
-        
-        'relative flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[17px] font-medium transition-colors',
+        'relative flex h-[45px] w-full items-center gap-2.5 rounded-lg px-5 py-2.5 text-[18px] font-medium transition-colors',
         
         
         isActive
-          ? 'bg-accent-soft text-ink [&_svg]:text-accent-text'
-          : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+          ? 'bg-accent-soft text-accent-text [&_svg]:text-accent-text'
+          : 'text-ink hover:bg-surface-2 hover:text-ink',
         
         collapsed && 'size-11 shrink-0 justify-center p-2',
         className,

@@ -16,7 +16,7 @@ describe('Доступ по тирам: путь к подписке', () => {
     const action = within(bar).getByRole('link', { name: STR.access.upgradeCta });
     expect(action).toHaveAttribute('href', ROUTES.billing);
     
-    expect(action).toHaveClass('[background-image:var(--premium-gradient)]');
+    expect(action).toHaveClass('bg-accent', 'rounded-full');
 
     
     expect(

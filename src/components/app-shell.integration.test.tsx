@@ -190,7 +190,7 @@ describe('Каркас: раскрытость меню', () => {
     expect(menu()).toHaveAttribute('data-state', 'collapsed');
   });
 
-  it('меню — 255px раскрытым и 68px полосой', async () => {
+  it('меню — 323px раскрытым и 68px полосой', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
@@ -198,7 +198,7 @@ describe('Каркас: раскрытость меню', () => {
 
     
     
-    expect(menu()).toHaveClass('w-[15rem]');
+    expect(menu()).toHaveClass('w-[323px]');
 
     
     await toggleMenu(user);
@@ -235,34 +235,29 @@ describe('Каркас: раскрытость меню', () => {
 
 
 describe('Каркас: подвал меню', () => {
-  it('настройки — над разделителем, ниже только про себя', async () => {
+  it('карточка о себе: аккаунт и лаймовый путь к тарифу', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     const panel = menu();
-    const upgrade = within(panel).getByRole('link', { name: STR.access.upgradeCta });
-    const separator = within(panel).getByRole('separator');
-    const account = within(panel).getByRole('link', { name: STR.shell.profile });
-    const settings = within(panel).getByRole('link', { name: STR.nav.settings });
-    const logout = within(panel).getByRole('button', { name: STR.nav.logout });
+    const card = panel.querySelector<HTMLElement>('[data-sidebar-account]');
+    expect(card).not.toBeNull();
+    const upgrade = within(card as HTMLElement).getByRole('link', {
+      name: STR.access.upgradeCta,
+    });
 
-    
-    expect(settings.nextElementSibling).toBe(logout);
-    expect(logout.nextElementSibling).toBe(separator);
     
     expect(upgrade).toHaveAttribute('href', ROUTES.billing);
-    expect(upgrade).toHaveClass('[background-image:var(--premium-gradient)]');
-    expect(
-      separator.compareDocumentPosition(upgrade) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(upgrade).toHaveClass('bg-accent', 'rounded-full');
 
     
-    for (const below of [account, upgrade]) {
-      expect(
-        separator.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-    }
+    const settings = within(panel).getByRole('link', { name: STR.nav.settings });
+    const logout = within(panel).getByRole('button', { name: STR.nav.logout });
+    expect(settings.closest('li')?.nextElementSibling).toBe(logout.closest('li'));
+    expect(settings.compareDocumentPosition(card!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(logout.compareDocumentPosition(card!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
     
     const topBar = document.querySelector<HTMLElement>('[data-desktop-top-bar]');
     expect(
@@ -297,7 +292,6 @@ describe('Каркас: надпись «Инструменты» в меню', 
     
     
     const settings = within(menu()).getByRole('link', { name: STR.nav.settings });
-    expect(settings.closest('ul')).toBeNull();
     expect(label.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -321,21 +315,23 @@ describe('Каркас: тон знаков пунктов', () => {
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
+    const linkOf = (label: string): HTMLElement =>
+      within(menu()).getByRole('link', { name: new RegExp(label) });
     const iconOf = (label: string): HTMLElement => {
-      const link = within(menu()).getByRole('link', { name: new RegExp(label) });
-      const icon = link.querySelector<HTMLElement>('[class*="size-7"]');
+      const icon = linkOf(label).querySelector<HTMLElement>('svg.size-6');
       if (!icon) throw new Error(`Знак пункта «${label}» не найден`);
       return icon;
     };
 
     
     for (const label of [STR.nav.analysis, STR.nav.events, STR.nav.stats]) {
-      expect(iconOf(label)).toHaveClass('bg-surface-2', 'text-ink-2');
+      expect(linkOf(label)).toHaveClass('text-ink');
+      expect(iconOf(label).getAttribute('class') ?? '').not.toContain('bg-');
     }
 
     
-    expect(iconOf(STR.nav.home)).toHaveClass('bg-accent-soft', 'text-accent-text');
-    expect(iconOf(STR.nav.home)).not.toHaveClass('bg-surface-2');
+    expect(linkOf(STR.nav.home)).toHaveClass('text-accent-text');
+    expect(iconOf(STR.nav.home)).toBeInTheDocument();
   });
 });
 

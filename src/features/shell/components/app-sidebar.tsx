@@ -1,5 +1,4 @@
-import { CaretDown, Gear, SignOut, type Icon as PhosphorIcon } from '@phosphor-icons/react';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
 import { Link, useLocation } from 'wouter';
 import {
   Sidebar,
@@ -11,12 +10,36 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
-import type { NavChild, NavItem, NavMetrics, NavSection } from '@/features/access/constants';
+import type {
+  AppNavId,
+  NavChild,
+  NavItem,
+  NavMetrics,
+  NavSection,
+} from '@/features/access/constants';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { UpgradeCta } from '@/features/access/components/upgrade-cta';
 import { useAuth } from '@/features/auth/hooks/use-auth';
-import { UserAvatar } from '@/features/profile/components/user-avatar';
 import { accountLabel } from '@/features/profile/utils/account-label';
+import {
+  SidebarAnalysisIcon,
+  SidebarCatalogIcon,
+  SidebarChevronIcon,
+  SidebarEditorIcon,
+  SidebarEventsIcon,
+  SidebarFeedbackIcon,
+  SidebarAccountGlyph,
+  SidebarGameReviewIcon,
+  SidebarHomeIcon,
+  SidebarLogoutIcon,
+  SidebarPlaygroundIcon,
+  SidebarPositionsIcon,
+  SidebarSettingsIcon,
+  SidebarStatsIcon,
+  SidebarStudioIcon,
+  SidebarTrainingIcon,
+} from '@/features/shell/components/sidebar-icons';
+import { SidebarLogo } from '@/features/shell/components/sidebar-logo';
 import {
   isGroupOpen,
   nextOpenGroup,
@@ -29,17 +52,32 @@ import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
+const NAV_ICON: Partial<Record<AppNavId, ComponentType<SVGProps<SVGSVGElement>>>> = {
+  home: SidebarHomeIcon,
+  events: SidebarEventsIcon,
+  training: SidebarTrainingIcon,
+  catalog: SidebarCatalogIcon,
+  studies: SidebarStudioIcon,
+  review: SidebarPositionsIcon,
+  stats: SidebarStatsIcon,
+  analysis: SidebarAnalysisIcon,
+  gameReview: SidebarGameReviewIcon,
+  editor: SidebarEditorIcon,
+  playground: SidebarPlaygroundIcon,
+  feedback: SidebarFeedbackIcon,
+  settings: SidebarSettingsIcon,
+};
+
+
 
 
 function AppSidebarBrand() {
-  const [firstWord, ...restWords] = STR.appNameShort.toUpperCase().split(' ');
-
   return (
     <Link
       href={ROUTES.home}
       
       aria-label={STR.appNameShort}
-      className="flex min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-ink transition-colors hover:bg-surface-2"
+      className="flex min-w-0 items-center rounded-md transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
     >
       <span
         aria-hidden="true"
@@ -47,18 +85,7 @@ function AppSidebarBrand() {
       >
         {STR.appNameShort.charAt(0)}
       </span>
-      
-      <span
-        aria-hidden="true"
-        className="flex min-w-0 flex-col uppercase group-data-[state=collapsed]/sidebar:hidden"
-      >
-        <span className="text-[17px] leading-none font-bold tracking-[0.06em] text-ink">
-          {firstWord}
-        </span>
-        <span className="text-[17px] leading-none font-bold tracking-[0.06em] text-accent">
-          {restWords.join(' ')}
-        </span>
-      </span>
+      <SidebarLogo className="h-[50px] w-[140px] shrink-0 group-data-[state=collapsed]/sidebar:hidden" />
     </Link>
   );
 }
@@ -68,7 +95,7 @@ function AppSidebarBrand() {
 function SidebarSectionLabel({ section }: { section: NavSection }) {
   return (
     <li role="presentation" className="group-data-[state=collapsed]/sidebar:hidden">
-      <span className="mt-3 mb-0.5 block px-2 text-[13px] font-semibold tracking-wide text-ink-3 uppercase">
+      <span className="mt-[25px] mb-[6px] block text-[15px] leading-none font-semibold text-ink-2">
         {STR.nav.sections[section]}
       </span>
     </li>
@@ -76,17 +103,15 @@ function SidebarSectionLabel({ section }: { section: NavSection }) {
 }
 
 
-function SidebarNavIcon({ icon: Icon, active }: { icon: PhosphorIcon; active: boolean }) {
-  return (
-    <span
-      className={cn(
-        'grid size-7 shrink-0 place-items-center rounded-md transition-colors',
-        active ? 'bg-accent-soft text-accent-text' : 'bg-surface-2 text-ink-2',
-      )}
-    >
-      <Icon aria-hidden="true" className="size-4" />
-    </span>
-  );
+function SidebarNavIcon({
+  id,
+  fallback: Fallback,
+}: {
+  id: AppNavId;
+  fallback: ComponentType<SVGProps<SVGSVGElement>>;
+}) {
+  const Icon = NAV_ICON[id] ?? Fallback;
+  return <Icon aria-hidden="true" className="size-6 shrink-0" />;
 }
 
 function AppSidebarNavBody({
@@ -113,7 +138,6 @@ function AppSidebarNavBody({
     const isActive =
       item.href === ROUTES.home ? location === item.href : location.startsWith(item.href);
     const metric = metrics?.[item.id];
-    const Icon = item.icon;
     const children = item.children ?? [];
     const hasChildren = children.length > 0;
     
@@ -126,7 +150,7 @@ function AppSidebarNavBody({
 
     const content = (
       <>
-        <SidebarNavIcon icon={Icon} active={isActive} />
+        <SidebarNavIcon id={item.id} fallback={item.icon} />
         {collapsed ? (
           metric ? (
             <span
@@ -150,10 +174,10 @@ function AppSidebarNavBody({
               </span>
             ) : null}
             {hasChildren ? (
-              <CaretDown
+              <SidebarChevronIcon
                 aria-hidden="true"
                 className={cn(
-                  'size-4 shrink-0 text-ink-3 transition-transform',
+                  'size-6 shrink-0 text-ink-3 transition-transform',
                   open && 'rotate-180',
                 )}
               />
@@ -246,8 +270,54 @@ function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChil
 }
 
 
+function SidebarAccountSection({ collapsed }: { collapsed: boolean }) {
+  const [location] = useLocation();
+  const { status, logout } = useAuth();
+  const isAuthed = status === 'authed';
+  const settingsActive = location.startsWith(ROUTES.settings);
+
+  return (
+    <>
+      <li role="presentation" className="group-data-[state=collapsed]/sidebar:hidden">
+        <span className="mt-[25px] mb-[6px] block text-[15px] leading-none font-semibold text-ink-2">
+          {STR.shell.accountSection}
+        </span>
+      </li>
+      <SidebarMenuItem>
+        <SidebarMenuButton asChild isActive={settingsActive} tooltip={STR.nav.settings}>
+          <Link
+            href={ROUTES.settings}
+            aria-current={settingsActive ? 'page' : undefined}
+            aria-label={collapsed ? STR.nav.settings : undefined}
+          >
+            <SidebarSettingsIcon aria-hidden="true" className="size-6 shrink-0" />
+            {collapsed ? null : <span className="min-w-0 flex-1 truncate">{STR.nav.settings}</span>}
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+      {isAuthed ? (
+        <SidebarMenuItem>
+          <button
+            type="button"
+            onClick={logout}
+            aria-label={collapsed ? STR.nav.logout : undefined}
+            className={cn(
+              'flex h-[45px] w-full items-center gap-2.5 rounded-lg px-5 py-2.5 text-left text-[18px] font-medium text-miss-text transition-colors hover:bg-miss-soft focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
+              collapsed && 'size-11 shrink-0 justify-center p-2',
+            )}
+          >
+            <SidebarLogoutIcon aria-hidden="true" className="size-6 shrink-0" />
+            {collapsed ? null : <span className="min-w-0 flex-1 truncate">{STR.nav.logout}</span>}
+          </button>
+        </SidebarMenuItem>
+      ) : null}
+    </>
+  );
+}
+
+
 function AppSidebarFooterBody() {
-  const { status, user, logout } = useAuth();
+  const { status, user } = useAuth();
   const access = useAccess();
   const { state, isMobile } = useSidebar();
   const isAuthed = status === 'authed' && user !== null;
@@ -256,31 +326,9 @@ function AppSidebarFooterBody() {
 
   return (
     <>
-      
-      <p className="px-2 pt-3 pb-0.5 text-[13px] font-semibold tracking-wide text-ink-3 uppercase group-data-[state=collapsed]/sidebar:hidden">
-        {STR.shell.accountSection}
-      </p>
-      <SidebarSettingsLink collapsed={collapsed} />
       {isAuthed ? (
-        <button
-          type="button"
-          onClick={logout}
-          className={cn(
-            'flex min-h-11 items-center gap-2.5 rounded-md px-1.5 py-1.5 text-[15px] text-miss-text transition-colors hover:bg-miss-soft focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
-            collapsed && 'justify-center',
-          )}
-        >
-          <SignOut aria-hidden="true" className="size-4 shrink-0" />
-          {collapsed ? null : <span className="min-w-0 flex-1 truncate">{STR.nav.logout}</span>}
-        </button>
+        <SidebarAccountCard name={account.name} email={account.email} tier={access.plan.tier} />
       ) : null}
-      <SidebarSeparator />
-      
-      {isAuthed ? (
-        <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />
-      ) : null}
-      
-      {isAuthed ? <UpgradeCta /> : null}
       <div className={cn('flex gap-2', collapsed ? 'flex-col items-center' : 'items-center')}>
         
         {isMobile ? <ThemeSwitch vertical={collapsed} /> : null}
@@ -290,12 +338,7 @@ function AppSidebarFooterBody() {
 }
 
 
-function SidebarSeparator() {
-  return <hr className="my-1 w-full border-0 border-t border-border" />;
-}
-
-
-function SidebarAccount({
+function SidebarAccountCard({
   name,
   email,
   tier,
@@ -306,55 +349,48 @@ function SidebarAccount({
   tier: string | null;
 }) {
   return (
-    <div className="flex items-center gap-1">
-      
-      <Link
-        href={ROUTES.profile}
-        aria-label={STR.shell.profile}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-md px-1.5 py-1.5 transition-colors hover:bg-surface-2"
-      >
-        <UserAvatar name={name} />
-        <span className="flex min-w-0 flex-col group-data-[state=collapsed]/sidebar:hidden">
-          <span className="truncate text-sm font-medium text-ink">{name}</span>
-          {email ? <span className="truncate text-[15px] text-ink-2">{email}</span> : null}
-        </span>
-      </Link>
-      
-      {tier ? (
-        <Link
-          href={ROUTES.billing}
-          aria-label={`${STR.auth.tierAria}: ${tier}`}
-          
-          className="hit-target rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[13px] font-semibold tracking-wide text-ink-2 uppercase transition-colors hover:border-border-strong hover:text-ink group-data-[state=collapsed]/sidebar:hidden"
-        >
-          {tier}
-        </Link>
-      ) : null}
-    </div>
-  );
-}
-
-
-function SidebarSettingsLink({ collapsed }: { collapsed: boolean }) {
-  const [location] = useLocation();
-  const active = location.startsWith(ROUTES.settings);
-
-  return (
-    <Link
-      href={ROUTES.settings}
-      aria-current={active ? 'page' : undefined}
-      aria-label={collapsed ? STR.nav.settings : undefined}
-      className={cn(
-        'flex min-h-11 items-center gap-2.5 rounded-md px-1.5 py-1.5 text-[15px] transition-colors',
-        active
-          ? 'bg-accent-soft font-medium text-ink [&_svg]:text-accent-text'
-          : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
-        collapsed && 'justify-center',
-      )}
+    <div
+      data-sidebar-account
+      className="flex flex-col gap-4 rounded-xl border border-border px-5 py-[15px] group-data-[state=collapsed]/sidebar:hidden"
     >
-      <Gear aria-hidden="true" className="size-4 shrink-0" />
-      {collapsed ? null : <span className="min-w-0 flex-1 truncate">{STR.nav.settings}</span>}
-    </Link>
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Link
+          href={ROUTES.profile}
+          aria-label={STR.shell.profile}
+          className="shrink-0 rounded-full transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
+        >
+          <span className="grid size-[30px] place-items-center rounded-full bg-accent">
+            <SidebarAccountGlyph
+              aria-hidden="true"
+              className="size-[18px] text-[color:color-mix(in_srgb,var(--accent)_55%,white)]"
+            />
+          </span>
+        </Link>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-w-0 items-center gap-1">
+            <Link
+              href={ROUTES.profile}
+              className="truncate text-[16px] font-semibold text-ink underline-offset-2 hover:underline"
+            >
+              {name}
+            </Link>
+            
+            {tier ? (
+              <Link
+                href={ROUTES.billing}
+                aria-label={`${STR.auth.tierAria}: ${tier}`}
+                className="hit-target shrink-0 rounded-[3px] bg-surface-2 px-1 py-0.5 text-[10px] font-medium tracking-wide text-ink-2 uppercase transition-colors hover:text-ink"
+              >
+                {tier}
+              </Link>
+            ) : null}
+          </div>
+          {email ? <span className="truncate text-[14px] text-ink-2">{email}</span> : null}
+        </div>
+      </div>
+      
+      <UpgradeCta />
+    </div>
   );
 }
 
@@ -393,7 +429,8 @@ function AppSidebarBody({
   metrics?: NavMetrics;
   section?: ReactNode;
 }) {
-  const { isMobile } = useSidebar();
+  const { isMobile, state } = useSidebar();
+  const collapsed = state === 'collapsed' && !isMobile;
 
   return (
     <>
@@ -406,6 +443,10 @@ function AppSidebarBody({
       <SidebarContent>
         {section ??
           (items.length > 0 ? <AppSidebarNavBody items={items} metrics={metrics} /> : null)}
+        
+        <SidebarMenu>
+          <SidebarAccountSection collapsed={collapsed} />
+        </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
         <AppSidebarFooterBody />
