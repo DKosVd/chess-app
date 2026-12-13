@@ -35,7 +35,9 @@ describe('Авторизация: гварды маршрутов', () => {
     await renderApp(ROUTES.login);
 
     
-    expect(await screen.findByText(new RegExp(STR.home.title, 'i'))).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.nav.home }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: STR.auth.loginSubmit })).not.toBeInTheDocument();
   });
 

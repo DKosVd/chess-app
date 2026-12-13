@@ -25,7 +25,7 @@ describe('Каркас: меню вместо шапки', () => {
   it('держит разделы, активный пункт и переход в профиль', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     expect(within(menu()).getByRole('link', { name: STR.nav.home })).toHaveAttribute(
@@ -47,7 +47,7 @@ describe('Каркас: меню вместо шапки', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     const topBar = document.querySelector<HTMLElement>('[data-desktop-top-bar]');
@@ -61,7 +61,7 @@ describe('Каркас: меню вместо шапки', () => {
   it('верхняя полоса широкого экрана: поиск курсов и счётчики дня', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     const topBar = document.querySelector<HTMLElement>('[data-desktop-top-bar]');
@@ -164,7 +164,7 @@ describe('Каркас: раскрытость меню', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
     await toggleMenu(user);
     expect(menu()).toHaveAttribute('data-state', 'collapsed');
 
@@ -180,7 +180,7 @@ describe('Каркас: раскрытость меню', () => {
   it('на обычной странице меню раскрыто по умолчанию', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     expect(menu()).toHaveAttribute('data-state', 'expanded');
@@ -190,7 +190,7 @@ describe('Каркас: раскрытость меню', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     await user.keyboard('{Control>}b{/Control}');
@@ -204,7 +204,7 @@ describe('Каркас: раскрытость меню', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     
@@ -221,7 +221,7 @@ describe('Каркас: раскрытость меню', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     
@@ -238,7 +238,7 @@ describe('Каркас: раскрытость меню', () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
     await toggleMenu(user);
 
     
@@ -248,7 +248,7 @@ describe('Каркас: раскрытость меню', () => {
   it('страница держит колонку 1440px и отступы 16/20/24', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     const main = screen.getByRole('main');
@@ -265,7 +265,7 @@ describe('Каркас: подвал меню', () => {
   it('карточка о себе: аккаунт и лаймовый путь к тарифу', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     const panel = menu();
     const card = panel.querySelector<HTMLElement>('[data-sidebar-account]');
@@ -301,7 +301,7 @@ describe('Каркас: надпись «Инструменты» в меню', 
   it('стоит внизу панели: одна надпись, под ней все инструменты', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     const label = within(menu()).getByText(STR.nav.sections.tools);
@@ -325,7 +325,7 @@ describe('Каркас: надпись «Инструменты» в меню', 
   it('не превращает пункты в подменю: у «Анализа» нет родительской группы', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     
@@ -340,7 +340,7 @@ describe('Каркас: тон знаков пунктов', () => {
   it('держит один нейтральный тон и красит только активный пункт', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     const linkOf = (label: string): HTMLElement =>
       within(menu()).getByRole('link', { name: new RegExp(label) });
@@ -366,7 +366,7 @@ describe('Каркас: клавиатура', () => {
   it('первая цель — «К содержимому», а main принимает фокус', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     

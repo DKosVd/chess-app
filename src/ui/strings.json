@@ -342,6 +342,13 @@
     "reviewEmpty": "Повторять пока нечего — очередь пуста.",
     "reviewUntil": "до",
     "catalogText": "Курсы, идеи и мастер-партии",
+    "levelOf": "Уровень {level}",
+    "levelShort": "lvl {level}",
+    "levelHexAria": "Уровень {level}",
+    "levelXpAria": "Опыт до следующего уровня",
+    "levelXpOf": "{xp} XP/{next} XP",
+    "proBannerTitle": "Ты ещё не оформил PRO?",
+    "proBannerCta": "Узнать больше",
     "trainingHints": {
       "trainDrills": "Тактика и оценка позиции",
       "trainMasterMoves": "Ходы из партий мастеров",

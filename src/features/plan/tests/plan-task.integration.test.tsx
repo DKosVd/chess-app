@@ -114,7 +114,7 @@ describe('План дня: вход в задачу', () => {
   it('«Начать» на маршруте ведёт в первую незакрытую задачу', async () => {
     
     await renderApp(ROUTES.home);
-    await screen.findByText(STR.home.planTitle);
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     const start = await screen.findByRole('link', { name: new RegExp(STR.home.planStart) });
@@ -126,7 +126,9 @@ describe('План дня: вход в задачу', () => {
     await renderApp(`${ROUTES.trainingRoom}?mode=daily&themeId=ignored`);
 
     
-    expect(await screen.findByText(STR.home.planTitle)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.nav.home }),
+    ).toBeInTheDocument();
     expect(window.location.pathname).toBe(ROUTES.home);
   });
 });
@@ -411,7 +413,9 @@ describe('Задача дня: прогон', () => {
     await user.click(screen.getByRole('button', { name: EXIT }));
 
     
-    expect(await screen.findByText(STR.home.planTitle)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.nav.home }),
+    ).toBeInTheDocument();
     expect(window.location.pathname).toBe(ROUTES.home);
     expect(attempts.current).toHaveLength(0);
   });

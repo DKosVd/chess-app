@@ -368,7 +368,9 @@ describe('Челлендж: прохождение', () => {
     fireEvent.click(screen.getByRole('button', { name: STR.challenge.exitLabel }));
 
     
-    expect(await screen.findByText(new RegExp(STR.home.title, 'i'))).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.nav.home }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: STR.challenge.start })).toBeNull();
     expect(submits).toHaveLength(0);
   });

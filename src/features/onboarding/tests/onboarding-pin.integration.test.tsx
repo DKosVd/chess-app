@@ -35,7 +35,9 @@ describe('Онбординг: подсказка на главной', () => {
     await renderApp(ROUTES.home);
 
     
-    expect(await screen.findByText(new RegExp(STR.home.title, 'i'))).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.nav.home }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(STR.home.onboardingPinTitle)).toBeNull();
   });
 
@@ -45,7 +47,9 @@ describe('Онбординг: подсказка на главной', () => {
 
     
     
-    expect(await screen.findByText(new RegExp(STR.home.title, 'i'))).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.nav.home }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(STR.home.onboardingPinTitle)).toBeNull();
     expect(localStorage.length).toBe(0);
   });
@@ -53,7 +57,7 @@ describe('Онбординг: подсказка на главной', () => {
   it('после перезагрузки страницы подсказка возвращается: признак живёт одну сессию', async () => {
     
     await completeOnboarding();
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
     expect(screen.queryByText(STR.home.onboardingPinTitle)).toBeNull();
 
     

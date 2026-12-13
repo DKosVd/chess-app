@@ -9,7 +9,7 @@ describe('Доступ по тирам: путь к подписке', () => {
   it('LITE видит CTA в меню — и ничего продающего на главной', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     const bar = screen.getByRole('complementary');
@@ -28,7 +28,7 @@ describe('Доступ по тирам: путь к подписке', () => {
   it('PRO CTA не видит: улучшать нечего', async () => {
     
     await renderApp(ROUTES.home, { as: 'pro' });
-    await screen.findByText(new RegExp(STR.home.title, 'i'));
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
 
     
     expect(screen.queryByRole('link', { name: STR.access.upgradeCta })).toBeNull();

@@ -29,6 +29,7 @@ export function StreakHero({
   history,
   today = todayIsoDate(),
   detailsHref,
+  withArt = false,
 }: {
   streak: number;
   history: readonly Pick<DailyRatingChange, 'date'>[];
@@ -36,15 +37,29 @@ export function StreakHero({
   today?: string;
   
   detailsHref?: string;
+  
+  withArt?: boolean;
 }) {
   const days = streakWeek(history, streak, today);
 
   return (
     <section
       data-streak-hero
-      className="flex flex-col gap-3 rounded-xl p-4 text-[color:var(--streak-ink)]"
+      className={cn(
+        'relative flex flex-col gap-3 overflow-hidden rounded-card p-5 text-[color:var(--streak-ink)]',
+        withArt && 'pl-[130px]',
+      )}
       style={{ backgroundImage: 'var(--streak-gradient)' }}
     >
+      {withArt ? (
+        <img
+          src="/home/streak-otter.png"
+          alt=""
+          width={226}
+          height={336}
+          className="pointer-events-none absolute bottom-0 left-2 h-[118px] w-auto select-none"
+        />
+      ) : null}
       <div className="flex items-start justify-between gap-3">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span

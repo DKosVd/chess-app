@@ -105,8 +105,9 @@ describe('Авторизация: регистрация', () => {
       await screen.findByRole('link', { name: `${STR.auth.tierAria}: FREE` }),
     ).toBeInTheDocument();
     
-    const account = screen.getByRole('link', { name: STR.shell.profile });
-    expect(within(account).getByText(NEW_EMAIL)).toBeInTheDocument();
+    const account = document.querySelector<HTMLElement>('[data-sidebar-account]');
+    expect(account).not.toBeNull();
+    expect(within(account as HTMLElement).getByText(NEW_EMAIL)).toBeInTheDocument();
     requests.stop();
   });
 

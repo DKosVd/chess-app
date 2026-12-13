@@ -1,15 +1,15 @@
-import { TrendUp } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import type { DailyPlan } from '@/api/daily-plan';
 import type { Trial } from '@/api/gamification';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingArea } from '@/components/ui/loader';
-import { PageHeader } from '@/components/ui/page-header';
-import { IdeaOfDayRow } from '@/features/catalog/components/idea-of-day-row';
 import { CatalogLinksCard } from '@/features/catalog/components/catalog-links-card';
 import { DayQuestsCard } from '@/features/gamification/components/day-quests-card';
-import { StreakPeek } from '@/features/stats/components/streak-peek';
+import { LevelHexCard } from '@/features/stats/components/level-hex-card';
+import { StreakHero } from '@/features/stats/components/streak-hero';
+import { ProBanner } from '@/features/shell/components/pro-banner';
+import { TrainingLinksCard } from '@/features/shell/components/training-links-card';
 import { DayResultSheet } from '@/features/gamification/components/day-result-sheet';
 import { PlanSoftGate } from '@/features/gamification/components/plan-soft-gate';
 import { useGamification } from '@/features/gamification/hooks/use-gamification';
@@ -21,9 +21,6 @@ import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { isPlanComplete } from '@/features/plan/utils/plan-complete';
 import { planCounts } from '@/features/plan/utils/plan-counts';
 import { useDayIndex } from '@/features/plan/hooks/use-day-index';
-import { useStickyTop } from '@/features/shell/hooks/use-sticky-top';
-import { RadarChart } from '@/features/stats/components/radar-chart';
-import { useCategoryRadar } from '@/features/stats/hooks/use-category-radar';
 import { cn } from '@/lib/cn';
 import { todayIsoDate } from '@/lib/today-iso';
 import { ROUTES } from '@/routes';
@@ -110,50 +107,6 @@ function PlanCard(props: {
 }
 
 
-function CategoryRadar() {
-  const geometry = useCategoryRadar();
-
-  if (!geometry) {
-    return <p className="text-sm text-ink-2">{STR.home.radarEmpty}</p>;
-  }
-
-  return (
-    
-    <div className="flex flex-col gap-4">
-      
-      <p className="text-sm text-ink-2">{STR.home.radarLead}</p>
-      
-      <RadarChart geometry={geometry} ariaLabel={STR.home.radarAria} labels />
-    </div>
-  );
-}
-
-
-function CategoryRadarCard() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{STR.home.radarTitle}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <CategoryRadar />
-        
-        <Link
-          href={ROUTES.stats}
-          className={cn(
-            buttonVariants({ variant: 'soft', size: 'default' }),
-            'w-full justify-center gap-2 border-transparent',
-          )}
-        >
-          <TrendUp aria-hidden="true" className="size-4" />
-          {STR.home.statsCta}
-        </Link>
-      </CardContent>
-    </Card>
-  );
-}
-
-
 function OnboardingPin() {
   return (
     <Card>
@@ -195,21 +148,17 @@ export function HomePage() {
   
   
   const today = plan.data?.date ? plan.data.date : todayIsoDate();
-  const asideSticky = useStickyTop<HTMLDivElement>();
   return (
     <div className="flex flex-col gap-6">
       
-      <PageHeader title={STR.nav.home} description={STR.home.title} />
+      <h1 className="sr-only">{STR.nav.home}</h1>
       
       {showOnboardingPin ? <OnboardingPin /> : null}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_450px] xl:grid-cols-[minmax(0,1fr)_450px_450px]">
         
         <div data-home-day className="flex min-w-0 flex-col">
           
-          <CardTitle className={cn(PLAN_COLUMN, 'mb-3 text-lg')}>
-            {isPlanComplete(plan.data) ? STR.home.planDoneTitle : STR.home.planTitle}
-          </CardTitle>
           <PlanCard
             plan={plan}
             trial={trial}
@@ -218,25 +167,28 @@ export function HomePage() {
           />
         </div>
         
-        <div data-home-aside className="min-w-0 lg:col-start-2 lg:row-start-1 lg:self-stretch">
-          <div
-            ref={asideSticky.ref}
-            data-home-aside-sticky
-            style={{ top: asideSticky.top }}
-            className="flex min-w-0 flex-col gap-6 lg:sticky"
-          >
-            <StreakPeek
-              history={progress.data?.history ?? []}
-              streak={progress.data?.streak ?? 0}
-              today={today}
-              profile={gamification.data?.profile}
-              rating={progress.data?.trainingRating ?? null}
-              radar={<CategoryRadarCard />}
+        <div data-home-today className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-1">
+          <StreakHero
+            streak={progress.data?.streak ?? 0}
+            history={progress.data?.history ?? []}
+            today={today}
+            detailsHref={ROUTES.stats}
+            withArt
+          />
+          {gamification.data ? (
+            <LevelHexCard
+              level={gamification.data.profile.level}
+              levelXp={gamification.data.profile.levelXp}
+              levelXpToNext={gamification.data.profile.levelXpToNext}
             />
-            <IdeaOfDayRow />
-            <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} showAll />
-            <CatalogLinksCard />
-          </div>
+          ) : null}
+          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
+        </div>
+        
+        <div data-home-aside className="flex min-w-0 flex-col gap-5 lg:col-start-3 lg:row-start-1">
+          <TrainingLinksCard />
+          <ProBanner />
+          <CatalogLinksCard />
         </div>
       </div>
 
