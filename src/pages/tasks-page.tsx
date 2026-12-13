@@ -5,12 +5,22 @@ import { DayQuestsCard } from '@/features/gamification/components/day-quests-car
 import { PlanSoftGate } from '@/features/gamification/components/plan-soft-gate';
 import { DailyPlanPath } from '@/features/plan/components/daily-plan-path';
 import { useTasksPage } from '@/features/plan/hooks/use-tasks-page';
+import { StreakHero } from '@/features/stats/components/streak-hero';
+import { useStreakHero } from '@/features/stats/hooks/use-streak-hero';
 import { fill } from '@/lib/fill';
+import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
 
 
 function TasksHeader() {
   return <PageHeader title={STR.tasks.title} description={STR.tasks.lead} />;
+}
+
+
+function TasksStreak() {
+  const { streak, history, isPending } = useStreakHero();
+  if (isPending) return null;
+  return <StreakHero streak={streak} history={history} detailsHref={ROUTES.stats} />;
 }
 
 
@@ -79,6 +89,7 @@ export function TasksPage() {
   return (
     <div className="flex flex-col gap-6">
       <TasksHeader />
+      <TasksStreak />
       <TasksBody />
     </div>
   );

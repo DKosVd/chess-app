@@ -31,6 +31,10 @@
   --accent-edge: #4a6b9b; 
   
   --glow-page: #2c382a;
+  
+  --streak-gradient: linear-gradient(45deg, #465f99, #6685ce);
+  --streak-ink: #f1f5ff;
+  --streak-number: #e7f3a7;
 
   
   --accent-deep: #c3d575; 
@@ -194,6 +198,10 @@
   --accent-edge: #7ea0e1;
   
   --glow-page: transparent;
+  
+  --streak-gradient: linear-gradient(45deg, #43598c, #4f6aa6);
+  --streak-ink: #ffffff;
+  --streak-number: #ffffff;
 
   
   --accent-deep: #bfce66;
