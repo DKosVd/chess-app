@@ -61,3 +61,11 @@ describe.each([
     expect(contrast(foreground!, background!)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+
+describe('Свечение страницы', () => {
+  it('живёт в тёмной теме и гасится в светлой', () => {
+    expect(tokensOf(':root')['glow-page']).toBe('#2c382a');
+    expect(tokensOf("[data-theme='light']")['glow-page']).toBe('transparent');
+  });
+});

@@ -29,6 +29,8 @@
   --accent-on-text: #142033;
   --accent-soft: #293f61; 
   --accent-edge: #4a6b9b; 
+  
+  --glow-page: #2c382a;
 
   
   --accent-deep: #c3d575; 
@@ -190,6 +192,8 @@
   --accent-on-text: #ffffff;
   --accent-soft: #e1ebfe;
   --accent-edge: #7ea0e1;
+  
+  --glow-page: transparent;
 
   
   --accent-deep: #bfce66;
