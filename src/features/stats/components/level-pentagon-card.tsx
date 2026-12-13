@@ -41,7 +41,7 @@ function Wings() {
     <svg
       aria-hidden="true"
       viewBox="0 0 114 27"
-      className="absolute top-[46px] left-1/2 w-[113px] -translate-x-1/2 text-accent opacity-90"
+      className="absolute top-[52%] left-1/2 w-[112%] -translate-x-1/2 -translate-y-1/2 text-accent opacity-90"
       fill="currentColor"
     >
       <path d="M39.3447 14.7543V23.9757C32.3817 25.9002 25.1992 26.9168 17.9756 27.0003C4.72137 26.4839 2.45905 19.6724 2.45905 19.6724L12.2952 17.2133L5.43449 15.0248C3.80389 14.2025 2.43292 12.9447 1.47365 11.3908C0.514382 9.83683 0.00430484 8.04755 0 6.22138V0C0 0 24.5905 14.7543 39.3447 14.7543ZM110.657 19.6724C110.657 19.6724 108.395 26.4839 95.1405 27.0003C87.9169 26.9168 80.7344 25.9002 73.7714 23.9757V14.7543C88.5256 14.7543 113.116 0 113.116 0V6.22138C113.112 8.04755 112.602 9.83683 111.642 11.3908C110.683 12.9447 109.312 14.2025 107.682 15.0248L100.821 17.2133L110.657 19.6724Z" />
@@ -54,7 +54,7 @@ function Crown() {
     <svg
       aria-hidden="true"
       viewBox="0 0 35 24"
-      className="absolute -top-[1px] left-1/2 w-[35px] -translate-x-1/2 text-accent"
+      className="absolute top-[-2%] left-1/2 w-[40%] -translate-x-1/2 text-accent"
       fill="currentColor"
     >
       <path d="M34.4615 14.7692V24C21.7108 20.3815 17.2308 14.7692 17.2308 14.7692C17.2308 14.7692 12.7508 20.3815 0 24V3.07692L10.3385 9.84615L17.2308 0L24.1231 9.84615L34.4615 3.07692V14.7692Z" />
@@ -65,13 +65,11 @@ function Crown() {
 function LevelPentagon({
   level,
   tone,
-  size,
   rotate,
   isCurrent,
 }: {
   level: number;
   tone: Tone;
-  size: number;
   rotate: number;
   isCurrent: boolean;
 }) {
@@ -82,8 +80,8 @@ function LevelPentagon({
     <div
       data-level-step={level}
       data-level-current={isCurrent ? '' : undefined}
-      className="relative shrink-0"
-      style={{ width: size, height: Math.round((size * 81) / 79) }}
+      className="relative w-full"
+      style={{ aspectRatio: '79 / 81' }}
     >
       <svg
         aria-hidden="true"
@@ -144,22 +142,28 @@ export function LevelPentagonCard({
       data-level-card
       className="flex flex-col items-center rounded-card bg-surface px-3 pt-[15px] pb-5"
     >
-      <ul className="flex items-end justify-center gap-0">
+      <ul className="flex w-full items-end justify-center gap-0">
         {levels.map((value, index) => {
           const isCurrent = value === level;
-          const size = isCurrent ? 88 : index === 0 || index === 4 ? 74 : 69;
+          
+          
+          const width = isCurrent ? 21 : index === 0 || index === 4 ? 18 : 16.5;
           const rotate = [-16, -8, 0, 8, 16][index] ?? 0;
 
           return (
             <li
               key={`${value}-${index}`}
-              className={cn('relative', isCurrent ? 'z-10' : 'z-0')}
-              style={{ marginInline: isCurrent ? -6 : -3, marginTop: isCurrent ? 0 : 2 }}
+              className={cn('relative shrink-0', isCurrent ? 'z-10' : 'z-0')}
+              style={{
+                width: `${width}%`,
+                marginInline: isCurrent ? '-1.4%' : '-0.7%',
+                
+                marginTop: [30, 12, 0, 12, 30][index],
+              }}
             >
               <LevelPentagon
                 level={value}
                 tone={toneOf(value, index)}
-                size={size}
                 rotate={rotate}
                 isCurrent={isCurrent}
               />
