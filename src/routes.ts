@@ -43,6 +43,8 @@ export const ROUTES = {
   puzzlesRun: '/puzzles/:angle',
   
   planTask: '/training-room/task/:positionId',
+  
+  tasks: '/training-room/task',
   billing: '/billing',
   profile: '/profile',
   shop: '/shop',

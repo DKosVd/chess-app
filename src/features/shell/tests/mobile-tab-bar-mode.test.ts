@@ -8,32 +8,40 @@ import {
 
 
 describe('Нижняя панель: какая цель активна', () => {
-  it('порядок целей — слева главная, по центру меню, справа профиль', () => {
+  it('порядок целей — главная, тренировка, каталог, задания, профиль', () => {
     
-    expect(MOBILE_TABS).toEqual(['home', 'menu', 'profile']);
+    expect(MOBILE_TABS).toEqual(['home', 'training', 'catalog', 'tasks', 'profile']);
   });
 
   it('главная активна только на корне', () => {
     
-    expect(activeTabOf(ROUTES.home, false)).toBe('home');
-    expect(activeTabOf(ROUTES.analysis, false)).toBeNull();
+    expect(activeTabOf(ROUTES.home)).toBe('home');
+    expect(activeTabOf(ROUTES.analysis)).toBeNull();
+  });
+
+  it('тренировка и каталог активны на своих подстраницах', () => {
+    
+    expect(activeTabOf(ROUTES.trainingRoom)).toBe('training');
+    expect(activeTabOf(ROUTES.trainDrills)).toBe('training');
+    expect(activeTabOf(ROUTES.catalog)).toBe('catalog');
+    expect(activeTabOf(ROUTES.course.replace(':id', 'abc'))).toBe('catalog');
+  });
+
+  it('задания важнее тренировки на вложенном адресе', () => {
+    
+    expect(activeTabOf(ROUTES.tasks)).toBe('tasks');
+    expect(activeTabOf(`${ROUTES.tasks}/position-1`)).toBe('tasks');
   });
 
   it('профиль активен и на своих подстраницах', () => {
     
-    expect(activeTabOf(ROUTES.profile, false)).toBe('profile');
-    expect(activeTabOf(`${ROUTES.profile}/achievements`, false)).toBe('profile');
+    expect(activeTabOf(ROUTES.profile)).toBe('profile');
+    expect(activeTabOf(`${ROUTES.profile}/achievements`)).toBe('profile');
   });
 
   it('страница вне целей панели не делает активной ни одну', () => {
     
-    expect(activeTabOf(ROUTES.stats, false)).toBeNull();
-  });
-
-  it('открытая шторка — состояние цели «Меню», а не адреса', () => {
-    
-    expect(activeTabOf(ROUTES.home, true)).toBe('menu');
-    expect(activeTabOf(ROUTES.stats, true)).toBe('menu');
+    expect(activeTabOf(ROUTES.stats)).toBeNull();
   });
 });
 

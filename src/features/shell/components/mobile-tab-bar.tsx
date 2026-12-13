@@ -1,4 +1,4 @@
-import { House, List as ListIcon, UserCircle } from '@phosphor-icons/react';
+import { Barbell, ClipboardText, GridNine, House, UserCircle } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import type { NavMetrics } from '@/features/access/constants';
@@ -51,17 +51,24 @@ function TabLink({
   href,
   label,
   active,
+  pending,
   children,
 }: {
   href: string;
   label: string;
   active: boolean;
+  pending?: boolean;
   children: ReactNode;
 }) {
   return (
     <li className="flex min-w-0 flex-1">
-      <Link href={href} aria-current={active ? 'page' : undefined} className={tabClass(active)}>
-        <TabIcon>{children}</TabIcon>
+      <Link
+        href={href}
+        aria-current={active ? 'page' : undefined}
+        aria-describedby={pending ? MOBILE_TAB_PENDING_ID : undefined}
+        className={tabClass(active)}
+      >
+        <TabIcon pending={pending}>{children}</TabIcon>
         <span className="max-w-full truncate">{label}</span>
       </Link>
     </li>
@@ -70,49 +77,53 @@ function TabLink({
 
 
 function MobileTabBarBody({ metrics }: { metrics?: NavMetrics }) {
-  const { active, pending, menuOpen, openMenu } = useMobileTabBar(metrics);
+  const { active, pending } = useMobileTabBar(metrics);
   const { user } = useAuth();
   const account = accountLabel(user);
 
   return (
-    <ul className="flex min-h-[var(--nav-bar-h)] items-stretch gap-1">
-      <TabLink href={ROUTES.home} label={STR.nav.home} active={active === 'home'}>
-        <House aria-hidden="true" className="size-5" />
-      </TabLink>
+    <>
+      <ul className="flex min-h-[var(--nav-bar-h)] items-stretch gap-1">
+        <TabLink href={ROUTES.home} label={STR.nav.home} active={active === 'home'}>
+          <House aria-hidden="true" className="size-5" />
+        </TabLink>
 
-      <li className="flex min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={openMenu}
-          
-          aria-haspopup="dialog"
-          aria-expanded={menuOpen}
-          
-          aria-describedby={pending ? MOBILE_TAB_PENDING_ID : undefined}
-          className={tabClass(active === 'menu')}
+        <TabLink
+          href={ROUTES.trainingRoom}
+          label={STR.nav.trainingRoom}
+          active={active === 'training'}
         >
-          <TabIcon pending={pending}>
-            <ListIcon aria-hidden="true" className="size-5" />
-          </TabIcon>
-          <span className="max-w-full truncate">{STR.shell.menu}</span>
-        </button>
-        {pending ? (
-          <span id={MOBILE_TAB_PENDING_ID} className="sr-only">
-            {STR.shell.menuPending}
-          </span>
-        ) : null}
-      </li>
+          <Barbell aria-hidden="true" className="size-5" />
+        </TabLink>
 
-      
-      <TabLink href={ROUTES.profile} label={STR.shell.profile} active={active === 'profile'}>
-        {account.name ? (
-          
-          <UserAvatar name={account.name} className="size-5" />
-        ) : (
-          <UserCircle aria-hidden="true" className="size-5" />
-        )}
-      </TabLink>
-    </ul>
+        <TabLink href={ROUTES.catalog} label={STR.nav.catalog} active={active === 'catalog'}>
+          <GridNine aria-hidden="true" className="size-5" />
+        </TabLink>
+
+        <TabLink
+          href={ROUTES.tasks}
+          label={STR.nav.tasks}
+          active={active === 'tasks'}
+          pending={pending}
+        >
+          <ClipboardText aria-hidden="true" className="size-5" />
+        </TabLink>
+
+        
+        <TabLink href={ROUTES.profile} label={STR.shell.profile} active={active === 'profile'}>
+          {account.name ? (
+            <UserAvatar name={account.name} className="size-5" />
+          ) : (
+            <UserCircle aria-hidden="true" className="size-5" />
+          )}
+        </TabLink>
+      </ul>
+      {pending ? (
+        <span id={MOBILE_TAB_PENDING_ID} className="sr-only">
+          {STR.shell.menuPending}
+        </span>
+      ) : null}
+    </>
   );
 }
 

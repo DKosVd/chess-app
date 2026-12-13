@@ -13,6 +13,7 @@ import { AppSidebar } from '@/features/shell/components/app-sidebar';
 import { ScrollToTopButton } from '@/features/shell/components/scroll-to-top-button';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import { MobileTabBar } from '@/features/shell/components/mobile-tab-bar';
+import { MobileTopBar } from '@/features/shell/components/mobile-top-bar';
 import { useSidebarOpen } from '@/features/shell/hooks/use-sidebar-open';
 import { useDocumentTitle } from '@/features/shell/hooks/use-document-title';
 import { OfflineNotice } from '@/features/pwa/components/offline-notice';
@@ -79,6 +80,9 @@ export function AppShell({
         ) : null}
 
         <SidebarInset>
+          
+          {showShell ? <MobileTopBar /> : null}
+
           
           <OfflineNotice />
           

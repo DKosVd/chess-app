@@ -143,6 +143,12 @@
    Возврат к списку — из слоя и из карточки (там уже новые статусы).
 5. **Где что решено**: у решённой задачи остаётся путь в разбор
    («Анализировать»), повторно её не играем.
+6. **«Задания дня» — вкладка узкого экрана и своя поверхность** (`ROUTES.tasks`,
+   `pages/tasks-page.tsx`): маршрут дня и квесты стоят на одном экране, чтобы
+   день не приходилось собирать из двух. План — платная фича: без доступа
+   страница показывает ту же мягкую плашку, что и карточка главной, и план не
+   запрашивает. Своей копии карты у страницы нет — собирается `DailyPlanPath` и
+   `DayQuestsCard` из модуля.
 
 ## Правила
 
@@ -243,6 +249,7 @@
 | Карточка плана | `pages/home-page.tsx` (`PlanCard`), маршрут — `features/plan/components/daily-plan-path.tsx`, строки `STR.home.plan*` |
 | Геометрия маршрута (категории, порядок узлов, синусоида) | `features/plan/utils/plan-path.ts` |
 | Задача дня (страница) | `pages/plan-task-page.tsx`, `features/plan/hooks/use-plan-task.ts`, `features/plan/components/theme-runner.tsx`; итог — `theme-summary-dialog.tsx` |
+| «Задания дня» (страница) | `pages/tasks-page.tsx`, `features/plan/hooks/use-tasks-page.ts` |
 | Очередь, отправка и итог прогона | `features/plan/hooks/use-theme-run.ts` |
 | Запрос плана | `features/plan/hooks/use-daily-plan.ts`, `queries.ts` |
 | API | `src/api/daily-plan.ts` (`GET /plans/daily`, `POST /attempts` → план) |
@@ -307,6 +314,8 @@
 | День слабых мест: категории словами из общего словаря, незнакомый код — как есть, пусто — новости нет | unit | `weak-spot.test.ts` |
 | Карточка дня не показывает строку слабых мест даже в день сужения | integration | `home-page.integration.test.tsx` |
 | Шаг рейтинга после задачи — числа из `ratingChange` ответа, категория словами | integration | `plan-task.integration.test.tsx` |
+| «Задания дня»: заголовок, маршрут ведёт в первую задачу, квесты рядом | integration | `pages/tasks-page.integration.test.tsx` |
+| «Задания дня» без доступа: мягкая плашка и ни одного запроса плана | integration | `pages/tasks-page.integration.test.tsx` |
 
 ## Что не входит
 
