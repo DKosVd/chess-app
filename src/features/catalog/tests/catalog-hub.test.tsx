@@ -40,4 +40,14 @@ describe('Каталог: строки разделов', () => {
       screen.getByRole('button', { name: new RegExp(STR.catalog.coursesTitle) }),
     ).not.toHaveAttribute('aria-current');
   });
+
+  it('на экране-хабе не помечает ни одну строку', () => {
+    
+    render(<CatalogHub onSelect={() => {}} />);
+
+    
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).not.toHaveAttribute('aria-current');
+    }
+  });
 });

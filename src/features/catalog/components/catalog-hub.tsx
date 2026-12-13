@@ -44,7 +44,8 @@ export function CatalogHub({
   active,
   onSelect,
 }: {
-  active: CatalogTabId;
+  
+  active?: CatalogTabId | null;
   onSelect: (tab: CatalogTabId) => void;
 }) {
   return (

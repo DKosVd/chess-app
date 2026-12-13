@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { isAfterLearn } from '@/features/catalog/constants';
+import { hasCatalogTab, isAfterLearn } from '@/features/catalog/constants';
+
+
+describe('Раздел каталога в адресе', () => {
+  it('видит выбранный раздел', () => {
+    expect(hasCatalogTab('?tab=courses')).toBe(true);
+    expect(hasCatalogTab('?tab=ideas')).toBe(true);
+    expect(hasCatalogTab('?tab=games')).toBe(true);
+  });
+
+  it('пустой адрес и мусор разделом не считает', () => {
+    expect(hasCatalogTab('')).toBe(false);
+    expect(hasCatalogTab('?search=debut')).toBe(false);
+    expect(hasCatalogTab('?tab=everything')).toBe(false);
+  });
+});
 
 
 describe('Режим самотеста: «после изучения»', () => {

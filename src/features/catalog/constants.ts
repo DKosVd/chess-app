@@ -239,6 +239,12 @@ export function tabFromSearch(search: string): CatalogTabId {
 }
 
 
+export function hasCatalogTab(search: string): boolean {
+  const value = new URLSearchParams(search).get(CATALOG_TAB_PARAM);
+  return CATALOG_TABS.some((tab) => tab === value);
+}
+
+
 export function isCatalogId(value: string | undefined): value is string {
   return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f-]{20,40}$/i.test(value);
 }

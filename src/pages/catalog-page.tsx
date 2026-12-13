@@ -458,7 +458,7 @@ function GamesSection() {
 
 
 function CatalogBody() {
-  const { tab, setTab } = useCatalogTab();
+  const { tab, hasTab, setTab } = useCatalogTab();
   const { limit } = useAccess();
   
   
@@ -466,10 +466,21 @@ function CatalogBody() {
   
   const limited = limit('catalogIdeas') !== Number.POSITIVE_INFINITY;
 
+  
+  
+  if (isMobile && !hasTab) {
+    return <CatalogHub onSelect={setTab} />;
+  }
+
   return (
     <div className="flex flex-col gap-6">
       {isMobile ? (
-        <CatalogHub active={tab} onSelect={setTab} />
+        <Link
+          href={ROUTES.catalog}
+          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
+        >
+          ← {STR.catalog.backToCatalog}
+        </Link>
       ) : (
         <CatalogTabBar active={tab} onChange={setTab} />
       )}
