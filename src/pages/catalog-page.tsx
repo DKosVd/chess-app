@@ -16,9 +16,11 @@ import { Meter } from '@/components/ui/meter';
 import { Pager } from '@/components/ui/pager';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingArea } from '@/components/ui/loader';
+import { useSidebar } from '@/components/ui/sidebar';
 import type { CourseCard, Idea, MasterGameSummary } from '@/api/catalog';
 import { useAccess } from '@/features/access/hooks/use-access';
 import { CoverImage } from '@/features/catalog/components/cover-image';
+import { CatalogHub } from '@/features/catalog/components/catalog-hub';
 import { CourseColorGlyph } from '@/features/catalog/components/course-color-glyph';
 import { CatalogLoadError } from '@/features/catalog/components/catalog-gates';
 import {
@@ -53,7 +55,7 @@ import { STR } from '@/ui/strings';
 
 
 function CatalogHeader() {
-  return <PageHeader title={STR.catalog.title} />;
+  return <PageHeader title={STR.catalog.title} description={STR.catalog.cardLead} />;
 }
 
 
@@ -459,11 +461,18 @@ function CatalogBody() {
   const { tab, setTab } = useCatalogTab();
   const { limit } = useAccess();
   
+  
+  const { isMobile } = useSidebar();
+  
   const limited = limit('catalogIdeas') !== Number.POSITIVE_INFINITY;
 
   return (
     <div className="flex flex-col gap-6">
-      <CatalogTabBar active={tab} onChange={setTab} />
+      {isMobile ? (
+        <CatalogHub active={tab} onSelect={setTab} />
+      ) : (
+        <CatalogTabBar active={tab} onChange={setTab} />
+      )}
 
       {tab === 'courses' ? (
         <CoursesSection />
