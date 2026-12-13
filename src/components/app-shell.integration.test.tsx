@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { SIDEBAR_STORAGE_KEY } from '@/features/shell/constants';
+import { catalogHref } from '@/features/catalog/constants';
 import { SIDEBAR_CLOSED_VALUE } from '@/features/shell/utils/sidebar-mode';
 import { THEME_ATTR } from '@/features/theme/utils/theme-mode';
 import { ROUTES } from '@/routes';
@@ -42,17 +43,37 @@ describe('Каркас: меню вместо шапки', () => {
     expect(account).toHaveAttribute('href', ROUTES.profile);
   });
 
-  it('переключает тему прямо из меню', async () => {
+  it('переключает тему прямо из верхней полосы', async () => {
     
     const user = userEvent.setup();
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(new RegExp(STR.home.title, 'i'));
 
     
-    await user.click(within(menu()).getByRole('button', { name: STR.theme.short.dark }));
+    const topBar = document.querySelector<HTMLElement>('[data-desktop-top-bar]');
+    expect(topBar).not.toBeNull();
+    await user.click(
+      within(topBar as HTMLElement).getByRole('button', { name: STR.theme.short.dark }),
+    );
 
     
     expect(document.documentElement.getAttribute(THEME_ATTR)).toBe('dark');
+  });
+
+  it('верхняя полоса широкого экрана: поиск курсов и счётчики дня', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(new RegExp(STR.home.title, 'i'));
+
+    
+    const topBar = document.querySelector<HTMLElement>('[data-desktop-top-bar]');
+    expect(topBar).not.toBeNull();
+    expect(
+      within(topBar as HTMLElement).getByRole('link', { name: STR.shell.searchCourses }),
+    ).toHaveAttribute('href', catalogHref('courses'));
+    expect(
+      await within(topBar as HTMLElement).findByRole('img', { name: /Уровень: 10/ }),
+    ).toBeVisible();
   });
 
   it('у гостя меню нет вовсе: вход — самодостаточный экран', async () => {
@@ -226,8 +247,8 @@ describe('Каркас: подвал меню', () => {
     const logout = within(panel).getByRole('button', { name: STR.nav.logout });
 
     
-    
-    expect(settings.nextElementSibling).toBe(separator);
+    expect(settings.nextElementSibling).toBe(logout);
+    expect(logout.nextElementSibling).toBe(separator);
     
     expect(upgrade).toHaveAttribute('href', ROUTES.billing);
     expect(upgrade).toHaveClass('[background-image:var(--premium-gradient)]');
@@ -236,12 +257,16 @@ describe('Каркас: подвал меню', () => {
     ).toBeTruthy();
 
     
-    for (const below of [upgrade, account, logout]) {
+    for (const below of [account, upgrade]) {
       expect(
         separator.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
-    expect(within(panel).getByRole('group', { name: STR.theme.label })).toBeInTheDocument();
+    
+    const topBar = document.querySelector<HTMLElement>('[data-desktop-top-bar]');
+    expect(
+      within(topBar as HTMLElement).getByRole('group', { name: STR.theme.label }),
+    ).toBeInTheDocument();
 
     
     expect(screen.getAllByRole('button', { name: STR.nav.logout })).toHaveLength(1);

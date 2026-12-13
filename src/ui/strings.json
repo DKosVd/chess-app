@@ -50,9 +50,8 @@
     "skipToContent": "К содержимому",
     "menuPending": "Есть ожидающая работа",
     "profile": "Профиль",
-    "search": "Поиск по меню",
-    "searchClear": "Очистить поиск",
-    "searchEmpty": "Ничего не найдено",
+    "accountSection": "Аккаунт",
+    "searchCourses": "Поиск по курсам",
     "counters": {
       "level": "Уровень: {value}",
       "streak": "Серия дней: {value}",
@@ -292,6 +291,7 @@
     "streakWeekNoStreak": "Дни тренировок. Серия начнётся с новой тренировки.",
     "streakDetails": "Подробнее",
     "streakLevel": "Ур. {level}",
+    "levelLabel": "Уровень",
     "streakPeekAria": "Серия {streak}. Показать неделю",
     "ratingPeekAria": "Elo {rating}. Показать рейтинг по типам задач",
     "streakDetailsTitle": "Тренировки за всё время",
@@ -302,7 +302,11 @@
     "streakPositions": "Разобрано позиций",
     "streakMonthsTitle": "По месяцам",
     "streakMonthAria": "{month}: {days} тренировочных дней",
-    "streakTrainingDayForms": { "one": "день", "few": "дня", "many": "дней" },
+    "streakTrainingDayForms": {
+      "one": "день",
+      "few": "дня",
+      "many": "дней"
+    },
     "streakEmpty": "Пока нет тренировок — начните с задачи дня.",
     "streakWeekAria": "Тренировочная неделя",
     "streakWeekToday": "сегодня",
@@ -2124,7 +2128,11 @@
     "emptyOwnedText": "Создайте первую студию из PGN — её увидят только те, кому вы дадите ссылку.",
     "emptySharedTitle": "Вам пока ничего не присылали",
     "emptySharedText": "Когда владелец поделится студией, она появится здесь.",
-    "memberForms": { "one": "участник", "few": "участника", "many": "участников" },
+    "memberForms": {
+      "one": "участник",
+      "few": "участника",
+      "many": "участников"
+    },
     "shareActive": "Ссылка активна",
     "shareExpired": "Ссылка истекла",
     "shareNone": "Ссылка не создана",

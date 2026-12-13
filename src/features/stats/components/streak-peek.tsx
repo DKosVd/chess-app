@@ -3,7 +3,7 @@ import { Flame } from '@phosphor-icons/react';
 import type { DailyRatingChange } from '@/api/progress';
 import { Card, CardContent } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { LevelRing, PebbleCounter, XpBar } from '@/features/gamification/components/level-ring';
+import { PebbleCounter, XpBar } from '@/features/gamification/components/level-ring';
 import { PEEK_CHIP } from '@/features/stats/constants';
 import { StreakDetailsDialog } from '@/features/stats/components/streak-details-dialog';
 import { StreakWeekCard } from '@/features/stats/components/streak-week-card';
@@ -54,17 +54,24 @@ export function StreakPeek({
           
           {profile ? (
             <div className="flex items-center gap-4">
-              <LevelRing
-                level={profile.level}
-                current={profile.levelXp}
-                target={profile.levelXpToNext ?? profile.levelXp}
-                max={profile.levelXpToNext === null}
-                className="size-20"
-              />
+              
+              <span className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-accent to-accent-hover">
+                <img
+                  src="/otter.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="size-20 object-contain"
+                />
+              </span>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-ink">
-                    {fill(STR.home.streakLevel, { level: String(profile.level) })}
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="flex min-w-0 items-baseline gap-2">
+                    <span className="figure text-[40px] leading-none font-semibold text-ink">
+                      {profile.level}
+                    </span>
+                    <span className="text-[13px] font-medium text-ink-3 uppercase">
+                      {STR.home.levelLabel}
+                    </span>
                   </span>
                   <PebbleCounter amount={profile.pebbles} />
                 </div>

@@ -42,7 +42,7 @@ import { STR } from '@/ui/strings';
 
 
 
-const PLAN_COLUMN = 'mx-auto w-full max-w-[600px] lg:translate-x-3';
+const PLAN_COLUMN = 'mx-auto w-full';
 
 
 function PlanOpenCard({

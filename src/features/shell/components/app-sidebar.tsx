@@ -1,14 +1,6 @@
-import {
-  CaretDown,
-  Gear,
-  MagnifyingGlass,
-  SignOut,
-  X,
-  type Icon as PhosphorIcon,
-} from '@phosphor-icons/react';
+import { CaretDown, Gear, SignOut, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Button } from '@/components/ui/button';
 import {
   Sidebar,
   SidebarContent,
@@ -31,7 +23,6 @@ import {
   type ChosenGroup,
 } from '@/features/shell/utils/sidebar-groups';
 import { useCloseMenuOnNavigate } from '@/features/shell/hooks/use-sidebar';
-import { useSidebarSearch } from '@/features/shell/hooks/use-sidebar-search';
 import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -41,6 +32,8 @@ import { STR } from '@/ui/strings';
 
 
 function AppSidebarBrand() {
+  const [firstWord, ...restWords] = STR.appNameShort.toUpperCase().split(' ');
+
   return (
     <Link
       href={ROUTES.home}
@@ -48,11 +41,23 @@ function AppSidebarBrand() {
       aria-label={STR.appNameShort}
       className="flex min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-ink transition-colors hover:bg-surface-2"
     >
-      <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-ink-2">
+      <span
+        aria-hidden="true"
+        className="shrink-0 text-sm font-semibold text-ink-2 group-data-[state=expanded]/sidebar:hidden"
+      >
         {STR.appNameShort.charAt(0)}
       </span>
-      <span className="min-w-0 truncate text-sm font-semibold group-data-[state=collapsed]/sidebar:hidden">
-        {STR.appNameShort}
+      
+      <span
+        aria-hidden="true"
+        className="flex min-w-0 flex-col uppercase group-data-[state=collapsed]/sidebar:hidden"
+      >
+        <span className="text-[17px] leading-none font-bold tracking-[0.06em] text-ink">
+          {firstWord}
+        </span>
+        <span className="text-[17px] leading-none font-bold tracking-[0.06em] text-accent">
+          {restWords.join(' ')}
+        </span>
       </span>
     </Link>
   );
@@ -87,12 +92,9 @@ function SidebarNavIcon({ icon: Icon, active }: { icon: PhosphorIcon; active: bo
 function AppSidebarNavBody({
   items,
   metrics,
-  searching,
 }: {
   items: readonly NavItem[];
   metrics?: NavMetrics;
-  
-  searching: boolean;
 }) {
   const [location] = useLocation();
   const { state } = useSidebar();
@@ -115,9 +117,7 @@ function AppSidebarNavBody({
     const children = item.children ?? [];
     const hasChildren = children.length > 0;
     
-    const open =
-      hasChildren &&
-      (searching || isGroupOpen(chosenGroup, item.id, location.startsWith(item.href)));
+    const open = hasChildren && isGroupOpen(chosenGroup, item.id, location.startsWith(item.href));
     const submenuId = `sidebar-submenu-${item.id}`;
     
     const tooltip = [item.label, metric ? `${metric.title}: ${metric.value}` : null]
@@ -246,52 +246,10 @@ function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChil
 }
 
 
-function SidebarSearchInput({
-  value,
-  onChange,
-  onClear,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  onClear: () => void;
-}) {
-  return (
-    <div className="relative mt-1.5">
-      <MagnifyingGlass
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-3"
-      />
-      <input
-        type="search"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') onClear();
-        }}
-        aria-label={STR.shell.search}
-        placeholder={STR.shell.search}
-        enterKeyHint="search"
-        className="h-9 w-full rounded-md border border-border bg-surface-2 pr-8 pl-8 text-[15px] text-ink transition-colors placeholder:text-ink-3 focus-visible:border-accent-edge focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
-      />
-      {value ? (
-        <button
-          type="button"
-          onClick={onClear}
-          aria-label={STR.shell.searchClear}
-          className="hit-target absolute top-1/2 right-0 grid size-8 -translate-y-1/2 place-items-center rounded-md text-ink-3 transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none"
-        >
-          <X aria-hidden="true" className="size-3.5" />
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
-
 function AppSidebarFooterBody() {
   const { status, user, logout } = useAuth();
   const access = useAccess();
-  const { state } = useSidebar();
+  const { state, isMobile } = useSidebar();
   const isAuthed = status === 'authed' && user !== null;
   const collapsed = state === 'collapsed';
   const account = accountLabel(user);
@@ -299,28 +257,33 @@ function AppSidebarFooterBody() {
   return (
     <>
       
+      <p className="px-2 pt-3 pb-0.5 text-[13px] font-semibold tracking-wide text-ink-3 uppercase group-data-[state=collapsed]/sidebar:hidden">
+        {STR.shell.accountSection}
+      </p>
       <SidebarSettingsLink collapsed={collapsed} />
+      {isAuthed ? (
+        <button
+          type="button"
+          onClick={logout}
+          className={cn(
+            'flex min-h-11 items-center gap-2.5 rounded-md px-1.5 py-1.5 text-[15px] text-miss-text transition-colors hover:bg-miss-soft focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none',
+            collapsed && 'justify-center',
+          )}
+        >
+          <SignOut aria-hidden="true" className="size-4 shrink-0" />
+          {collapsed ? null : <span className="min-w-0 flex-1 truncate">{STR.nav.logout}</span>}
+        </button>
+      ) : null}
       <SidebarSeparator />
-      
-      {isAuthed ? <UpgradeCta /> : null}
       
       {isAuthed ? (
         <SidebarAccount name={account.name} email={account.email} tier={access.plan.tier} />
       ) : null}
+      
+      {isAuthed ? <UpgradeCta /> : null}
       <div className={cn('flex gap-2', collapsed ? 'flex-col items-center' : 'items-center')}>
-        <ThemeSwitch vertical={collapsed} />
-        {isAuthed ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={logout}
-            aria-label={STR.nav.logout}
-            
-            className={cn('size-11', !collapsed && 'ml-auto')}
-          >
-            <SignOut aria-hidden="true" />
-          </Button>
-        ) : null}
+        
+        {isMobile ? <ThemeSwitch vertical={collapsed} /> : null}
       </div>
     </>
   );
@@ -430,38 +393,19 @@ function AppSidebarBody({
   metrics?: NavMetrics;
   section?: ReactNode;
 }) {
-  const { isMobile, state } = useSidebar();
-  const search = useSidebarSearch(items);
+  const { isMobile } = useSidebar();
 
   return (
     <>
       {isMobile ? null : (
-        <SidebarHeader className="flex-col items-stretch gap-0">
+        <SidebarHeader>
           <AppSidebarBrand />
-          
-          {!section && state === 'expanded' ? (
-            <SidebarSearchInput
-              value={search.query}
-              onChange={search.setQuery}
-              onClear={search.clear}
-            />
-          ) : null}
         </SidebarHeader>
       )}
 
       <SidebarContent>
         {section ??
-          (search.items.length > 0 ? (
-            <AppSidebarNavBody
-              items={search.items}
-              metrics={metrics}
-              searching={search.searching}
-            />
-          ) : search.searching ? (
-            <p role="status" className="px-2 py-3 text-[15px] text-ink-2">
-              {STR.shell.searchEmpty}
-            </p>
-          ) : null)}
+          (items.length > 0 ? <AppSidebarNavBody items={items} metrics={metrics} /> : null)}
       </SidebarContent>
       <SidebarFooter>
         <AppSidebarFooterBody />

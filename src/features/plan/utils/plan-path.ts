@@ -16,7 +16,7 @@ export const PLAN_PATH_FINISH_GAP = 72;
 
 export const PLAN_PATH_FINISH_TOP_PADDING = 16;
 
-export const PLAN_PATH_OFFSET = 15;
+export const PLAN_PATH_OFFSET = 22;
 
 export const PLAN_PATH_WAVE = 5;
 

@@ -34,7 +34,7 @@ function Counter({
 }
 
 
-export function MobileTopCounters() {
+export function TopCounters() {
   const { level, streak, rating, questsDone, questsTotal, pebbles } = useTopCounters();
   const hasAny = [level, streak, rating, questsTotal, pebbles].some((value) => value !== null);
 

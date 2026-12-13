@@ -1,6 +1,6 @@
 import { List } from '@phosphor-icons/react';
 import { useSidebar } from '@/components/ui/sidebar';
-import { MobileTopCounters } from '@/features/shell/components/mobile-top-counters';
+import { TopCounters } from '@/features/shell/components/top-counters';
 import { STR } from '@/ui/strings';
 
 
@@ -34,7 +34,7 @@ export function MobileTopBar() {
       data-mobile-top-bar
       className="sticky top-0 z-30 flex min-h-[var(--top-bar-h)] items-center justify-between gap-2 border-b border-border bg-bg/95 px-3 py-2 backdrop-blur lg:hidden"
     >
-      <MobileTopCounters />
+      <TopCounters />
       <MobileTopBarMenuButton />
     </header>
   );

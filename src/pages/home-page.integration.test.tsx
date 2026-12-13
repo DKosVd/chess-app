@@ -131,7 +131,6 @@ describe('Главная: план дня', () => {
     
     expect(within(path).getAllByRole('link')).toHaveLength(50);
     expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(5);
-    expect(within(path).getAllByText('0/10')).toHaveLength(5);
     for (const topic of ['Тактика', 'Расчёт', 'Стратегия', 'Защита', 'Эндшпиль']) {
       expect(within(path).getByRole('heading', { name: topic })).toBeInTheDocument();
     }
@@ -195,7 +194,7 @@ describe('Главная: план дня', () => {
     const planCard = screen.getByText(STR.home.planTitle).nextElementSibling;
     expect(path.className).not.toContain('overflow-y-auto');
     expect(planCard).toHaveAttribute('data-plan-day');
-    expect(planCard?.className).toContain('max-w-[600px]');
+    expect(planCard?.className).toContain('w-full');
     expect(planCard?.className).toContain('mx-auto');
     expect(planCard?.className).not.toContain('h-[calc(');
     expect(planCard?.className).not.toContain('rounded-lg');
@@ -408,11 +407,11 @@ describe('Главная: план дня', () => {
     ]);
     for (const otter of otters) {
       expect(otter).toHaveAttribute('src', '/otter.png');
-      expect(otter).toHaveClass('size-[200px]');
+      expect(otter).toHaveClass('size-[132px]');
     }
   });
 
-  it('счёт темы — по выданным карточкам, а не по квоте темы', async () => {
+  it('вывеска темы не повторяет счёт и стоит по центру карты', async () => {
     
     stubPlan(planWithThemes([{ topic: 'Вилки', cards: 2, done: 1, quota: 7 }]));
 
@@ -421,13 +420,11 @@ describe('Главная: план дня', () => {
     await screen.findByText(STR.home.planTitle);
 
     
-    const sign = (await screen.findByRole('heading', { name: 'Вилки' })).parentElement;
-    expect(sign).toHaveTextContent('1/2');
-    
-    const divider = sign?.closest('[data-category-divider]');
+    const sign = await screen.findByRole('heading', { name: 'Вилки' });
+    expect(sign.parentElement).not.toHaveTextContent('1/2');
+    const divider = sign.closest('[data-category-divider]');
     expect(divider?.className).toContain('justify-center');
     expect(divider?.querySelectorAll('[data-category-divider-line]')).toHaveLength(2);
-    expect(sign?.className).toContain('rounded-full');
 
     
     
@@ -437,7 +434,7 @@ describe('Главная: план дня', () => {
     expect(screen.queryByText(/Осталось/)).not.toBeInTheDocument();
   });
 
-  it('счёт категории окрашен по-своему: разные уровни карты видны без чтения подписи', async () => {
+  it('вывески категорий идут по центру, без цветных счётчиков', async () => {
     
     stubPlan(
       planWithThemes([
@@ -454,12 +451,9 @@ describe('Главная: план дня', () => {
     expect(container.querySelectorAll('[data-category-divider]')).toHaveLength(2);
     expect(container.querySelectorAll('[data-category-divider-line]')).toHaveLength(4);
     
+    expect(container.querySelectorAll('[data-category-tone]')).toHaveLength(0);
+    
     expect(container.querySelectorAll('[data-plan-otter]')).toHaveLength(0);
-    const badges = container.querySelectorAll('[data-category-tone]');
-    expect(badges).toHaveLength(2);
-    expect(badges[0]?.getAttribute('data-category-tone')).toBe('tactics');
-    expect(badges[1]?.getAttribute('data-category-tone')).toBe('endgame');
-    expect(badges[0]?.className).not.toBe(badges[1]?.className);
   });
 
   it('списки карточек пришли `null` — страница не падает, а говорит «позиций нет»', async () => {
@@ -668,7 +662,7 @@ describe('Главная: кнопка статистики и место фиг
     expect(peekRow).toHaveAttribute('data-level-card');
     expect(peekRow.querySelector('[data-streak-peek]')).not.toBeNull();
     expect(peekRow.querySelector('[aria-label="120 Камушков"]')).not.toBeNull();
-    expect(within(peekRow).getByText('Ур. 10')).toBeInTheDocument();
+    expect(within(peekRow).getByText(STR.home.levelLabel)).toBeInTheDocument();
     expect(within(peekRow).getByRole('progressbar')).toBeInTheDocument();
     expect(
       within(peekRow).getByRole('button', { name: /Elo .*Показать рейтинг/ }),

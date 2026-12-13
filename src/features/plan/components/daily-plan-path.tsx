@@ -1,22 +1,8 @@
-import {
-  BookOpen,
-  Check,
-  Crown,
-  FlagCheckered,
-  Play,
-  PuzzlePiece,
-  Target,
-  Trophy,
-  type Icon as PhosphorIcon,
-} from '@phosphor-icons/react';
+import { Trophy } from '@phosphor-icons/react';
 import { Link } from 'wouter';
 import type { DailyPlanBlock } from '@/api/daily-plan';
 import { fenHref } from '@/features/analysis/constants';
-import {
-  PLAN_CATEGORY_TONE_FALLBACK,
-  PLAN_CATEGORY_TONES,
-  planTaskHref,
-} from '@/features/plan/constants';
+import { planTaskHref } from '@/features/plan/constants';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
@@ -28,53 +14,32 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
-const CATEGORY_ICONS: Record<string, PhosphorIcon> = {
-  tactics: Target,
-  calculation: PuzzlePiece,
-  strategy: Crown,
-  defense: BookOpen,
-  endgame: FlagCheckered,
-};
-
-function categoryIcon(themeCode: string): PhosphorIcon {
-  return CATEGORY_ICONS[themeCode] ?? PuzzlePiece;
-}
-
-
 function CategorySign({ section }: { section: PlanPathSection }) {
-  const { planned, done } = blockCounts(section.block);
-  const tone = PLAN_CATEGORY_TONES[section.block.themeCode] ?? PLAN_CATEGORY_TONE_FALLBACK;
+  const { planned } = blockCounts(section.block);
 
   return (
     <div
       data-category-divider
-      className="absolute inset-x-2 z-10 flex -translate-y-1/2 items-center justify-center gap-3"
+      className="absolute inset-x-0 z-10 flex -translate-y-1/2 items-center justify-center gap-3"
       style={{ top: section.signY }}
     >
       <span
         aria-hidden="true"
         data-category-divider-line
-        className="h-0 min-w-4 flex-1 border-t border-dashed border-border"
+        className="h-0 min-w-4 flex-1 border-t border-border"
       />
-      <div className="flex min-w-0 shrink-0 items-center gap-1.5 rounded-full bg-surface px-2 py-0.5 sm:gap-2 sm:px-2.5">
-        <h3 className="min-w-0 text-[15px] leading-tight font-semibold text-balance text-ink">
-          {section.block.topic}
-        </h3>
-        <span
-          aria-hidden="true"
-          data-category-tone={section.block.themeCode}
-          className={cn(
-            'figure shrink-0 rounded-full border px-1.5 py-0.5 text-[13px] font-semibold sm:px-2',
-            tone,
-          )}
-        >
-          {planned > 0 ? `${done}/${planned}` : STR.home.planRowEmpty}
-        </span>
-      </div>
+      <span className="shrink-0 bg-bg px-3 text-center">
+        <h3 className="text-[15px] leading-tight font-medium text-ink-2">{section.block.topic}</h3>
+        {planned === 0 ? (
+          <span className="block text-[13px] leading-tight text-ink-3">
+            {STR.home.planRowEmpty}
+          </span>
+        ) : null}
+      </span>
       <span
         aria-hidden="true"
         data-category-divider-line
-        className="h-0 min-w-4 flex-1 border-t border-dashed border-border"
+        className="h-0 min-w-4 flex-1 border-t border-border"
       />
     </div>
   );
@@ -99,44 +64,25 @@ function PlanPathNode({
       ? currentStatus
       : STR.home.planPathOpen;
   const label = `${node.block.topic}: ${node.position.questionTitle} — ${status}`;
-  const Icon = node.done ? Check : node.current ? Play : categoryIcon(node.block.themeCode);
   const className = cn(
-    'group relative grid size-14 cursor-pointer place-items-center rounded-[1.1rem] border-2 transition-[transform,box-shadow,border-color,background-color,filter] duration-200 ease-out sm:size-16 sm:rounded-[1.2rem]',
+    'group relative grid size-14 cursor-pointer place-items-center transition-[filter,background-color,transform] duration-200 ease-out sm:size-[4.25rem]',
     
     
-    
-    'before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/20 before:to-transparent before:opacity-70',
-    'hover:brightness-95 active:translate-y-[2px] focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 focus-visible:outline-none',
+    '[clip-path:polygon(25%_0,75%_0,100%_50%,75%_100%,25%_100%,0_50%)]',
+    'hover:brightness-110 active:translate-y-[2px] focus-visible:outline-none focus-visible:[filter:drop-shadow(0_0_0_2px_var(--accent-edge))]',
     node.done &&
-      'border-good-edge bg-gradient-to-br from-good to-good/80 text-on-good [--node-side:color-mix(in_srgb,var(--good)_55%,#000)] shadow-[0_5px_0_var(--node-side),var(--shadow-2)] active:shadow-[0_2px_0_var(--node-side),var(--shadow-1)]',
+      'bg-gradient-to-br from-good to-good/70 text-on-good [--node-side:color-mix(in_srgb,var(--good)_55%,#000)] [filter:drop-shadow(0_5px_0_var(--node-side))_drop-shadow(0_10px_16px_rgba(0,0,0,0.25))]',
     node.current &&
-      'border-accent-edge bg-gradient-to-br from-accent to-accent-hover text-accent-ink [--node-side:color-mix(in_srgb,var(--accent)_68%,#000)] shadow-[0_0_0_5px_var(--accent-soft),0_6px_0_var(--node-side),var(--shadow-2)] active:shadow-[0_0_0_5px_var(--accent-soft),0_2px_0_var(--node-side),var(--shadow-1)]',
+      'bg-gradient-to-br from-accent to-accent-hover text-accent-ink [--node-side:color-mix(in_srgb,var(--accent)_68%,#000)] [filter:drop-shadow(0_5px_0_var(--node-side))_drop-shadow(0_10px_16px_rgba(0,0,0,0.25))]',
     !node.done &&
       !node.current &&
-      'border-border-strong bg-gradient-to-br from-surface-3 to-surface text-ink-2 [--node-side:var(--surface-3)] shadow-[0_5px_0_var(--node-side),var(--shadow-2)] hover:border-accent-edge hover:text-ink active:shadow-[0_2px_0_var(--node-side),var(--shadow-1)]',
+      'bg-gradient-to-br from-surface-3 to-surface text-ink-2 [--node-side:var(--surface-3)] [filter:drop-shadow(0_5px_0_var(--node-side))_drop-shadow(0_10px_16px_rgba(0,0,0,0.25))] hover:text-ink',
   );
 
   const content = (
-    <>
-      <span className="figure relative z-10 text-[24px] leading-none font-semibold">
-        {node.number}
-      </span>
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute -top-1.5 -right-1.5 z-20 grid size-5 place-items-center rounded-full border-2 shadow-[0_2px_0_var(--node-side),var(--shadow-1)] sm:size-6',
-          node.done && 'border-good-edge bg-surface text-good-text',
-          node.current && 'border-accent-edge bg-surface text-accent-text',
-          !node.done && !node.current && 'border-border-strong bg-surface text-ink-2',
-        )}
-      >
-        <Icon
-          aria-hidden="true"
-          weight={node.current ? 'fill' : 'regular'}
-          className="size-3 sm:size-3.5"
-        />
-      </span>
-    </>
+    <span className="figure relative z-10 text-[24px] leading-none font-semibold">
+      {node.number}
+    </span>
   );
 
   return (
@@ -159,7 +105,7 @@ function PlanPathNode({
           <span
             aria-hidden="true"
             data-plan-pulse
-            className="pointer-events-none absolute -inset-1 rounded-[1.35rem] border-2 border-accent-edge/30 motion-safe:animate-pulse sm:rounded-[1.45rem]"
+            className="pointer-events-none absolute -inset-1 z-0 bg-accent-edge/15 [clip-path:polygon(25%_0,75%_0,100%_50%,75%_100%,25%_100%,0_50%)] motion-safe:animate-pulse"
             style={{ animationDelay: `${(node.number - 2) * 180}ms` }}
           />
         ) : null}
@@ -212,12 +158,12 @@ export function DailyPlanPath({
                 draggable={false}
                 data-plan-otter
                 data-otter-number={node.number}
-                className="pointer-events-none absolute z-0 size-[200px] -translate-x-1/2 -translate-y-1/2 opacity-80 select-none"
+                className="pointer-events-none absolute z-0 size-[132px] -translate-x-1/2 -translate-y-1/2 opacity-80 select-none"
                 style={{
                   left:
                     node.x > 50
-                      ? `max(104px, calc(${node.x}% - 128px))`
-                      : `min(calc(100% - 104px), calc(${node.x}% + 128px))`,
+                      ? `max(72px, calc(${node.x}% - 84px))`
+                      : `min(calc(100% - 72px), calc(${node.x}% + 84px))`,
                   top: node.y,
                 }}
               />

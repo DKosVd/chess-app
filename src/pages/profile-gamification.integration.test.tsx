@@ -20,7 +20,7 @@ describe('Профиль: геймификация', () => {
     expect(
       screen.getByRole('heading', { name: STR.gamification.profile.achievements }),
     ).toBeInTheDocument();
-    expect(screen.getByText('2 из 6')).toBeInTheDocument();
+    expect(await screen.findByText('2 из 6')).toBeInTheDocument();
   });
 
   it('ведёт в магазин из профиля', async () => {

@@ -273,14 +273,13 @@
     возврат фокуса приходят поведением radix. Гостю шторки не существует — у него
     нет меню вовсе.
 
-20. **Меню ищется словами.** В шапке меню стоит поле «Поиск по меню»
-    (`use-sidebar-search.ts`): это фильтр над уже собранными пунктами, а не
-    второй список и не страница поиска. Найденный раздел показывает все свои
-    подпункты, найденный подпункт оставляет родителя с одним этим подпунктом —
-    иначе человек нашёл бы «Пазлы» и не понял, где они живут. На время поиска
-    группы раскрыты; пустой результат говорит «Ничего не найдено», а Escape или
-    крестик возвращают меню. В свёрнутой полосе поля нет: там негде ни полю, ни
-    результатам.
+21. **Верхняя полоса широкого экрана** — поиск курсов слева, счётчики дня и
+    переключатель темы справа (`desktop-top-bar.tsx`, макет Figma 2026-12-13).
+    Поиск — **ссылка в курсы**, а не поле: текстового поиска по каталогу в
+    продукте ещё нет, и фальшивый ввод обещал бы фильтр, которого не существует.
+    Счётчики — тот же `TopCounters`, что в полосе узкого экрана; тема на
+    широком живёт здесь, поэтому в подвале меню её нет (там она остаётся только
+    в шторке узкого экрана).
 
 ## Данные
 
@@ -295,12 +294,12 @@
 | Класс по адресу | `app-chrome.ts` (`useAppChrome`) + `chrome` в таблице маршрутов |
 | Разметка меню | `features/shell/components/app-sidebar.tsx`, `components/ui/sidebar.tsx` |
 | Пункты и бейджи | `navItemsOf` (карта прав), `use-nav-metrics` (прогресс) |
-| Поиск по меню | `features/shell/hooks/use-sidebar-search.ts`, `features/shell/utils/sidebar-search.ts` |
 | Аккаунт | `features/auth/use-auth` (`/me`), `features/access/use-access` (тир), `features/profile/utils/account-label` |
 | Подвал меню (аккаунт, тариф, настройки, тема, выход) | `features/shell/components/app-sidebar.tsx` (`AppSidebarFooterBody`), `features/access/components/upgrade-cta.tsx` |
 | Тема | `features/theme/components/theme-switch.tsx`, `features/theme/hooks/theme-store.ts` |
 | Нижняя панель узкого экрана | `features/shell/components/mobile-tab-bar.tsx` (`MobileTabBar` = навигация, `…Body` = реактив) |
-| Верхняя полоса узкого экрана (счётчики, «Меню») | `features/shell/components/mobile-top-bar.tsx`, `mobile-top-counters.tsx` |
+| Верхняя полоса узкого экрана (счётчики, «Меню») | `features/shell/components/mobile-top-bar.tsx`, `top-counters.tsx` |
+| Верхняя полоса широкого экрана (поиск курсов, счётчики, тема) | `features/shell/components/desktop-top-bar.tsx` |
 | Числа полосы (уровень, серия, рейтинг, задания, камушки) | `features/shell/hooks/use-top-counters.ts` |
 | Шторка меню (и панель сбоку, если понадобится) | `components/ui/sheet.tsx` — порт shadcn/ui `Sheet` на токенах проекта |
 | Правило панели (активная цель, ожидающая работа) | `features/shell/utils/mobile-tab-bar-mode.ts`, `use-mobile-tab-bar.ts` |
@@ -335,8 +334,6 @@
 | Падение страницы: экран ошибки внутри каркаса, меню и пути на месте | integration | `components/app-shell-crash.integration.test.tsx` |
 | Гость: меню нет вовсе, вход и регистрация — в форме | integration | `components/app-shell.integration.test.tsx`, `features/access/tests/access-nav.integration.test.tsx`, `features/auth/tests/session.integration.test.tsx` |
 | Меню: наведение не раскрывает полосу, кнопка раскрывает и возвращает; пункт сохраняет имя | integration | `components/ui/sidebar-open.test.tsx` |
-| Поиск по меню: пункт, подпункт с родителем, все подпункты раздела, пустота | unit | `features/shell/tests/sidebar-search.test.ts` |
-| Поиск в шапке меню фильтрует пункты, говорит о пустоте и чистится Escape | integration | `features/shell/tests/sidebar-search.integration.test.tsx` |
 | Заголовок режима и подсказка о ходе — в мета-колонке каркаса доски | integration | `features/board/tests/board-layout.integration.test.tsx` |
 | Меню — только доступное тиру (FREE без ревью и челленджа) | integration | `features/access/tests/access-nav.integration.test.tsx` |
 | Дата дня видна до ответа сервера: шапка главной не ждёт план | integration | `pages/home-page.integration.test.tsx` |
@@ -347,6 +344,7 @@
 | Нижняя панель: пять целей, активна ровно одна (`aria-current`), вне целей — ни одной | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
 | Кнопка «Меню» верхней полосы открывает полное меню шторкой снизу; пункт её закрывает | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
 | Верхняя полоса: уровень, серия, рейтинг, задания и камушки с целыми именами | integration | `features/shell/tests/mobile-tab-bar.integration.test.tsx` |
+| Широкая полоса: поиск ведёт в курсы, счётчики и тема на месте | integration | `components/app-shell.integration.test.tsx` |
 | Нижняя панель узкого экрана несёт только пять целей: главная, тренировка, каталог, задания, профиль | unit | `features/shell/tests/mobile-tab-bar-mode.test.ts` |
 | Правило панели: активная цель по адресу (сначала задания, потом тренировка), точка — по метрикам | unit | `features/shell/tests/mobile-tab-bar-mode.test.ts` |
 | На узком экране меню — шторка снизу (слой у низа окна), крестик закрывает | integration | `components/ui/sidebar-open.test.tsx` |
