@@ -30,9 +30,9 @@ const DAY = getDailyPlan(PERSONAS.lite.userId);
 const TASK = DAY.blocks?.[0]?.positions?.[0] as { id: string; questionTitle: string };
 const NEXT_TASK = DAY.blocks?.[0]?.positions?.[1] as { id: string; questionTitle: string };
 const TOTAL = DAY.blocks?.[0]?.positions?.length ?? 0;
-const FIRST = `1 / ${TOTAL}`;
-const SHORT_FIRST = '1 / 2';
-const SHORT_SECOND = '2 / 2';
+const FIRST = `1/${TOTAL}`;
+const SHORT_FIRST = '1/2';
+const SHORT_SECOND = '2/2';
 
 
 async function openTask(positionId = TASK.id) {
@@ -144,7 +144,7 @@ describe('Задача дня: прямой вход', () => {
     expect(screen.queryByText(TASK.questionTitle)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: DAILY.startTasks })).not.toBeInTheDocument();
     
-    expect(screen.getByText(`1 / ${TOTAL - 1}`)).toBeInTheDocument();
+    expect(screen.getByText(`1/${TOTAL - 1}`)).toBeInTheDocument();
   });
 
   it('задача без плана — тупик с двумя выходами', async () => {
@@ -265,7 +265,7 @@ describe('Задача дня: прогон', () => {
 
     
     await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
-    await screen.findByText(STR.session.revealedText);
+    await screen.findByText(STR.task.panelHintAccent);
 
     
     await waitFor(() => expect(attempts.current).toHaveLength(1));
@@ -429,12 +429,12 @@ describe('Задача дня: прогон', () => {
 
     
     await user.click(screen.getByRole('button', { name: STR.taskActions.reveal }));
-    expect(await screen.findByText(STR.session.revealedText)).toBeInTheDocument();
+    expect(await screen.findByText(STR.task.panelHintAccent)).toBeInTheDocument();
 
     
     const next = screen.getByRole('button', { name: STR.session.next });
-    expect(next.closest('[data-play-meta]')).not.toBeNull();
-    expect(next.closest('[data-play-panel]')).toBeNull();
+    
+    expect(next.closest('[data-task-hero]')).not.toBeNull();
     await waitFor(() => expect(attempts.current).toHaveLength(1));
     expect(attempts.current[0]).toMatchObject({ positionId: TASK.id, result: 'FAILED' });
 
@@ -452,13 +452,13 @@ describe('Задача дня: прогон', () => {
 
     
     await user.click(screen.getByRole('button', { name: STR.session.hintHighlight }));
-    expect(screen.queryByText(STR.session.hintsLimited)).not.toBeInTheDocument();
+    expect(document.querySelector('[data-task-mascot]')).toBeNull();
     expect(screen.getByRole('button', { name: STR.session.hintWords })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: STR.session.hintWords }));
 
     
-    expect(await screen.findByText(STR.session.hintsLimited)).toBeInTheDocument();
-    expect(screen.queryByText(STR.session.revealedText)).not.toBeInTheDocument();
+    expect(await screen.findByText(STR.task.panelHintAccent)).toBeInTheDocument();
+    expect(document.querySelector('[data-task-mascot="hint"]')).not.toBeNull();
     expect(document.querySelector('[data-play-panel] [data-move-list]')).not.toBeNull();
     await waitFor(() => expect(attempts.current).toHaveLength(1));
     expect(attempts.current[0]).toMatchObject({
@@ -469,5 +469,46 @@ describe('Задача дня: прогон', () => {
     await user.click(screen.getByRole('button', { name: STR.session.next }));
     expect(await screen.findByText(NEXT_TASK.questionTitle)).toBeInTheDocument();
     expect(attempts.current).toHaveLength(1);
+  });
+});
+
+describe('Задача дня: панель по макету', () => {
+  it('сверху полоса с возвратом и прогрессом, под ней синяя карточка темы', async () => {
+    
+    await openTask();
+    await screen.findByText(FIRST);
+
+    
+    const top = document.querySelector<HTMLElement>('[data-task-top]');
+    expect(top).not.toBeNull();
+    expect(within(top as HTMLElement).getByText(FIRST)).toBeInTheDocument();
+    expect(within(top as HTMLElement).getByRole('button', { name: EXIT })).toBeInTheDocument();
+
+    const hero = document.querySelector<HTMLElement>('[data-task-hero]');
+    expect(hero).not.toBeNull();
+    expect(within(hero as HTMLElement).getByText(TASK.questionTitle)).toBeInTheDocument();
+    expect(within(hero as HTMLElement).getByText(`${DAY.blocks?.[0]?.topic}:`)).toBeInTheDocument();
+    expect(
+      within(hero as HTMLElement).getByRole('button', { name: STR.taskActions.reveal }),
+    ).toBeInTheDocument();
+
+    
+    const bottom = document.querySelector<HTMLElement>('[data-task-bottom]');
+    expect(bottom).not.toBeNull();
+    expect(within(bottom as HTMLElement).getByText(STR.session.hintHighlight)).toBeInTheDocument();
+    expect(
+      within(bottom as HTMLElement).getByRole('button', { name: STR.gameHistory.toStart }),
+    ).toBeInTheDocument();
+
+    
+    expect(document.querySelector('[data-task-mascot]')).toBeNull();
+
+    
+    await playMoveAndWait('f7', 'g7');
+
+    
+    expect(document.querySelector('[data-task-mascot="correct"]')).not.toBeNull();
+    expect(screen.getByText(STR.session.solvedText)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: STR.session.next })).toBeInTheDocument();
   });
 });

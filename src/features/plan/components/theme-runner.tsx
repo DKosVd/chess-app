@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Figure } from '@/components/ui/figure';
 import type { Position } from '@/api/session';
 import type { RatingChange } from '@/api/daily-plan';
-import { PositionBoardBody, PositionHeader } from '@/features/session/components/position-player';
+import { PositionBoardBody } from '@/features/session/components/position-player';
 import type { SolvedAttempt } from '@/features/session/utils/position-solver';
 import { STR } from '@/ui/strings';
 import type { ThemeRunSummary } from '@/features/plan/hooks/use-theme-run';
@@ -82,14 +82,7 @@ export function ThemeRunner({
       
       afterVerdict={change ? <RatingChangeLine change={change} /> : null}
       
-      header={
-        <div className="flex flex-col gap-3">
-          
-          <h1 className="text-[15px] font-medium text-ink-2">{topic}</h1>
-
-          <PositionHeader position={position} index={index} total={total} />
-        </div>
-      }
+      taskPanel={{ topic, title: position.questionTitle, index, total }}
     />
   );
 }

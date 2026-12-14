@@ -31,6 +31,16 @@ import { TaskHints } from '@/features/task-actions/components/task-hints';
 import { TaskNextRow } from '@/features/task-actions/components/task-next-row';
 import { TaskBack } from '@/features/task-actions/components/task-back';
 import { SolutionRevealPanel } from '@/features/task-actions/components/solution-reveal';
+import {
+  TaskBottomBar,
+  TaskHeroCard,
+  TaskMascot,
+  TaskSoundButton,
+  TaskTopRow,
+  type TaskMascotState,
+} from '@/features/plan/components/task-panel';
+import { BoardFlipButton } from '@/features/board/components/board-flip-button';
+import { BoardLookMenu } from '@/features/board/components/board-look-menu';
 import { moveVerdictBadge } from '@/features/board/components/move-verdict-badge';
 import type { TaskExit } from '@/features/task-actions/constants';
 import { cn } from '@/lib/cn';
@@ -102,6 +112,7 @@ export function PositionBoardBody({
   header,
   meta,
   position,
+  taskPanel,
   onAttempt,
   allowSkip = true,
   enginePanel,
@@ -123,6 +134,8 @@ export function PositionBoardBody({
 }: {
   
   header?: ReactNode;
+  
+  taskPanel?: { topic: string; title: string; index: number; total: number };
   
   meta?: ReactNode;
   position: Position;
@@ -180,6 +193,7 @@ export function PositionBoardBody({
     <SolutionBoardBody
       header={header}
       meta={meta}
+      taskPanel={taskPanel}
       line={line}
       onAttempt={onAttempt}
       allowSkip={allowSkip}
@@ -227,6 +241,7 @@ function HintNotice({ text }: { text?: string }) {
 export function SolutionBoardBody({
   header,
   meta,
+  taskPanel,
   line,
   onAttempt,
   allowSkip = true,
@@ -257,6 +272,8 @@ export function SolutionBoardBody({
   header?: ReactNode;
   
   meta?: ReactNode;
+  
+  taskPanel?: { topic: string; title: string; index: number; total: number };
   line: SolutionLine;
   onAttempt: (attempt: SolvedAttempt) => void;
   
@@ -464,24 +481,198 @@ export function SolutionBoardBody({
       />
     ) : null;
 
+  
+  const taskMode = taskPanel != null;
+  
+  const mascotState: TaskMascotState | null = revealed
+    ? 'hint'
+    : solved
+      ? 'correct'
+      : feedback === 'wrong'
+        ? 'wrong'
+        : null;
+
+  
+  const hintButton = (
+    <TaskHints
+      onHighlight={hintPiece}
+      onWords={wordsHint ? hintWords : undefined}
+      onMove={hintMove}
+    />
+  );
+  
+  const hintsBlock = (
+    <div className="flex flex-col gap-2">
+      {hintButton}
+      
+      {wordsShown && wordsHint ? <HintNotice text={wordsHint} /> : null}
+      
+      <HintNotice text={hintUsed ? hintNotice : undefined} />
+    </div>
+  );
+
+  
+  const actionsBlock = <TaskActions onSkip={allowSkip ? skip : undefined} onReveal={reveal} />;
+  
+  const heroActions = (
+    <TaskActions onSkip={allowSkip ? skip : undefined} onReveal={reveal} tone="hero" />
+  );
+
+  
+  const hintPill = (
+    <div className="[&_button]:min-w-28 sm:[&_button]:min-w-36 [&_button]:justify-center [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-accent-text [&_button]:text-[color:var(--accent-on-text)] [&_button]:hover:brightness-110">
+      {hintButton}
+    </div>
+  );
+
+  
+  const panelBody = revealed ? (
+    <SolutionRevealPanel
+      viewer={viewer}
+      
+      text={hintsExhausted ? STR.session.hintsLimited : undefined}
+      
+      moves={wholeLineWhenSolved ? 'list' : moves}
+      
+      announce={!verdictInPanel}
+      
+      onSkip={taskMode || !revealSkip ? undefined : skip}
+      extra={panelExtra}
+      showNav={!taskMode}
+      showText={!taskMode}
+    />
+  ) : (
+    <>
+      
+      
+      {solved ? (
+        <>
+          
+          <HintNotice text={hintUsed ? hintNotice : undefined} />
+          
+          {send && send.status !== 'idle' ? (
+            send.status === 'sending' ? (
+              <p role="status" className="text-sm text-ink-2">
+                {send.sending}
+              </p>
+            ) : (
+              <div className="flex flex-col items-start gap-3">
+                <p role="alert" className="text-sm text-miss-text">
+                  {send.error}
+                </p>
+                <Button variant="outline" size="sm" onClick={send.onRetry}>
+                  {STR.common.retry}
+                </Button>
+              </div>
+            )
+          ) : null}
+          
+          
+          {video}
+        </>
+      ) : null}
+
+      
+      {moves === 'nav' && !wholeLine && enginePanel && solved
+        ? enginePanel({
+            fen: history.fen,
+            turn: turnOf(history.fen),
+            onArrows: setEngineArrows,
+          })
+        : null}
+      <HistoryPanel
+        list={
+          moves === 'nav' && !wholeLine
+            ? undefined
+            : {
+                header:
+                  enginePanel && solved
+                    ? enginePanel({
+                        fen: history.fen,
+                        turn: turnOf(history.fen),
+                        onArrows: setEngineArrows,
+                      })
+                    : null,
+                tokens: history.tokens,
+                currentId: history.currentId,
+                onJump: history.jumpTo,
+              }
+        }
+        
+        nav={
+          taskMode
+            ? undefined
+            : {
+                canPrev: history.canPrev,
+                canNext: history.canNext,
+                onStart: history.toStart,
+                onPrev: history.toPrev,
+                onNext: history.toNext,
+                onEnd: history.toEnd,
+                
+                ply: history.ply,
+              }
+        }
+      />
+
+      {history.viewing ? (
+        <p role="status" className="text-[15px] text-hint-text">
+          {STR.session.historyViewing}
+        </p>
+      ) : !pending ? (
+        <>
+          
+          {taskMode ? (
+            <>
+              {wordsShown && wordsHint ? <HintNotice text={wordsHint} /> : null}
+              <HintNotice text={hintUsed ? hintNotice : undefined} />
+            </>
+          ) : (
+            hintsBlock
+          )}
+          
+          {revealNotice ? <p className="text-[15px] text-ink-2">{revealNotice}</p> : null}
+          {taskMode ? null : actionsBlock}
+        </>
+      ) : null}
+      
+      {panelExtra}
+      
+    </>
+  );
+
   return (
     <BoardLayout
-      header={header}
+      
+      header={
+        taskMode ? (
+          <TaskTopRow exit={exit} index={taskPanel.index} total={taskPanel.total}>
+            
+            <TaskSoundButton />
+            <BoardFlipButton flipped={flip.flipped} onFlip={flip.flip} />
+            <BoardLookMenu />
+          </TaskTopRow>
+        ) : (
+          header
+        )
+      }
+      
+      actionsRow={!taskMode}
       meta={meta}
       
-      back={<TaskBack exit={exit} />}
+      back={taskMode ? undefined : <TaskBack exit={exit} />}
       
       listView={revealed ? wholeLineWhenSolved || moves === 'list' : wholeLine || moves === 'list'}
       
       videoPanel={video != null}
       
       
-      turn={pending || revealed ? null : turnOf(history.fen)}
+      turn={taskMode || pending || revealed ? null : turnOf(history.fen)}
       
-      turnSpace
+      turnSpace={!taskMode}
       
       verdict={
-        !verdict && !afterVerdict && !result && !continueAction ? null : (
+        taskMode || (!verdict && !afterVerdict && !result && !continueAction) ? null : (
           <div className="flex flex-col gap-2">
             {verdict}
             {afterVerdict}
@@ -523,115 +714,33 @@ export function SolutionBoardBody({
         />
       }
       panel={
-        revealed ? (
-          <SolutionRevealPanel
-            viewer={viewer}
-            
-            text={hintsExhausted ? STR.session.hintsLimited : undefined}
-            
-            moves={wholeLineWhenSolved ? 'list' : moves}
-            
-            announce={!verdictInPanel}
-            
-            onSkip={revealSkip ? skip : undefined}
-            extra={panelExtra}
-          />
+        taskMode ? (
+          <div data-task-panel className="flex min-h-0 flex-col gap-5 lg:min-h-[calc(100dvh-7rem)]">
+            <TaskHeroCard label={taskPanel.topic} title={taskPanel.title}>
+              {pending || solved || revealed ? continueAction : heroActions}
+            </TaskHeroCard>
+            {panelBody}
+            <div className="mt-auto flex flex-col gap-5">
+              {mascotState ? (
+                <TaskMascot state={mascotState}>{afterVerdict}</TaskMascot>
+              ) : (
+                afterVerdict
+              )}
+              <TaskBottomBar
+                nav={{
+                  canPrev: history.canPrev,
+                  canNext: history.canNext,
+                  onStart: history.toStart,
+                  onPrev: history.toPrev,
+                  onNext: history.toNext,
+                  onEnd: history.toEnd,
+                }}
+                hint={revealed || pending ? undefined : hintPill}
+              />
+            </div>
+          </div>
         ) : (
-          <>
-            
-            
-            {solved ? (
-              <>
-                
-                <HintNotice text={hintUsed ? hintNotice : undefined} />
-                
-                {send && send.status !== 'idle' ? (
-                  send.status === 'sending' ? (
-                    <p role="status" className="text-sm text-ink-2">
-                      {send.sending}
-                    </p>
-                  ) : (
-                    <div className="flex flex-col items-start gap-3">
-                      <p role="alert" className="text-sm text-miss-text">
-                        {send.error}
-                      </p>
-                      <Button variant="outline" size="sm" onClick={send.onRetry}>
-                        {STR.common.retry}
-                      </Button>
-                    </div>
-                  )
-                ) : null}
-                
-                
-                {video}
-              </>
-            ) : null}
-
-            
-            {moves === 'nav' && !wholeLine && enginePanel && solved
-              ? enginePanel({
-                  fen: history.fen,
-                  turn: turnOf(history.fen),
-                  onArrows: setEngineArrows,
-                })
-              : null}
-            <HistoryPanel
-              list={
-                moves === 'nav' && !wholeLine
-                  ? undefined
-                  : {
-                      header:
-                        enginePanel && solved
-                          ? enginePanel({
-                              fen: history.fen,
-                              turn: turnOf(history.fen),
-                              onArrows: setEngineArrows,
-                            })
-                          : null,
-                      tokens: history.tokens,
-                      currentId: history.currentId,
-                      onJump: history.jumpTo,
-                    }
-              }
-              nav={{
-                canPrev: history.canPrev,
-                canNext: history.canNext,
-                onStart: history.toStart,
-                onPrev: history.toPrev,
-                onNext: history.toNext,
-                onEnd: history.toEnd,
-                
-                ply: history.ply,
-              }}
-            />
-
-            {history.viewing ? (
-              <p role="status" className="text-[15px] text-hint-text">
-                {STR.session.historyViewing}
-              </p>
-            ) : !pending ? (
-              <>
-                
-                <div className="flex flex-col gap-2">
-                  <TaskHints
-                    onHighlight={hintPiece}
-                    onWords={wordsHint ? hintWords : undefined}
-                    onMove={hintMove}
-                  />
-                  
-                  {wordsShown && wordsHint ? <HintNotice text={wordsHint} /> : null}
-                  
-                  <HintNotice text={hintUsed ? hintNotice : undefined} />
-                </div>
-                
-                {revealNotice ? <p className="text-[15px] text-ink-2">{revealNotice}</p> : null}
-                <TaskActions onSkip={allowSkip ? skip : undefined} onReveal={reveal} />
-              </>
-            ) : null}
-            
-            {panelExtra}
-            
-          </>
+          panelBody
         )
       }
     />

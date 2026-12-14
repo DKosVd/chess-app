@@ -95,6 +95,7 @@ export function BoardLayout({
   videoPanel = false,
   listView = false,
   actionsExtra,
+  actionsRow = true,
   className,
 }: {
   
@@ -126,6 +127,8 @@ export function BoardLayout({
   listView?: boolean;
   
   actionsExtra?: ReactNode;
+  
+  actionsRow?: boolean;
   flip?: BoardFlipState;
   className?: string;
 }) {
@@ -214,7 +217,7 @@ export function BoardLayout({
         <div data-play-panel="" className={cells.panel}>
           {panel}
           
-          <BoardActionsRow listView={listView} extra={actionsExtra} />
+          {actionsRow ? <BoardActionsRow listView={listView} extra={actionsExtra} /> : null}
         </div>
       </div>
     </BoardActionsProvider>

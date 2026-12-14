@@ -12,6 +12,8 @@ export function SolutionRevealPanel({
   moves = 'list',
   announce = true,
   text,
+  showNav = true,
+  showText = true,
 }: {
   
   viewer: TreeViewerState;
@@ -25,6 +27,10 @@ export function SolutionRevealPanel({
   announce?: boolean;
   
   text?: string;
+  
+  showNav?: boolean;
+  
+  showText?: boolean;
 }) {
   return (
     <>
@@ -38,21 +44,27 @@ export function SolutionRevealPanel({
                 onJump: viewer.goToNode,
               }
         }
-        nav={{
-          canPrev: viewer.canGoBack,
-          canNext: viewer.canNext,
-          onStart: viewer.reset,
-          onPrev: viewer.goBack,
-          onNext: viewer.toNext,
-          onEnd: viewer.toEnd,
-          
-          ply: viewer.ply,
-        }}
+        nav={
+          showNav
+            ? {
+                canPrev: viewer.canGoBack,
+                canNext: viewer.canNext,
+                onStart: viewer.reset,
+                onPrev: viewer.goBack,
+                onNext: viewer.toNext,
+                onEnd: viewer.toEnd,
+                
+                ply: viewer.ply,
+              }
+            : undefined
+        }
       />
 
-      <p role={announce ? 'status' : undefined} className="text-[15px] text-hint-text">
-        {text ?? STR.session.revealedText}
-      </p>
+      {showText ? (
+        <p role={announce ? 'status' : undefined} className="text-[15px] text-hint-text">
+          {text ?? STR.session.revealedText}
+        </p>
+      ) : null}
 
       
       {extra}
