@@ -15,7 +15,7 @@ import { MobileTabBar } from '@/features/shell/components/mobile-tab-bar';
 import { MobileTopBar } from '@/features/shell/components/mobile-top-bar';
 import { DesktopTopBar } from '@/features/shell/components/desktop-top-bar';
 import { useSidebarOpen } from '@/features/shell/hooks/use-sidebar-open';
-import { PAGE_GLOW } from '@/features/shell/constants';
+import { PageGlow } from '@/features/shell/components/page-glow';
 import { useDocumentTitle } from '@/features/shell/hooks/use-document-title';
 import { OfflineNotice } from '@/features/pwa/components/offline-notice';
 import { AuthBackdrop } from '@/features/auth/components/auth-backdrop';
@@ -73,7 +73,14 @@ export function AppShell({
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen}>
-      <div className={cn('flex min-h-dvh bg-bg text-ink', showShell && 'pad-nav-bar lg:pb-0')}>
+      
+      <div
+        className={cn(
+          'relative isolate flex min-h-dvh bg-bg text-ink',
+          showShell && 'pad-nav-bar lg:pb-0',
+        )}
+      >
+        {guestLayout ? null : <PageGlow />}
         
         {showShell ? (
           <a
@@ -112,10 +119,7 @@ export function AppShell({
                     
                     'px-2.5 py-3 sm:px-8 sm:py-4 lg:px-16 2xl:px-24'
                   : 
-                    cn(
-                      'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8',
-                      PAGE_GLOW,
-                    ),
+                    'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8',
             )}
           >
             

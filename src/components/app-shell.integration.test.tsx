@@ -263,6 +263,37 @@ describe('Каркас: раскрытость меню', () => {
 });
 
 
+describe('Каркас: свечение страницы', () => {
+  it('лежит слоем каркаса за всем и стоит в точке кадра', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByRole('heading', { level: 1, name: STR.nav.home });
+
+    
+    const glow = document.querySelector<HTMLElement>('[data-page-glow]');
+    expect(glow).not.toBeNull();
+    expect(glow).toHaveAttribute('aria-hidden', 'true');
+    expect(glow?.className).toContain('pointer-events-none');
+    expect(screen.getByRole('main').contains(glow!)).toBe(false);
+
+    
+    const ellipse = glow!.firstElementChild as HTMLElement;
+    expect(ellipse.className).toContain('left-[657px]');
+    expect(ellipse.className).toContain('top-[-583px]');
+    expect(ellipse.className).toContain('w-[920px]');
+    expect(ellipse.className).toContain('h-[920px]');
+  });
+
+  it('у гостя своего свечения нет: у экранов входа фон макета', async () => {
+    
+    await renderApp(ROUTES.login, { as: null });
+
+    
+    expect(document.querySelector('[data-page-glow]')).toBeNull();
+  });
+});
+
+
 
 describe('Каркас: подвал меню', () => {
   it('карточка о себе: аккаунт и лаймовый путь к тарифу', async () => {

@@ -80,6 +80,20 @@ describe('Главная: три части экрана', () => {
     expect(map.querySelectorAll('img[src^="/home/knight-"]').length).toBeGreaterThan(0);
   });
 
+  it('плитки маршрута — объёмные блоки макета: грань и затухание под ней', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    const map = await screen.findByRole('group', { name: STR.home.planPathAria });
+
+    
+    
+    const nodes = Array.from(map.querySelectorAll('a[data-plan-node]'));
+    for (const node of nodes) {
+      expect(node.querySelector('svg[data-slab-face]')).not.toBeNull();
+      expect(node.querySelector('[data-slab-fade]')).not.toBeNull();
+    }
+  });
+
   it('в закрытом дне узлы помечены пройденными', async () => {
     
     stubPlan(closedPlan());

@@ -1,5 +1,6 @@
 import { ChatCircleDots } from '@phosphor-icons/react';
 import { Link } from 'wouter';
+import { Slab } from '@/components/ui/slab';
 import type { DailyPlanBlock } from '@/api/daily-plan';
 import { fenHref } from '@/features/analysis/constants';
 import { planTaskHref } from '@/features/plan/constants';
@@ -50,40 +51,48 @@ function CategorySign({ section }: { section: PlanPathSection }) {
 }
 
 
+const TILE_TONES = {
+  open: {
+    from: 'var(--surface-3)',
+    to: 'var(--surface-2)',
+    text: 'text-ink-2',
+  },
+  done: {
+    from: 'color-mix(in srgb, var(--accent) 70%, var(--bg))',
+    to: 'color-mix(in srgb, var(--accent) 45%, var(--bg))',
+    text: 'text-accent-ink',
+  },
+  current: {
+    from: 'var(--accent)',
+    to: 'var(--accent-hover)',
+    text: 'text-accent-ink',
+  },
+} as const satisfies Record<string, { from: string; to: string; text: string }>;
+
+
 function TileFace({
   tone,
   children,
   ...rest
 }: {
-  tone: 'done' | 'current' | 'open';
+  tone: keyof typeof TILE_TONES;
   children?: React.ReactNode;
 } & React.ComponentProps<'span'>) {
+  const colors = TILE_TONES[tone];
+
   return (
-    <span className="relative block aspect-[86/50] w-full" {...rest}>
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute top-[10%] left-[8%] h-full w-[82%] rounded-[2.3cqw]',
-          tone === 'open' && 'bg-border',
-          tone !== 'open' && 'bg-[color-mix(in_srgb,var(--accent)_38%,var(--bg))]',
-        )}
-      />
-      <span
-        className={cn(
-          'relative grid h-full w-full place-items-center rounded-[2.3cqw] ring-1 transition-[filter,transform]',
-          'hover:brightness-110 active:translate-y-[2px]',
-          
-          
-          tone === 'open' && 'bg-gradient-to-b from-surface-3 to-surface-2 text-ink-2 ring-border',
-          tone === 'done' &&
-            'bg-gradient-to-b from-accent/70 to-accent/45 text-accent-ink ring-transparent',
-          tone === 'current' &&
-            'bg-gradient-to-b from-accent to-accent-hover text-accent-ink ring-transparent',
-        )}
-      >
-        {children}
-      </span>
-    </span>
+    <Slab
+      from={colors.from}
+      to={colors.to}
+      
+      className={cn(
+        colors.text,
+        'transition-[filter,transform] hover:brightness-110 active:translate-y-[2px]',
+      )}
+      {...rest}
+    >
+      {children}
+    </Slab>
   );
 }
 
