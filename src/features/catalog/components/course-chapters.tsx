@@ -7,11 +7,11 @@ import { SectionHead } from '@/components/ui/section-head';
 import type { CourseChapter } from '@/api/catalog';
 import {
   CARD_GRID,
+  CHAPTER_CARD_TEXT_BOX,
+  CHAPTER_CARD_TITLE_BOX,
   CHAPTER_PROGRESS_BOX,
   chapterLearnedPercent,
   chapterProgressLabel,
-  COURSE_CARD_TEXT_BOX,
-  COURSE_CARD_TITLE_BOX,
   courseChapterHref,
 } from '@/features/catalog/constants';
 import { STR } from '@/ui/strings';
@@ -46,11 +46,11 @@ function CourseChapterCard({ courseId, chapter }: { courseId: string; chapter: C
           
           <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5">
             
-            <CardTitle as="h3" className={COURSE_CARD_TITLE_BOX}>
+            <CardTitle as="h3" className={CHAPTER_CARD_TITLE_BOX}>
               {chapter.title}
             </CardTitle>
             {chapter.description ? (
-              <CardDescription className={COURSE_CARD_TEXT_BOX}>
+              <CardDescription className={CHAPTER_CARD_TEXT_BOX}>
                 {chapter.description}
               </CardDescription>
             ) : null}

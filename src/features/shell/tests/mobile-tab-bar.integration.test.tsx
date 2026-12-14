@@ -93,7 +93,7 @@ describe('Каркас узкого экрана', () => {
     expect(within(sheet).getByRole('heading', { level: 2, name: STR.shell.menu })).toBeVisible();
 
     
-    await user.click(within(sheet).getByRole('link', { name: STR.nav.catalog }));
+    await user.click(within(sheet).getByRole('link', { name: STR.nav.studies }));
 
     
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

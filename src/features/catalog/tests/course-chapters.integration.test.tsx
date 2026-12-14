@@ -430,7 +430,7 @@ describe('Страница курса: главы карточками', () => {
     expect(screen.getByRole('heading', { name: firstChapter.title, level: 3 })).toBeInTheDocument();
 
     
-    expect(screen.getByRole('link', { name: STR.nav.catalog })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: STR.nav.catalog })).toBeInTheDocument();
     expect(document.querySelector('[data-course-nav]')).toBeNull();
     expect(document.querySelector('[data-play-board]')).toBeNull();
   });

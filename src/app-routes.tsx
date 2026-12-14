@@ -6,6 +6,8 @@ import {
   GridNine,
   House,
   Books,
+  GraduationCap,
+  Lightbulb,
   Notebook,
   PuzzlePiece,
   ArrowCounterClockwise,
@@ -20,6 +22,7 @@ import {
 import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId, NavSection } from '@/features/access/constants';
 import type { NavChildEntry } from '@/features/access/utils/access';
+import { catalogTabHref } from '@/features/catalog/constants';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import type { SidebarNavKind } from '@/features/shell/utils/sidebar-nav';
 import { ROUTES } from '@/routes';
@@ -388,7 +391,35 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     Component: CatalogPage,
     layout: 'auth',
     feature: 'catalog',
-    nav: { id: 'catalog', label: STR.nav.catalog, icon: Books },
+    
+    nav: {
+      id: 'catalog',
+      label: STR.nav.catalog,
+      icon: Books,
+      children: [
+        {
+          id: 'catalogCourses',
+          href: catalogTabHref('courses'),
+          label: STR.catalog.coursesTitle,
+          icon: GraduationCap,
+          feature: 'catalog',
+        },
+        {
+          id: 'catalogIdeas',
+          href: catalogTabHref('ideas'),
+          label: STR.catalog.ideasTitle,
+          icon: Lightbulb,
+          feature: 'catalog',
+        },
+        {
+          id: 'catalogGames',
+          href: catalogTabHref('games'),
+          label: STR.catalog.masterGamesTitle,
+          icon: Crown,
+          feature: 'catalog',
+        },
+      ],
+    },
   },
   
   {

@@ -1,5 +1,5 @@
 import { useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link, useLocation, useSearch } from 'wouter';
 import {
   Sidebar,
   SidebarContent,
@@ -46,6 +46,7 @@ import {
   type ChosenGroup,
 } from '@/features/shell/utils/sidebar-groups';
 import { useCloseMenuOnNavigate } from '@/features/shell/hooks/use-sidebar';
+import { navChildActive } from '@/features/shell/utils/nav-child-active';
 import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { cn } from '@/lib/cn';
 import { ROUTES } from '@/routes';
@@ -240,11 +241,12 @@ function AppSidebarNavBody({
 
 function SidebarNavChildren({ id, items }: { id: string; items: readonly NavChild[] }) {
   const [location] = useLocation();
+  const search = useSearch();
 
   return (
     <ul id={id} className="mt-0.5 mb-1 ml-4 flex flex-col gap-0.5 border-l border-border pl-2">
       {items.map((child) => {
-        const isActive = location === child.href || location.startsWith(`${child.href}/`);
+        const isActive = navChildActive(child.href, location, search);
         const ChildIcon = child.icon;
 
         return (

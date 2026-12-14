@@ -1,13 +1,15 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { COURSE_PAGES, CATALOG_COURSE_CARDS } from '@/mocks/data/catalog';
 import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
 import { renderApp } from '@/test/render-app';
+import { fill } from '@/lib/fill';
 import { STR } from '@/ui/strings';
 import {
   FREE_IDEA_LIMIT,
   FREE_MASTER_GAME_LIMIT,
+  catalogTabHref,
   courseHref,
   gameHref,
   ideaHref,
@@ -34,8 +36,9 @@ async function archiveSection() {
   return within(section);
 }
 
-async function openCatalogTab(tab: string) {
-  fireEvent.click(await screen.findByRole('tab', { name: tab }));
+
+function catalogTab(tab: 'courses' | 'ideas' | 'games') {
+  return catalogTabHref(tab);
 }
 
 describe('Каталог: прямой заход в просмотр по ссылке', () => {
@@ -127,8 +130,7 @@ describe('Каталог: видимость по тиру', () => {
     expect(publishedGames.length).toBeGreaterThan(FREE_MASTER_GAME_LIMIT);
 
     
-    await renderApp('/catalog', { as: 'free' });
-    await openCatalogTab(STR.catalog.masterGamesTitle);
+    await renderApp(catalogTab('games'), { as: 'free' });
     await screen.findByText(publishedGames[0].title);
 
     
@@ -142,8 +144,7 @@ describe('Каталог: видимость по тиру', () => {
 
   it('LITE видит все мастер-партии из списка', async () => {
     
-    await renderApp('/catalog');
-    await openCatalogTab(STR.catalog.masterGamesTitle);
+    await renderApp(catalogTab('games'));
     await screen.findByText(publishedGames[0].title);
 
     
@@ -158,8 +159,7 @@ describe('Каталог: видимость по тиру', () => {
     expect(publishedIdeas.length).toBeGreaterThan(FREE_IDEA_LIMIT);
 
     
-    await renderApp('/catalog', { as: 'free' });
-    await openCatalogTab(STR.catalog.ideasTitle);
+    await renderApp(catalogTab('ideas'), { as: 'free' });
 
     
     const archive = await archiveSection();
@@ -231,7 +231,7 @@ describe('Каталог: карточка курса — ссылка цели�
     expect(screen.queryByRole('button', { name: STR.catalog.card.open })).toBeNull();
   });
 
-  it('ряд карточек не сжимает обложку: две колонки только при 36rem', async () => {
+  it('ряд карточек не сжимает обложку: две колонки только при 30rem', async () => {
     
     const course = publishedCourses[0];
     if (!course) throw new Error('В сидах каталога нет курсов');
@@ -245,7 +245,7 @@ describe('Каталог: карточка курса — ссылка цели�
     
     
     const list = link.closest('ul');
-    expect(list?.className).toContain('minmax(min(36rem,100%),1fr)');
+    expect(list?.className).toContain('minmax(min(30rem,100%),1fr)');
     const cover = link.querySelector<HTMLElement>('[data-cover]');
     expect(cover?.className).toContain('aspect-[4/3]');
     expect(cover?.querySelector('img')?.className).toContain('object-contain');
@@ -276,7 +276,7 @@ describe('Каталог: карточка курса — ссылка цели�
     expect(cover?.className).toContain('max-sm:w-full');
   });
 
-  it('в фильтрах нет видимой подписи «Тип» и кнопки сброса', async () => {
+  it('в фильтрах нет кнопки сброса и видимой подписи «Тип»', async () => {
     
     const course = publishedCourses[0];
     if (!course) throw new Error('В сидах каталога нет курсов');
@@ -286,7 +286,64 @@ describe('Каталог: карточка курса — ссылка цели�
     await screen.findByRole('link', { name: `${STR.catalog.card.open}: ${course.title}` });
 
     
-    expect(screen.getByText(STR.catalog.filterKind)).toHaveClass('sr-only');
+    
+    expect(screen.queryByLabelText(STR.catalog.filterKind)).toBeNull();
     expect(screen.queryByRole('button', { name: STR.catalog.filtersReset })).toBeNull();
+    expect(screen.getByRole('button', { name: STR.catalog.filtersAll })).toBeInTheDocument();
+  });
+});
+
+
+describe('Каталог: страница курсов по макету', () => {
+  it('заголовок страницы — «Курсы», вкладок каталога под ним нет', async () => {
+    
+    await renderApp('/catalog');
+
+    
+    expect(
+      await screen.findByRole('heading', { level: 1, name: STR.catalog.coursesTitle }),
+    ).toBeInTheDocument();
+    
+    expect(screen.queryByRole('tablist', { name: STR.catalog.tabsAria })).toBeNull();
+    expect(screen.getByRole('group', { name: STR.catalog.filtersLabel })).toBeInTheDocument();
+  });
+
+  it('прогресс карточки подписан одной строкой «Пройдено N%»', async () => {
+    
+    const course = publishedCourses[0];
+    if (!course) throw new Error('В сидах каталога нет курсов');
+
+    
+    await renderApp('/catalog');
+    const link = await screen.findByRole('link', {
+      name: `${STR.catalog.card.open}: ${course.title}`,
+    });
+
+    
+    
+    const percent = within(link)
+      .getByRole('progressbar', { name: STR.catalog.card.progressAria })
+      .getAttribute('aria-valuenow');
+    expect(percent).not.toBeNull();
+    expect(
+      within(link).getByText(fill(STR.catalog.card.progressPercent, { percent: percent ?? '' })),
+    ).toBeInTheDocument();
+  });
+
+  it('раздел каталога выбирается подпунктом меню, и активный назван в адресе', async () => {
+    
+    await renderApp(catalogTab('ideas'));
+
+    
+    expect(screen.getByRole('button', { name: STR.nav.catalog })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    const ideas = screen.getByRole('link', { name: STR.catalog.ideasTitle });
+    expect(ideas).toHaveAttribute('aria-current', 'page');
+    expect(ideas).toHaveAttribute('href', catalogTab('ideas'));
+    expect(screen.getByRole('link', { name: STR.catalog.masterGamesTitle })).not.toHaveAttribute(
+      'aria-current',
+    );
   });
 });

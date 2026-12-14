@@ -9,7 +9,7 @@ export function CoverImage({
   priority = false,
   reserve = false,
   square = false,
-  flush = false,
+  inset = false,
 }: {
   owner: CoverFields;
   
@@ -17,7 +17,7 @@ export function CoverImage({
   
   square?: boolean;
   
-  flush?: boolean;
+  inset?: boolean;
   
   priority?: boolean;
   
@@ -35,7 +35,11 @@ export function CoverImage({
         
         
         
-        'flex w-full items-center justify-center',
+        
+        
+        
+        'w-full',
+        inset ? 'relative' : 'flex items-center justify-center',
         square ? 'aspect-square' : 'aspect-[4/3]',
         className,
       )}
@@ -64,7 +68,7 @@ export function CoverImage({
           
           className={cn(
             'block h-auto max-h-full w-auto max-w-full object-contain',
-            flush ? 'h-full w-full' : 'rounded-md border border-border',
+            inset ? 'absolute inset-0 size-full rounded-lg' : 'rounded-md border border-border',
           )}
         />
       ) : (
@@ -74,7 +78,7 @@ export function CoverImage({
           aria-hidden="true"
           className={cn(
             'h-full w-full bg-surface-2',
-            flush ? '' : 'rounded-md border border-border',
+            inset ? 'rounded-lg' : 'rounded-md border border-border',
           )}
         />
       )}

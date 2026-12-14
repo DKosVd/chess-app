@@ -118,26 +118,40 @@ export function chapterLearnedPercent(chapter: CourseChapter): number | null {
 }
 
 
-export const COURSE_CARD_TITLE_LINE = 'text-[17px] leading-tight';
+export const COURSE_CARD_TITLE_LINE = 'text-[24px] leading-tight';
 
 
-export const COURSE_CARD_TEXT_LINE = 'text-[15px] leading-snug';
+export const COURSE_CARD_TEXT_LINE = 'text-[16px] leading-snug';
 
 
+export const COURSE_CARD_TITLE_BOX = `${COURSE_CARD_TITLE_LINE} line-clamp-2`;
+
+export const COURSE_CARD_TEXT_BOX = `${COURSE_CARD_TEXT_LINE} line-clamp-3`;
+
+
+export const CHAPTER_CARD_TITLE_LINE = 'text-[17px] leading-tight';
+
+export const CHAPTER_CARD_TEXT_LINE = 'text-[15px] leading-snug';
+
+
+export const CHAPTER_CARD_TITLE_BOX = `${CHAPTER_CARD_TITLE_LINE} line-clamp-2 min-h-[2.5em]`;
+
+export const CHAPTER_CARD_TEXT_BOX = `${CHAPTER_CARD_TEXT_LINE} line-clamp-2 min-h-[2.75em]`;
 
 
 
 export const CHAPTER_PROGRESS_BOX = 'w-24';
 
 
-export const CARD_COVER_BOX = 'w-1/2 max-w-80 shrink-0 self-center';
+export const COURSE_CARD_COVER_BOX =
+  'rounded-lg max-sm:w-full sm:w-[38%] sm:max-w-[310px] sm:min-w-[220px] sm:shrink-0 sm:self-center';
 
 
 export const CARD_GRID = 'grid gap-4 lg:grid-cols-2';
 
 
 export const COURSE_CARD_GRID =
-  'grid grid-cols-[repeat(auto-fit,minmax(min(36rem,100%),1fr))] gap-4';
+  'grid grid-cols-[repeat(auto-fit,minmax(min(30rem,100%),1fr))] gap-5';
 
 
 export const COURSE_DESCRIPTION_BOX = 'line-clamp-2';
@@ -150,9 +164,25 @@ export function descriptionNeedsToggle(text: string): boolean {
   return text.length > COURSE_DESCRIPTION_TOGGLE_CHARS;
 }
 
-export const COURSE_CARD_TITLE_BOX = `${COURSE_CARD_TITLE_LINE} line-clamp-2 min-h-[2.5em]`;
 
-export const COURSE_CARD_TEXT_BOX = `${COURSE_CARD_TEXT_LINE} line-clamp-2 min-h-[2.75em]`;
+export const CATALOG_SECTION_TITLE =
+  'text-[24px] leading-tight font-bold tracking-[-0.01em] text-ink sm:text-[36px]';
+
+
+export const COURSE_PILL =
+  'inline-flex h-10 shrink-0 items-center gap-2.5 rounded-full px-4 text-[18px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none';
+export const COURSE_PILL_IDLE = 'bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink';
+export const COURSE_PILL_ACTIVE = 'bg-accent-text text-accent-ink hover:bg-accent-text';
+
+
+export const COURSE_PILL_OPTION =
+  'flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-[15px] transition-colors focus-visible:ring-2 focus-visible:ring-accent-edge focus-visible:outline-none';
+export const COURSE_PILL_OPTION_IDLE = 'text-ink-2 hover:bg-surface hover:text-ink';
+export const COURSE_PILL_OPTION_ACTIVE = 'bg-surface text-ink';
+
+
+export const COURSE_META_CHIP =
+  'inline-flex h-[29px] min-w-0 items-center gap-1.5 rounded-full bg-surface-2 px-2.5 text-[14px] leading-none font-semibold text-ink-2';
 
 
 export const IDEA_DAY_ROW = 'border-accent-edge bg-accent-soft';

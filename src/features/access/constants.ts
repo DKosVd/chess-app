@@ -65,6 +65,10 @@ export type AppNavId =
   | 'gameReview'
   | 'editor'
   | 'catalog'
+  
+  | 'catalogCourses'
+  | 'catalogIdeas'
+  | 'catalogGames'
   | 'studies'
   | 'events'
   | 'review'
