@@ -7,7 +7,7 @@ describe('демо-план дня', () => {
     resetPlanState();
   });
 
-  it('раздаёт по десять задач каждой категории', () => {
+  it('раздаёт по четыре задачи каждой категории', () => {
     
     const plan = getDailyPlan('user-1');
 
@@ -21,13 +21,13 @@ describe('демо-план дня', () => {
       'endgame',
     ]);
     for (const block of plan.blocks ?? []) {
-      expect(block.positions).toHaveLength(10);
-      expect(block.positionIds).toHaveLength(10);
-      expect(block.coreCount).toBe(10);
+      expect(block.positions).toHaveLength(4);
+      expect(block.positionIds).toHaveLength(4);
+      expect(block.coreCount).toBe(4);
     }
-    expect(plan.plannedCount).toBe(50);
-    expect(plan.visiblePositionIds).toHaveLength(50);
-    expect(new Set(plan.visiblePositionIds).size).toBe(50);
+    expect(plan.plannedCount).toBe(20);
+    expect(plan.visiblePositionIds).toHaveLength(20);
+    expect(new Set(plan.visiblePositionIds).size).toBe(20);
   });
 
   it('закрывает только карточку своей категории', () => {

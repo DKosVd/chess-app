@@ -345,7 +345,7 @@
 | Плитки маршрута нарисованы блоком (грань + затухание) | integration | `home-page.integration.test.tsx` |
 | Панель задачи дня: полоса прогресса, синяя карточка темы, нижний ряд, конь с «Верно!» | integration | `plan-task.integration.test.tsx` |
 | На карте каждого участка флажок и конь, выдры на тропе больше нет | integration | `home-page.integration.test.tsx` |
-| Демо-день: пять категорий по десять задач, 50 уникальных карточек | unit | `mocks/state/plan.test.ts` |
+| Демо-день: пять категорий по четыре задачи, 20 уникальных карточек | unit | `mocks/state/plan.test.ts` |
 | Все пять категорий дня на карте: 50 узлов и счёт `0/10` у каждой | integration | `home-page.integration.test.tsx` |
 | Колонка плана занимает всю ширину до правого столбца | integration | `home-page.integration.test.tsx` |
 | До первого решения — «Начать», после — «Продолжить»; остальные открытые точки пульсируют | integration | `home-page.integration.test.tsx` |

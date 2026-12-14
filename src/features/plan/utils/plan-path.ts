@@ -14,7 +14,7 @@ export const PLAN_PATH_SIGN_GAP = 46;
 
 export const PLAN_PATH_SECTION_GAP = 26;
 
-export const PLAN_PATH_KNIGHT_HALF = 110;
+export const PLAN_PATH_KNIGHT_HALF = 170;
 
 export const PLAN_PATH_BOTTOM_PADDING = 24;
 
