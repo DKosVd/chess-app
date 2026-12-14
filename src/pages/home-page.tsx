@@ -165,7 +165,11 @@ export function HomePage() {
           />
         </div>
         
-        <div data-home-today className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-1">
+        <div
+          data-home-today
+          className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-1 lg:self-stretch"
+        >
+          
           <StreakHero
             streak={progress.data?.streak ?? 0}
             history={progress.data?.history ?? []}
@@ -174,8 +178,14 @@ export function HomePage() {
             withArt
           />
           <ProBanner />
-          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
-          <HomeQuickLinks />
+          
+          <div
+            data-home-sticky
+            className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-5 lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-y-auto"
+          >
+            <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
+            <HomeQuickLinks />
+          </div>
         </div>
       </div>
 

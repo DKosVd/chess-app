@@ -128,7 +128,7 @@ describe('Главная: три части экрана', () => {
     expect(rows[0]!.querySelectorAll('span.h-2')).toHaveLength(5);
   });
 
-  it('тариф, практика и каталог — двумя кнопками в правой колонке', async () => {
+  it('тариф, тренировка и каталог — карточками в правой колонке', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(STR.gamification.day.title);
@@ -143,9 +143,9 @@ describe('Главная: три части экрана', () => {
 
     
     const quick = today.querySelector<HTMLElement>('[data-home-quick]')!;
-    expect(
-      within(quick).getByRole('link', { name: new RegExp(STR.nav.trainDrills) }),
-    ).toHaveAttribute('href', ROUTES.trainDrills);
+    const training = within(quick).getByRole('link', { name: new RegExp(STR.nav.trainingRoom) });
+    expect(training).toHaveAttribute('href', ROUTES.trainDrills);
+    expect(training).toHaveTextContent(STR.home.trainingLead);
     expect(within(quick).getByRole('link', { name: new RegExp(STR.nav.catalog) })).toHaveAttribute(
       'href',
       ROUTES.catalog,
@@ -189,6 +189,23 @@ describe('Главная: три части экрана', () => {
         }),
       ),
     ).toBeInTheDocument();
+  });
+
+  it('липнет блок заданий и переходов, а серия и баннер едут с содержимым', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    await screen.findByText(STR.gamification.day.title);
+
+    
+    const sticky = document.querySelector<HTMLElement>('[data-home-sticky]');
+    expect(sticky).not.toBeNull();
+    expect(sticky).toHaveClass('lg:sticky', 'lg:top-5');
+    expect(sticky!.querySelector('[data-day-quests]')).not.toBeNull();
+    expect(sticky!.querySelector('[data-home-quick]')).not.toBeNull();
+
+    
+    expect(sticky!.querySelector('[data-streak-hero]')).toBeNull();
+    expect(sticky!.querySelector('[data-pro-banner]')).toBeNull();
   });
 
   it('PRO не видит баннер о PRO', async () => {
