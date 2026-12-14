@@ -64,8 +64,8 @@ describe.each([
 
 
 describe('Свечение страницы', () => {
-  it('живёт в тёмной теме и гасится в светлой', () => {
+  it('есть в обеих темах, и у светлой свой тон', () => {
     expect(tokensOf(':root')['glow-page']).toBe('#2c382a');
-    expect(tokensOf("[data-theme='light']")['glow-page']).toBe('transparent');
+    expect(tokensOf("[data-theme='light']")['glow-page']).toBe('#edecd0');
   });
 });
