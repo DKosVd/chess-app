@@ -5,6 +5,7 @@ import type { DailyPlanBlock } from '@/api/daily-plan';
 import { fenHref } from '@/features/analysis/constants';
 import { planTaskHref } from '@/features/plan/constants';
 import { PlanFlagArt, PlanPawnArt } from '@/features/plan/components/plan-path-art';
+import { useResolvedTheme } from '@/features/theme/hooks/use-resolved-theme';
 import { blockCounts } from '@/features/plan/utils/plan-counts';
 import {
   planPathLayout,
@@ -16,7 +17,10 @@ import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
-const KNIGHT_ART = ['/home/knight-keyboard.png', '/home/knight-thinking.png'] as const;
+const KNIGHT_ART = [
+  { dark: '/home/knight-keyboard.png', light: '/home/knight-keyboard-light.png' },
+  { dark: '/home/knight-thinking.png', light: '/home/knight-thinking-light.png' },
+] as const;
 
 
 function CategorySign({ section }: { section: PlanPathSection }) {
@@ -25,7 +29,7 @@ function CategorySign({ section }: { section: PlanPathSection }) {
   return (
     <div
       data-category-divider
-      className="absolute inset-x-0 z-10 flex -translate-y-1/2 items-center justify-center gap-3"
+      className="absolute inset-x-0 flex -translate-y-1/2 items-center justify-center gap-3"
       style={{ top: section.signY }}
     >
       <span
@@ -176,7 +180,10 @@ function PlanPathKnight({
   artIndex: number;
   current: PlanPathPositionedNode | null;
 }) {
-  const art = KNIGHT_ART[artIndex % KNIGHT_ART.length];
+  const art = KNIGHT_ART[artIndex % KNIGHT_ART.length]!;
+  
+  
+  const src = useResolvedTheme() === 'light' ? art.light : art.dark;
 
   return (
     <div
@@ -185,8 +192,9 @@ function PlanPathKnight({
       className="pointer-events-none absolute w-[22%] max-w-[140px] -translate-x-1/2"
       style={{ left: `${point.x}%`, top: point.y + 30 }}
     >
-      <img src={art} alt="" draggable={false} className="block w-full select-none" />
-      {artIndex === 0 && current ? (
+      <img src={src} alt="" draggable={false} className="block w-full select-none" />
+      
+      {current ? (
         <Link
           href={planTaskHref(current.position.id)}
           className={cn(
@@ -225,22 +233,12 @@ export function DailyPlanPath({
       className="@container relative"
       style={{ height: layout.height }}
     >
-      {layout.sections.map((section, index) =>
-        section.knight ? (
-          <PlanPathKnight
-            key={section.block.themeId}
-            point={section.knight}
-            artIndex={index}
-            current={current}
-          />
-        ) : null,
-      )}
-
+      
       {progressSegments.length > 0 ? (
         <svg
           aria-hidden="true"
           data-plan-progress-line
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+          className="pointer-events-none absolute inset-0 h-full w-full"
           viewBox={`0 0 100 ${layout.height}`}
           preserveAspectRatio="none"
         >
@@ -273,6 +271,17 @@ export function DailyPlanPath({
           {section.flag ? <PlanPathFlag point={section.flag} /> : null}
         </div>
       ))}
+
+      {layout.sections.map((section, index) =>
+        section.knight ? (
+          <PlanPathKnight
+            key={section.block.themeId}
+            point={section.knight}
+            artIndex={index}
+            current={current}
+          />
+        ) : null,
+      )}
     </div>
   );
 }

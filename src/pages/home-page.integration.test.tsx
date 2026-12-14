@@ -105,6 +105,28 @@ describe('Главная: три части экрана', () => {
     expect(
       await screen.findAllByRole('link', { name: new RegExp(STR.home.planPathDone) }),
     ).not.toHaveLength(0);
+
+    
+    
+    const map = screen.getByRole('group', { name: STR.home.planPathAria });
+    const line = map.querySelector<SVGElement>('[data-plan-progress-line]');
+    const tile = map.querySelector<HTMLElement>('a[data-plan-node]');
+    expect(line).not.toBeNull();
+    expect(tile).not.toBeNull();
+    expect(line!.compareDocumentPosition(tile!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('герой маршрута — с пилюлей «Задача дня» под каждым конём', async () => {
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    const map = await screen.findByRole('group', { name: STR.home.planPathAria });
+
+    
+    const knights = Array.from(map.querySelectorAll<HTMLElement>('[data-plan-knight]'));
+    expect(knights.length).toBeGreaterThan(1);
+    for (const knight of knights) {
+      expect(within(knight).getByRole('link', { name: STR.home.dayTaskCta })).toBeInTheDocument();
+    }
   });
 
   it('серия и задания дня — в правой колонке', async () => {

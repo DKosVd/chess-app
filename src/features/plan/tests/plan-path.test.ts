@@ -125,6 +125,20 @@ describe('Категории на карте', () => {
     expect(flag?.y).toBe(PLAN_PATH_TOP + PLAN_PATH_SIGN_GAP + third.y);
   });
 
+  it('участки идут змейкой: нечётный — справа налево', () => {
+    
+    const layout = planPathLayout([ten('t1', 'Тактика'), ten('t2', 'Эндшпиль')]);
+    const first = layout.sections[0]?.nodes ?? [];
+    const second = layout.sections[1]?.nodes ?? [];
+
+    
+    
+    expect(first[0]?.x).toBe(PLAN_PATH_SLOT_X[0]);
+    expect(first[1]?.x).toBe(PLAN_PATH_SLOT_X[1]);
+    expect(second[0]?.x).toBe(PLAN_PATH_SLOT_X[PLAN_PATH_SLOT_X.length - 1]);
+    expect(second[1]?.x).toBe(PLAN_PATH_SLOT_X[PLAN_PATH_SLOT_X.length - 2]);
+  });
+
   it('следующая категория не наезжает на последнюю плитку предыдущей', () => {
     const layout = planPathLayout([ten(), ten('t2', 'Эндшпиль')]);
     const lastNode = layout.sections[0]?.nodes.at(-1);

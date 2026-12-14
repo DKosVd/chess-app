@@ -14,7 +14,7 @@ export const PLAN_PATH_SIGN_GAP = 46;
 
 export const PLAN_PATH_SECTION_GAP = 26;
 
-export const PLAN_PATH_KNIGHT_HALF = 170;
+export const PLAN_PATH_KNIGHT_HALF = 190;
 
 export const PLAN_PATH_BOTTOM_PADDING = 24;
 
@@ -98,11 +98,12 @@ export function planPathNodes(
 }
 
 
-export function planPathSlot(index: number): PlanPathPoint {
+export function planPathSlot(index: number, reversed = false): PlanPathPoint {
   const row = Math.floor(index / PLAN_PATH_SLOT_X.length);
   const column = index % PLAN_PATH_SLOT_X.length;
+  const slot = reversed ? PLAN_PATH_SLOT_X.length - 1 - column : column;
   return {
-    x: PLAN_PATH_SLOT_X[column]!,
+    x: PLAN_PATH_SLOT_X[slot]!,
     y: row * PLAN_PATH_ROW_STEP + column * PLAN_PATH_SLOPE,
   };
 }
@@ -119,13 +120,16 @@ export function planPathLayout(
   let finish: PlanPathPoint = { x: 50, y: PLAN_PATH_TOP };
 
   for (const [themeIndex, block] of (blocks ?? []).entries()) {
+    
+    
+    const reversed = themeIndex % 2 === 1;
     const sectionNodes = nodes.filter((node) => node.themeIndex === themeIndex);
     const signY = cursor;
     points.push({ x: 50, y: signY });
     const firstRowY = signY + PLAN_PATH_SIGN_GAP;
 
     const positioned = sectionNodes.map((node, index) => {
-      const slot = planPathSlot(index);
+      const slot = planPathSlot(index, reversed);
       const point = { x: slot.x, y: firstRowY + slot.y };
       points.push(point);
       nodePointIndices.push(points.length - 1);
@@ -134,7 +138,7 @@ export function planPathLayout(
 
     
     
-    const flag = positioned.length > 0 ? planPathSlot(positioned.length) : null;
+    const flag = positioned.length > 0 ? planPathSlot(positioned.length, reversed) : null;
     const flagPoint = flag ? { x: flag.x, y: firstRowY + flag.y } : null;
     if (flagPoint) {
       points.push(flagPoint);
@@ -145,11 +149,11 @@ export function planPathLayout(
     
     const knightPoint = flagPoint
       ? (() => {
-          const slot = planPathSlot(positioned.length + 1);
+          const slot = planPathSlot(positioned.length + 1, reversed);
           return { x: slot.x, y: firstRowY + slot.y };
         })()
       : null;
-    const lastSlot = planPathSlot(Math.max(0, positioned.length + 1));
+    const lastSlot = planPathSlot(Math.max(0, positioned.length + 1), reversed);
     cursor =
       firstRowY +
       lastSlot.y +

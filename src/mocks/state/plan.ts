@@ -21,7 +21,7 @@ const PLAN_CATEGORIES = [
   { topic: 'Эндшпиль', themeId: 'eb06fdc1-7c77-49bd-b71c-627ae3c7a2c5', themeCode: 'endgame' },
 ] as const;
 
-const DAY_SIZE_PER_CATEGORY = 4;
+const DAY_SIZE_PER_CATEGORY = 3;
 
 const WEAK_SPOT_CATEGORIES = ['TACTICS', 'ENDGAME'] as const;
 
