@@ -179,10 +179,7 @@ export function HomePage() {
           />
           <ProBanner />
           
-          <div
-            data-home-sticky
-            className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-5 lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-y-auto"
-          >
+          <div data-home-sticky className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-5">
             <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
             <HomeQuickLinks />
           </div>
