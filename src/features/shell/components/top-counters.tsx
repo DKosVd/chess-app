@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn';
 import { fill } from '@/lib/fill';
 import { STR } from '@/ui/strings';
 import { useTopCounters } from '@/features/shell/hooks/use-top-counters';
+import { TopLevelCounter } from '@/features/shell/components/top-level-counter';
 import {
   TopChecklistIcon,
   TopCoinIcon,
@@ -49,7 +50,8 @@ function Counter({
 
 
 export function TopCounters({ size = 'bar' }: { size?: CounterSize }) {
-  const { level, streak, rating, questsDone, questsTotal, pebbles } = useTopCounters();
+  const { level, levelXp, levelXpToNext, streak, rating, questsDone, questsTotal, pebbles } =
+    useTopCounters();
   const hasAny = [level, streak, rating, questsTotal, pebbles].some((value) => value !== null);
 
   if (!hasAny) return null;
@@ -61,17 +63,12 @@ export function TopCounters({ size = 'bar' }: { size?: CounterSize }) {
     >
       
       {level === null ? null : (
-        <span
-          role="img"
-          aria-label={fill(STR.shell.counters.level, { value: String(level) })}
-          title={fill(STR.shell.counters.level, { value: String(level) })}
-          className={cn(
-            'inline-flex shrink-0 items-center rounded-full bg-accent-text font-semibold text-[color:var(--accent-on-text)]',
-            size === 'bar' ? 'h-7 px-3.5 text-[18px]' : 'h-6 px-2.5 text-[15px]',
-          )}
-        >
-          {fill(STR.shell.counters.levelShort, { value: String(level) })}
-        </span>
+        <TopLevelCounter
+          level={level}
+          levelXp={levelXp}
+          levelXpToNext={levelXpToNext}
+          size={size}
+        />
       )}
       {streak === null ? null : (
         <Counter

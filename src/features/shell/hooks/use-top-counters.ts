@@ -6,6 +6,9 @@ import { useProgress } from '@/features/progress/hooks/use-progress';
 
 export interface TopCounters {
   level: number | null;
+  
+  levelXp: number | null;
+  levelXpToNext: number | null;
   streak: number | null;
   rating: number | null;
   
@@ -32,6 +35,8 @@ export function useTopCounters(): TopCounters {
 
     return {
       level: profile?.level ?? null,
+      levelXp: profile?.levelXp ?? null,
+      levelXpToNext: profile?.levelXpToNext ?? null,
       streak: profile?.streak ?? null,
       rating: rounded(progress.data?.trainingRating),
       questsDone:

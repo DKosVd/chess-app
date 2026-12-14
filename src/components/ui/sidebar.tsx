@@ -216,9 +216,7 @@ export function SidebarContent({
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto px-[30px] pb-[30px]', className)}
-    >
+    <div className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto px-[30px] pb-4', className)}>
       {children}
     </div>
   );
@@ -233,7 +231,7 @@ export function SidebarFooter({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn('mt-auto flex shrink-0 flex-col gap-4 px-[30px] pb-[30px]', className)}>
+    <div className={cn('mt-auto flex shrink-0 flex-col gap-4 px-[30px] pb-3', className)}>
       {children}
     </div>
   );

@@ -54,8 +54,11 @@ describe('Каркас узкого экрана', () => {
     
     
     useNarrowScreen();
-    const counter = (template: string, values: Record<string, string>) =>
-      screen.findByRole('img', { name: fill(template, values) });
+    
+    const counter = (template: string, values: Record<string, string>) => {
+      const name = fill(template, values);
+      return screen.findByRole('img', { name }).catch(() => screen.findByRole('button', { name }));
+    };
 
     
     await renderApp(ROUTES.home);

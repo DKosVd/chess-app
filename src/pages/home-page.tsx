@@ -4,12 +4,10 @@ import type { Trial } from '@/api/gamification';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingArea } from '@/components/ui/loader';
-import { CatalogLinksCard } from '@/features/catalog/components/catalog-links-card';
 import { DayQuestsCard } from '@/features/gamification/components/day-quests-card';
-import { LevelPentagonCard } from '@/features/stats/components/level-pentagon-card';
 import { StreakHero } from '@/features/stats/components/streak-hero';
 import { ProBanner } from '@/features/shell/components/pro-banner';
-import { TrainingLinksCard } from '@/features/shell/components/training-links-card';
+import { HomeQuickLinks } from '@/features/shell/components/home-quick-links';
 import { DayResultSheet } from '@/features/gamification/components/day-result-sheet';
 import { PlanSoftGate } from '@/features/gamification/components/plan-soft-gate';
 import { useGamification } from '@/features/gamification/hooks/use-gamification';
@@ -155,7 +153,7 @@ export function HomePage() {
       
       {showOnboardingPin ? <OnboardingPin /> : null}
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_450px] xl:grid-cols-[minmax(360px,1.35fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_450px]">
         
         <div data-home-day className="flex min-w-0 flex-col">
           
@@ -175,23 +173,9 @@ export function HomePage() {
             detailsHref={ROUTES.stats}
             withArt
           />
-          {gamification.data ? (
-            <LevelPentagonCard
-              level={gamification.data.profile.level}
-              levelXp={gamification.data.profile.levelXp}
-              levelXpToNext={gamification.data.profile.levelXpToNext}
-            />
-          ) : null}
-          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
-        </div>
-        
-        <div
-          data-home-aside
-          className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-2 xl:col-start-3 xl:row-start-1"
-        >
-          <TrainingLinksCard />
           <ProBanner />
-          <CatalogLinksCard />
+          <DayQuestsCard variant={dayPrimary ? 'primary' : 'secondary'} />
+          <HomeQuickLinks />
         </div>
       </div>
 

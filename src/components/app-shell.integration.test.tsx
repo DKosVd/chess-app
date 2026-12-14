@@ -69,8 +69,9 @@ describe('Каркас: меню вместо шапки', () => {
     expect(
       within(topBar as HTMLElement).getByRole('link', { name: STR.shell.searchCourses }),
     ).toHaveAttribute('href', catalogHref('courses'));
+    
     expect(
-      await within(topBar as HTMLElement).findByRole('img', { name: /Уровень: 10/ }),
+      await within(topBar as HTMLElement).findByRole('button', { name: /Уровень: 10/ }),
     ).toBeVisible();
 
     
@@ -85,9 +86,11 @@ describe('Каркас: меню вместо шапки', () => {
     
     const counters = topBar!.querySelector('[data-top-counters]');
     expect(counters).not.toBeNull();
-    const order = Array.from(counters!.querySelectorAll('[role="img"]')).map(
-      (chip) => chip.getAttribute('aria-label')!.split(':')[0],
-    );
+    
+    
+    const order = Array.from(
+      counters!.querySelectorAll('[data-level-trigger] button, [role="img"]'),
+    ).map((chip) => chip.getAttribute('aria-label')!.split(':')[0]);
     expect(order).toEqual([
       STR.shell.counters.level.split(':')[0],
       STR.shell.counters.streak.split(':')[0],

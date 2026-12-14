@@ -354,12 +354,6 @@
     "levelXpOf": "{xp} XP/{next} XP",
     "proBannerTitle": "Ты ещё не оформил PRO?",
     "proBannerCta": "Узнать больше",
-    "trainingHints": {
-      "trainDrills": "Тактика и оценка позиции",
-      "trainMasterMoves": "Ходы из партий мастеров",
-      "trainPuzzles": "Задачи по твоему рейтингу",
-      "trainChallenge": "Сет дня на время"
-    },
     "errorLoad": "Не удалось загрузить данные. Попробуй позже.",
     "labels": {
       "streak": "Стрик",

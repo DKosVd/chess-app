@@ -1,8 +1,8 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import type { DailyPlan } from '@/api/daily-plan';
-import { catalogHref } from '@/features/catalog/constants';
 import { fill } from '@/features/gamification/utils/format';
 import { planTaskHref } from '@/features/plan/constants';
 import { getDailyPlan } from '@/mocks/state/plan';
@@ -46,12 +46,11 @@ describe('Главная: три части экрана', () => {
     expect(screen.getByRole('heading', { level: 1, name: STR.nav.home })).toBeInTheDocument();
     const day = document.querySelector('[data-home-day]');
     const today = document.querySelector('[data-home-today]');
-    const aside = document.querySelector('[data-home-aside]');
     expect(day).not.toBeNull();
     expect(today).not.toBeNull();
-    expect(aside).not.toBeNull();
     expect(day!.compareDocumentPosition(today!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(today!.compareDocumentPosition(aside!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    
+    expect(document.querySelector('[data-home-aside]')).toBeNull();
   });
 
   it('дорожка ведёт в задачи дня и подписывает старт', async () => {
@@ -94,7 +93,7 @@ describe('Главная: три части экрана', () => {
     ).not.toHaveLength(0);
   });
 
-  it('серия, уровень и задания стоят в средней колонке', async () => {
+  it('серия и задания дня — в правой колонке', async () => {
     
     const gamification = getGamification(PERSONAS.lite.userId);
 
@@ -104,13 +103,6 @@ describe('Главная: три части экрана', () => {
     
     const today = document.querySelector<HTMLElement>('[data-home-today]')!;
     await within(today).findByText(STR.gamification.day.title);
-    const levelCard = today.querySelector('[data-level-card]');
-    expect(levelCard).not.toBeNull();
-    expect(
-      within(levelCard as HTMLElement).getByRole('heading', {
-        name: STR.home.levelOf.replace('{level}', String(gamification.profile.level)),
-      }),
-    ).toBeInTheDocument();
     expect(within(today).getByRole('link', { name: STR.home.streakDetails })).toHaveAttribute(
       'href',
       ROUTES.stats,
@@ -118,23 +110,11 @@ describe('Главная: три части экрана', () => {
     const hero = today.querySelector<HTMLElement>('[data-streak-hero]');
     expect(hero).not.toBeNull();
     expect(within(hero as HTMLElement).getAllByRole('listitem')).toHaveLength(7);
-    expect(
-      within(levelCard as HTMLElement).getByRole('progressbar', { name: STR.home.levelXpAria }),
-    ).toBeInTheDocument();
-    
-    expect(levelCard!.querySelectorAll('[data-level-step]')).toHaveLength(5);
-    expect(levelCard!.querySelectorAll('[data-level-current]')).toHaveLength(1);
-    expect(
-      within(levelCard as HTMLElement).getByText(
-        fill(STR.home.levelXpOf, {
-          xp: gamification.profile.levelXp,
-          next: gamification.profile.levelXpToNext ?? gamification.profile.levelXp,
-        }),
-      ),
-    ).toBeInTheDocument();
 
     
-    expect(within(today).getByText(STR.gamification.day.title)).toBeInTheDocument();
+    expect(document.querySelector('[data-level-card]')).toBeNull();
+
+    
     expect(within(today).getByText(STR.gamification.day.subtitle)).toBeInTheDocument();
     const quests = today.querySelector<HTMLElement>('[data-day-quests]')!;
     const rows = quests.querySelectorAll(
@@ -148,37 +128,67 @@ describe('Главная: три части экрана', () => {
     expect(rows[0]!.querySelectorAll('span.h-2')).toHaveLength(5);
   });
 
-  it('тренировка, PRO и каталог — в правой колонке', async () => {
+  it('тариф, практика и каталог — двумя кнопками в правой колонке', async () => {
     
     await renderApp(ROUTES.home, { as: 'lite' });
     await screen.findByText(STR.gamification.day.title);
 
     
-    const aside = document.querySelector<HTMLElement>('[data-home-aside]')!;
-    expect(
-      within(aside).getByRole('link', { name: new RegExp(STR.nav.trainDrills) }),
-    ).toHaveAttribute('href', ROUTES.trainDrills);
-    expect(
-      within(aside).getByRole('link', { name: new RegExp(STR.nav.trainMasterMoves) }),
-    ).toHaveAttribute('href', ROUTES.trainMasterMoves);
-    expect(
-      within(aside).getByRole('link', { name: new RegExp(STR.nav.trainPuzzles) }),
-    ).toHaveAttribute('href', ROUTES.trainPuzzles);
-    expect(
-      within(aside).getByRole('link', { name: new RegExp(STR.nav.challenge) }),
-    ).toHaveAttribute('href', ROUTES.challenge);
-
-    
-    expect(within(aside).getByText(STR.home.proBannerTitle)).toBeInTheDocument();
-    expect(within(aside).getByRole('link', { name: STR.home.proBannerCta })).toHaveAttribute(
+    const today = document.querySelector<HTMLElement>('[data-home-today]')!;
+    expect(within(today).getByText(STR.home.proBannerTitle)).toBeInTheDocument();
+    expect(within(today).getByRole('link', { name: STR.home.proBannerCta })).toHaveAttribute(
       'href',
       ROUTES.billing,
     );
 
     
-    for (const tab of ['courses', 'ideas', 'games'] as const) {
-      expect(aside.querySelector(`a[href="${catalogHref(tab)}"]`)).not.toBeNull();
-    }
+    const quick = today.querySelector<HTMLElement>('[data-home-quick]')!;
+    expect(
+      within(quick).getByRole('link', { name: new RegExp(STR.nav.trainDrills) }),
+    ).toHaveAttribute('href', ROUTES.trainDrills);
+    expect(within(quick).getByRole('link', { name: new RegExp(STR.nav.catalog) })).toHaveAttribute(
+      'href',
+      ROUTES.catalog,
+    );
+    
+    
+    expect(screen.queryByText(STR.catalog.hubCoursesHint)).toBeNull();
+  });
+
+  it('уровень раскрывается по наведению на `lvl` в верхней полосе', async () => {
+    
+    const gamification = getGamification(PERSONAS.lite.userId);
+    const user = userEvent.setup();
+
+    
+    await renderApp(ROUTES.home, { as: 'lite' });
+    const trigger = await screen.findByRole('button', { name: /Уровень: 10/ });
+    await user.hover(trigger);
+
+    
+    const levelCard = (await waitFor(() => {
+      const node = document.querySelector('[data-level-card]');
+      if (!node) throw new Error('карточки уровня нет');
+      return node as HTMLElement;
+    })) as HTMLElement;
+    expect(
+      within(levelCard).getByRole('heading', {
+        name: STR.home.levelOf.replace('{level}', String(gamification.profile.level)),
+      }),
+    ).toBeInTheDocument();
+    expect(levelCard.querySelectorAll('[data-level-step]')).toHaveLength(5);
+    expect(levelCard.querySelectorAll('[data-level-current]')).toHaveLength(1);
+    expect(
+      within(levelCard).getByRole('progressbar', { name: STR.home.levelXpAria }),
+    ).toBeInTheDocument();
+    expect(
+      within(levelCard).getByText(
+        fill(STR.home.levelXpOf, {
+          xp: gamification.profile.levelXp,
+          next: gamification.profile.levelXpToNext ?? gamification.profile.levelXp,
+        }),
+      ),
+    ).toBeInTheDocument();
   });
 
   it('PRO не видит баннер о PRO', async () => {
