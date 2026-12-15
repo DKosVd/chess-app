@@ -6,7 +6,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tooltip } from '@/components/ui/tooltip';
 import { editorHref } from '@/features/editor/utils/editor-link';
 import { cn } from '@/lib/cn';
-import { newTabTarget } from '@/lib/display-mode';
 import { STR } from '@/ui/strings';
 import type { AnalysisPosition } from '@/features/analysis/hooks/use-analysis-position';
 
@@ -166,9 +165,8 @@ export function PositionInput({
             
             <a
               href={editorHref(fen)}
-              
-              target={newTabTarget()}
-              rel={newTabTarget() ? 'noopener noreferrer' : undefined}
+              target="_blank"
+              rel="noopener noreferrer"
               className={buttonVariants({ variant: 'ghost', size: 'sm' })}
             >
               {STR.analysisBoard.openInEditor}

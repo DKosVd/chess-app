@@ -22,7 +22,6 @@ import { useSidebarOpen } from '@/features/shell/hooks/use-sidebar-open';
 import { PageGlow } from '@/features/shell/components/page-glow';
 import { useDocumentTitle } from '@/features/shell/hooks/use-document-title';
 import { useDocumentMeta } from '@/features/shell/hooks/use-document-meta';
-import { OfflineNotice } from '@/features/pwa/components/offline-notice';
 import { AuthBackdrop } from '@/features/auth/components/auth-backdrop';
 import { ThemeSwitch } from '@/features/theme/components/theme-switch';
 import { useTheme } from '@/features/theme/hooks/use-theme';
@@ -118,8 +117,6 @@ export function AppShell({
           {showShell ? <MobileTopBar /> : null}
           {showShell ? <DesktopTopBar /> : null}
 
-          
-          <OfflineNotice />
           
           <main
             id="main"

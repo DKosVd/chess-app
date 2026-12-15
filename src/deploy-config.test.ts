@@ -10,16 +10,6 @@ const CONFIG = readFileSync(
   'utf8',
 );
 
- function locationBlock(
-  uri: string,
-): string {
-  const start = CONFIG.indexOf(`location = ${uri} {`);
-  expect(start, `в конфиге нет \`location = ${uri}\``).toBeGreaterThan(-1);
-  const end = CONFIG.indexOf('\n    }', start);
-  expect(end, `блок ${uri} не закрыт`).toBeGreaterThan(start);
-  return CONFIG.slice(start, end);
-}
-
 describe('Конфиг хостинга: нет открытого прокси и SSRF', () => {
   
   const CODE = CONFIG.split('\n')
@@ -121,12 +111,5 @@ describe('Конфиг хостинга: кеш документа', () => {
     
     
     expect(CONFIG).toContain('try_files $uri $uri/ /index.html =404;');
-  });
-
-  it('service worker, его регистрация и манифест — тоже без кеша', () => {
-    
-    for (const uri of ['/sw.js', '/registerSW.js', '/manifest.webmanifest']) {
-      expect(locationBlock(uri)).toContain('no-cache');
-    }
   });
 });

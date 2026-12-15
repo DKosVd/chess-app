@@ -1,8 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { VitePWA } from 'vite-plugin-pwa';
-import { SW_PRECACHE_IGNORES, SW_PRECACHE_PATTERNS, SW_RUNTIME_CACHING } from './src/pwa/sw-config';
 import { existsSync, rmSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
@@ -22,30 +20,6 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      
-      
-      VitePWA({
-        
-        
-        manifest: false,
-        
-        registerType: 'autoUpdate',
-        
-        injectRegister: 'script',
-        
-        devOptions: { enabled: false },
-        workbox: {
-          globPatterns: [...SW_PRECACHE_PATTERNS],
-          globIgnores: [...SW_PRECACHE_IGNORES],
-          
-          navigateFallback: null,
-          runtimeCaching: [...SW_RUNTIME_CACHING],
-          cleanupOutdatedCaches: true,
-          
-          skipWaiting: true,
-          clientsClaim: true,
-        },
-      }),
       {
         
         

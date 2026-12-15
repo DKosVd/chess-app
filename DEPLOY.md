@@ -45,9 +45,8 @@ HTTPS), плейсхолдеры в угловых скобках, блоки «
 это лечится, в разделе «Что ломается от `require-corp`».
 
 **Кеш.** `immutable` — там, где имя файла версионированное (`/assets/`,
-`/fonts/`, `/splash/`, `/engines/`, `*.wasm`); звуки —
-неделя (имена без хеша содержимого); `/sw.js`, `/registerSW.js` и
-`/manifest.webmanifest` — `no-cache`, иначе клиент застрянет на старой версии.
+`/fonts/`, `/engines/`, `*.wasm`); звуки —
+неделя (имена без хеша содержимого).
 
 **Документ (`/index.html`) — `no-cache`.** `expires -1;` стоит **в самом
 `location /`**: `try_files` отдаёт документ в том же location, поэтому заголовок
@@ -57,33 +56,12 @@ HTTPS), плейсхолдеры в угловых скобках, блоки «
 ассеты, — со стороны это выглядит как «нужен Ctrl+Shift+R». Почему `expires`, а не
 `add_header`, — в «Граблях nginx» ниже.
 
-**Что остаётся за service worker'ом.** Документ (`index.html`) в precache **не
-лежит** (решение пользователя 2026-10-17: «пусть html не будет в кеше и тянется
-обновление само»). Навигацию отдаёт правило `NetworkFirst` из
-`src/pwa/sw-config.ts`: каждый переход по адресу спрашивает сеть (ждать дольше
-3 с не будем — отдаём кеш), поэтому открытое приложение всегда оказывается на
-свежей сборке, а жёсткая перезагрузка не нужна. Кеш `html-cache` остаётся
-страховкой на офлайн и ключуется по URL запроса: **офлайн откроются только уже
-посещённые адреса** — это цена решения, прежняя precached-оболочка давала офлайн
-любому маршруту.
-
-Воркер (`sw.js`) обновится сам: `skipWaiting` берёт его в работу сразу,
-`clientsClaim` отдаёт ему открытые вкладки, а страницу мы **не перезагружаем** —
-её обновит следующий переход (он и так идёт в сеть за документом).
-
-Если обновления нет совсем — смотреть не заголовки, а воркер: `curl -s
-https://<домен>/sw.js | head -c 200` должен содержать **новые** ревизии ассетов, а
-DevTools → Application → Service Workers покажет, установился ли новый воркер и не
-упала ли установка (`bad-precaching-response` в консоли значит, что файл из
-манифеста отдаёт 404). Сам `index.html` при этом всегда проверяется на сервере —
-его кеш не держит.
-
 **Инвалидация `immutable`-файлов — только сменой адреса.** Год кэша безопасен,
 пока URL меняется вместе с содержимым: у `/assets/` в имени хеш, а у движка
 (`/engines/…`) — версия из `ENGINE_FILES_VERSION` (клиент сам приписывает `?v=`).
-Подняли версию — и HTTP-кэш, и кэш service worker'а считают это новым адресом.
-Никакой заголовок до уже сохранённого `immutable`-ответа не доедет: браузер за
-файлом просто не пойдёт — править файлы и их заголовки «на месте» нельзя.
+Подняли версию — и HTTP-кэш считает это новым адресом. Никакой заголовок до уже
+сохранённого `immutable`-ответа не доедет: браузер за файлом просто не пойдёт —
+править файлы и их заголовки «на месте» нельзя.
 
 **Проверка после выкладки:**
 
@@ -92,8 +70,6 @@ H=https://example.com
 curl -sI $H/ | grep -iE 'cross-origin|strict-transport|referrer-policy|x-frame'
 curl -sI $H/ | grep -i cache-control                       # no-cache — документ не кешируется
 curl -sI $H/catalog | grep -i cache-control                # no-cache — и SPA-маршрут тоже
-curl -sI $H/sw.js | grep -i cache-control                 # no-cache
-curl -sI $H/manifest.webmanifest | grep -i content-type   # application/manifest+json
 curl -sI $H/engines/stockfish-19-lite.wasm | grep -i content-type  # application/wasm
 curl -s -D - -o /dev/null "$H/api/v1/me" | grep -iE 'HTTP/|content-type'  # JSON и 401/200, а не HTML
 # API обязано отвечать JSON: если на `/api/v1/*` прилетела SPA-оболочка (в nginx не
@@ -122,10 +98,9 @@ echo | openssl s_client -connect example.com:443 -servername example.com -showce
   соседнего `location = /index.html` к нему не применяются (проверено замером).
   Поэтому `expires -1` живёт в `location /`; если заголовка нет на `/catalog` —
   смотри, не уехал ли он в отдельный блок. Обратная сторона: тот же `no-cache`
-  получают файлы в корне выкладки (иконки, `logo.svg`) — их немного и они всё
-  равно приходят из precache service worker'а.
+  получают файлы в корне выкладки (иконки, `logo.svg`) — их немного.
 - `types {}` в `location` **заменяет** карту MIME целиком, а не дополняет: пустой
-  блок ставим только там, где отдаётся ровно один файл (манифест, `.wasm`).
+  блок ставим только там, где отдаётся ровно один файл (`.wasm`).
 - **Регулярка перекрывает префиксный location.** `location ~* \.wasm$` побеждает
   `location /assets/` и `location /engines/`, а внутри regex-блока не работает
   `alias` — поэтому `/engines/` помечен `^~`. Без этого `/engines/*.wasm` ищется
@@ -298,40 +273,20 @@ Dev-сервер отдаёт те же заголовки (`server.headers` в 
 и клиент будет считать однопоточной: тесты на выбор сборки это ловят
 (`features/engine/tests/engine-build.test.ts`).
 
-## PWA (установка и офлайн)
+## Favicon
 
-Приложение — PWA: манифест `public/manifest.webmanifest`, иконки из `public/logo.svg`,
-service worker (`vite-plugin-pwa` + Workbox) собирается в `dist/sw.js`.
-
-**HTTPS обязателен.** Браузер включает service worker и установку только по HTTPS
-(исключение — `localhost`). Пока прод по HTTP — PWA там не заведётся: офлайн и кнопка
-установки появятся сами, как только включишь HTTPS, правок не нужно.
-
-**Что нужно от nginx** (уже в `deploy/nginx.conf.example`):
-
-| Требование | Зачем |
-|---|---|
-| `application/manifest+json` для `.webmanifest` | Chrome не примет манифест с другим MIME |
-| `Cache-Control: no-cache` на `/sw.js` и манифесте | иначе клиент не увидит обновление приложения |
-
-**Иконки.** Единый источник — `public/logo.svg`: **наша пешка** из набора фигур
+Единый источник — `public/logo.svg`: **наша пешка** из набора фигур
 (`public/pieces/default/wp.svg`, те же два `path`) на акцентном фоне `#2563eb`.
-Логотип не рисуется отдельно — правка фигуры в наборе должна повторять её здесь,
-и это проверяет `src/pwa/manifest.test.ts` (пути в `logo.svg` обязаны быть путями
-`wp.svg`). Перегенерировать размеры (`pwa-64/192/512`, `apple-touch-icon-180`,
-`favicon.ico`):
+Логотип не рисуется отдельно — правка фигуры в наборе должна повторять её здесь.
+Перегенерировать `public/favicon.ico` (16/32/48 PNG внутри одного ICO — браузеры
+берут нужный размер):
 
 ```bash
-# 1. логотип 512×512 (SVG → PNG; qlmanage есть в macOS, альтернатива —
-#    pnpm dlx @vite-pwa/assets-generator --preset minimal public/logo.svg)
+# 1. логотип 512×512 (SVG → PNG; qlmanage есть в macOS)
 qlmanage -t -s 512 -o /tmp public/logo.svg
-cp /tmp/logo.svg.png public/pwa-512x512.png
-# 2. размеры — ресайзом из 512, чтобы все иконки были одной картинкой
-sips -z 192 192 public/pwa-512x512.png --out public/pwa-192x192.png
-sips -z 180 180 public/pwa-512x512.png --out public/apple-touch-icon-180x180.png
-sips -z 64 64 public/pwa-512x512.png --out public/pwa-64x64.png
-# 3. favicon.ico — 16/32/48 PNG внутри одного ICO (браузеры берут нужный размер)
-for s in 16 32 48; do sips -z $s $s public/pwa-512x512.png --out /tmp/fav-$s.png; done
+# 2. размеры 16/32/48 для ICO
+for s in 16 32 48; do sips -z $s $s /tmp/logo.svg.png --out /tmp/fav-$s.png; done
+# 3. favicon.ico — фрагменты PNG в одном ICO
 python3 - <<'PY'
 import struct
 sizes, chunks = (16, 32, 48), []
@@ -346,30 +301,6 @@ for s, data in chunks:
 open('public/favicon.ico', 'wb').write(head + dir + b''.join(d for _, d in chunks))
 PY
 ```
-
-Фон в источнике **полноформатный** (без скруглений): платформы накладывают свою маску
-сами, а прозрачные углы дают белый ореол на maskable-иконке. Пешка занимает 66%
-высоты (вложенный `svg` с `viewBox` её рамки в холсте набора), поэтому лежит в safe
-zone — один и тот же `pwa-512x512.png` служит и обычной, и maskable-иконкой.
-
-**Правила кэша** — в `src/pwa/sw-config.ts` (проверяются `sw-config.test.ts`):
-ассеты и иконки в precache, документ — `NetworkFirst` (сеть сначала, кеш —
-страховка на офлайн); lite-движок, шрифты и звуки — CacheFirst по требованию;
-`/engines/**` и `/api/**` не кэшируются. В dev service worker выключен, чтобы не
-спорить с MSW.
-
-**Стартовые экраны iOS** (`public/splash/`, ссылки — в `index.html`) — кадр на время
-запуска. У iOS нет универсального splash: на каждый размер свой медиа-запрос, а
-картинка — та же иконка на фоне темы (`--padColor 081626` = `background_color`
-манифеста). Генерировать (`<W>` × `<H>` — в пикселях экрана, напр. 1170 2532):
-
-```bash
-sips -p <H> <W> --padColor 081626 public/pwa-512x512.png --out public/splash/splash-<W>x<H>.png
-```
-
-Их **не** кладём в precache (`sw-config.ts`): iOS показывает splash **до** загрузки
-страницы, service worker в нём не участвует. Быстрые действия установленного
-приложения (`shortcuts` в манифесте) ведут на `/training-room`, `/analysis`, `/stats`.
 
 ## CI/CD (GitHub Actions)
 

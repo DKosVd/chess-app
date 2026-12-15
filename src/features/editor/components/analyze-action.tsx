@@ -1,7 +1,6 @@
 import { buttonVariants } from '@/components/ui/button';
 import { analysisTargetHref } from '@/features/analysis/constants';
 import { cn } from '@/lib/cn';
-import { newTabTarget } from '@/lib/display-mode';
 import { STR } from '@/ui/strings';
 
 
@@ -37,9 +36,8 @@ export function AnalyzeAction({
   return (
     <a
       href={analysisTargetHref({ fen, orientation })}
-      
-      target={newTabTarget()}
-      rel={newTabTarget() ? 'noopener noreferrer' : undefined}
+      target="_blank"
+      rel="noopener noreferrer"
       className={cn(buttonVariants({ size: 'sm' }), 'self-start', className)}
     >
       {STR.editor.analyze}

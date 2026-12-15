@@ -2,7 +2,6 @@ import { ClipboardText } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
-import { newTabTarget } from '@/lib/display-mode';
 import { STR } from '@/ui/strings';
 import { gameReviewLink } from '@/features/game-review/constants';
 
@@ -25,16 +24,14 @@ export function GameReviewLink({
 }) {
   const href = useGameReviewLink(pgn);
   if (!href) return null;
-  
-  const newTab = newTabTarget();
 
   return (
     <a
       href={href}
       
       
-      target={newTab}
-      rel={newTab ? 'noopener noreferrer' : undefined}
+      target="_blank"
+      rel="noopener noreferrer"
       
       aria-label={label}
       className={cn(

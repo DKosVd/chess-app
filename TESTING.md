@@ -31,8 +31,8 @@ UI (`components/ui/*.test.*`), оформление строк и списков
 мелкие форматтеры (`plural`, `format-date`, `today-iso`), сиды моков и
 дублирующие интеграционные прогоны. Осталось то, что отвечает за продукт: правила
 игры и материалов (`pgn`, `move-tree`, `attacks`, `solution`), вердикты, разбор
-партии, план дня, движок, доступ по тирам, покупка, вход, курсы, тренировки,
-офлайн и контракт. Перечень ядер (`COVERED_CORES`) сокращён до бизнес-модулей —
+партии, план дня, движок, доступ по тирам, покупка, вход, курсы, тренировки
+и контракт. Перечень ядер (`COVERED_CORES`) сокращён до бизнес-модулей —
 вёрстка и обвязка ядрами не считаются вовсе. Правило на будущее: **тест пишем на
 правило и на экран целиком, а не на разметку** — что видно глазами за 10 секунд
 (класс, отступ, порядок тегов), тестом не закрываем.
@@ -211,7 +211,7 @@ husky на коммит запускает `check:fast` — тесты туда 
 | Разбор партии | `src/features/game-review/FEATURE.md` | `classification.test.ts`, `tactics.test.ts`, `accuracy.test.ts`, `review-game.test.ts` (ядра) + `pages/game-review-analysis.integration.test.tsx` |
 | Движок | `src/features/engine/FEATURE.md` | `policy.test.ts`, `uci.test.ts` (ядра), `use-engine-analysis.test.tsx` |
 | Анализ позиции | `src/features/analysis/FEATURE.md` | `analysis-play.integration.test.tsx`, `analysis-nav.integration.test.tsx` |
-| Главная, редактор, PWA | `PRODUCT.md` | `pages/home-page.integration.test.tsx`, `pages/editor.integration.test.tsx`, `pwa/manifest.test.ts`, `pwa/sw-config.test.ts`, `pwa/offline-notice.test.tsx` |
+| Главная, редактор | `PRODUCT.md` | `pages/home-page.integration.test.tsx`, `pages/editor.integration.test.tsx` |
 | Контракт и дев-сервер | `openapi.yaml`, `DEPLOY.md` | `contract.test.ts`, `deploy-config.test.ts`, `dev-server-config.test.ts` |
 
 Остальные фичи добавляются в таблицу по мере описания и покрытия (формат
