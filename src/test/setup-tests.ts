@@ -122,6 +122,12 @@ afterEach(() => {
   useCookieConsentStore.setState({ record: null, open: false });
   
   
+  
+  document.head
+    .querySelectorAll('meta[name="robots"], meta[name="description"], link[rel="canonical"]')
+    .forEach((node) => node.remove());
+  
+  
   useThemeStore.setState({ choice: 'system' });
   document.documentElement.removeAttribute(THEME_ATTR);
   

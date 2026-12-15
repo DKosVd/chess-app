@@ -1,6 +1,9 @@
 {
   "appName": "Strong Moves",
   "appNameShort": "Strong Moves",
+  "meta": {
+    "description": "Strong Moves — персональные ежедневные шахматные тренировки с обратной связью движка."
+  },
   "tagline": "Персональные ежедневные шахматные тренировки",
   "nav": {
     "home": "Главная",
@@ -1668,6 +1671,7 @@
     "revision": "Редакция от {date} г.",
     "effectiveFrom": "Дата вступления в силу: {date} г.",
     "footerAria": "Правовая информация",
+    "metaDescription": "{doc} — Strong Moves",
     "docs": {
       "privacy": "Политика в отношении обработки персональных данных",
       "cookies": "Политика использования файлов cookie",

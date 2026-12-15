@@ -169,6 +169,15 @@
    не кадр входа: документ читают и до регистрации. В подвале обычных страниц и
    документов (и под карточкой входа у гостя) стоит `LegalFooter`; у доски и в
    каталоге-главе подвала нет.
+3д. **Заголовок вкладки, описание, canonical и robots — по адресу**
+   (`useDocumentTitle`, `useDocumentMeta` в каркасе): у публичных правовых
+   документов — свой `description` и абсолютный `canonical` (их индексируем),
+   на экранах входа — `meta robots=noindex, nofollow`, у остального приложения
+   описание общее (`STR.meta.description`, тот же текст — в `index.html`).
+   Файлы для поисковиков статичны: `public/robots.txt` (открывает `/legal/` и
+   статику для отрисовки, закрывает остальное и `/api/`) и `public/sitemap.xml`
+   (ровно документы комплекта, `lastmod` — дата редакции); совпадение их с
+   кодом держат тесты `seo-files.test.ts` и `document-meta.integration.test.tsx`.
 4. **Меню по адресу не сворачивается** (правка пользователя 2026-10-25:
    «сделай панель не такой широкой и не нужно автоматически сворачивать»).
    Прежнее правило «на доске меню свёрнуто, кроме каталога» (решения 2026-10-08)
@@ -328,6 +337,8 @@
 | Правило панели (активная цель, ожидающая работа) | `features/shell/utils/mobile-tab-bar-mode.ts`, `use-mobile-tab-bar.ts` |
 | Высота нижней панели и верхней полосы | `styles/tokens.css` (`--nav-bar-h`, `--top-bar-h`) |
 | Каркас целиком | `components/app-shell.tsx` |
+| Мета документа по адресу (description, canonical, robots) | `features/shell/hooks/use-document-meta.ts` |
+| Файлы поисковиков и превью ссылки | `public/robots.txt`, `public/sitemap.xml`, `public/og-cover.jpg`, мета в `index.html` |
 | Падение страницы | `components/error-boundary.tsx` (`compact`) |
 | Форма слова по числу | `lib/plural.ts` (для метрик профиля) |
 | Строки | `STR.shell`, `STR.nav`, `STR.theme` |
@@ -337,6 +348,8 @@
 | Правило | Уровень | Файл |
 |---|---|---|
 | Класс по адресу: первая совпавшая строка, нет совпадения — обычная поверхность | unit | `features/shell/tests/chrome.test.ts` |
+| На публичном документе — свой description и canonical; на экране входа — `noindex` и без canonical | integration | `features/shell/tests/document-meta.integration.test.tsx` |
+| `robots.txt` открывает документы и закрывает приложение/API; `sitemap.xml` — ровно документы комплекта с датой редакции; в `index.html` — og/twitter-мета и описание | unit | `features/shell/tests/seo-files.test.ts` |
 | Класс меню по адресу: у главы курса — дерево, у остальных — разделы продукта | unit | `features/shell/tests/sidebar-nav.test.ts` |
 | Внутри главы меню — дерево курса: все главы раскрыты, линия ведёт на себя, глава сворачивается | integration | `features/catalog/tests/course-chapter.integration.test.tsx` |
 | На странице курса меню обычное: разделы продукта, дерева нет | integration | `features/catalog/tests/course-chapters.integration.test.tsx` |

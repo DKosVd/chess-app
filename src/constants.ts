@@ -5,6 +5,9 @@ import type { IconWeight } from '@phosphor-icons/react';
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 
+export const SITE_ORIGIN = 'https://www.strong-moves.ru';
+
+
 export const PASSWORD_MIN = 8;
 
 
