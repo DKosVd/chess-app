@@ -72,4 +72,37 @@ describe('Тарифы: витрина подписок и цены с серв�
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Купить/ })).not.toBeInTheDocument();
   });
+
+  it('если ручки на бэке нет (ошибка запроса) — показывается временный хардкод без экрана ошибки', async () => {
+    
+    server.use(http.get('/api/v1/billing/plans', () => HttpResponse.json({}, { status: 500 })));
+
+    
+    await renderApp(ROUTES.billing, { as: 'free' });
+
+    
+    await screen.findByText(priceText(1299));
+    expect(screen.getByText(priceText(2399))).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Купить LITE' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Купить PRO' })).toBeInTheDocument();
+    expect(screen.queryByText(STR.billing.plans.error)).not.toBeInTheDocument();
+  });
+
+  it('у PRO фолбэк тоже пустой: предложений купить подписку нет даже без ручки', async () => {
+    
+    server.use(http.get('/api/v1/billing/plans', () => HttpResponse.json({}, { status: 500 })));
+
+    
+    await renderApp(ROUTES.billing, { as: 'pro' });
+    await screen.findByText(STR.billing.currentPlan);
+
+    
+    await waitFor(() => {
+      expect(screen.queryByText(STR.billing.plans.loading)).not.toBeInTheDocument();
+    });
+    expect(
+      screen.queryByRole('heading', { name: STR.billing.plans.title }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Купить/ })).not.toBeInTheDocument();
+  });
 });
