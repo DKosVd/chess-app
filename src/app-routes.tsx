@@ -23,6 +23,7 @@ import { lazy, type ComponentType } from 'react';
 import type { AccessFeature, AppNavId, NavSection } from '@/features/access/constants';
 import type { NavChildEntry } from '@/features/access/utils/access';
 import { catalogTabHref } from '@/features/catalog/constants';
+import { LEGAL_DOC_TITLES } from '@/features/legal/constants';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import type { SidebarNavKind } from '@/features/shell/utils/sidebar-nav';
 import { ROUTES } from '@/routes';
@@ -33,7 +34,7 @@ export interface AppRouteEntry {
   path: string;
   Component: ComponentType;
   
-  layout: 'guest' | 'auth';
+  layout: 'guest' | 'auth' | 'public';
   
   feature?: AccessFeature;
   
@@ -74,6 +75,9 @@ const FeedbackPage = lazy(() =>
 );
 const ResetPasswordPage = lazy(() =>
   import('@/pages/reset-password-page').then((m) => ({ default: m.ResetPasswordPage })),
+);
+const LegalDocumentPage = lazy(() =>
+  import('@/pages/legal-document-page').then((m) => ({ default: m.LegalDocumentPage })),
 );
 const OnboardingPage = lazy(() =>
   import('@/pages/onboarding-page').then((m) => ({ default: m.OnboardingPage })),
@@ -652,5 +656,57 @@ export const APP_ROUTES: readonly AppRouteEntry[] = [
     feature: 'plan',
     chrome: 'board',
     title: STR.nav.dailyPlan,
+  },
+  
+  
+  
+  {
+    path: ROUTES.legalPrivacy,
+    Component: LegalDocumentPage,
+    layout: 'public',
+    chrome: 'doc',
+    title: LEGAL_DOC_TITLES.privacy,
+  },
+  {
+    path: ROUTES.legalCookies,
+    Component: LegalDocumentPage,
+    layout: 'public',
+    chrome: 'doc',
+    title: LEGAL_DOC_TITLES.cookies,
+  },
+  {
+    path: ROUTES.legalOffer,
+    Component: LegalDocumentPage,
+    layout: 'public',
+    chrome: 'doc',
+    title: LEGAL_DOC_TITLES.offer,
+  },
+  {
+    path: ROUTES.legalConsentFeedback,
+    Component: LegalDocumentPage,
+    layout: 'public',
+    chrome: 'doc',
+    title: LEGAL_DOC_TITLES.feedbackConsent,
+  },
+  {
+    path: ROUTES.legalConsentOrder,
+    Component: LegalDocumentPage,
+    layout: 'public',
+    chrome: 'doc',
+    title: LEGAL_DOC_TITLES.orderConsent,
+  },
+  {
+    path: ROUTES.legalConsentAdvertising,
+    Component: LegalDocumentPage,
+    layout: 'public',
+    chrome: 'doc',
+    title: LEGAL_DOC_TITLES.advertisingConsent,
+  },
+  {
+    path: ROUTES.legalConsentPromotion,
+    Component: LegalDocumentPage,
+    layout: 'public',
+    chrome: 'doc',
+    title: LEGAL_DOC_TITLES.promotionConsent,
   },
 ];

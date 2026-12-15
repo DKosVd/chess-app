@@ -73,5 +73,13 @@ export const ROUTES = {
   playground: '/playground',
   playgroundBoss: '/playground/:bossId',
   
+  legalPrivacy: '/legal/privacy',
+  legalCookies: '/legal/cookies',
+  legalOffer: '/legal/offer',
+  legalConsentFeedback: '/legal/consents/feedback',
+  legalConsentOrder: '/legal/consents/order',
+  legalConsentAdvertising: '/legal/consents/advertising',
+  legalConsentPromotion: '/legal/consents/promotion',
+  
   forbidden: '/403',
 } as const;

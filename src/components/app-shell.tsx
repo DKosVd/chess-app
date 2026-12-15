@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth/hooks/use-auth';
 import { AppSidebar } from '@/features/shell/components/app-sidebar';
 import { ScrollToTopButton } from '@/features/shell/components/scroll-to-top-button';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
+import { LegalFooter } from '@/features/legal/components/legal-footer';
 import { MobileTabBar } from '@/features/shell/components/mobile-tab-bar';
 import { MobileTopBar } from '@/features/shell/components/mobile-top-bar';
 import { DesktopTopBar } from '@/features/shell/components/desktop-top-bar';
@@ -56,7 +57,12 @@ export function AppShell({
   
   const showMenu = status !== 'guest';
   
-  const guestLayout = status === 'guest';
+  
+  
+  const guestLayout = status === 'guest' && chrome !== 'doc';
+  
+  
+  const showLegalFooter = chrome === 'default' || chrome === 'doc';
   
   
   const navItems = useMemo(() => navItemsOf(APP_ROUTES), []);
@@ -114,23 +120,36 @@ export function AppShell({
               guestLayout
                 ? 
                   'flex min-h-dvh w-full flex-col items-center px-4 pt-16 pb-40 sm:pt-8 lg:items-end lg:justify-center lg:px-0 lg:pt-0 lg:pb-0 lg:pr-[11%]'
-                : chrome !== 'default'
+                : chrome === 'board' || chrome === 'board-nav'
                   ? 
                     
                     'px-2.5 py-3 sm:px-8 sm:py-4 lg:px-16 2xl:px-24'
                   : 
                     'mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-5 sm:py-6 lg:px-6 lg:py-8',
+              
+              
+              status === 'guest' && chrome === 'doc' && 'pt-16 sm:pt-8',
             )}
           >
             
             {guestLayout ? <AuthBackdrop /> : null}
             {guestLayout ? <GuestWindow>{children}</GuestWindow> : null}
+            
+            {guestLayout ? (
+              
+              <div className="relative z-10 mt-2 flex w-full max-w-[470px] justify-center rounded-xl bg-bg/85 px-4 py-2">
+                <LegalFooter className="justify-center" />
+              </div>
+            ) : null}
 
             
             {guestLayout ? null : <ErrorBoundary compact>{children}</ErrorBoundary>}
+            {!guestLayout && showLegalFooter ? (
+              <LegalFooter className="mt-10 max-w-3xl border-t border-border pt-4" />
+            ) : null}
 
             
-            {guestLayout ? (
+            {guestLayout || (status === 'guest' && chrome === 'doc') ? (
               <div className="absolute top-3 right-3 z-20 sm:top-5 sm:right-5">
                 <ThemeSwitch />
               </div>

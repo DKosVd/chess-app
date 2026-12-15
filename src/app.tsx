@@ -55,6 +55,9 @@ function RouteAccess({ entry }: { entry: AppRouteEntry }) {
   if (entry.layout === 'guest') return <GuestOnly>{page}</GuestOnly>;
 
   
+  if (entry.layout === 'public') return page;
+
+  
   const title = entry.nav?.label ?? entry.title ?? STR.appName;
 
   if (access.status === 'loading') {
