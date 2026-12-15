@@ -2017,6 +2017,22 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BatchDeleteResult' }
+  /billing/plans:
+    get:
+      tags: [Billing]
+      operationId: listBillingPlans
+      summary: Subscription plans available to the current user with current prices
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Available subscription plans
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingPlanList' }
+              example:
+                items:
+                  - { tier: LITE, title: LITE, price: 1299 }
+                  - { tier: PRO, title: PRO, price: 2399 }
   /billing/trial:
     post:
       tags: [Billing]
@@ -5675,6 +5691,20 @@ components:
         side: { type: string, enum: [WHITE, BLACK, ANY] }
         coverUrl: { type: string, nullable: true, description: "Set to /api/v1/media/{id} after uploading the avatar via POST /admin/media." }
         timeControl: { type: string, nullable: true, example: "5+10", description: "Clock in MM+SS — 5+10 = 5 minutes with a 10s increment. Null = the client picks." }
+    BillingPlan:
+      type: object
+      required: [tier, title, price]
+      properties:
+        tier: { type: string, enum: [LITE, PRO] }
+        title: { type: string, description: Plan display name from the backend }
+        price: { type: integer, format: int64, description: "Whole rubles (1299 = 1 299 ₽)" }
+    BillingPlanList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/BillingPlan' }
     SubscriptionResponse:
       type: object
       required: [id, userId, tier, status]

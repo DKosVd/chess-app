@@ -17,6 +17,7 @@ import { useBilling, type BillingViewStatus } from '@/features/billing/hooks/use
 import { useCheckoutConsents } from '@/features/billing/hooks/use-checkout-consents';
 import { CheckoutConsents } from '@/features/billing/components/checkout-consents';
 import { PromoCodeCard } from '@/features/billing/components/promo-code-card';
+import { SubscriptionPlans } from '@/features/billing/components/subscription-plans';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
@@ -329,6 +330,9 @@ function BillingBody() {
         
         <PlanConditions />
       </div>
+
+      
+      <SubscriptionPlans />
 
       
       <PlanComparisonTable tier={tier} />

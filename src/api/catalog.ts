@@ -83,6 +83,7 @@ export interface CourseCard {
   tags: string[];
   estimatedMinutes: number;
   premium: boolean;
+  
   priceCents: number | null;
   chapterCount: number;
   variationCount: number;

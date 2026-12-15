@@ -2,12 +2,21 @@ import { http, HttpResponse } from 'msw';
 import type { Tier } from '@/api/auth';
 import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
+import { BILLING_PLANS } from '@/mocks/data/billing';
 import { confirmLite, startTrial } from '@/mocks/state/billing';
 import { UNAUTHORIZED, jsonError } from './helpers';
-import { setMockTier, userIdFromBearer } from './auth';
+import { effectiveMockTier, seedTierOf, setMockTier, userIdFromBearer } from './auth';
 
 
 export const billingHandlers = [
+  
+  http.get('/api/v1/billing/plans', ({ request }) => {
+    const userId = userIdFromBearer(request);
+    if (!userId) return UNAUTHORIZED();
+    const tier = effectiveMockTier(userId, seedTierOf(userId) ?? 'FREE');
+    return HttpResponse.json({ items: tier === 'PRO' ? [] : BILLING_PLANS });
+  }),
+
   http.post('/api/v1/billing/trial', async ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();

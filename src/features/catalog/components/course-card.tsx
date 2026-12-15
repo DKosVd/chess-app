@@ -19,7 +19,7 @@ import {
 } from '@/features/catalog/constants';
 import { cn } from '@/lib/cn';
 import { fill } from '@/lib/fill';
-import { formatPriceCents } from '@/lib/format-price';
+import { formatRubles } from '@/lib/format-price';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
@@ -40,7 +40,7 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
   
   
   
-  const price = formatPriceCents(course.priceCents);
+  const price = formatRubles(course.priceCents);
 
   return (
     <Link

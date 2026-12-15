@@ -1,9 +1,7 @@
 
-export function formatPriceCents(cents: number | null | undefined): string | null {
-  if (cents == null || !Number.isFinite(cents) || cents <= 0) return null;
-  const rubles = Math.floor(cents / 100);
-  const kopecks = Math.trunc(cents % 100);
+export function formatRubles(price: number | null | undefined): string | null {
+  if (price == null || !Number.isFinite(price) || price <= 0) return null;
+  const rubles = Math.round(price);
   const rublesText = String(rubles).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
-  const kopecksText = kopecks === 0 ? '' : `,${String(kopecks).padStart(2, '0')}`;
-  return `${rublesText}${kopecksText}\u00A0₽`;
+  return `${rublesText}\u00A0₽`;
 }

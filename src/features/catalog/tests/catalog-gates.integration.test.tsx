@@ -5,7 +5,7 @@ import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
 import { renderApp } from '@/test/render-app';
 import { fill } from '@/lib/fill';
-import { formatPriceCents } from '@/lib/format-price';
+import { formatRubles } from '@/lib/format-price';
 import { STR } from '@/ui/strings';
 import {
   FREE_IDEA_LIMIT,
@@ -112,7 +112,7 @@ describe('Каталог: видимость по тиру', () => {
 
     
     const premiumPrice = premiumCourse
-      ? formatPriceCents(premiumCourse.priceCents)?.replaceAll('\u00A0', ' ')
+      ? formatRubles(premiumCourse.priceCents)?.replaceAll('\u00A0', ' ')
       : null;
     if (premiumPrice) expect(screen.queryByText(premiumPrice)).not.toBeInTheDocument();
   });
@@ -132,7 +132,7 @@ describe('Каталог: видимость по тиру', () => {
     
     
     const price = premiumCourse
-      ? formatPriceCents(premiumCourse.priceCents)?.replaceAll('\u00A0', ' ')
+      ? formatRubles(premiumCourse.priceCents)?.replaceAll('\u00A0', ' ')
       : null;
     expect(price).not.toBeNull();
     if (price) expect(screen.getAllByText(price).length).toBeGreaterThanOrEqual(1);
@@ -223,7 +223,7 @@ describe('Каталог: премиум-курс по прямой ссылке
     expect(screen.queryByText(STR.course.premiumGateTitle)).not.toBeInTheDocument();
 
     
-    const price = formatPriceCents(page.priceCents)?.replaceAll('\u00A0', ' ');
+    const price = formatRubles(page.priceCents)?.replaceAll('\u00A0', ' ');
     expect(price).not.toBeNull();
     if (price) expect(screen.getByText(`${STR.course.metaPrice} — ${price}`)).toBeInTheDocument();
     expect(
