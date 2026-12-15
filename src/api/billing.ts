@@ -13,12 +13,25 @@ export interface SubscriptionInfo {
   trialEndsAt: string | null;
 }
 
+
+export interface CheckoutConsentsInput {
+  
+  offerAccepted: boolean;
+  
+  personalDataConsent: boolean;
+  
+  consentRevision?: string;
+}
+
 export const billingApi = {
   
-  async trial(paymentMethodToken: string): Promise<SubscriptionInfo> {
+  async trial(
+    paymentMethodToken: string,
+    consents: CheckoutConsentsInput,
+  ): Promise<SubscriptionInfo> {
     return request<SubscriptionInfo>('/billing/trial', {
       method: 'POST',
-      body: { paymentMethodToken },
+      body: { paymentMethodToken, ...consents },
     });
   },
 

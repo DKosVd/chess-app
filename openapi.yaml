@@ -4644,6 +4644,10 @@ components:
           type: boolean
           nullable: true
           description: Explicit consent to receive advertising email. Drives marketing opt-in.
+        promotionConsent:
+          type: boolean
+          nullable: true
+          description: Explicit consent to personal-data processing for promoting goods, works and services (separate from advertising email).
       example:
         {"email": "player@chess.local", "password": "password123", "displayName": "Маша"}
     LoginRequest:
@@ -4797,6 +4801,7 @@ components:
         middleName: { type: string, nullable: true, maxLength: 120 }
         personalDataConsent: { type: boolean, nullable: true, description: Withdrawing it also disables advertising email. }
         advertisingConsent: { type: boolean, nullable: true, description: Consent to receive advertising email. }
+        promotionConsent: { type: boolean, nullable: true, description: Consent to personal-data processing for promoting goods, works and services. }
     BoardSettings:
       type: object
       required: [boardTheme, pieceSet, flipBoard, showCoordinates]
@@ -5042,11 +5047,14 @@ components:
         ratingAfter: { type: number, format: double }
     TrialRequest:
       type: object
-      required: [paymentMethodToken]
+      required: [paymentMethodToken, offerAccepted, personalDataConsent]
       properties:
         paymentMethodToken: { type: string }
+        offerAccepted: { type: boolean, description: The buyer accepted the public offer terms. }
+        personalDataConsent: { type: boolean, description: Consent to personal-data processing when placing the order. }
+        consentRevision: { type: string, description: Revision date of the consent documents at the moment of acceptance. }
       example:
-        {"paymentMethodToken": "tok_sandbox_123"}
+        {"paymentMethodToken": "tok_sandbox_123", "offerAccepted": true, "personalDataConsent": true, "consentRevision": "15.12.2026"}
     SubmitChallengeRequest:
       type: object
       required: [correct, errors, timeSpentSeconds]
@@ -7491,11 +7499,13 @@ components:
       enum: [SENT, FAILED, SKIPPED]
     FeedbackCreateRequest:
       type: object
-      required: [type, message]
+      required: [type, message, personalDataConsent]
       properties:
         type: { $ref: '#/components/schemas/FeedbackType' }
         message: { type: string, minLength: 3, maxLength: 3500 }
         contact: { type: string, nullable: true, maxLength: 200 }
+        personalDataConsent: { type: boolean, description: Consent to personal-data processing given in the feedback form. }
+        consentRevision: { type: string, description: Revision date of the feedback consent document. }
     FeedbackCreateResponse:
       type: object
       required: [id, status]

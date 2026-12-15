@@ -29,9 +29,23 @@ describe('Обратная связь', () => {
       await screen.findByLabelText(STR.feedback.messageLabel),
       'Хочу больше задач по эндшпилю.',
     );
+    await user.click(
+      screen.getByRole('checkbox', { name: /Я даю согласие на обработку персональных данных/ }),
+    );
     await user.click(screen.getByRole('button', { name: STR.feedback.submit }));
 
     expect(await screen.findByText(STR.feedback.sent)).toBeInTheDocument();
+  });
+
+  it('без согласия на обработку данных сообщение не уходит', async () => {
+    const user = userEvent.setup();
+    await renderApp(ROUTES.feedback);
+
+    await user.type(await screen.findByLabelText(STR.feedback.messageLabel), 'Тест согласия.');
+    await user.click(screen.getByRole('button', { name: STR.feedback.submit }));
+
+    expect(await screen.findByText(STR.feedback.errorConsent)).toBeInTheDocument();
+    expect(screen.queryByText(STR.feedback.sent)).not.toBeInTheDocument();
   });
 
   it('слишком короткое сообщение не уходит', async () => {

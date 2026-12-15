@@ -14,6 +14,8 @@ import {
   type PlanCell,
 } from '@/features/billing/utils/plan-comparison';
 import { useBilling, type BillingViewStatus } from '@/features/billing/hooks/use-billing';
+import { useCheckoutConsents } from '@/features/billing/hooks/use-checkout-consents';
+import { CheckoutConsents } from '@/features/billing/components/checkout-consents';
 import { PromoCodeCard } from '@/features/billing/components/promo-code-card';
 import { cn } from '@/lib/cn';
 import { pluralForm } from '@/lib/plural';
@@ -274,6 +276,7 @@ function CurrentPlan({
 function BillingBody() {
   const { tier, isPro, subscription, trialDaysLeft, busy, error, startTrial, confirmLite } =
     useBilling();
+  const consents = useCheckoutConsents();
 
   const showStart = !isPro && subscription === 'NONE';
   const showConfirm = !isPro && subscription === 'TRIALING';
@@ -302,11 +305,12 @@ function BillingBody() {
           <PromoCodeCard />
 
           {showStart || showConfirm ? (
-            <div className="flex flex-col items-start gap-1.5">
+            <div className="flex flex-col items-start gap-3">
+              <CheckoutConsents consents={consents} />
               <Button
                 type="button"
                 onClick={showConfirm ? confirmLite : startTrial}
-                disabled={busy}
+                disabled={busy || !consents.ready}
               >
                 {busy
                   ? STR.billing.applying

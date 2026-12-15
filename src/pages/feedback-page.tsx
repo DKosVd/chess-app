@@ -7,6 +7,7 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { FeedbackType } from '@/api/feedback';
 import { useFeedbackForm } from '@/features/feedback/hooks/use-feedback-form';
+import { ConsentSentence } from '@/features/legal/components/consent-sentence';
 import { STR } from '@/ui/strings';
 
 const TYPE_OPTIONS: { value: FeedbackType; label: string }[] = [
@@ -71,6 +72,38 @@ function FeedbackBody() {
               {...form.register('contact')}
             />
             <p className="text-[15px] text-ink-3">{STR.feedback.contactHint}</p>
+          </div>
+
+          
+          <div className="flex flex-col gap-1.5">
+            <label className="flex items-start gap-2 text-[15px] text-ink-2">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 shrink-0 accent-accent"
+                aria-invalid={form.errors.personalDataConsent ? true : undefined}
+                aria-describedby={
+                  form.errors.personalDataConsent ? 'feedback-consent-error' : undefined
+                }
+                {...form.register('personalDataConsent', form.consentRules)}
+              />
+              <span>
+                <ConsentSentence
+                  template={STR.legal.consents.personalData.template}
+                  links={{
+                    link: {
+                      id: 'feedbackConsent',
+                      text: STR.legal.consents.personalData.link,
+                    },
+                    policy: { id: 'privacy', text: STR.legal.consents.personalData.policy },
+                  }}
+                />
+              </span>
+            </label>
+            {form.errors.personalDataConsent?.message ? (
+              <p id="feedback-consent-error" role="alert" className="text-sm text-miss-text">
+                {form.errors.personalDataConsent.message}
+              </p>
+            ) : null}
           </div>
 
           {form.serverError ? (

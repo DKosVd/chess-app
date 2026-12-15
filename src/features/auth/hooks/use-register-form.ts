@@ -19,6 +19,7 @@ export interface RegisterFormValues {
   displayName: string;
   personalDataConsent: boolean;
   advertisingConsent: boolean;
+  promotionConsent: boolean;
 }
 
 
@@ -44,6 +45,7 @@ export function useRegisterForm() {
       displayName: '',
       personalDataConsent: false,
       advertisingConsent: false,
+      promotionConsent: false,
     },
   });
   const codeForm = useForm<CodeFormValues>({ defaultValues: { code: '' } });
@@ -62,6 +64,7 @@ export function useRegisterForm() {
         referralCode: referralCodeOf(search),
         personalDataConsent: values.personalDataConsent,
         advertisingConsent: values.advertisingConsent,
+        promotionConsent: values.promotionConsent,
       });
       if (result.mfaRequired) {
         setChallenge({ id: result.challengeId, email: values.email.trim() });

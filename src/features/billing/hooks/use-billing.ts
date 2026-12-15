@@ -9,6 +9,7 @@ import { useAuthStore } from '@/features/auth/hooks/auth-store';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
 import { billingApi } from '@/api/billing';
 import { useSubscriptionStore } from '@/features/billing/hooks/subscription-store';
+import { LEGAL } from '@/ui/legal';
 import { STR } from '@/ui/strings';
 
 
@@ -64,7 +65,14 @@ export function useBilling() {
   }, []);
 
   const startTrial = useMutation({
-    mutationFn: () => billingApi.trial(BILLING_TRIAL_TOKEN),
+    
+    
+    mutationFn: () =>
+      billingApi.trial(BILLING_TRIAL_TOKEN, {
+        offerAccepted: true,
+        personalDataConsent: true,
+        consentRevision: LEGAL.revision,
+      }),
     onSuccess: applyGranted,
   });
 

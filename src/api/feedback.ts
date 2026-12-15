@@ -7,6 +7,10 @@ export interface FeedbackInput {
   type: FeedbackType;
   message: string;
   contact?: string | null;
+  
+  personalDataConsent: boolean;
+  
+  consentRevision?: string;
 }
 
 export interface FeedbackResponse {

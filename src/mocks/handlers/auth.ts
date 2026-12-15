@@ -41,6 +41,7 @@ interface PersonalData {
   middleName?: string | null;
   personalDataConsent?: boolean | null;
   advertisingConsent?: boolean | null;
+  promotionConsent?: boolean | null;
 }
 
 const personalByUser = new Map<string, PersonalData>();
@@ -290,6 +291,7 @@ export function buildProfileResponse(userId: string): ProfileResponse {
     fullName,
     personalDataConsent: personal.personalDataConsent ?? null,
     advertisingConsent: personal.advertisingConsent ?? null,
+    promotionConsent: personal.promotionConsent ?? null,
     
     
     ratedPositionsCount: user.ratedPositionsCount,
@@ -492,6 +494,7 @@ export const authHandlers = [
       middleName?: string | null;
       personalDataConsent?: boolean | null;
       advertisingConsent?: boolean | null;
+      promotionConsent?: boolean | null;
     };
     if (body.boardSettings && typeof body.boardSettings === 'object') {
       setBoardSettings(user.id, normalizeBoardSettings(body.boardSettings));
@@ -513,8 +516,11 @@ export const authHandlers = [
       ...(body.advertisingConsent === undefined
         ? {}
         : { advertisingConsent: body.advertisingConsent }),
+      ...(body.promotionConsent === undefined ? {} : { promotionConsent: body.promotionConsent }),
       
-      ...(body.personalDataConsent === false ? { advertisingConsent: false } : {}),
+      ...(body.personalDataConsent === false
+        ? { advertisingConsent: false, promotionConsent: false }
+        : {}),
     });
     return HttpResponse.json(buildProfileResponse(user.id));
   }),

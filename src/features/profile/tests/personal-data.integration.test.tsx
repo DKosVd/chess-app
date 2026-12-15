@@ -19,4 +19,25 @@ describe('Профиль: личные данные', () => {
     ).toBeNull();
     expect(screen.getByText(STR.profile.personalData.consentNote)).toBeInTheDocument();
   });
+
+  it('реклама и продвижение — два отдельных чекбокса, согласие сохраняется', async () => {
+    const user = userEvent.setup();
+    await renderApp(ROUTES.profile);
+
+    const advertising = await screen.findByRole('checkbox', {
+      name: /согласие на получение рекламных сообщений/,
+    });
+    const promotion = screen.getByRole('checkbox', {
+      name: /в целях продвижения товаров, работ, услуг на рынке/,
+    });
+    expect(advertising).not.toBeChecked();
+    expect(promotion).not.toBeChecked();
+
+    await user.click(promotion);
+    expect(promotion).toBeChecked();
+    expect(advertising).not.toBeChecked();
+
+    await user.click(screen.getByRole('button', { name: STR.common.save }));
+    expect(await screen.findByText(STR.common.saved)).toBeInTheDocument();
+  });
 });

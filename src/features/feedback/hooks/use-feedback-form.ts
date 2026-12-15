@@ -3,12 +3,14 @@ import { useForm } from 'react-hook-form';
 import { feedbackApi, type FeedbackStatus, type FeedbackType } from '@/api/feedback';
 import { ApiError } from '@/lib/api';
 import { HTTP_STATUS } from '@/constants';
+import { LEGAL } from '@/ui/legal';
 import { STR } from '@/ui/strings';
 
 interface FeedbackValues {
   type: FeedbackType;
   message: string;
   contact: string;
+  personalDataConsent: boolean;
 }
 
 
@@ -23,7 +25,7 @@ export function useFeedbackForm() {
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<FeedbackValues>({
-    defaultValues: { type: 'SUGGESTION', message: '', contact: '' },
+    defaultValues: { type: 'SUGGESTION', message: '', contact: '', personalDataConsent: false },
   });
 
   const onSubmit = handleSubmit(async (values) => {
@@ -33,9 +35,17 @@ export function useFeedbackForm() {
         type: values.type,
         message: values.message.trim(),
         contact: values.contact.trim() || null,
+        personalDataConsent: values.personalDataConsent,
+        consentRevision: LEGAL.revision,
       });
       setStatus(result.status);
-      reset({ type: values.type, message: '', contact: values.contact });
+      reset({
+        type: values.type,
+        message: '',
+        contact: values.contact,
+        
+        personalDataConsent: false,
+      });
     } catch (err) {
       setServerError(
         err instanceof ApiError && err.status === HTTP_STATUS.TOO_MANY_REQUESTS
@@ -51,6 +61,10 @@ export function useFeedbackForm() {
     maxLength: { value: 3500, message: STR.feedback.errorMessage },
   } as const;
 
+  const consentRules = {
+    required: STR.feedback.errorConsent,
+  } as const;
+
   return {
     register,
     handleSubmit,
@@ -60,6 +74,7 @@ export function useFeedbackForm() {
     status,
     serverError,
     messageRules,
+    consentRules,
     type: watch('type'),
     setType: (type: FeedbackType) => setValue('type', type),
   };

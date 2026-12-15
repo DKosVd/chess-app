@@ -11,6 +11,7 @@ interface PersonalDataValues {
   gender: '' | EmailGender;
   birthDate: string;
   advertisingConsent: boolean;
+  promotionConsent: boolean;
 }
 
 
@@ -33,6 +34,7 @@ export function usePersonalDataForm() {
       gender: '',
       birthDate: '',
       advertisingConsent: false,
+      promotionConsent: false,
     },
   });
 
@@ -47,6 +49,7 @@ export function usePersonalDataForm() {
       
       
       advertisingConsent: profile.advertisingConsent ?? false,
+      promotionConsent: profile.promotionConsent ?? false,
     });
     setInitialized(true);
   }, [profile, initialized, reset]);
@@ -60,6 +63,7 @@ export function usePersonalDataForm() {
         ...(values.gender ? { gender: values.gender } : {}),
         birthDate: values.birthDate || null,
         advertisingConsent: values.advertisingConsent,
+        promotionConsent: values.promotionConsent,
       },
       () => undefined,
     );
@@ -73,5 +77,6 @@ export function usePersonalDataForm() {
     gender: watch('gender'),
     setGender: (gender: string) => setValue('gender', gender as EmailGender | ''),
     advertisingConsent: watch('advertisingConsent'),
+    promotionConsent: watch('promotionConsent'),
   };
 }

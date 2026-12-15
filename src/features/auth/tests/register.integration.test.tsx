@@ -24,7 +24,9 @@ async function submitRegister(
   await user.type(screen.getByLabelText(STR.auth.emailLabel), email);
   await user.type(screen.getByLabelText(STR.auth.passwordLabel), password);
   if (name) await user.type(screen.getByLabelText(STR.auth.displayNameLabel), name);
-  await user.click(screen.getByLabelText(STR.auth.personalDataConsentLabel));
+  await user.click(
+    screen.getByRole('checkbox', { name: /Согласен на обработку персональных данных/ }),
+  );
   await user.click(screen.getByRole('button', { name: STR.auth.registerSubmit }));
 }
 
@@ -62,6 +64,31 @@ describe('Авторизация: регистрация', () => {
     
     expect(await screen.findByText(STR.auth.errorConsent)).toBeInTheDocument();
     expect(window.location.pathname).toBe(ROUTES.register);
+  });
+
+  it('реклама и продвижение — два отдельных необязательных согласия со ссылками', async () => {
+    
+    const user = userEvent.setup();
+    await openRegister();
+
+    
+    const personal = screen.getByRole('checkbox', {
+      name: /Согласен на обработку персональных данных/,
+    });
+    const advertising = screen.getByRole('checkbox', {
+      name: /согласие на получение рекламных сообщений/,
+    });
+    const promotion = screen.getByRole('checkbox', {
+      name: /в целях продвижения товаров, работ, услуг на рынке/,
+    });
+    for (const checkbox of [personal, advertising, promotion]) {
+      expect(checkbox).not.toBeChecked();
+    }
+
+    
+    
+    await submitRegister(user, { email: NEW_EMAIL, password: GOOD_PASSWORD });
+    expect(await screen.findByText(STR.auth.registerCodeTitle)).toBeInTheDocument();
   });
 
   it('занятый email — «уже зарегистрирован», а не код 409', async () => {

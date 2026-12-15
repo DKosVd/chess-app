@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { SettingSection } from '@/features/board-prefs/components/setting-row';
+import { ConsentSentence } from '@/features/legal/components/consent-sentence';
 import { usePersonalDataForm } from '@/features/profile/hooks/use-personal-data-form';
 import type { ProfileSaveState } from '@/features/profile/hooks/use-profile-patch';
 import { STR } from '@/ui/strings';
@@ -97,9 +98,38 @@ export function PersonalDataSection() {
             className="mt-0.5 size-4 shrink-0 accent-accent"
             {...form.register('advertisingConsent')}
           />
-          <span>{STR.profile.personalData.advertisingLabel}</span>
+          <span>
+            <ConsentSentence
+              template={STR.legal.consents.advertising.template}
+              links={{
+                link: {
+                  id: 'advertisingConsent',
+                  text: STR.legal.consents.advertising.link,
+                },
+              }}
+            />
+          </span>
         </label>
-        <p className="text-[15px] text-ink-3">{STR.profile.personalData.consentNote}</p>
+        <label className="flex items-start gap-2 text-[15px] text-ink-2">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-accent"
+            {...form.register('promotionConsent')}
+          />
+          <span>
+            <ConsentSentence
+              template={STR.legal.consents.promotion.template}
+              links={{
+                link: {
+                  id: 'promotionConsent',
+                  text: STR.legal.consents.promotion.link,
+                },
+                policy: { id: 'privacy', text: STR.legal.consents.promotion.policy },
+              }}
+            />
+          </span>
+        </label>
+        <p className="text-[15px] text-ink-2">{STR.profile.personalData.consentNote}</p>
 
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="sm" loading={form.isSubmitting}>

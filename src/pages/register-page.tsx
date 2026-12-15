@@ -4,6 +4,7 @@ import { AuthCard } from '@/features/auth/components/auth-card';
 import { EmailCodeForm } from '@/features/auth/components/email-code-form';
 import { PasswordField } from '@/features/auth/components/password-field';
 import { usePasswordReveal } from '@/features/auth/hooks/use-password-reveal';
+import { ConsentSentence } from '@/features/legal/components/consent-sentence';
 import { AUTH_ACTION, AUTH_SWITCH_LINK } from '@/features/auth/constants';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -85,7 +86,14 @@ function CredentialsForm({ form }: { form: RegisterState }) {
             }
             {...form.register('personalDataConsent', form.consentRules)}
           />
-          <span>{STR.auth.personalDataConsentLabel}</span>
+          <span>
+            <ConsentSentence
+              template={STR.legal.consents.registration.template}
+              links={{
+                policy: { id: 'privacy', text: STR.legal.consents.registration.policy },
+              }}
+            />
+          </span>
         </label>
         {form.errors.personalDataConsent?.message && (
           <p id="register-consent-error" role="alert" className="text-[13px] text-miss-text">
@@ -98,7 +106,37 @@ function CredentialsForm({ form }: { form: RegisterState }) {
             className="mt-0.5 size-4 shrink-0 accent-accent"
             {...form.register('advertisingConsent')}
           />
-          <span>{STR.auth.advertisingConsentLabel}</span>
+          <span>
+            <ConsentSentence
+              template={STR.legal.consents.advertising.template}
+              links={{
+                link: {
+                  id: 'advertisingConsent',
+                  text: STR.legal.consents.advertising.link,
+                },
+              }}
+            />
+          </span>
+        </label>
+        
+        <label className="flex items-start gap-2 text-[15px] text-ink-2">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 shrink-0 accent-accent"
+            {...form.register('promotionConsent')}
+          />
+          <span>
+            <ConsentSentence
+              template={STR.legal.consents.promotion.template}
+              links={{
+                link: {
+                  id: 'promotionConsent',
+                  text: STR.legal.consents.promotion.link,
+                },
+                policy: { id: 'privacy', text: STR.legal.consents.promotion.policy },
+              }}
+            />
+          </span>
         </label>
       </div>
 

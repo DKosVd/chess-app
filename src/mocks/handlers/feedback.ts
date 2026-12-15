@@ -16,10 +16,16 @@ export const feedbackHandlers = [
       type?: string;
       message?: string;
       contact?: string | null;
+      personalDataConsent?: boolean;
     };
     const message = (body.message ?? '').trim();
     if (!FEEDBACK_TYPES.has(String(body.type ?? ''))) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Invalid request');
+    }
+    
+    
+    if (body.personalDataConsent !== true) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'Personal data consent is required');
     }
     if (message.length < 3 || message.length > 3500) {
       return jsonError(HTTP_STATUS.BAD_REQUEST, 'Invalid request');

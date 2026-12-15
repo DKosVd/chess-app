@@ -18,6 +18,19 @@ function actionButton(name: string) {
 }
 
 
+function acceptCheckoutConsents() {
+  const names = [
+    /принимаю условия публичной оферты/,
+    /согласие на обработку персональных данных и подтверждаю/,
+  ];
+  for (const name of names) {
+    
+    const checkbox = screen.getByRole('checkbox', { name });
+    if (!(checkbox as HTMLInputElement).checked) fireEvent.click(checkbox);
+  }
+}
+
+
 async function openBilling(as: PersonaId) {
   await renderApp(ROUTES.billing, { as });
   await screen.findByText(STR.billing.currentPlan);
@@ -117,11 +130,29 @@ describe('Биллинг: воронка FREE → LITE', () => {
     expect(nestedCards()).toEqual([]);
   });
 
+  it('кнопка оплаты недоступна, пока не отмечены оба согласия', async () => {
+    await openBilling('free');
+
+    const button = screen.getByRole('button', { name: STR.billing.startTrial });
+    expect(button).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /принимаю условия публичной оферты/ }));
+    expect(button).toBeDisabled();
+
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: /согласие на обработку персональных данных и подтверждаю/,
+      }),
+    );
+    expect(button).toBeEnabled();
+  });
+
   it('после активации показывает пробный период, а после подтверждения — активный LITE', async () => {
     
     await openBilling('free');
 
     
+    acceptCheckoutConsents();
     fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
 
     
@@ -135,6 +166,7 @@ describe('Биллинг: воронка FREE → LITE', () => {
     expect(actionButton(STR.billing.startTrial)).toBeNull();
 
     
+    acceptCheckoutConsents();
     fireEvent.click(screen.getByRole('button', { name: STR.billing.confirm }));
 
     
@@ -150,6 +182,7 @@ describe('Биллинг: воронка FREE → LITE', () => {
     expect(screen.queryAllByRole('link', { name: STR.nav.review }).length).toBeGreaterThan(0);
 
     
+    acceptCheckoutConsents();
     fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
     await screen.findByText(STR.billing.statusTitles.TRIALING);
 
@@ -165,6 +198,7 @@ describe('Биллинг: воронка FREE → LITE', () => {
     await openBilling('free');
 
     
+    acceptCheckoutConsents();
     fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
     await screen.findByText(STR.billing.statusTitles.TRIALING);
 
@@ -179,6 +213,7 @@ describe('Биллинг: воронка FREE → LITE', () => {
 
     
     await openBilling('free');
+    acceptCheckoutConsents();
     fireEvent.click(screen.getByRole('button', { name: STR.billing.startTrial }));
 
     

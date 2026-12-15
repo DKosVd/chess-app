@@ -334,6 +334,8 @@ export interface ProfileResponse {
   personalDataConsent?: boolean | null;
   advertisingConsent?: boolean | null;
   
+  promotionConsent?: boolean | null;
+  
   ratedPositionsCount: number;
   ratingGroupId: string | null;
   groupCode: string | null;
@@ -362,6 +364,7 @@ export interface UpdateProfileRequest {
   middleName?: string | null;
   personalDataConsent?: boolean | null;
   advertisingConsent?: boolean | null;
+  promotionConsent?: boolean | null;
 }
 
 export const profileApi = {

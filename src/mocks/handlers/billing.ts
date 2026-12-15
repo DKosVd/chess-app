@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { Tier } from '@/api/auth';
+import { HTTP_STATUS } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { confirmLite, startTrial } from '@/mocks/state/billing';
 import { UNAUTHORIZED, jsonError } from './helpers';
@@ -10,7 +11,15 @@ export const billingHandlers = [
   http.post('/api/v1/billing/trial', async ({ request }) => {
     const userId = userIdFromBearer(request);
     if (!userId) return UNAUTHORIZED();
-    const body = (await request.json().catch(() => ({}))) as { paymentMethodToken?: string };
+    const body = (await request.json().catch(() => ({}))) as {
+      paymentMethodToken?: string;
+      offerAccepted?: boolean;
+      personalDataConsent?: boolean;
+    };
+    
+    if (body.offerAccepted !== true || body.personalDataConsent !== true) {
+      return jsonError(HTTP_STATUS.BAD_REQUEST, 'Offer and consent are required');
+    }
     try {
       const info = startTrial(userId, body.paymentMethodToken ?? '');
       

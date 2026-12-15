@@ -49,7 +49,10 @@ export interface RegisterInput {
   marketingOptIn?: boolean;
   
   personalDataConsent: boolean;
+  
   advertisingConsent?: boolean;
+  
+  promotionConsent?: boolean;
 }
 
 export interface ForgotPasswordInput {
