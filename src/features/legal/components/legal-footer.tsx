@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { LEGAL_DOC_PATHS, LEGAL_DOC_TITLES, LEGAL_FOOTER_DOCS } from '@/features/legal/constants';
 import { cn } from '@/lib/cn';
 import { STR } from '@/ui/strings';
 
 
-export function LegalFooter({ className }: { className?: string }) {
+export function LegalFooter({ className, children }: { className?: string; children?: ReactNode }) {
   return (
     <nav
       aria-label={STR.legal.footerAria}
@@ -19,6 +20,7 @@ export function LegalFooter({ className }: { className?: string }) {
           {LEGAL_DOC_TITLES[id]}
         </Link>
       ))}
+      {children}
     </nav>
   );
 }

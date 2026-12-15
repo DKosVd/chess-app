@@ -10,6 +10,7 @@ import { useSubscriptionStore } from '@/features/billing/hooks/subscription-stor
 import { useBoardSizeStore } from '@/features/board/utils/board-size';
 import { resetBoardSounds } from '@/features/board/utils/sound';
 import { readStoredBoardSound, useBoardSoundStore } from '@/features/board/hooks/sound-store';
+import { useCookieConsentStore } from '@/features/cookie-consent/hooks/cookie-consent-store';
 import { useOnboardingStatusStore } from '@/features/onboarding/hooks/onboarding-status';
 import { useFightStore } from '@/features/playground/hooks/fight-store';
 import { resetGamificationToastStore } from '@/features/gamification/hooks/toast-store';
@@ -116,6 +117,9 @@ afterEach(() => {
   
   
   usePuzzleAutoNextStore.setState({ autoNext: readStoredPuzzleAutoNext() });
+  
+  
+  useCookieConsentStore.setState({ record: null, open: false });
   
   
   useThemeStore.setState({ choice: 'system' });

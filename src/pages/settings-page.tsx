@@ -38,6 +38,7 @@ import {
   PieceSizeSlider,
   ShadowPicker,
 } from '@/features/board-prefs/components/appearance-controls';
+import { CookieSettingsSection } from '@/features/cookie-consent/components/cookie-settings-section';
 import { SettingRow, SettingSection } from '@/features/board-prefs/components/setting-row';
 import { piecePreviewOf } from '@/features/board-prefs/utils/piece-sets';
 import { useBoardLook } from '@/features/board-prefs/hooks/use-board-look';
@@ -297,6 +298,9 @@ function SettingsBody() {
           />
         </SettingRow>
       </SettingSection>
+
+      
+      <CookieSettingsSection />
     </>
   );
 

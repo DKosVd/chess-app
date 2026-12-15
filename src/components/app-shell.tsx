@@ -12,6 +12,9 @@ import { AppSidebar } from '@/features/shell/components/app-sidebar';
 import { ScrollToTopButton } from '@/features/shell/components/scroll-to-top-button';
 import type { ChromeKind } from '@/features/shell/utils/chrome';
 import { LegalFooter } from '@/features/legal/components/legal-footer';
+import { CookieBanner } from '@/features/cookie-consent/components/cookie-banner';
+import { CookieSettingsButton } from '@/features/cookie-consent/components/cookie-settings-button';
+import { useAnalyticsConsent } from '@/features/cookie-consent/hooks/use-analytics-consent';
 import { MobileTabBar } from '@/features/shell/components/mobile-tab-bar';
 import { MobileTopBar } from '@/features/shell/components/mobile-top-bar';
 import { DesktopTopBar } from '@/features/shell/components/desktop-top-bar';
@@ -48,6 +51,9 @@ export function AppShell({
   const { status, user } = useAuth();
   const access = useAccess();
   useTheme();
+  
+  
+  useAnalyticsConsent();
   
   useDocumentTitle();
 
@@ -138,14 +144,18 @@ export function AppShell({
             {guestLayout ? (
               
               <div className="relative z-10 mt-2 flex w-full max-w-[470px] justify-center rounded-xl bg-bg/85 px-4 py-2">
-                <LegalFooter className="justify-center" />
+                <LegalFooter className="justify-center">
+                  <CookieSettingsButton />
+                </LegalFooter>
               </div>
             ) : null}
 
             
             {guestLayout ? null : <ErrorBoundary compact>{children}</ErrorBoundary>}
             {!guestLayout && showLegalFooter ? (
-              <LegalFooter className="mt-10 max-w-3xl border-t border-border pt-4" />
+              <LegalFooter className="mt-10 max-w-3xl border-t border-border pt-4">
+                <CookieSettingsButton />
+              </LegalFooter>
             ) : null}
 
             
@@ -157,6 +167,8 @@ export function AppShell({
 
             
             <PaidGateDialog />
+            
+            <CookieBanner />
             <GamificationToaster />
             <ScrollToTopButton />
           </main>
