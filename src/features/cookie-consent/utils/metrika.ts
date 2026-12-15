@@ -40,6 +40,10 @@ export function loadMetrika(counterId: number): void {
 
   const script = document.createElement('script');
   script.async = true;
+  
+  
+  
+  script.crossOrigin = 'anonymous';
   script.src = METRIKA_SCRIPT_SRC;
   script.dataset.metrika = String(counterId);
   document.head.append(script);

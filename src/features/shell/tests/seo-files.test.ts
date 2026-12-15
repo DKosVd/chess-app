@@ -19,6 +19,10 @@ describe('Файлы для поисковиков', () => {
   it('robots.txt открывает документы и закрывает приложение и API', () => {
     const robots = read('public/robots.txt');
     expect(robots).toContain('Allow: /legal/');
+    
+    
+    expect(robots).toContain('Allow: /sitemap.xml');
+    expect(robots).toContain('Allow: /og-cover.jpg');
     expect(robots).toContain('Disallow: /');
     expect(robots).toContain('Disallow: /api/');
     expect(robots).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`);

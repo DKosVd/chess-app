@@ -24,6 +24,8 @@ describe('Яндекс.Метрика: загрузчик', () => {
     const scripts = document.head.querySelectorAll('script[data-metrika="123"]');
     expect(scripts).toHaveLength(1);
     expect((scripts[0] as HTMLScriptElement).src).toBe('https://mc.yandex.ru/metrika/tag.js');
+    
+    expect((scripts[0] as HTMLScriptElement).crossOrigin).toBe('anonymous');
     expect(window.ym?.l).toHaveLength(1);
     expect(window.ym?.l?.[0]).toEqual([
       123,

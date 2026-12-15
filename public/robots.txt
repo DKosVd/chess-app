@@ -8,6 +8,8 @@ User-agent: *
 Allow: /legal/
 Allow: /assets/
 Allow: /fonts/
+Allow: /sitemap.xml
+Allow: /og-cover.jpg
 
 Disallow: /
 Disallow: /api/
