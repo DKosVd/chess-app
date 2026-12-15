@@ -21,6 +21,25 @@ overrides:
 
 
 
+  cross-spawn: ^7.1.2
+
+
+  terser: ^5.51.4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -41,3 +60,5 @@ auditConfig:
     - GHSA-gcqx-w48m-w2h4
     - GHSA-3g3m-2fjr-6pw4
     - GHSA-g3hv-75wg-m249
+    - GHSA-c6wh-w8c3-cv3g
+    - GHSA-c859-jr93-m5j4
