@@ -1231,6 +1231,7 @@
     "metaLevel": "Уровень",
     "metaAuthor": "Автор",
     "metaMinutes": "мин",
+    "metaPrice": "Цена",
     "metaVariationsForms": {
       "one": "вариация",
       "few": "вариации",

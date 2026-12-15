@@ -5,6 +5,7 @@ import { IDEA_ARCHIVE } from '@/mocks/data/ideas';
 import { MASTER_GAMES } from '@/mocks/data/master-games';
 import { renderApp } from '@/test/render-app';
 import { fill } from '@/lib/fill';
+import { formatPriceCents } from '@/lib/format-price';
 import { STR } from '@/ui/strings';
 import {
   FREE_IDEA_LIMIT,
@@ -108,6 +109,12 @@ describe('Каталог: видимость по тиру', () => {
 
     
     expect(screen.getByText(new RegExp(STR.catalog.liteHint))).toBeInTheDocument();
+
+    
+    const premiumPrice = premiumCourse
+      ? formatPriceCents(premiumCourse.priceCents)?.replaceAll('\u00A0', ' ')
+      : null;
+    if (premiumPrice) expect(screen.queryByText(premiumPrice)).not.toBeInTheDocument();
   });
 
   it('LITE видит весь каталог курсов и платные в том числе', async () => {
@@ -120,6 +127,15 @@ describe('Каталог: видимость по тиру', () => {
       publishedCourses.length,
     );
     if (premiumCourse) expect(screen.getByText(premiumCourse.title)).toBeInTheDocument();
+
+    
+    
+    
+    const price = premiumCourse
+      ? formatPriceCents(premiumCourse.priceCents)?.replaceAll('\u00A0', ' ')
+      : null;
+    expect(price).not.toBeNull();
+    if (price) expect(screen.getAllByText(price).length).toBeGreaterThanOrEqual(1);
 
     
     expect(screen.queryByText(new RegExp(STR.catalog.liteHint))).not.toBeInTheDocument();
@@ -205,6 +221,11 @@ describe('Каталог: премиум-курс по прямой ссылке
       await screen.findByRole('heading', { name: page.chapters[0].title, level: 3 }),
     ).toBeInTheDocument();
     expect(screen.queryByText(STR.course.premiumGateTitle)).not.toBeInTheDocument();
+
+    
+    const price = formatPriceCents(page.priceCents)?.replaceAll('\u00A0', ' ');
+    expect(price).not.toBeNull();
+    if (price) expect(screen.getByText(`${STR.course.metaPrice} — ${price}`)).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: `${STR.course.openChapter}: ${page.chapters[0].title}` }),
     ).toBeInTheDocument();

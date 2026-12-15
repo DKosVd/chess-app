@@ -29,6 +29,7 @@ import { useCourseSettings } from '@/features/catalog/hooks/use-course-settings'
 import { VideoBlock } from '@/features/video/components/video-block';
 import { videoSourceOf } from '@/features/video/utils/video-source';
 import { cn } from '@/lib/cn';
+import { formatPriceCents } from '@/lib/format-price';
 import { pluralForm } from '@/lib/plural';
 import { ROUTES } from '@/routes';
 import { STR } from '@/ui/strings';
@@ -58,6 +59,8 @@ function CourseMeta({ course }: { course: CoursePage }) {
     course.ratingMin != null && course.ratingMax != null
       ? `${course.ratingMin}–${course.ratingMax}`
       : null;
+  
+  const price = formatPriceCents(course.priceCents);
 
   return (
     <div className="flex flex-col gap-2">
@@ -93,6 +96,7 @@ function CourseMeta({ course }: { course: CoursePage }) {
             {STR.course.metaLevel} — {level}
           </li>
         ) : null}
+        {price ? <li>{`${STR.course.metaPrice} — ${price}`}</li> : null}
       </ul>
     </div>
   );

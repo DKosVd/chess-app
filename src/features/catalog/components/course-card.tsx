@@ -19,6 +19,7 @@ import {
 } from '@/features/catalog/constants';
 import { cn } from '@/lib/cn';
 import { fill } from '@/lib/fill';
+import { formatPriceCents } from '@/lib/format-price';
 import { pluralForm } from '@/lib/plural';
 import { STR } from '@/ui/strings';
 
@@ -35,11 +36,20 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
     course.variationCount,
     STR.catalog.card.variationsForms,
   )}`;
+  
+  
+  
+  
+  const price = formatPriceCents(course.priceCents);
 
   return (
     <Link
       href={courseHref(course.id)}
-      aria-label={`${STR.catalog.card.open}: ${course.title}`}
+      aria-label={
+        price
+          ? `${STR.catalog.card.open}: ${course.title} — ${price}`
+          : `${STR.catalog.card.open}: ${course.title}`
+      }
       className="group flex h-full rounded-card"
     >
       <Card
@@ -76,13 +86,19 @@ export const CourseCardItem = memo(function CourseCardItem({ course }: { course:
                 </Badge>
               ) : null}
             </div>
-            
-            <span
-              title={colorLabel}
-              className="grid size-7.5 shrink-0 place-items-center rounded-full bg-surface-2"
-            >
-              <CourseColorGlyph color={course.color} className="size-4.5" />
-            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              
+              {price ? (
+                <span className="figure text-[15px] font-semibold text-ink">{price}</span>
+              ) : null}
+              
+              <span
+                title={colorLabel}
+                className="grid size-7.5 shrink-0 place-items-center rounded-full bg-surface-2"
+              >
+                <CourseColorGlyph color={course.color} className="size-4.5" />
+              </span>
+            </div>
           </div>
           
           <CardTitle as="h3" className={cn('mt-3.5', COURSE_CARD_TITLE_BOX)}>
