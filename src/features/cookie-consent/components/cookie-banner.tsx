@@ -35,15 +35,20 @@ export function CookieBanner() {
           .
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={() => decide('granted')}>
+          <Button size="sm" className="hit-target" onClick={() => decide('granted')}>
             {STR.cookieConsent.allow}
           </Button>
-          <Button size="sm" variant="secondary" onClick={() => decide('declined')}>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="hit-target"
+            onClick={() => decide('declined')}
+          >
             {STR.cookieConsent.decline}
           </Button>
           
           {choice ? (
-            <Button size="sm" variant="ghost" onClick={close}>
+            <Button size="sm" variant="ghost" className="hit-target" onClick={close}>
               {STR.cookieConsent.close}
             </Button>
           ) : null}
