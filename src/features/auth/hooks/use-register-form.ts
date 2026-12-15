@@ -11,6 +11,7 @@ import {
 import { EMAIL_RE, HTTP_STATUS, PASSWORD_MIN, ROOT_SERVER_ERROR } from '@/constants';
 import { ApiError } from '@/lib/api';
 import { ROUTES } from '@/routes';
+import { LEGAL } from '@/ui/legal';
 import { STR } from '@/ui/strings';
 
 export interface RegisterFormValues {
@@ -65,6 +66,8 @@ export function useRegisterForm() {
         personalDataConsent: values.personalDataConsent,
         advertisingConsent: values.advertisingConsent,
         promotionConsent: values.promotionConsent,
+        
+        consentRevision: LEGAL.revision,
       });
       if (result.mfaRequired) {
         setChallenge({ id: result.challengeId, email: values.email.trim() });

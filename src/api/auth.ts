@@ -53,6 +53,8 @@ export interface RegisterInput {
   advertisingConsent?: boolean;
   
   promotionConsent?: boolean;
+  
+  consentRevision?: string;
 }
 
 export interface ForgotPasswordInput {

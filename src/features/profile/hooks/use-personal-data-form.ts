@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import type { EmailGender } from '@/api/auth';
 import { useProfilePatch } from './use-profile-patch';
 import { useProfileStore } from './profile-store';
+import { LEGAL } from '@/ui/legal';
 
 interface PersonalDataValues {
   lastName: string;
@@ -64,6 +65,7 @@ export function usePersonalDataForm() {
         birthDate: values.birthDate || null,
         advertisingConsent: values.advertisingConsent,
         promotionConsent: values.promotionConsent,
+        consentRevision: LEGAL.revision,
       },
       () => undefined,
     );

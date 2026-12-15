@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { authApi, type User, type VerifyTwoFactorInput } from '@/api/auth';
 import { useProfileStore } from '@/features/profile/hooks/profile-store';
+import { queryClient } from '@/lib/query-client';
 import type { LoginInput, RegisterInput } from '@/api/auth';
 
 
@@ -33,6 +34,9 @@ async function establishSession(): Promise<User> {
 function dropSession(): void {
   useProfileStore.getState().clear();
   useAuthStore.setState({ user: null, status: 'guest' });
+  
+  
+  queryClient.clear();
 }
 
 export const useAuthStore = create<AuthStoreState>()(

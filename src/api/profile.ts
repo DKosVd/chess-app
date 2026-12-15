@@ -365,6 +365,8 @@ export interface UpdateProfileRequest {
   personalDataConsent?: boolean | null;
   advertisingConsent?: boolean | null;
   promotionConsent?: boolean | null;
+  
+  consentRevision?: string;
 }
 
 export const profileApi = {

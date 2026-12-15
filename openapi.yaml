@@ -4648,6 +4648,10 @@ components:
           type: boolean
           nullable: true
           description: Explicit consent to personal-data processing for promoting goods, works and services (separate from advertising email).
+        consentRevision:
+          type: string
+          nullable: true
+          description: Revision date of the consent documents at the moment of registration.
       example:
         {"email": "player@chess.local", "password": "password123", "displayName": "Маша"}
     LoginRequest:
@@ -4802,6 +4806,7 @@ components:
         personalDataConsent: { type: boolean, nullable: true, description: Withdrawing it also disables advertising email. }
         advertisingConsent: { type: boolean, nullable: true, description: Consent to receive advertising email. }
         promotionConsent: { type: boolean, nullable: true, description: Consent to personal-data processing for promoting goods, works and services. }
+        consentRevision: { type: string, nullable: true, description: Revision date of the consent documents at the moment of saving the profile. }
     BoardSettings:
       type: object
       required: [boardTheme, pieceSet, flipBoard, showCoordinates]
