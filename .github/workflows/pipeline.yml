@@ -177,19 +177,56 @@ jobs:
           name: release-archive
 
       - name: Set up SSH
+        id: ssh
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
-          ssh-keyscan -p "${DEPLOY_PORT:-22}" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+          # Порт из секрета — первый кандидат, дальше 22 и 2233 как запасные:
+          # на сервере 22 могут временно закрыть, тогда деплой сам уйдёт на 2233.
+          candidates=()
+          if [ -n "${DEPLOY_PORT:-}" ]; then
+            candidates+=("$DEPLOY_PORT")
+          fi
+          for fallback in 22 2233; do
+            case " ${candidates[*]} " in
+              *" $fallback "*) ;;
+              *) candidates+=("$fallback") ;;
+            esac
+          done
+
+          : > ~/.ssh/known_hosts
+          PORT=""
+          for candidate in "${candidates[@]}"; do
+            if ! timeout 5 bash -c "exec 3<>/dev/tcp/$DEPLOY_HOST/$candidate" 2>/dev/null; then
+              continue
+            fi
+            TMP_KEYS="$(mktemp)"
+            if ssh-keyscan -T 5 -p "$candidate" -H "$DEPLOY_HOST" > "$TMP_KEYS" 2>/dev/null \
+              && [ -s "$TMP_KEYS" ]; then
+              cat "$TMP_KEYS" >> ~/.ssh/known_hosts
+              rm -f "$TMP_KEYS"
+              PORT="$candidate"
+              break
+            fi
+            rm -f "$TMP_KEYS"
+          done
+          if [ -z "$PORT" ]; then
+            echo "::error::SSH недоступен на $DEPLOY_HOST: проверены порты ${candidates[*]}"
+            exit 1
+          fi
+          echo "port=$PORT" >> "$GITHUB_OUTPUT"
+          echo "### SSH-порт: \`$PORT\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload and activate
         env:
           TAG: ${{ needs.release.outputs.tag }}
+          PORT: ${{ steps.ssh.outputs.port }}
         run: |
           set -euo pipefail
-          PORT="${DEPLOY_PORT:-22}"
           ARCHIVE="strong-moves-${TAG}.tar.gz"
           scp -P "$PORT" -i ~/.ssh/id_deploy "$ARCHIVE" \
             "$DEPLOY_USER@$DEPLOY_HOST:/tmp/$ARCHIVE"

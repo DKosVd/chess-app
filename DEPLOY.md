@@ -356,8 +356,10 @@ GitHub Release.
 ### Секреты (Settings → Secrets and variables → Actions)
 
 Обязательные: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`
-(например `/var/www/chess-app`). Необязательные: `DEPLOY_PORT` (по умолчанию 22),
-`DEPLOY_URL` — адрес прод-страницы для проверки `curl -f` после выкладки.
+(например `/var/www/chess-app`). Необязательные: `DEPLOY_PORT` (если не задан —
+воркфлоу выбирает первый доступный порт: из секрета, затем 22, затем 2233 — на
+случай, если 22 временно закрыт), `DEPLOY_URL` — адрес прод-страницы для проверки
+`curl -f` после выкладки.
 
 `DEPLOY_PATH` согласован с `deploy/nginx.conf.example`: nginx отдаёт этот каталог
 как `root`, а `/engines/` — алиасом на подкаталог `engines/` в нём.
